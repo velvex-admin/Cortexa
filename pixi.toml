@@ -1,0 +1,54 @@
+# One locked environment definition for Cortexa (decision D-03).
+# Adding, replacing or removing anything here requires a decision record
+# in docs/decisions/ — tools/check_governance.py enforces it.
+
+[workspace]
+name = "cortexa"
+version = "0.1.0"
+description = "A private sandbox game set in the real solar system"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+requires-pixi = ">=0.60"
+
+# --- core: everything the game needs to run -------------------------------
+[feature.core.dependencies]
+python = "3.13.*"
+sqlite = ">=3.51.3"
+numpy = "2.*"
+scipy = "1.*"
+
+[feature.core.pypi-dependencies]
+fastapi = "==0.168.4"
+uvicorn = "==0.58.0"
+sqlalchemy = "==2.1.10"
+alembic = "==1.20.1"
+pydantic = "==2.14.4"
+httpx = "==0.29.0"
+pillow = "==13.0.0"
+spiceypy = "==8.4.0"
+build123d = "==0.15.0"
+nanocct = "==8.0.2.2"
+
+# --- stress: optional pack, installed on first use (D-30, D-52) ------------
+[feature.stress.dependencies]
+python = "3.13.*"
+numpy = "2.*"
+calculix = "2.24.*"
+gmsh = "4.15.2.*"
+python-gmsh = "4.15.2.*"
+
+# --- dev: tests and checks; never installed on the owner's machine ---------
+[feature.dev.dependencies]
+nodejs = "22.*"
+pnpm = "10.*"
+
+[feature.dev.pypi-dependencies]
+pytest = "*"
+hypothesis = "*"
+import-linter = "*"
+jplephem = "*"
+
+[environments]
+default = { features = ["core"], no-default-feature = true, solve-group = "main" }
+stress = { features = ["stress"], no-default-feature = true }
+dev = { features = ["core", "dev"], no-default-feature = true, solve-group = "main" }
