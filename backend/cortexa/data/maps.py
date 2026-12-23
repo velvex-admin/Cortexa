@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import io
 import threading
+import warnings
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -24,6 +25,7 @@ from cortexa.data.remote import Missing, Remote
 from cortexa.data.tilecache import TileCache, TilePack
 
 Image.MAX_IMAGE_PIXELS = 300_000_000
+warnings.filterwarnings("ignore", message="Palette images with Transparency")  # harmless, and not for the owner's eyes
 PX = 256
 JPEG = "image/jpeg"
 UNSEEN = (58, 58, 60)  # ground no camera has recorded is drawn in one flat grey
