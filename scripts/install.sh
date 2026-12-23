@@ -16,8 +16,8 @@ HOME_DIR="${CORTEXA_HOME:-$HOME/Cortexa}"
 DATA_DIR="${CORTEXA_DATA:-$HOME/CortexaData}"
 PIXI_VERSION=0.87.0
 PIXI_SHA256=@PIXI_SHA256@
-NEED_NEW_MB=3000
-NEED_UPDATE_MB=1200
+NEED_NEW_MB=3300
+NEED_UPDATE_MB=1500
 
 [ "$(uname -s)" = Linux ] || stop "Cortexa runs in Linux. On a Chromebook, open the Terminal app and choose Linux."
 [ "$(uname -m)" = x86_64 ] || stop "This computer has a $(uname -m) processor. Cortexa needs an Intel or AMD one (x86_64)."
@@ -140,7 +140,7 @@ Categories=Game;Simulation;
 EOF
 command -v update-desktop-database >/dev/null && update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 
-say "5 of 5  Fetching the maps, mountains and positions (about 500 MB)"
+say "5 of 5  Fetching the maps, mountains and positions (about 1 GB, less when updating)"
 if [ -z "${CORTEXA_SKIP_DATA:-}" ]; then
   "$HOME/.local/bin/cortexa" install-data
   if ! "$HOME/.local/bin/cortexa" selftest; then

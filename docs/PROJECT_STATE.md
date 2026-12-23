@@ -1,10 +1,10 @@
 # Cortexa: state of the project
 
-Updated 23 December 2026. Version 1.0.0.
+Updated 23 December 2026. Version 1.1.0.
 
 ## In one paragraph
 
-Version 1 is built and passes its tests in the development container, including a complete installation into an empty home folder, an update, and a deliberately broken update that rolled itself back. **It has not yet run on the owner's Chromebook.** Everything about speed, the graphics chip, the launcher icon and a real USB drive is therefore unproven until the owner installs it.
+Version 1 is built and passes its tests in the development container, including a complete installation into an empty home folder, an update, and a deliberately broken update that rolled itself back. Version 1.0.0 runs on the owner's Chromebook and its look was praised. **Version 1.1.0, which draws far more, has not yet run there,** so its speed on that graphics chip is unproven, as is a real USB drive.
 
 ## What is in it
 
@@ -17,11 +17,13 @@ Version 1 is built and passes its tests in the development container, including 
 | D Fly | Done. Launch from any site; journeys between worlds; missions as a board of linked cards; every attempt recorded and comparable |
 | E Push it | Done. Pressure-tank stress test (CalculiX); quality adapts itself to the machine; Chronicle with firsts |
 
+| R Realism (1.1.0) | Done. Scanned materials; all 15 structures rebuilt in detail, with an offer to renew standing ones; near ground with stones, plants, roads and craters; pictures that refine themselves when still; clouds with depth; fire and smoke; cinematic camera (D-67 to D-69) |
+
 ## Gates
 
 | Gate | State | Evidence |
 |---|---|---|
-| G0 Disk | Accepted by the owner with 11.3 GB free | Installed size measured: program 982 MB, data 474 MB, map store up to 2 GB |
+| G0 Disk | Accepted by the owner with 11.3 GB free | Installed size measured: program 982 MB, data 474 MB, and since 1.1.0 materials of about 200 MB more, map store up to 2 GB |
 | G1 Device | **Open** | Needs the Chromebook |
 | G2 Rendering | Passed with the fallbacks D-53, D-54, D-60, in software rendering only | On the device: open |
 | G3 Environment | Passed in the container | Clean installation, self-test 7 of 7, and the whole play test on the installed copy |
@@ -40,7 +42,13 @@ Version 1 is built and passes its tests in the development container, including 
 - Flight and journey formulas reproduce 7 textbook examples. Stress: Lamé's cylinder within 0.6 %.
 - Acceptance list (blueprint 21.3): A6 was judged by eye on screenshots, not by automatic comparison. A20 needs the owner. The rest have automated tests.
 
+- Version 1.1.0 found one more old fault while testing: after a direct jump to a very high place, such as the summit of Olympus Mons, the ground was not drawn. Corrected and tested.
+
 ## Known limits, stated plainly
+
+- **Close ground, stones, plants, roads, small craters, cloud shapes, fire and smoke are drawn,** not surveyed. The satellite picture, the heights and where the clouds are remain real.
+- **From a few hundred metres up, Earth's picture is still 10 m per pixel** and looks soft in the middle distance. Only finer pictures could change that.
+- **Version 1.1.0 needs more graphics power.** Without a graphics chip a picture takes up to twice as long as before. Cortexa then drops extras and sharpness while moving, and there is a "Light" setting.
 
 - **Rockets and structures are generic.** Their figures are realistic, but they are nobody's real product.
 - **Launch calculation is simplified:** one point flying a gravity turn through standard air, no wind, no engine failures, no structural loads in flight. It is good for comparing places and loads, not for real engineering.
@@ -57,7 +65,7 @@ Version 1 is built and passes its tests in the development container, including 
 
 ## For the owner to decide
 
-These decisions were taken while the owner was away and are marked "pending" in `docs/DECISIONS.md`: D-53, D-54, D-55, D-57, D-58, D-59 to D-66. All are reversible.
+These decisions were taken while the owner was away and are marked "pending" in `docs/DECISIONS.md`: D-53, D-54, D-55, D-57, D-58, D-59 to D-66 (D-67 to D-69 follow from the owner's request for realism). All are reversible.
 
 ## Next
 

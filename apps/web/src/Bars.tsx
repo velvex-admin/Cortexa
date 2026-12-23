@@ -261,7 +261,7 @@ export function PhotoBar() {
   const photo = useGame((s) => s.photo);
   const engine = useGame((s) => s.engine);
   const [wide, setWide] = useState(2560);
-  const [care, setCare] = useState(2);
+  const [care, setCare] = useState(1);
   const [share, setShare] = useState<number | null>(null);
   const halt = useRef(false);
   if (!photo || !engine) return null;

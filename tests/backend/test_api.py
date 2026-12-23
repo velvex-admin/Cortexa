@@ -111,3 +111,22 @@ def test_a13_each_project_returns_to_where_it_was_left(client):
         assert client.put(f"/api/projects/{i}/state", json={"state": s}).status_code == 200
     for i, s in zip(ids, states, strict=True):
         assert client.post(f"/api/projects/{i}/open").json()["state"] == s
+
+
+def test_older_structures_are_renewed_where_they_stand(client, monkeypatch):
+    from cortexa.api import routes
+    from cortexa.geometry import designs
+    from cortexa.registry import assets
+
+    p = ok(client.post("/api/projects", json={"name": "Renewal"}))
+    s = ok(client.post("/api/sites", json={"project_id": p["id"], "name": "Old base", "body": "moon", "latitude": 5, "longitude": 5}))
+    pad = ok(client.post("/api/structures", json={"site_id": s["id"], "hangar_key": "landing-pad", "east": 7, "north": -3, "heading": 40}))
+    assert ok(client.get("/api/renewal"))["structures"] == 0
+    for m in (routes, designs, assets):  # a later edition of Cortexa opens the same world
+        if hasattr(m, "__version__"):
+            monkeypatch.setattr(m, "__version__", "99.0.0")
+    assert ok(client.get("/api/renewal"))["structures"] == 1
+    assert ok(client.post("/api/renewal"))["structures"] == 1
+    assert ok(client.get("/api/renewal"))["structures"] == 0
+    now = [x for x in ok(client.get("/api/structures")) if x["site_id"] == s["id"]]
+    assert [(x["east"], x["north"], x["heading"]) for x in now] == [(7, -3, 40)] and now[0]["version_id"] != pad["version_id"]

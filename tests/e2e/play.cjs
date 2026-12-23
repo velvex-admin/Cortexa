@@ -183,6 +183,13 @@ const parts = {
     assert.equal(await p.locator(".checks .bad").count(), 0);
     await p.keyboard.press("Escape");
     await p.getByLabel("Take a picture").click();
+    // a careful picture can be stopped, and leaves everything as it was
+    await p.getByRole("button", { name: "Careful" }).click();
+    await p.getByRole("button", { name: "Take the picture" }).click();
+    await p.locator(".photobar progress").waitFor();
+    await p.getByRole("button", { name: "Stop", exact: true }).click();
+    await p.getByRole("button", { name: "Quick" }).click({ timeout: 60000 });
+    await p.getByRole("button", { name: "Screen", exact: true }).click();
     const [shot] = await Promise.all([p.waitForEvent("download", { timeout: 40000 }), p.getByRole("button", { name: "Take the picture" }).click()]);
     assert.match(shot.suggestedFilename(), /^Cortexa .*\.png$/);
     say("took a picture");

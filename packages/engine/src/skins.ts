@@ -5,7 +5,7 @@ import * as THREE from "three";
 interface About { mean: [number, number, number]; rough: number; metres: number; holes: boolean; grey: boolean }
 interface Use { skin: string; /** Strength of the scan's unevenness of colour, of its relief, of dirt. */ color: number; relief: number; dirt: number; metres?: number; rough?: number }
 
-const LOOKS: Record<string, Use> = {
+export const LOOKS: Record<string, Use> = {
   white: { skin: "paint", color: 0.55, relief: 0.55, dirt: 0.28 },
   grey: { skin: "paint", color: 0.7, relief: 0.6, dirt: 0.35 },
   dark: { skin: "paint", color: 0.6, relief: 0.6, dirt: 0.3 },
@@ -109,6 +109,17 @@ export class Skins {
     const p = this.put(m).finally(() => this.pending.delete(p));
     this.pending.add(p);
     return p;
+  }
+
+  /** A copy with settings of its own. A plain clone would lose its scan. */
+  copy(m: THREE.Material): THREE.Material {
+    const c = m.clone();
+    if (c instanceof THREE.MeshStandardMaterial && LOOKS[c.name]) {
+      c.map = c.normalMap = c.roughnessMap = null;
+      c.userData = { ...c.userData, dressed: false };
+      void this.dress(c);
+    }
+    return c;
   }
 
   private async put(m: THREE.MeshStandardMaterial): Promise<void> {

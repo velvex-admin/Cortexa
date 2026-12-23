@@ -122,11 +122,11 @@ export class FlightPlayer {
 
   private dust: THREE.Color;
 
-  wear(m: Model): void {
+  wear(m: Model, copy: (m: THREE.Material) => THREE.Material): void {
     const body = m.scene.clone(true);
     body.traverse((o) => {
       if (o instanceof THREE.Mesh) {
-        o.material = (o.material as THREE.Material).clone();
+        o.material = copy(o.material as THREE.Material);
         (o.material as THREE.Material).clippingPlanes = [this.cut];
         (o.material as THREE.Material).side = THREE.DoubleSide;
       }

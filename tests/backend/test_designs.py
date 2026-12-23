@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from pathlib import Path
 
 import pytest
 from cortexa.core.errors import CortexaError
@@ -95,3 +96,22 @@ def test_changed_figures_make_a_new_version(designs, project):
     w = designs.set_facts(v["id"], {"mass_kg": 1234.0}, "weighed")
     assert w["number"] == 2 and w["properties"]["facts"]["mass_kg"] == 1234.0
     assert json.dumps(v["properties"]) != json.dumps(w["properties"])
+
+
+@pytest.mark.parametrize("kind", sorted(recipe.SHAPES))
+def test_every_shape_is_sound_and_counted_right(kind):
+    """The limit on parts is checked before anything is built, so the count must agree with what is built."""
+    f = {"id": "a", "type": kind, "op": "add", "size": {k: d for k, (_, d) in recipe.SHAPES[kind].items()}}
+    r = {"schema_version": 1, "features": [f]}
+    scope: dict = {}
+    exec(recipe.script(r), scope)  # noqa: S102 (Cortexa's own text)
+    solids = [s for _, _, s in scope["parts"]]
+    assert len(solids) == recipe.pieces(kind, recipe.resolve(r)[0]["size"])
+    assert all(s.is_valid and s.volume > 0 for s in solids)
+
+
+def test_the_hangar_stays_within_the_limits():
+    items = list((Path(__file__).resolve().parents[2] / "hangar").glob("*.json"))
+    assert len(items) == 15
+    for f in items:
+        assert recipe.resolve(json.loads(f.read_text())["recipe"])

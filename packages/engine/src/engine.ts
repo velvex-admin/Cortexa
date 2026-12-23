@@ -689,6 +689,7 @@ export class Engine {
       this.lay(id, g);
       const works = this.works(id, g, k);
       const from = sub(lens.eye, k.p);
+      g.shared.uThrift!.value = !this.pass && (this.quality.id === "low" || this.finish.light) ? 1 : 0;
       const spot = v.target();
       const away = sub(place(g.shape, spot.lat, spot.lon), k.p);
       g.shared.uSoilWay!.value.z = Math.max(smooth(50, 62, Math.abs(k.lat)), smooth(2200, 3600, g.heightAt(k.lat, k.lon) + Math.abs(k.lat) * 25));
@@ -1063,6 +1064,9 @@ export class Engine {
   private pass: Pass | null = null;
   private refined = 0;
   private refinedAt = 0;
+  private passedAt = 0;
+  private passCost = 0;
+  private rested = false;
   private started = 0;
   private hadOne = false;
 
@@ -1093,7 +1097,19 @@ export class Engine {
       if (!this.clock.playing || now - this.refinedAt < 60000) return false;
       this.refined = 0; // the Sun has moved on by a quarter of a degree: begin again, quietly
     }
-    if (this.refined === 0) this.started = now;
+    if (this.refined === 0) {
+      this.started = now;
+      this.passCost = 0;
+    }
+    // on a slow computer the interface comes first: passes keep a distance as long as they last themselves
+    const gap = now - this.passedAt;
+    if (this.refined > 0 && !this.rested && gap > 90) {
+      this.passCost = Math.min(2000, gap);
+      this.rested = true;
+    }
+    if (this.passCost > 90 && this.refined > 0 && gap < this.passCost * 2.2) return true;
+    this.rested = false;
+    this.passedAt = now;
     const quiet = this.hadOne && this.refined < Math.min(24, this.quality.passes - 1);
     this.pass = this.passOf(this.refined, !quiet && (this.refined > 2 || !this.passOf(0, true).part.startsWith("s")));
     this.paint(now);
@@ -1454,7 +1470,7 @@ export class Engine {
     this.player = p;
     const m = await this.models.get(f.url);
     if (this.player !== p) return;
-    p.wear(m);
+    p.wear(m, (x) => this.skins.copy(x));
     if (follow) this.followFlight();
     this.wake();
   }
@@ -1511,7 +1527,17 @@ export class Engine {
     const v = this.view;
     const most = Math.min(this.renderer.capabilities.maxTextureSize, 7680);
     const passes = o.passes ?? 1;
-    const frame = (): Promise<number> => new Promise((r) => requestAnimationFrame(r));
+    // work must not pile up in the graphics chip, or the button that stops it could not be reached
+    const frame = async (): Promise<void> => {
+      const gl = this.renderer.getContext() as WebGL2RenderingContext;
+      const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      const from = performance.now();
+      do await new Promise((r) => setTimeout(r, 6));
+      while (done && performance.now() - from < 20000 && gl.clientWaitSync(done, 0, 0) === gl.TIMEOUT_EXPIRED);
+      if (done) gl.deleteSync(done);
+      await new Promise((r) => requestAnimationFrame(r));
+    };
     const usual = this.quality;
     this.posing = true;
     const wide = Math.min(o.width ?? c.clientWidth * 2, most, (most * c.clientWidth) / c.clientHeight);

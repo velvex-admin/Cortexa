@@ -70,3 +70,6 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-64](decisions/D-64.md) | Maps travel in streams; fine ground is drawn by default | pending |
 | [D-65](decisions/D-65.md) | Which third-party pictures are kept in the repository | pending |
 | [D-66](decisions/D-66.md) | Cortexa makes room when nobody is there | pending |
+| [D-67](decisions/D-67.md) | Scanned materials for structures and near ground | requested |
+| [D-68](decisions/D-68.md) | Detailed structures, and renewal of those already standing | requested |
+| [D-69](decisions/D-69.md) | Light that settles, clouds with depth, and the cinematic camera | requested |

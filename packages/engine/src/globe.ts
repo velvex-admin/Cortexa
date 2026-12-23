@@ -296,6 +296,7 @@ export class Globe {
       uSoil: { value: null },
       uSoilMean: { value: [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Vector4(0.2, 0.2, 0.2, 0.5)) },
       uHasSoil: { value: 0 },
+      uThrift: { value: 0 },
       uYards: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0, 0, -1)) },
       uRoads: { value: Array.from({ length: 10 }, () => new THREE.Vector4()) },
       uWorks: { value: new THREE.Vector3(0, 0, 0) },

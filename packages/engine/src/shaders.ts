@@ -95,7 +95,7 @@ uniform sampler2D uNight; uniform vec4 uNightAt; uniform float uHasNight;
 uniform sampler2D uClouds; uniform float uHasClouds; uniform vec4 uBox; // west, north, wide, tall
 uniform sampler2D uNoise; uniform vec3 uEast; uniform vec3 uNorth; uniform float uDetail;
 uniform vec3 uAloft;           // straight up at the anchor
-uniform highp sampler2DArray uSoil; uniform vec4 uSoilMean[7]; uniform float uHasSoil;
+uniform highp sampler2DArray uSoil; uniform vec4 uSoilMean[7]; uniform float uHasSoil; uniform float uThrift; // 1: as few readings as possible
 uniform vec3 uYards[10]; uniform vec4 uRoads[10]; uniform vec3 uWorks; // how many yards and roads, and 1 asphalt / 2 tracks / 3 packed snow
 uniform vec3 uSoilWay;        // relief, own colour, 1 where snow is to be expected
 uniform float uKind;          // 0 bare, 1 with air, 2 cloud tops, 3 ice
@@ -200,6 +200,7 @@ void main(){
       w0 = pick.x; w1 = pick.y; w2 = pick.z; w4 = pick.w;
       vec3 own = vec3(0.0), air = vec3(0.0); vec2 lean = vec2(0.0), leanAir = vec2(0.0);
       float dist = length(vRel), mixer = ramp(0.43, 0.57, 0.5 + c.g * 0.6 + b.r * 0.4);
+      if (uThrift > 0.5) mixer = step(0.5, mixer);
       vec2 qx = dFdx(q), qy = dFdy(q);
       float flat_ = 1.0 - steep, close = 1.0 - ramp(25.0, 260.0, dist);
       // close by at its true size; farther off a larger copy keeps the unevenness visible
@@ -213,8 +214,9 @@ void main(){
         lay(3, side, dFdx(side), dFdy(side), 1.0, mixer, own, lean, steep * close); lay(3, side, dFdx(side), dFdy(side), 0.13, 0.0, own, lean, steep * (1.0 - close) );
       }
       float rocky = clamp(steep + (uKind > 0.5 && uKind < 1.5 ? w1 * 0.35 : patches * 0.5), 0.0, 1.0);
-      rocky = ramp(0.3, 0.7, rocky);
-      lay(5, q, qx, qy, 1.0, mixer, air, leanAir, 1.0 - rocky); lay(6, q, qx, qy, 1.0, mixer, air, leanAir, rocky);
+      rocky = uThrift > 0.5 ? step(0.5, rocky) : ramp(0.3, 0.7, rocky);
+      if (uThrift > 0.5 && close > 0.6) air = vec3(1.0);
+      else { lay(5, q, qx, qy, 1.0, mixer, air, leanAir, 1.0 - rocky); lay(6, q, qx, qy, 1.0, mixer, air, leanAir, rocky); }
       air = mix(vec3(bright(air)), air, 0.25);
       own += air * (1.0 - close) * flat_; lean += leanAir * (1.0 - close) * flat_;
       own = mix(own, own * mix(vec3(1.0), air, 0.55), close * flat_);
@@ -399,6 +401,8 @@ vec4 heap(vec3 dir, float t1, float shift, vec3 sun, vec3 soft, float mu, out fl
   else { a = max(0.0, upper.x); b = lower.x > 0.0 && lower.y > lower.x ? lower.x : upper.y; }
   b = min(min(b, t1), a + 45.0);
   if (b <= a) return vec4(0.0);
+  // among the clouds and just above them the nearest ones open up, or a low flight would show nothing but white
+  float near_ = ramp(0.7, 1.4, r - uRadius) * ramp(16.0, 9.0, r - uRadius);
   float go = (b - a) / uDeep, clear = 1.0, seen = 0.0, sum = 0.0; vec3 light = vec3(0.0);
   float g = 0.55, ahead = 0.55 + 0.45 * (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * mu, 1.5) * 0.35;
   for (float i = 0.0; i < uDeep; i += 1.0) {
@@ -409,6 +413,7 @@ vec4 heap(vec3 dir, float t1, float shift, vec3 sun, vec3 soft, float mu, out fl
     float lod = clamp(log2(t * uPixel * 28.0) , 0.0, 5.0);
     float c = textureLod(uClouds, vec2(lon * 0.159155 + 0.5, 0.5 - lat * 0.31831), 0.0).r;
     c = clamp(c * 1.2 + (textureLod(uNoise, q / 47.0, 0.0).r - 0.5) * 0.7 * ramp(0.0, 0.25, c), 0.0, 1.0);
+    c *= near_ > 0.0 ? mix(1.0, ramp(2.5, 17.0, t), near_) : 1.0;
     if (c < 0.1) continue;
     float d = puff(q, h, c, lod);
     if (d < 0.01) continue;
