@@ -211,7 +211,18 @@ class Astronomy:
         self._require()
         return self.run(self._window, start, end, ids)
 
+    def limits(self) -> tuple[float, float]:
+        """The dates between which every world's position is known."""
+        self._require()
+        spans = [s for s in self.run(lambda: [self._span(b) for b in BODIES.values() if b.parent]) if s]
+        return max(s[0] for s in spans), min(s[1] for s in spans)
+
     def _window(self, start: float, end: float, ids: list[str] | None) -> bytes:
+        # a window that reaches past the known dates is cut there, so that the worlds stay until the very last day
+        spans = [s for b in BODIES.values() if b.parent and (s := self._span(b))]
+        lo, hi = max(s[0] for s in spans), min(s[1] for s in spans)
+        if start < hi - 60 and end > lo + 60:
+            start, end = max(start, lo), min(end, hi)
         header: dict[str, Any] = {
             "start": start, "end": end, "frame": "J2000", "time": "TDB seconds past J2000",
             "correction": "NONE", "manifest": self.manifest, "bodies": [],
@@ -230,8 +241,12 @@ class Astronomy:
             if b.parent:
                 n = max(2, math.ceil((end - start) / self._step(b, end - start)) + 1)
                 if n > MAX_SAMPLES:
-                    info["status"] = "too_fast"
-                    continue
+                    # years pass in seconds: a coarser path is still good to a few thousandths of the orbit,
+                    # but a moon that goes round many times a second cannot be drawn at all
+                    if (end - start) / (MAX_SAMPLES - 1) > b.period / 16:
+                        info["status"] = "too_fast"
+                        continue
+                    n = MAX_SAMPLES
                 times = np.linspace(start, end, n)
                 pos = np.array([self._state(b, t) for t in times])
                 info["position"] = {"count": n, "offset": cursor}

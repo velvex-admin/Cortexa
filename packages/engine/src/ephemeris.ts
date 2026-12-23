@@ -101,7 +101,10 @@ export class Window {
 export class Ephemeris {
   current: Window | null = null;
   private pending: { start: number; end: number } | null = null;
-  private last = Number.NaN;
+  private failedAt = Number.NEGATIVE_INFINITY; // real time of the last failure
+  private down = false;
+  /** The dates between which the worlds' positions are known. */
+  limits: [number, number] = [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY];
   onError: (message: string) => void = () => {};
 
   constructor(private fetchWindow: (start: number, end: number) => Promise<ArrayBuffer>) {}
@@ -114,7 +117,8 @@ export class Ephemeris {
     const left = !w ? 0 : rate >= 0 ? w.end - t : t - w.start;
     // a window much longer than needed drops fast moons, so it is also replaced when time slows down
     const tooLong = w !== null && w.end - w.start > ahead * 14;
-    if (!inside || left < Math.abs(rate) * 8 || tooLong) this.request(t, rate, ahead);
+    const atEdge = w !== null && (rate >= 0 ? w.end >= this.limits[1] - 1 : w.start <= this.limits[0] + 1);
+    if (!inside || (left < Math.abs(rate) * 8 && !atEdge) || tooLong) this.request(t, rate, ahead);
     return inside ? w : null;
   }
 
@@ -122,7 +126,7 @@ export class Ephemeris {
     const start = rate >= 0 ? t - ahead * 0.25 : t - ahead;
     const end = rate >= 0 ? t + ahead : t + ahead * 0.25;
     if (this.pending && t >= this.pending.start && t <= this.pending.end) return;
-    if (this.pending === null && Math.abs(t - this.last) < 1e-6) return; // the same request already failed
+    if (this.pending === null && performance.now() - this.failedAt < 3000) return; // the server does not answer: ask again calmly
     const mine = { start, end };
     this.pending = mine;
     this.fetchWindow(start, end)
@@ -130,13 +134,15 @@ export class Ephemeris {
         if (this.pending === mine) {
           this.current = Window.read(b);
           this.pending = null;
+          this.down = false;
         }
       })
       .catch((e: unknown) => {
         if (this.pending === mine) {
           this.pending = null;
-          this.last = t;
-          this.onError(e instanceof Error ? e.message : String(e));
+          this.failedAt = performance.now();
+          if (!this.down) this.onError(e instanceof TypeError ? "Cortexa does not answer. If you closed it, open it again from the launcher." : e instanceof Error ? e.message : String(e));
+          this.down = true; // said once, not every three seconds
         }
       });
   }

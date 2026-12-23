@@ -280,10 +280,10 @@ class Setup:
         maps = self.s.maps.base_layers()
         return [
             {"id": "positions", "name": "Positions of the worlds", "ready": not kernels.missing_core(d), "weight": 240},
+            {"id": "cover", "name": "Coastlines and ice", "ready": self.s.cover.ready, "weight": 10},
             {"id": "maps", "name": "Global maps", "ready": all(self.s.maps.pack(e["id"]).exists for e in maps), "weight": 120},
             {"id": "terrain", "name": "Mountains and valleys", "ready": all(self.s.heights.local_path(e).exists() for e in terrain), "weight": 130},
             {"id": "names", "name": "Place names", "ready": self.s.names.exists, "weight": 40},
-            {"id": "cover", "name": "Coastlines and ice", "ready": self.s.cover.ready, "weight": 10},
         ]
 
     def state(self) -> dict[str, Any]:

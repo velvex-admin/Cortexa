@@ -17,6 +17,8 @@ import { Pose, View } from "./view";
 
 export interface World {
   id: string;
+  /** First and last moment (TDB seconds) at which its position is known. */
+  coverage_et?: [number, number] | null;
   name: string;
   parent: string | null;
   class: string;
@@ -160,6 +162,10 @@ export class Engine {
   onPlacing: (p: Placing) => void = () => {};
   onClouds: (c: { day: string; exact: boolean } | null) => void = () => {};
   onProblem: (message: string) => void = () => {};
+  /** The clock ran into the first or last date for which positions are known, and was stopped there. */
+  onEdge: () => void = () => {};
+  /** Set while another full-screen view covers this one. */
+  covered = false;
 
   constructor(private o: Options) {
     const canvas = o.canvas;
@@ -206,6 +212,7 @@ export class Engine {
         parent: (b) => this.worlds.get(b)?.parent ?? null,
       },
       canvas,
+      o.labels,
     );
     this.view.onChange = wake;
     this.listen(canvas);
@@ -223,6 +230,8 @@ export class Engine {
       this.worlds.set(w.id, w);
       this.shapes.set(w.id, { id: w.id, a: w.radii[0], b: w.radii[2] });
     }
+    const known = list.flatMap((w) => (w.coverage_et ? [w.coverage_et] : []));
+    if (known.length) this.ephemeris.limits = [Math.max(...known.map((k) => k[0])), Math.min(...known.map((k) => k[1]))];
     this.wake();
   }
 
@@ -380,24 +389,44 @@ export class Engine {
     const now = performance.now();
     this.fit();
     this.et = this.clock.now;
+    const [first, last] = this.ephemeris.limits;
+    if (this.et < first || this.et > last) {
+      this.et = clamp(this.et, first + 1, last - 1);
+      this.clock.set(this.et);
+      this.clock.change(1, false);
+      this.dirty = Math.max(this.dirty, 5);
+      this.onEdge();
+    }
     const rate = this.clock.playing ? this.clock.rate : 0;
     const w = this.ephemeris.at(this.et, rate || 1e-3);
     const waiting = !w;
     if (w) this.window = w;
     if (this.window && !w) this.et = clamp(this.et, this.window.start, this.window.end); // hold still until the next piece arrives
-    const active = this.clock.playing || this.view.moving || this.dirty > 0 || waiting || this.placing !== null;
-    if (!active || !this.window) {
+    // At its real pace nothing in the sky moves visibly from one frame to the next, so the picture then rests:
+    // twice a second, or often enough for waves when the sea is near. That keeps the computer cool.
+    const busy = this.view.moving || this.dirty > 0 || this.placing !== null || (this.player !== null && this.clock.playing) || (this.clock.playing && Math.abs(this.clock.rate) > 1);
+    const calm = this.clock.playing ? (this.nearSea ? 66 : 500) : waiting || this.unsettled ? 1500 : Number.POSITIVE_INFINITY;
+    if (this.covered || !this.window || (!busy && now - this.drawnAt < calm)) {
       this.lastFrame = now;
       return;
     }
+    this.drawnAt = now;
     if (this.dirty > 0) this.dirty--;
-    this.pace(now - this.lastFrame);
+    if (busy) this.pace(now - this.lastFrame);
     this.lastFrame = now;
     this.view.step();
     this.paint(now);
     this.loader.pump();
+    const g = this.globes.get(this.view.pose.body);
+    this.unsettled = this.loader.busy > 0 || (g !== undefined && !g.settled);
+    const t = this.view.target();
+    this.nearSea = this.view.above < 4000 && this.view.pose.body === "earth" && (g?.wetNear(t.lat, t.lon, Math.max(400, this.view.above * 3)) ?? false);
     this.report(now, waiting);
   }
+
+  private drawnAt = 0;
+  private unsettled = true;
+  private nearSea = false;
 
   /** Lower the sharpness a little when the machine cannot keep up, and raise it again when it can. */
   private pace(ms: number): void {
@@ -447,6 +476,7 @@ export class Engine {
     this.enlargedNow = false;
     const faces = new Set<string>();
     const seen: { id: string; at: V3; r: number; d: number; scale: number }[] = [];
+    const named: [World, V3, number, number][] = [];
     let nearestAir: { id: string; share: number; at: V3 } | null = null;
     for (const w of this.worlds.values()) {
       const p = this.centre(w.id);
@@ -470,8 +500,9 @@ export class Engine {
         if (apart > 3 && !(apart < (pr / pd) * focal && pd < d)) this.dots.add(at, TINTS[w.id] ?? 0xffffff, (w.class === "moon" ? 2.6 : 4.4) * dpr, clamp(0.35 + share, 0.35, 1.4) * 1.5);
       }
       if (AIRS[w.id] && share > 14 && (!nearestAir || share > nearestAir.share)) nearestAir = { id: w.id, share, at };
-      this.labelWorld(marks, w, at, share, d, project, seen);
+      named.push([w, at, share, d]);
     }
+    for (const [w, at, share, d] of named) this.labelWorld(marks, w, at, share, d, project, seen); // once it is known what stands in front
     this.dots.end();
 
     const sunAt = mul(eye, -1);
@@ -492,6 +523,7 @@ export class Engine {
     const dark = Math.max(smooth(0.06, -0.2, sunHere), 1 - smooth(0.05, 0.4, this.eclipsed));
     const wish = lerp(1, air ? lerp(1, 2.7, dark) : lerp(1, 1.7, dark), close);
     this.exposure = lerp(this.exposure, wish, 0.12);
+    if (Math.abs(this.exposure - wish) > 0.01) this.wake(2); // eyes still adapting
     const day = inside * smooth(-0.22, 0.03, sunHere) * smooth(0.02, 0.5, this.eclipsed);
     const bright = close * (1 - dark) * 0.55; // eyes used to a sunlit ground see few stars
     this.sky.show(clamp((1 - day) * (1 - bright), 0, 1), dpr);
@@ -717,6 +749,7 @@ export class Engine {
         this.orbits.set(w.id, "asked");
         void fetch(`${this.o.api}/paths/${w.id}?et=${this.et}`).then(async (r) => {
           if (!r.ok) {
+            old?.track.free();
             this.orbits.set(w.id, "none");
             return;
           }
@@ -726,6 +759,12 @@ export class Engine {
           this.scene.add(track.line);
           this.orbits.set(w.id, { ...header, track });
           this.wake();
+        }).catch(() => {
+          old?.track.free();
+          setTimeout(() => {
+            if (this.orbits.get(w.id) === "asked") this.orbits.delete(w.id); // ask again when the server is back
+            this.wake();
+          }, 4000);
         });
         continue;
       }
@@ -1036,7 +1075,7 @@ export class Engine {
       pictureLevel: level, sharp: !!g?.settled && this.loader.busy === 0, drawnDetail: (g?.shared.uDetail!.value ?? 0) > 0.05 && v.pose.range < 3000, enlarged: this.enlargedNow,
       sunHeight: c ? Math.asin(clamp(dot(rotate(this.turnOf(t.body), normal(t.lat, t.lon)), unit(mul(c, -1))), -1, 1)) * DEG : 0, walking: v.walk !== null,
       flight: this.player ? { ...this.player.now } : null, following: v.follow !== null,
-      missing: this.window && this.window.status(t.body) === "no_data" ? "The position of this world is not known for this date." : null,
+      missing: !this.window || t.body === "sun" ? null : { ok: null, no_data: "The position of this world is not known for this date.", too_fast: `Time runs too fast to show ${this.worlds.get(t.body)?.name ?? "it"}. Slow it down.` }[this.window.status(t.body)],
     };
     this.onStatus(this.status);
   }
@@ -1112,7 +1151,9 @@ export class Engine {
 
   async beginPlacing(o: { site: Site; model: ArrayBuffer | string; heading?: number; east?: number; north?: number; lift?: number; maxSlope?: number; hide?: string }): Promise<void> {
     this.endPlacing();
+    const mine = ++this.placings;
     const model = typeof o.model === "string" ? await this.models.get(o.model) : await this.models.parse(o.model);
+    if (mine !== this.placings) return; // given up, or replaced, while the shape was loading
     const material = ghost();
     const state: Placing = { site: o.site, east: o.east ?? 0, north: o.north ?? 0, heading: o.heading ?? 0, lift: o.lift ?? 0, slope: 0, ok: true, set: false };
     const g = new Standing({ id: "ghost", siteId: o.site.id, name: "", url: "", east: state.east, north: state.north, heading: state.heading, lift: state.lift }, o.site);
@@ -1163,7 +1204,10 @@ export class Engine {
     this.wake();
   }
 
+  private placings = 0;
+
   endPlacing(): void {
+    this.placings++;
     if (!this.placing) return;
     this.placing.ghost.free();
     this.placing.material.dispose();
@@ -1213,7 +1257,7 @@ export class Engine {
     };
     const q = at();
     const want = range ?? clamp(p.height * 4.2, 60, 900);
-    if (v.pose.body !== p.show.body || v.pose.range > 5e4) void v.go({ body: p.show.body, lat: q.lat, lon: q.lon, range: want, tilt: 78, heading: v.pose.heading, lift: q.height }).then(go);
+    if (v.pose.body !== p.show.body || v.pose.range > 5e4) void v.go({ body: p.show.body, lat: q.lat, lon: q.lon, range: want, tilt: 78, heading: v.pose.heading, lift: q.height }).then((ok) => { if (ok && this.player === p) go(); });
     else {
       v.pose = { ...v.pose, tilt: Math.max(v.pose.tilt, 72) };
       v.zoom(want / v.pose.range);

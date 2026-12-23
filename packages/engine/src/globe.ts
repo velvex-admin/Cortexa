@@ -493,6 +493,13 @@ export class Globe {
     return !!wet && wet[Math.round(f.v * (POSTS - 1)) * POSTS + Math.round(f.u * (POSTS - 1))]! > 127;
   }
 
+  /** Is there open water within a few hundred metres? */
+  wetNear(lat: number, lon: number, metres: number): boolean {
+    const d = ((metres / this.shape.a) * 180) / Math.PI;
+    const w = d / Math.max(0.05, Math.cos((lat * Math.PI) / 180));
+    return [[0, 0], [d, 0], [-d, 0], [0, w], [0, -w]].some(([a, b]) => this.wetAt(Math.max(-90, Math.min(90, lat + a!)), lon + b!));
+  }
+
   /** The finest picture level loaded over a place. */
   pictureAt(lat: number, lon: number): number {
     return this.find(lat, lon, (n) => n.color !== null && n.color !== "none")?.node.z ?? -1;

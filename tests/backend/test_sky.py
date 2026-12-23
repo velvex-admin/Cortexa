@@ -96,3 +96,47 @@ def test_names_find_what_people_look_for(shared):
     assert n.search("Olympus Mons", 3)[0]["body"] == "mars"
     assert n.nearest("moon", -43.3, -11.2)["name"].startswith("Tycho")
     assert any("Apollo 11" in s["name"] for s in n.sights("moon"))
+
+
+def test_a_window_may_reach_past_the_last_known_day(shared):
+    """The worlds used to vanish when time ran fast near the end of the dates."""
+    a = shared.astro
+    lo, hi = a.limits()
+    raw = a.window(hi - 86400 * 200, hi + 86400 * 4000, None)
+    head, _ = _unpack(raw)
+    assert head["end"] <= hi and {b["id"]: b["status"] for b in head["bodies"]}["pluto"] == "ok"
+    assert a.utc(lo) < "2000-01-05" and a.utc(hi) > "2049-12"
+
+
+def test_planets_are_drawn_while_a_month_passes_every_second(shared):
+    a = shared.astro
+    t = a.et("2030-01-01")
+    head, _ = _unpack(a.window(t, t + 2.6e6 * 40, None))
+    status = {b["id"]: b["status"] for b in head["bodies"]}
+    assert all(status[b] == "ok" for b in ("mercury", "venus", "earth", "mars", "jupiter", "saturn", "pluto"))
+    assert status["phobos"] == "too_fast"  # goes round three times a day
+
+
+def _unpack(raw: bytes) -> tuple[dict, bytes]:
+    import json
+    import struct
+
+    n = struct.unpack_from("<I", raw)[0]
+    return json.loads(raw[4:4 + n]), raw[4 + n:]
+
+
+@pytest.mark.parametrize(("name", "lat", "lon", "height", "sea"), [
+    ("open Pacific", 0.0, -140.0, -4300.0, True),
+    ("Gulf of Aqaba", 29.2, 34.85, -600.0, True),
+    ("off Cape Canaveral, water a little above zero", 28.6, -80.4, 0.3, True),
+    ("Bosporus", 41.1, 29.05, 0.0, True),
+    ("Dead Sea", 31.5, 35.48, -430.0, False),
+    ("a polder near Amsterdam", 52.3, 4.72, -4.0, False),
+    ("Caspian Sea", 42.0, 51.0, -28.0, False),
+    ("Death Valley", 36.23, -116.82, -80.0, False),
+    ("a cliff by the shore", 36.24, -121.78, 300.0, False),
+])
+def test_the_sea_is_level_and_low_land_is_not_flooded(shared, name, lat, lon, height, sea):
+    h = np.full((9, 9), height)
+    sure, _ = shared.heights._is_sea(h, np.full((9, 9), lat), np.full((9, 9), lon))
+    assert sure.all() == sea and sure.any() == sea, name

@@ -222,6 +222,7 @@ export function Where() {
   return (
     <div className="where">
       <div className="notes">
+      {s.missing ? <span className="chip still bad">{s.missing}</span> : null}
       {s.enlarged ? <span className="chip still" title="At true size every world would be a speck. Settings can switch this off.">Worlds drawn larger</span> : null}
       {s.drawnDetail ? <span className="chip still" title="No picture of the ground is this sharp. The fine grain is drawn.">Fine ground is drawn</span> : null}
       {s.body === "earth" && clouds && s.range < 5e7 ? <span className="chip still" title="From NASA's daily satellite pictures">Clouds of {new Date(clouds.day).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span> : null}

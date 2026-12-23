@@ -5,7 +5,7 @@ import { type ButtonHTMLAttributes, type ReactNode, useEffect, useRef, useState 
 
 export function Button({ kind = "plain", small, busy, children, className = "", ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: "plain" | "main" | "quiet" | "danger"; small?: boolean; busy?: boolean }) {
   return (
-    <button type="button" className={`btn btn-${kind} ${small ? "btn-small" : ""} ${className}`} aria-busy={busy} disabled={busy || rest.disabled} {...rest}>
+    <button type="button" className={`btn btn-${kind} ${small ? "btn-small" : ""} ${className}`} {...rest} aria-busy={busy} disabled={busy || rest.disabled}>
       {busy ? <span className="spin" /> : null}
       {children}
     </button>

@@ -46,7 +46,7 @@ interface Move {
   time: number;
   hump: number;
   orient: Q4 | null; // the view before this move, when the target world changed
-  done: () => void;
+  done: (arrived: boolean) => void;
 }
 
 export class View {
@@ -84,6 +84,7 @@ export class View {
   constructor(
     private stage: Stage,
     private canvas: HTMLElement,
+    private above_: HTMLElement | null = null,
   ) {
     this.wish = this.pose.range;
     this.listen();
@@ -110,7 +111,9 @@ export class View {
   private settleFrame(): void {
     const { body, range } = this.pose;
     const far = range > this.stage.shape(body).a * 6 && !this.follow;
-    if (far && !this.frozen) this.frozen = this.stage.turn(body);
+    if (far && !this.frozen) {
+      if (this.stage.centre(body)) this.frozen = this.stage.turn(body); // not before it is known which way the world is turned
+    }
     else if (!far && this.frozen) {
       const p = rotate(conj(this.stage.turn(body)), rotate(this.frozen, normal(this.pose.lat, this.pose.lon)));
       this.pose.lat = Math.asin(clamp(p[2], -1, 1)) * DEG;
@@ -129,11 +132,12 @@ export class View {
 
   // -- travelling ------------------------------------------------------------------------------
 
-  go(to: Partial<Pose> & { body?: string }, seconds?: number): Promise<void> {
+  /** Fly somewhere. Resolves to false when the owner stopped it or went elsewhere: what was to follow must then not happen. */
+  go(to: Partial<Pose> & { body?: string }, seconds?: number): Promise<boolean> {
     this.walk = null;
     this.follow = null;
     this.spin = { x: 0, y: 0 };
-    this.move?.done();
+    this.move?.done(false);
     this.move = null;
     this.solve(0);
     const body = to.body ?? this.pose.body;
@@ -145,14 +149,14 @@ export class View {
       if (from && next) {
         const near = this.stage.shape(this.pose.body).a;
         const lifted = this.pose.range < near * 2.5 && this.above < near * 2;
-        const cross = (): Promise<void> => this.cross(end, seconds);
-        if (lifted) return this.along({ ...this.pose, range: near * 4, tilt: 0, lift: 0 }, 1.5).then(cross);
+        const cross = (): Promise<boolean> => this.cross(end, seconds);
+        if (lifted) return this.along({ ...this.pose, range: near * 4, tilt: 0, lift: 0 }, 1.5).then((ok) => (ok ? cross() : false));
         return cross();
       }
       this.pose = { ...end };
       this.wish = end.range;
       this.frozen = null;
-      return Promise.resolve();
+      return Promise.resolve(true);
     }
     // arriving at a named place: the lon given is a map position, so turn with the world again
     if (this.frozen && to.lat !== undefined) {
@@ -166,7 +170,7 @@ export class View {
     return this.along(end, time);
   }
 
-  private along(end: Pose, time: number): Promise<void> {
+  private along(end: Pose, time: number): Promise<boolean> {
     const r = this.stage.shape(end.body).a;
     const from = { ...this.pose };
     const d = along(from, end, 1).angle * r;
@@ -179,7 +183,7 @@ export class View {
   }
 
   /** Change to another world without the picture jumping: same place in space, then fly there. */
-  private cross(end: Pose, seconds?: number): Promise<void> {
+  private cross(end: Pose, seconds?: number): Promise<boolean> {
     this.solve(0);
     const from = this.stage.centre(this.pose.body)!;
     const next = this.stage.centre(end.body)!;
@@ -203,7 +207,9 @@ export class View {
 
   /** Put the camera somewhere at once (opening a saved world). */
   put(p: Pose): void {
+    this.move?.done(false);
     this.move = null;
+    this.follow = null;
     this.walk = null;
     this.pose = { ...p };
     this.wish = p.range;
@@ -222,8 +228,9 @@ export class View {
 
   stop(): void {
     if (!this.move) return;
-    this.move.done();
+    const m = this.move;
     this.move = null;
+    m.done(false);
     this.wish = this.pose.range;
   }
 
@@ -292,7 +299,7 @@ export class View {
       this.frozen = null;
       this.pose = { ...b };
       this.wish = b.range;
-      m.done();
+      m.done(true);
     }
   }
 
@@ -374,7 +381,10 @@ export class View {
         p.lon = f.lon;
         lift = f.height;
       }
-    } else if (!this.frozen) lift += this.stage.ground(p.body, p.lat, p.lon);
+    } else {
+      const g = this.target(); // while the view is held still the map turns beneath it
+      lift += this.stage.ground(p.body, g.lat, g.lon);
+    }
     const { e, n, u } = eastNorthUp(p.lat, p.lon);
     const t = (this.follow ? p.tilt : Math.min(p.tilt, this.maxTilt(p.range))) * RAD;
     const h = p.heading * RAD;
@@ -382,11 +392,12 @@ export class View {
     const off = sub(mul(u, Math.cos(t)), mul(ahead, Math.sin(t)));
     let at = add(place(s, p.lat, p.lon, lift), mul(off, p.range));
     const up = add(mul(u, Math.sin(t)), mul(ahead, Math.cos(t)));
-    const spot = locate(s, at);
-    const floor = this.frozen ? 0 : this.stage.ground(p.body, spot.lat, spot.lon);
-    this.above = spot.height - floor;
+    const own = (d: V3): V3 => (this.frozen ? rotate(conj(this.stage.turn(p.body)), rotate(this.frozen, d)) : d);
+    const spot = locate(s, own(at));
+    this.above = spot.height - this.stage.ground(p.body, spot.lat, spot.lon);
     if (this.above < 2) {
-      at = add(at, mul(normal(spot.lat, spot.lon), 2 - this.above));
+      const n = normal(spot.lat, spot.lon);
+      at = add(at, mul(this.frozen ? rotate(conj(this.frozen), rotate(this.stage.turn(p.body), n)) : n, 2 - this.above));
       this.above = 2;
     }
     const back = off;
@@ -497,10 +508,14 @@ export class View {
 
   private listen(): void {
     const c = this.canvas;
+    let went = 0; // when the present journey was asked for by a click
     c.addEventListener("contextmenu", (e) => e.preventDefault());
     c.addEventListener("pointerdown", (e) => {
       this.touches.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
       if (this.busy && e.button === 0) return;
+      // the second press of a double click must not stop the journey the first one began
+      if (this.move && e.button === 0 && performance.now() - this.move.start < 600 && e.timeStamp - went < 500) return;
+      went = e.timeStamp;
       c.setPointerCapture(e.pointerId);
       this.stop();
       this.spin = { x: 0, y: 0 };
@@ -542,15 +557,14 @@ export class View {
     };
     c.addEventListener("pointerup", end);
     c.addEventListener("pointercancel", end);
-    c.addEventListener(
-      "wheel",
-      (e) => {
-        e.preventDefault();
-        const unit_ = e.deltaMode === 1 ? 18 : 1;
-        this.zoom(Math.exp(clamp(e.deltaY * unit_, -160, 160) * (e.ctrlKey ? 0.009 : 0.0021)), { x: e.offsetX, y: e.offsetY });
-      },
-      { passive: false },
-    );
+    const roll = (e: WheelEvent): void => {
+      e.preventDefault();
+      const unit_ = e.deltaMode === 1 ? 18 : 1;
+      const box = c.getBoundingClientRect(); // the pointer may be over a name, which lies above the picture
+      this.zoom(Math.exp(clamp(e.deltaY * unit_, -160, 160) * (e.ctrlKey ? 0.009 : 0.0021)), { x: e.clientX - box.left, y: e.clientY - box.top });
+    };
+    c.addEventListener("wheel", roll, { passive: false });
+    this.above_?.addEventListener("wheel", roll, { passive: false });
     const typing = (e: KeyboardEvent): boolean => {
       const t = e.target as HTMLElement | null;
       return !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);

@@ -60,7 +60,7 @@ export function goSite(id: string, range = 700): void {
   if (!s) return;
   game().set({ selection: { type: "site", id }, siteId: id });
   leaveFlight();
-  void game().engine?.view.go({ body: s.body, lat: s.latitude, lon: s.longitude, range, tilt: 62 }).then(() => setTimeout(() => {
+  void game().engine?.view.go({ body: s.body, lat: s.latitude, lon: s.longitude, range, tilt: 62 }).then((ok) => ok && setTimeout(() => {
     const { status, say } = game();
     if (status && status.body === s.body && status.range < 5e4 && status.sunHeight < -3) say(`It is night at ${s.name}.`, "plain", { label: "Bring the morning", run: () => void morning() });
   }, 400));
@@ -114,7 +114,7 @@ export function walk(body: string, lat: number, lon: number): void {
     const jump = (3.1 * 3.1) / (2 * engine.view.gravity);
     say(`W A S D to walk, drag to look, Space to jump. Here a jump takes you ${jump > 20 ? `${Math.round(jump)} m` : `${jump.toFixed(1)} m`} up.`);
   };
-  if (engine.view.pose.body !== body || engine.view.pose.range > 4000) void engine.view.go({ body, lat, lon, range: 160, tilt: 76 }).then(start);
+  if (engine.view.pose.body !== body || engine.view.pose.range > 4000) void engine.view.go({ body, lat, lon, range: 160, tilt: 76 }).then((ok) => { if (ok) start(); });
   else start();
 }
 
@@ -187,14 +187,18 @@ export async function beginPlacing(m: Making): Promise<void> {
   });
 }
 
+let building = false;
+
 export async function confirmPlacing(again = false): Promise<void> {
   const { making, placing, engine, set, say } = game();
-  if (!making || !placing || !engine) return;
+  if (!making || !placing || !engine || building) return; // a second click while the first is being built
+  building = true;
   const at = { east: placing.east, north: placing.north, heading: placing.heading, lift: placing.lift };
   const done = await attempt(async () => {
     if (making.moving) return patch<StructureRow>(`/structures/${making.moving.id}`, at);
     return post<StructureRow>("/structures", { site_id: placing.site.id, hangar_key: making.item?.key, sizes: making.sizes ?? {}, version_id: making.versionId, name: making.name, ...at });
   });
+  building = false;
   if (!done) return;
   await refresh("structures", "holdings", "state");
   if (again && !making.moving) {
@@ -352,8 +356,10 @@ export function watchEclipse(e: Eclipse): void {
   const { latitude: lat, longitude: lon } = e;
   setTime(e.et - 150);
   setClock(1, true);
-  void engine.view.go({ body: "earth", lat, lon, range: 300, tilt: 70 }).then(() => {
+  void engine.view.go({ body: "earth", lat, lon, range: 300, tilt: 70 }).then((ok) => {
+    if (!ok) return;
     setTime(e.et - 140);
+    engine.view.gravity = world("earth")?.surface_gravity ?? 9.81;
     engine.view.startWalk(lat, lon);
     game().set({ open: false, selection: null });
     const s = engine.sunFrom("earth", lat, lon);

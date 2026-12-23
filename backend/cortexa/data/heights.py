@@ -4,7 +4,8 @@ Every world uses one tile scheme (D-54): latitude/longitude, 2 x 1 tiles at leve
 A height tile is a 67 x 67 grid: 65 x 65 posts that land exactly on the tile's edges,
 plus one extra ring so that slopes agree across neighbouring tiles.
 
-Bytes: float32 lowest, float32 step, uint32 flags (1 = water mask follows), 67x67 uint16, [67x67 uint8 water]
+Bytes: float32 lowest, float32 step, uint32 flags (1 = water mask follows), 67x67 uint16,
+[67x67 uint8 water: 255 sea, 110 perhaps, 0 land]
 """
 
 from __future__ import annotations
@@ -17,16 +18,17 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 from cortexa.core.errors import NoData, Unavailable
-from cortexa.data import catalogue, downloads, tiling
+from cortexa.data import catalogue, downloads, shapes, tiling
 from cortexa.core.files import write_whole
 from cortexa.data.alone import Alone
 from cortexa.data.remote import Missing, Remote
 from cortexa.data.tilecache import TileCache
 
+PERHAPS = 110  # out of 255; the shader in packages/engine knows this number
 N = 65
 GRID = N + 2
 STRIP = 8  # tiles fetched together from a row-by-row archive file: same requests, eight times the ground
@@ -55,7 +57,7 @@ class Heights:
         self.cache, self.remote = cache, remote
         self._grids: dict[str, np.ndarray] = {}
         self._pyramids: dict[str, list[np.ndarray]] = {}
-        self._ocean: np.ndarray | None = None
+        self._sea: tuple[np.ndarray, np.ndarray, bool] | None = None
         self._alone, self._guard = Alone(), threading.Lock()
 
     # -- which source ------------------------------------------------------------
@@ -267,20 +269,50 @@ class Heights:
         return self._archive(entry, lat, lon, step)
 
     # -- the sea ------------------------------------------------------------------------
-    def _is_sea(self, lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
-        """Where ground below sea level is really under the sea: joined to the world ocean."""
-        if self._ocean is None:
-            g = self._grid(catalogue.entry("earth-etopo"))
-            marks, _ = ndimage.label(np.asarray(g) < 0)
-            sizes = np.bincount(marks.ravel())
-            sizes[0] = 0
-            sea = marks == sizes.argmax()
-            sea |= np.isin(marks, np.unique(marks[:, [0, -1]])) & (marks > 0)
-            self._ocean = ndimage.binary_dilation(sea, iterations=2)
-        rows, cols = self._ocean.shape
+    @property
+    def _outline(self) -> Path:
+        return self.folder.parent / "cover" / "cover-land.zip"
+
+    def _coast(self) -> tuple[np.ndarray, np.ndarray]:
+        """Two world maps: where water may be sea, and where the ground is surely on the land side of the coast."""
+        if self._sea is None or self._sea[2] != self._outline.exists():
+            everywhere = np.ones((3, 3), bool)
+            if self._outline.exists():
+                rows, cols = 3600, 7200
+                picture = Image.new("1", (cols, rows))
+                pen = ImageDraw.Draw(picture)
+                for rings in shapes.geometry(self._outline):
+                    for i, r in enumerate(rings):
+                        # the first ring is the coast; the ones after it are the waters it encloses
+                        pen.polygon([((x + 180) / 360 * cols, (90 - y) / 180 * rows) for x, y in r], fill=int(i == 0))
+                land = np.asarray(picture)
+                sea = ~land
+                marks, _ = ndimage.label(sea[840:1120, 4500:4720], everywhere)
+                sea[840:1120, 4500:4720] &= marks != marks[120, 120]  # the Caspian lies 28 m lower than the ocean
+                self._sea = ndimage.binary_dilation(sea, iterations=3), ndimage.binary_erosion(land), True
+            else:
+                g = np.asarray(self._grid(catalogue.entry("earth-etopo")))
+                marks, _ = ndimage.label(g < 0, everywhere)
+                sizes = np.bincount(marks.ravel())
+                sizes[0] = 0
+                sea = marks == sizes.argmax()
+                self._sea = ndimage.binary_dilation(sea, iterations=2), np.zeros_like(sea), False
+        return self._sea[0], self._sea[1]
+
+    def _is_sea(self, h: np.ndarray, lat: np.ndarray, lon: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Which of these heights are the sea, and which may be: noisy surveys put the water by the shore
+        a few metres up, and there the engine lets the colour of the picture decide.
+        The maps give the sea as zero, a little above it, or the depth of its bed."""
+        sea, land = self._coast()
+        rows, cols = sea.shape
         r = np.clip(((90 - lat) / 180 * rows).astype(int), 0, rows - 1)
         c = ((lon + 180) / 360 * cols).astype(int) % cols
-        return self._ocean[r, c]
+        # some surveys level the water by the shore to one height a little above zero; no ground is that flat
+        even = (h < 4) & (ndimage.maximum_filter(h, 3) - ndimage.minimum_filter(h, 3) < 0.02)
+        wet = (h <= 0.5) | (ndimage.binary_dilation(even) & (h < 4))
+        wet |= ndimage.binary_closing(np.pad(wet, 2, "edge"), np.ones((3, 3), bool), 2)[2:-2, 2:-2] & (h < 2)  # seams between surveys
+        near = sea[r, c] & (~land[r, c] | (h > -0.7))
+        return near & wet, near & ~wet & (h < 6)
 
     # -- tiles ----------------------------------------------------------------------------
     def tile(self, body: str, z: int, x: int, y: int) -> tuple[bytes, str] | None:
@@ -304,7 +336,8 @@ class Heights:
         return None
 
     def _tile_from(self, entry: dict[str, Any], z: int, x: int, y: int) -> bytes:
-        name = f"height:{entry['id']}"
+        kind = ("-tide" if self._outline.exists() else "-rough") if entry["body"] == "earth" else ""
+        name = f"heights{kind}:{entry['id']}"  # tiles kept from before the sea was level are left behind
         if hit := self.cache.get(name, z, x, y):
             return hit[0]
         strip = 1
@@ -332,15 +365,16 @@ class Heights:
         return answer
 
     def _encode(self, body: str, h: np.ndarray, lat: np.ndarray, lon: np.ndarray) -> bytes:
+        water = b""
+        if body == "earth" and h.min() < 6:
+            gla, glo = np.meshgrid(lat, (lon + 180) % 360 - 180, indexing="ij")
+            sure, perhaps = self._is_sea(h, gla, glo)
+            if sure.any() or perhaps.any():
+                h = np.where(sure, 0.0, h)  # the surface of the sea, not its bed
+                water = (sure * 255 + perhaps * PERHAPS).astype("u1").tobytes()
         low, high = float(h.min()), float(h.max())
         step = max((high - low) / 65535, 1e-4)
         q = np.rint((h - low) / step).astype("<u2")
-        water = b""
-        if body == "earth" and low < 0:
-            gla, glo = np.meshgrid(lat, (lon + 180) % 360 - 180, indexing="ij")
-            mask = (h < 0) & self._is_sea(gla, glo)
-            if mask.any():
-                water = mask.astype("u1").tobytes()
         return struct.pack("<ffI", low, step, 1 if water else 0) + q.tobytes() + water
 
     @staticmethod

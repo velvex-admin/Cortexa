@@ -86,6 +86,15 @@ export function App() {
       }).catch(() => begin(e));
     } else begin(e);
     if (!saved.welcomed) setWelcome(true);
+    e.onEdge = () => {
+      game().set({ clock: { rate: 1, playing: false } });
+      game().say("The positions of the worlds are known from 2000 to 2050. Time has stopped at the end of that.", "bad");
+    };
+  }, [playable, worlds]);
+
+  // the view is kept every 20 seconds and on leaving
+  useEffect(() => {
+    if (!engine) return;
     const keep = setInterval(() => void saveState(), 20000);
     const leave = (): void => void saveState();
     window.addEventListener("pagehide", leave);
@@ -93,7 +102,13 @@ export function App() {
       clearInterval(keep);
       window.removeEventListener("pagehide", leave);
     };
-  }, [playable, worlds]);
+  }, [engine]);
+  useEffect(() => {
+    if (engine && worlds) engine.setWorlds(worlds); // the list grows while the first download goes on
+  }, [engine, worlds]);
+  useEffect(() => {
+    if (engine) engine.covered = !!workshop; // the workshop hides the world: do not draw it meanwhile
+  }, [engine, workshop]);
 
   useEffect(() => {
     if (!engine || !held) return;
@@ -155,7 +170,7 @@ export function App() {
       else if (e.key === "h") setBare((b) => !b);
       else if (e.key === "[" && g.making) g.engine?.adjustPlacing({ heading: ((g.placing?.heading ?? 0) + 345) % 360 });
       else if (e.key === "]" && g.making) g.engine?.adjustPlacing({ heading: ((g.placing?.heading ?? 0) + 15) % 360 });
-      else if (e.key === "Enter" && g.making && g.placing) void confirmPlacing();
+      else if (e.key === "Enter" && g.making && g.placing && !e.repeat && (e.target as HTMLElement).tagName !== "BUTTON") void confirmPlacing();
       else if (/^[1-5]$/.test(e.key)) g.set({ mode: MODES[+e.key - 1]!.id, open: true });
     };
     window.addEventListener("keydown", k);

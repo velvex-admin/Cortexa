@@ -119,6 +119,10 @@ void main(){
   color = mix(color, uVeil.rgb, uVeil.a);
   slope *= 1.0 - uVeil.a;
   float water = uHasWater > 0.5 ? texture(uWater, sAt).r : 0.0;
+  if (water > 0.0 && water < 0.99) { // "perhaps": where the survey is unsure, the colour of the picture decides
+    float blue = ramp(0.55, 0.8, color.b / (color.g + 4e-4)) * ramp(1.1, 1.6, color.b / (color.r + 4e-4));
+    water = max((water - 0.43) / 0.57, min(1.0, water / 0.43) * blue);
+  }
 
   // close to the ground no photograph is sharp enough: a drawn grain takes over (illustrative)
   float near = uDetail * (1.0 - ramp(900.0, 5200.0, length(vRel)));
@@ -176,7 +180,7 @@ void main(){
     vec3 wave = (texture(uNoise, w / 37.0 + uTime * 0.011).rgb - 0.5) + (texture(uNoise, w / 11.0 - uTime * 0.023).rgb - 0.5);
     vec3 wn = normalize(up + (east * wave.g + north * wave.b) * 0.22 * calm);
     vec3 h = normalize(view + uSun);
-    float f = 0.02 + 0.98 * pow(1.0 - max(0.0, dot(wn, view)), 5.0);
+    float f = 0.02 + 0.98 * pow(max(0.0, 1.0 - max(0.0, dot(wn, view))), 5.0);
     float rough = mix(0.34, 0.16, calm);
     float spec = ggx(max(0.0, dot(wn, h)), rough) * f * max(0.0, level) * shadow;
     outc += water * (spec * exp(-uTau * 2.0) * open * 1.7 + f * uSkyLight * 0.9 * ramp(-0.05, 0.3, level) * open);
@@ -212,7 +216,7 @@ ${NOISE}
 float chapman(float x, float h, float c){
   float k = sqrt(x + h);
   if (c >= 0.0) return k / (k * c + 1.0) * exp(-h);
-  float x0 = sqrt(1.0 - c * c) * (x + h);
+  float x0 = max(1.0, sqrt(max(0.0, 1.0 - c * c)) * (x + h)); // straight through the middle of the world is still through the world
   return max(0.0, 2.0 * sqrt(x0) * exp(min(60.0, x - x0)) - k / (1.0 - k * c) * exp(-h));
 }
 vec3 toSun(vec3 p, float r){
@@ -327,6 +331,7 @@ void main(){
   c += texture2D(tColor, vUv + uTexel * vec2(-1.0, -1.0)).rgb + texture2D(tColor, vUv + uTexel * vec2(1.0, -1.0)).rgb;
   c += texture2D(tColor, vUv + uTexel * vec2(-1.0, 1.0)).rgb + texture2D(tColor, vUv + uTexel * vec2(1.0, 1.0)).rgb;
   c /= 8.0;
+  if (!(c.r + c.g + c.b >= 0.0)) c = vec3(0.0); // one bad pixel must not spread into a glare
   if (uFirst > 0.0) { float m = max(c.r, max(c.g, c.b)); c *= ramp(uFirst, uFirst * 2.4, m); c = min(c, vec3(24.0)); }
   gl_FragColor = vec4(c, 1.0);
 }
@@ -532,7 +537,7 @@ void main(){
   #include <logdepthbuf_fragment>
   float along = vAt.y, side = abs(vAt.x);
   float n = texture(uNoise, vec2(vAt.x * 0.4, along * 0.7 - uTime * 2.7)).r;
-  float core = ramp(1.0, 0.0, side) * pow(1.0 - along, 1.6);
+  float core = ramp(1.0, 0.0, side) * pow(max(0.0, 1.0 - along), 1.6);
   float diamonds = 1.0 + 0.5 * (1.0 - uThin) * cos(along * 46.0) * (1.0 - along);
   vec3 hot = mix(vec3(1.0, 0.55, 0.20), vec3(0.55, 0.66, 1.0), uThin * 0.75);
   vec3 c = mix(hot, vec3(1.0, 0.95, 0.85), core * core) * core * (0.55 + 0.9 * n) * diamonds;
