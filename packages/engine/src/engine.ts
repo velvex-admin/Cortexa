@@ -113,7 +113,7 @@ type Cloud = { day: string; exact: boolean; texture: THREE.Texture };
 const J2000_UNIX = 946727930.816; // TDB second 0 in Unix time, with the leap seconds in force since 2017
 
 interface Pass { n: number; show: boolean; now: number; sharp: number; part: "all" | "sun" | "sky"; jitter: [number, number]; disc: [number, number]; patch: [number, number]; lens: [number, number]; seed: number }
-const LITTER = { low: 0.4, medium: 1, high: 2 };
+const LITTER = { low: 0.3, medium: 1, high: 2 };
 const SKIN = { low: 512, medium: 1024, high: 2048 };
 
 export class Engine {
@@ -690,6 +690,8 @@ export class Engine {
       const works = this.works(id, g, k);
       const from = sub(lens.eye, k.p);
       g.shared.uThrift!.value = !this.pass && (this.quality.id === "low" || this.finish.light) ? 1 : 0;
+      // the last refuge of a slow computer: near ground in full only once the view rests
+      if (g.shared.uSoil!.value) g.shared.uHasSoil!.value = !this.pass && this.quality.id === "low" && this.finish.light && this.view.moving ? 0 : 1;
       const spot = v.target();
       const away = sub(place(g.shape, spot.lat, spot.lon), k.p);
       g.shared.uSoilWay!.value.z = Math.max(smooth(50, 62, Math.abs(k.lat)), smooth(2200, 3600, g.heightAt(k.lat, k.lon) + Math.abs(k.lat) * 25));
@@ -757,7 +759,7 @@ export class Engine {
     if (!s) {
       this.soils.set(id, "asked");
       const soil = soilOf(id, ICE.has(id));
-      void stack(this.skins, soil.layers, { low: 512, medium: 1024, high: 1024 }[this.quality.id], { low: 2, medium: 4, high: 8 }[this.quality.id]).then((m) => {
+      void stack(this.skins, soil.layers, { low: 512, medium: 1024, high: 1024 }[this.quality.id], { low: 1, medium: 4, high: 8 }[this.quality.id]).then((m) => {
         this.soils.set(id, m);
         this.wake(4);
       }).catch(() => setTimeout(() => this.soils.delete(id), 20000));

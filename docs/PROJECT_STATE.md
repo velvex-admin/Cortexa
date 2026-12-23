@@ -42,13 +42,14 @@ Version 1 is built and passes its tests in the development container, including 
 - Flight and journey formulas reproduce 7 textbook examples. Stress: Lamé's cylinder within 0.6 %.
 - Acceptance list (blueprint 21.3): A6 was judged by eye on screenshots, not by automatic comparison. A20 needs the owner. The rest have automated tests.
 
+- Update from 1.0.0 to 1.1.0 on an installed copy: 55 seconds here, self-test 7 of 7, all 20 standing structures renewed in place in about two minutes.
 - Version 1.1.0 found one more old fault while testing: after a direct jump to a very high place, such as the summit of Olympus Mons, the ground was not drawn. Corrected and tested.
 
 ## Known limits, stated plainly
 
 - **Close ground, stones, plants, roads, small craters, cloud shapes, fire and smoke are drawn,** not surveyed. The satellite picture, the heights and where the clouds are remain real.
 - **From a few hundred metres up, Earth's picture is still 10 m per pixel** and looks soft in the middle distance. Only finer pictures could change that.
-- **Version 1.1.0 needs more graphics power.** Without a graphics chip a picture takes up to twice as long as before. Cortexa then drops extras and sharpness while moving, and there is a "Light" setting.
+- **Version 1.1.0 needs more graphics power.** Drawn without a graphics chip, a moving picture near the ground takes 2 to 2.6 times as long as in 1.0.0 on "Balanced" and 1.6 times on "Light"; from orbit 1.2 times. Cortexa then drops extras and sharpness while moving, and there is a "Light" setting.
 
 - **Rockets and structures are generic.** Their figures are realistic, but they are nobody's real product.
 - **Launch calculation is simplified:** one point flying a gravity turn through standard air, no wind, no engine failures, no structural loads in flight. It is good for comparing places and loads, not for real engineering.
