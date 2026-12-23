@@ -278,7 +278,9 @@ def worlds(r: Request) -> list[dict[str, Any]]:
         w["height_levels"] = s.heights.max_level(w["id"])
         w["height_sources"] = [{k: e.get(k) for k in ("id", "title", "attribution", "resolution_m", "levels", "vertical", "notes")}
                                for e in s.heights.sources(w["id"])]
-        w["spin_rate"] = s.astro.constants(w["id"])["spin_rate"]
+        c = s.astro.constants(w["id"])
+        w["spin_rate"] = c["spin_rate"]
+        w["surface_gravity"] = c["gm"] / c["equatorial_radius"] ** 2
     return out
 
 
@@ -411,6 +413,11 @@ def names(r: Request, body: str, south: float, west: float, north: float, east: 
 def name(r: Request, id: int) -> dict[str, Any]:
     p = S(r).names.get(id)
     return {**p, "source": {k: catalogue.entry(p["source"])[k] for k in ("title", "attribution", "licence", "landing")}}
+
+
+@router.get("/sights")
+def sights(r: Request, body: str | None = None) -> list[dict[str, Any]]:
+    return S(r).names.sights(body)
 
 
 @router.get("/nearest")
@@ -759,6 +766,24 @@ class Label(BaseModel):
     label: str
 
 
+@router.get("/versions/compare")
+def version_compare(r: Request, a: str, b: str) -> dict[str, Any]:
+    with S(r).db.begin() as tx:
+        return assets.compare(tx, a, b)
+
+
+@router.get("/versions/{id}")
+def version(r: Request, id: str) -> dict[str, Any]:
+    with S(r).db.begin() as tx:
+        v = tx.need("asset_version", id)
+        return {**v, "name": tx.need("asset", v["asset_id"])["name"], "display": assets.file_of(tx, id, "display")}
+
+
+@router.post("/hangar/{key}/version")
+def hangar_version(r: Request, key: str, b: Sizes) -> dict[str, Any]:
+    return S(r).designs.hangar_version(key, b.sizes)
+
+
 @router.post("/versions/{id}/labels")
 def version_label(r: Request, id: str, b: Label) -> dict[str, bool]:
     with S(r).db.begin() as tx:
@@ -770,12 +795,6 @@ def version_label(r: Request, id: str, b: Label) -> dict[str, bool]:
 def version_restore(r: Request, id: str) -> dict[str, Any]:
     with S(r).db.begin() as tx:
         return assets.restore_to_draft(tx, id)
-
-
-@router.get("/versions/compare")
-def version_compare(r: Request, a: str, b: str) -> dict[str, Any]:
-    with S(r).db.begin() as tx:
-        return assets.compare(tx, a, b)
 
 
 @router.get("/versions/{id}/export/{kind}")

@@ -6,3 +6,4 @@ export type { Quality } from "./finish";
 export type { Pose } from "./view";
 export { AIRS } from "./air";
 export { offset, between, locate, place } from "./geo";
+export { Bench } from "./bench";

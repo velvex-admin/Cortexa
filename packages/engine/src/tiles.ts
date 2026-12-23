@@ -11,7 +11,7 @@ interface Wanted {
   done: (g: Got) => void;
 }
 
-const STREAMS = 3;
+const STREAMS = 4;
 const BATCH = 14;
 
 export class TileLoader {

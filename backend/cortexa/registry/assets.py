@@ -32,7 +32,7 @@ def create(
                   hangar_key=hangar_key, source=source, created_at=now_iso())
     if origin != "hangar":
         events.record(tx, "asset.created" if origin == "owner" else "asset.imported", project_id=project_id,
-                      subject_type="asset", subject_id=a["id"], name=a["name"], kind=kind)
+                      subject_type="asset", subject_id=a["id"], name=a["name"], design_kind=kind)
     return a
 
 

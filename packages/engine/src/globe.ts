@@ -51,7 +51,8 @@ export class Node {
     readonly parent: Node | null,
   ) {
     this.box = box(z, x, y);
-    this.measure(0, 0);
+    const h = this.heights();
+    this.measure(h ? Math.min(0, h.low) : 0, h ? h.high : 0);
   }
 
   /** Bounding ball for the ground between two heights. */
@@ -248,6 +249,8 @@ export class Globe {
       uSkyLight: { value: new THREE.Vector3() },
       uGain: { value: 1 },
       uTime: { value: 0 },
+      uFill: { value: 0 },
+      uGlim: { value: 0 },
       uVeil: { value: new THREE.Vector4(0, 0, 0, 0) },
     };
     this.tint = flat(tint);
@@ -500,36 +503,30 @@ export class Globe {
     const here = locate(this.shape, l.eye);
     const above = Math.max(1, here.height - this.heightAt(here.lat, here.lon));
     const next: Node[] = [];
-    const visit = (n: Node, seen: boolean): void => {
+    // Tiles are drawn at once at the size they should have, wearing the nearest coarser picture until their own
+    // arrives. So a journey from orbit to a street does not wait for every level in between.
+    const visit = (n: Node): void => {
       n.used = this.frame;
       const size = ((n.box.tall * Math.PI) / 180) * this.shape.a;
       const far = Math.max(above, len(sub(n.centre, l.eye)) - n.radius);
       const pixels = (size / far) * l.focal;
-      if (!n.ready) n.request(pixels);
-      if (pixels > l.detail && n.z < this.deepest && n.ready) {
+      if (pixels > l.detail && n.z < this.deepest) {
         if (!n.children) {
           n.children = kids(n.z, n.x, n.y).map(([z, x, y]) => new Node(this, z, x, y, n));
           this.count += n.children.length;
         }
-        const looks = n.children.map((c) => this.visible(c, l, horizon));
-        let whole = true;
-        n.children.forEach((c, i) => {
-          if (!looks[i]) return;
-          c.used = this.frame;
-          if (!c.ready) {
-            c.request(pixels);
-            if (!c.ready) whole = false;
-          }
-        });
-        if (whole) {
-          n.children.forEach((c, i) => looks[i] && visit(c, true));
-          return;
-        }
+        // every third level is a safety net under the fine tiles; the rest are fetched when nothing else waits
+        if (!n.ready && (n.z % 3 === 0 || this.loader.busy < 12)) n.request(n.z % 3 === 0 ? 1e7 - n.z : 1 / (1 + n.z));
+        for (const c of n.children) if (this.visible(c, l, horizon)) visit(c);
+        return;
+      }
+      if (!n.ready) {
+        n.request(pixels);
         this.settled = false;
-      } else if (!n.ready) this.settled = false;
-      if (seen && (n.ready || n.z === 0)) next.push(n);
+      }
+      next.push(n);
     };
-    for (const r of this.roots) if (this.visible(r, l, horizon)) visit(r, true);
+    for (const r of this.roots) if (this.visible(r, l, horizon)) visit(r);
     const keep = new Set(next);
     for (const n of this.shown) if (!keep.has(n)) n.mesh?.removeFromParent();
     for (const n of next) {

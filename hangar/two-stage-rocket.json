@@ -10,7 +10,7 @@
    "size": {
     "label": "Size",
     "value": 1,
-    "unit": "\u00d7",
+    "unit": "×",
     "min": 0.5,
     "max": 2.4,
     "step": 0.1
@@ -301,7 +301,8 @@
      "propellant_kg": "300000*size**3",
      "thrust_vac_n": "6100000*size**3",
      "thrust_sea_n": "5600000*size**3",
-     "isp_vac_s": 309
+     "isp_vac_s": 309,
+     "separates_at_m": "31.2*size"
     },
     {
      "dry_kg": "6000*size**3",

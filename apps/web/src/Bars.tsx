@@ -1,0 +1,290 @@
+/** Everything along the edges: search, projects, time, and the controls that appear while placing or flying. */
+
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Footprints, Home, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, Sunrise, Sunset, X, ZoomIn, ZoomOut } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, setClock, setTime, sun, travel, visit, world } from "./actions";
+import { type Eclipse, type Found, type Project, get, post, query } from "./api";
+import { RATES, distance, num, place, span, speed, toDate, toEt } from "./format";
+import { game, useGame } from "./store";
+import { Ask, Button, IconButton } from "./ui";
+import { useAppState } from "./worlds";
+
+export function TopBar() {
+  const { data } = useAppState();
+  const project = useGame((s) => s.project);
+  const [menu, setMenu] = useState(false);
+  const [naming, setNaming] = useState(false);
+  const active = data?.projects.find((p) => p.id === project);
+  return (
+    <header className="top">
+      <button type="button" className="brand" onClick={home} title="Your solar system">
+        <Mark />Cortexa
+      </button>
+      <div className="project">
+        <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu}>{active?.name ?? "Choose a project"}<ChevronDown size={15} /></button>
+        {menu ? (
+          <div className="menu" onMouseLeave={() => setMenu(false)}>
+            {data?.projects.filter((p) => p.status !== "archived").map((p) => <button type="button" key={p.id} className={p.id === project ? "on" : ""} onClick={() => (setMenu(false), void openProject(p.id))}>{p.name}<small>{p.description}</small></button>)}
+            <button type="button" className="new" onClick={() => (setMenu(false), setNaming(true))}><Plus size={15} />New project</button>
+          </div>
+        ) : null}
+      </div>
+      <SearchBox />
+      <div className="tools">
+        {data && !data.online ? <span className="chip still" title="Only what is stored on this computer is shown"><CloudOff size={14} />Offline</span> : null}
+        <IconButton label="Home: your solar system" onClick={home}><Home size={18} /></IconButton>
+        <IconButton label="Take a picture" onClick={() => game().set({ photo: true })}><Camera size={18} /></IconButton>
+        <IconButton label="Settings" onClick={() => game().set({ settings: "display" })}><Settings size={18} /></IconButton>
+      </div>
+      {naming ? <Ask title="New project" note="A project holds sites, designs and tests that belong together." action="Create" onClose={() => setNaming(false)} onDone={async (name) => {
+        const p = await attempt(() => post<Project>("/projects", { name }));
+        if (p) { await refresh("state"); await openProject(p.id, false); }
+      }} /> : null}
+    </header>
+  );
+}
+
+export function Mark() {
+  return (
+    <svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true">
+      <circle cx="32" cy="32" r="13" fill="#eec07c" /><path d="M32 19a13 13 0 0 1 0 26 17 17 0 0 0 0-26z" fill="#a4663a" />
+      <ellipse cx="32" cy="32" rx="27" ry="9" fill="none" stroke="currentColor" strokeWidth="2.6" transform="rotate(-24 32 32)" strokeDasharray="56 15 200" />
+    </svg>
+  );
+}
+
+function SearchBox() {
+  const [text, setText] = useState("");
+  const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(0);
+  const field = useRef<HTMLInputElement>(null);
+  const { data = [] } = useQuery({ queryKey: ["search", text], queryFn: () => get<Found[]>(`/search?${query({ q: text })}`), enabled: text.trim().length > 1, placeholderData: (o) => o });
+  useEffect(() => {
+    const k = (e: KeyboardEvent): void => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName);
+      if ((e.key === "/" && !typing) || (e.key === "k" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); field.current?.focus(); }
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
+  const pick = (f: Found): void => {
+    setOpen(false); setText(""); field.current?.blur();
+    if (f.type === "world") travel(String(f.id));
+    else if (f.type === "site") goSite(String(f.id));
+    else if (f.type === "place") void goPlace(Number(f.id));
+    else if (f.type === "design") game().set({ workshop: String(f.id) });
+    else void openProject(String(f.id));
+  };
+  const shown = open && text.trim().length > 1;
+  return (
+    <div className="search">
+      <Search size={16} />
+      <input ref={field} value={text} placeholder="Find any place, world or design" aria-label="Search" onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)} onChange={(e) => (setText(e.target.value), setIndex(0), setOpen(true))}
+        onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setIndex(Math.min(index + 1, data.length - 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setIndex(Math.max(0, index - 1)); } else if (e.key === "Enter" && data[index]) pick(data[index]); else if (e.key === "Escape") { setText(""); field.current?.blur(); } }} />
+      <kbd>/</kbd>
+      {shown ? <div className="found">{data.length ? data.map((f, i) => <button type="button" key={`${f.type}${f.id}`} className={i === index ? "on" : ""} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(f)}><span>{f.name}</span><small>{[f.kind, f.body && f.type !== "world" ? world(f.body)?.name : "", f.region].filter(Boolean).join(" · ")}</small></button>) : <p>Nothing by that name.</p>}</div> : null}
+    </div>
+  );
+}
+
+export function TimeBar() {
+  const status = useGame((s) => s.status);
+  const { playing, rate } = useGame((s) => s.clock);
+  const [picking, setPicking] = useState(false);
+  if (!status) return null;
+  const at = RATES.findIndex((r) => r.rate >= Math.abs(rate));
+  const i = at < 0 ? RATES.length - 1 : at;
+  const d = toDate(status.time);
+  const faster = (by: number): void => {
+    const n = Math.max(0, Math.min(RATES.length - 1, i + by));
+    setClock(RATES[n]!.rate * Math.sign(rate || 1), true);
+  };
+  const live = Math.abs(status.time - toEt(new Date())) < 90 && rate === 1;
+  return (
+    <div className="time">
+      <IconButton label={rate < 0 ? "Slower backwards" : "Slower"} onClick={() => (rate <= 1 ? setClock(-Math.max(60, Math.abs(rate) * (rate < 0 ? 10 : 1)), true) : faster(-1))}><Rewind size={17} /></IconButton>
+      <IconButton label={playing ? "Pause" : "Play"} onClick={() => setClock(rate, !playing)}>{playing ? <Pause size={18} /> : <Play size={18} />}</IconButton>
+      <IconButton label="Faster" onClick={() => (rate < 0 ? setClock(1, true) : faster(1))}><FastForward size={17} /></IconButton>
+      <button type="button" className="date" onClick={() => setPicking(!picking)} title="Go to another date">
+        <b>{d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</b>
+        <span>{d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>
+        <small>{status.waiting ? "Working out positions" : !playing ? "Paused" : live ? "Now" : `${rate < 0 ? "Backwards, " : ""}${RATES[i]!.label.toLowerCase()}`}</small>
+      </button>
+      {!live ? <Button small kind="quiet" onClick={() => { setTime(toEt(new Date())); setClock(1, true); }}>Now</Button> : null}
+      {picking ? <DateMenu onClose={() => setPicking(false)} /> : null}
+    </div>
+  );
+}
+
+function DateMenu({ onClose }: { onClose: () => void }) {
+  const status = useGame((s) => s.status)!;
+  const { data } = useQuery({ queryKey: ["eclipses", Math.round(status.time / 86400)], queryFn: () => get<Eclipse[]>(`/eclipses?et=${status.time}&days=900`), staleTime: Infinity });
+  const d = toDate(status.time);
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  return (
+    <div className="menu up">
+      <label className="field">Date and time<input type="datetime-local" min="2000-01-02T00:00" max="2049-12-30T00:00" defaultValue={local} onChange={(e) => e.target.value && setTime(toEt(new Date(e.target.value)))} /></label>
+      {status.body !== "sun" && status.range < 3e7 ? <div className="pair"><Button small onClick={() => (void sun(false), onClose())}><Sunrise size={15} />Next sunrise</Button><Button small onClick={() => (void sun(true), onClose())}><Sunset size={15} />Next sunset</Button></div> : null}
+      <h3>Coming eclipses</h3>
+      {data?.slice(0, 5).map((e) => (
+        <button type="button" key={e.et} onClick={() => { onClose(); setTime(e.et - 420); setClock(60, true); visit("earth", e.lat ?? 0, e.lon ?? 0, 9e6, 0); }}>
+          {new Date(e.utc).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+          <small>{e.kind ?? e.type} · {place(e.lat ?? 0, e.lon ?? 0, 0)}</small>
+        </button>
+      )) ?? <span className="spin" />}
+    </div>
+  );
+}
+
+export function PlacingBar() {
+  const { making, placing, engine } = useGame();
+  if (!making || !placing || !engine) return null;
+  const turn = (by: number): void => engine.adjustPlacing({ heading: (((placing.heading + by) % 360) + 360) % 360 });
+  return (
+    <div className="placing" role="toolbar" aria-label="Placing">
+      <div>
+        <b>{making.name}</b>
+        <small className={placing.ok ? "good" : "warn"}>{placing.ok ? `Ground slopes ${num(placing.slope, 1)}°` : `Steep here: ${num(placing.slope, 1)}°. It will stand on a plinth.`} · {num(Math.hypot(placing.east, placing.north))} m from {placing.site.name}</small>
+      </div>
+      <IconButton label="Turn left" onClick={() => turn(-15)}><RotateCcw size={18} /></IconButton>
+      <output>{Math.round(placing.heading)}°</output>
+      <IconButton label="Turn right" onClick={() => turn(15)}><RotateCw size={18} /></IconButton>
+      <label className="lift">Raise<input type="number" min={0} max={500} step={1} value={placing.lift} onChange={(e) => engine.adjustPlacing({ lift: Math.max(0, +e.target.value || 0) })} /> m</label>
+      <Button kind="quiet" onClick={cancelPlacing}>Cancel</Button>
+      {!making.moving ? <Button onClick={() => void confirmPlacing(true)}>Build and place another</Button> : null}
+      <Button kind="main" onClick={() => void confirmPlacing()}><Check size={16} />{making.moving ? "Move it here" : "Build here"}</Button>
+      <p>{placing.set ? "Click elsewhere to change the spot." : "Move the pointer to choose a spot, then click. Drag to look around."}</p>
+    </div>
+  );
+}
+
+const PHASE = { waiting: "On the pad", climbing: "Climbing", coasting: "Coasting up", orbit: "In orbit", down: "Back down" };
+
+export function FlightBar() {
+  const flight = useGame((s) => s.flight);
+  const now = useGame((s) => s.status?.flight);
+  const following = useGame((s) => s.status?.following);
+  const { playing, rate } = useGame((s) => s.clock);
+  const engine = useGame((s) => s.engine);
+  if (!flight || !engine) return null;
+  const f = flight.show.file;
+  const climb = f.series.t.at(-1)!;
+  const end = climb + (f.coast_seconds ?? 0) + (f.orbit_seconds ? f.orbit_seconds * 0.6 : 0);
+  const t = now?.t ?? 0;
+  const stage = now && f.series.stage.length ? now.stage + 1 : 1;
+  return (
+    <div className="flight">
+      <div className="flight-head">
+        <div><b>{flight.show.name}</b><small>{flight.test.lock.site.name} · {now ? PHASE[now.phase] : ""}</small></div>
+        <dl>
+          <div><dt>Height</dt><dd>{distance(now?.height ?? 0)}</dd></div>
+          <div><dt>Speed</dt><dd>{now?.phase === "climbing" || now?.phase === "waiting" ? speed(now.speed) : "–"}</dd></div>
+          <div><dt>Push</dt><dd>{num(now?.g ?? 0, 1)} g</dd></div>
+          <div><dt>Downrange</dt><dd>{distance(now?.downrange ?? 0)}</dd></div>
+          <div><dt>Stage</dt><dd>{stage}</dd></div>
+        </dl>
+        <IconButton label="Leave the flight" onClick={() => { leaveFlight(); game().set({ mode: "test", open: true, testId: flight.test.id }); }}><X size={18} /></IconButton>
+      </div>
+      <input className="scrub" type="range" aria-label="Flight time" min={-10} max={end} step={0.5} value={Math.min(end, t)} style={{ "--at": `${((Math.min(end, t) + 10) / (end + 10)) * 100}%` } as React.CSSProperties} onChange={(e) => setTime(flight.show.liftoff + +e.target.value)} />
+      <div className="flight-foot">
+        <IconButton label={playing ? "Pause" : "Play"} onClick={() => setClock(rate, !playing)}>{playing ? <Pause size={18} /> : <Play size={18} />}</IconButton>
+        <span className="clock">{t < 0 ? "Lift-off in" : "After lift-off"} {span(Math.abs(t))}</span>
+        <div className="seg" role="group" aria-label="Speed of time">{[1, 5, 20, 100].map((r) => <button type="button" key={r} aria-pressed={rate === r} onClick={() => setClock(r, true)}>{r}×</button>)}</div>
+        <div className="seg" role="group" aria-label="Where to watch from">
+          <button type="button" aria-pressed={!!following && (engine.view.pose.range < 3000)} onClick={() => engine.followFlight()}>Beside it</button>
+          <button type="button" aria-pressed={!!following && engine.view.pose.range >= 3000} onClick={() => engine.followFlight(60000)}>From afar</button>
+          <button type="button" aria-pressed={!following && engine.view.pose.range < 1e5} onClick={() => { engine.view.follow = null; visitPad(); }}>The pad</button>
+          <button type="button" aria-pressed={!following && engine.view.pose.range >= 1e5} onClick={() => { engine.view.follow = null; const w = world(flight.show.body)!; const g = engine.view.target(); void engine.view.go({ body: flight.show.body, lat: g.lat, lon: g.lon, range: w.radii[0] * 2.4 }); }}>From space</button>
+        </div>
+      </div>
+    </div>
+  );
+  function visitPad(): void {
+    const s = flight!.test.lock.site;
+    void engine!.view.go({ body: s.body, lat: s.latitude, lon: s.longitude, range: 900, tilt: 84, heading: engine!.view.pose.heading });
+  }
+}
+
+/** Bottom right: where the camera is and how sharp the ground picture can get here. */
+export function Where() {
+  const s = useGame((g) => g.status);
+  const clouds = useGame((g) => g.clouds);
+  const engine = useGame((g) => g.engine);
+  if (!s || !engine) return null;
+  const w = world(s.body);
+  const layers = w?.surface.color?.layers ?? [];
+  const layer = layers.find((l) => s.pictureLevel >= l.levels[0] && s.pictureLevel <= l.levels[1]) ?? layers[0];
+  const perPixel = w && s.pictureLevel >= 0 ? (Math.PI * w.radii[0]) / 2 ** s.pictureLevel / 256 : 0;
+  return (
+    <div className="where">
+      {s.enlarged ? <span className="chip still" title="At true size every world would be a speck. Settings can switch this off.">Worlds drawn larger</span> : null}
+      {s.drawnDetail ? <span className="chip still" title="No picture of the ground is this sharp. The fine grain is drawn.">Fine ground is drawn</span> : null}
+      {s.body === "earth" && clouds && s.range < 5e7 ? <span className="chip still" title="From NASA's daily satellite pictures">Clouds of {new Date(clouds.day).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span> : null}
+      <button type="button" className="fix" onClick={() => game().set({ selection: { type: "world", id: s.body } })}>
+        <b>{w?.name}</b>
+        <span>{s.range < (w?.radii[0] ?? 0) * 3 && s.body !== "sun" ? place(s.lat, s.lon) : `${distance(s.range)} away`}</span>
+        {s.range < 3e6 && w?.solid ? <span>{distance(s.above)} up</span> : null}
+        {layer && perPixel && s.range < 3e6 ? <small>{s.loading ? "Sharpening" : `${layer.publisher ?? layer.title}, ${distance(Math.max(perPixel, layer.resolution_m || 0))} per pixel`}</small> : null}
+      </button>
+      <div className="stack">
+        <IconButton label="Closer" onClick={() => engine.view.zoom(0.55)}><ZoomIn size={17} /></IconButton>
+        <IconButton label="Further away" onClick={() => engine.view.zoom(1.8)}><ZoomOut size={17} /></IconButton>
+        <IconButton label="North up" onClick={() => engine.view.northUp()}><Compass size={17} style={{ transform: `rotate(${-s.heading - 45}deg)` }} /></IconButton>
+      </div>
+    </div>
+  );
+}
+
+export function WalkBar() {
+  const walking = useGame((s) => s.status?.walking);
+  const engine = useGame((s) => s.engine);
+  if (!walking || !engine) return null;
+  return (
+    <div className="walkbar">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span><span><kbd>Shift</kbd> run</span><span><kbd>Space</kbd> jump</span><span>Drag to look</span>
+      <Button small kind="main" onClick={() => engine.view.jump()}>Jump</Button>
+      <Button small onClick={() => engine.view.endWalk()}><Footprints size={15} />Stop walking</Button>
+    </div>
+  );
+}
+
+export function PhotoBar() {
+  const photo = useGame((s) => s.photo);
+  const engine = useGame((s) => s.engine);
+  const qc = useQueryClient();
+  const [big, setBig] = useState(2);
+  if (!photo || !engine) return null;
+  const take = (): void => void attempt(async () => {
+    const b = await engine.photograph(big);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = `Cortexa ${world(game().status?.body ?? "")?.name ?? ""} ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+    game().say("The picture is in your Downloads folder.", "good");
+    void qc;
+  });
+  return (
+    <div className="photobar">
+      <div className="seg" role="group" aria-label="Size">{([[1, "Screen size"], [2, "Twice as sharp"], [3, "Poster"]] as const).map(([v, n]) => <button type="button" key={v} aria-pressed={big === v} onClick={() => setBig(v)}>{n}</button>)}</div>
+      <Button kind="main" onClick={take}><Camera size={16} />Take the picture</Button>
+      <Button kind="quiet" onClick={() => game().set({ photo: false })}>Done</Button>
+    </div>
+  );
+}
+
+export function Toasts() {
+  const { toasts, dismiss } = useGame();
+  return (
+    <div className="toasts" role="status">
+      {toasts.map((t) => (
+        <div key={t.id} className={`toast ${t.tone}`}>
+          <span>{t.text}</span>
+          {t.action ? <Button small onClick={() => (t.action!.run(), dismiss(t.id))}>{t.action.label}</Button> : null}
+          <IconButton label="Dismiss" onClick={() => dismiss(t.id)}><X size={14} /></IconButton>
+        </div>
+      ))}
+    </div>
+  );
+}

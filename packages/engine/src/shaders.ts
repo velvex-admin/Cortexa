@@ -98,6 +98,8 @@ uniform vec3 uTau;            // how strongly the air reddens low sunlight
 uniform vec3 uSkyLight;
 uniform float uGain;
 uniform float uTime;
+uniform float uFill;
+uniform float uGlim;           // starlight, so that a night on the ground is not black
 uniform vec4 uVeil;           // colour of a closed cloud deck, and how closed it is
 
 float ggx(float nh, float rough){ float a = rough * rough; float d = nh * nh * (a * a - 1.0) + 1.0; return a * a / (3.14159 * d * d); }
@@ -118,13 +120,17 @@ void main(){
   float water = uHasWater > 0.5 ? texture(uWater, sAt).r : 0.0;
 
   // close to the ground no photograph is sharp enough: a drawn grain takes over (illustrative)
-  float near = uDetail * (1.0 - ramp(500.0, 2600.0, length(vRel)));
+  float near = uDetail * (1.0 - ramp(900.0, 5200.0, length(vRel)));
   if (near > 0.0 && water < 0.5) {
     vec2 q = vec2(dot(vRel, uEast), dot(vRel, uNorth));
     vec3 a = texture(uNoise, q / 9.0).rgb - 0.5, b = texture(uNoise, q / 61.0 + 0.37).rgb - 0.5, c = texture(uNoise, q / 420.0 + 0.71).rgb - 0.5;
-    float f1 = near * (1.0 - ramp(20.0, 160.0, length(vRel))), f2 = near * (1.0 - ramp(150.0, 900.0, length(vRel)));
-    color *= 1.0 + a.r * 0.75 * f1 + b.r * 0.6 * f2 + c.r * 0.45 * near;
-    slope += a.gb * 0.9 * f1 + b.gb * 0.55 * f2 + c.gb * 0.3 * near;
+    float f1 = near * (1.0 - ramp(25.0, 220.0, length(vRel))), f2 = near * (1.0 - ramp(250.0, 1700.0, length(vRel)));
+    // ragged instead of blurred edges between the picture's own pixels
+    vec2 stray = (c.gb * 2.0 + b.gb * 1.6) * near / 256.0;
+    vec3 loose = texture(uColor, uColorAt.xy + vGrid * uColorAt.zw + stray).rgb;
+    color = mix(color, loose, 0.8 * near);
+    color *= 1.0 + a.r * 0.8 * f1 + b.r * 0.75 * f2 + c.r * 0.5 * near;
+    slope += a.gb * 0.9 * f1 + b.gb * 0.6 * f2 + c.gb * 0.3 * near;
   }
 
   float level = dot(up, uSun);
@@ -158,7 +164,7 @@ void main(){
   } else {
     light = vec3(pow(mu0, 0.86) * pow(mu, 0.16) * 1.12);
   }
-  light *= open;
+  light = light * open + uFill + uGlim * vec3(0.7, 0.85, 1.2) * (0.6 + 0.4 * dot(n, up));
   vec3 outc = color * light * uGain;
 
   if (water > 0.02 && level > -0.08) {
@@ -175,7 +181,8 @@ void main(){
   if (uHasNight > 0.5) {
     vec3 lamp = texture(uNight, uNightAt.xy + vGrid * uNightAt.zw).rgb;
     lamp = max(lamp - vec3(0.045, 0.05, 0.10), 0.0);
-    outc += lamp * vec3(1.35, 1.05, 0.72) * 1.9 * ramp(0.06, -0.14, level);
+    // one pixel of that map is half a kilometre: close up it would paint whole fields with light
+    outc += lamp * vec3(1.35, 1.05, 0.72) * mix(0.10, 1.9, ramp(4.0e3, 1.2e5, far)) * ramp(0.06, -0.14, level);
   }
   gl_FragColor = vec4(outc, 1.0);
 }
@@ -383,7 +390,7 @@ void main(){
   float u = 0.5 - atan(d.y, d.x) * 0.159155;
   vec2 at = vec2(u, 0.5 - asin(clamp(d.z, -1.0, 1.0)) * 0.31831);
   vec3 c = textureLod(uMap, at, 0.0).rgb;
-  gl_FragColor = vec4(c * (0.05 + 0.30 * c) * uShow, 1.0);
+  gl_FragColor = vec4(c * (0.045 + 0.20 * c) * uShow, 1.0);
 }
 `;
 

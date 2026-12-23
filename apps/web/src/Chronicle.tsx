@@ -1,0 +1,66 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { attempt, goSite, refresh, world } from "./actions";
+import { type Event, get, post, query } from "./api";
+import { game, useGame } from "./store";
+import { Ask, Button, Empty } from "./ui";
+
+function words(e: Event): string {
+  const p = e.payload;
+  switch (e.kind) {
+    case "project.created": return `${p.name} began`;
+    case "site.claimed": return `${p.name} claimed on ${p.body_name}`;
+    case "site.renamed": return `${p.before} is now called ${p.name}`;
+    case "site.released": return `${p.name} given up`;
+    case "structure.installed": return `${p.name} built at ${p.site}`;
+    case "structure.updated": return `${p.name} at ${p.site} swapped for version ${p.version_number}`;
+    case "structure.removed": return `${p.name} removed from ${p.site}`;
+    case "version.saved": case "version.committed": return `${p.name ?? "Design"} saved as version ${p.number ?? p.version_number ?? ""}${p.message ? `: ${p.message}` : ""}`;
+    case "flight.flown": return `${p.vehicle} launched from ${p.site}. ${p.summary}`;
+    case "transfer.planned": return `Journey planned from ${p.origin_name} to ${p.target_name}. ${p.summary}`;
+    case "stress.tested": return `${p.title} tested. ${p.summary}`;
+    case "mission.created": return `Mission planned: ${p.name}`;
+    case "note.written": return p.text as string;
+    default: return p.name ? `${p.name}: ${e.kind.replace(".", " ")}` : e.kind.replace(".", " ");
+  }
+}
+
+export function Chronicle() {
+  const project = useGame((s) => s.project);
+  const [all, setAll] = useState(false);
+  const [writing, setWriting] = useState(false);
+  const { data = [] } = useQuery({ queryKey: ["chronicle", all ? null : project], queryFn: () => get<Event[]>(`/chronicle?${query({ project_id: all ? null : project })}`) });
+  const days = new Map<string, Event[]>();
+  for (const e of data) {
+    const d = new Date(e.at).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    days.set(d, [...(days.get(d) ?? []), e]);
+  }
+  const open = (e: Event): void => {
+    if (e.subject_type === "site") goSite(e.subject_id!);
+    else if (e.payload.site_id && e.subject_type === "installation") goSite(e.payload.site_id);
+    else if (e.subject_type === "experiment") game().set({ mode: "test", testId: e.subject_id });
+    else if (e.subject_type === "mission") game().set({ mode: "missions", missionId: e.subject_id });
+    else if (e.subject_type === "asset") game().set({ workshop: e.subject_id });
+  };
+  return (
+    <>
+      <h2>Chronicle</h2>
+      <p className="muted">The story of your solar system. It writes itself and cannot be rewritten.</p>
+      <div className="seg"><button type="button" aria-pressed={!all} onClick={() => setAll(false)}>This project</button><button type="button" aria-pressed={all} onClick={() => setAll(true)}>Everything</button></div>
+      <div className="actions"><Button onClick={() => setWriting(true)}>Write a note</Button></div>
+      {[...days].map(([d, list]) => (
+        <section key={d} className="days">
+          <h3>{d}</h3>
+          {list.map((e) => (
+            <button type="button" key={e.id} className={`event ${e.kind.replace(".", "-")} ${e.first ? "first" : ""}`} onClick={() => open(e)}>
+              <time>{new Date(e.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</time>
+              <span>{e.first ? <b>{e.first.replace(/\b(mercury|venus|earth|moon|mars|pluto)\b/, (x) => world(x)?.name ?? x)}</b> : null}{words(e)}</span>
+            </button>
+          ))}
+        </section>
+      ))}
+      {!data.length ? <Empty title="Nothing has happened yet" /> : null}
+      {writing ? <Ask title="Write a note" area action="Add to the chronicle" onClose={() => setWriting(false)} onDone={async (text) => { await attempt(() => post("/notes", { text, project_id: project })); await refresh("chronicle"); }} /> : null}
+    </>
+  );
+}

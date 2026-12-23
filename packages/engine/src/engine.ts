@@ -104,7 +104,7 @@ export interface Options {
 
 type Cloud = { day: string; exact: boolean; texture: THREE.Texture };
 
-const J2000_UNIX = 946727935.816; // TDB second 0 in Unix time
+const J2000_UNIX = 946727930.816; // TDB second 0 in Unix time, with the leap seconds in force since 2017
 
 export class Engine {
   readonly renderer: THREE.WebGLRenderer;
@@ -459,7 +459,7 @@ export class Engine {
       const d = len(at);
       const r = w.radii[0];
       const px = (r / d) * focal;
-      const least = w.class === "star" ? 13 : w.class === "giant" ? 9 : w.class === "moon" ? 0 : w.class === "dwarf" ? 4 : 5.5;
+      const least = w.class === "star" ? 13 : w.class === "giant" ? 15 : w.class === "moon" ? 0 : w.class === "dwarf" ? 6 : 9;
       const scale = Math.max(1, (least * wide) / px);
       if (scale > 1.02) this.enlargedNow = true;
       seen.push({ id: w.id, at, r: r * scale, d, scale });
@@ -560,6 +560,8 @@ export class Engine {
     u.uSunAngle!.value = 695700e3 / dist;
     u.uEye!.value.set(...lens.eye);
     u.uTime!.value = time;
+    u.uFill!.value = s.scale > 1.02 ? 0.16 : 0; // worlds drawn larger are symbols: their night side stays visible
+    u.uGlim!.value = id === this.view.pose.body ? 0.022 * (1 - smooth(2e4, 4e5, this.view.above)) : 0;
     // other worlds near enough to throw a shadow here
     const w = this.worlds.get(id)!;
     const family = [...this.worlds.values()].filter((o) => o.id !== id && o.class !== "star" && (o.parent === id || o.id === w.parent || (w.parent !== "sun" && o.parent === w.parent)));
@@ -783,9 +785,9 @@ export class Engine {
     if (air) this.fill.color.setRGB(air.sky[0], air.sky[1], air.sky[2]).multiplyScalar(3.4);
     else this.fill.color.setRGB(0.05, 0.05, 0.055);
     this.fill.groundColor.setRGB(0.22, 0.2, 0.18).multiplyScalar(air ? 0.7 * soft : 0.8 * lit);
-    this.fill.intensity = air ? Math.max(0.05, soft) : 1;
+    this.fill.intensity = air ? Math.max(0.09, soft) : 1;
     this.fill.position.set(...up);
-    this.scene.environmentIntensity = air ? 0.05 + 0.5 * soft : 0.06 + 0.1 * lit;
+    this.scene.environmentIntensity = air ? 0.07 + 0.5 * soft : 0.06 + 0.1 * lit;
     this.scene.environmentRotation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...up), new THREE.Vector3(0, 1, 0)));
     const near = any && v.pose.range < 9000;
     this.light.castShadow = near && lit > 0;
@@ -906,7 +908,7 @@ export class Engine {
       for (const x of this.sites) {
         if (x.body !== focus) continue;
         const p = put(x.lat, x.lon);
-        if (p && !(v.walk && p.d < 400)) marks.push({ id: `site:${x.id}`, kind: "site", text: x.name, x: p.x, y: p.y, weight: 150 - p.d / 1e9 });
+        if (p && p.d > 1400) marks.push({ id: `site:${x.id}`, kind: "site", text: x.name, x: p.x, y: p.y, weight: 150 - p.d / 1e9 });
       }
       if (this.pin && this.pin.body === focus) {
         const p = put(this.pin.lat, this.pin.lon);
@@ -1256,6 +1258,30 @@ export class Engine {
   /** For the automatic tests. */
   get probe(): { status: Status | null; pose: Pose; idle: boolean; failures: number; structures: number; info: unknown } {
     return { status: this.status, pose: this.view.pose, idle: this.loader.busy === 0 && this.dirty === 0, failures: this.loader.failures, structures: [...this.standing.values()].filter((s) => s.body && s.root.parent).length, info: this.renderer.info.render };
+  }
+
+  radius(id: string): number {
+    return this.worlds.get(id)?.radii[0] ?? 0;
+  }
+
+  /** The place on a world where the Sun is overhead now. */
+  sunlit(id: string): { lat: number; lon: number } {
+    const c = this.centre(id);
+    if (!c) return { lat: 0, lon: 0 };
+    const s = rotate(conj(this.turnOf(id)), unit(mul(c, -1)));
+    return { lat: Math.asin(clamp(s[2], -1, 1)) * DEG, lon: Math.atan2(s[1], s[0]) * DEG };
+  }
+
+  /** Where to hover over a world so that the camera looks away from a point of the sky (degrees, J2000). */
+  against(id: string, ra: number, dec: number): { lat: number; lon: number } {
+    const s = rotate(conj(this.turnOf(id)), mul(normal(dec, ra), -1));
+    return { lat: Math.asin(clamp(s[2], -1, 1)) * DEG, lon: Math.atan2(s[1], s[0]) * DEG };
+  }
+
+  placeOf(structure: string): { body: string; lat: number; lon: number } | null {
+    const i = this.structures.find((x) => x.id === structure);
+    const s = i && this.sites.find((x) => x.id === i.siteId);
+    return s ? { body: s.body, ...offset(this.radius(s.body), s.lat, s.lon, i.east, i.north) } : null;
   }
 
   heightAt(body: string, lat: number, lon: number): number {

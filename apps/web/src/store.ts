@@ -1,0 +1,66 @@
+/** What is on screen and in the owner's hand at this moment. Lasting things live in the server. */
+
+import type { Engine, FlightShow, Placing, Status } from "@cortexa/engine";
+import { create } from "zustand";
+import type { HangarItem, NamedPlace, StructureRow, Test } from "./api";
+
+export type Mode = "explore" | "build" | "missions" | "test" | "chronicle";
+export type Selection =
+  | { type: "world"; id: string }
+  | { type: "ground"; body: string; lat: number; lon: number; height: number }
+  | { type: "place"; place: NamedPlace }
+  | { type: "site"; id: string }
+  | { type: "structure"; id: string };
+
+export interface Making {
+  /** What is being placed: a Hangar item, a version of a design, or something already standing. */
+  name: string;
+  item?: HangarItem;
+  sizes?: Record<string, number>;
+  versionId?: string;
+  moving?: StructureRow;
+}
+
+export interface Toast { id: number; text: string; tone: "plain" | "good" | "bad"; action?: { label: string; run: () => void } }
+
+interface Game {
+  engine: Engine | null;
+  status: Status | null;
+  mode: Mode;
+  open: boolean; // the panel beside the rail
+  selection: Selection | null;
+  project: string | null;
+  siteId: string | null;
+  making: Making | null;
+  placing: Placing | null;
+  flight: { show: FlightShow; test: Test } | null;
+  testId: string | null;
+  missionId: string | null;
+  workshop: string | null;
+  settings: string | null; // which page of the settings is open
+  photo: boolean;
+  compareSites: string[];
+  launch: { siteId?: string; version?: string; hangar?: string } | null;
+  clock: { playing: boolean; rate: number };
+  clouds: { day: string; exact: boolean } | null;
+  toasts: Toast[];
+  set: (s: Partial<Game>) => void;
+  say: (text: string, tone?: Toast["tone"], action?: Toast["action"]) => void;
+  dismiss: (id: number) => void;
+}
+
+let next = 1;
+
+export const useGame = create<Game>((set, get) => ({
+  engine: null, status: null, mode: "explore", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, missionId: null,
+  workshop: null, settings: null, photo: false, compareSites: [], launch: null, clock: { playing: true, rate: 1 }, clouds: null, toasts: [],
+  set: (s) => set(s),
+  say: (text, tone = "plain", action) => {
+    const id = next++;
+    set({ toasts: [...get().toasts.filter((t) => t.text !== text).slice(-3), { id, text, tone, action }] });
+    setTimeout(() => get().dismiss(id), tone === "bad" ? 9000 : action ? 8000 : 4500);
+  },
+  dismiss: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
+}));
+
+export const game = (): Game => useGame.getState();

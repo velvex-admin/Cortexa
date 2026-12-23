@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from cortexa import __version__
+from cortexa import __version__, seeds
 from cortexa.api.drives import Drives
 from cortexa.astro import kernels
 from cortexa.astro.service import Astronomy
@@ -71,6 +71,7 @@ class Services:
         self.setup = Setup(self)
         self.drives = Drives(self)
         self.wants_restart = False
+        self.stopping = False
         self.stop_server: Callable[[], None] = lambda: None
         self.started_at = now_iso()
         self.launch_key = os.environ.get("CORTEXA_KEY") or secrets.token_urlsafe(24)
@@ -110,6 +111,8 @@ class Services:
         self.jobs.attach(loop)
         self.paths.save_config(program=__version__)
         threading.Thread(target=self._after_start, daemon=True).start()
+        if os.environ.get("CORTEXA_SEEDS", "1") == "1":
+            seeds.plant_later(self)
 
     def _after_start(self) -> None:
         with self.db.begin() as tx:
@@ -153,6 +156,7 @@ class Services:
         threading.Timer(0.6, self.stop_server).start()
 
     async def stop(self) -> None:
+        self.stopping = True
         await self.jobs.close()
         self.kernel.close()
         if not self.wants_restart:

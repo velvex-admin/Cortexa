@@ -161,6 +161,18 @@ class Names:
                          "ORDER BY rank LIMIT ?", (body, rank, south, north, west, east, limit)).fetchall()
         return [dict(r) for r in rows]
 
+    def sights(self, body: str | None = None, limit: int = 40) -> list[dict[str, Any]]:
+        """Landing sites and other places chosen for Cortexa, then the largest named features."""
+        c = self._c()
+        if c is None:
+            return []
+        rows = c.execute("SELECT * FROM place WHERE source=? AND (? IS NULL OR body=?) ORDER BY body, rank, name LIMIT ?",
+                         ("names-landmarks", body, body, limit)).fetchall()
+        if body and len(rows) < 6:
+            have = {r["name"] for r in rows}
+            rows += [r for r in c.execute("SELECT * FROM place WHERE body=? ORDER BY rank LIMIT 14", (body,)) if r["name"] not in have]
+        return [dict(r) for r in rows[:limit]]
+
     def nearest(self, body: str, lat: float, lon: float, radius_deg: float = 6) -> dict[str, Any] | None:
         """The name that best describes a spot: something it lies inside, else something close."""
         c = self._c()

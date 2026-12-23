@@ -13,7 +13,8 @@ import httpx
 from cortexa.core.errors import Unavailable
 from cortexa.data.downloads import AGENT
 
-PER_HOST = 6
+PER_HOST = 10  # about what one browser window showing the same maps would use
+ROOMY = {"s3.amazonaws.com": 24, "elevation-tiles-prod.s3.amazonaws.com": 24}  # storage built for many readers
 
 
 class Missing(Exception):
@@ -23,7 +24,7 @@ class Missing(Exception):
 class Remote:
     def __init__(self) -> None:
         self._client = httpx.Client(headers=AGENT, timeout=httpx.Timeout(20, connect=8), follow_redirects=True,
-                                    limits=httpx.Limits(max_connections=40, max_keepalive_connections=20))
+                                    limits=httpx.Limits(max_connections=64, max_keepalive_connections=40))
         self._pool = ThreadPoolExecutor(12, thread_name_prefix="ranges")
         self._gates: dict[str, threading.Semaphore] = {}
         self._lock = threading.Lock()
@@ -33,7 +34,7 @@ class Remote:
     def _gate(self, url: str) -> threading.Semaphore:
         host = urlsplit(url).netloc
         with self._lock:
-            return self._gates.setdefault(host, threading.Semaphore(PER_HOST))
+            return self._gates.setdefault(host, threading.Semaphore(ROOMY.get(host, PER_HOST)))
 
     @property
     def online(self) -> bool:
