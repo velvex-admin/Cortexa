@@ -13,7 +13,7 @@ This is Version 1, made for one Chromebook. It runs entirely on your computer. N
    tar -xzf ~/cortexa-1.1.0.tar.gz -C /tmp && bash /tmp/cortexa-1.1.0/scripts/install.sh
    ```
 
-A first installation takes about fifteen minutes on a good connection, downloads roughly 1.3 GB in all, and uses about 1.6 GB of the Linux disk. Maps you visit are kept up to a limit of 2 GB, which you can change under Settings, Storage and copies.
+A first installation takes about fifteen minutes on a good connection, downloads roughly 1.3 GB in all, and uses about 1.7 GB of the Linux disk. Maps you visit are kept up to a limit of 2 GB, which you can change under Settings, Storage and copies.
 
 To update, close Cortexa and do the same with the newer file. From 1.0.0 this downloads about 520 MB of materials. Your world is kept, a safety copy is made first, and the previous version comes back by itself if the new one fails its checks.
 
