@@ -264,7 +264,9 @@ void main(){
   if (uHasClouds > 0.5) {
     vec2 c = ball(uEyeKm, dir, uRadius + uCloudKm);
     if (c.y > 0.0) tc = c.x > 0.0 ? c.x : c.y;
-    if (tc > t1) tc = -1.0;
+    // from afar the depth picture is off by kilometres; only from close by may a mountain stand above the clouds
+    if (tc > t1 + tc * 0.004) tc = -1.0;
+    else tc = min(tc, t1);
   }
   float mu = dot(normalize(dir), uSun);
   float g = uScale.z;
