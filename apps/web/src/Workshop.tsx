@@ -12,8 +12,8 @@ import { Ask, Button, IconButton, Rename, Slider } from "./ui";
 
 interface Detail { id: string; project_id: string | null; name: string; kind: string; origin: string; versions: Version[]; draft: { recipe: Recipe; base_version_id: string | null } | null; used: { installations?: { site: string }[]; [k: string]: unknown } }
 interface Shapes { shapes: Record<string, Record<string, { label: string; default: number }>>; looks: string[] }
-const TINT: Record<string, string> = { white: "#dfe2e4", grey: "#7c8087", dark: "#24272c", steel: "#a5adb6", gold: "#e9b252", copper: "#b56a43", orange: "#e8651f", red: "#b0231c", blue: "#24479c", green: "#33683b", glass: "#9ecbdc", solar: "#16204a", concrete: "#8b8881", regolith: "#6b645c", light: "#ffdf9f" };
-const NAMES: Record<string, string> = { box: "Block", cylinder: "Cylinder", cone: "Cone", sphere: "Ball", dome: "Dome", torus: "Ring", prism: "Prism", wedge: "Wedge" };
+const TINT: Record<string, string> = { white: "#dfe2e4", grey: "#7c8087", dark: "#24272c", steel: "#a5adb6", gold: "#e9b252", copper: "#b56a43", orange: "#e8651f", red: "#b0231c", blue: "#24479c", green: "#33683b", glass: "#9ecbdc", solar: "#16204a", concrete: "#8b8881", regolith: "#6b645c", light: "#ffdf9f", yellow: "#e0b01c", black: "#101113", foil: "#d9a13f", silver: "#d5d7da", brushed: "#9b9da1", cladding: "#b9bec2", plates: "#8d9299", deck: "#4a4d50", grating: "#6e7174", tiles: "#1b1b1f", quilt: "#e2dfd8", rubber: "#17171a", rust: "#7c4427", hazard: "#e3c022", asphalt: "#3a3a3c", grass: "#5b7a2e", leaves: "#3b5f22" };
+const NAMES: Record<string, string> = { box: "Block", cylinder: "Cylinder", cone: "Cone", sphere: "Ball", dome: "Dome", torus: "Ring", prism: "Prism", wedge: "Wedge", nose: "Rocket nose", bell: "Engine bell", dish: "Dish", truss: "Lattice tower", pipe: "Bent pipe", rail: "Railing", ring_rail: "Round railing", stairs: "Stairs", wheel: "Wheel" };
 
 export function Workshop() {
   const id = useGame((s) => s.workshop);

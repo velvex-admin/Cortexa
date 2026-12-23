@@ -4,6 +4,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Models } from "./builds";
+import { makeNoise } from "./noise";
+import { Skins } from "./skins";
 
 export interface TankSkin { r: number[][]; z: number[][]; mises: number[][]; allowed: number; yield: number }
 
@@ -12,7 +14,7 @@ export class Bench {
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(35, 1, 0.05, 20000);
   private controls: OrbitControls;
-  private models = new Models();
+  private models: Models;
   private shown: THREE.Group | null = null;
   private person = new THREE.Group();
   private sun = new THREE.DirectionalLight(0xfff1dd, 2.4);
@@ -22,11 +24,18 @@ export class Bench {
   private dirty = true;
   private framed = false;
   private watcher: ResizeObserver;
+  /** Resolves when the materials have arrived. */
+  readonly settled: () => Promise<void>;
 
   constructor(
     private canvas: HTMLCanvasElement,
     clear: number | null = 0x0d1219,
   ) {
+    const skins = new Skins("/api", makeNoise());
+    skins.dust.value.w = 0; // the workshop is clean
+    skins.onArrive = () => (this.dirty = true);
+    this.models = new Models(skins);
+    this.settled = () => skins.settled();
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: clear === null, preserveDrawingBuffer: clear === null });
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;

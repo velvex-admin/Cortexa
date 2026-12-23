@@ -28,6 +28,7 @@ from cortexa.core.ids import now_iso
 from cortexa.core.settings import Paths
 from cortexa.data import catalogue
 from cortexa.data.cover import Cover
+from cortexa.data.skins import Skins
 from cortexa.data.heights import Heights
 from cortexa.data.maps import Maps
 from cortexa.data.names import Names
@@ -67,7 +68,7 @@ class Services:
         d = self.paths.datasets
         self.astro = Astronomy(d)
         self.maps, self.heights = Maps(d, self.cache, self.remote), Heights(d, self.cache, self.remote)
-        self.names, self.cover = Names(d), Cover(d)
+        self.names, self.cover, self.skins = Names(d), Cover(d), Skins(d)
         self.climate = Climate(d, self.remote)
         self.environment = Environment(self.astro, self.heights, self.cover, self.climate)
         self.kernel = GeometryClient(self.paths.logs)
@@ -255,6 +256,7 @@ class Services:
                 {"id": "creations", "name": "Your world and designs", "bytes": size(self.paths.db.parent) - size(self.paths.cache_index) + size(self.paths.blobs)},
                 {"id": "runs", "name": "Flight and test workings", "bytes": size(self.paths.runs)},
                 {"id": "maps", "name": "Maps of the worlds", "bytes": size(d / "maps") + size(d / "terrain") + size(d / "clouds")},
+                {"id": "skins", "name": "Real materials", "bytes": size(d / "skins")},
                 {"id": "positions", "name": "Positions and names", "bytes": size(d / "kernels") + size(d / "names") + size(d / "cover") + size(d / "climate")},
                 {"id": "cache", "name": "Close-up pictures (kept while there is room)", "bytes": int(self.cache.stats()["bytes"]), "cap": self.cache.cap},
                 {"id": "backups", "name": "Safety copies on this computer", "bytes": size(self.paths.backups)},
@@ -284,6 +286,7 @@ class Setup:
             {"id": "maps", "name": "Global maps", "ready": all(self.s.maps.pack(e["id"]).exists for e in maps), "weight": 120},
             {"id": "terrain", "name": "Mountains and valleys", "ready": all(self.s.heights.local_path(e).exists() for e in terrain), "weight": 130},
             {"id": "names", "name": "Place names", "ready": self.s.names.exists, "weight": 40},
+            {"id": "skins", "name": "Real materials", "ready": self.s.skins.ready, "weight": 260},
         ]
 
     def state(self) -> dict[str, Any]:
@@ -341,6 +344,9 @@ class Setup:
                                        lambda e, f: self.s.heights.install(e, f), lambda f, t, w=w: report(f, t, w))
                         case "names":
                             self.s.names.install(lambda f, t, w=w: report(f, t, w))
+                        case "skins":
+                            self.s.skins.install(lambda f, t, w=w: report(f, t, w))
+                            self.s.bus.publish("skins")
                         case "cover":
                             self.s.cover.install(lambda f, t, w=w: report(f, t, w))
                 except Exception as e:  # one part failing, for whatever reason, must not keep the others away

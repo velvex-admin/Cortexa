@@ -12,7 +12,7 @@ from typing import Annotated, Any, Literal
 
 import numpy as np
 from fastapi import APIRouter, Query, Request
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from anyio import CapacityLimiter, to_thread
 from starlette.concurrency import run_in_threadpool
@@ -614,6 +614,52 @@ def remove(r: Request, id: str) -> dict[str, Any]:
     return out
 
 
+def _renewable(tx: Any) -> list[dict[str, Any]]:
+    """Ready-made structures standing in an older edition of their model."""
+    return tx.sql(
+        """SELECT i.*, a.hangar_key, v.recipe, s.body FROM installation i JOIN asset_version v ON v.id=i.version_id
+           JOIN asset a ON a.id=v.asset_id JOIN site s ON s.id=i.site_id
+           WHERE i.state='standing' AND s.state='held' AND a.origin='hangar'
+             AND coalesce(json_extract(v.stamp, '$.cortexa'), '')!=:now""", now=__version__)
+
+
+@router.get("/renewal")
+def renewal(r: Request) -> dict[str, int]:
+    with S(r).db.begin() as tx:
+        return {"structures": len(_renewable(tx))}
+
+
+@router.post("/renewal")
+def renew(r: Request) -> dict[str, int]:
+    """Give every ready-made structure the newest edition of its model, at the same sizes and in the same place."""
+    s, done, places = S(r), 0, set()
+    with s.db.begin() as tx:
+        old = _renewable(tx)
+    keys = {h["key"] for h in s.designs.hangar()}
+    turned = {i["site_id"] for i in old if (i["hangar_key"], i["east"], i["north"], i["heading"]) == ("launch-tower", -21, 0, 90)}
+    for i in old:
+        if i["hangar_key"] not in keys:
+            continue
+        made = i["recipe"] if isinstance(i["recipe"], dict) else json.loads(i["recipe"])
+        sizes = {k: p["value"] for k, p in made.get("parameters", {}).items()}
+        v = s.designs.hangar_version(i["hangar_key"], sizes)
+        heading = i["heading"]
+        # in the first edition the tower's arms of the prepared bases pointed away from the rocket
+        if i["site_id"] in turned and i["north"] == 0 and (i["hangar_key"], i["east"], heading) in (("launch-tower", -21, 90), ("launch-pad", 0, 0)):
+            heading = 90 - heading
+        with s.db.begin() as tx:
+            if tx.need("installation", i["id"])["state"] != "standing":
+                continue
+            sites.remove(tx, i["id"], quiet=True)
+            sites.install(tx, site_id=i["site_id"], version_id=v["id"], name=i["name"], east=i["east"], north=i["north"], heading=heading,
+                          lift=i["lift"], slope=i["slope"], replaces_id=i["id"], body_name=s.astro.body(i["body"]).name)
+        done += 1
+        places.add(i["site_id"])
+    for p in places:
+        s.bus.publish("changed", what="structures", site_id=p)
+    return {"structures": done}
+
+
 @router.post("/structures/{id}/update")
 def update_structure(r: Request, id: str) -> dict[str, Any]:
     """Swap a standing structure for the newest version of its design. The old one stays in the history."""
@@ -824,6 +870,16 @@ async def bring_in(r: Request, filename: str, project_id: str, unit: str | None 
                                   unit=unit, source=source, mass_kg=mass_kg)
     S(r).bus.publish("changed", what="designs")
     return out
+
+
+@router.get("/skins")
+def skins(r: Request) -> dict[str, Any]:
+    return S(r).skins.listing()
+
+
+@router.get("/skins/{name}/{which}/{size}")
+def skin(r: Request, name: str, which: str, size: int) -> Response:
+    return FileResponse(S(r).skins.picture(name, which, size), media_type="image/jpeg", headers={"cache-control": LONG})
 
 
 @router.get("/files/{hash}")

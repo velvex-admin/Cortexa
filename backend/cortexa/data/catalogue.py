@@ -6,6 +6,7 @@ Nothing without an entry here is fetched or displayed.
 from __future__ import annotations
 
 import json
+import threading
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -23,7 +24,11 @@ PRODUCT_TYPES = {
     "synthetic or false colour": "approximated",
     "interpolated or modelled": "interpolated",
     "artistic": "approximated",
+    "scanned material": "approximated",  # real somewhere, but not a record of this place
 }
+
+
+_noting = threading.Lock()
 
 
 @lru_cache
@@ -69,8 +74,9 @@ def installed(datasets: Path) -> dict[str, Any]:
 
 
 def note_installed(datasets: Path, id: str, **data: Any) -> None:
-    current = installed(datasets)
-    current[id] = data
-    tmp = manifest_path(datasets).with_suffix(".part")
-    tmp.write_text(json.dumps(current, indent=1, sort_keys=True))
-    tmp.replace(manifest_path(datasets))
+    with _noting:  # several downloads end side by side
+        current = installed(datasets)
+        current[id] = data
+        tmp = manifest_path(datasets).with_suffix(".part")
+        tmp.write_text(json.dumps(current, indent=1, sort_keys=True))
+        tmp.replace(manifest_path(datasets))

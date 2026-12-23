@@ -8,6 +8,7 @@ import { FAR, Finish, NEAR, QUALITIES, Quality } from "./finish";
 import { FlightNow, FlightPlayer, FlightShow } from "./flights";
 import { Shape, between, eastNorthUp, locate, normal, offset, place } from "./geo";
 import { Globe, Lens, Surface } from "./globe";
+import { Skins } from "./skins";
 import { LabelKind, Labels, Mark } from "./labels";
 import { DEG, Q4, V3, add, clamp, conj, cross, dot, len, lerp, mul, rotate, smooth, sub, unit } from "./math";
 import { makeNoise } from "./noise";
@@ -108,13 +109,16 @@ type Cloud = { day: string; exact: boolean; texture: THREE.Texture };
 
 const J2000_UNIX = 946727930.816; // TDB second 0 in Unix time, with the leap seconds in force since 2017
 
+const SKIN = { low: 512, medium: 1024, high: 2048 };
+
 export class Engine {
   readonly renderer: THREE.WebGLRenderer;
   readonly view: View;
   readonly clock: Clock;
   readonly ephemeris: Ephemeris;
   readonly loader: TileLoader;
-  readonly models = new Models();
+  readonly skins: Skins;
+  readonly models: Models;
   private scene = new THREE.Scene();
   private camera: THREE.PerspectiveCamera;
   private finish: Finish;
@@ -184,6 +188,10 @@ export class Engine {
     this.scene.matrixAutoUpdate = false;
     this.finish = new Finish(this.renderer, this.quality, this.noise);
     const wake = (): void => this.wake();
+    this.skins = new Skins(o.api, this.noise);
+    this.skins.onArrive = wake;
+    this.skins.size = SKIN[this.quality.id];
+    this.models = new Models(this.skins);
     this.sky = new Sky(o.sky, this.noise, wake);
     this.scene.add(this.sky.scene, this.dots.points, this.light, this.light.target, this.fill);
     this.light.shadow.bias = -0.0004;

@@ -33,25 +33,40 @@
     "id": "f1"
    },
    {
+    "type": "torus",
+    "op": "add",
+    "size": {
+     "radius": "size*0.497",
+     "thickness": 0.1
+    },
+    "at": [
+     0,
+     0,
+     0.42
+    ],
+    "look": "steel",
+    "id": "f2"
+   },
+   {
     "type": "cylinder",
     "op": "add",
     "size": {
      "radius": "size*0.40",
-     "height": 0.05
+     "height": 0.06
     },
     "at": [
      0,
      0,
      0.6
     ],
-    "look": "white",
-    "id": "f2"
+    "look": "hazard",
+    "id": "f3"
    },
    {
     "type": "cylinder",
     "op": "cut",
     "size": {
-     "radius": "size*0.36",
+     "radius": "size*0.37",
      "height": 0.6
     },
     "at": [
@@ -59,52 +74,35 @@
      0,
      0.4
     ],
-    "look": "concrete",
-    "id": "f3"
+    "look": "white",
+    "id": "f4"
    },
    {
     "type": "cylinder",
     "op": "add",
     "size": {
-     "radius": "size*0.36",
+     "radius": "size*0.37",
      "height": 0.25
     },
     "at": [
      0,
      0,
-     0.35
+     0.38
     ],
-    "look": "concrete",
-    "id": "f4"
-   },
-   {
-    "type": "box",
-    "op": "add",
-    "size": {
-     "length": "size*0.34",
-     "width": "size*0.05",
-     "height": 0.05
-    },
-    "at": [
-     0,
-     0,
-     0.6
-    ],
-    "look": "white",
+    "look": "asphalt",
     "id": "f5"
    },
    {
-    "type": "box",
+    "type": "cylinder",
     "op": "add",
     "size": {
-     "length": "size*0.05",
-     "width": "size*0.34",
-     "height": 0.05
+     "radius": "size*0.2",
+     "height": 0.03
     },
     "at": [
      0,
      0,
-     0.6
+     0.62
     ],
     "look": "white",
     "id": "f6"
@@ -113,13 +111,79 @@
     "type": "cylinder",
     "op": "add",
     "size": {
-     "radius": 0.28,
-     "height": 0.35
+     "radius": "size*0.185",
+     "height": 0.034
     },
     "at": [
-     "size*0.47",
+     0,
+     0,
+     0.64
+    ],
+    "look": "asphalt",
+    "id": "f7"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "size*0.3",
+     "width": "size*0.035",
+     "height": 0.04
+    },
+    "at": [
+     0,
+     0,
+     0.66
+    ],
+    "look": "white",
+    "id": "f8"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "size*0.035",
+     "width": "size*0.3",
+     "height": 0.04
+    },
+    "at": [
+     0,
+     0,
+     0.664
+    ],
+    "look": "white",
+    "id": "f9"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 0.3,
+     "height": 0.2
+    },
+    "at": [
+     "size*0.465",
      0,
      0.6
+    ],
+    "look": "dark",
+    "repeat": {
+     "kind": "ring",
+     "count": 20,
+     "angle": 360
+    },
+    "id": "f10"
+   },
+   {
+    "type": "dome",
+    "op": "add",
+    "size": {
+     "radius": 0.2
+    },
+    "at": [
+     "size*0.465",
+     0,
+     0.8
     ],
     "look": "light",
     "repeat": {
@@ -127,7 +191,284 @@
      "count": 20,
      "angle": 360
     },
-    "id": "f7"
+    "id": "f11"
+   },
+   {
+    "type": "torus",
+    "op": "add",
+    "size": {
+     "radius": 0.27,
+     "thickness": 0.03
+    },
+    "at": [
+     "size*0.465",
+     0,
+     0.77
+    ],
+    "look": "brushed",
+    "repeat": {
+     "kind": "ring",
+     "count": 20,
+     "angle": 360
+    },
+    "id": "f12"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "size*0.09",
+     "width": 0.35,
+     "height": 0.12,
+     "edge": 0.03
+    },
+    "at": [
+     "size*0.43",
+     0.9,
+     0.6
+    ],
+    "look": "grating",
+    "repeat": {
+     "kind": "ring",
+     "count": 10,
+     "angle": 360
+    },
+    "id": "f13"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 0.05,
+     "height": "size*0.09"
+    },
+    "at": [
+     "size*0.385",
+     1.2,
+     0.68
+    ],
+    "look": "rubber",
+    "turn": [
+     0,
+     90,
+     0
+    ],
+    "repeat": {
+     "kind": "ring",
+     "count": 10,
+     "angle": 360
+    },
+    "id": "f14"
+   },
+   {
+    "type": "prism",
+    "op": "add",
+    "size": {
+     "radius": 0.7,
+     "sides": 6,
+     "height": 0.5
+    },
+    "at": [
+     "size*0.485",
+     0,
+     0.5
+    ],
+    "look": "concrete",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f15"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 0.11,
+     "height": 6
+    },
+    "at": [
+     "size*0.485",
+     0,
+     0.9
+    ],
+    "look": "brushed",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f16"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.35,
+     "width": 2.0,
+     "height": 0.6,
+     "edge": 0.06
+    },
+    "at": [
+     "size*0.485",
+     0,
+     6.7
+    ],
+    "look": "dark",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f17"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.06,
+     "width": 0.55,
+     "height": 0.42
+    },
+    "at": [
+     "size*0.485-0.18",
+     -0.62,
+     6.8
+    ],
+    "look": "light",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f18"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.06,
+     "width": 0.55,
+     "height": 0.42
+    },
+    "at": [
+     "size*0.485-0.18",
+     0.62,
+     6.8
+    ],
+    "look": "light",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f19"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 2.6,
+     "width": 1.5,
+     "height": 1.4,
+     "edge": 0.1
+    },
+    "at": [
+     0,
+     "size*0.45",
+     0.6
+    ],
+    "look": "white",
+    "id": "f20"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 1.0,
+     "width": 0.06,
+     "height": 0.9
+    },
+    "at": [
+     -0.5,
+     "size*0.45-0.77",
+     0.8
+    ],
+    "look": "grey",
+    "repeat": {
+     "kind": "row",
+     "count": 2,
+     "step": [
+      1.1,
+      0,
+      0
+     ]
+    },
+    "id": "f21"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 0.45,
+     "height": 1.5
+    },
+    "at": [
+     2.2,
+     "size*0.45",
+     0.6
+    ],
+    "look": "silver",
+    "repeat": {
+     "kind": "row",
+     "count": 2,
+     "step": [
+      1.05,
+      0,
+      0
+     ]
+    },
+    "id": "f22"
+   },
+   {
+    "type": "dome",
+    "op": "add",
+    "size": {
+     "radius": 0.45
+    },
+    "at": [
+     2.2,
+     "size*0.45",
+     2.1
+    ],
+    "look": "silver",
+    "repeat": {
+     "kind": "row",
+     "count": 2,
+     "step": [
+      1.05,
+      0,
+      0
+     ]
+    },
+    "id": "f23"
+   },
+   {
+    "type": "pipe",
+    "op": "add",
+    "size": {
+     "radius": 0.06,
+     "length": 1.6,
+     "height": 0.9
+    },
+    "at": [
+     1.4,
+     "size*0.45-0.5",
+     0.6
+    ],
+    "look": "copper",
+    "id": "f24"
    }
   ],
   "facts": {

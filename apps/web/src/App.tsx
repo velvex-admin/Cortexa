@@ -199,6 +199,7 @@ export function App() {
           <WalkBar />
           <CompareSites />
           {missionId ? <MissionBoard /> : null}
+          <Renewal />
           {!state.setup.ready && state.setup.running ? <div className="fetching"><span className="spin" />Still fetching: {state.setup.text}</div> : null}
         </>
       ) : null}
@@ -209,6 +210,28 @@ export function App() {
       <SettingsDialog />
       {welcome ? <Welcome onDone={() => { setWelcome(false); void attempt(() => cachePut()); }} /> : null}
     </main>
+  );
+}
+
+/** After an update: offer the newer, more detailed models for what already stands. */
+function Renewal() {
+  const { data, refetch } = useQuery({ queryKey: ["renewal"], queryFn: () => get<{ structures: number }>("/renewal"), staleTime: Infinity });
+  const [state, setState] = useState<"ask" | "busy" | "later">("ask");
+  if (!data?.structures || state === "later") return null;
+  const go = async (): Promise<void> => {
+    setState("busy");
+    const r = await attempt(() => post<{ structures: number }>("/renewal"));
+    await refresh("structures", "holdings");
+    await refetch();
+    setState("ask");
+    if (r) game().say(`${r.structures} structures renewed. Everything stands where it stood.`, "good");
+  };
+  return (
+    <div className="renewal">
+      <p><b>More detailed models are ready</b> for {data.structures} of your structures. Sizes, places and results stay the same.</p>
+      <Button kind="main" small busy={state === "busy"} onClick={() => void go()}>{state === "busy" ? "Rebuilding" : "Renew them"}</Button>
+      <Button kind="quiet" small disabled={state === "busy"} onClick={() => setState("later")}>Later</Button>
+    </div>
   );
 }
 

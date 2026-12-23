@@ -7,6 +7,7 @@ process is lost; the back end starts another.
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 import time
@@ -24,11 +25,27 @@ def _load() -> dict[str, Any]:
     return {"build123d": version("build123d"), "kernel": "OCCT via nanocct " + version("nanocct"), "module": build123d}
 
 
-def _mesh(solid: Any, tolerance: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Triangles face by face: smooth across a curved face, crisp at its edges."""
-    pos, nor, tri, n = [], [], [], 0
-    for face in solid.faces():
-        v, t = face.tessellate(tolerance, 0.35)
+def _faces(solid: Any, tolerance: float) -> list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]]:
+    """Triangles face by face: smooth across a curved face, crisp at its edges.
+
+    Curved faces also carry where each point lies on the unrolled surface, in metres; flat ones get that later.
+    """
+    from build123d import GeomType
+    from nanocct.BRep import BRep_Tool
+    from nanocct.BRepAdaptor import BRepAdaptor_Surface
+    from nanocct.TopLoc import TopLoc_Location
+
+    out, faces = [], solid.faces()
+    box = solid.bounding_box().size
+    slim = sorted((box.X, box.Y, box.Z))[1] < 0.16
+    angle = 0.8 if slim or len(faces) == 26 else 0.3  # thin bars and rounded edges need few corners
+    if len(faces) == 1 and faces[0].geom_type == GeomType.TORUS and sorted((box.X, box.Y, box.Z))[0] < 0.25:
+        angle, tolerance = 0.5, max(tolerance, 0.012)
+    if len(faces) == 26:
+        tolerance = max(tolerance, min(box.X, box.Y, box.Z) * 0.05)
+    solid.mesh(tolerance, angle)
+    for face in faces:
+        v, t = face.tessellate(tolerance, angle)
         if not t:
             continue
         p = np.array([(q.X, q.Y, q.Z) for q in v])
@@ -38,25 +55,75 @@ def _mesh(solid: Any, tolerance: float) -> tuple[np.ndarray, np.ndarray, np.ndar
         for k in range(3):
             np.add.at(acc, i[:, k], flat)
         length = np.linalg.norm(acc, axis=1, keepdims=True)
+        n = acc / np.where(length > 0, length, 1)
+        uv = None
+        if face.geom_type != GeomType.PLANE:
+            poly = BRep_Tool.Triangulation_s(face.wrapped, TopLoc_Location())
+            if poly is not None and poly.HasUVNodes() and poly.NbNodes() == len(p):
+                q = np.array([(w.X(), w.Y()) for w in (poly.UVNode(j) for j in range(1, len(p) + 1))])
+                s = BRepAdaptor_Surface(face.wrapped)
+                match face.geom_type:
+                    case GeomType.CYLINDER:
+                        a, b = s.Cylinder().Radius(), 1.0
+                    case GeomType.CONE:
+                        c = s.Cone()
+                        a, b = abs(c.RefRadius() + float(q[:, 1].mean()) * math.sin(c.SemiAngle())), 1.0
+                    case GeomType.SPHERE:
+                        a = b = s.Sphere().Radius()
+                    case GeomType.TORUS:
+                        a, b = s.Torus().MajorRadius(), s.Torus().MinorRadius()
+                    case _:  # turned outlines: the long way round, then up
+                        a = float(np.hypot(p[:, 0], p[:, 1]).mean())
+                        q[:, 1], b = p[:, 2], 1.0
+                # a pattern must meet itself when it has gone all the way round
+                a = max(a, 1e-3)
+                a = max(1, round(2 * math.pi * a / 0.5)) * 0.5 / (2 * math.pi) if a > 0.3 else a
+                uv = q * (a, b)
+        out.append((p, n, i, uv))
+    return out
+
+
+def _mesh(solid: Any, tolerance: float, known: dict[int, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """The same shape standing in many places is worked out once."""
+    from nanocct.TopLoc import TopLoc_Location
+
+    w = solid.wrapped
+    key = hash(w.Located(TopLoc_Location()))
+    if key not in known:
+        base = type(solid)(w.Located(TopLoc_Location()))
+        known[key] = (base, _faces(base, tolerance))
+    t = w.Location().Transformation()
+    turn = np.array([[t.Value(r, c) for c in (1, 2, 3)] for r in (1, 2, 3)])
+    shift = np.array([t.Value(r, 4) for r in (1, 2, 3)])
+    pos, nor, tri, uvs, n = [], [], [], [], 0
+    for p, m, i, uv in known[key][1]:
+        p, m = p @ turn.T + shift, m @ turn.T
+        if uv is None:  # flat: measured on the face itself, upright where it can be
+            f = m[0]
+            up = np.array([0.0, 0, 1]) - f * f[2] if abs(f[2]) < 0.8 else np.array([0.0, 1, 0]) - f * f[1]
+            up /= np.linalg.norm(up)
+            uv = np.stack([p @ np.cross(up, f), p @ up], 1)
         pos.append(p)
-        nor.append(acc / np.where(length > 0, length, 1))
+        nor.append(m)
         tri.append(i + n)
+        uvs.append(uv)
         n += len(p)
     if not pos:
-        return np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3), int)
-    return np.concatenate(pos), np.concatenate(nor), np.concatenate(tri)
+        return np.zeros((0, 3)), np.zeros((0, 3)), np.zeros((0, 3), int), np.zeros((0, 2))
+    return np.concatenate(pos), np.concatenate(nor), np.concatenate(tri), np.concatenate(uvs)
 
 
 def _groups(parts: list[tuple[str, str, Any]], size: float) -> dict[str, Any]:
-    tolerance = max(0.002, min(0.08, size / 900))
+    tolerance = max(0.002, min(0.05, size / 1500))
     by: dict[str, list[Any]] = {}
+    known: dict[int, Any] = {}
     for _, look, s in parts:
-        by.setdefault(look, []).append(_mesh(s, tolerance))
+        by.setdefault(look, []).append(_mesh(s, tolerance, known))
     out = {}
     for look, ms in by.items():
         offs = np.cumsum([0] + [len(m[0]) for m in ms[:-1]])
         out[look] = (np.concatenate([m[0] for m in ms]), np.concatenate([m[1] for m in ms]),
-                     np.concatenate([m[2] + o for m, o in zip(ms, offs, strict=True)]))
+                     np.concatenate([m[2] + o for m, o in zip(ms, offs, strict=True)]), np.concatenate([m[3] for m in ms]))
     return out
 
 

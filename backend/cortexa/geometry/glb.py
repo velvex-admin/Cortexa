@@ -27,6 +27,23 @@ LOOK_MATERIALS: dict[str, dict[str, Any]] = {
     "concrete": {"c": (0.52, 0.51, 0.48), "m": 0.0, "r": 0.95},
     "regolith": {"c": (0.36, 0.33, 0.30), "m": 0.0, "r": 1.0},
     "light": {"c": (1.0, 0.86, 0.62), "m": 0.0, "r": 0.5, "e": (1.0, 0.78, 0.45)},
+    "yellow": {"c": (0.80, 0.50, 0.03), "m": 0.0, "r": 0.55},
+    "black": {"c": (0.018, 0.019, 0.021), "m": 0.0, "r": 0.6},
+    "foil": {"c": (0.93, 0.60, 0.20), "m": 1.0, "r": 0.25},
+    "silver": {"c": (0.80, 0.81, 0.83), "m": 1.0, "r": 0.22},
+    "brushed": {"c": (0.55, 0.56, 0.58), "m": 1.0, "r": 0.35},
+    "cladding": {"c": (0.62, 0.65, 0.67), "m": 0.3, "r": 0.5},
+    "plates": {"c": (0.50, 0.52, 0.55), "m": 0.9, "r": 0.4},
+    "deck": {"c": (0.22, 0.23, 0.24), "m": 0.8, "r": 0.5},
+    "grating": {"c": (0.42, 0.43, 0.44), "m": 0.8, "r": 0.5},
+    "tiles": {"c": (0.03, 0.03, 0.034), "m": 0.0, "r": 0.7},
+    "quilt": {"c": (0.80, 0.79, 0.76), "m": 0.0, "r": 0.85},
+    "rubber": {"c": (0.03, 0.03, 0.03), "m": 0.0, "r": 0.9},
+    "rust": {"c": (0.36, 0.17, 0.09), "m": 0.4, "r": 0.8},
+    "hazard": {"c": (0.75, 0.55, 0.04), "m": 0.0, "r": 0.55},
+    "grass": {"c": (0.11, 0.20, 0.05), "m": 0.0, "r": 0.95},
+    "leaves": {"c": (0.05, 0.13, 0.03), "m": 0.0, "r": 0.8},
+    "asphalt": {"c": (0.085, 0.085, 0.088), "m": 0.0, "r": 0.95},
 }
 
 
@@ -45,9 +62,9 @@ def _material(look: str) -> dict[str, Any]:
     return m
 
 
-def write(groups: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]], *, z_up: bool = True,
+def write(groups: dict[str, tuple[np.ndarray, ...]], *, z_up: bool = True,
           extras: dict[str, Any] | None = None) -> bytes:
-    """`groups`: look -> (positions n×3, normals n×3, triangles m×3)."""
+    """`groups`: look -> (positions n×3, normals n×3, triangles m×3, place on the unrolled surface in metres n×2)."""
     doc: dict[str, Any] = {
         "asset": {"version": "2.0", "generator": "Cortexa"}, "scene": 0, "scenes": [{"nodes": [0]}],
         "nodes": [{"mesh": 0}], "meshes": [{"primitives": []}], "materials": [], "accessors": [],
@@ -64,7 +81,7 @@ def write(groups: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]], *, z_up:
         blob.extend(data.tobytes())
         return len(doc["bufferViews"]) - 1
 
-    for look, (pos, nor, tri) in groups.items():
+    for look, (pos, nor, tri, *more) in groups.items():
         if len(tri) == 0:
             continue
         if z_up:
@@ -80,9 +97,14 @@ def write(groups: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]], *, z_up:
         a.append({"bufferView": view(idx, 34963), "componentType": 5125 if wide else 5123, "count": len(idx),
                   "type": "SCALAR"})
         n = len(a)
+        places = {}
+        if more:
+            uv = more[0].astype("<f4")
+            a.append({"bufferView": view(uv, 34962), "componentType": 5126, "count": len(uv), "type": "VEC2"})
+            places = {"TEXCOORD_0": n}
         doc["materials"].append(_material(look))
         doc["meshes"][0]["primitives"].append(
-            {"attributes": {"POSITION": n - 3, "NORMAL": n - 2}, "indices": n - 1, "material": len(doc["materials"]) - 1})
+            {"attributes": {"POSITION": n - 3, "NORMAL": n - 2, **places}, "indices": n - 1, "material": len(doc["materials"]) - 1})
     if not doc["accessors"]:
         raise CortexaError("There is nothing to show in this design.")
     while len(blob) % 4:

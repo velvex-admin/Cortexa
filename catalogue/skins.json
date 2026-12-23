@@ -1,0 +1,1177 @@
+{
+ "entries": [
+  {
+   "id": "skin-paint",
+   "kind": "skin",
+   "title": "Blue Metal Plate (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Rob Tuytel",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/blue_metal_plate",
+   "metres": 2.5,
+   "grey": true,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/blue_metal_plate/blue_metal_plate_diff_2k.jpg",
+     "sha256": "82855f6297ad07ea7ea4d1c501e6b56ed4c9c758653ca126bda9fd0ebba63c59",
+     "bytes": 1518621
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/blue_metal_plate/blue_metal_plate_nor_gl_2k.jpg",
+     "sha256": "4cd3069a918cf891295b369b26f47c0a0631c634d0fd1006b6b7412a8f2b3550",
+     "bytes": 948237
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/blue_metal_plate/blue_metal_plate_rough_2k.jpg",
+     "sha256": "dd1726d8217fe4f6c3947cb20700d51774a0773e9abaeb4120769c8f6fce1d69",
+     "bytes": 1588770
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/blue_metal_plate/blue_metal_plate_ao_2k.jpg",
+     "sha256": "6e58210d25dadef4b6617a9b03f27a89e5a6013da71ebfc8651afba520e54183",
+     "bytes": 101861
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-cladding",
+   "kind": "skin",
+   "title": "Box Profile Metal Sheet (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Amal Kumar",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/box_profile_metal_sheet",
+   "metres": 2.0,
+   "grey": true,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/box_profile_metal_sheet/box_profile_metal_sheet_diff_2k.jpg",
+     "sha256": "ac6136f370a9ec7370e2bac2e5467cabd92857693033e1a49fa67a5cafa1303b",
+     "bytes": 1473974
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/box_profile_metal_sheet/box_profile_metal_sheet_nor_gl_2k.jpg",
+     "sha256": "8f4f34e06aae460b0f0de2b1dd6f76ac2e1e251e5cc929907ff258bd04793e1e",
+     "bytes": 2481787
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/box_profile_metal_sheet/box_profile_metal_sheet_rough_2k.jpg",
+     "sha256": "90a1325e7c6d5025609acc487301e64705fd3cbfa5e0622e595c194de25f5b42",
+     "bytes": 2560698
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/box_profile_metal_sheet/box_profile_metal_sheet_ao_2k.jpg",
+     "sha256": "7415f2643af0a286fc6cea75ebc48bd0b98c102c1978aafa374bd5f790048688",
+     "bytes": 1277422
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-concrete",
+   "kind": "skin",
+   "title": "Concrete Floor Worn 001 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Dimitrios Savva, Rico Cilliers",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/concrete_floor_worn_001",
+   "metres": 3.0,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_diff_2k.jpg",
+     "sha256": "e29b45cdcd6d02fae3c087c456196ffa750779a9b62e7071aa3831dc322a0cc4",
+     "bytes": 482906
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_2k.jpg",
+     "sha256": "3b782137e34d63fd59b2e92b4e27b2ee4d082caf9dd23f00dc7ab4da5513daef",
+     "bytes": 870609
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_rough_2k.jpg",
+     "sha256": "b904992f0d75da2c41edf832bbb838622cca076f48f7913065a152c3b640690e",
+     "bytes": 735249
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_ao_2k.jpg",
+     "sha256": "94ac734a35df1d1ca15bbb4970f4bf56f9f827930b5532d8a5b971de63ec58b5",
+     "bytes": 689586
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-asphalt",
+   "kind": "skin",
+   "title": "Asphalt 02 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Rob Tuytel",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/asphalt_02",
+   "metres": 3.0,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg",
+     "sha256": "28f5ba8690553f192c0e5e1a5ff40f34765b4b93f4cc7059b1a3e9c795b6c28c",
+     "bytes": 3075676
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+     "sha256": "ffe49db71a0fd34c1e259625df66a302a237597d6ef655307987ec4e45bc6f21",
+     "bytes": 4943950
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_rough_2k.jpg",
+     "sha256": "b9a516b61b7040a9245ac206642d5f767ad9589a0169c4a1668221429e8a998c",
+     "bytes": 2230457
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_ao_2k.jpg",
+     "sha256": "5fe1737cbbcd55f2fec3632d6170762e5733f24bbc7a7816afb22a23c710b11f",
+     "bytes": 2039487
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-moon-fine",
+   "kind": "skin",
+   "title": "Moon 03 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Greg Zaal, Rico Cilliers, Jenelle van Heerden",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/moon_03",
+   "metres": 3.2,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_03/moon_03_diff_2k.jpg",
+     "sha256": "de5b131109f3092d0449da9f883dd12b24b1e650bc03c117bee1e1846eb57079",
+     "bytes": 1036694
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_03/moon_03_nor_gl_2k.jpg",
+     "sha256": "9a8352e117867266996c6b41871599b5fce693ad088fb2e73660daee64d896d7",
+     "bytes": 5126957
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_03/moon_03_rough_2k.jpg",
+     "sha256": "d914772d919063d81d960af57c91ea329abcb548c7961f834e420571cc3188b1",
+     "bytes": 446288
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_03/moon_03_ao_2k.jpg",
+     "sha256": "7732652180291678a2d2ba56302fa3203add7f3448b171ff6c27fdf3337be53e",
+     "bytes": 2800282
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-moon-rough",
+   "kind": "skin",
+   "title": "Moon Meteor 02 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Greg Zaal, Jenelle van Heerden, Rico Cilliers",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/moon_meteor_02",
+   "metres": 3.2,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_meteor_02/moon_meteor_02_diff_2k.jpg",
+     "sha256": "de84c5919fe8098918c4ff4891262ab920a71196697c6e7d359fc50b8ad5ace6",
+     "bytes": 1244058
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_meteor_02/moon_meteor_02_nor_gl_2k.jpg",
+     "sha256": "b8d8d77710d5800b3b38f27480c74330f944829fa5ba82c082d37c71048ff74f",
+     "bytes": 4830625
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_meteor_02/moon_meteor_02_rough_2k.jpg",
+     "sha256": "8de373658c7708d5eca12ebe6dd4b45f26fa2e2a8405ead0c700c85b6c0d36dd",
+     "bytes": 549570
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_meteor_02/moon_meteor_02_ao_2k.jpg",
+     "sha256": "72179c2a2f84b29c6b18931a8bbf52905b7f368c6231a06ab8578673f7cbbed8",
+     "bytes": 2564468
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-moon-macro",
+   "kind": "skin",
+   "title": "Moon Macro 01 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Greg Zaal, Jenelle van Heerden, Rico Cilliers, Dario Barresi",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/moon_macro_01",
+   "metres": 0.4,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_macro_01/moon_macro_01_diff_2k.jpg",
+     "sha256": "584ca48a2573a6714e4867cca1efe5410900498056d9582d6d4d5d0ce385e42f",
+     "bytes": 2724123
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_macro_01/moon_macro_01_nor_gl_2k.jpg",
+     "sha256": "3551547f9ac252c280ed76aea9c42c50d94da0b9552556e575a4f609e2e90f7f",
+     "bytes": 5416757
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_macro_01/moon_macro_01_rough_2k.jpg",
+     "sha256": "13ef55aec4242bae76c184d83ee09418d27ceab1b4bdabe6464f914a66447a38",
+     "bytes": 1519291
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_macro_01/moon_macro_01_ao_2k.jpg",
+     "sha256": "c0fdc7c237ae4c6e7e0790cead2e5355e9c405cd32f32d1702adae2ef857817c",
+     "bytes": 3253582
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-moon-dust",
+   "kind": "skin",
+   "title": "Moon 01 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Greg Zaal, Rico Cilliers, Jenelle van Heerden, Dario Barresi",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/moon_01",
+   "metres": 3.1,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_01/moon_01_diff_2k.jpg",
+     "sha256": "9527d2c2abba5751c84df872514227e49f64e5041b7ee48178e5cb5da0a6b374",
+     "bytes": 1486173
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_01/moon_01_nor_gl_2k.jpg",
+     "sha256": "073f01d6540b346f338dd41eaf04f2d5594fb5e90ec0fec34d6c690e0b9b219f",
+     "bytes": 5019429
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_01/moon_01_rough_2k.jpg",
+     "sha256": "0c9bb9389555cd39ee4a2940989fd3639d224070165d2f1880c9e8b3c60bff5c",
+     "bytes": 616428
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/moon_01/moon_01_ao_2k.jpg",
+     "sha256": "009191fd048f1394ad1f00b456465987684455af402ddd92823959d21b7beeb1",
+     "bytes": 3015106
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-boulder",
+   "kind": "skin",
+   "title": "Rock Boulder Dry (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Dimitrios Savva, Rico Cilliers",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/rock_boulder_dry",
+   "metres": 1.8,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_diff_2k.jpg",
+     "sha256": "c66de7f7b48ef1ba542c17af780787ca6d43da2160a46ff3544dd9fcdf65ca30",
+     "bytes": 3437626
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_nor_gl_2k.jpg",
+     "sha256": "72a3c96d563fc17ac36c568802e106222e6480512d98e07318e1f431cea33dd6",
+     "bytes": 3307320
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_rough_2k.jpg",
+     "sha256": "63bb4105e6f60b5968da785afc292b94026a5afa6f18388e98b00232e9e2c433",
+     "bytes": 2706723
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_ao_2k.jpg",
+     "sha256": "cc27725b9bd4b3482823ced876ea5a4ff4cef8485a8193f6f071b56a3a2bb14d",
+     "bytes": 2182922
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-cliff",
+   "kind": "skin",
+   "title": "Rock Face 03 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Dario Barresi, Rico Cilliers",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/rock_face_03",
+   "metres": 2.7,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_diff_2k.jpg",
+     "sha256": "644ee79df7ffbf5f6afc330b64dd3f33794bab8820915fe61ffe0c88ecfd7ece",
+     "bytes": 3814362
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_nor_gl_2k.jpg",
+     "sha256": "a498cef4ba6191f6959b6d03fb835263c77271948264a289af24497ab7111dec",
+     "bytes": 4473242
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_rough_2k.jpg",
+     "sha256": "9ca3e9e196685f702328f24d66f039b72f5330fc35cf2a2c265cfa50a7916301",
+     "bytes": 2601552
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_ao_2k.jpg",
+     "sha256": "c4fbf883896aed4c787cdca51ebcac40673b1b87d8b7aa35b7714075e0521a94",
+     "bytes": 2645424
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-crag",
+   "kind": "skin",
+   "title": "Marble Cliff 05 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Amal Kumar",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/marble_cliff_05",
+   "metres": 20,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_cliff_05/marble_cliff_05_diff_2k.jpg",
+     "sha256": "3b3cc8260290b381a0625047d8c6220f2a4ce7b1d1c7613c41cf2180288e7518",
+     "bytes": 3540217
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_cliff_05/marble_cliff_05_nor_gl_2k.jpg",
+     "sha256": "98ba11141e4d6e7e12430ac1c88f388935736b68e35b7db63db9d377e9b035a3",
+     "bytes": 3524582
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_cliff_05/marble_cliff_05_rough_2k.jpg",
+     "sha256": "5bf4b58cea15f42610c8cd1f64b5235e8749541da2a6266c4cc9412e6e948cf1",
+     "bytes": 1933685
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_cliff_05/marble_cliff_05_ao_2k.jpg",
+     "sha256": "774b102284d810a56cd2d61559acd2eb7d4788a27d325f51e29dd95d743ebc72",
+     "bytes": 1506269
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-red-sand",
+   "kind": "skin",
+   "title": "Red Sand (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Rohit Seervi",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/red_sand",
+   "metres": 3,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_sand/red_sand_diff_2k.jpg",
+     "sha256": "edc4db33e3edbb7b2d1dfad6c9f6337046fe11b75e8943c0fec38b86d14280a4",
+     "bytes": 2284307
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_sand/red_sand_nor_gl_2k.jpg",
+     "sha256": "45ce515b4f96833d4182b349ab1114a9f50b6a273ebae021fd1eb7a0fa5c5311",
+     "bytes": 4550804
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_sand/red_sand_rough_2k.jpg",
+     "sha256": "bb8ab07a8ff0d53750631bb4b2a4ee9d310ceb15d29dd89f13aadfd305283104",
+     "bytes": 2271870
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_sand/red_sand_ao_2k.jpg",
+     "sha256": "a9f7c58944249d3399a0bc3a671f137efa854d83ee94d777c649703818962334",
+     "bytes": 2621120
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-red-stones",
+   "kind": "skin",
+   "title": "Dry Ground Rocks (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Rob Tuytel",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/dry_ground_rocks",
+   "metres": 4,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_rocks/dry_ground_rocks_diff_2k.jpg",
+     "sha256": "ebfb8b98b48a4fcafac354d1e206944824c549e93ea6d977f69664f0dc3dbb6a",
+     "bytes": 3428360
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_rocks/dry_ground_rocks_nor_gl_2k.jpg",
+     "sha256": "6e4d9e19c8fb010aaebf7b95105d8b501c08590a0e03e0dbcc8cf98886edae4e",
+     "bytes": 5336020
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_rocks/dry_ground_rocks_rough_2k.jpg",
+     "sha256": "261aa42d1626d7b71675d918239f4b2be10d40c00bd9f954273a5aba4a19baaf",
+     "bytes": 1890402
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_rocks/dry_ground_rocks_ao_2k.jpg",
+     "sha256": "d1ea8fe7260e21dce9734e18d3fdbe5d159a4f0e47772279370a9e57b7c53b8b",
+     "bytes": 2361466
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-gravel-sand",
+   "kind": "skin",
+   "title": "Gravelly Sand (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Dario Barresi",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/gravelly_sand",
+   "metres": 2.5,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravelly_sand/gravelly_sand_diff_2k.jpg",
+     "sha256": "cdab7130a67bc70f8c241b9ab2cd41b731d2baf1ec533939a333573b80070dd6",
+     "bytes": 4402825
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravelly_sand/gravelly_sand_nor_gl_2k.jpg",
+     "sha256": "191985454de9403961aab2a6ffd33b6ca1e4c2715712e03f3c928a8140322719",
+     "bytes": 5955314
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravelly_sand/gravelly_sand_rough_2k.jpg",
+     "sha256": "da39087ed3beced52f7ca68f77610ecaa048113c33e49a47cb6e7d930733fcaa",
+     "bytes": 1825952
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravelly_sand/gravelly_sand_ao_2k.jpg",
+     "sha256": "e98b986061c0919cb09cf7494cf142094c602690e496752cc2a876b3f0a32a71",
+     "bytes": 3569842
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-aerial-stones",
+   "kind": "skin",
+   "title": "Aerial Ground Rock (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Rob Tuytel",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/aerial_ground_rock",
+   "metres": 20,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_ground_rock/aerial_ground_rock_diff_2k.jpg",
+     "sha256": "59edc1ec86af84e37641a69e55f064158205a2a94850d8fb1e79a3ab55dc01d1",
+     "bytes": 2522323
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_ground_rock/aerial_ground_rock_nor_gl_2k.jpg",
+     "sha256": "d0631588edfa3cf9710ba8bf34c2911b7abda133c4f4de88d5e9ad2ead5b2505",
+     "bytes": 2486280
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_ground_rock/aerial_ground_rock_rough_2k.jpg",
+     "sha256": "067441cce716bffaca538149bab30ae5c1cd021ca4fa3e5851e6d193b7dcf88b",
+     "bytes": 1598716
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_ground_rock/aerial_ground_rock_ao_2k.jpg",
+     "sha256": "b7ff9deee655c522b8ec751381cce7550ae8eab2f6e5b415e786d4c65a72f8c1",
+     "bytes": 1549081
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-aerial-sand",
+   "kind": "skin",
+   "title": "Aerial Sand (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Rob Tuytel",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/aerial_sand",
+   "metres": 15,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_sand/aerial_sand_diff_2k.jpg",
+     "sha256": "98eddd01834e996cda3fa20dbc769ae38e87277ad0c62650604572fb2e646cd1",
+     "bytes": 1790070
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_sand/aerial_sand_nor_gl_2k.jpg",
+     "sha256": "d4ce3a47379acd398c657adf89611df3843872a76dd3bd9e76f62ee1fb0363ef",
+     "bytes": 2679057
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_sand/aerial_sand_rough_2k.jpg",
+     "sha256": "d6b80e523363c7960f3dc59d02e8ca902e4b9ea642353cc01c3b39eb1a5063c5",
+     "bytes": 756532
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_sand/aerial_sand_ao_2k.jpg",
+     "sha256": "3a042eac5d03461c56c673f9afe7a4980386259d6439e3da87418ba687db176b",
+     "bytes": 1960685
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-grass",
+   "kind": "skin",
+   "title": "Sparse Grass (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Amal Kumar",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/sparse_grass",
+   "metres": 2,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sparse_grass/sparse_grass_diff_2k.jpg",
+     "sha256": "3b655de96161164bf2324e136b3409ad8417c9f94750bc008e9c93ee507c2fac",
+     "bytes": 3733797
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sparse_grass/sparse_grass_nor_gl_2k.jpg",
+     "sha256": "5539a5913653a106a4e8a699a1d288f0b41907775b5fb36156ef5be2e937718b",
+     "bytes": 5892473
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sparse_grass/sparse_grass_rough_2k.jpg",
+     "sha256": "b023f187999956449b5f25df19f4eaae1c891f474e0a599b23d986118fe706d7",
+     "bytes": 1729786
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sparse_grass/sparse_grass_ao_2k.jpg",
+     "sha256": "92641df46170082a9cfeb42efee5b0ae7a5f30ab2125f8d593cd8fd3daaecd7b",
+     "bytes": 3904928
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-leaf-grass",
+   "kind": "skin",
+   "title": "Leafy Grass (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Charlotte Baglioni",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/leafy_grass",
+   "metres": 2,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_diff_2k.jpg",
+     "sha256": "8e1c6d21365d4b89bc5a35ab664da98a78dbc3ab9ba6100474881c8619a5b113",
+     "bytes": 4766204
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_nor_gl_2k.jpg",
+     "sha256": "df0cf0ce96e653f033e5b934d5b12995464bda027aa53bd12e329be889aa9f45",
+     "bytes": 6047262
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_rough_2k.jpg",
+     "sha256": "34e1733bf4064b6950a575ff57e78c8b7ff71b63749eb48a49221bd65de6fb4f",
+     "bytes": 2274652
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_ao_2k.jpg",
+     "sha256": "bcce4368f6a1affe11b4a643e14cfed7dfb46abf6bb9e6a28a3b87c2de2ddb11",
+     "bytes": 4175463
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-dry-grass",
+   "kind": "skin",
+   "title": "Withered Grass (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Charlotte Baglioni",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/withered_grass",
+   "metres": 2,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/withered_grass/withered_grass_diff_2k.jpg",
+     "sha256": "0cf0fca68cbf4277199a2b9b7b3a8013357e4087247b1367f86d4a53b4fafa7e",
+     "bytes": 4632786
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/withered_grass/withered_grass_nor_gl_2k.jpg",
+     "sha256": "5fd42baf06224086cb9afcb2f7a3b9f26feddd719bf1f9aed65ec49c586e7ff9",
+     "bytes": 6194953
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/withered_grass/withered_grass_rough_2k.jpg",
+     "sha256": "86adb8d6f24d0a38eb96c6b625f2dd027b805f59af46fe2a05ffe29f633e33c8",
+     "bytes": 3666367
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/withered_grass/withered_grass_ao_2k.jpg",
+     "sha256": "b91ec4cab6fdd8034c928647a4ad9a09a5b99744db8d18c0743ead407c8d1b93",
+     "bytes": 4031915
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-soil",
+   "kind": "skin",
+   "title": "Dirt (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Charlotte Baglioni",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/dirt",
+   "metres": 2,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt/dirt_diff_2k.jpg",
+     "sha256": "126d3e4886cc94b494ba609ddc323a77ff0362a1b156c3750d5d2a0a0ead02b8",
+     "bytes": 3053062
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt/dirt_nor_gl_2k.jpg",
+     "sha256": "ff629fce04c5d6d581cfcb604ea85df6b726798e60d982fd5484c60cddcccd88",
+     "bytes": 4914156
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt/dirt_rough_2k.jpg",
+     "sha256": "a17048230e1a86fc874b381360f6a821df1f6b0174ca7f85a59596c4290080fa",
+     "bytes": 964887
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt/dirt_ao_2k.jpg",
+     "sha256": "5c6f36c9cfc6a03faca87d5407eaa26e18d33c0b3762016de023a5cafa3e2246",
+     "bytes": 2769552
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-sand",
+   "kind": "skin",
+   "title": "Sand 02 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Charlotte Baglioni",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/sand_02",
+   "metres": 2.1,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sand_02/sand_02_diff_2k.jpg",
+     "sha256": "8d19fa2a0bdec258e9d6a84afcb7ea866506e6b461d75e65792d0865c0043b88",
+     "bytes": 4368947
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sand_02/sand_02_nor_gl_2k.jpg",
+     "sha256": "5c9d6190fa352c6a2f6183a4283148655d4f300804573891bae50ad8acec332e",
+     "bytes": 5297796
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sand_02/sand_02_rough_2k.jpg",
+     "sha256": "62e4eba3e9379a0dcbca2066f510593fe52bb9539d4fe5c439dd8dbace4bee20",
+     "bytes": 1901680
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sand_02/sand_02_ao_2k.jpg",
+     "sha256": "646d0992d7742e61958bfd3aaaaa38b1bbcf85b60f4bbd7710a6c3c75eff8b7f",
+     "bytes": 2694748
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-dunes",
+   "kind": "skin",
+   "title": "Aerial Beach 01 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Rob Tuytel",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/aerial_beach_01",
+   "metres": 30,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_beach_01/aerial_beach_01_diff_2k.jpg",
+     "sha256": "1803d7e2861b304bea6d2e124dcd4c657fcb93843b84c17bb2db98ce48a87e4e",
+     "bytes": 457152
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_beach_01/aerial_beach_01_nor_gl_2k.jpg",
+     "sha256": "0f35185b7225fe2027897bb7e4586c7deb048817524f1ed104fdae7ce80bdc06",
+     "bytes": 863847
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_beach_01/aerial_beach_01_rough_2k.jpg",
+     "sha256": "318b440c109de7411f9e7443f38ae3cf873f34e90afd762c931bae3b23426da2",
+     "bytes": 505596
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_beach_01/aerial_beach_01_ao_2k.jpg",
+     "sha256": "f8514f0932c3a1286532f3eb1f007f1f8eb819335669dc97427bc43ee42853b8",
+     "bytes": 1283527
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-aerial-grass",
+   "kind": "skin",
+   "title": "Aerial Grass Rock (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Rob Tuytel",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/aerial_grass_rock",
+   "metres": 15,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_diff_2k.jpg",
+     "sha256": "1a2ddfa4652adbe00447b940c40019d46f4b88245bc1b341cdf622c2110b7bc5",
+     "bytes": 2624635
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_nor_gl_2k.jpg",
+     "sha256": "c6aa14b042ce243f93a6ca807f46a085711c23ad316b104578e92df7770ee285",
+     "bytes": 3799025
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_rough_2k.jpg",
+     "sha256": "fc0fff40e3378f2f54d225db6e3e566a8563bb2c143eef0f09b543c9d4698776",
+     "bytes": 1495844
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_ao_2k.jpg",
+     "sha256": "2eb11d2282c78126dff97697ae87a35ac5c1e2b7a3aa0b1c67473a0ae0621d03",
+     "bytes": 2162395
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-aerial-rocks",
+   "kind": "skin",
+   "title": "Aerial Rocks 02 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Rob Tuytel",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/aerial_rocks_02",
+   "metres": 50,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_rocks_02/aerial_rocks_02_diff_2k.jpg",
+     "sha256": "f759d2471cb6a4b3b37d0a5a249adbad1d4d48d67825f37622a603dac8d9bb22",
+     "bytes": 2914545
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_rocks_02/aerial_rocks_02_nor_gl_2k.jpg",
+     "sha256": "e7ad2a65b446ef70c3eb8b32267bee74d91d9759ed52c349c38e34cfd62d079e",
+     "bytes": 4300188
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_rocks_02/aerial_rocks_02_rough_2k.jpg",
+     "sha256": "f1808dec1ad6dd77881baa41813d9718bb93e9aa1dabdcd9d6dc9b7f45dd90da",
+     "bytes": 1475961
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_rocks_02/aerial_rocks_02_ao_2k.jpg",
+     "sha256": "c5c2f5f4158e2f49e8b751361f9e868417c6ac27700297970ab5a9b628bec7f2",
+     "bytes": 1342810
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-snow",
+   "kind": "skin",
+   "title": "Snow 02 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Rob Tuytel",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/snow_02",
+   "metres": 2,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_diff_2k.jpg",
+     "sha256": "d185c2853c7e674161789db4eed1c5708d85e4f6e3dcb5698209568adf02aa98",
+     "bytes": 1314409
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_nor_gl_2k.jpg",
+     "sha256": "288539ee33387e91035be4dc8d10da574bf6a95c8374d33b6b1dc465c6949e8f",
+     "bytes": 4761595
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_rough_2k.jpg",
+     "sha256": "9cfa994318ef190d4540875a166c7c745184c1a166e82271bca7c0a628f8820f",
+     "bytes": 628467
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_ao_2k.jpg",
+     "sha256": "3bb1a13af0ce8d5b8a0cc80e1d5b4f36a36b0d612b65b3dc16ebc4b7ea36f4cb",
+     "bytes": 1356103
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-aerial-snow",
+   "kind": "skin",
+   "title": "Snow Field Aerial (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Rob Tuytel",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/snow_field_aerial",
+   "metres": 80,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_field_aerial/snow_field_aerial_col_2k.jpg",
+     "sha256": "aa52efea36819ea5bdbefad370cbcd587952f622eb526218bcfa0c72c3fd047a",
+     "bytes": 2769596
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_field_aerial/snow_field_aerial_nor_gl_2k.jpg",
+     "sha256": "1b5807059f13b46adfef3aa8fbbaea61495f3ff97659145a2430f2e1e0f684b3",
+     "bytes": 2320174
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_field_aerial/snow_field_aerial_rough_2k.jpg",
+     "sha256": "e41cf2c3d4af5b0f67665d0f41a3f94e26556b298944d3f19687ac172ea320a8",
+     "bytes": 1818332
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_field_aerial/snow_field_aerial_ao_2k.jpg",
+     "sha256": "848e7d701706953f18b6c8336140e12bc5fd4ed51feea7f2ccc025071b8ab3c9",
+     "bytes": 952012
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-aerial-dirt",
+   "kind": "skin",
+   "title": "Dirt Aerial 02 (scanned material)",
+   "publisher": "Poly Haven",
+   "attribution": "Poly Haven: Rob Tuytel",
+   "licence": "CC0 1.0",
+   "landing": "https://polyhaven.com/a/dirt_aerial_02",
+   "metres": 20,
+   "grey": false,
+   "files": {
+    "color": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_aerial_02/dirt_aerial_02_diff_2k.jpg",
+     "sha256": "f4c81ff69a62773dd6dbfe8f3116980a53d8e730e1731ea7992836115d8f56c6",
+     "bytes": 1723913
+    },
+    "normal": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_aerial_02/dirt_aerial_02_nor_gl_2k.jpg",
+     "sha256": "a907cdca993c1e1a0ffbd528de84916d58feda891f283f599b9d7c68bc33c603",
+     "bytes": 2567986
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_aerial_02/dirt_aerial_02_rough_2k.jpg",
+     "sha256": "679b9a06e4b3607c73b61874c351fe8be5ba36b86a0f174774e9f16d18deb399",
+     "bytes": 976031
+    },
+    "ao": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_aerial_02/dirt_aerial_02_ao_2k.jpg",
+     "sha256": "e693fb030b376d7fe73b12bd3749b340b32e3ecc5deac296a69122341af51fd7",
+     "bytes": 2033085
+    }
+   },
+   "product_type": "scanned material",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-steel",
+   "kind": "skin",
+   "title": "Metal055A (material)",
+   "publisher": "ambientCG",
+   "attribution": "ambientCG, Lennart Demes",
+   "licence": "CC0 1.0",
+   "landing": "https://ambientcg.com/view?id=Metal055A",
+   "metres": 1.6,
+   "grey": true,
+   "archive": {
+    "url": "https://ambientcg.com/get?file=Metal055A_2K-JPG.zip",
+    "sha256": "f3d4d3e7b5fbe47ee311f760b22d81fbd677a824f04c2c93a9d9aaa57fc4614f",
+    "bytes": 13993341,
+    "prefix": "Metal055A_2K-JPG_"
+   },
+   "product_type": "artistic",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-brushed",
+   "kind": "skin",
+   "title": "Metal009 (material)",
+   "publisher": "ambientCG",
+   "attribution": "ambientCG, Lennart Demes",
+   "licence": "CC0 1.0",
+   "landing": "https://ambientcg.com/view?id=Metal009",
+   "metres": 1.0,
+   "grey": true,
+   "archive": {
+    "url": "https://ambientcg.com/get?file=Metal009_2K-JPG.zip",
+    "sha256": "6f79f53d5073e65707c5765316fa9257f4604e1790093be5a51ed8226761a7f0",
+    "bytes": 16660145,
+    "prefix": "Metal009_2K-JPG_"
+   },
+   "product_type": "artistic",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-foil",
+   "kind": "skin",
+   "title": "Foil002 (material)",
+   "publisher": "ambientCG",
+   "attribution": "ambientCG, Lennart Demes",
+   "licence": "CC0 1.0",
+   "landing": "https://ambientcg.com/view?id=Foil002",
+   "metres": 1.0,
+   "grey": true,
+   "archive": {
+    "url": "https://ambientcg.com/get?file=Foil002_2K-JPG.zip",
+    "sha256": "5c5c9f814908d97e8d55bc555908a4eafffb9d748b70c8615fb9fb2e55a2e4d2",
+    "bytes": 22779219,
+    "prefix": "Foil002_2K-JPG_"
+   },
+   "product_type": "artistic",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-solar",
+   "kind": "skin",
+   "title": "SolarPanel003 (material)",
+   "publisher": "ambientCG",
+   "attribution": "ambientCG, Lennart Demes",
+   "licence": "CC0 1.0",
+   "landing": "https://ambientcg.com/view?id=SolarPanel003",
+   "metres": 1.0,
+   "grey": false,
+   "archive": {
+    "url": "https://ambientcg.com/get?file=SolarPanel003_2K-JPG.zip",
+    "sha256": "dc5fb0ba8dc5e92f6c54bf19e986dd61ee3c521f9d1071ab80fa0e0a4ac70d01",
+    "bytes": 12406946,
+    "prefix": "SolarPanel003_2K-JPG_"
+   },
+   "product_type": "artistic",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-deck",
+   "kind": "skin",
+   "title": "DiamondPlate008A (material)",
+   "publisher": "ambientCG",
+   "attribution": "ambientCG, Lennart Demes",
+   "licence": "CC0 1.0",
+   "landing": "https://ambientcg.com/view?id=DiamondPlate008A",
+   "metres": 0.6,
+   "grey": true,
+   "archive": {
+    "url": "https://ambientcg.com/get?file=DiamondPlate008A_2K-JPG.zip",
+    "sha256": "6189869d368ab43c5aac9fa6392ac1f81a2b60ae16e1cbe44b33ccf5266a1f87",
+    "bytes": 23936604,
+    "prefix": "DiamondPlate008A_2K-JPG_"
+   },
+   "product_type": "artistic",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-tiles",
+   "kind": "skin",
+   "title": "Tiles052 (material)",
+   "publisher": "ambientCG",
+   "attribution": "ambientCG, Lennart Demes",
+   "licence": "CC0 1.0",
+   "landing": "https://ambientcg.com/view?id=Tiles052",
+   "metres": 0.9,
+   "grey": true,
+   "archive": {
+    "url": "https://ambientcg.com/get?file=Tiles052_2K-JPG.zip",
+    "sha256": "2e5f08e9f2bd1326f944053aadce729663ceb0dd59fd13d3201e042b83442ee7",
+    "bytes": 23504145,
+    "prefix": "Tiles052_2K-JPG_"
+   },
+   "product_type": "artistic",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-quilt",
+   "kind": "skin",
+   "title": "Fabric008 (material)",
+   "publisher": "ambientCG",
+   "attribution": "ambientCG, Lennart Demes",
+   "licence": "CC0 1.0",
+   "landing": "https://ambientcg.com/view?id=Fabric008",
+   "metres": 0.7,
+   "grey": true,
+   "archive": {
+    "url": "https://ambientcg.com/get?file=Fabric008_2K-JPG.zip",
+    "sha256": "57c6e5a6503afb48374563a93bf5fc070fe4a8c1b516e6fe9fc5fc2d73d1fbc9",
+    "bytes": 24943081,
+    "prefix": "Fabric008_2K-JPG_"
+   },
+   "product_type": "artistic",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-rubber",
+   "kind": "skin",
+   "title": "Rubber004 (material)",
+   "publisher": "ambientCG",
+   "attribution": "ambientCG, Lennart Demes",
+   "licence": "CC0 1.0",
+   "landing": "https://ambientcg.com/view?id=Rubber004",
+   "metres": 0.6,
+   "grey": true,
+   "archive": {
+    "url": "https://ambientcg.com/get?file=Rubber004_2K-JPG.zip",
+    "sha256": "dc1566f645f6ef7853bb3a3e7a15ef450edbb90cbd471c6097d44cd04521bea0",
+    "bytes": 30486130,
+    "prefix": "Rubber004_2K-JPG_"
+   },
+   "product_type": "artistic",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-rust",
+   "kind": "skin",
+   "title": "Metal053C (material)",
+   "publisher": "ambientCG",
+   "attribution": "ambientCG, Lennart Demes",
+   "licence": "CC0 1.0",
+   "landing": "https://ambientcg.com/view?id=Metal053C",
+   "metres": 2.0,
+   "grey": false,
+   "archive": {
+    "url": "https://ambientcg.com/get?file=Metal053C_2K-JPG.zip",
+    "sha256": "3253fb542d5b1eec7c584a4a913b482eabe4c257c3acf369539631fdd492b072",
+    "bytes": 17869051,
+    "prefix": "Metal053C_2K-JPG_"
+   },
+   "product_type": "artistic",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-hazard",
+   "kind": "skin",
+   "title": "Sign031A (material)",
+   "publisher": "ambientCG",
+   "attribution": "ambientCG, Lennart Demes",
+   "licence": "CC0 1.0",
+   "landing": "https://ambientcg.com/view?id=Sign031A",
+   "metres": 1.2,
+   "grey": false,
+   "archive": {
+    "url": "https://ambientcg.com/get?file=Sign031A_2K-JPG.zip",
+    "sha256": "de11201e68e99cbcb6048915806e6fe2706f73a724f85559351dd3589cf18fd0",
+    "bytes": 16564305,
+    "prefix": "Sign031A_2K-JPG_"
+   },
+   "product_type": "artistic",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-grating",
+   "kind": "skin",
+   "title": "MetalWalkway006 (material)",
+   "publisher": "ambientCG",
+   "attribution": "ambientCG, Lennart Demes",
+   "licence": "CC0 1.0",
+   "landing": "https://ambientcg.com/view?id=MetalWalkway006",
+   "metres": 0.8,
+   "grey": true,
+   "archive": {
+    "url": "https://ambientcg.com/get?file=MetalWalkway006_2K-JPG.zip",
+    "sha256": "9b1003867fd670ba73ac11380c9f5bcd5a1801e33c80dfed1229cabb1043ba13",
+    "bytes": 17524221,
+    "prefix": "MetalWalkway006_2K-JPG_"
+   },
+   "product_type": "artistic",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "skin-plates",
+   "kind": "skin",
+   "title": "MetalPlates009 (material)",
+   "publisher": "ambientCG",
+   "attribution": "ambientCG, Lennart Demes",
+   "licence": "CC0 1.0",
+   "landing": "https://ambientcg.com/view?id=MetalPlates009",
+   "metres": 2.4,
+   "grey": true,
+   "archive": {
+    "url": "https://ambientcg.com/get?file=MetalPlates009_2K-JPG.zip",
+    "sha256": "6a27c9879907b8dd6511e0def12b069af7898cc3bb63e804ac7afba9b5785078",
+    "bytes": 11733900,
+    "prefix": "MetalPlates009_2K-JPG_"
+   },
+   "product_type": "artistic",
+   "retrieved": "2026-12-23"
+  }
+ ]
+}

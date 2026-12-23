@@ -22,10 +22,10 @@ if TYPE_CHECKING:
 
 # key, east, north, heading, sizes
 CAPE: list[tuple[str, float, float, float, dict[str, float]]] = [
-    ("launch-pad", 0, 0, 0, {}), ("launch-tower", -21, 0, 90, {}), ("two-stage-rocket", 0, 0, 0, {}),
+    ("launch-pad", 0, 0, 90, {}), ("launch-tower", -21, 0, 0, {}), ("two-stage-rocket", 0, 0, 0, {}),
     ("tank-farm", -120, 60, 0, {}), ("hangar-building", 0, -240, 0, {}), ("control-centre", 190, -200, 0, {}),
 ]
-ICE = [("launch-pad", 0, 0, 0, {}), ("launch-tower", -21, 0, 90, {}), ("two-stage-rocket", 0, 0, 0, {}),
+ICE = [("launch-pad", 0, 0, 90, {}), ("launch-tower", -21, 0, 0, {}), ("two-stage-rocket", 0, 0, 0, {}),
        ("habitat", 130, -90, 20, {}), ("habitat", 130, -72, 20, {}), ("solar-field", 120, 60, 0, {})]
 MOON = [("landing-pad", 0, 0, 0, {}), ("cargo-lander", 0, 0, 0, {}), ("habitat", 85, 40, 60, {}), ("dome", 125, 85, 0, {"diameter": 20}),
         ("solar-field", -95, 70, 0, {"rows": 4}), ("antenna-dish", 60, 130, 0, {"diameter": 12}), ("rover", 30, 34, 40, {})]

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Globe } from "./globe";
 import { Shape, eastNorthUp, offset, place } from "./geo";
+import { Skins, unroll } from "./skins";
 import { Q4, RAD, V3, add, basis, len, mul, sub } from "./math";
 
 export interface Site {
@@ -34,6 +35,8 @@ export class Models {
   private known = new Map<string, Promise<Model>>();
   private loader = new GLTFLoader();
 
+  constructor(private skins: Skins | null = null) {}
+
   get(url: string): Promise<Model> {
     let m = this.known.get(url);
     if (!m) {
@@ -55,6 +58,8 @@ export class Models {
         o.frustumCulled = false;
         const m = o.material as THREE.MeshStandardMaterial;
         m.envMapIntensity = 1;
+        unroll(o.geometry as THREE.BufferGeometry);
+        void this.skins?.dress(m);
         if (m.emissive && m.emissive.getHex() !== 0) m.emissiveIntensity = 3;
       }
     });

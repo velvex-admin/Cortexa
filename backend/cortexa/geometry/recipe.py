@@ -24,7 +24,7 @@ SCHEMA_VERSION = 1
 
 # type -> {size: (label, default)}
 SHAPES: dict[str, dict[str, tuple[str, float]]] = {
-    "box": {"length": ("Length", 4), "width": ("Width", 4), "height": ("Height", 4)},
+    "box": {"length": ("Length", 4), "width": ("Width", 4), "height": ("Height", 4), "edge": ("Rounded edges", 0)},
     "cylinder": {"radius": ("Radius", 2), "height": ("Height", 6)},
     "cone": {"radius": ("Base radius", 2), "top_radius": ("Top radius", 0), "height": ("Height", 4)},
     "sphere": {"radius": ("Radius", 2)},
@@ -32,11 +32,40 @@ SHAPES: dict[str, dict[str, tuple[str, float]]] = {
     "torus": {"radius": ("Ring radius", 4), "thickness": ("Tube radius", 0.5)},
     "prism": {"radius": ("Radius", 3), "sides": ("Sides", 6), "height": ("Height", 4)},
     "wedge": {"length": ("Length", 4), "width": ("Width", 4), "height": ("Height", 3), "top_length": ("Top length", 1)},
+    "nose": {"radius": ("Base radius", 2), "top_radius": ("Tip radius", 0.1), "height": ("Height", 5)},
+    "bell": {"radius": ("Exit radius", 0.8), "throat": ("Throat radius", 0.25), "height": ("Height", 1.6)},
+    "dish": {"radius": ("Radius", 4), "depth": ("Depth", 1.2)},
+    "truss": {"length": ("Length", 4), "width": ("Width", 4), "height": ("Height", 20), "bay": ("Bay height", 4), "bar": ("Bar thickness", 0.2)},
+    "pipe": {"radius": ("Pipe radius", 0.15), "length": ("Length", 6), "height": ("Height", 2)},
+    "rail": {"length": ("Length", 6), "height": ("Height", 1.1)},
+    "ring_rail": {"radius": ("Radius", 4), "height": ("Height", 1.1)},
+    "stairs": {"length": ("Length", 4), "width": ("Width", 1.2), "height": ("Height", 3)},
+    "wheel": {"radius": ("Radius", 0.5), "width": ("Width", 0.4)},
 }
+MAY_BE_ZERO = {"top_radius", "top_length", "edge"}
+
+
+def pieces(kind: str, size: dict[str, float]) -> int:
+    """How many solids one shape is made of. Must agree with workers/cad_shapes.py."""
+    match kind:
+        case "truss":
+            return 8 + 8 * max(1, round(size["height"] / size["bay"]))
+        case "pipe":
+            return 5
+        case "rail":
+            return 3 + max(1, math.ceil(size["length"] / 1.6)) + 1
+        case "ring_rail":
+            return 3 + max(3, math.ceil(2 * math.pi * size["radius"] / 1.6))
+        case "stairs":
+            return max(2, math.ceil(size["height"] / 0.2)) + 2
+        case "wheel":
+            return 26
+    return 1
 
 LOOKS = (
     "white", "grey", "dark", "steel", "gold", "copper", "orange", "red", "blue", "green", "glass",
-    "solar", "concrete", "regolith", "light",
+    "solar", "concrete", "regolith", "light", "yellow", "black", "foil", "silver", "brushed", "cladding", "plates",
+    "deck", "grating", "tiles", "quilt", "rubber", "rust", "hazard", "asphalt", "grass", "leaves",
 )
 
 _OPS = {
@@ -122,8 +151,8 @@ def resolve(recipe: dict[str, Any]) -> list[dict[str, Any]]:
     features = recipe.get("features") or []
     if not features:
         raise CortexaError("There is nothing in this design yet.")
-    if len(features) > 200:
-        raise CortexaError("That is more shapes than one design can hold (200).")
+    if len(features) > 300:
+        raise CortexaError("That is more shapes than one design can hold (300).")
     out, solids = [], 0
     for i, f in enumerate(features):
         kind = f.get("type")
@@ -131,12 +160,19 @@ def resolve(recipe: dict[str, Any]) -> list[dict[str, Any]]:
             raise CortexaError(f"Unknown shape “{kind}”.")
         size = {k: evaluate(f.get("size", {}).get(k, d), names) for k, (_, d) in SHAPES[kind].items()}
         for k, v in size.items():
-            if v < 0 or (v == 0 and k not in ("top_radius", "top_length")):
+            if v < 0 or (v == 0 and k not in MAY_BE_ZERO):
                 raise CortexaError(f"{SHAPES[kind][k][0]} must be more than zero.")
         if kind == "prism":
             size["sides"] = float(min(24, max(3, round(size["sides"]))))
         if kind == "torus" and size["thickness"] >= size["radius"]:
             raise CortexaError("The tube of a ring must be thinner than the ring itself.")
+        if kind == "box":
+            size["edge"] = min(size["edge"], 0.499 * min(size["length"], size["width"], size["height"]))
+        if kind == "bell" and size["throat"] >= size["radius"]:
+            raise CortexaError("The throat of an engine bell must be narrower than its exit.")
+        if kind == "truss" and size["height"] / size["bay"] > 100:
+            raise CortexaError("That lattice has too many bays.")
+        each = pieces(kind, size)
         at = [evaluate(x, names) for x in f.get("at", [0, 0, 0])]
         turn = [evaluate(x, names) for x in f.get("turn", [0, 0, 0])]
         repeat = None
@@ -157,10 +193,10 @@ def resolve(recipe: dict[str, Any]) -> list[dict[str, Any]]:
                     repeat["step2"] = [evaluate(x, names) for x in r.get("step2", [0, 1, 0])]
             else:
                 raise CortexaError("Copies can be made in a row, a grid or a ring.")
-            solids += n
+            solids += n * each
         else:
-            solids += 1
-        if solids > 1200:
+            solids += each
+        if solids > 6000:
             raise CortexaError("That is too many copies for one design.")
         op = f.get("op", "add")
         if op not in ("add", "cut"):
@@ -192,7 +228,7 @@ def facts(recipe: dict[str, Any]) -> dict[str, Any]:
 # -- the script, kept with every version so it is known exactly what was built ---
 
 _CTOR = {
-    "box": "Solid.make_box({length!r}, {width!r}, {height!r}).moved(Location((-{length!r}/2, -{width!r}/2, 0)))",
+    "box": "block({length!r}, {width!r}, {height!r}, {edge!r})",
     "cylinder": "Solid.make_cylinder({radius!r}, {height!r})",
     "cone": "Solid.make_cone({radius!r}, {top_radius!r}, {height!r})",
     "sphere": "Solid.make_sphere({radius!r}, angle1=-90, angle2=90, angle3=360).moved(Location((0, 0, {radius!r})))",
@@ -200,6 +236,15 @@ _CTOR = {
     "torus": "Solid.make_torus({radius!r}, {thickness!r}).moved(Location((0, 0, {thickness!r})))",
     "prism": "prism({radius!r}, {sides:.0f}, {height!r})",
     "wedge": "wedge({length!r}, {width!r}, {height!r}, {top_length!r})",
+    "nose": "nose({radius!r}, {top_radius!r}, {height!r})",
+    "bell": "bell({radius!r}, {throat!r}, {height!r})",
+    "dish": "dish({radius!r}, {depth!r})",
+    "truss": "truss({length!r}, {width!r}, {height!r}, {bay!r}, {bar!r})",
+    "pipe": "pipe({radius!r}, {length!r}, {height!r})",
+    "rail": "rail({length!r}, {height!r})",
+    "ring_rail": "ring_rail({radius!r}, {height!r})",
+    "stairs": "stairs({length!r}, {width!r}, {height!r})",
+    "wheel": "wheel({radius!r}, {width!r})",
 }
 
 
@@ -207,7 +252,7 @@ def script(recipe: dict[str, Any]) -> str:
     lines = [
         "# Generated by Cortexa from a recipe. build123d, millimetre-free: 1 unit = 1 metre.",
         "from build123d import Location, Solid, Face, Wire, Vector",
-        "from cortexa.workers.cad_shapes import prism, wedge, place, cut",
+        "from cortexa.workers.cad_shapes import bell, block, cut, dish, nose, pipe, place, prism, rail, ring_rail, stairs, truss, wedge, wheel",
         "", "parts = []  # (feature, look, solid)",
     ]
     for f in resolve(recipe):
