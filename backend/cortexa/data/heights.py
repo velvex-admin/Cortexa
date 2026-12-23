@@ -1,0 +1,393 @@
+"""Terrain: heights of the ground on Earth, the Moon and Mars, from several real sources.
+
+Every world uses one tile scheme (D-54): latitude/longitude, 2 x 1 tiles at level 0.
+A height tile is a 67 x 67 grid: 65 x 65 posts that land exactly on the tile's edges,
+plus one extra ring so that slopes agree across neighbouring tiles.
+
+Bytes: float32 lowest, float32 step, uint32 flags (1 = water mask follows), 67x67 uint16, [67x67 uint8 water]
+"""
+
+from __future__ import annotations
+
+import io
+import math
+import struct
+import threading
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+from cortexa.core.errors import NoData, Unavailable
+from cortexa.data import catalogue, downloads, tiling
+from cortexa.data.remote import Missing, Remote
+from cortexa.data.tilecache import TileCache
+
+N = 65
+GRID = N + 2
+STRIP = 8  # tiles fetched together from a row-by-row archive file: same requests, eight times the ground
+
+
+def bilinear(a: np.ndarray, r: np.ndarray, c: np.ndarray, wrap: bool) -> np.ndarray:
+    rows, cols = a.shape
+    r = np.clip(r, 0, rows - 1)
+    r0 = np.minimum(np.floor(r).astype(int), rows - 2)
+    c0 = np.floor(c).astype(int)
+    fr, fc = r - r0, c - c0
+    if wrap:
+        c1, c0 = (c0 + 1) % cols, c0 % cols
+    else:
+        c0 = np.clip(c0, 0, cols - 2)
+        fc = np.clip(c - c0, 0, 1)
+        c1 = c0 + 1
+    top = a[r0, c0] * (1 - fc) + a[r0, c1] * fc
+    low = a[r0 + 1, c0] * (1 - fc) + a[r0 + 1, c1] * fc
+    return top * (1 - fr) + low * fr
+
+
+class Heights:
+    def __init__(self, datasets: Path, cache: TileCache, remote: Remote) -> None:
+        self.folder = datasets / "terrain"
+        self.cache, self.remote = cache, remote
+        self._grids: dict[str, np.ndarray] = {}
+        self._pyramids: dict[str, list[np.ndarray]] = {}
+        self._ocean: np.ndarray | None = None
+        self._locks: dict[Any, threading.Lock] = {}
+        self._guard = threading.Lock()
+
+    # -- which source ------------------------------------------------------------
+    @staticmethod
+    def sources(body: str) -> list[dict[str, Any]]:
+        return [e for e in catalogue.of_kind("terrain") if e["body"] == body]
+
+    def max_level(self, body: str) -> int:
+        return max((s["levels"][1] for s in self.sources(body)), default=-1)
+
+    def _pick(self, body: str, z: int, lat: float, lon: float) -> list[dict[str, Any]]:
+        """Best source first, then coarser ones that can stand in when it cannot be reached."""
+        fit = []
+        tall = wide = 180 / 2**z
+        for s in self.sources(body):
+            if s["levels"][0] > z:
+                continue
+            limit = s["source"].get("limit")
+            if limit is not None and (lat > limit if limit < 0 else lat < limit):
+                continue
+            if s["source"]["type"] == "molaquads" and abs(lat) > 87.5:
+                continue
+            if s["source"]["type"] == "terrarium" and abs(lat) > 84.9:
+                continue
+            box = s["source"].get("box")
+            if box and not (box[1] <= lat - tall / 2 and lat + tall / 2 <= box[0] + 1e-9
+                            and box[2] <= lon - wide / 2 and lon + wide / 2 <= box[3] + 1e-9):
+                continue
+            fit.append(s)
+        return sorted(fit, key=lambda s: (z > s["levels"][1], -s.get("priority", 0), s["resolution_m"]))
+
+    # -- local grids -----------------------------------------------------------------
+    def local_path(self, entry: dict[str, Any]) -> Path:
+        return self.folder / f"{entry['id']}.npy"
+
+    def install(self, entry: dict[str, Any], progress: downloads.Progress = lambda _: None) -> None:
+        """Download a small global grid once and keep it as a plain array."""
+        out = self.local_path(entry)
+        if out.exists():
+            return
+        s = entry["source"]
+        raw = out.with_suffix(".raw")
+        sha = downloads.fetch(s["url"], raw, progress=progress, expected=entry.get("sha256"),
+                              patience=600 if s["type"] == "opendap" else 60)
+        data = raw.read_bytes()
+        if s["type"] == "opendap":
+            body = data[data.index(b"\nData:\n") + 7:]
+            count = struct.unpack_from(">I", body)[0]
+            if count != s["rows"] * s["cols"]:
+                raise Unavailable("The terrain file arrived incomplete.")
+            grid = np.frombuffer(body, ">f4", count, 8).reshape(s["rows"], s["cols"])[::-1]  # south first in the file
+        else:
+            grid = np.frombuffer(data, s["dtype"]).reshape(s["rows"], s["cols"]) * s["scale"]
+            grid = np.roll(grid, s["cols"] // 2, axis=1)  # 0–360° becomes −180–180°
+        np.save(out, grid.astype("<f4"))
+        raw.unlink()
+        catalogue.note_installed(self.folder.parent, entry["id"], file=f"terrain/{out.name}", sha256=sha,
+                                 bytes=out.stat().st_size)
+
+    def _grid(self, entry: dict[str, Any]) -> np.ndarray:
+        with self._guard:
+            if entry["id"] not in self._grids:
+                p = self.local_path(entry)
+                if not p.exists():
+                    raise Unavailable("The terrain for this world has not been downloaded yet.")
+                self._grids[entry["id"]] = np.load(p, mmap_mode="r")
+            return self._grids[entry["id"]]
+
+    def _levels(self, entry: dict[str, Any]) -> list[np.ndarray]:
+        """Averaged copies at half, quarter… size, so far-away views do not sparkle."""
+        g = self._grid(entry)
+        with self._guard:
+            if entry["id"] not in self._pyramids:
+                out = [g]
+                while out[-1].shape[0] > 100:
+                    a = np.asarray(out[-1])
+                    out.append(a.reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2).mean((1, 3)).astype("f4")
+                               if a.shape[0] % 2 == 0 else a[:-1:2, ::2])
+                    if out[-1].shape[0] % 2:
+                        break
+                self._pyramids[entry["id"]] = out
+            return self._pyramids[entry["id"]]
+
+    def _sample_local(self, entry: dict[str, Any], lat: np.ndarray, lon: np.ndarray, step: float) -> np.ndarray:
+        levels = self._levels(entry)
+        north, south, west, east = entry["source"].get("box") or (90, -90, -180, 180)
+        native = (north - south) / levels[0].shape[0]
+        k = min(len(levels) - 1, max(0, int(math.floor(math.log2(max(1.0, step / native))))))
+        a = levels[k]
+        r = (north - lat) / (north - south) * a.shape[0] - 0.5
+        c = (lon - west) / (east - west) * a.shape[1] - 0.5
+        return bilinear(a, r, c, wrap=east - west >= 360)
+
+    # -- remote sources ----------------------------------------------------------------
+    def _terrarium(self, entry: dict[str, Any], lat: np.ndarray, lon: np.ndarray, step: float) -> np.ndarray:
+        """Web-Mercator tiles whose colours encode height."""
+        la = np.radians(np.clip(lat, -85.05, 85.05))
+        middle = math.cos(float(la.mean()))
+        # one mercator pixel no larger than the spacing of the posts
+        zoom = min(14, max(0, math.ceil(math.log2(360 / (256 * step / middle)) - 0.25)))
+        if abs(lat.mean()) > 59:
+            zoom = max(11, zoom)  # coarser levels of this source show the rock under the ice sheets
+        world = 256 * 2**zoom
+        px = (lon + 180) / 360 * world - 0.5
+        py = (1 - np.arcsinh(np.tan(la)) / math.pi) / 2 * world - 0.5
+        x0, x1 = math.floor(px.min() / 256), math.floor((px.max() + 1) / 256)
+        y0, y1 = max(0, math.floor(py.min() / 256)), min(2**zoom - 1, math.floor((py.max() + 1) / 256))
+        mosaic = np.zeros(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256), "f4")
+        for ty in range(y0, y1 + 1):
+            for tx in range(x0, x1 + 1):
+                url = entry["source"]["url"].format(z=zoom, x=tx % 2**zoom, y=ty)
+                a = np.asarray(Image.open(io.BytesIO(self.remote.get(url).content)).convert("RGB"), "f4")
+                mosaic[(ty - y0) * 256:(ty - y0 + 1) * 256, (tx - x0) * 256:(tx - x0 + 1) * 256] = (
+                    a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768)
+        return bilinear(mosaic, py - y0 * 256, px - x0 * 256, wrap=False)
+
+    def _rows(self, url: str, shape: tuple[int, int], dtype: str, r: np.ndarray, c: np.ndarray, dense: bool) -> np.ndarray:
+        """Bilinear samples from a row-by-row binary file on a server, reading only what is needed.
+
+        `r` and `c` are pixel positions (r varies by row of the request, c by column).
+        """
+        rows, cols = shape
+        if dense:  # the file is finer than we need: the nearest row and column will do
+            need_r, need_c = np.clip(np.rint(r).astype(int), 0, rows - 1), np.clip(np.rint(c).astype(int), 0, cols - 1)
+            wanted, first, last = sorted(set(need_r.tolist())), int(need_c.min()), int(need_c.max())
+        else:
+            base = np.clip(np.floor(r).astype(int), 0, rows - 2)
+            wanted = sorted(set(base.tolist()) | {b + 1 for b in base.tolist()})
+            first = int(np.clip(math.floor(c.min()), 0, cols - 2))
+            last = int(np.clip(math.floor(c.max()) + 1, 1, cols - 1))
+        size = np.dtype(dtype).itemsize
+        spans = [((row * cols + first) * size, (last - first + 1) * size) for row in wanted]
+        block = np.stack([np.frombuffer(b, dtype) for b in self.remote.ranges(url, spans)]).astype("f4")
+        index = {row: i for i, row in enumerate(wanted)}
+        if dense:
+            return block[np.array([index[i] for i in need_r.tolist()])][:, need_c - first]
+        ri = np.array([index[b] for b in base.tolist()]) + (np.clip(r, 0, rows - 1) - base)
+        rr, cc = np.meshgrid(ri, np.clip(c - first, 0, last - first), indexing="ij")
+        return bilinear(block, rr, cc, wrap=False)
+
+    def _archive(self, entry: dict[str, Any], lat: np.ndarray, lon: np.ndarray, step: float) -> np.ndarray:
+        """Cylindrical archive files. `lat` and `lon` are the axes of a regular grid."""
+        s = entry["source"]
+        if s["type"] == "grid":
+            ppd, height = s["rows"] / 180, s["rows"]
+            east = lon % 360
+            if east.max() - east.min() > 180:  # straddles the file's edge
+                east = np.where(east > 180, east - 360, east)
+            return self._rows(s["url"], (height, s["cols"]), s["dtype"], (90 - lat) * ppd - 0.5,
+                              east * ppd - 0.5, step > 1.25 / ppd) * s["scale"]
+        ppd = s["ppd"]
+        out = np.empty((len(lat), len(lon)), "f4")
+        dlat, dlon = (15, 30) if s["type"] == "quads" else (44, 90)
+        east = lon % 360
+        tops = [90 - 15 * i for i in range(12)] if s["type"] == "quads" else [88, 44, 0, -44]
+        row_top = np.array([max(t for t in tops if t - dlat <= max(-90 if dlat == 15 else -88, min(v, tops[0]))
+                                and t > v - 1e-12 or t == tops[-1]) for v in lat])
+        col_left = (np.floor(east / dlon) * dlon).astype(int)
+        for top in sorted(set(row_top.tolist())):
+            for left in sorted(set(col_left.tolist())):
+                ri, ci = np.where(row_top == top)[0], np.where(col_left == left)[0]
+                part = self._rows(self._quad_url(s, int(top), int(left)), (dlat * ppd, dlon * ppd), s["dtype"],
+                                  (top - lat[ri]) * ppd - 0.5, (east[ci] - left) * ppd - 0.5, step > 1.25 / ppd)
+                out[np.ix_(ri, ci)] = part * s["scale"]
+        return out
+
+    @staticmethod
+    def _quad_url(s: dict[str, Any], top: int, left: int) -> str:
+        def name(v: int) -> str:
+            return f"{abs(v):02d}{'n' if v >= 0 else 's'}"
+
+        if s["type"] == "quads":
+            low, high = name(top - 15), name(top)
+            if top <= 0:  # southern files name the edge farther from the equator first
+                low, high = f"{abs(top - 15):02d}s", f"{abs(top):02d}s"
+            return s["url"].format(lat=f"{low}_{high}", lon=f"{left:03d}_{left + 30:03d}")
+        return s["url"].format(lat=name(top), lon=f"{left:03d}")
+
+    def _polar(self, entry: dict[str, Any], lat: np.ndarray, lon: np.ndarray, step: float) -> np.ndarray:
+        """Polar stereographic archive files around a lunar pole."""
+        s = entry["source"]
+        south = s["pole"] < 0
+        gla, glo = np.meshgrid(np.radians(np.abs(lat)), np.radians(lon), indexing="ij")
+        rho = 2 * 1737400.0 * np.tan((math.pi / 2 - gla) / 2) / s["pixel"]
+        col = (s["size"] - 1) / 2 + rho * np.sin(glo)
+        row = (s["size"] - 1) / 2 - rho * np.cos(glo) * (1 if south else -1)
+        r0, r1 = max(0, math.floor(row.min())), min(s["size"] - 1, math.floor(row.max()) + 1)
+        c0, c1 = max(0, math.floor(col.min())), min(s["size"] - 1, math.floor(col.max()) + 1)
+        k = max(1, math.floor((r1 - r0) / 85))  # thin the rows when the window is large
+        rows = list(range(r0, r1 + 1, k))
+        if len(rows) < 2:
+            rows = [r0, min(r0 + 1, s["size"] - 1)]
+        size = np.dtype(s["dtype"]).itemsize
+        spans = [((r * s["size"] + c0) * size, (c1 - c0 + 1) * size) for r in rows]
+        block = np.stack([np.frombuffer(b, s["dtype"]) for b in self.remote.ranges(s["url"], spans)]).astype("f4")
+        return bilinear(block, (row - r0) / k, col - c0, wrap=False) * s["scale"]
+
+    def _sample(self, entry: dict[str, Any], lat: np.ndarray, lon: np.ndarray, step: float) -> np.ndarray:
+        """Heights on the grid spanned by the axes `lat` and `lon`."""
+        kind = entry["source"]["type"]
+        if entry.get("local"):
+            gla, glo = np.meshgrid(lat, lon, indexing="ij")
+            return self._sample_local(entry, gla, glo, step)
+        if kind == "terrarium":
+            gla, glo = np.meshgrid(lat, lon, indexing="ij")
+            return self._terrarium(entry, gla, glo, step)
+        if kind == "polar":
+            return self._polar(entry, lat, lon, step)
+        return self._archive(entry, lat, lon, step)
+
+    # -- the sea ------------------------------------------------------------------------
+    def _is_sea(self, lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
+        """Where ground below sea level is really under the sea: joined to the world ocean."""
+        if self._ocean is None:
+            g = self._grid(catalogue.entry("earth-etopo"))
+            marks, _ = ndimage.label(np.asarray(g) < 0)
+            sizes = np.bincount(marks.ravel())
+            sizes[0] = 0
+            sea = marks == sizes.argmax()
+            sea |= np.isin(marks, np.unique(marks[:, [0, -1]])) & (marks > 0)
+            self._ocean = ndimage.binary_dilation(sea, iterations=2)
+        rows, cols = self._ocean.shape
+        r = np.clip(((90 - lat) / 180 * rows).astype(int), 0, rows - 1)
+        c = ((lon + 180) / 360 * cols).astype(int) % cols
+        return self._ocean[r, c]
+
+    # -- tiles ----------------------------------------------------------------------------
+    def tile(self, body: str, z: int, x: int, y: int) -> tuple[bytes, str] | None:
+        """Encoded tile and the catalogue entry it came from; None where no finer data exists."""
+        if not tiling.exists(z, x, y) or z > self.max_level(body):
+            return None
+        north, west, tall, wide = tiling.box(z, x, y)
+        choices = self._pick(body, z, north - tall / 2, west + wide / 2)
+        problem: Exception | None = None
+        for entry in choices:
+            if entry["levels"][1] < z and not (entry["id"] == "earth-etopo" and z <= 8):
+                break  # only a coarser source is left: let the engine keep what it has
+            try:
+                return self._tile_from(entry, z, x, y), entry["id"]
+            except Missing:
+                continue
+            except Unavailable as e:
+                problem = e
+        if problem:
+            raise problem
+        return None
+
+    def _tile_from(self, entry: dict[str, Any], z: int, x: int, y: int) -> bytes:
+        name = f"height:{entry['id']}"
+        if hit := self.cache.get(name, z, x, y):
+            return hit[0]
+        strip = 1
+        if entry["source"]["type"] in ("grid", "quads", "molaquads") and not entry.get("local"):
+            strip = max(1, min(STRIP, int(45 / tiling.box(z, x, y)[3])))
+        first = x // strip * strip
+        with self._guard:
+            lock = self._locks.setdefault((name, z, first, y), threading.Lock())
+        with lock:
+            if hit := self.cache.get(name, z, x, y):
+                return hit[0]
+            north, west, tall, wide = tiling.box(z, first, y)
+            step, across = tall / (N - 1), wide / (N - 1)
+            lat = np.clip(north - (np.arange(GRID) - 1) * step, -90, 90)
+            lon = west + (np.arange(strip * (N - 1) + 3) - 1) * across
+            h = self._sample(entry, lat, lon, step)
+            if not np.isfinite(h).all():
+                raise Missing
+            answer = b""
+            for i in range(strip):
+                a, b = i * (N - 1), i * (N - 1) + GRID
+                data = self._encode(entry["body"], h[:, a:b], lat, lon[a:b])
+                if not entry.get("local"):
+                    self.cache.put(name, z, first + i, y, data, "application/octet-stream")
+                if first + i == x:
+                    answer = data
+        with self._guard:
+            self._locks.pop((name, z, first, y), None)
+        return answer
+
+    def _encode(self, body: str, h: np.ndarray, lat: np.ndarray, lon: np.ndarray) -> bytes:
+        low, high = float(h.min()), float(h.max())
+        step = max((high - low) / 65535, 1e-4)
+        q = np.rint((h - low) / step).astype("<u2")
+        water = b""
+        if body == "earth" and low < 0:
+            gla, glo = np.meshgrid(lat, (lon + 180) % 360 - 180, indexing="ij")
+            mask = (h < 0) & self._is_sea(gla, glo)
+            if mask.any():
+                water = mask.astype("u1").tobytes()
+        return struct.pack("<ffI", low, step, 1 if water else 0) + q.tobytes() + water
+
+    @staticmethod
+    def decode(data: bytes) -> np.ndarray:
+        low, step, _ = struct.unpack_from("<ffI", data)
+        return np.frombuffer(data, "<u2", GRID * GRID, 12).reshape(GRID, GRID) * step + low
+
+    # -- heights at a spot -------------------------------------------------------------------
+    def patch(self, body: str, lat: float, lon: float, span_m: float, radius: float, n: int = 9) -> dict[str, Any]:
+        """Heights on a small square around a spot, from the finest tiles that exist there."""
+        if not self.sources(body):
+            raise NoData("There is no terrain map of this world.")
+        degree = math.radians(1) * radius
+        half_lat = span_m / 2 / degree
+        half_lon = min(170.0, half_lat / max(0.0005, math.cos(math.radians(lat))))
+        lats = np.clip(lat + np.linspace(half_lat, -half_lat, n), -90, 90)
+        lons = lon + np.linspace(-half_lon, half_lon, n)
+        problem: Exception | None = None
+        for z in range(self.max_level(body), -1, -1):
+            try:
+                h, source = self._from_tiles(body, z, lats, lons)
+            except Unavailable as e:
+                problem = e
+                continue
+            if h is not None:
+                return {"lat": lats, "lon": lons, "height": h, "source": source,
+                        "spacing_m": 180 / 2**z / (N - 1) * degree}
+        raise problem or NoData("There is no terrain here.")
+
+    def _from_tiles(self, body: str, z: int, lats: np.ndarray, lons: np.ndarray) -> tuple[np.ndarray | None, str]:
+        out = np.empty((len(lats), len(lons)))
+        source = ""
+        tiles: dict[tuple[int, int], np.ndarray] = {}
+        for i, la in enumerate(lats):
+            for j, lo in enumerate(lons):
+                x, y = tiling.at(z, la, lo)
+                if (x, y) not in tiles:
+                    t = self.tile(body, z, x, y)
+                    if t is None:
+                        return None, ""
+                    source = t[1]
+                    tiles[x, y] = self.decode(t[0])
+                north, west, tall, wide = tiling.box(z, x, y)
+                r = (north - la) / tall * (N - 1) + 1
+                c = ((lo - west) % 360) / wide * (N - 1) + 1
+                out[i, j] = bilinear(tiles[x, y], np.array(r), np.array(c), wrap=False)
+        return out, source

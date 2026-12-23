@@ -1,0 +1,317 @@
+{
+ "entries": [
+  {
+   "id": "earth-etopo",
+   "kind": "terrain",
+   "body": "earth",
+   "levels": [
+    0,
+    4
+   ],
+   "title": "ETOPO 2022 land and sea floor, 0.1° samples",
+   "attribution": "NOAA National Centers for Environmental Information, ETOPO 2022",
+   "source": {
+    "type": "opendap",
+    "url": "https://www.ngdc.noaa.gov/thredds/dodsC/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc.dods?z[0:6:10799][0:6:21599]",
+    "rows": 1800,
+    "cols": 3600,
+    "bytes": 25963478
+   },
+   "resolution_m": 11000,
+   "vertical": "metres above mean sea level (EGM2008)",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "local": true,
+   "publisher": "NOAA NCEI",
+   "licence": "US public domain; cite",
+   "landing": "https://www.ncei.noaa.gov/products/etopo-global-relief-model"
+  },
+  {
+   "id": "earth-etopo-antarctica",
+   "kind": "terrain",
+   "body": "earth",
+   "levels": [
+    5,
+    8
+   ],
+   "title": "ETOPO 2022 ice surface, Antarctica, 2′ samples",
+   "attribution": "NOAA National Centers for Environmental Information, ETOPO 2022",
+   "source": {
+    "type": "opendap",
+    "url": "https://www.ngdc.noaa.gov/thredds/dodsC/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc.dods?z[0:2:1919][0:2:21599]",
+    "rows": 960,
+    "cols": 10800,
+    "bytes": 41472000,
+    "box": [
+     -58,
+     -90,
+     -180,
+     180
+    ]
+   },
+   "resolution_m": 3700,
+   "vertical": "metres above mean sea level (EGM2008)",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "local": true,
+   "publisher": "NOAA NCEI",
+   "licence": "US public domain; cite",
+   "landing": "https://www.ncei.noaa.gov/products/etopo-global-relief-model",
+   "priority": 2,
+   "notes": "Used for the ice sheets because the streamed terrain shows the rock beneath the ice at these levels."
+  },
+  {
+   "id": "earth-etopo-greenland",
+   "kind": "terrain",
+   "body": "earth",
+   "levels": [
+    5,
+    8
+   ],
+   "title": "ETOPO 2022 ice surface, Greenland, 2′ samples",
+   "attribution": "NOAA National Centers for Environmental Information, ETOPO 2022",
+   "source": {
+    "type": "opendap",
+    "url": "https://www.ngdc.noaa.gov/thredds/dodsC/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc.dods?z[8940:2:10439][6300:2:10199]",
+    "rows": 750,
+    "cols": 1950,
+    "bytes": 5850000,
+    "box": [
+     84,
+     59,
+     -75,
+     -10
+    ]
+   },
+   "resolution_m": 3700,
+   "vertical": "metres above mean sea level (EGM2008)",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "local": true,
+   "publisher": "NOAA NCEI",
+   "licence": "US public domain; cite",
+   "landing": "https://www.ncei.noaa.gov/products/etopo-global-relief-model",
+   "priority": 2,
+   "notes": "Used for the ice sheets because the streamed terrain shows the rock beneath the ice at these levels."
+  },
+  {
+   "id": "earth-terrarium",
+   "kind": "terrain",
+   "body": "earth",
+   "levels": [
+    5,
+    13
+   ],
+   "title": "Terrain Tiles (SRTM, GMTED, ArcticDEM, REMA, ETOPO1 and others)",
+   "attribution": "Mapzen Terrain Tiles; data sources listed at github.com/tilezen/joerd/blob/master/docs/attribution.md",
+   "source": {
+    "type": "terrarium",
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+   },
+   "resolution_m": 30,
+   "vertical": "metres above mean sea level",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "publisher": "Mapzen / AWS Open Data",
+   "licence": "Open data with attribution per source",
+   "landing": "https://registry.opendata.aws/terrain-tiles/",
+   "notes": "Near the ice sheets only the finest levels are used; the middle levels of this source show bedrock instead of ice."
+  },
+  {
+   "id": "moon-lola-16",
+   "kind": "terrain",
+   "body": "moon",
+   "levels": [
+    0,
+    4
+   ],
+   "title": "LOLA elevation, 16 samples per degree",
+   "attribution": "NASA/GSFC/MIT, Lunar Orbiter Laser Altimeter",
+   "source": {
+    "type": "grid",
+    "url": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/cylindrical/img/ldem_16.img",
+    "rows": 2880,
+    "cols": 5760,
+    "lon0": 0,
+    "scale": 0.5,
+    "dtype": "<i2",
+    "bytes": 33177600
+   },
+   "resolution_m": 1895,
+   "vertical": "metres above a 1737.4 km sphere",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "local": true,
+   "publisher": "NASA PDS Geosciences Node",
+   "licence": "NASA planetary data: public",
+   "landing": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm"
+  },
+  {
+   "id": "moon-lola-128",
+   "kind": "terrain",
+   "body": "moon",
+   "levels": [
+    5,
+    8
+   ],
+   "title": "LOLA elevation, 128 samples per degree",
+   "attribution": "NASA/GSFC/MIT, Lunar Orbiter Laser Altimeter",
+   "source": {
+    "type": "grid",
+    "url": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/cylindrical/img/ldem_128.img",
+    "rows": 23040,
+    "cols": 46080,
+    "lon0": 0,
+    "scale": 0.5,
+    "dtype": "<i2"
+   },
+   "resolution_m": 237,
+   "vertical": "metres above a 1737.4 km sphere",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "publisher": "NASA PDS Geosciences Node",
+   "licence": "NASA planetary data: public",
+   "landing": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm"
+  },
+  {
+   "id": "moon-lola-1024",
+   "kind": "terrain",
+   "body": "moon",
+   "levels": [
+    9,
+    11
+   ],
+   "title": "LOLA elevation, 1024 samples per degree",
+   "attribution": "NASA/GSFC/MIT, Lunar Orbiter Laser Altimeter",
+   "source": {
+    "type": "quads",
+    "url": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/cylindrical/img/ldem_1024_{lat}_{lon}.img",
+    "ppd": 1024,
+    "dlat": 15,
+    "dlon": 30,
+    "scale": 0.5,
+    "dtype": "<i2"
+   },
+   "resolution_m": 30,
+   "vertical": "metres above a 1737.4 km sphere",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "notes": "Between the altimeter's tracks, heights are interpolated.",
+   "publisher": "NASA PDS Geosciences Node",
+   "licence": "NASA planetary data: public",
+   "landing": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm"
+  },
+  {
+   "id": "moon-lola-south",
+   "kind": "terrain",
+   "body": "moon",
+   "levels": [
+    7,
+    11
+   ],
+   "title": "LOLA south polar elevation, 20 m",
+   "attribution": "NASA/GSFC/MIT, Lunar Orbiter Laser Altimeter",
+   "source": {
+    "type": "polar",
+    "url": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/polar/img/ldem_80s_20m.img",
+    "size": 30400,
+    "pixel": 20,
+    "pole": -90,
+    "scale": 0.5,
+    "dtype": "<i2",
+    "limit": -80.5
+   },
+   "resolution_m": 20,
+   "vertical": "metres above a 1737.4 km sphere",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "priority": 1,
+   "publisher": "NASA PDS Geosciences Node",
+   "licence": "NASA planetary data: public",
+   "landing": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm"
+  },
+  {
+   "id": "moon-lola-north",
+   "kind": "terrain",
+   "body": "moon",
+   "levels": [
+    7,
+    11
+   ],
+   "title": "LOLA north polar elevation, 20 m",
+   "attribution": "NASA/GSFC/MIT, Lunar Orbiter Laser Altimeter",
+   "source": {
+    "type": "polar",
+    "url": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/polar/img/ldem_80n_20m.img",
+    "size": 30400,
+    "pixel": 20,
+    "pole": 90,
+    "scale": 0.5,
+    "dtype": "<i2",
+    "limit": 80.5
+   },
+   "resolution_m": 20,
+   "vertical": "metres above a 1737.4 km sphere",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "priority": 1,
+   "publisher": "NASA PDS Geosciences Node",
+   "licence": "NASA planetary data: public",
+   "landing": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm"
+  },
+  {
+   "id": "mars-mola-16",
+   "kind": "terrain",
+   "body": "mars",
+   "levels": [
+    0,
+    4
+   ],
+   "title": "MOLA elevation, 16 samples per degree",
+   "attribution": "NASA/GSFC, Mars Orbiter Laser Altimeter",
+   "source": {
+    "type": "grid",
+    "url": "https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg016/megt90n000eb.img",
+    "rows": 2880,
+    "cols": 5760,
+    "lon0": 0,
+    "scale": 1,
+    "dtype": ">i2",
+    "bytes": 33177600
+   },
+   "resolution_m": 3705,
+   "vertical": "metres above the MOLA areoid",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "local": true,
+   "publisher": "NASA PDS Geosciences Node",
+   "licence": "NASA planetary data: public",
+   "landing": "https://pds-geosciences.wustl.edu/missions/mgs/megdr.html"
+  },
+  {
+   "id": "mars-mola-128",
+   "kind": "terrain",
+   "body": "mars",
+   "levels": [
+    5,
+    9
+   ],
+   "title": "MOLA elevation, 128 samples per degree",
+   "attribution": "NASA/GSFC, Mars Orbiter Laser Altimeter",
+   "source": {
+    "type": "molaquads",
+    "url": "https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg128/megt{lat}{lon}hb.img",
+    "ppd": 128,
+    "scale": 1,
+    "dtype": ">i2"
+   },
+   "resolution_m": 463,
+   "vertical": "metres above the MOLA areoid",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "publisher": "NASA PDS Geosciences Node",
+   "licence": "NASA planetary data: public",
+   "landing": "https://pds-geosciences.wustl.edu/missions/mgs/megdr.html"
+  }
+ ]
+}

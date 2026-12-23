@@ -1,0 +1,18 @@
+{
+ "entries": [
+  {
+   "id": "earth-climate-power",
+   "kind": "climate",
+   "title": "NASA POWER climatology (temperature, wind, pressure), 2001–2020 averages",
+   "publisher": "NASA Langley Research Center",
+   "landing": "https://power.larc.nasa.gov/",
+   "url": "https://power.larc.nasa.gov/api/temporal/climatology/point",
+   "licence": "NASA open data; acknowledge POWER",
+   "attribution": "These data were obtained from the NASA Langley Research Center POWER Project funded through the NASA Earth Science Directorate Applied Science Program.",
+   "product_type": "model data",
+   "retrieved": "2026-12-23",
+   "resolution": "about 0.5° × 0.625°",
+   "notes": "Averages over a cell about 50 km wide, from a weather reanalysis; a mountain or coast inside the cell may differ."
+  }
+ ]
+}

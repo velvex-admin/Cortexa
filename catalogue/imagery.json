@@ -1,0 +1,900 @@
+{
+ "entries": [
+  {
+   "id": "earth-blue-marble",
+   "kind": "imagery",
+   "body": "earth",
+   "role": "color",
+   "levels": [
+    0,
+    4
+   ],
+   "title": "Blue Marble Next Generation, July 2004, with sea floor shading",
+   "product_type": "processed composite",
+   "attribution": "NASA Earth Observatory (Reto Stöckli), MODIS",
+   "source": {
+    "type": "image",
+    "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x21600x10800.jpg",
+    "bytes": 0
+   },
+   "resolution_m": 500,
+   "local": true,
+   "publisher": "NASA Earth Observatory",
+   "licence": "NASA media guidelines: free to use with credit",
+   "landing": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/",
+   "retrieved": "2026-12-23",
+   "period": "July 2004 composite",
+   "notes": "A cloud-free composite, not a photograph of one day. The sea floor shading is drawn, not seen."
+  },
+  {
+   "id": "earth-sentinel2",
+   "kind": "imagery",
+   "body": "earth",
+   "role": "color",
+   "levels": [
+    5,
+    14
+   ],
+   "title": "Sentinel-2 cloudless 2024",
+   "product_type": "processed composite",
+   "attribution": "Sentinel-2 cloudless 2024 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2024), https://s2maps.eu",
+   "source": {
+    "type": "xyz",
+    "url": "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024/default/WGS84/{z}/{y}/{x}.jpg"
+   },
+   "resolution_m": 10,
+   "publisher": "EOX IT Services",
+   "licence": "CC BY-NC-SA 4.0 (non-commercial); attribution mandatory; do not redistribute",
+   "landing": "https://s2maps.eu",
+   "retrieved": "2026-12-23",
+   "period": "2024 composite"
+  },
+  {
+   "id": "earth-black-marble",
+   "kind": "imagery",
+   "body": "earth",
+   "role": "night",
+   "levels": [
+    0,
+    7
+   ],
+   "title": "Black Marble night lights 2016",
+   "product_type": "processed composite",
+   "attribution": "NASA Earth Observatory, Suomi NPP VIIRS; tiles by EOX",
+   "source": {
+    "type": "xyz",
+    "url": "https://tiles.maps.eox.at/wmts/1.0.0/blackmarble/default/WGS84/{z}/{y}/{x}.jpg"
+   },
+   "resolution_m": 500,
+   "base_levels": [
+    0,
+    3
+   ],
+   "publisher": "NASA Earth Observatory / EOX",
+   "licence": "NASA media guidelines: free to use with credit",
+   "landing": "https://www.earthdata.nasa.gov/data/projects/black-marble",
+   "retrieved": "2026-12-23",
+   "period": "2016 composite"
+  },
+  {
+   "id": "earth-clouds",
+   "kind": "imagery",
+   "body": "earth",
+   "role": "clouds",
+   "levels": [
+    0,
+    0
+   ],
+   "title": "Clouds from daily satellite images",
+   "product_type": "processed composite",
+   "attribution": "NASA GIBS / Worldview, VIIRS and MODIS corrected reflectance. We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
+   "source": {
+    "type": "gibs",
+    "url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi",
+    "layers": [
+     [
+      "VIIRS_NOAA21_CorrectedReflectance_TrueColor",
+      "2024-03-01",
+      null
+     ],
+     [
+      "VIIRS_NOAA20_CorrectedReflectance_TrueColor",
+      "2018-01-05",
+      null
+     ],
+     [
+      "MODIS_Aqua_CorrectedReflectance_TrueColor",
+      "2002-07-04",
+      null
+     ]
+    ]
+   },
+   "resolution_m": 10000,
+   "publisher": "NASA EOSDIS GIBS",
+   "licence": "NASA media guidelines: free to use with credit",
+   "landing": "https://nasa-gibs.github.io/gibs-api-docs/",
+   "retrieved": "2026-12-23",
+   "notes": "Cloud cover is separated from the ground by comparing the day's image with the cloud-free map, so bright ice and sand can be mistaken for thin cloud."
+  },
+  {
+   "id": "moon-lroc-colour",
+   "kind": "imagery",
+   "body": "moon",
+   "role": "color",
+   "levels": [
+    0,
+    4
+   ],
+   "title": "Moon colour map from LROC wide-angle images",
+   "product_type": "processed composite",
+   "attribution": "NASA's Scientific Visualization Studio (Ernie Wright); LROC WAC, Arizona State University",
+   "source": {
+    "type": "image",
+    "url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_poles_8k.tif",
+    "bytes": 0
+   },
+   "resolution_m": 1300,
+   "local": true,
+   "publisher": "NASA Scientific Visualization Studio",
+   "licence": "NASA media guidelines: free to use with credit",
+   "landing": "https://svs.gsfc.nasa.gov/4720/",
+   "retrieved": "2026-12-23",
+   "notes": "Colour is derived from several filters; the Moon has no measured true-colour global map."
+  },
+  {
+   "id": "moon-kaguya-tc",
+   "kind": "imagery",
+   "body": "moon",
+   "role": "color",
+   "levels": [
+    5,
+    10
+   ],
+   "title": "Kaguya Terrain Camera mosaic",
+   "product_type": "measured mosaic",
+   "attribution": "JAXA/SELENE (Kaguya) Terrain Camera; NASA Moon Trek",
+   "source": {
+    "type": "xyz",
+    "url": "https://trek.nasa.gov/tiles/Moon/EQ/Kaguya_TCortho_Mosaic_Global_4096ppd/1.0.0/default/default028mm/{z}/{y}/{x}.png"
+   },
+   "resolution_m": 10,
+   "publisher": "NASA Solar System Treks",
+   "licence": "No terms stated by the service; NASA data",
+   "landing": "https://trek.nasa.gov/moon/",
+   "retrieved": "2026-12-23",
+   "detail_over": 4,
+   "notes": "Fine detail comes from this image; its overall brightness is matched to the global colour map."
+  },
+  {
+   "id": "mars-viking",
+   "kind": "imagery",
+   "body": "mars",
+   "role": "color",
+   "levels": [
+    0,
+    4
+   ],
+   "title": "Viking colour mosaic MDIM 2.1",
+   "product_type": "processed composite",
+   "attribution": "NASA/JPL/USGS; colour by NASA Ames",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/mars_simp_cyl.map",
+    "layers": "MDIM21_color",
+    "size": 8192
+   },
+   "resolution_m": 232,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23",
+   "period": "1976–1980",
+   "notes": "Colour processed from 1970s images."
+  },
+  {
+   "id": "mars-viking-fine",
+   "kind": "imagery",
+   "body": "mars",
+   "role": "color",
+   "levels": [
+    5,
+    7
+   ],
+   "title": "Viking colour mosaic MDIM 2.1",
+   "product_type": "processed composite",
+   "attribution": "NASA/JPL/USGS; NASA Mars Trek",
+   "source": {
+    "type": "xyz",
+    "url": "https://trek.nasa.gov/tiles/Mars/EQ/Mars_Viking_MDIM21_ClrMosaic_global_232m/1.0.0/default/default028mm/{z}/{y}/{x}.jpg"
+   },
+   "resolution_m": 232,
+   "publisher": "NASA Solar System Treks",
+   "licence": "No terms stated by the service; NASA data",
+   "landing": "https://trek.nasa.gov/mars/",
+   "retrieved": "2026-12-23",
+   "period": "1976–1980"
+  },
+  {
+   "id": "mars-ctx",
+   "kind": "imagery",
+   "body": "mars",
+   "role": "color",
+   "levels": [
+    8,
+    12
+   ],
+   "title": "Context Camera mosaic, 5 m (preliminary, uncontrolled)",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/MSSS/Caltech Murray Lab; ESRI",
+   "source": {
+    "type": "xyz",
+    "url": "https://astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer/tile/{z}/{y}/{x}"
+   },
+   "resolution_m": 5,
+   "detail_over": 7,
+   "publisher": "Caltech Murray Lab / Esri",
+   "licence": "Free for all purposes with credit",
+   "landing": "https://murray-lab.caltech.edu/CTX/",
+   "retrieved": "2026-12-23",
+   "period": "2006–2020",
+   "notes": "Grey images; the tint comes from the Viking colour map."
+  },
+  {
+   "id": "mercury-messenger",
+   "kind": "imagery",
+   "body": "mercury",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "MESSENGER colour mosaic",
+   "product_type": "synthetic or false colour",
+   "attribution": "NASA/JHU APL/Carnegie Institution of Washington",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mercury/mercury_simp_cyl.map",
+    "layers": "MESSENGER_Color",
+    "size": 4096
+   },
+   "resolution_m": 665,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23",
+   "notes": "Filters outside human vision; colours are stronger than the eye would see."
+  },
+  {
+   "id": "mercury-basemap",
+   "kind": "imagery",
+   "body": "mercury",
+   "role": "color",
+   "levels": [
+    4,
+    7
+   ],
+   "title": "MESSENGER base map, 166 m",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JHU APL/Carnegie Institution of Washington; Mercury Trek",
+   "source": {
+    "type": "xyz",
+    "url": "https://trek.nasa.gov/tiles/Mercury/EQ/Mercury_MESSENGER_MDIS_Basemap_BDR_Mosaic_Global_166m/1.0.0/default/default028mm/{z}/{y}/{x}.jpg"
+   },
+   "resolution_m": 166,
+   "publisher": "NASA Solar System Treks",
+   "licence": "No terms stated by the service; NASA data",
+   "landing": "https://trek.nasa.gov/mercury/",
+   "retrieved": "2026-12-23",
+   "detail_over": 3
+  },
+  {
+   "id": "venus-magellan",
+   "kind": "imagery",
+   "body": "venus",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Magellan radar mosaic, tinted",
+   "product_type": "synthetic or false colour",
+   "attribution": "NASA/JPL/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/venus/venus_simp_cyl.map",
+    "layers": "MAGELLAN_color",
+    "size": 4096
+   },
+   "resolution_m": 4641,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23",
+   "notes": "Radar, not a photograph. No picture of the whole surface in visible light exists; the orange tint is conventional."
+  },
+  {
+   "id": "venus-magellan-fine",
+   "kind": "imagery",
+   "body": "venus",
+   "role": "color",
+   "levels": [
+    4,
+    9
+   ],
+   "title": "Magellan left-look radar mosaic, 75 m",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/USGS; Venus Trek",
+   "source": {
+    "type": "xyz",
+    "url": "https://trek.nasa.gov/tiles/Venus/EQ/Venus_Magellan_LeftLook_mosaic_global_75m/1.0.0/default/default028mm/{z}/{y}/{x}.png"
+   },
+   "resolution_m": 75,
+   "publisher": "NASA Solar System Treks",
+   "licence": "No terms stated by the service; NASA data",
+   "landing": "https://trek.nasa.gov/venus/",
+   "retrieved": "2026-12-23",
+   "detail_over": 3,
+   "notes": "Radar, not a photograph."
+  },
+  {
+   "id": "phobos-viking",
+   "kind": "imagery",
+   "body": "phobos",
+   "role": "color",
+   "levels": [
+    0,
+    2
+   ],
+   "title": "Phobos shaded map from Viking",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/phobos_simp_cyl.map",
+    "layers": "VIKING",
+    "size": 2048
+   },
+   "resolution_m": 5,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "deimos-viking",
+   "kind": "imagery",
+   "body": "deimos",
+   "role": "color",
+   "levels": [
+    0,
+    2
+   ],
+   "title": "Deimos mosaic from Viking",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/mars/deimos_simp_cyl.map",
+    "layers": "VIKING",
+    "size": 2048
+   },
+   "resolution_m": 30,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "jupiter-cassini",
+   "kind": "imagery",
+   "body": "jupiter",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Jupiter cloud tops, December 2000",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/Space Science Institute",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/jupiter_simp_cyl.map",
+    "layers": "CASSINI",
+    "size": 4096
+   },
+   "resolution_m": 120000,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23",
+   "period": "December 2000",
+   "notes": "A snapshot of moving clouds; there is no surface beneath."
+  },
+  {
+   "id": "io-galileo",
+   "kind": "imagery",
+   "body": "io",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Io colour mosaic",
+   "product_type": "synthetic or false colour",
+   "attribution": "NASA/JPL/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/io_simp_cyl.map",
+    "layers": "SSI_VGR_color",
+    "size": 4096
+   },
+   "resolution_m": 1000,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "europa-galileo",
+   "kind": "imagery",
+   "body": "europa",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Europa mosaic",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/europa_simp_cyl.map",
+    "layers": "GALILEO_VOYAGER",
+    "size": 4096
+   },
+   "resolution_m": 500,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "europa-fine",
+   "kind": "imagery",
+   "body": "europa",
+   "role": "color",
+   "levels": [
+    4,
+    5
+   ],
+   "title": "Europa mosaic, 500 m",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/USGS; Europa Trek",
+   "source": {
+    "type": "xyz",
+    "url": "https://trek.nasa.gov/tiles/Europa/EQ/Europa_Voyager_GalileoSSI_global_mosaic_500m/1.0.0/default/default028mm/{z}/{y}/{x}.png"
+   },
+   "resolution_m": 500,
+   "publisher": "NASA Solar System Treks",
+   "licence": "No terms stated by the service; NASA data",
+   "landing": "https://trek.nasa.gov/europa/",
+   "retrieved": "2026-12-23",
+   "detail_over": 3
+  },
+  {
+   "id": "ganymede-galileo",
+   "kind": "imagery",
+   "body": "ganymede",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Ganymede mosaic",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/ganymede_simp_cyl.map",
+    "layers": "GALILEO_VOYAGER",
+    "size": 4096
+   },
+   "resolution_m": 1000,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "callisto-galileo",
+   "kind": "imagery",
+   "body": "callisto",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Callisto mosaic",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/callisto_simp_cyl.map",
+    "layers": "GALILEO_VOYAGER",
+    "size": 4096
+   },
+   "resolution_m": 1000,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "saturn-cassini",
+   "kind": "imagery",
+   "body": "saturn",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Saturn cloud tops",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/Space Science Institute",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/saturn_simp_cyl.map",
+    "layers": "CASSINI",
+    "size": 4096
+   },
+   "resolution_m": 120000,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23",
+   "period": "Cassini era",
+   "notes": "A snapshot of moving clouds; there is no surface beneath."
+  },
+  {
+   "id": "mimas-cassini",
+   "kind": "imagery",
+   "body": "mimas",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Mimas mosaic",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/Space Science Institute/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/mimas_simp_cyl.map",
+    "layers": "CASSINI_MIMAS_MOSAIC",
+    "size": 4096
+   },
+   "resolution_m": 216,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "enceladus-cassini",
+   "kind": "imagery",
+   "body": "enceladus",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Enceladus mosaic",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/Space Science Institute/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/enceladus_simp_cyl.map",
+    "layers": "CASSINI_100m",
+    "size": 4096
+   },
+   "resolution_m": 100,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "enceladus-fine",
+   "kind": "imagery",
+   "body": "enceladus",
+   "role": "color",
+   "levels": [
+    4,
+    5
+   ],
+   "title": "Enceladus mosaic, 110 m",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/Space Science Institute; Enceladus Trek",
+   "source": {
+    "type": "xyz",
+    "url": "https://trek.nasa.gov/tiles/Enceladus/EQ/Enceladus_Cassini_mosaic_global_110m/1.0.0/default/default028mm/{z}/{y}/{x}.jpg"
+   },
+   "resolution_m": 110,
+   "publisher": "NASA Solar System Treks",
+   "licence": "No terms stated by the service; NASA data",
+   "landing": "https://trek.nasa.gov/enceladus/",
+   "retrieved": "2026-12-23",
+   "detail_over": 3
+  },
+  {
+   "id": "tethys-cassini",
+   "kind": "imagery",
+   "body": "tethys",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Tethys mosaic",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/Space Science Institute/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/tethys_simp_cyl.map",
+    "layers": "CASSINI",
+    "size": 4096
+   },
+   "resolution_m": 293,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "dione-cassini",
+   "kind": "imagery",
+   "body": "dione",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Dione mosaic",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/Space Science Institute/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/dione_simp_cyl.map",
+    "layers": "CASSINI_VOYAGER",
+    "size": 4096
+   },
+   "resolution_m": 154,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "rhea-cassini",
+   "kind": "imagery",
+   "body": "rhea",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Rhea mosaic",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/Space Science Institute/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/rhea_simp_cyl.map",
+    "layers": "CASSINI_VOYAGER",
+    "size": 4096
+   },
+   "resolution_m": 417,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "titan-cassini",
+   "kind": "imagery",
+   "body": "titan",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Titan near-infrared mosaic",
+   "product_type": "synthetic or false colour",
+   "attribution": "NASA/JPL/Space Science Institute/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/titan_simp_cyl.map",
+    "layers": "CASSINI",
+    "size": 4096
+   },
+   "resolution_m": 4000,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23",
+   "notes": "Taken in near-infrared light through the haze; the eye would see only orange haze."
+  },
+  {
+   "id": "iapetus-cassini",
+   "kind": "imagery",
+   "body": "iapetus",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Iapetus mosaic",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/Space Science Institute/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/iapetus_simp_cyl.map",
+    "layers": "CASSINI_VOYAGER",
+    "size": 4096
+   },
+   "resolution_m": 803,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "uranus-opal",
+   "kind": "imagery",
+   "body": "uranus",
+   "role": "color",
+   "levels": [
+    0,
+    2
+   ],
+   "title": "Uranus cloud bands from Hubble, 2023",
+   "product_type": "processed composite",
+   "attribution": "NASA/ESA, A. Simon (GSFC), M. H. Wong (UC Berkeley), OPAL team",
+   "source": {
+    "type": "opal",
+    "url": "https://archive.stsci.edu/hlsps/opal/cycle31/uranus/hlsp_opal_hst_wfc3-uvis_uranus-2023a_f467m-f547m-f657n_v1_globalmap-medium.tif"
+   },
+   "resolution_m": 200000,
+   "local": true,
+   "publisher": "MAST / OPAL",
+   "licence": "STScI public data; acknowledge OPAL",
+   "landing": "https://archive.stsci.edu/hlsp/opal",
+   "retrieved": "2026-12-23",
+   "period": "2023",
+   "notes": "Average colour of each latitude. The side turned away from Earth was not seen and repeats the nearest band."
+  },
+  {
+   "id": "neptune-opal",
+   "kind": "imagery",
+   "body": "neptune",
+   "role": "color",
+   "levels": [
+    0,
+    2
+   ],
+   "title": "Neptune cloud bands from Hubble, 2025",
+   "product_type": "processed composite",
+   "attribution": "NASA/ESA, A. Simon (GSFC), M. H. Wong (UC Berkeley), OPAL team",
+   "source": {
+    "type": "opal",
+    "url": "https://archive.stsci.edu/hlsps/opal/cycle32/neptune/hlsp_opal_hst_wfc3-uvis_neptune-2025b_f467m-f547m-f657n_v1_globalmap-medium.tif"
+   },
+   "resolution_m": 200000,
+   "local": true,
+   "publisher": "MAST / OPAL",
+   "licence": "STScI public data; acknowledge OPAL",
+   "landing": "https://archive.stsci.edu/hlsp/opal",
+   "retrieved": "2026-12-23",
+   "period": "2025",
+   "notes": "Average colour of each latitude. The far northern bands were not seen and repeat the nearest band."
+  },
+  {
+   "id": "triton-voyager",
+   "kind": "imagery",
+   "body": "triton",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Triton colour mosaic",
+   "product_type": "synthetic or false colour",
+   "attribution": "NASA/JPL/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/neptune/triton_simp_cyl.map",
+    "layers": "TRITON_VOYAGER2",
+    "size": 4096
+   },
+   "resolution_m": 600,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23",
+   "period": "August 1989",
+   "notes": "Built from filters beyond human vision. Most of the northern half was never photographed."
+  },
+  {
+   "id": "pluto-newhorizons",
+   "kind": "imagery",
+   "body": "pluto",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Pluto mosaic",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JHU APL/SwRI/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/pluto/pluto_simp_cyl.map",
+    "layers": "NEWHORIZONS_PLUTO_MOSAIC",
+    "size": 4096
+   },
+   "resolution_m": 300,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23",
+   "period": "July 2015",
+   "notes": "One side was seen well, the other from far away, and the far south not at all."
+  },
+  {
+   "id": "charon-newhorizons",
+   "kind": "imagery",
+   "body": "charon",
+   "role": "color",
+   "levels": [
+    0,
+    3
+   ],
+   "title": "Charon mosaic",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JHU APL/SwRI/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/pluto/charon_simp_cyl.map",
+    "layers": "NEWHORIZONS_CHARON_MOSAIC",
+    "size": 4096
+   },
+   "resolution_m": 300,
+   "local": true,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-23",
+   "period": "July 2015",
+   "notes": "One side was seen well; the far south was not seen at all."
+  }
+ ]
+}

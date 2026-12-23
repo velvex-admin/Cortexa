@@ -1,0 +1,136 @@
+"""One capped, disposable file of streamed tiles (D-18, A25). Losing it loses nothing."""
+
+from __future__ import annotations
+
+import sqlite3
+import threading
+import time
+from pathlib import Path
+
+DEFAULT_CAP = 2 * 1024**3
+
+
+class TileCache:
+    def __init__(self, path: Path, cap: int = DEFAULT_CAP) -> None:
+        self.path, self.cap = path, cap
+        self._lock = threading.Lock()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self._c = self._open()
+
+    def _open(self) -> sqlite3.Connection:
+        try:
+            return self._prepare()
+        except sqlite3.DatabaseError:  # damaged: it is only a cache, so start again
+            for suffix in ("", "-wal", "-shm"):
+                Path(str(self.path) + suffix).unlink(missing_ok=True)
+            return self._prepare()
+
+    def _prepare(self) -> sqlite3.Connection:
+        c = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
+        c.execute("PRAGMA auto_vacuum=INCREMENTAL")
+        c.execute("PRAGMA journal_mode=WAL")
+        c.execute("PRAGMA synchronous=NORMAL")
+        c.execute(
+            "CREATE TABLE IF NOT EXISTS tile (layer TEXT, z INTEGER, x INTEGER, y INTEGER, data BLOB, "
+            "media TEXT, size INTEGER, used REAL, PRIMARY KEY (layer, z, x, y))")
+        c.execute("CREATE INDEX IF NOT EXISTS tile_used ON tile(used)")
+        self._total = c.execute("SELECT coalesce(sum(size),0) FROM tile").fetchone()[0]
+        return c
+
+    def get(self, layer: str, z: int, x: int, y: int) -> tuple[bytes, str] | None:
+        """An empty `bytes` means: known to have no data here."""
+        with self._lock:
+            row = self._c.execute(
+                "SELECT data, media, used, rowid FROM tile WHERE layer=? AND z=? AND x=? AND y=?", (layer, z, x, y)
+            ).fetchone()
+            if row is None:
+                return None
+            now = time.time()
+            if now - row[2] > 3600:
+                self._c.execute("UPDATE tile SET used=? WHERE rowid=?", (now, row[3]))
+            return row[0], row[1]
+
+    def put(self, layer: str, z: int, x: int, y: int, data: bytes, media: str) -> None:
+        with self._lock:
+            old = self._c.execute("SELECT size FROM tile WHERE layer=? AND z=? AND x=? AND y=?", (layer, z, x, y)).fetchone()
+            size = len(data) + 100
+            self._c.execute("INSERT OR REPLACE INTO tile VALUES (?,?,?,?,?,?,?,?)",
+                            (layer, z, x, y, data, media, size, time.time()))
+            self._total += size - (old[0] if old else 0)
+            if self._total > self.cap:
+                self._trim()
+
+    def _trim(self) -> None:
+        """Forget the least recently seen tiles until a tenth of the space is free again."""
+        goal = int(self.cap * 0.9)
+        while self._total > goal:
+            rows = self._c.execute("SELECT rowid, size FROM tile ORDER BY used LIMIT 500").fetchall()
+            if not rows:
+                break
+            gone = []
+            for rowid, size in rows:
+                gone.append((rowid,))
+                self._total -= size
+                if self._total <= goal:
+                    break
+            self._c.execute("BEGIN")
+            self._c.executemany("DELETE FROM tile WHERE rowid=?", gone)
+            self._c.execute("COMMIT")
+        self._c.execute("PRAGMA incremental_vacuum")
+        self._c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+
+    def set_cap(self, cap: int) -> None:
+        with self._lock:
+            self.cap = cap
+            if self._total > cap:
+                self._trim()
+
+    def clear(self) -> None:
+        with self._lock:
+            self._c.execute("DELETE FROM tile")
+            self._total = 0
+            self._c.execute("VACUUM")
+
+    def stats(self) -> dict[str, object]:
+        with self._lock:
+            layers = self._c.execute("SELECT layer, count(*), sum(size) FROM tile GROUP BY layer").fetchall()
+            return {"bytes": self._total, "cap": self.cap,
+                    "layers": [{"id": a, "tiles": n, "bytes": b} for a, n, b in layers]}
+
+    def close(self) -> None:
+        with self._lock:
+            self._c.close()
+
+
+class TilePack:
+    """The base map of one layer in one file: always there, never evicted."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._local = threading.local()
+
+    @property
+    def exists(self) -> bool:
+        return self.path.exists()
+
+    def get(self, z: int, x: int, y: int) -> bytes | None:
+        c = getattr(self._local, "c", None)
+        if c is None:
+            if not self.exists:
+                return None
+            c = self._local.c = sqlite3.connect(f"file:{self.path}?mode=ro&immutable=1", uri=True)
+        row = c.execute("SELECT data FROM tile WHERE z=? AND x=? AND y=?", (z, x, y)).fetchone()
+        return row[0] if row else None
+
+    @staticmethod
+    def write(path: Path, tiles: list[tuple[int, int, int, bytes]]) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_suffix(".part")
+        part.unlink(missing_ok=True)
+        c = sqlite3.connect(part)
+        c.execute("PRAGMA journal_mode=OFF")
+        c.execute("CREATE TABLE tile (z INTEGER, x INTEGER, y INTEGER, data BLOB, PRIMARY KEY (z,x,y)) WITHOUT ROWID")
+        c.executemany("INSERT INTO tile VALUES (?,?,?,?)", tiles)
+        c.commit()
+        c.close()
+        part.replace(path)

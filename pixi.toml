@@ -28,6 +28,10 @@ pillow = "==13.0.0"
 spiceypy = "==8.4.0"
 build123d = "==0.15.0"
 nanocct = "==8.0.2.2"
+jplephem = "==2.24"
+
+[feature.core.activation.env]
+PYTHONPATH = "$PIXI_PROJECT_ROOT/backend"
 
 # --- stress: optional pack, installed on first use (D-30, D-52) ------------
 [feature.stress.dependencies]
@@ -46,7 +50,6 @@ pnpm = "10.*"
 pytest = "*"
 hypothesis = "*"
 import-linter = "*"
-jplephem = "*"
 
 [environments]
 default = { features = ["core"], no-default-feature = true, solve-group = "main" }

@@ -1,0 +1,56 @@
+{
+ "entries": [
+  {
+   "id": "cover-land",
+   "kind": "cover",
+   "body": "earth",
+   "title": "Land outlines",
+   "url": "https://naciscdn.org/naturalearth/50m/physical/ne_50m_land.zip",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "publisher": "Natural Earth",
+   "licence": "Public domain",
+   "landing": "https://www.naturalearthdata.com/",
+   "attribution": "Made with Natural Earth"
+  },
+  {
+   "id": "cover-ice",
+   "kind": "cover",
+   "body": "earth",
+   "title": "Glaciers and ice sheets",
+   "url": "https://naciscdn.org/naturalearth/50m/physical/ne_50m_glaciated_areas.zip",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "publisher": "Natural Earth",
+   "licence": "Public domain",
+   "landing": "https://www.naturalearthdata.com/",
+   "attribution": "Made with Natural Earth"
+  },
+  {
+   "id": "cover-shelf",
+   "kind": "cover",
+   "body": "earth",
+   "title": "Antarctic ice shelves",
+   "url": "https://naciscdn.org/naturalearth/50m/physical/ne_50m_antarctic_ice_shelves_polys.zip",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "publisher": "Natural Earth",
+   "licence": "Public domain",
+   "landing": "https://www.naturalearthdata.com/",
+   "attribution": "Made with Natural Earth"
+  },
+  {
+   "id": "cover-lakes",
+   "kind": "cover",
+   "body": "earth",
+   "title": "Lakes",
+   "url": "https://naciscdn.org/naturalearth/50m/physical/ne_50m_lakes.zip",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "publisher": "Natural Earth",
+   "licence": "Public domain",
+   "landing": "https://www.naturalearthdata.com/",
+   "attribution": "Made with Natural Earth"
+  }
+ ]
+}

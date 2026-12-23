@@ -1,0 +1,29 @@
+{
+ "entries": [
+  {
+   "id": "stars-bsc5p",
+   "kind": "sky",
+   "title": "Bright Star Catalogue, 5th edition (preliminary), 9,096 stars",
+   "publisher": "NASA HEASARC; D. Hoffleit and W. H. Warren",
+   "landing": "https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html",
+   "licence": "Public; cite the catalogue",
+   "attribution": "Bright Star Catalogue, Hoffleit & Warren 1991, via HEASARC",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "file": "apps/web/public/sky/stars.bin"
+  },
+  {
+   "id": "milky-way-svs",
+   "kind": "sky",
+   "title": "Deep Star Maps 2020: Milky Way background without bright stars",
+   "publisher": "NASA Scientific Visualization Studio",
+   "landing": "https://svs.gsfc.nasa.gov/4851/",
+   "licence": "NASA media guidelines: free to use with credit",
+   "attribution": "NASA/Goddard Space Flight Center Scientific Visualization Studio; Gaia DR2: ESA/Gaia/DPAC",
+   "product_type": "processed composite",
+   "retrieved": "2026-12-23",
+   "file": "apps/web/public/sky/milkyway.jpg",
+   "notes": "Drawn from star catalogues, not photographed."
+  }
+ ]
+}

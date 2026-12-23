@@ -1,0 +1,229 @@
+{
+ "places": [
+  {
+   "body": "moon",
+   "name": "Apollo 11",
+   "kind": "Landing site",
+   "lat": 0.6742,
+   "lon": 23.4731,
+   "note": "July 1969, first people on the Moon",
+   "rank": 3
+  },
+  {
+   "body": "moon",
+   "name": "Apollo 12",
+   "kind": "Landing site",
+   "lat": -3.0128,
+   "lon": -23.4219,
+   "note": "November 1969",
+   "rank": 3
+  },
+  {
+   "body": "moon",
+   "name": "Apollo 14",
+   "kind": "Landing site",
+   "lat": -3.6459,
+   "lon": -17.4719,
+   "note": "February 1971",
+   "rank": 3
+  },
+  {
+   "body": "moon",
+   "name": "Apollo 15",
+   "kind": "Landing site",
+   "lat": 26.1324,
+   "lon": 3.6333,
+   "note": "July 1971, first lunar rover",
+   "rank": 3
+  },
+  {
+   "body": "moon",
+   "name": "Apollo 16",
+   "kind": "Landing site",
+   "lat": -8.9734,
+   "lon": 15.5011,
+   "note": "April 1972",
+   "rank": 3
+  },
+  {
+   "body": "moon",
+   "name": "Apollo 17",
+   "kind": "Landing site",
+   "lat": 20.1911,
+   "lon": 30.7723,
+   "note": "December 1972, last people on the Moon so far",
+   "rank": 3
+  },
+  {
+   "body": "mars",
+   "name": "Curiosity landing",
+   "kind": "Landing site",
+   "lat": -4.5895,
+   "lon": 137.4417,
+   "note": "August 2012",
+   "rank": 3
+  },
+  {
+   "body": "mars",
+   "name": "Perseverance landing",
+   "kind": "Landing site",
+   "lat": 18.4447,
+   "lon": 77.4508,
+   "note": "February 2021, with the Ingenuity helicopter",
+   "rank": 3
+  },
+  {
+   "body": "mars",
+   "name": "Viking 1",
+   "kind": "Landing site",
+   "lat": 22.27,
+   "lon": -47.95,
+   "note": "July 1976, first long-lived lander on Mars",
+   "rank": 3
+  },
+  {
+   "body": "mars",
+   "name": "Viking 2",
+   "kind": "Landing site",
+   "lat": 47.64,
+   "lon": 134.29,
+   "note": "September 1976",
+   "rank": 3
+  },
+  {
+   "body": "mars",
+   "name": "Pathfinder",
+   "kind": "Landing site",
+   "lat": 19.1,
+   "lon": -33.25,
+   "note": "July 1997, with the Sojourner rover",
+   "rank": 3
+  },
+  {
+   "body": "mars",
+   "name": "Spirit landing",
+   "kind": "Landing site",
+   "lat": -14.5684,
+   "lon": 175.4726,
+   "note": "January 2004",
+   "rank": 3
+  },
+  {
+   "body": "mars",
+   "name": "Opportunity landing",
+   "kind": "Landing site",
+   "lat": -1.9462,
+   "lon": -5.5266,
+   "note": "January 2004",
+   "rank": 3
+  },
+  {
+   "body": "mars",
+   "name": "Phoenix",
+   "kind": "Landing site",
+   "lat": 68.2188,
+   "lon": -125.7492,
+   "note": "May 2008",
+   "rank": 3
+  },
+  {
+   "body": "mars",
+   "name": "InSight",
+   "kind": "Landing site",
+   "lat": 4.5024,
+   "lon": 135.6234,
+   "note": "November 2018",
+   "rank": 3
+  },
+  {
+   "body": "mars",
+   "name": "Zhurong",
+   "kind": "Landing site",
+   "lat": 25.066,
+   "lon": 109.925,
+   "note": "May 2021",
+   "rank": 3
+  },
+  {
+   "body": "earth",
+   "name": "Kennedy Space Center, Pad 39A",
+   "kind": "Spaceport",
+   "lat": 28.6084,
+   "lon": -80.6043,
+   "note": "Launch pad of Apollo 11",
+   "rank": 5.5
+  },
+  {
+   "body": "earth",
+   "name": "Baikonur, Gagarin's Start",
+   "kind": "Spaceport",
+   "lat": 45.9203,
+   "lon": 63.3422,
+   "note": "Launch pad of Sputnik 1 and Vostok 1",
+   "rank": 5.5
+  },
+  {
+   "body": "earth",
+   "name": "Guiana Space Centre, Kourou",
+   "kind": "Spaceport",
+   "lat": 5.236,
+   "lon": -52.7686,
+   "note": "European spaceport near the equator",
+   "rank": 5.5
+  },
+  {
+   "body": "earth",
+   "name": "Vandenberg",
+   "kind": "Spaceport",
+   "lat": 34.6321,
+   "lon": -120.6108,
+   "note": "Launch base for polar orbits",
+   "rank": 5.5
+  },
+  {
+   "body": "earth",
+   "name": "Jiuquan",
+   "kind": "Spaceport",
+   "lat": 40.9583,
+   "lon": 100.2912,
+   "note": "Launch base in the Gobi desert",
+   "rank": 5.5
+  },
+  {
+   "body": "earth",
+   "name": "Starbase, Boca Chica",
+   "kind": "Spaceport",
+   "lat": 25.9971,
+   "lon": -97.1553,
+   "note": "Launch site on the Texas coast",
+   "rank": 5.5
+  },
+  {
+   "body": "earth",
+   "name": "Tanegashima",
+   "kind": "Spaceport",
+   "lat": 30.4008,
+   "lon": 130.9778,
+   "note": "Launch base on a Japanese island",
+   "rank": 5.5
+  },
+  {
+   "body": "earth",
+   "name": "Satish Dhawan, Sriharikota",
+   "kind": "Spaceport",
+   "lat": 13.7199,
+   "lon": 80.2304,
+   "note": "Launch base on the Bay of Bengal",
+   "rank": 5.5
+  },
+  {
+   "body": "earth",
+   "name": "Plesetsk",
+   "kind": "Spaceport",
+   "lat": 62.9273,
+   "lon": 40.5747,
+   "note": "Northern launch base",
+   "rank": 5.5
+  }
+ ]
+}
