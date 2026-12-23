@@ -109,3 +109,21 @@ def test_a_world_travels_and_nothing_is_lost(pair):
     refused = a.post("/drives/open", path=a.drive()["path"], replace=True)
     assert refused.status_code >= 400, json.dumps(refused.json())
     assert a.names() == {"From the first computer", "Added on the second"}
+
+
+def test_it_leaves_when_nobody_is_there(tmp_path, monkeypatch):
+    """No window open and nothing running: the server saves a copy and ends by itself."""
+    monkeypatch.setenv("CORTEXA_LEAVE_AFTER", "4")
+    monkeypatch.setenv("CORTEXA_TICK", "0.5")
+    drives = tmp_path / "usb"
+    drives.mkdir()
+    c = Computer(tmp_path / "a", drives)
+    c.post("/projects", name="Left alone")
+    with c.http.stream("GET", "/api/events") as window:  # an open window keeps it here
+        lines = window.iter_lines()  # kept, because dropping it would close the window
+        assert next(lines)
+        time.sleep(6)
+        assert c.process.poll() is None
+    c.process.wait(15)
+    assert c.process.returncode == 0
+    assert (c.root / "backups" / "latest" / "cortexa-world.json").exists()

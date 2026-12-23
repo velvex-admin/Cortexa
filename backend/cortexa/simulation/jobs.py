@@ -82,6 +82,10 @@ class Supervisor:
                           message="Cortexa stopped while this was running.")
         return [r["id"] for r in rows]
 
+    @property
+    def busy(self) -> bool:
+        return bool(self._running)
+
     def attach(self, loop: asyncio.AbstractEventLoop) -> None:
         self._loop = loop
 

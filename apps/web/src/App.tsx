@@ -158,7 +158,7 @@ export function App() {
     return () => window.removeEventListener("keydown", k);
   }, []);
 
-  if (error) return <main className="full"><div className="setup"><h1>Cortexa is not answering</h1><p>{error.message}</p><Button kind="main" onClick={() => void refetch()}>Try again</Button></div></main>;
+  if (error) return <main className="full"><div className="setup"><h1>Cortexa has closed</h1><p>It rests when no window has been open for a while, so that your computer is free for other things. Open it again from the launcher.</p><p className="muted">{error.message}</p><Button kind="main" onClick={() => void refetch()}>Try again</Button></div></main>;
   if (!state) return <main className="full" />;
   if (!playable) return <main className="full"><Setup s={state.setup} /><Toasts /></main>;
   const chrome = !photo && !bare;

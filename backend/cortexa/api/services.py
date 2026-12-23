@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import ctypes
 import hashlib
 import hmac
 import os
@@ -41,6 +43,10 @@ from cortexa.simulation import verify
 from cortexa.simulation.flights import Flights
 from cortexa.simulation.jobs import Supervisor
 from cortexa.simulation.stress import StressTests
+
+TICK = float(os.environ.get("CORTEXA_TICK", 30))  # seconds between looks at what can be given back
+SHAPES_IDLE = 240.0
+LEAVE_AFTER = 15 * 60.0  # no window open, nothing running: make room for the owner's other work
 
 
 class Services:
@@ -112,8 +118,23 @@ class Services:
         self.jobs.attach(loop)
         self.paths.save_config(program=__version__)
         threading.Thread(target=self._after_start, daemon=True).start()
+        self._watch = loop.create_task(self.look_after())
         if os.environ.get("CORTEXA_SEEDS", "1") == "1":
             seeds.plant_later(self)
+
+    async def look_after(self) -> None:
+        """Keep this computer free for other things: return memory that is not needed, and leave when nobody is here."""
+        away = 0.0
+        while not self.stopping:
+            await asyncio.sleep(TICK)
+            await asyncio.to_thread(self.kernel.rest, SHAPES_IDLE)
+            with contextlib.suppress(OSError, AttributeError):
+                ctypes.CDLL("libc.so.6").malloc_trim(0)
+            busy = self.bus.audience or self.setup.running or self.jobs.busy
+            away = 0.0 if busy else away + TICK
+            if away >= float(os.environ.get("CORTEXA_LEAVE_AFTER", LEAVE_AFTER)):
+                self.stop_server()
+                return
 
     def _after_start(self) -> None:
         with self.db.begin() as tx:
@@ -158,6 +179,7 @@ class Services:
 
     async def stop(self) -> None:
         self.stopping = True
+        self._watch.cancel()
         await self.jobs.close()
         self.kernel.close()
         if not self.wants_restart:

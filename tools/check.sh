@@ -16,12 +16,15 @@ run registry    py tests/backend/test_registry.py tests/backend/test_storage.py 
 run jobs        py tests/backend/test_jobs.py
 run flight      py tests/backend/test_flight.py tests/backend/test_stress.py
 run sky         py tests/backend/test_sky.py
+run acceptance  py tests/backend/test_acceptance.py
 run designs     py tests/backend/test_designs.py
 run api         py tests/backend/test_api.py
 run drive       py tests/backend/test_drive.py
 bad=0
 for i in "${!names[@]}"; do
-  if wait "${pids[$i]}"; then printf 'ok      %-10s %s\n' "${names[$i]}" "$(grep -E 'passed|kept|Tests' "$out/${names[$i]}" | tail -1 | sed 's/\x1b\[[0-9;]*m//g' | tr -s ' ')"
+  if wait "${pids[$i]}" && grep -q ' skipped' "$out/${names[$i]}"; then
+    bad=1; printf 'SKIPPED %-10s %s\n' "${names[$i]}" "set CORTEXA_TEST_DATA to a folder that holds datasets/; without it this proves nothing"
+  elif wait "${pids[$i]}"; then printf 'ok      %-10s %s\n' "${names[$i]}" "$(grep -E 'passed|kept|Tests' "$out/${names[$i]}" | tail -1 | sed 's/\x1b\[[0-9;]*m//g' | tr -s ' ')"
   else bad=1; printf 'FAILED  %s\n' "${names[$i]}"; tail -40 "$out/${names[$i]}" | sed 's/^/        /'; fi
 done
 rm -rf "$out"

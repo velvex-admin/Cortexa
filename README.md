@@ -20,7 +20,7 @@ To update, do the same with the newer file. Your world is kept, a safety copy is
 ## Starting and stopping
 
 - Start: the **Cortexa** icon among the Linux apps in the launcher, or `cortexa` in the Terminal.
-- Stop: close the window. To end the part that runs behind it: `cortexa stop`.
+- Stop: close the window. The part that runs behind it saves a safety copy and ends by itself after fifteen minutes; `cortexa stop` ends it at once.
 - Check everything: `cortexa selftest`.
 - Remove the program but keep your world: `bash ~/Cortexa/scripts/uninstall.sh`.
 

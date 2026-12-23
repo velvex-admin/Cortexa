@@ -33,5 +33,10 @@ class Bus:
         self._listeners.add(q)
         return q
 
+    @property
+    def audience(self) -> int:
+        """How many windows are open."""
+        return len(self._listeners)
+
     def leave(self, q: asyncio.Queue[dict[str, Any]]) -> None:
         self._listeners.discard(q)

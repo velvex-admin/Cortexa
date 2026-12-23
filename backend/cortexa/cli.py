@@ -34,7 +34,8 @@ def start(open_window: bool = True) -> int:
         log.mkdir(exist_ok=True)
         out = (log / "server.log").open("ab")
         p = subprocess.Popen([sys.executable, "-m", "cortexa.api.app"], stdout=out, stderr=out, stdin=subprocess.DEVNULL,
-                             start_new_session=True, cwd=PROGRAM_ROOT)
+                             start_new_session=True, cwd=PROGRAM_ROOT,
+                             env={**os.environ, "MALLOC_ARENA_MAX": "2"})  # many threads would otherwise each hoard memory
         (root / "server.pid").write_text(str(p.pid))
         for _ in range(240):
             if _alive(port):

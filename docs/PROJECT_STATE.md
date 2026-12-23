@@ -1,0 +1,62 @@
+# Cortexa: state of the project
+
+Updated 23 December 2026. Version 1.0.0.
+
+## In one paragraph
+
+Version 1 is built and passes its tests in the development container, including a complete installation into an empty home folder, an update, and a deliberately broken update that rolled itself back. **It has not yet run on the owner's Chromebook.** Everything about speed, the graphics chip, the launcher icon and a real USB drive is therefore unproven until the owner installs it.
+
+## What is in it
+
+| Stage | State |
+|---|---|
+| 0 Foundations | Done. Installer, launcher, update with rollback, self-test, safety copies with a proof, portable drive |
+| A The solar system | Done. Sun, 8 planets, Pluto and 21 moons at their real positions from 2000 to 2050; real star map; eclipses, ring shadows; time control; photo mode |
+| B Real places | Done. pictures of Earth and the Moon to about 10 m per pixel, Mars to about 5 m, Venus by radar to 75 m; real heights for Earth and the Moon to about 30 m and for Mars to about 460 m; daily clouds; city lights; 25,376 official names; conditions at any spot. Air is drawn on Earth, Mars, Venus, Titan and Pluto, which is more than planned |
+| C Build | Done. Claiming, site reports, comparison; 15 ready-made structures; workshop with exact sizes, join and cut, repeats; versions, labels, branching, comparison; import of STEP, GLB, STL; export |
+| D Fly | Done. Launch from any site; journeys between worlds; missions as a board of linked cards; every attempt recorded and comparable |
+| E Push it | Done. Pressure-tank stress test (CalculiX); quality adapts itself to the machine; Chronicle with firsts |
+
+## Gates
+
+| Gate | State | Evidence |
+|---|---|---|
+| G0 Disk | Accepted by the owner with 11.3 GB free | Installed size measured: program 982 MB, data 474 MB, map store up to 2 GB |
+| G1 Device | **Open** | Needs the Chromebook |
+| G2 Rendering | Passed with the fallbacks D-53, D-54, D-60, in software rendering only | On the device: open |
+| G3 Environment | Passed in the container | Clean installation, self-test 7 of 7 |
+| G4 Persistence | Passed | `test_registry`, `test_storage`, `test_drive` |
+| G5 Operation | **Open** | Needs the owner |
+| G6 Portable drive | Passed between two simulated computers | A real drive on ChromeOS: open |
+
+## Verification
+
+- `tools/check.sh`: rules, layers, types, engine tests and all server tests.
+- `tests/e2e/play.cjs`: plays the real interface: travel, claim, walk, place, remove and undo, launch, compare, tank test, mission board, chronicle, workshop, branching, export, safety copy, photograph.
+- Positions against JPL Horizons on ten dates: Earth and Mars within 1 m, the Moon within 4 m, most others within 6 km, Jupiter within 15 km, Triton within 341 km. The remainders are differences between editions of NASA's own files.
+- Eclipses of 2024 and 2027 match published times and places.
+- Flight and journey formulas reproduce 7 textbook examples. Stress: Lamé's cylinder within 0.6 %.
+- Acceptance list (blueprint 21.3): A6 was judged by eye on screenshots, not by automatic comparison. A20 needs the owner. The rest have automated tests.
+
+## Known limits, stated plainly
+
+- **Rockets and structures are generic.** Their figures are realistic, but they are nobody's real product.
+- **Launch calculation is simplified:** one point flying a gravity turn through standard air, no wind, no engine failures, no structural loads in flight. It is good for comparing places and loads, not for real engineering.
+- **Journeys** use the two-body method with real planet positions. Arrival is a burn into orbit; landing is not simulated.
+- **The stress test covers one shape only:** a cylinder with round ends under pressure.
+- **Weather is a long-term average,** not today's. Clouds are real pictures, one to two days old.
+- **Fine ground at walking height is drawn,** and labelled so. Settings can switch it off.
+- **Worlds with maps but no height data** (most moons, Mercury, Venus, Pluto) are smooth.
+- **Detail needs the internet** the first time a place is visited; afterwards it is kept.
+
+- **Earth's finest pictures** (EOX, Sentinel-2) are licensed for non-commercial use only. That is fine for a private game; it would not be for a product.
+
+## For the owner to decide
+
+These decisions were taken while the owner was away and are marked "pending" in `docs/DECISIONS.md`: D-53, D-54, D-55, D-57, D-58, D-59 to D-66. All are reversible.
+
+## Next
+
+1. The owner installs it (gates G1, G5, G6) and reports how fast and how good it looks.
+2. Adjust quality levels to the measured speed.
+3. Whatever the owner finds dull, confusing or missing.

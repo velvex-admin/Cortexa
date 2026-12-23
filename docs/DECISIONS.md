@@ -69,3 +69,4 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-63](decisions/D-63.md) | jplephem beside SpiceyPy, and a correction of excerpt files | pending |
 | [D-64](decisions/D-64.md) | Maps travel in streams; fine ground is drawn by default | pending |
 | [D-65](decisions/D-65.md) | Which third-party pictures are kept in the repository | pending |
+| [D-66](decisions/D-66.md) | Cortexa makes room when nobody is there | pending |

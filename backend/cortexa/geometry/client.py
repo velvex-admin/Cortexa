@@ -24,6 +24,17 @@ class GeometryClient:
         self._log_dir = log_dir
         self._buffer = b""
         self.stamp: dict[str, Any] = {}
+        self.used = time.monotonic()
+
+    def rest(self, idle: float) -> bool:
+        """Give the worker's memory back when nothing was shaped for a while. It returns in about two seconds."""
+        if not self.warm or time.monotonic() - self.used < idle or not self._lock.acquire(blocking=False):
+            return False
+        try:
+            self.close()
+            return True
+        finally:
+            self._lock.release()
 
     @property
     def warm(self) -> bool:
@@ -49,6 +60,7 @@ class GeometryClient:
                 [sys.executable, "-m", "cortexa.workers.cad"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 stderr=log, env=env, start_new_session=True)
         self._buffer = b""
+        self.used = time.monotonic()
         hello = self._read(120)
         self.stamp = hello["stamp"]
 
@@ -86,6 +98,7 @@ class GeometryClient:
                 raise CortexaError(answer["message"])
             return answer, {p.name: p.read_bytes() for p in out.iterdir()}
         finally:
+            self.used = time.monotonic()
             shutil.rmtree(out, ignore_errors=True)
 
     def close(self) -> None:

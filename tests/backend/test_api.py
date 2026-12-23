@@ -101,3 +101,13 @@ def test_drives(client, tmp_path, monkeypatch):
     ok(client.post("/api/projects", json={"name": "More"}))
     r = client.post("/api/drives/open", json={"path": d["path"]})
     assert r.status_code == 409 and "safety copy" in r.json()["message"]
+
+
+def test_a13_each_project_returns_to_where_it_was_left(client):
+    ids = [client.post("/api/projects", json={"name": n}).json()["id"] for n in ("One", "Two")]
+    states = [{"pose": {"body": "mars", "lat": 18.650000001, "lon": -133.8, "range": 1234.5}, "time": 8.5e8, "selection": {"type": "world", "id": "mars"}},
+              {"pose": {"body": "moon", "lat": -89.45, "lon": 1e-9, "range": 60}, "time": -1.25, "selection": None}]
+    for i, s in zip(ids, states, strict=True):
+        assert client.put(f"/api/projects/{i}/state", json={"state": s}).status_code == 200
+    for i, s in zip(ids, states, strict=True):
+        assert client.post(f"/api/projects/{i}/open").json()["state"] == s
