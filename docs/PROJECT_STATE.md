@@ -24,8 +24,8 @@ Version 1 is built and passes its tests in the development container, including 
 | G0 Disk | Accepted by the owner with 11.3 GB free | Installed size measured: program 982 MB, data 474 MB, map store up to 2 GB |
 | G1 Device | **Open** | Needs the Chromebook |
 | G2 Rendering | Passed with the fallbacks D-53, D-54, D-60, in software rendering only | On the device: open |
-| G3 Environment | Passed in the container | Clean installation, self-test 7 of 7 |
-| G4 Persistence | Passed | `test_registry`, `test_storage`, `test_drive` |
+| G3 Environment | Passed in the container | Clean installation, self-test 7 of 7, and the whole play test on the installed copy |
+| G4 Persistence | Passed | `test_registry`, `test_storage`, `test_drive`; the machine was once cut off while the game ran, and the world opened undamaged |
 | G5 Operation | **Open** | Needs the owner |
 | G6 Portable drive | Passed between two simulated computers | A real drive on ChromeOS: open |
 
@@ -47,7 +47,7 @@ Version 1 is built and passes its tests in the development container, including 
 - **Titan:** no path to orbit is found from its surface, because its thick air needs a longer powered climb than Cortexa can plan. It answers "no path was found" and does not blame the rocket.
 - **Journeys** use the two-body method with real planet positions. Arrival is a burn into orbit; landing is not simulated.
 - **The stress test covers one shape only:** a cylinder with round ends under pressure.
-- **Weather is a long-term average,** not today's. Clouds are real pictures, one to two days old.
+- **Weather is a long-term average,** not today's. Clouds are real pictures, one to three days old.
 - **Fine ground at walking height is drawn,** and labelled so. Settings can switch it off.
 - **Worlds with maps but no height data** (most moons, Mercury, Venus, Pluto) are smooth.
 - **Detail needs the internet** the first time a place is visited; afterwards it is kept. NASA's server for lunar and Martian heights is slow: the finest ground there can take a minute to arrive.
