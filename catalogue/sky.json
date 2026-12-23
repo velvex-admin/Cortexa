@@ -24,6 +24,19 @@
    "retrieved": "2026-12-23",
    "file": "apps/web/public/sky/milkyway.jpg",
    "notes": "Drawn from star catalogues, not photographed."
+  },
+  {
+   "id": "saturn-rings-uvis",
+   "kind": "sky",
+   "title": "Saturn's rings: Cassini UVIS star occultation, beta Centauri, 18 August 2008, 10 km samples",
+   "publisher": "NASA PDS Ring-Moon Systems Node",
+   "landing": "https://pds-rings.seti.org/cassini/uvis/",
+   "licence": "NASA planetary data: public",
+   "attribution": "Cassini UVIS team, University of Colorado; PDS Ring-Moon Systems Node",
+   "product_type": "measured data",
+   "retrieved": "2026-12-23",
+   "file": "apps/web/public/sky/saturn-rings.bin",
+   "notes": "How much light each ring blocks is measured; their colour is an even tan chosen by eye."
   }
  ]
 }

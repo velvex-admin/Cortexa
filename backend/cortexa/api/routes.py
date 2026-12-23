@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import math
+import struct
 from collections.abc import AsyncIterator
 from datetime import date
 from typing import Annotated, Any, Literal
@@ -355,6 +356,41 @@ def tile(r: Request, body: str, role: Literal["color", "night"], z: int, x: int,
     if got is None or not got[0]:
         return Response(status_code=204, headers={"cache-control": LONG})
     return Response(got[0], media_type="image/jpeg", headers={"x-source": got[1], "cache-control": LONG})
+
+
+@router.get("/tiles/{body}/many")
+async def many_tiles(r: Request, body: str, want: str) -> StreamingResponse:
+    """Several tiles in one answer, each sent as soon as it is ready.
+
+    A browser opens only six connections to one address, too few for a landscape. `want` is a list like
+    `h.5.3.7,c.5.3.7`. Each frame: index (u16), status (u8: 0 none finer, 1 data, 2 unavailable), length (u32), bytes.
+    """
+    if body not in BODIES:
+        raise NotFound("There is no such world.")
+    s = S(r)
+    roles = {"c": "color", "n": "night"}
+    items = want.split(",")[:48]
+
+    def one(i: int, item: str) -> bytes:
+        try:
+            role, *zxy = item.split(".")
+            z, x, y = (int(v) for v in zxy)
+            got = s.heights.tile(body, z, x, y) if role == "h" else s.maps.tile(body, roles[role], z, x, y)
+            status, data = (1, got[0]) if got and got[0] else (0, b"")
+        except Exception:  # one bad tile must not end the others
+            status, data = 2, b""
+        return struct.pack("<HBI", i, status, len(data)) + data
+
+    async def frames() -> AsyncIterator[bytes]:
+        jobs = [asyncio.create_task(run_in_threadpool(one, i, item)) for i, item in enumerate(items)]
+        try:
+            for done in asyncio.as_completed(jobs):
+                yield await done
+        finally:
+            for j in jobs:
+                j.cancel()
+
+    return StreamingResponse(frames(), media_type="application/octet-stream", headers={"cache-control": "no-store"})
 
 
 @router.get("/clouds")

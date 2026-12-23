@@ -212,7 +212,7 @@
     "end_jd": 2469807.5,
     "tool": "jplephem write_excerpt"
    },
-   "sha256": "dac26bf265210c916ef6d27e2bc6ac5087df49b152f82ec96577b9ee90dc47c6"
+   "sha256": "6b7529d35a9e3a75ca1ed95aab7cde2ffe63890b9ab6e61fee5a3cdec8d3f6ba"
   },
   {
    "id": "naif-ura184",
@@ -294,7 +294,7 @@
     "end_jd": 2469807.5,
     "tool": "jplephem write_excerpt"
    },
-   "sha256": "5611bc496c4adff6c6e18487bfb42d92334ccf3e1d3102f1b3d531193151e28b"
+   "sha256": "941b1c2407427cd82e49f49a959623a47056704eb8db526566963491f796a831"
   }
  ]
 }

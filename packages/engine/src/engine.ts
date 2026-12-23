@@ -1,0 +1,1281 @@
+/** The picture of the solar system: everything the interface asks for goes through this class. */
+
+import * as THREE from "three";
+import { AIRS, Air, GAINS, ICE, TINTS, VEILS, sunlight } from "./air";
+import { Model, Models, Site, Standing, Structure, ghost } from "./builds";
+import { Clock, Ephemeris, Window, unpack } from "./ephemeris";
+import { FAR, Finish, NEAR, QUALITIES, Quality } from "./finish";
+import { FlightNow, FlightPlayer, FlightShow } from "./flights";
+import { Shape, between, eastNorthUp, normal, offset, place } from "./geo";
+import { Globe, Lens, Surface } from "./globe";
+import { LabelKind, Labels, Mark } from "./labels";
+import { DEG, Q4, V3, add, clamp, conj, cross, dot, len, lerp, mul, rotate, smooth, sub, unit } from "./math";
+import { makeNoise } from "./noise";
+import { Dots, OrbitPath, Ring, Sky, Track, orbitTrack } from "./sky";
+import { TileLoader } from "./tiles";
+import { Pose, View } from "./view";
+
+export interface World {
+  id: string;
+  name: string;
+  parent: string | null;
+  class: string;
+  radii: V3;
+  solid: boolean;
+  gm: number;
+  orbit_radius: number;
+  orbit_period: number;
+  day: number;
+  surface: { color?: { max_level: number }; night?: { max_level: number }; clouds?: unknown };
+  height_levels: number;
+}
+
+export interface Place {
+  id: number;
+  name: string;
+  kind: string;
+  lat: number;
+  lon: number;
+  size_km: number | null;
+  rank: number;
+}
+
+export interface Tap {
+  /** A structure or label the owner touched. */
+  structure?: string;
+  site?: string;
+  place?: number;
+  world?: string;
+  ground?: { body: string; lat: number; lon: number; height: number };
+}
+
+export interface Placing {
+  site: Site;
+  east: number;
+  north: number;
+  heading: number;
+  lift: number;
+  slope: number;
+  ok: boolean;
+  set: boolean;
+}
+
+export interface JourneyShow {
+  id: string;
+  name: string;
+  centre: string;
+  depart: number;
+  arrive: number;
+  path: V3[];
+}
+
+export interface Status {
+  fps: number;
+  time: number;
+  waiting: boolean; // positions are still being fetched
+  body: string;
+  lat: number;
+  lon: number;
+  ground: number;
+  range: number;
+  above: number;
+  heading: number;
+  tilt: number;
+  tiles: number;
+  loading: number;
+  pictureLevel: number;
+  sharp: boolean;
+  drawnDetail: boolean;
+  enlarged: boolean;
+  sunHeight: number;
+  walking: boolean;
+  flight: FlightNow | null;
+  following: boolean;
+  missing: string | null; // why the focused world cannot be placed at this date
+}
+
+export interface Options {
+  canvas: HTMLCanvasElement;
+  labels: HTMLElement;
+  api: string; // where the back end answers, e.g. "/api"
+  sky: string; // where the star files are
+  quality?: Quality["id"];
+}
+
+type Cloud = { day: string; exact: boolean; texture: THREE.Texture };
+
+const J2000_UNIX = 946727935.816; // TDB second 0 in Unix time
+
+export class Engine {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly view: View;
+  readonly clock: Clock;
+  readonly ephemeris: Ephemeris;
+  readonly loader: TileLoader;
+  readonly models = new Models();
+  private scene = new THREE.Scene();
+  private camera: THREE.PerspectiveCamera;
+  private finish: Finish;
+  private quality: Quality;
+  private sky: Sky;
+  private dots = new Dots(48);
+  private ring: Ring | null = null;
+  private labels: Labels;
+  private noise = makeNoise();
+  private worlds = new Map<string, World>();
+  private shapes = new Map<string, Shape>();
+  private globes = new Map<string, Globe>();
+  private window: Window | null = null;
+  private et = 0;
+  private lastGood = new Map<string, { p: V3; q: Q4 }>();
+  private orbits = new Map<string, OrbitPath | "asked" | "none">();
+  private sites: Site[] = [];
+  private structures: Structure[] = [];
+  private standing = new Map<string, Standing>();
+  private light = new THREE.DirectionalLight(0xffffff, 3);
+  private fill = new THREE.HemisphereLight(0x88aaff, 0x554433, 0.2);
+  private placing: { state: Placing; ghost: Standing; model: Model; material: THREE.MeshBasicMaterial; width: number; maxSlope: number; hide: string | null } | null = null;
+  private player: FlightPlayer | null = null;
+  private journeys: { show: JourneyShow; track: Track }[] = [];
+  private names: { key: string; list: Place[]; at: number } = { key: "", list: [], at: 0 };
+  private pin: { body: string; lat: number; lon: number } | null = null;
+  private cloud: Cloud | null = null;
+  private cloudAsked = "";
+  private ratio = 1;
+  private dirty = 3;
+  private slow = 0;
+  private smoothFrame = 16;
+  private lastFrame = performance.now();
+  private raf = 0;
+  private status: Status | null = null;
+  private statusAt = 0;
+  private enlargedNow = false;
+  private exposure = 1;
+  private anchor: { body: string; lat: number; lon: number; p: V3 } | null = null;
+  private stopped = false;
+  settings = { orbits: true, labels: true, clouds: true, detail: true, enlarge: true, autoQuality: true };
+
+  onTap: (t: Tap) => void = () => {};
+  onStatus: (s: Status) => void = () => {};
+  onPlacing: (p: Placing) => void = () => {};
+  onClouds: (c: { day: string; exact: boolean } | null) => void = () => {};
+  onProblem: (message: string) => void = () => {};
+
+  constructor(private o: Options) {
+    const canvas = o.canvas;
+    this.quality = QUALITIES[o.quality ?? "medium"];
+    const reversed = !!document.createElement("canvas").getContext("webgl2")?.getExtension("EXT_clip_control") && !location.search.includes("logdepth");
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, depth: false, powerPreference: "high-performance", ...(reversed ? { reversedDepthBuffer: true } : { logarithmicDepthBuffer: true }) });
+    this.renderer.toneMapping = THREE.NoToneMapping;
+    this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // the last pass does its own conversion
+    this.renderer.autoClear = false;
+    this.renderer.localClippingEnabled = true;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.info.autoReset = false;
+    this.camera = new THREE.PerspectiveCamera(42, 1, NEAR, FAR);
+    this.camera.matrixAutoUpdate = false;
+    this.scene.matrixAutoUpdate = false;
+    this.finish = new Finish(this.renderer, this.quality, this.noise);
+    const wake = (): void => this.wake();
+    this.sky = new Sky(o.sky, this.noise, wake);
+    this.scene.add(this.sky.scene, this.dots.points, this.light, this.light.target, this.fill);
+    this.light.shadow.bias = -0.0004;
+    this.light.shadow.normalBias = 0.25;
+    this.light.shadow.mapSize.set(this.quality.shadow, this.quality.shadow);
+    this.scene.environment = this.surroundings();
+    this.loader = new TileLoader(o.api);
+    this.loader.onArrive = wake;
+    this.clock = new Clock(Date.now() / 1000 - J2000_UNIX);
+    this.ephemeris = new Ephemeris(async (a, b) => {
+      const r = await fetch(`${o.api}/ephemeris?start=${a}&end=${b}`);
+      if (!r.ok) throw new Error(((await r.json()) as { message?: string }).message ?? "The positions could not be read.");
+      const data = await r.arrayBuffer();
+      this.wake();
+      return data;
+    });
+    this.ephemeris.onError = (m) => this.onProblem(m);
+    this.labels = new Labels(o.labels);
+    this.labels.onPick = (id, kind) => this.tapLabel(id, kind);
+    this.view = new View(
+      {
+        shape: (b) => this.shapes.get(b) ?? { id: b, a: 1e6, b: 1e6 },
+        centre: (b) => this.centre(b),
+        turn: (b) => this.turnOf(b),
+        ground: (b, lat, lon) => this.globes.get(b)?.heightAt(lat, lon) ?? 0,
+        parent: (b) => this.worlds.get(b)?.parent ?? null,
+      },
+      canvas,
+    );
+    this.view.onChange = wake;
+    this.listen(canvas);
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      this.onProblem("The graphics were interrupted. Cortexa will draw again in a moment.");
+      setTimeout(() => location.reload(), 1500);
+    });
+  }
+
+  // -- setting up ---------------------------------------------------------------------------------
+
+  setWorlds(list: World[]): void {
+    for (const w of list) {
+      this.worlds.set(w.id, w);
+      this.shapes.set(w.id, { id: w.id, a: w.radii[0], b: w.radii[2] });
+    }
+    this.wake();
+  }
+
+  start(): void {
+    this.stopped = false;
+    const loop = (): void => {
+      if (this.stopped) return;
+      this.raf = requestAnimationFrame(loop);
+      this.tick();
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  stop(): void {
+    this.stopped = true;
+    cancelAnimationFrame(this.raf);
+    for (const g of this.globes.values()) g.free();
+    this.finish.dispose();
+    this.labels.clear();
+    this.renderer.dispose();
+  }
+
+  wake(frames = 3): void {
+    this.dirty = Math.max(this.dirty, frames);
+  }
+
+  setQuality(id: Quality["id"]): void {
+    if (this.quality.id === id) return;
+    this.quality = QUALITIES[id];
+    this.finish.dispose();
+    this.finish = new Finish(this.renderer, this.quality, this.noise);
+    this.ratio = 1;
+    this.light.shadow.mapSize.set(this.quality.shadow, this.quality.shadow);
+    this.light.shadow.map?.dispose();
+    this.light.shadow.map = null;
+    for (const g of this.globes.values()) g.free();
+    this.globes.clear();
+    this.resized = "";
+    this.wake();
+  }
+
+  get qualityId(): Quality["id"] {
+    return this.quality.id;
+  }
+
+  setSites(sites: Site[]): void {
+    this.sites = sites;
+    this.wake();
+  }
+
+  setStructures(list: Structure[]): void {
+    this.structures = list;
+    const live = new Set(list.map((s) => s.id));
+    for (const [id, s] of this.standing)
+      if (!live.has(id)) {
+        s.free();
+        this.standing.delete(id);
+      }
+    for (const item of list) {
+      const s = this.standing.get(item.id);
+      if (!s) continue;
+      if (s.item.url !== item.url) {
+        s.free();
+        this.standing.delete(item.id);
+      } else s.item = item;
+    }
+    this.wake();
+  }
+
+  setPin(p: { body: string; lat: number; lon: number } | null): void {
+    this.pin = p;
+    this.wake();
+  }
+
+  private surroundings(): THREE.Texture {
+    const s = new THREE.Scene();
+    const m = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      vertexShader: "varying vec3 v; void main(){ v = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+      fragmentShader: "varying vec3 v; void main(){ float h = normalize(v).y; vec3 c = h > 0.0 ? mix(vec3(0.62,0.72,0.85), vec3(0.16,0.27,0.48), pow(h, 0.55)) : mix(vec3(0.34,0.31,0.28), vec3(0.16,0.15,0.14), pow(-h, 0.5)); gl_FragColor = vec4(c, 1.0); }",
+    });
+    s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), m));
+    const g = new THREE.PMREMGenerator(this.renderer);
+    const t = g.fromScene(s, 0.02).texture;
+    g.dispose();
+    return t;
+  }
+
+  // -- where things are ---------------------------------------------------------------------------------
+
+  private centre(id: string): V3 | null {
+    const p = this.window?.absolute(id, this.et);
+    if (p) {
+      const old = this.lastGood.get(id);
+      this.lastGood.set(id, { p, q: this.window!.rotation(id, this.et) ?? old?.q ?? [0, 0, 0, 1] });
+      return p;
+    }
+    return null;
+  }
+
+  private turnOf(id: string): Q4 {
+    return this.window?.rotation(id, this.et) ?? this.lastGood.get(id)?.q ?? [0, 0, 0, 1];
+  }
+
+  private globe(id: string): Globe {
+    let g = this.globes.get(id);
+    if (!g) {
+      const w = this.worlds.get(id)!;
+      const s: Surface = { color: w.surface.color?.max_level ?? -1, height: w.height_levels, night: w.surface.night?.max_level ?? -1 };
+      g = new Globe(id, this.shapes.get(id)!, s, this.loader, TINTS[id] ?? 0x888888, this.quality.quads, this.noise);
+      const u = g.shared;
+      const air = AIRS[id];
+      u.uKind!.value = air && id !== "pluto" ? 1 : !w.solid ? 2 : ICE.has(id) ? 3 : 0;
+      if (air) {
+        u.uTau!.value.set(...air.tau);
+        u.uSkyLight!.value.set(...air.sky);
+      }
+      u.uGain!.value = GAINS[id] ?? 1;
+      if (id === "saturn") {
+        this.ring ??= new Ring(this.o.sky, g.shape, () => {
+          u.uRing!.value = this.ring!.texture;
+          this.wake();
+        });
+        u.uRing!.value = this.ring.texture;
+        u.uRingSpan!.value.copy(this.ring.span);
+      }
+      this.globes.set(id, g);
+      this.scene.add(g.group);
+    }
+    return g;
+  }
+
+  // -- each frame ---------------------------------------------------------------------------------------------
+
+  private resized = "";
+
+  private fit(): void {
+    const c = this.o.canvas;
+    const w = c.clientWidth || 1;
+    const h = c.clientHeight || 1;
+    const dpr = Math.min(this.quality.pixels, window.devicePixelRatio || 1) * this.ratio;
+    const key = `${w}x${h}@${dpr.toFixed(3)}`;
+    if (key === this.resized) return;
+    this.resized = key;
+    this.renderer.setPixelRatio(dpr);
+    this.renderer.setSize(w, h, false);
+    this.finish.size(Math.max(2, Math.floor(w * dpr)), Math.max(2, Math.floor(h * dpr)));
+    this.view.width = w;
+    this.view.height = h;
+    this.camera.aspect = w / h;
+    this.wake();
+  }
+
+  private tick(): void {
+    const now = performance.now();
+    this.fit();
+    this.et = this.clock.now;
+    const rate = this.clock.playing ? this.clock.rate : 0;
+    const w = this.ephemeris.at(this.et, rate || 1e-3);
+    const waiting = !w;
+    if (w) this.window = w;
+    if (this.window && !w) this.et = clamp(this.et, this.window.start, this.window.end); // hold still until the next piece arrives
+    const active = this.clock.playing || this.view.moving || this.dirty > 0 || waiting || this.placing !== null;
+    if (!active || !this.window) {
+      this.lastFrame = now;
+      return;
+    }
+    if (this.dirty > 0) this.dirty--;
+    this.pace(now - this.lastFrame);
+    this.lastFrame = now;
+    this.view.step();
+    this.paint(now);
+    this.loader.pump();
+    this.report(now, waiting);
+  }
+
+  /** Lower the sharpness a little when the machine cannot keep up, and raise it again when it can. */
+  private pace(ms: number): void {
+    if (ms > 400) return;
+    this.smoothFrame = lerp(this.smoothFrame, ms, 0.06);
+    if (!this.settings.autoQuality) return;
+    if (this.smoothFrame > 36) this.slow++;
+    else if (this.smoothFrame < 19) this.slow -= 0.5;
+    else this.slow *= 0.98;
+    if (this.slow > 45 && this.ratio > 0.55) {
+      this.ratio = Math.max(0.55, this.ratio * 0.86);
+      this.slow = 0;
+    } else if (this.slow < -240 && this.ratio < 1) {
+      this.ratio = Math.min(1, this.ratio * 1.1);
+      this.slow = 0;
+    }
+  }
+
+  private paint(now: number): void {
+    const v = this.view;
+    const focus = v.pose.body;
+    const focusAt = this.centre(focus) ?? this.lastGood.get(focus)?.p;
+    if (!focusAt) return;
+    const eye = add(focusAt, v.at); // relative to the Sun
+    const cam = this.camera;
+    cam.fov = v.fov * DEG;
+    cam.updateProjectionMatrix();
+    // Scaling clip space changes nothing on screen but keeps the products of huge distances within 32 bits.
+    const small = v.pose.range > 2e9 ? 1e-6 : 1;
+    cam.projectionMatrix.multiplyScalar(small);
+    this.finish.air.uniforms.uUnit!.value = small;
+    const q = new THREE.Quaternion(...v.turn);
+    cam.matrix.makeRotationFromQuaternion(q);
+    cam.matrixWorld.copy(cam.matrix);
+    cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+    cam.quaternion.copy(q);
+    const focal = v.height / (2 * Math.tan(v.fov / 2));
+    const dpr = this.renderer.getPixelRatio();
+    const wide = this.settings.enlarge && !v.follow && !v.walk ? smooth(Math.log(1.5e9), Math.log(4e10), Math.log(v.pose.range)) : 0;
+    const time = now / 1000;
+    const marks: Mark[] = [];
+    const forward = rotate(v.turn, [0, 0, -1]);
+    const project = (p: V3): { x: number; y: number } | null => {
+      const c = rotate(conj(v.turn), p);
+      if (c[2] >= 0) return null;
+      return { x: v.width / 2 + (c[0] / -c[2]) * focal, y: v.height / 2 - (c[1] / -c[2]) * focal };
+    };
+
+    // which worlds show a face, which only a point
+    this.dots.begin();
+    this.enlargedNow = false;
+    const faces = new Set<string>();
+    const seen: { id: string; at: V3; r: number; d: number; scale: number }[] = [];
+    let nearestAir: { id: string; share: number; at: V3 } | null = null;
+    for (const w of this.worlds.values()) {
+      const p = this.centre(w.id);
+      if (!p) continue;
+      const at = sub(p, eye);
+      const d = len(at);
+      const r = w.radii[0];
+      const px = (r / d) * focal;
+      const least = w.class === "star" ? 13 : w.class === "giant" ? 9 : w.class === "moon" ? 0 : w.class === "dwarf" ? 4 : 5.5;
+      const scale = Math.max(1, (least * wide) / px);
+      if (scale > 1.02) this.enlargedNow = true;
+      seen.push({ id: w.id, at, r: r * scale, d, scale });
+      if (w.id === "sun") continue;
+      const share = px * scale;
+      if (share > 1.6 && dot(at, forward) > -r * 1.5) faces.add(w.id);
+      else if (share <= 1.6 && w.class !== "star") {
+        const parent = w.parent && w.parent !== "sun" ? this.centre(w.parent) : null;
+        const apart = parent ? len(cross(unit(at), unit(sub(parent, eye)))) * focal : 99;
+        const pr = w.parent && w.parent !== "sun" ? this.worlds.get(w.parent)!.radii[0] : 0;
+        const pd = parent ? len(sub(parent, eye)) : 1;
+        if (apart > 3 && !(apart < (pr / pd) * focal && pd < d)) this.dots.add(at, TINTS[w.id] ?? 0xffffff, (w.class === "moon" ? 2.6 : 4.4) * dpr, clamp(0.35 + share, 0.35, 1.4) * 1.5);
+      }
+      if (AIRS[w.id] && share > 14 && (!nearestAir || share > nearestAir.share)) nearestAir = { id: w.id, share, at };
+      this.labelWorld(marks, w, at, share, d, project, seen);
+    }
+    this.dots.end();
+
+    const sunAt = mul(eye, -1);
+    const sunDir = unit(sunAt);
+    for (const [id, g] of this.globes) if (!faces.has(id)) g.hide();
+    for (const id of faces) this.paintGlobe(id, seen.find((s) => s.id === id)!, focal, dpr, time);
+    if (this.ring && !faces.has("saturn")) this.ring.mesh.removeFromParent();
+
+    // daylight where the camera is
+    const target = v.target();
+    const turn = this.turnOf(focus);
+    const upHere = rotate(turn, normal(target.lat, target.lon));
+    const sunHere = dot(upHere, unit(mul(focusAt, -1)));
+    const focusWorld = this.worlds.get(focus)!;
+    const close = focus === "sun" ? 0 : 1 - smooth(0.12, 1.4, v.pose.range / focusWorld.radii[0]);
+    const air: Air | undefined = AIRS[focus];
+    const inside = air && focusWorld.solid ? Math.exp(-Math.max(0, v.above) / 1000 / air.gasKm / 1.4) : 0;
+    const dark = smooth(0.06, -0.2, sunHere);
+    const wish = lerp(1, air ? lerp(1, 2.7, dark) : lerp(1, 1.7, dark), close);
+    this.exposure = lerp(this.exposure, wish, 0.12);
+    const day = inside * smooth(-0.22, 0.03, sunHere);
+    const bright = close * (1 - dark) * 0.55; // eyes used to a sunlit ground see few stars
+    this.sky.show(clamp((1 - day) * (1 - bright), 0, 1), dpr);
+    this.paintSun(sunAt, sunDir, seen, focal, dpr, time, air && inside > 0.02 ? sunlight(mul(air.tau, inside) as V3, sunHere) : null);
+    this.paintOrbits(eye, focus, wide, project);
+    this.paintBuilds(focus, focusAt, eye, target, sunHere, inside, air, marks, project, focal);
+    this.paintFlight(focus, focusAt, eye, time, marks, project);
+    this.paintAir(nearestAir, eye, dpr, focal);
+    this.paintLabels(marks, focus, focusAt, eye, target, focal, project);
+    this.clouds();
+    this.renderer.info.reset();
+    this.finish.draw(this.scene, cam, nearestAir !== null, this.exposure, 1);
+  }
+
+  private labelWorld(marks: Mark[], w: World, at: V3, share: number, d: number, project: (p: V3) => { x: number; y: number } | null, seen: { id: string; at: V3; r: number }[]): void {
+    if (!this.settings.labels || this.view.walk) return;
+    const focus = this.view.pose.body;
+    const near = share > 60 || (w.id === focus && share > 26);
+    if (near) return;
+    if (w.class === "moon") {
+      const family = w.parent === focus || w.id === focus || this.worlds.get(focus)?.parent === w.parent;
+      if (!family && share < 1) return;
+      const parent = seen.find((s) => s.id === w.parent);
+      if (parent && len(cross(unit(at), unit(parent.at))) * d < parent.r * 1.15) return;
+    }
+    // hidden behind a nearer world?
+    const dir = unit(at);
+    for (const s of seen) {
+      if (s.id === w.id) continue;
+      const along = dot(s.at, dir);
+      if (along > 0 && along < d && len(sub(s.at, mul(dir, along))) < s.r) return;
+    }
+    const p = project(at);
+    if (!p || p.x < -40 || p.y < -20 || p.x > this.view.width + 40 || p.y > this.view.height + 20) return;
+    marks.push({ id: `world:${w.id}`, kind: w.class === "moon" ? "moon" : "world", text: w.name, x: p.x + Math.max(5, share) + 5, y: p.y, weight: w.class === "moon" ? 40 + share : 90 + (w.class === "giant" ? 5 : 0) - (w.class === "dwarf" ? 20 : 0) });
+  }
+
+  private lens(id: string, at: V3, scale: number, focal: number, dpr: number): { lens: Lens; turn: THREE.Matrix4; q: Q4 } {
+    const q = this.turnOf(id);
+    const back = conj(q);
+    const eye = mul(rotate(back, mul(at, -1)), 1 / scale);
+    const v = this.view;
+    const t = Math.tan(v.fov / 2);
+    const a = v.width / v.height;
+    const axis = (x: number, y: number, z: number): V3 => rotate(back, rotate(v.turn, unit([x, y, z])));
+    const planes = [axis(1, 0, -t * a), axis(-1, 0, -t * a), axis(0, 1, -t), axis(0, -1, -t)].map((n) => ({ n, d: -dot(n, eye) }));
+    planes.push({ n: axis(0, 0, -1), d: -dot(axis(0, 0, -1), eye) });
+    return { lens: { eye, planes, focal: focal * dpr, detail: this.quality.detail }, turn: new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...q)), q };
+  }
+
+  private paintGlobe(id: string, s: { at: V3; scale: number }, focal: number, dpr: number, time: number): void {
+    const g = this.globe(id);
+    const { lens, turn, q } = this.lens(id, s.at, s.scale, focal, dpr);
+    g.update(lens);
+    g.stand(turn, s.at, s.scale);
+    const u = g.shared;
+    const centre = this.centre(id)!;
+    const toSun = mul(centre, -1);
+    const dist = len(toSun);
+    const sun = rotate(conj(q), mul(toSun, 1 / dist));
+    u.uSun!.value.set(...sun);
+    u.uSunAngle!.value = 695700e3 / dist;
+    u.uEye!.value.set(...lens.eye);
+    u.uTime!.value = time;
+    // other worlds near enough to throw a shadow here
+    const w = this.worlds.get(id)!;
+    const family = [...this.worlds.values()].filter((o) => o.id !== id && o.class !== "star" && (o.parent === id || o.id === w.parent || (w.parent !== "sun" && o.parent === w.parent)));
+    let n = 0;
+    if (s.scale < 1.01)
+      for (const o of family) {
+        if (n >= 4) break;
+        const p = this.centre(o.id);
+        if (!p) continue;
+        const rel = sub(p, centre);
+        const l = len(rel);
+        // far off the line to the Sun it cannot matter
+        if (dot(rel, toSun) < 0 || len(cross(rel, mul(toSun, 1 / dist))) > (w.radii[0] + o.radii[0]) * 1.2 + l * 0.006) continue;
+        (u.uBlock!.value as THREE.Vector4[])[n++]!.set(...rotate(conj(q), rel), o.radii[0]);
+      }
+    u.uBlocks!.value = n;
+    const veil = VEILS[id];
+    if (veil) u.uVeil!.value.set(...veil, smooth(1.0, 2.6, len(lens.eye) / g.shape.a - 1));
+    if (id === "moon") u.uBlockTint!.value.set(0.075, 0.021, 0.01);
+    if (id === "earth") {
+      u.uHasClouds!.value = this.cloud && this.settings.clouds ? 1 : 0;
+      u.uClouds!.value = this.cloud?.texture ?? null;
+    }
+    // where the drawn grain is pinned to the ground
+    const v = this.view;
+    if (id === v.pose.body && w.solid) {
+      const t = v.target();
+      const a = this.anchor;
+      const shape = g.shape;
+      if (!a || a.body !== id || len(sub(a.p, lens.eye)) > 6000 + v.above * 2) {
+        const h = g.heightAt(t.lat, t.lon);
+        this.anchor = { body: id, lat: t.lat, lon: t.lon, p: place(shape, t.lat, t.lon, h) };
+      }
+      const k = this.anchor!;
+      const { e, n: north } = eastNorthUp(k.lat, k.lon);
+      const p = add(rotate(q, k.p), s.at);
+      u.uAnchor!.value.set(...p);
+      u.uEast!.value.set(...rotate(q, e));
+      u.uNorth!.value.set(...rotate(q, north));
+      u.uDetail!.value = this.settings.detail && v.above < 6000 ? 1 - smooth(1500, 6000, v.above) : 0;
+    } else u.uDetail!.value = 0;
+    g.trim(id === v.pose.body ? this.quality.tiles : 60);
+    if (id === "saturn" && this.ring) {
+      const m = this.ring.mesh;
+      if (m.parent !== this.scene) this.scene.add(m);
+      m.matrix.copy(turn).scale(new THREE.Vector3(s.scale, s.scale, s.scale)).setPosition(...s.at);
+      m.matrixWorldNeedsUpdate = true;
+      m.material.uniforms.uSun!.value.set(...sun);
+      m.material.uniforms.uEye!.value.set(...lens.eye);
+    }
+  }
+
+  private paintSun(at: V3, dir: V3, seen: { id: string; at: V3; r: number; scale: number }[], focal: number, dpr: number, time: number, through: V3 | null): void {
+    const me = seen.find((s) => s.id === "sun")!;
+    const d = len(at);
+    const r = me.r;
+    const px = (r / d) * focal;
+    const edge = r / Math.sqrt(Math.max(0.02, 1 - (r / d) ** 2));
+    const show = Math.max(edge, (1.6 / focal) * d);
+    const right = rotate(this.view.turn, [1, 0, 0]);
+    const up = rotate(this.view.turn, [0, 1, 0]);
+    const back = rotate(this.view.turn, [0, 0, 1]);
+    const face = (m: THREE.Mesh, size: number): void => {
+      m.matrix.makeBasis(new THREE.Vector3(...right), new THREE.Vector3(...up), new THREE.Vector3(...back)).scale(new THREE.Vector3(size, size, size)).setPosition(...at);
+      m.matrixWorldNeedsUpdate = true;
+    };
+    const u = this.sky.sun.material.uniforms;
+    const nearby = smooth(40, 160, px);
+    face(this.sky.sun, show);
+    u.uTime!.value = time;
+    u.uNearby!.value = nearby;
+    const q = conj(this.turnOf("sun"));
+    const b = [right, up, back].map((k) => rotate(q, k));
+    u.uTurn!.value.set(b[0]![0], b[1]![0], b[2]![0], b[0]![1], b[1]![1], b[2]![1], b[0]![2], b[1]![2], b[2]![2]);
+    const tint: V3 = through ?? [1, 1, 1];
+    u.uTint!.value.set(1, lerp(1, tint[1] / Math.max(tint[0], 1e-4), 0.35), lerp(1, tint[2] / Math.max(tint[0], 1e-4), 0.35));
+    // how much of it is hidden behind a world, or behind hills
+    let open = 1;
+    const sunAngle = Math.max(r / d, 2 / focal);
+    for (const s of seen) {
+      if (s.id === "sun") continue;
+      const l = len(s.at);
+      if (dot(s.at, dir) <= 0 || l > d) continue;
+      const rr = Math.asin(Math.min(1, s.r / l));
+      const apart = Math.asin(Math.min(1, len(cross(mul(s.at, 1 / l), dir))));
+      if (rr > 1e-5) open *= smooth(rr - sunAngle, rr + sunAngle, apart) * 1 + (rr < sunAngle * 0.9 ? 0.6 * (1 - smooth(rr - sunAngle, rr + sunAngle, apart)) : 0);
+    }
+    const g = this.sky.glow.material.uniforms;
+    const size = Math.max(show * 9, (Math.min(this.view.width, this.view.height) * 0.62 * d) / focal);
+    face(this.sky.glow, size);
+    g.uTint!.value.set(tint[0], tint[1], tint[2]);
+    g.uShow!.value = open * (1 - nearby * 0.75);
+    g.uCore!.value = clamp(0.55 + px * 0.06, 0.55, 1.5) * (0.75 + 0.25 * Math.min(1, dpr));
+    this.sky.glow.visible = open > 0.01;
+  }
+
+  private paintOrbits(eye: V3, focus: string, wide: number, project: (p: V3) => { x: number; y: number } | null): void {
+    const v = this.view;
+    const parent = this.worlds.get(focus)?.parent;
+    for (const w of this.worlds.values()) {
+      if (!w.parent) continue;
+      const root = this.centre(w.parent);
+      const have = this.orbits.get(w.id);
+      let show = 0;
+      if (this.settings.orbits && root && !v.walk) {
+        const d = Math.min(len(sub(root, eye)), v.pose.range * 3);
+        const size = w.orbit_radius / d;
+        const own = w.id === focus ? smooth(0.02, 0.15, v.pose.range / w.orbit_radius) : 1;
+        if (w.parent === "sun") show = smooth(0.012, 0.05, size) * (focus === "sun" || wide > 0 ? Math.max(wide, focus === "sun" ? 1 : 0) : 0) * own;
+        else if (w.parent === focus || w.parent === parent || w.id === focus) show = smooth(0.03, 0.12, size) * own * smooth(0.5, 3, v.pose.range / (this.worlds.get(w.parent)!.radii[0] || 1)) * (v.follow ? 0.2 : 1);
+        show *= 0.42;
+      }
+      if (show <= 0.004) {
+        if (have && typeof have === "object") have.track.line.visible = false;
+        continue;
+      }
+      if (!have || (typeof have === "object" && (this.et < have.start + 0.2 * (have.end - have.start) || this.et > have.end - 0.2 * (have.end - have.start)) && have.whole)) {
+        const old = typeof have === "object" ? have : null;
+        this.orbits.set(w.id, "asked");
+        void fetch(`${this.o.api}/paths/${w.id}?et=${this.et}`).then(async (r) => {
+          if (!r.ok) {
+            this.orbits.set(w.id, "none");
+            return;
+          }
+          const { header, data } = unpack<{ start: number; end: number; whole: boolean }>(await r.arrayBuffer());
+          old?.track.free();
+          const track = orbitTrack(w.id, data);
+          this.scene.add(track.line);
+          this.orbits.set(w.id, { ...header, track });
+          this.wake();
+        });
+        continue;
+      }
+      if (typeof have !== "object") continue;
+      have.track.set(sub(root!, eye), show, (this.et - have.start) / (have.end - have.start));
+    }
+    for (const j of this.journeys) {
+      const root = this.centre(j.show.centre);
+      if (!root) continue;
+      const f = (this.et - j.show.depart) / (j.show.arrive - j.show.depart);
+      j.track.set(sub(root, eye), 0.95, clamp(f, 0, 1));
+      const n = j.show.path.length - 1;
+      const x = clamp(f, 0, 1) * n;
+      const i = Math.min(n - 1, Math.floor(x));
+      const a = j.show.path[i]!;
+      const b = j.show.path[i + 1]!;
+      const p = add(sub(root, eye), add(a, mul(sub(b, a), x - i)));
+      if (f >= 0 && f <= 1) this.dots.add(p, 0xffd9a0, 6, 2.5);
+      const at = project(p);
+      if (at) this.extra.push({ id: `craft:${j.show.id}`, kind: "craft", text: j.show.name, x: at.x, y: at.y - 4, weight: 200 });
+    }
+    if (this.journeys.length) this.dots.end();
+  }
+
+  private extra: Mark[] = [];
+
+  private paintBuilds(focus: string, focusAt: V3, eye: V3, target: { lat: number; lon: number }, sunHere: number, inside: number, air: Air | undefined, marks: Mark[], project: (p: V3) => { x: number; y: number } | null, focal: number): void {
+    const g = this.globes.get(focus);
+    const at = sub(focusAt, eye);
+    const q = this.turnOf(focus);
+    const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...q));
+    const v = this.view;
+    const sites = new Map(this.sites.map((s) => [s.id, s]));
+    let any = false;
+    const reach = 120e3;
+    const shown = new Set<string>();
+    if (g)
+      for (const item of this.structures) {
+        const site = sites.get(item.siteId);
+        if (!site || site.body !== focus) continue;
+        const d = len(sub(place(g.shape, site.lat, site.lon, 0), v.local));
+        if (d > reach || this.placing?.hide === item.id) continue;
+        let s = this.standing.get(item.id);
+        if (!s) {
+          s = new Standing(item, site);
+          this.standing.set(item.id, s);
+          const mine = s;
+          void this.models.get(item.url).then((m) => {
+            mine.wear(m);
+            this.wake();
+          }).catch(() => this.onProblem(`${item.name} could not be shown.`));
+        }
+        s.site = site;
+        s.stand(g, turn, at);
+        if (s.root.parent !== this.scene) this.scene.add(s.root);
+        shown.add(item.id);
+        any = true;
+        const size = s.box.isEmpty() ? 0 : s.box.getSize(new THREE.Vector3()).length();
+        const dist = len(sub(s.local, v.local));
+        if (this.settings.labels && !v.walk && size && (size / dist) * focal > 46 && (size / dist) * focal < 700 && !this.player) {
+          const p = project(add(rotate(q, add(s.local, mul(normal(site.lat, site.lon), s.box.max.y + 4))), at));
+          if (p) marks.push({ id: `structure:${item.id}`, kind: "structure", text: item.name, x: p.x - 30, y: p.y - 10, weight: 30 + size / dist });
+        }
+      }
+    for (const [id, s] of this.standing) if (!shown.has(id)) s.root.removeFromParent();
+    if (this.placing && g) {
+      const p = this.placing;
+      p.ghost.item = { ...p.ghost.item, east: p.state.east, north: p.state.north, heading: p.state.heading, lift: p.state.lift };
+      p.ghost.stand(g, turn, at);
+      if (Math.abs(p.ghost.slope - p.state.slope) > 0.05) {
+        p.state = { ...p.state, slope: p.ghost.slope, ok: p.ghost.slope <= p.maxSlope };
+        this.onPlacing(p.state);
+      }
+      p.material.color.setHex(p.state.ok ? 0x7fe0a0 : 0xff9d5c);
+      p.material.opacity = 0.5 + 0.12 * Math.sin(performance.now() / 260);
+      if (p.ghost.root.parent !== this.scene) this.scene.add(p.ghost.root);
+      any = true;
+    }
+    if (this.player) any = true;
+
+    // sunlight and skylight for built things
+    const up = rotate(q, normal(target.lat, target.lon));
+    const sun = unit(mul(focusAt, -1));
+    const tint: V3 = air && inside > 0 ? sunlight(air.tau, sunHere) : [1, 1, 1];
+    const lit = smooth(-0.02, 0.03, sunHere);
+    this.light.color.setRGB(tint[0], tint[1], tint[2]);
+    this.light.intensity = 3.6 * lit;
+    this.light.visible = any;
+    this.fill.visible = any;
+    const soft = air ? smooth(-0.16, 0.35, sunHere) * inside : 0;
+    if (air) this.fill.color.setRGB(air.sky[0], air.sky[1], air.sky[2]).multiplyScalar(3.4);
+    else this.fill.color.setRGB(0.05, 0.05, 0.055);
+    this.fill.groundColor.setRGB(0.22, 0.2, 0.18).multiplyScalar(air ? 0.7 * soft : 0.8 * lit);
+    this.fill.intensity = air ? Math.max(0.05, soft) : 1;
+    this.fill.position.set(...up);
+    this.scene.environmentIntensity = air ? 0.05 + 0.5 * soft : 0.06 + 0.1 * lit;
+    this.scene.environmentRotation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...up), new THREE.Vector3(0, 1, 0)));
+    const near = any && v.pose.range < 9000;
+    this.light.castShadow = near && lit > 0;
+    if (near) {
+      // the middle of the shadowed area: what is being looked at
+      const middle = this.player ? add(rotate(q, this.player.local), at) : v.walk ? [0, 0, 0] as V3 : rotate(v.turn, [0, 0, -Math.min(v.pose.range, 8000)]);
+      const half = clamp(v.pose.range * 0.95, 70, 2600);
+      this.light.target.position.set(...middle);
+      this.light.position.set(...add(middle, mul(sun, half * 2.5)));
+      const c = this.light.shadow.camera;
+      c.left = c.bottom = -half;
+      c.right = c.top = half;
+      c.near = half * 0.4;
+      c.far = half * 5;
+      c.updateProjectionMatrix();
+      this.light.shadow.normalBias = (half / this.quality.shadow) * 2.6;
+      this.light.target.updateMatrixWorld();
+    } else {
+      this.light.position.set(...sun);
+      this.light.target.position.set(0, 0, 0);
+    }
+    this.light.updateMatrixWorld();
+    this.fill.updateMatrixWorld();
+  }
+
+  private paintFlight(focus: string, focusAt: V3, eye: V3, time: number, marks: Mark[], project: (p: V3) => { x: number; y: number } | null): void {
+    const p = this.player;
+    if (!p) return;
+    const body = p.show.body;
+    const c = body === focus ? focusAt : this.centre(body);
+    if (!c) return;
+    const g = this.globe(body);
+    const q = this.turnOf(body);
+    const at = sub(c, eye);
+    const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...q));
+    const up = rotate(q, normal(0, 0));
+    const start = rotate(q, unit(p.show.file.path_fixed[0]!));
+    void up;
+    p.update(this.clock.now, g, q, turn, at, dot(start, unit(mul(c, -1))), time);
+    if (p.group.parent !== this.scene) this.scene.add(p.group);
+    const where = add(rotate(q, p.local), at);
+    const s = project(where);
+    if (s && len(where) > 2500 && p.now.phase !== "down") marks.push({ id: `craft:${p.show.id}`, kind: "craft", text: p.show.name, x: s.x, y: s.y - 6, weight: 300 });
+  }
+
+  private paintAir(a: { id: string; at: V3 } | null, eye: V3, dpr: number, focal: number): void {
+    if (!a) return;
+    void eye;
+    const air = AIRS[a.id]!;
+    const s = this.shapes.get(a.id)!;
+    const q = this.turnOf(a.id);
+    const back = conj(q);
+    const flat = s.a / s.b;
+    const u = this.finish.air.uniforms;
+    const v = this.view;
+    const e = rotate(back, mul(a.at, -1));
+    u.uEyeKm!.value.set(e[0] / 1e3, e[1] / 1e3, (e[2] / 1e3) * flat);
+    u.uStretch!.value = flat;
+    const t = Math.tan(v.fov / 2);
+    u.uTan!.value.set((t * v.width) / v.height, t);
+    const x = rotate(back, rotate(v.turn, [1, 0, 0]));
+    const y = rotate(back, rotate(v.turn, [0, 1, 0]));
+    const z = rotate(back, rotate(v.turn, [0, 0, 1]));
+    u.uView!.value.set(x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]);
+    const centre = this.centre(a.id)!;
+    const sun = rotate(back, unit(mul(centre, -1)));
+    u.uSun!.value.set(...unit([sun[0], sun[1], sun[2] * flat]));
+    u.uRadius!.value = s.a / 1e3;
+    u.uTop!.value = air.topKm * lerp(1, 1.8, smooth(1.5, 5, len(e) / s.a));
+    // from far away the thin shell would be lost between pixels, so it is drawn deeper and thinner
+    const swell = lerp(1, 2.4, smooth(1.5, 5, len(e) / s.a));
+    u.uRay!.value.set(...mul(air.gas, 1 / swell));
+    u.uDust!.value.set(...air.dust);
+    u.uDustLoss!.value.set(...air.dustLoss);
+    u.uOzone!.value.set(...mul(air.ozone, 1 / swell));
+    u.uScale!.value.set(air.gasKm * swell, air.dustKm, air.forward);
+    u.uPower!.value = air.power;
+    u.uPixel!.value = 1 / (focal * dpr);
+    const cloudy = a.id === "earth" && this.cloud && this.settings.clouds;
+    u.uHasClouds!.value = cloudy ? 1 : 0;
+    u.uClouds!.value = this.cloud?.texture ?? null;
+    // a total eclipse overhead darkens the whole sky
+    let open = 1;
+    if (a.id === "earth") {
+      const m = this.centre("moon");
+      if (m) {
+        const from = sub(m, add(centre, mul(a.at, 0)));
+        const here = this.view.pose.body === "earth" ? add(from, mul(rotate(q, place(s, v.target().lat, v.target().lon)), -1)) : from;
+        const l = len(here);
+        const apart = Math.asin(Math.min(1, len(cross(mul(here, 1 / l), unit(mul(centre, -1))))));
+        const moon = 1737.4e3 / l;
+        if (dot(here, centre) < 0 && v.above < 60e3) open = 1 - 0.985 * smooth(moon + 0.00465, Math.abs(moon - 0.00465), apart) * Math.min(1, (moon / 0.00465) ** 2);
+      }
+    }
+    u.uOpen!.value.set(open, open, open);
+  }
+
+  // -- names ---------------------------------------------------------------------------------------------------------
+
+  private paintLabels(marks: Mark[], focus: string, focusAt: V3, eye: V3, target: { lat: number; lon: number }, focal: number, project: (p: V3) => { x: number; y: number } | null): void {
+    const v = this.view;
+    const s = this.shapes.get(focus)!;
+    const q = this.turnOf(focus);
+    const at = sub(focusAt, eye);
+    const g = this.globes.get(focus);
+    const world = this.worlds.get(focus)!;
+    const put = (lat: number, lon: number, lift = 0): { x: number; y: number; d: number } | null => {
+      const n = normal(lat, lon);
+      const p = place(s, lat, lon, (g?.heightAt(lat, lon) ?? 0) + lift);
+      const away = sub(p, v.local);
+      if (dot(away, n) > 0 && v.pose.range > 3000) return null; // over the horizon
+      const w = project(add(rotate(q, p), at));
+      if (!w || w.x < -60 || w.y < -20 || w.x > v.width + 60 || w.y > v.height + 60) return null;
+      return { ...w, d: len(away) };
+    };
+    const size = (s.a / (v.pose.range + s.a)) * focal;
+    if (size > 60 && focus !== "sun") {
+      for (const x of this.sites) {
+        if (x.body !== focus) continue;
+        const p = put(x.lat, x.lon);
+        if (p && !(v.walk && p.d < 400)) marks.push({ id: `site:${x.id}`, kind: "site", text: x.name, x: p.x, y: p.y, weight: 150 - p.d / 1e9 });
+      }
+      if (this.pin && this.pin.body === focus) {
+        const p = put(this.pin.lat, this.pin.lon);
+        if (p) marks.push({ id: "pin", kind: "place", text: "◎", x: p.x, y: p.y, weight: 400 });
+      }
+      if (this.settings.labels && world.surface && !v.walk && !this.placing) {
+        this.fetchNames(focus, target, s.a);
+        const reach = v.pose.range * 6 + s.a * 0.1;
+        for (const n of this.names.list) {
+          const p = put(n.lat, n.lon);
+          if (p && p.d < reach) marks.push({ id: `place:${n.id}`, kind: "place", text: n.name, x: p.x, y: p.y, weight: 28 - n.rank });
+        }
+      }
+    }
+    marks.push(...this.extra);
+    this.extra = [];
+    this.labels.draw(marks);
+  }
+
+  private fetchNames(body: string, t: { lat: number; lon: number }, a: number): void {
+    const now = performance.now();
+    if (now - this.names.at < 450) return;
+    const r = this.view.pose.range;
+    const rank = body === "earth" ? 1.9 + Math.max(0, Math.log2(2.2e7 / r)) * 0.95 : 12.2 - Math.log2(r / 3.4e4 + 1);
+    const half = Math.min(80, ((r * 1.15) / a) * DEG * (1 + Math.min(this.view.pose.tilt, 70) / 45));
+    const cos = Math.max(0.05, Math.cos((Math.min(89, Math.abs(t.lat) + half * 0.5) * Math.PI) / 180));
+    const wide = Math.min(180, half / cos);
+    const step = Math.max(half / 6, 1e-4);
+    const key = `${body}/${Math.round(t.lat / step)}/${Math.round(t.lon / step)}/${rank.toFixed(0)}/${Math.round(Math.log2(half) * 2)}`;
+    if (key === this.names.key) return;
+    this.names.at = now;
+    this.names.key = key;
+    const w = (d: number): number => ((((d + 180) % 360) + 360) % 360) - 180;
+    const west = wide >= 180 ? -180 : w(t.lon - wide);
+    const east = wide >= 180 ? 180 : w(t.lon + wide);
+    void fetch(`${this.o.api}/names?body=${body}&south=${Math.max(-90, t.lat - half)}&north=${Math.min(90, t.lat + half)}&west=${west}&east=${east}&rank=${rank.toFixed(2)}&limit=110`)
+      .then((r2) => (r2.ok ? r2.json() : []))
+      .then((list: Place[]) => {
+        if (this.names.key !== key) return;
+        this.names.list = list;
+        this.wake();
+      })
+      .catch(() => {});
+  }
+
+  /** The day's real clouds, asked for only when time runs slowly enough to see one day. */
+  private clouds(): void {
+    if (!this.settings.clouds || !this.worlds.has("earth") || this.view.pose.body === "sun") return;
+    const e = this.view.pose.body === "earth" || this.view.pose.body === "moon";
+    if (!e || Math.abs(this.clock.playing ? this.clock.rate : 0) > 4000) return;
+    const day = new Date((this.et + J2000_UNIX) * 1000).toISOString().slice(0, 10);
+    if (day === this.cloudAsked) return;
+    this.cloudAsked = day;
+    void fetch(`${this.o.api}/clouds?day=${day}`)
+      .then(async (r) => {
+        if (!r.ok) {
+          if (this.cloudAsked === day) this.setCloud(null);
+          return;
+        }
+        const bitmap = await createImageBitmap(await r.blob(), { colorSpaceConversion: "none" });
+        const c = document.createElement("canvas");
+        c.width = Math.min(bitmap.width, this.renderer.capabilities.maxTextureSize);
+        c.height = c.width / 2;
+        const t = new THREE.Texture(bitmap as unknown as HTMLImageElement);
+        t.format = THREE.RedFormat;
+        t.flipY = false;
+        t.wrapS = THREE.RepeatWrapping;
+        t.minFilter = THREE.LinearMipmapLinearFilter;
+        t.needsUpdate = true;
+        this.setCloud({ day: r.headers.get("x-cloud-date") ?? day, exact: r.headers.get("x-cloud-exact") === "true", texture: t });
+      })
+      .catch(() => {});
+  }
+
+  private setCloud(c: Cloud | null): void {
+    this.cloud?.texture.dispose();
+    this.cloud = c;
+    this.onClouds(c && { day: c.day, exact: c.exact });
+    this.wake();
+  }
+
+  private report(now: number, waiting: boolean): void {
+    if (now - this.statusAt < 180) return;
+    this.statusAt = now;
+    const v = this.view;
+    const t = v.target();
+    const g = this.globes.get(t.body);
+    const c = this.centre(t.body);
+    const level = g?.pictureAt(t.lat, t.lon) ?? -1;
+    this.status = {
+      fps: 1000 / this.smoothFrame, time: this.clock.now, waiting, body: t.body, lat: t.lat, lon: t.lon, ground: g?.heightAt(t.lat, t.lon) ?? 0,
+      range: v.pose.range, above: v.above, heading: ((v.pose.heading % 360) + 360) % 360, tilt: v.pose.tilt, tiles: g?.shown.length ?? 0, loading: this.loader.busy,
+      pictureLevel: level, sharp: !!g?.settled && this.loader.busy === 0, drawnDetail: (g?.shared.uDetail!.value ?? 0) > 0.05 && v.pose.range < 3000, enlarged: this.enlargedNow,
+      sunHeight: c ? Math.asin(clamp(dot(rotate(this.turnOf(t.body), normal(t.lat, t.lon)), unit(mul(c, -1))), -1, 1)) * DEG : 0, walking: v.walk !== null,
+      flight: this.player ? { ...this.player.now } : null, following: v.follow !== null,
+      missing: this.window && this.window.status(t.body) === "no_data" ? "The position of this world is not known for this date." : null,
+    };
+    this.onStatus(this.status);
+  }
+
+  // -- the owner's hands ----------------------------------------------------------------------------------------------------
+
+  private listen(c: HTMLCanvasElement): void {
+    let down: { x: number; y: number; t: number } | null = null;
+    c.addEventListener("pointerdown", (e) => {
+      down = { x: e.offsetX, y: e.offsetY, t: performance.now() };
+    });
+    c.addEventListener("pointerup", (e) => {
+      const d = down;
+      down = null;
+      if (!d || e.button !== 0 || Math.hypot(e.offsetX - d.x, e.offsetY - d.y) > 5 || performance.now() - d.t > 600) return;
+      if (this.placing) {
+        this.aim(e.offsetX, e.offsetY, true);
+        return;
+      }
+      this.onTap(this.under(e.offsetX, e.offsetY));
+    });
+    c.addEventListener("pointermove", (e) => {
+      if (this.placing && !this.placing.state.set && e.buttons === 0) this.aim(e.offsetX, e.offsetY, false);
+    });
+    c.addEventListener("dblclick", (e) => {
+      if (this.placing || this.view.walk) return;
+      const g = this.view.pick(e.offsetX, e.offsetY);
+      if (g) void this.view.go({ lat: g.lat, lon: g.lon, range: Math.max(30, this.view.pose.range * 0.28), heading: this.view.pose.heading, tilt: this.view.pose.tilt });
+    });
+  }
+
+  private tapLabel(id: string, kind: LabelKind): void {
+    const key = id.slice(id.indexOf(":") + 1);
+    if (kind === "world" || kind === "moon") this.onTap({ world: key });
+    else if (kind === "site") this.onTap({ site: key });
+    else if (kind === "structure") this.onTap({ structure: key });
+    else if (kind === "place" && id !== "pin") this.onTap({ place: Number(key) });
+  }
+
+  private under(x: number, y: number): Tap {
+    const v = this.view;
+    const focus = v.pose.body;
+    const ndc = new THREE.Vector3((2 * x) / v.width - 1, 1 - (2 * y) / v.height, 0);
+    const t = Math.tan(v.fov / 2);
+    const dir = rotate(v.turn, unit([ndc.x * t * (v.width / v.height), ndc.y * t, -1]));
+    const ray = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(...dir), 0.1, 3e5);
+    const hits = ray.intersectObjects([...this.standing.values()].filter((s) => s.root.parent).map((s) => s.root), true);
+    const ground = this.worlds.get(focus)?.solid ? v.pick(x, y) : null;
+    const hit = hits.find((h) => h.object.userData.id);
+    if (hit && (!ground || hit.distance < ground.distance + 3)) return { structure: hit.object.userData.id as string };
+    const focal = v.height / (2 * t);
+    let best: { id: string; miss: number } | null = null;
+    const focusAt = this.centre(focus);
+    if (focusAt) {
+      const eye = add(focusAt, v.at);
+      for (const w of this.worlds.values()) {
+        const p = this.centre(w.id);
+        if (!p) continue;
+        const at = sub(p, eye);
+        const d = len(at);
+        if (dot(at, dir) <= 0) continue;
+        const px = len(cross(unit(at), dir)) * focal;
+        const r = (w.radii[0] / d) * focal;
+        const miss = px - r;
+        if (miss < 14 && (!best || miss < best.miss)) best = { id: w.id, miss };
+      }
+    }
+    if (ground && (!best || best.id === focus)) return { world: focus, ground: { body: focus, lat: ground.lat, lon: ground.lon, height: ground.height } };
+    return best ? { world: best.id } : {};
+  }
+
+  // -- placing a structure -------------------------------------------------------------------------------------------------------
+
+  async beginPlacing(o: { site: Site; model: ArrayBuffer | string; heading?: number; east?: number; north?: number; lift?: number; maxSlope?: number; hide?: string }): Promise<void> {
+    this.endPlacing();
+    const model = typeof o.model === "string" ? await this.models.get(o.model) : await this.models.parse(o.model);
+    const material = ghost();
+    const state: Placing = { site: o.site, east: o.east ?? 0, north: o.north ?? 0, heading: o.heading ?? 0, lift: o.lift ?? 0, slope: 0, ok: true, set: false };
+    const g = new Standing({ id: "ghost", siteId: o.site.id, name: "", url: "", east: state.east, north: state.north, heading: state.heading, lift: state.lift }, o.site);
+    g.wear(model, material);
+    const size = model.box.getSize(new THREE.Vector3());
+    this.placing = { state, ghost: g, model, material, width: Math.max(size.x, size.z), maxSlope: o.maxSlope ?? 5, hide: o.hide ?? null };
+    this.view.busy = false;
+    const v = this.view;
+    const wide = clamp(Math.max(size.x, size.y, size.z) * 4.5, 90, 3000);
+    const t = v.target();
+    const here = between(this.shapes.get(o.site.body)!, o.site, t);
+    if (v.pose.body !== o.site.body || v.pose.range > wide * 3 || Math.hypot(here.east, here.north) > 15000) {
+      const p = offset(this.shapes.get(o.site.body)!.a, o.site.lat, o.site.lon, state.east, state.north);
+      void v.go({ body: o.site.body, lat: p.lat, lon: p.lon, range: wide, tilt: 52, heading: v.pose.body === o.site.body ? v.pose.heading : 0 });
+    } else {
+      state.east = here.east;
+      state.north = here.north;
+    }
+    this.onPlacing(state);
+    this.wake();
+  }
+
+  private aim(x: number, y: number, fix: boolean): void {
+    const p = this.placing;
+    if (!p || this.view.pose.body !== p.state.site.body) return;
+    const hit = this.view.pick(x, y);
+    if (!hit) return;
+    const d = between(this.shapes.get(p.state.site.body)!, p.state.site, hit);
+    if (Math.hypot(d.east, d.north) > 20000) return;
+    p.state = { ...p.state, east: d.east, north: d.north, set: fix };
+    this.onPlacing(p.state);
+    this.wake();
+  }
+
+  adjustPlacing(change: Partial<Pick<Placing, "heading" | "lift" | "east" | "north" | "set">>): void {
+    if (!this.placing) return;
+    this.placing.state = { ...this.placing.state, ...change };
+    this.onPlacing(this.placing.state);
+    this.wake();
+  }
+
+  /** Swap the shape while placing, for example after a size was changed. */
+  async replacePlacing(model: ArrayBuffer): Promise<void> {
+    const m = await this.models.parse(model);
+    if (!this.placing) return;
+    this.placing.model = m;
+    this.placing.ghost.wear(m, this.placing.material);
+    this.wake();
+  }
+
+  endPlacing(): void {
+    if (!this.placing) return;
+    this.placing.ghost.free();
+    this.placing.material.dispose();
+    this.placing = null;
+    this.wake();
+  }
+
+  // -- flights ------------------------------------------------------------------------------------------------------------------------
+
+  async showFlight(f: FlightShow | null, follow = true): Promise<void> {
+    this.player?.free();
+    this.player = null;
+    if (!f) {
+      if (this.view.follow) {
+        this.view.follow = null;
+        this.view.pose.lift = 0;
+      }
+      this.wake();
+      return;
+    }
+    const airless = !AIRS[f.body] || f.body === "pluto";
+    const p = new FlightPlayer(f, airless, this.noise, TINTS[f.body] ?? 0x888888);
+    this.player = p;
+    const m = await this.models.get(f.url);
+    if (this.player !== p) return;
+    p.wear(m);
+    if (follow) this.followFlight();
+    this.wake();
+  }
+
+  followFlight(range?: number): void {
+    const p = this.player;
+    if (!p) return;
+    const v = this.view;
+    const s = this.shapes.get(p.show.body)!;
+    const at = (): { lat: number; lon: number; height: number } => {
+      const l = p.local;
+      const n = len(l);
+      const lat = s.id === "earth" ? locateLat(s, l) : Math.asin(l[2] / n) * DEG;
+      const lon = Math.atan2(l[1], l[0]) * DEG;
+      return { lat, lon, height: heightOf(s, l) + p.height * 0.5 };
+    };
+    const go = (): void => {
+      v.follow = at;
+      v.pose.lift = 0;
+      this.wake();
+    };
+    const q = at();
+    const want = range ?? clamp(p.height * 4.2, 60, 900);
+    if (v.pose.body !== p.show.body || v.pose.range > 5e4) void v.go({ body: p.show.body, lat: q.lat, lon: q.lon, range: want, tilt: 78, heading: v.pose.heading, lift: q.height }).then(go);
+    else {
+      v.pose = { ...v.pose, tilt: Math.max(v.pose.tilt, 72) };
+      v.zoom(want / v.pose.range);
+      go();
+    }
+  }
+
+  unfollow(): void {
+    if (!this.view.follow) return;
+    const t = this.view.target();
+    this.view.follow = null;
+    void this.view.go({ ...t, range: Math.max(this.view.pose.range, 400), tilt: Math.min(60, this.view.pose.tilt), heading: this.view.pose.heading }, 0.6);
+  }
+
+  setJourneys(list: JourneyShow[]): void {
+    for (const j of this.journeys) j.track.free();
+    this.journeys = list.map((show) => {
+      const track = new Track(show.path.flat(), 0xffc27a, -1);
+      this.scene.add(track.line);
+      return { show, track };
+    });
+    this.wake();
+  }
+
+  // -- pictures and reports ---------------------------------------------------------------------------------------------------------------
+
+  /** A picture of the present view, larger than the screen when `scale` is above one. */
+  async photograph(scale = 2): Promise<Blob> {
+    const c = this.o.canvas;
+    const w = c.clientWidth;
+    const h = c.clientHeight;
+    const most = this.renderer.capabilities.maxTextureSize;
+    const k = Math.min(scale * (window.devicePixelRatio || 1), most / Math.max(w, h), 4);
+    this.renderer.setPixelRatio(k);
+    this.renderer.setSize(w, h, false);
+    this.finish.size(Math.floor(w * k), Math.floor(h * k));
+    this.paint(performance.now());
+    const blob = await new Promise<Blob | null>((done) => c.toBlob(done, "image/png"));
+    this.resized = "";
+    this.wake();
+    if (!blob) throw new Error("The picture could not be made.");
+    return blob;
+  }
+
+  /** What this machine's graphics can do, measured here (gate G1). */
+  async examine(seconds = 4): Promise<Record<string, unknown>> {
+    const gl = this.renderer.getContext();
+    const names = gl.getExtension("WEBGL_debug_renderer_info");
+    const times: number[] = [];
+    const before = this.settings.autoQuality;
+    this.settings.autoQuality = false;
+    let last = performance.now();
+    const end = last + seconds * 1000;
+    while (performance.now() < end) {
+      this.wake();
+      await new Promise((r) => requestAnimationFrame(r));
+      const now = performance.now();
+      times.push(now - last);
+      last = now;
+    }
+    this.settings.autoQuality = before;
+    times.sort((a, b) => a - b);
+    const at = (p: number): number => times[Math.min(times.length - 1, Math.floor(times.length * p))] ?? 0;
+    const memory = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+    return {
+      renderer: names ? gl.getParameter(names.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), vendor: names ? gl.getParameter(names.UNMASKED_VENDOR_WEBGL) : "",
+      webgl: gl.getParameter(gl.VERSION), webgpu: "gpu" in navigator, depth: this.renderer.capabilities.reversedDepthBuffer ? "reversed" : "logarithmic",
+      largestTexture: this.renderer.capabilities.maxTextureSize, screen: `${screen.width}x${screen.height}@${window.devicePixelRatio}`, drawn: `${this.o.canvas.width}x${this.o.canvas.height}`,
+      quality: this.quality.id, frames: times.length, frame_ms_median: +at(0.5).toFixed(2), frame_ms_p95: +at(0.95).toFixed(2), frame_ms_worst: +at(1).toFixed(2),
+      triangles: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls, browser: navigator.userAgent, heap_mb: memory ? Math.round(memory.usedJSHeapSize / 1e6) : null, page: location.host,
+    };
+  }
+
+  /** For the automatic tests. */
+  get probe(): { status: Status | null; pose: Pose; idle: boolean; failures: number; structures: number; info: unknown } {
+    return { status: this.status, pose: this.view.pose, idle: this.loader.busy === 0 && this.dirty === 0, failures: this.loader.failures, structures: [...this.standing.values()].filter((s) => s.body && s.root.parent).length, info: this.renderer.info.render };
+  }
+
+  heightAt(body: string, lat: number, lon: number): number {
+    return this.globes.get(body)?.heightAt(lat, lon) ?? 0;
+  }
+}
+
+function heightOf(s: Shape, p: V3): number {
+  const r = len(p);
+  const n = mul(p, 1 / r);
+  return r - 1 / Math.sqrt((n[0] * n[0] + n[1] * n[1]) / (s.a * s.a) + (n[2] * n[2]) / (s.b * s.b));
+}
+
+function locateLat(s: Shape, p: V3): number {
+  const e2 = 1 - (s.b * s.b) / (s.a * s.a);
+  const rho = Math.hypot(p[0], p[1]);
+  let lat = Math.atan2(p[2], rho * (1 - e2));
+  for (let i = 0; i < 4; i++) {
+    const n = s.a / Math.sqrt(1 - e2 * Math.sin(lat) ** 2);
+    lat = Math.atan2(p[2] + e2 * n * Math.sin(lat), rho);
+  }
+  return lat * DEG;
+}

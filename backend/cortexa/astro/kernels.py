@@ -68,8 +68,38 @@ def _excerpt(e: dict[str, Any], target: Path, step: Callable[[float], None]) -> 
             # CSPICE reads whole 1024-byte records; the excerpt tool leaves the last one short
             f.seek(0, 2)
             f.write(b"\0" * (-f.tell() % 1024))
+        _true_coverage(part)
     part.replace(target)
     return downloads.sha256(target)
+
+
+def _true_coverage(file: Path) -> None:
+    """Make every segment claim only the dates its own numbers cover.
+
+    The excerpt tool stamps the requested span on all segments, even one that really ends in 2022. The NASA
+    library then reads past its end and returns nonsense for Pluto and Saturn's moons (found 23 December 2026).
+    """
+    import struct
+
+    with file.open("r+b") as f:
+        head = f.read(1024)
+        nd, ni = struct.unpack("<ii", head[8:16])
+        step, record = nd + (ni + 1) // 2, struct.unpack("<i", head[76:80])[0]
+        while record:
+            base = (record - 1) * 1024
+            f.seek(base)
+            following, _, count = struct.unpack("<ddd", f.read(24))
+            for i in range(int(count)):
+                at = base + 24 + i * step * 8
+                f.seek(at)
+                raw = f.read(step * 8)
+                start, end = struct.unpack("<dd", raw[:16])
+                last = struct.unpack(f"<{ni}i", raw[nd * 8:nd * 8 + ni * 4])[-1]
+                f.seek((last - 4) * 8)
+                first, each, _, n = struct.unpack("<dddd", f.read(32))
+                f.seek(at)
+                f.write(struct.pack("<dd", max(start, first), min(end, first + each * n)))
+            record = int(following)
 
 
 def present(datasets: Path) -> list[Path]:

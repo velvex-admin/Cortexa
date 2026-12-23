@@ -1,0 +1,170 @@
+/** Everything the owner has built, standing on real ground. */
+
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { Globe } from "./globe";
+import { Shape, eastNorthUp, offset, place } from "./geo";
+import { Q4, RAD, V3, add, basis, len, mul, sub } from "./math";
+
+export interface Site {
+  id: string;
+  name: string;
+  body: string;
+  lat: number;
+  lon: number;
+}
+
+export interface Structure {
+  id: string;
+  siteId: string;
+  name: string;
+  url: string;
+  east: number;
+  north: number;
+  heading: number;
+  lift: number;
+}
+
+export interface Model {
+  scene: THREE.Group;
+  box: THREE.Box3;
+}
+
+export class Models {
+  private known = new Map<string, Promise<Model>>();
+  private loader = new GLTFLoader();
+
+  get(url: string): Promise<Model> {
+    let m = this.known.get(url);
+    if (!m) {
+      m = this.loader.loadAsync(url).then((g) => this.dress(g.scene));
+      m.catch(() => this.known.delete(url));
+      this.known.set(url, m);
+    }
+    return m;
+  }
+
+  parse(data: ArrayBuffer): Promise<Model> {
+    return this.loader.parseAsync(data, "").then((g) => this.dress(g.scene));
+  }
+
+  private dress(scene: THREE.Group): Model {
+    scene.traverse((o) => {
+      if (o instanceof THREE.Mesh) {
+        o.castShadow = o.receiveShadow = true;
+        o.frustumCulled = false;
+        const m = o.material as THREE.MeshStandardMaterial;
+        m.envMapIntensity = 1;
+        if (m.emissive && m.emissive.getHex() !== 0) m.emissiveIntensity = 3;
+      }
+    });
+    scene.updateMatrixWorld(true);
+    return { scene, box: new THREE.Box3().setFromObject(scene) };
+  }
+}
+
+const SLAB = new THREE.MeshStandardMaterial({ color: 0x77746d, roughness: 0.95 });
+
+/** One thing standing on (or held above) the ground. */
+export class Standing {
+  readonly root = new THREE.Group();
+  body: THREE.Group | null = null;
+  box = new THREE.Box3();
+  private slab: THREE.Mesh | null = null;
+  private heightKey = "";
+  base = 0;
+  slope = 0;
+
+  constructor(
+    public item: Structure,
+    public site: Site,
+  ) {
+    this.root.matrixAutoUpdate = false;
+  }
+
+  wear(m: Model, ghost?: THREE.Material): void {
+    this.body?.removeFromParent();
+    this.body = m.scene.clone(true);
+    this.box = m.box;
+    this.body.traverse((o) => {
+      if (o instanceof THREE.Mesh) {
+        o.userData.id = this.item.id;
+        if (ghost) {
+          o.material = ghost;
+          o.castShadow = false;
+        }
+      }
+    });
+    this.root.add(this.body);
+    this.heightKey = "";
+  }
+
+  /** Where it stands: the highest ground under its footprint, so that nothing is buried. */
+  private seat(globe: Globe, s: Shape, lat: number, lon: number): void {
+    const size = this.box.getSize(new THREE.Vector3());
+    const half = this.box.isEmpty() ? [10, 10] : [Math.max(1, size.x / 2), Math.max(1, size.z / 2)];
+    const hs: number[] = [];
+    const h = this.item.heading * RAD;
+    for (const [i, j] of [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1], [1, 0], [-1, 0]] as const) {
+      const x = i * half[0]!;
+      const y = j * half[1]!;
+      const q = offset(s.a, lat, lon, x * Math.cos(h) + y * Math.sin(h), y * Math.cos(h) - x * Math.sin(h));
+      hs.push(globe.heightAt(q.lat, q.lon));
+    }
+    const top = Math.max(...hs);
+    const low = Math.min(...hs);
+    this.base = top;
+    this.slope = Math.atan(Math.max(Math.hypot((hs[7]! - hs[8]!) / (2 * half[0]!), (hs[5]! - hs[6]!) / (2 * half[1]!)), 0)) / RAD;
+    const key = `${(top - low).toFixed(1)}/${this.item.lift}/${half.join()}`;
+    if (key === this.heightKey || this.box.isEmpty()) return;
+    this.heightKey = key;
+    this.slab?.geometry.dispose();
+    this.slab?.removeFromParent();
+    this.slab = null;
+    const deep = top - low + this.item.lift;
+    if (deep > 0.25) {
+      // uneven ground is levelled with a plinth; it is drawn, not designed
+      this.slab = new THREE.Mesh(new THREE.BoxGeometry(size.x + 1, deep + 0.6, size.z + 1), SLAB);
+      this.slab.position.set((this.box.min.x + this.box.max.x) / 2, -(deep + 0.6) / 2 - 0.02, (this.box.min.z + this.box.max.z) / 2);
+      this.slab.castShadow = this.slab.receiveShadow = true;
+      this.slab.frustumCulled = false;
+      this.root.add(this.slab);
+    }
+  }
+
+  /** Position in the world's own axes. */
+  local: V3 = [0, 0, 0];
+
+  stand(globe: Globe, turn: THREE.Matrix4, centre: V3): void {
+    const s = globe.shape;
+    const at = offset(s.a, this.site.lat, this.site.lon, this.item.east, this.item.north);
+    this.seat(globe, s, at.lat, at.lon);
+    const { e, n, u } = eastNorthUp(at.lat, at.lon);
+    this.local = place(s, at.lat, at.lon, this.base + this.item.lift);
+    const h = this.item.heading * RAD;
+    const right = sub(mul(e, Math.cos(h)), mul(n, Math.sin(h)));
+    const ahead = add(mul(n, Math.cos(h)), mul(e, Math.sin(h)));
+    pose(this.root, turn, centre, this.local, basis(right, u, mul(ahead, -1)));
+  }
+
+  free(): void {
+    this.root.removeFromParent();
+    this.slab?.geometry.dispose();
+  }
+}
+
+/** Give a group its place: `local` and `q` in a world's axes, `turn` and `centre` into the scene. */
+export function pose(o: THREE.Object3D, turn: THREE.Matrix4, centre: V3, local: V3, q: Q4, scale = 1): void {
+  const p = new THREE.Vector3(...local).applyMatrix4(turn);
+  const m = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...q)).premultiply(turn);
+  if (scale !== 1) m.scale(new THREE.Vector3(scale, scale, scale));
+  m.setPosition(p.x + centre[0], p.y + centre[1], p.z + centre[2]);
+  o.matrix.copy(m);
+  o.matrixWorldNeedsUpdate = true;
+}
+
+export function ghost(): THREE.MeshBasicMaterial {
+  return new THREE.MeshBasicMaterial({ color: 0x7fe0a0, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.NormalBlending });
+}
+
+export const far = (a: V3, b: V3): number => len(sub(a, b));

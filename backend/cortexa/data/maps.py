@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 from cortexa.core.errors import NoData, NotFound, Unavailable
 from cortexa.data import catalogue, downloads, tiling
@@ -385,4 +385,8 @@ class Maps:
         cloud = np.clip((white - ground_white - 28) / (215 - 0.75 * ground_white), 0, 1)
         colourful = (a.max(-1) - white) / (a.max(-1) + 1)
         cloud = cloud * np.clip(1.25 - 2.2 * colourful, 0, 1) * seen
+        # the winter pole is dark and unseen: let the clouds thin out towards it instead of ending at an edge
+        soft = np.asarray(Image.fromarray((seen * 255).astype("u1")).resize((512, 256), Image.Resampling.BOX)
+                          .filter(ImageFilter.GaussianBlur(5)).resize((width, width // 2), Image.Resampling.BICUBIC), "f4") / 255
+        cloud = cloud * np.clip((soft - 0.55) / 0.42, 0, 1)
         return jpeg(Image.fromarray((np.clip(cloud * 1.15, 0, 1) * 255).astype("u1")), 85)
