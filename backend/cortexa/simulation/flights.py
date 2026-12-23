@@ -89,6 +89,10 @@ class Flights:
     def journey(self, *, project_id: str, origin: str, target: str, earliest_et: float, version_id: str | None = None,
                 payload_kg: float | None = None, parent_id: str | None = None, mission_id: str | None = None) -> str:
         a, b = self.astro.body(origin), self.astro.body(target)
+        if origin == target:
+            raise CortexaError("Choose two different worlds.")
+        with self.db.begin() as tx:
+            tx.need("project", project_id)
         lock: dict[str, Any] = {"kernels": self.astro.manifest}
         ship = None
         if version_id:

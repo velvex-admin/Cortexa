@@ -151,13 +151,13 @@ export class FlightPlayer {
     return this.show.file.series.t.at(-1)!;
   }
 
-  private sample(points: V3[], share: number, loop = false): { at: V3; dir: V3 } {
+  private sample(points: V3[], share: number, loop = false): { at: V3; dir: V3; step: number } {
     const n = points.length;
     const x = loop ? (((share % 1) + 1) % 1) * n : clamp(share, 0, 1) * (n - 1);
     const i = Math.min(loop ? n - 1 : n - 2, Math.floor(x));
     const a = points[i]!;
     const b = points[(i + 1) % n]!;
-    return { at: mix(a, b, x - i), dir: unit(sub(b, a)) };
+    return { at: mix(a, b, x - i), dir: unit(sub(b, a)), step: len(sub(b, a)) };
   }
 
   /** Move everything to a moment; `turn` is the world's rotation, `centre` its place relative to the camera. */
@@ -189,7 +189,7 @@ export class FlightPlayer {
       this.local = mix(f.path_fixed[i]!, f.path_fixed[j]!, k);
       n.phase = t < 0 ? "waiting" : "climbing";
       n.height = lerp(s.height[i]!, s.height[j]!, k);
-      n.speed = t < 0 ? 0 : lerp(s.speed[i]!, s.speed[j]!, k);
+      n.speed = t < 0 ? 0 : lerp(s.air_speed[i]!, s.air_speed[j]!, k);
       n.g = t < 0 ? 1 : lerp(s.g[i]!, s.g[j]!, k);
       n.stage = s.stage[i]!;
       head = (i + k) / (ts.length - 1);
@@ -208,16 +208,19 @@ export class FlightPlayer {
         this.local = inertial(p.at);
         nose = inertial(p.dir);
         n.phase = "coasting";
+        n.speed = p.step / (f.coast_seconds / (f.coast.length - 1));
       } else if (f.orbit_path && f.orbit_seconds) {
         const p = this.sample(f.orbit_path, (u - (f.coast_seconds ?? 0)) / f.orbit_seconds, true);
         this.local = inertial(p.at);
         nose = inertial(p.dir);
         n.phase = "orbit";
+        n.speed = p.step / (f.orbit_seconds / f.orbit_path.length);
       } else {
         const end = f.coast?.at(-1);
         if (end) this.local = inertial(end);
         nose = normal3(this.local);
         n.phase = "down";
+        n.speed = 0;
       }
       n.height = locate(globe.shape, this.local).height;
       n.stage = s.stage.at(-1)!;

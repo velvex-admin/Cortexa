@@ -45,6 +45,7 @@ export function makeNoise(size = 256): THREE.DataTexture {
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.magFilter = THREE.LinearFilter;
   t.generateMipmaps = true;
+  t.anisotropy = 4;
   t.needsUpdate = true;
   return t;
 }

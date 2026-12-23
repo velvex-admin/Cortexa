@@ -125,7 +125,7 @@ function Board({ m }: { m: Mission }) {
       <div className="flow">
         <Remove.Provider value={(x) => void save({ nodes: m.nodes.filter((n) => n.id !== x), links: m.links.filter((l) => l.source_id !== x && l.target_id !== x) })}>
           <ReactFlow nodes={nodes} edges={edges} nodeTypes={types} onNodesChange={(c) => setNodes((n) => c.applyTo(n))} onNodeDragStop={() => void save({})} onConnect={connect} onEdgeClick={(_, e) => setOpen(e.id)} onPaneClick={() => setOpen(null)}
-            onNodeDoubleClick={(_, n) => { const c = (n as Card).data.card; if (c.site_id) goSite(c.site_id); }} fitView fitViewOptions={{ padding: 0.25, maxZoom: 1.1 }} deleteKeyCode={null} proOptions={{ hideAttribution: true }}>
+            onNodeDoubleClick={(_, n) => { const c = (n as Card).data.card; if (c.site_id) goSite(c.site_id); }} fitView fitViewOptions={{ padding: 0.25, maxZoom: 1.1 }} onInit={(f) => setTimeout(() => void f.fitView({ padding: 0.22, maxZoom: 1.1 }), 60)} deleteKeyCode={null} proOptions={{ hideAttribution: true }}>
             <Background gap={26} size={1} color="#26303f" />
           </ReactFlow>
         </Remove.Provider>

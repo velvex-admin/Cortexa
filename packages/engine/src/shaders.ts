@@ -67,6 +67,7 @@ void main(){
   vRel = worldPosition.xyz - uAnchor;
   gl_Position = projectionMatrix * viewMatrix * worldPosition;
   #include <logdepthbuf_vertex>
+  gl_Position *= 1.0e-6; // same picture, but products of huge distances stay within 32 bits
   #ifdef USE_SHADOWMAP
     vec3 transformedNormal = normalize(normalMatrix * normalize(vUp));
     #include <shadowmap_vertex>
@@ -130,7 +131,7 @@ void main(){
     vec3 loose = texture(uColor, uColorAt.xy + vGrid * uColorAt.zw + stray).rgb;
     color = mix(color, loose, 0.8 * near);
     color *= 1.0 + a.r * 0.8 * f1 + b.r * 0.75 * f2 + c.r * 0.5 * near;
-    slope += a.gb * 0.9 * f1 + b.gb * 0.6 * f2 + c.gb * 0.3 * near;
+    slope += (a.gb * 0.9 * f1 + b.gb * 0.6 * f2 + c.gb * 0.3 * near) * (uKind < 0.5 || uKind > 2.5 ? 0.38 : 1.0);
   }
 
   float level = dot(up, uSun);
@@ -152,7 +153,9 @@ void main(){
   } else if (kind < 1.5) {
     float s = max(level, 0.0);
     float air = 1.0 / (s + 0.15 * pow(max(0.02, 93.885 - degrees(acos(clamp(s, 0.0, 1.0)))), -1.253));
-    vec3 direct = exp(-uTau * min(air, 38.0)) * ramp(-0.02, 0.03, level);
+    vec3 direct = exp(-uTau * min(air, 38.0));
+    direct = mix(direct, vec3(dot(direct, vec3(0.45, 0.4, 0.15))), 0.38); // the lit haze around a low Sun softens its red
+    direct *= ramp(-0.02, 0.03, level);
     float cloud = 0.0;
     if (uHasClouds > 0.5) {
       vec2 shift = vec2(dot(uSun, east), -dot(uSun, north)) / max(0.25, level) * 7.0e3 / 6.371e6;
@@ -193,7 +196,6 @@ export const AIR_FRAG = /* glsl */ `${RAMP}
 varying vec2 vUv;
 uniform sampler2D tColor; uniform sampler2D tDepth;
 uniform vec3 uNearFar;        // near, far, 1 when reversed / 0 when logarithmic
-uniform float uUnit;
 uniform vec2 uTan;
 uniform mat3 uView;           // camera axes to the world's axes
 uniform vec3 uEyeKm;          // stretched so that the world is a ball
@@ -250,7 +252,7 @@ void main(){
   vec2 shell = ball(uEyeKm, dir, uRadius + uTop);
   if (shell.y <= 0.0) { gl_FragColor = base; return; }
   float d = texture2D(tDepth, vUv).r;
-  float z = uNearFar.z > 0.5 ? uNearFar.x * uNearFar.y / (d * (uNearFar.y - uNearFar.x) + uNearFar.x) : (exp2(d * log2(uNearFar.y + 1.0)) - 1.0) / uUnit;
+  float z = uNearFar.z > 0.5 ? uNearFar.x * uNearFar.y / (d * (uNearFar.y - uNearFar.x) + uNearFar.x) : exp2(d * log2(uNearFar.y + 1.0)) - 1.0;
   float surface = z * stretch * 1e-3;
   if (uNearFar.z > 0.5 ? d <= 0.0 : d >= 1.0) surface = 1e12;
   float t0 = max(0.0, shell.x), t1 = min(shell.y, surface);
@@ -400,6 +402,7 @@ export const SUN_VERT = /* glsl */ `
 varying vec2 vAt;
 void main(){ vAt = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   #include <logdepthbuf_vertex>
+  gl_Position *= 1.0e-6; // same picture, but products of huge distances stay within 32 bits
 }
 `;
 export const SUN_FRAG = /* glsl */ `${RAMP}
@@ -426,7 +429,7 @@ void main(){
 }
 `;
 export const GLOW_FRAG = /* glsl */ `
-varying vec2 vAt; uniform vec3 uTint; uniform float uShow; uniform float uCore;
+varying vec2 vAt; uniform vec3 uTint; uniform float uShow; uniform float uCore; uniform float uRays;
 void main(){
   float r = length(vAt);
   if (r > 1.0) discard;
@@ -435,12 +438,12 @@ void main(){
   float ray = 0.0;
   float a = atan(vAt.y, vAt.x);
   ray += pow(abs(cos(a * 3.0)), 160.0) * 0.05 * fall / (0.05 + r);
-  gl_FragColor = vec4(uTint * vec3(1.0, 0.90, 0.76) * (halo + ray) * uShow * uCore, 1.0);
+  gl_FragColor = vec4(uTint * vec3(1.0, 0.90, 0.76) * (halo + ray * uRays) * uShow * uCore, 1.0);
 }
 `;
 export const PLAIN_VERT = /* glsl */ `
 varying vec2 vAt;
-void main(){ vAt = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+void main(){ vAt = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0) * 1.0e-6; }
 `;
 
 export const RING_VERT = /* glsl */ `
@@ -449,6 +452,7 @@ export const RING_VERT = /* glsl */ `
 varying vec3 vP;
 void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   #include <logdepthbuf_vertex>
+  gl_Position *= 1.0e-6; // same picture, but products of huge distances stay within 32 bits
 }
 `;
 export const RING_FRAG = /* glsl */ `${RAMP}
@@ -483,6 +487,7 @@ export const DOT_VERT = /* glsl */ `
 attribute vec3 tint; attribute float size; varying vec3 vTint; varying float vSize;
 void main(){ vTint = tint; vSize = size; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = size;
   #include <logdepthbuf_vertex>
+  gl_Position *= 1.0e-6; // same picture, but products of huge distances stay within 32 bits
 }
 `;
 export const DOT_FRAG = /* glsl */ `
@@ -501,6 +506,7 @@ export const LINE_VERT = /* glsl */ `
 attribute float along; varying float vAlong; varying float vDepth;
 void main(){ vAlong = along; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDepth = -mv.z; gl_Position = projectionMatrix * mv;
   #include <logdepthbuf_vertex>
+  gl_Position *= 1.0e-6; // same picture, but products of huge distances stay within 32 bits
 }
 `;
 export const LINE_FRAG = /* glsl */ `

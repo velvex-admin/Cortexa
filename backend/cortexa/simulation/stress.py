@@ -55,6 +55,8 @@ class StressTests:
             raise CortexaError("Those sizes are outside what this test can do.")
         if radius / wall > 400:
             raise CortexaError("A wall that thin compared with the tank would need another method. Make it thicker.")
+        with self.db.begin() as tx:
+            tx.need("project", project_id)
         m = MATERIALS[material]
         setup = {"radius_m": radius, "length_m": length, "wall_m": wall, "pressure_pa": pressure, "material": material,
                  "safety_factor": safety}

@@ -6,6 +6,7 @@ import asyncio
 import os
 import secrets
 import sys
+import traceback
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -21,6 +22,7 @@ from cortexa.api import routes
 from cortexa.api.drives import apply_pending
 from cortexa.api.services import Services
 from cortexa.core.errors import CortexaError
+from cortexa.core.ids import now_iso
 from cortexa.core.settings import PORT, PROGRAM_ROOT, default_data_root
 
 WEB = PROGRAM_ROOT / "apps" / "web" / "dist"
@@ -102,6 +104,13 @@ def create_app(root: Path | None = None, port: int = PORT) -> FastAPI:
     async def wrong(_: Request, e: RequestValidationError) -> JSONResponse:
         where = ", ".join(str(x["loc"][-1]) for x in e.errors()[:3])
         return JSONResponse({"message": f"Something in that request is missing or wrong ({where})."}, 422)
+
+    @app.exception_handler(Exception)
+    async def unforeseen(r: Request, e: Exception) -> JSONResponse:
+        """A fault in Cortexa itself: written to the log in full, told to the owner briefly."""
+        with (services.paths.logs / "faults.log").open("a") as f:
+            f.write(f"{now_iso()} {r.method} {r.url.path}\n{''.join(traceback.format_exception(e))}\n")
+        return JSONResponse({"message": "Something went wrong inside Cortexa. Nothing was saved from that step; the details are in the log."}, 500)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:

@@ -102,4 +102,4 @@ export interface Event { id: string; at: string; kind: string; project_id: strin
 export interface Found { type: "world" | "site" | "design" | "project" | "place"; id: string | number; name: string; kind: string; body?: string; lat?: number; lon?: number; size_km?: number | null; region?: string; project_id?: string }
 export interface NamedPlace { id: number; body: string; name: string; kind: string; lat: number; lon: number; size_km: number | null; origin: string; region: string; link: string; source?: { title: string; attribution: string; licence: string; landing: string } }
 export interface Source { id: string; title: string; publisher: string; attribution: string; licence: string; landing: string; product_type?: string; kind: string; notes?: string; retrieved?: string; body?: string; installed?: { bytes?: number; sha256?: string; retrieved_at?: string } | null }
-export interface Eclipse { et: number; utc: string; kind?: string; type?: string; lat?: number; lon?: number; [k: string]: unknown }
+export interface Eclipse { et: number; utc: string; kind: "total" | "annular" | "partial"; latitude?: number; longitude?: number; width_m?: number }

@@ -3,7 +3,7 @@
 import type { FlightFile, FlightShow } from "@cortexa/engine";
 import { AIRS } from "@cortexa/engine";
 import { QueryClient } from "@tanstack/react-query";
-import { type AppState, type HangarItem, type Holdings, type Job, type NamedPlace, type Properties, type SiteRow, type StructureRow, type Test, get, patch, post, query, remove, shape } from "./api";
+import { type AppState, type Eclipse, type HangarItem, type Holdings, type Job, type NamedPlace, type Properties, type SiteRow, type StructureRow, type Test, get, patch, post, query, remove, shape } from "./api";
 import { type Making, game } from "./store";
 import type { WorldInfo } from "./worlds";
 
@@ -319,6 +319,31 @@ export async function sun(setting: boolean): Promise<void> {
   setClock(60, true);
   setTime(r.et - (setting ? 1500 : 900));
   say(setting ? "Sunset is on its way." : "Sunrise is on its way.");
+}
+
+/** Stand in the Moon's shadow a minute before the Sun goes out, looking up. */
+export function watchEclipse(e: Eclipse): void {
+  const { engine, say } = game();
+  if (!engine) return;
+  leaveFlight();
+  if (e.latitude === undefined || e.longitude === undefined) {
+    setTime(e.et - 1800);
+    setClock(60, true);
+    const s = engine.sunlit("earth");
+    void engine.view.go({ body: "earth", lat: s.lat, lon: s.lon, range: 1.5e7 });
+    say("This one is only partial. Watch the Moon's shadow brush past the Earth.");
+    return;
+  }
+  const { latitude: lat, longitude: lon } = e;
+  setTime(e.et - 150);
+  setClock(1, true);
+  void engine.view.go({ body: "earth", lat, lon, range: 300, tilt: 70 }).then(() => {
+    setTime(e.et - 140);
+    engine.view.startWalk(lat, lon);
+    const s = engine.sunFrom("earth", lat, lon);
+    if (engine.view.walk) Object.assign(engine.view.walk, { heading: s.heading, pitch: Math.min(80, s.height - 6) });
+    say(e.kind === "total" ? "Look up. In a little over two minutes the Moon covers the Sun." : "Look up. The Moon will leave a ring of the Sun showing.");
+  });
 }
 
 export async function saveState(): Promise<void> {

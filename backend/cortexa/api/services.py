@@ -8,6 +8,7 @@ import hmac
 import os
 import secrets
 import shutil
+import sys
 import threading
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -36,7 +37,7 @@ from cortexa.geometry.designs import Designs
 from cortexa.registry import backup, projects
 from cortexa.registry.db import Database
 from cortexa.registry.store import BlobStore
-from cortexa.simulation import verify
+from cortexa.simulation import stress, verify
 from cortexa.simulation.flights import Flights
 from cortexa.simulation.jobs import Supervisor
 from cortexa.simulation.stress import StressTests
@@ -201,6 +202,13 @@ class Services:
             except (OSError, CortexaError, RuntimeError):
                 continue
 
+    _program: int | None = None
+
+    def _program_size(self, env: Path, size: Callable[[Path], int]) -> int:
+        if self._program is None:  # it does not change while running
+            self._program = size(env) + size(stress.PACK)
+        return self._program
+
     # -- space ----------------------------------------------------------------------------------
     def storage(self) -> dict[str, Any]:
         def size(p: Path) -> int:
@@ -208,7 +216,7 @@ class Services:
 
         d = self.paths.datasets
         disk = shutil.disk_usage(self.paths.root)
-        env = Path(os.environ.get("CONDA_PREFIX", ""))
+        env = Path(sys.prefix)
         return {
             "parts": [
                 {"id": "creations", "name": "Your world and designs", "bytes": size(self.paths.db.parent) - size(self.paths.cache_index) + size(self.paths.blobs)},
@@ -217,7 +225,7 @@ class Services:
                 {"id": "positions", "name": "Positions and names", "bytes": size(d / "kernels") + size(d / "names") + size(d / "cover") + size(d / "climate")},
                 {"id": "cache", "name": "Close-up pictures (kept while there is room)", "bytes": int(self.cache.stats()["bytes"]), "cap": self.cache.cap},
                 {"id": "backups", "name": "Safety copies on this computer", "bytes": size(self.paths.backups)},
-                {"id": "program", "name": "The program", "bytes": size(env) if env.name else 0},
+                {"id": "program", "name": "The program", "bytes": self._program_size(env, size)},
             ],
             "disk_free": disk.free, "disk_total": disk.total,
         }

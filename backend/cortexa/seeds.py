@@ -79,13 +79,13 @@ def _lookout(s: Services, project: str, site: dict[str, Any]) -> None:
     first = {**recipe.blank(), "parameters": {"height": {"label": "Mast height", "value": 9, "unit": "m", "min": 4, "max": 30, "step": 1}}, "features": [
         {**part, "id": "base", "type": "cylinder", "size": {"radius": 3, "height": 0.6}, "at": [0, 0, 0], "look": "grey"},
         {**part, "id": "mast", "type": "cylinder", "size": {"radius": 0.45, "height": "height"}, "at": [0, 0, 0.6], "look": "steel"},
-        {**part, "id": "cabin", "type": "sphere", "size": {"radius": 2.2}, "at": [0, 0, "height+1.8"], "look": "white"},
+        {**part, "id": "cabin", "type": "sphere", "size": {"radius": 2.2}, "at": [0, 0, "height+0.3"], "look": "white"},
     ]}
     _draft(s, a["id"], first, "First shape")
     second = copy.deepcopy(first)
     second["parameters"]["height"]["value"] = 13
     second["features"] += [
-        {**part, "id": "windows", "type": "torus", "size": {"radius": 2.05, "thickness": 0.28}, "at": [0, 0, "height+2.1"], "look": "light"},
+        {**part, "id": "windows", "type": "torus", "size": {"radius": 2.1, "thickness": 0.3}, "at": [0, 0, "height+2.2"], "look": "light"},
         {**part, "id": "legs", "type": "box", "size": {"length": 0.25, "width": 0.25, "height": 3.4}, "at": [1.7, 0, 0.3], "turn": [0, -26, 0],
          "look": "steel", "repeat": {"kind": "ring", "count": 4, "angle": 360}},
     ]
@@ -106,11 +106,11 @@ def _draft(s: Services, asset: str, r: dict[str, Any], message: str) -> dict[str
 def _mission(s: Services, project: str, cape: Any, south: Any, rocket: Any, tug: Any, home: Any) -> None:
     ids = {k: new_id() for k in ("rocket", "cape", "tug", "south", "home")}
     nodes = [
-        {"id": ids["cape"], "kind": "site", "name": cape["name"], "site_id": cape["id"], "x": 0, "y": 180},
-        {"id": ids["rocket"], "kind": "vehicle", "name": "Two-stage rocket", "version_id": rocket["id"], "x": 280, "y": 40},
-        {"id": ids["home"], "kind": "cargo", "name": "Habitat", "version_id": home["id"], "x": 560, "y": 220},
-        {"id": ids["tug"], "kind": "vehicle", "name": "Space tug", "version_id": tug["id"], "x": 560, "y": 40},
-        {"id": ids["south"], "kind": "site", "name": south["name"], "site_id": south["id"], "x": 860, "y": 120},
+        {"id": ids["cape"], "kind": "site", "name": cape["name"], "site_id": cape["id"], "x": 330, "y": 0},
+        {"id": ids["rocket"], "kind": "vehicle", "name": "Two-stage rocket", "version_id": rocket["id"], "x": 0, "y": 0},
+        {"id": ids["home"], "kind": "cargo", "name": "Habitat", "version_id": home["id"], "x": 330, "y": 130},
+        {"id": ids["tug"], "kind": "vehicle", "name": "Space tug", "version_id": tug["id"], "x": 0, "y": 190},
+        {"id": ids["south"], "kind": "site", "name": south["name"], "site_id": south["id"], "x": 330, "y": 250},
     ]
     links = [
         {"id": new_id(), "source_id": ids["rocket"], "target_id": ids["cape"], "kind": "launches_from"},
@@ -118,7 +118,7 @@ def _mission(s: Services, project: str, cape: Any, south: Any, rocket: Any, tug:
         {"id": new_id(), "source_id": ids["tug"], "target_id": ids["south"], "kind": "delivers_to"},
     ]
     with s.db.begin() as tx:
-        m = plans.create(tx, project, "First crew home on the Moon", "Bring one habitat to the ridge.", seeded=True)
+        m = plans.create(tx, project, "First crew home on the Moon", "Bring one habitat to the ridge. It is too heavy for the tug: something has to change.", seeded=True)
         plans.save(tx, m["id"], name=m["name"], goal=m["goal"], nodes=nodes, links=links)
 
 

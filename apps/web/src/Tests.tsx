@@ -214,7 +214,7 @@ function Result({ id }: { id: string }) {
         <>
           <Button kind="main" className="wide" onClick={() => void playFlight(id)}><Play size={16} />Watch it fly</Button>
           <Line title="Height" unit="km" x={f.series.t!} y={f.series.height!.map((v) => v / 1000)} format={(v) => num(v)} xLabel={(v) => `at ${span(v)}`} />
-          <Line title="Speed" unit="km/s" x={f.series.t!} y={f.series.speed!.map((v) => v / 1000)} format={(v) => num(v, 1)} xLabel={(v) => `at ${span(v)}`} />
+          <Line title="Speed seen from space" unit="km/s" x={f.series.t!} y={f.series.speed!.map((v) => v / 1000)} format={(v) => num(v, 1)} xLabel={(v) => `at ${span(v)}`} />
           <Line title="Push felt on board" unit="g" x={f.series.t!} y={f.series.g!} format={(v) => num(v, 1)} xLabel={(v) => `at ${span(v)}`} />
         </>
       ) : null}

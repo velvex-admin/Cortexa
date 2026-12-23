@@ -47,7 +47,7 @@ export class Finish {
       new THREE.ShaderMaterial({ vertexShader: SCREEN_VERT, fragmentShader, uniforms, defines, depthTest: false, depthWrite: false, toneMapped: false });
     const v3 = (): THREE.IUniform => ({ value: new THREE.Vector3() });
     this.air = make(AIR_FRAG, {
-      tColor: { value: null }, tDepth: { value: null }, uNearFar: { value: new THREE.Vector3(NEAR, FAR, reversed ? 1 : 0) }, uTan: { value: new THREE.Vector2() }, uUnit: { value: 1 },
+      tColor: { value: null }, tDepth: { value: null }, uNearFar: { value: new THREE.Vector3(NEAR, FAR, reversed ? 1 : 0) }, uTan: { value: new THREE.Vector2() },
       uView: { value: new THREE.Matrix3() }, uEyeKm: v3(), uStretch: { value: 1 }, uRadius: { value: 1 }, uTop: { value: 1 }, uSun: v3(), uOpen: v3(), uRay: v3(), uDust: v3(),
       uDustLoss: v3(), uOzone: v3(), uScale: v3(), uPower: { value: 1 }, uClouds: { value: null }, uCloudKm: { value: 7 }, uHasClouds: { value: 0 }, uNoise: { value: noise }, uPixel: { value: 0.001 },
     }, { STEPS: quality.steps });

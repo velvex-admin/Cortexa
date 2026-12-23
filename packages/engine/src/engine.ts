@@ -6,7 +6,7 @@ import { Model, Models, Site, Standing, Structure, ghost } from "./builds";
 import { Clock, Ephemeris, Window, unpack } from "./ephemeris";
 import { FAR, Finish, NEAR, QUALITIES, Quality } from "./finish";
 import { FlightNow, FlightPlayer, FlightShow } from "./flights";
-import { Shape, between, eastNorthUp, normal, offset, place } from "./geo";
+import { Shape, between, eastNorthUp, locate, normal, offset, place } from "./geo";
 import { Globe, Lens, Surface } from "./globe";
 import { LabelKind, Labels, Mark } from "./labels";
 import { DEG, Q4, V3, add, clamp, conj, cross, dot, len, lerp, mul, rotate, smooth, sub, unit } from "./math";
@@ -425,10 +425,6 @@ export class Engine {
     const cam = this.camera;
     cam.fov = v.fov * DEG;
     cam.updateProjectionMatrix();
-    // Scaling clip space changes nothing on screen but keeps the products of huge distances within 32 bits.
-    const small = v.pose.range > 2e9 ? 1e-6 : 1;
-    cam.projectionMatrix.multiplyScalar(small);
-    this.finish.air.uniforms.uUnit!.value = small;
     const q = new THREE.Quaternion(...v.turn);
     cam.matrix.makeRotationFromQuaternion(q);
     cam.matrixWorld.copy(cam.matrix);
@@ -493,10 +489,10 @@ export class Engine {
     const close = focus === "sun" ? 0 : 1 - smooth(0.12, 1.4, v.pose.range / focusWorld.radii[0]);
     const air: Air | undefined = AIRS[focus];
     const inside = air && focusWorld.solid ? Math.exp(-Math.max(0, v.above) / 1000 / air.gasKm / 1.4) : 0;
-    const dark = smooth(0.06, -0.2, sunHere);
+    const dark = Math.max(smooth(0.06, -0.2, sunHere), 1 - smooth(0.05, 0.4, this.eclipsed));
     const wish = lerp(1, air ? lerp(1, 2.7, dark) : lerp(1, 1.7, dark), close);
     this.exposure = lerp(this.exposure, wish, 0.12);
-    const day = inside * smooth(-0.22, 0.03, sunHere);
+    const day = inside * smooth(-0.22, 0.03, sunHere) * smooth(0.02, 0.5, this.eclipsed);
     const bright = close * (1 - dark) * 0.55; // eyes used to a sunlit ground see few stars
     this.sky.show(clamp((1 - day) * (1 - bright), 0, 1), dpr);
     this.paintSun(sunAt, sunDir, seen, focal, dpr, time, air && inside > 0.02 ? sunlight(mul(air.tau, inside) as V3, sunHere) : null);
@@ -640,6 +636,7 @@ export class Engine {
     u.uTint!.value.set(1, lerp(1, tint[1] / Math.max(tint[0], 1e-4), 0.35), lerp(1, tint[2] / Math.max(tint[0], 1e-4), 0.35));
     // how much of it is hidden behind a world, or behind hills
     let open = 1;
+    let total = false;
     const sunAngle = Math.max(r / d, 2 / focal);
     for (const s of seen) {
       if (s.id === "sun") continue;
@@ -647,16 +644,53 @@ export class Engine {
       if (dot(s.at, dir) <= 0 || l > d) continue;
       const rr = Math.asin(Math.min(1, s.r / l));
       const apart = Math.asin(Math.min(1, len(cross(mul(s.at, 1 / l), dir))));
+      if (rr > sunAngle * 0.98 && rr < sunAngle * 1.3 && apart < rr - r / d) total = true;
       if (rr > 1e-5) open *= smooth(rr - sunAngle, rr + sunAngle, apart) * 1 + (rr < sunAngle * 0.9 ? 0.6 * (1 - smooth(rr - sunAngle, rr + sunAngle, apart)) : 0);
     }
+    if (open > 0 && this.hills()) open = 0;
     const g = this.sky.glow.material.uniforms;
+    g.uRays!.value = total ? 0 : 1;
     const size = Math.max(show * 9, (Math.min(this.view.width, this.view.height) * 0.62 * d) / focal);
     face(this.sky.glow, size);
     g.uTint!.value.set(tint[0], tint[1], tint[2]);
-    g.uShow!.value = open * (1 - nearby * 0.75);
+    // in totality the Moon's edge is ringed by the corona (its shape here is drawn)
+    const corona = open < 0.02 && total ? 0.16 : 0;
+    this.sky.glow.material.depthTest = open < 0.5;
+    g.uShow!.value = Math.max(open * (1 - nearby * 0.75), corona);
     g.uCore!.value = clamp(0.55 + px * 0.06, 0.55, 1.5) * (0.75 + 0.25 * Math.min(1, dpr));
-    this.sky.glow.visible = open > 0.01;
+    this.sky.glow.visible = open > 0.01 || corona > 0;
   }
+
+  private hillsAt = 0;
+  private hillsHide = false;
+
+  /** Does the ground between here and the horizon stand in front of the Sun? */
+  private hills(): boolean {
+    const v = this.view;
+    const body = v.pose.body;
+    const g = this.globes.get(body);
+    if (!g || v.above > 15e3 || !this.worlds.get(body)?.solid) return false;
+    const now = performance.now();
+    if (now - this.hillsAt < 200) return this.hillsHide;
+    this.hillsAt = now;
+    const s = g.shape;
+    const here = locate(s, v.local);
+    const sun = this.sunFrom(body, here.lat, here.lon);
+    this.hillsHide = false;
+    if (sun.height > 35) return false;
+    const h = (sun.heading * Math.PI) / 180;
+    const slope = Math.tan((sun.height * Math.PI) / 180);
+    for (let d = 40; d < 9e4; d *= 1.16) {
+      const p = offset(s.a, here.lat, here.lon, Math.sin(h) * d, Math.cos(h) * d);
+      if (g.heightAt(p.lat, p.lon) - (d * d) / (2 * s.a) > here.height + d * slope) {
+        this.hillsHide = true;
+        break;
+      }
+    }
+    return this.hillsHide;
+  }
+
+  private eclipsed = 1;
 
   private paintOrbits(eye: V3, focus: string, wide: number, project: (p: V3) => { x: number; y: number } | null): void {
     const v = this.view;
@@ -879,10 +913,11 @@ export class Engine {
         const l = len(here);
         const apart = Math.asin(Math.min(1, len(cross(mul(here, 1 / l), unit(mul(centre, -1))))));
         const moon = 1737.4e3 / l;
-        if (dot(here, centre) < 0 && v.above < 60e3) open = 1 - 0.985 * smooth(moon + 0.00465, Math.abs(moon - 0.00465), apart) * Math.min(1, (moon / 0.00465) ** 2);
+        if (dot(here, centre) < 0 && v.above < 60e3) open = 1 - 0.955 * smooth(moon + 0.00465, Math.abs(moon - 0.00465), apart) * Math.min(1, (moon / 0.00465) ** 2);
       }
     }
-    u.uOpen!.value.set(open, open, open);
+    this.eclipsed = open;
+    u.uOpen!.value.set(open, open, open * 1.05);
   }
 
   // -- names ---------------------------------------------------------------------------------------------------------
@@ -1276,6 +1311,15 @@ export class Engine {
   against(id: string, ra: number, dec: number): { lat: number; lon: number } {
     const s = rotate(conj(this.turnOf(id)), mul(normal(dec, ra), -1));
     return { lat: Math.asin(clamp(s[2], -1, 1)) * DEG, lon: Math.atan2(s[1], s[0]) * DEG };
+  }
+
+  /** Which way to look to see the Sun from the ground: compass heading and height above the horizon. */
+  sunFrom(body: string, lat: number, lon: number): { heading: number; height: number } {
+    const c = this.centre(body);
+    if (!c) return { heading: 0, height: 0 };
+    const s = rotate(conj(this.turnOf(body)), unit(mul(c, -1)));
+    const { e, n, u } = eastNorthUp(lat, lon);
+    return { heading: Math.atan2(dot(s, e), dot(s, n)) * DEG, height: Math.asin(clamp(dot(s, u), -1, 1)) * DEG };
   }
 
   placeOf(structure: string): { body: string; lat: number; lon: number } | null {

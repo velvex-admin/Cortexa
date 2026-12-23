@@ -132,7 +132,7 @@ export function Line({ title, unit, x, y, at, format, xLabel }: { title: string;
   const low = Math.min(0, ...y);
   const high = Math.max(...y) || 1;
   const px = (v: number): number => (v / x1) * W;
-  const py = (v: number): number => H - 4 - ((v - low) / (high - low || 1)) * (H - 12);
+  const py = (v: number): number => H - 6 - ((v - low) / (high - low || 1)) * (H - 12);
   const step = Math.max(1, Math.floor(x.length / 240));
   const d = x.map((v, i) => (i % step === 0 || i === x.length - 1 ? `${i ? "L" : "M"}${px(v).toFixed(1)},${py(y[i]!).toFixed(1)}` : "")).join("");
   const show = hover ?? at ?? null;
@@ -152,4 +152,17 @@ export function Line({ title, unit, x, y, at, format, xLabel }: { title: string;
       </svg>
     </figure>
   );
+}
+
+/** Closes a menu when the owner clicks elsewhere or presses Escape. */
+export function useAway(onAway: () => void): React.RefObject<HTMLDivElement | null> {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const down = (e: PointerEvent): void => { if (!box.current?.contains(e.target as Element)) onAway(); };
+    const key = (e: KeyboardEvent): void => { if (e.key === "Escape") { e.stopImmediatePropagation(); onAway(); } };
+    const t = setTimeout(() => window.addEventListener("pointerdown", down), 0);
+    window.addEventListener("keydown", key, true);
+    return () => { clearTimeout(t); window.removeEventListener("pointerdown", down); window.removeEventListener("keydown", key, true); };
+  }, []);
+  return box;
 }

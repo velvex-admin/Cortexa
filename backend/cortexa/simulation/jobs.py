@@ -214,10 +214,14 @@ class Supervisor:
             run.cancelled = True
 
     async def wait(self, id: str) -> dict[str, Any]:
-        while run := self._running.get(id):
-            await asyncio.shield(run.task)
-        with self.db.begin() as tx:
-            return tx.need("job", id)
+        while True:
+            if run := self._running.get(id):
+                await asyncio.shield(run.task)
+            with self.db.begin() as tx:
+                job = tx.need("job", id)
+            if job["state"] not in ACTIVE:
+                return job
+            await asyncio.sleep(0.02)  # accepted, but its turn on the loop has not come yet
 
     async def close(self) -> None:
         for run in list(self._running.values()):

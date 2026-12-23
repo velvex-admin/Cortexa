@@ -61,7 +61,7 @@ export class Sky {
     }));
     this.glow = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
       vertexShader: S.PLAIN_VERT, fragmentShader: S.GLOW_FRAG, blending: THREE.AdditiveBlending, transparent: true, depthTest: false, depthWrite: false,
-      uniforms: { uTint: { value: new THREE.Vector3(1, 1, 1) }, uShow: { value: 1 }, uCore: { value: 1 } },
+      uniforms: { uTint: { value: new THREE.Vector3(1, 1, 1) }, uShow: { value: 1 }, uCore: { value: 1 }, uRays: { value: 1 } },
     }));
     for (const m of [this.sun, this.glow]) {
       m.frustumCulled = false;

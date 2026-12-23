@@ -378,7 +378,10 @@ class Maps:
                 day.paste(open_image(self.remote.get(url, attempts=5).content).convert("RGB"), (x, y))
         a, c = np.asarray(day, "f4"), np.asarray(clear, "f4")
         seen = a.max(-1) > 6
-        if seen.mean() < 0.35:
+        # between 50° south and north every place has daylight: anything dark there was not photographed
+        h = width // 2
+        band = seen[int(h * 40 / 180):int(h * 140 / 180)].mean()
+        if band < (0.975 if "VIIRS" in layer else 0.80):
             raise NoData("That day's picture is incomplete.")
         white = a.min(-1)
         ground_white = c.min(-1)

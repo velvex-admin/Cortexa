@@ -2,12 +2,12 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Footprints, Home, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, Sunrise, Sunset, X, ZoomIn, ZoomOut } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, setClock, setTime, sun, travel, visit, world } from "./actions";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, setClock, setTime, sun, travel, watchEclipse, world } from "./actions";
 import { type Eclipse, type Found, type Project, get, post, query } from "./api";
 import { RATES, distance, num, place, span, speed, toDate, toEt } from "./format";
 import { game, useGame } from "./store";
-import { Ask, Button, IconButton } from "./ui";
+import { Ask, Button, IconButton, useAway } from "./ui";
 import { useAppState } from "./worlds";
 
 export function TopBar() {
@@ -24,10 +24,10 @@ export function TopBar() {
       <div className="project">
         <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu}>{active?.name ?? "Choose a project"}<ChevronDown size={15} /></button>
         {menu ? (
-          <div className="menu" onMouseLeave={() => setMenu(false)}>
+          <Menu onClose={() => setMenu(false)}>
             {data?.projects.filter((p) => p.status !== "archived").map((p) => <button type="button" key={p.id} className={p.id === project ? "on" : ""} onClick={() => (setMenu(false), void openProject(p.id))}>{p.name}<small>{p.description}</small></button>)}
             <button type="button" className="new" onClick={() => (setMenu(false), setNaming(true))}><Plus size={15} />New project</button>
-          </div>
+          </Menu>
         ) : null}
       </div>
       <SearchBox />
@@ -44,6 +44,8 @@ export function TopBar() {
     </header>
   );
 }
+
+const Menu = ({ onClose, children }: { onClose: () => void; children: ReactNode }) => <div className="menu" ref={useAway(onClose)}>{children}</div>;
 
 export function Mark() {
   return (
@@ -118,19 +120,20 @@ export function TimeBar() {
 }
 
 function DateMenu({ onClose }: { onClose: () => void }) {
+  const box = useAway(onClose);
   const status = useGame((s) => s.status)!;
   const { data } = useQuery({ queryKey: ["eclipses", Math.round(status.time / 86400)], queryFn: () => get<Eclipse[]>(`/eclipses?et=${status.time}&days=900`), staleTime: Infinity });
   const d = toDate(status.time);
   const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   return (
-    <div className="menu up">
+    <div className="menu up" ref={box}>
       <label className="field">Date and time<input type="datetime-local" min="2000-01-02T00:00" max="2049-12-30T00:00" defaultValue={local} onChange={(e) => e.target.value && setTime(toEt(new Date(e.target.value)))} /></label>
       {status.body !== "sun" && status.range < 3e7 ? <div className="pair"><Button small onClick={() => (void sun(false), onClose())}><Sunrise size={15} />Next sunrise</Button><Button small onClick={() => (void sun(true), onClose())}><Sunset size={15} />Next sunset</Button></div> : null}
       <h3>Coming eclipses</h3>
       {data?.slice(0, 5).map((e) => (
-        <button type="button" key={e.et} onClick={() => { onClose(); setTime(e.et - 420); setClock(60, true); visit("earth", e.lat ?? 0, e.lon ?? 0, 9e6, 0); }}>
+        <button type="button" key={e.et} onClick={() => { onClose(); watchEclipse(e); }}>
           {new Date(e.utc).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
-          <small>{e.kind ?? e.type} · {place(e.lat ?? 0, e.lon ?? 0, 0)}</small>
+          <small>{{ total: "Total", annular: "Ring of fire", partial: "Partial" }[e.kind]}{e.latitude !== undefined ? `, longest at ${place(e.latitude, e.longitude ?? 0, 0)}` : ""}</small>
         </button>
       )) ?? <span className="spin" />}
     </div>
@@ -179,7 +182,7 @@ export function FlightBar() {
         <div><b>{flight.show.name}</b><small>{flight.test.lock.site.name} · {now ? PHASE[now.phase] : ""}</small></div>
         <dl>
           <div><dt>Height</dt><dd>{distance(now?.height ?? 0)}</dd></div>
-          <div><dt>Speed</dt><dd>{now?.phase === "climbing" || now?.phase === "waiting" ? speed(now.speed) : "–"}</dd></div>
+          <div><dt>Speed</dt><dd>{speed(now?.speed ?? 0)}</dd></div>
           <div><dt>Push</dt><dd>{num(now?.g ?? 0, 1)} g</dd></div>
           <div><dt>Downrange</dt><dd>{distance(now?.downrange ?? 0)}</dd></div>
           <div><dt>Stage</dt><dd>{stage}</dd></div>
@@ -218,9 +221,11 @@ export function Where() {
   const perPixel = w && s.pictureLevel >= 0 ? (Math.PI * w.radii[0]) / 2 ** s.pictureLevel / 256 : 0;
   return (
     <div className="where">
+      <div className="notes">
       {s.enlarged ? <span className="chip still" title="At true size every world would be a speck. Settings can switch this off.">Worlds drawn larger</span> : null}
       {s.drawnDetail ? <span className="chip still" title="No picture of the ground is this sharp. The fine grain is drawn.">Fine ground is drawn</span> : null}
       {s.body === "earth" && clouds && s.range < 5e7 ? <span className="chip still" title="From NASA's daily satellite pictures">Clouds of {new Date(clouds.day).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span> : null}
+      </div>
       <button type="button" className="fix" onClick={() => game().set({ selection: { type: "world", id: s.body } })}>
         <b>{w?.name}</b>
         <span>{s.range < (w?.radii[0] ?? 0) * 3 && s.body !== "sun" ? place(s.lat, s.lon) : `${distance(s.range)} away`}</span>

@@ -182,12 +182,14 @@ class Astronomy:
 
     # -- ephemeris windows for the engine ------------------------------------------
     @staticmethod
-    def _step(b: Body) -> float:
+    def _step(b: Body, span: float = 0.0) -> float:
         """Sample spacing that keeps cubic Hermite error near the bound: h⁴·R·ω⁴/384."""
         w = 2 * math.pi / b.period
         h = (384 * POSITION_BOUND / b.orbit) ** 0.25 / w
-        if b.id == "earth":  # its path wobbles monthly with the Moon
-            h = min(h, 6 * 3600)
+        # moons swing their planet about: Earth monthly, Pluto by 2,100 km every 6 days
+        wobble = {"earth": 6, "mars": 24, "jupiter": 5, "saturn": 8, "uranus": 8, "neptune": 8, "pluto": 4}.get(b.id, 0) * 3600
+        if wobble and span / wobble < MAX_SAMPLES / 2:  # when years pass in seconds it cannot be seen
+            h = min(h, wobble)
         return min(h, 5 * DAY)
 
     def window(self, start: float, end: float, ids: list[str] | None = None) -> bytes:
@@ -211,7 +213,7 @@ class Astronomy:
                 info["status"] = "no_data"
                 continue
             if b.parent:
-                n = max(2, math.ceil((end - start) / self._step(b)) + 1)
+                n = max(2, math.ceil((end - start) / self._step(b, end - start)) + 1)
                 if n > MAX_SAMPLES:
                     info["status"] = "too_fast"
                     continue
