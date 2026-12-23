@@ -181,7 +181,7 @@ export function FlightBar() {
       <div className="flight-head">
         <div><b>{flight.show.name}</b><small>{flight.test.lock.site.name} · {now ? PHASE[now.phase] : ""}</small></div>
         <dl>
-          <div><dt>Height</dt><dd>{distance(now?.height ?? 0)}</dd></div>
+          <div><dt>Height</dt><dd>{distance(now?.shown ?? 0)}</dd></div>
           <div><dt>Speed</dt><dd>{speed(now?.speed ?? 0)}</dd></div>
           <div><dt>Push</dt><dd>{num(now?.g ?? 0, 1)} g</dd></div>
           <div><dt>Downrange</dt><dd>{distance(now?.downrange ?? 0)}</dd></div>

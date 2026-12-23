@@ -35,6 +35,8 @@ export interface FlightNow {
   t: number;
   phase: "waiting" | "climbing" | "coasting" | "orbit" | "down";
   height: number;
+  /** What the owner reads: metres above the pad while climbing, above the world's reference level in orbit. */
+  shown: number;
   speed: number;
   downrange: number;
   stage: number;
@@ -58,7 +60,7 @@ export class FlightPlayer {
   private ready = false;
   /** In the world's own axes. */
   local: V3;
-  now: FlightNow = { t: 0, phase: "waiting", height: 0, speed: 0, downrange: 0, stage: 0, g: 0 };
+  now: FlightNow = { t: 0, phase: "waiting", height: 0, shown: 0, speed: 0, downrange: 0, stage: 0, g: 0 };
 
   constructor(
     readonly show: FlightShow,
@@ -189,6 +191,7 @@ export class FlightPlayer {
       this.local = mix(f.path_fixed[i]!, f.path_fixed[j]!, k);
       n.phase = t < 0 ? "waiting" : "climbing";
       n.height = lerp(s.height[i]!, s.height[j]!, k);
+      n.shown = Math.max(0, n.height - s.height[0]!);
       n.speed = t < 0 ? 0 : lerp(s.air_speed[i]!, s.air_speed[j]!, k);
       n.g = t < 0 ? 1 : lerp(s.g[i]!, s.g[j]!, k);
       n.stage = s.stage[i]!;
@@ -222,7 +225,7 @@ export class FlightPlayer {
         n.phase = "down";
         n.speed = 0;
       }
-      n.height = locate(globe.shape, this.local).height;
+      n.height = n.shown = locate(globe.shape, this.local).height;
       n.stage = s.stage.at(-1)!;
       n.g = 0;
     }

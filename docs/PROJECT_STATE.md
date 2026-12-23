@@ -35,6 +35,7 @@ Version 1 is built and passes its tests in the development container, including 
 - `tests/e2e/play.cjs`: plays the real interface: travel, claim, walk, place, remove and undo, launch, compare, tank test, mission board, chronicle, workshop, branching, export, safety copy, photograph.
 - Positions against JPL Horizons on ten dates: Earth and Mars within 1 m, the Moon within 4 m, most others within 6 km, Jupiter within 15 km, Triton within 341 km. The remainders are differences between editions of NASA's own files.
 - Eclipses of 2024 and 2027 match published times and places.
+- Two independent reviews of the code; the first found fifteen faults in the server, all corrected.
 - Flight and journey formulas reproduce 7 textbook examples. Stress: Lamé's cylinder within 0.6 %.
 - Acceptance list (blueprint 21.3): A6 was judged by eye on screenshots, not by automatic comparison. A20 needs the owner. The rest have automated tests.
 
@@ -42,6 +43,7 @@ Version 1 is built and passes its tests in the development container, including 
 
 - **Rockets and structures are generic.** Their figures are realistic, but they are nobody's real product.
 - **Launch calculation is simplified:** one point flying a gravity turn through standard air, no wind, no engine failures, no structural loads in flight. It is good for comparing places and loads, not for real engineering.
+- **Titan:** no path to orbit is found from its surface, because its thick air needs a longer powered climb than Cortexa can plan. It answers "no path was found" and does not blame the rocket.
 - **Journeys** use the two-body method with real planet positions. Arrival is a burn into orbit; landing is not simulated.
 - **The stress test covers one shape only:** a cylinder with round ends under pressure.
 - **Weather is a long-term average,** not today's. Clouds are real pictures, one to two days old.

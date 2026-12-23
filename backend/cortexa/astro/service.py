@@ -48,6 +48,10 @@ class Astronomy:
         self.loaded = []
         for p in kernels.present(self.datasets):
             try:
+                if p.suffix in (".bsp", ".bpc"):
+                    with p.open("rb") as f:
+                        if f.read(4) != b"DAF/":  # the toolkit would take it for an empty text file and say nothing
+                            raise spice.exceptions.SpiceyError("not a kernel")
                 spice.furnsh(str(p))
             except spice.exceptions.SpiceyError:  # damaged: put it aside, and it will be fetched again
                 spice.reset()
