@@ -1,5 +1,7 @@
 # Cortexa — Technical Decision Register
 
+> **Later note, 23 December 2026.** Version 1 has been built. This document is the plan it was built from and is kept unchanged. For what exists, see `docs/PROJECT_STATE.md`; where the two differ, the newer decision records in `docs/decisions/` apply.
+
 **Version 1.1 · 22 December 2026 · Status: proposed, awaiting the owner's go-ahead**
 
 Revision 1.1 records the owner's direction — a game, not a course; Version 1 on the present Chromebook; ready-made structures; places that matter — and the measured device facts. Entries D-18, D-19, D-32, D-38, D-40 and D-47 are amended; D-49 to D-52 are new.

@@ -89,15 +89,15 @@ def install_data() -> int:
         print("Cortexa is running and will fetch what is missing itself.")
         return 0
     s = Services(default_data_root())
-    width = 34
+    width = 20
 
     def tell(share: float, text: str) -> None:
         n = int(share * width)
-        print(f"\r  [{'#' * n}{'.' * (width - n)}] {share * 100:3.0f}%  {text[:44]:<44}", end="", flush=True)
+        print(f"\r  [{'#' * n}{'.' * (width - n)}] {share * 100:3.0f}%  {text[:68]:<68}", end="", flush=True)
 
     try:
         s.setup.run_blocking(tell)
-        print(f"\r  [{'#' * width}] 100%  {'Everything is here.':<44}")
+        print(f"\r  [{'#' * width}] 100%  {'Everything is here.':<68}")
         return 0
     except CortexaError as e:
         print("\n  Some parts did not arrive:", e.message)

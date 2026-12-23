@@ -11,7 +11,7 @@ import { DISPLAY, type DisplayKey, SettingsDialog, Setup } from "./SettingsPages
 import { Tests } from "./Tests";
 import { Workshop } from "./Workshop";
 import { CompareSites } from "./CompareSites";
-import { attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, jobNews, leaveFlight, refresh, saveState, setClock, structures, travel } from "./actions";
+import { attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, visitInDaylight, jobNews, leaveFlight, refresh, saveState, setClock, structures, travel } from "./actions";
 import type { AppState, Job } from "./api";
 import { get, post, put } from "./api";
 import { type Mode, game, useGame } from "./store";
@@ -186,7 +186,7 @@ export function App() {
       {bare && !photo ? <button type="button" className="unbare" onClick={() => setBare(false)}>Show the controls</button> : null}
       <PhotoBar />
       <Toasts />
-      {workshop ? <Workshop /> : null}
+      {workshop ? <Workshop key={workshop} /> : null}
       <SettingsDialog />
       {welcome ? <Welcome onDone={() => { setWelcome(false); void attempt(() => cachePut()); }} /> : null}
     </main>
@@ -221,7 +221,7 @@ function Welcome({ onDone }: { onDone: () => void }) {
       <h1>All of this is yours</h1>
       <p>Every world here is where it really is at this moment. Go anywhere, claim the ground, build on it and fly from it.</p>
       <div>
-        {cape ? <button type="button" onClick={() => go(() => goSite(cape.id, 420))}><b>See the first launch base</b><small>Florida, with a rocket on the pad</small></button> : null}
+        {cape ? <button type="button" onClick={() => go(() => void visitInDaylight(cape.id, 420))}><b>See the first launch base</b><small>Florida, with a rocket on the pad</small></button> : null}
         {moon ? <button type="button" onClick={() => go(() => goSite(moon.id, 380))}><b>Visit the Moon foothold</b><small>A ridge near the south pole</small></button> : null}
         <button type="button" onClick={() => go(() => travel("saturn"))}><b>Go to Saturn</b><small>Because you can</small></button>
       </div>

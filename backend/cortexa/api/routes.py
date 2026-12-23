@@ -14,6 +14,7 @@ import numpy as np
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
+from anyio import CapacityLimiter, to_thread
 from starlette.concurrency import run_in_threadpool
 
 from cortexa import __version__
@@ -30,6 +31,7 @@ from cortexa.registry import assets, backup, events, projects, sites
 from cortexa.simulation.stress import MATERIALS
 
 router = APIRouter()
+MAP_WORKERS = CapacityLimiter(36)  # maps wait among themselves; a slow provider never holds up the rest of the game
 LONG = "private, max-age=2592000, immutable"
 
 
@@ -384,7 +386,7 @@ async def many_tiles(r: Request, body: str, want: str) -> StreamingResponse:
         return struct.pack("<HBI", i, status, len(data)) + data
 
     async def frames() -> AsyncIterator[bytes]:
-        jobs = [asyncio.create_task(run_in_threadpool(one, i, item)) for i, item in enumerate(items)]
+        jobs = [asyncio.create_task(to_thread.run_sync(one, i, item, limiter=MAP_WORKERS)) for i, item in enumerate(items)]
         try:
             for done in asyncio.as_completed(jobs):
                 yield await done

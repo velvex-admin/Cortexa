@@ -12,12 +12,13 @@ run rules       python tools/check_governance.py
 run layers      lint-imports
 run engine      engine
 run interface   web
-run registry    py tests/backend/test_registry.py tests/backend/test_storage.py tests/backend/test_twins.py
+run registry    py tests/backend/test_registry.py tests/backend/test_storage.py tests/backend/test_twins.py tests/backend/test_remote.py
 run jobs        py tests/backend/test_jobs.py
 run flight      py tests/backend/test_flight.py tests/backend/test_stress.py
 run sky         py tests/backend/test_sky.py
 run designs     py tests/backend/test_designs.py
 run api         py tests/backend/test_api.py
+run drive       py tests/backend/test_drive.py
 bad=0
 for i in "${!names[@]}"; do
   if wait "${pids[$i]}"; then printf 'ok      %-10s %s\n' "${names[$i]}" "$(grep -E 'passed|kept|Tests' "$out/${names[$i]}" | tail -1 | sed 's/\x1b\[[0-9;]*m//g' | tr -s ' ')"

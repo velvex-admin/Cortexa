@@ -327,16 +327,30 @@ class Setup:
         shares = dict.fromkeys((e["id"] for e in entries), 0.0)
         entries = sorted(entries, key=lambda e: e["id"] != first)
         problems: list[str] = []
+        going: dict[str, str] = {}  # what is under way, so that the message never names something finished
+
+        def tell() -> None:
+            waiting = [t for i, t in list(going.items()) if shares[i] == 0]
+            moving = [t for i, t in list(going.items()) if shares[i] > 0]
+            report(sum(shares.values()) / len(shares), (moving or waiting or [""])[-1])
 
         def one(e: dict[str, Any]) -> None:
+            slow = e.get("source", {}).get("type") == "opendap"
+            going[e["id"]] = "Waiting for NOAA to prepare Earth's heights. This can take minutes." if slow else e["title"]
+            tell()
+
             def step(f: float) -> None:
+                going[e["id"]] = e["title"]
                 shares[e["id"]] = f
-                report(sum(shares.values()) / len(shares), e["title"])
+                tell()
             try:
                 work(e, step)
-                step(1.0)
+                shares[e["id"]] = 1.0
             except (CortexaError, OSError) as x:
                 problems.append(f"{e['title']} ({getattr(x, 'message', x)})")
+            finally:
+                going.pop(e["id"], None)
+                tell()
 
         if first:
             one(entries.pop(0))

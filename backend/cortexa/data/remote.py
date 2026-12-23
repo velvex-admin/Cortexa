@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
@@ -21,6 +24,16 @@ class Missing(Exception):
     """The provider answered: there is nothing here."""
 
 
+@dataclass(frozen=True)
+class Answer:
+    status_code: int
+    headers: httpx.Headers
+    content: bytes
+
+    def json(self) -> Any:
+        return json.loads(self.content)
+
+
 class Remote:
     def __init__(self) -> None:
         self._client = httpx.Client(headers=AGENT, timeout=httpx.Timeout(20, connect=8), follow_redirects=True,
@@ -28,6 +41,8 @@ class Remote:
         self._pool = ThreadPoolExecutor(12, thread_name_prefix="ranges")
         self._gates: dict[str, threading.Semaphore] = {}
         self._lock = threading.Lock()
+        self._stumbles: dict[str, int] = {}
+        self._resting: dict[str, float] = {}
         self.offline_until = 0.0
         self.enabled = True
 
@@ -40,31 +55,58 @@ class Remote:
     def online(self) -> bool:
         return self.enabled and time.monotonic() >= self.offline_until
 
-    def get(self, url: str, headers: dict[str, str] | None = None, attempts: int = 4) -> httpx.Response:
+    def get(self, url: str, headers: dict[str, str] | None = None, attempts: int = 3, seconds: float = 14.0) -> Answer:
+        """Fetch a whole answer, or give up after `seconds` in all, however slowly the provider drips."""
         if not self.online:
             raise Unavailable("Working offline.")
+        host, until = urlsplit(url).netloc, time.monotonic() + seconds
+        if time.monotonic() < self._resting.get(host, 0):
+            raise Unavailable("That provider is not answering just now.")
         problem: Exception | None = None
         for attempt in range(attempts):
+            if attempt:
+                time.sleep(min(0.25 * 2**attempt, max(0.0, until - time.monotonic())))
+            left = until - time.monotonic()
+            if left < 0.5:
+                break
+            gate = self._gate(url)
+            if not gate.acquire(timeout=left):
+                break
             try:
-                with self._gate(url):
-                    r = self._client.get(url, headers=headers)
-                if r.status_code in (400, 404, 410, 416):
-                    raise Missing
-                r.raise_for_status()
-                return r
+                answer = self._once(url, headers, until)
+                self._stumbles[host] = 0
+                return answer
             except httpx.HTTPError as e:
                 problem = e
-                time.sleep(0.25 * 2**attempt)
+            finally:
+                gate.release()
+        self._stumbles[host] = self._stumbles.get(host, 0) + 1
+        if self._stumbles[host] >= 6:  # leave a struggling provider alone for a moment, and answer from coarser data
+            self._resting[host] = time.monotonic() + 10
+            self._stumbles[host] = 3
         if isinstance(problem, httpx.ConnectError):
             self.offline_until = time.monotonic() + 5  # do not pile up hopeless requests
         raise Unavailable("That map could not be reached just now.")
+
+    def _once(self, url: str, headers: dict[str, str] | None, until: float) -> Answer:
+        left = max(0.5, until - time.monotonic())
+        with self._client.stream("GET", url, headers=headers, timeout=httpx.Timeout(min(20.0, max(left * 0.6, 0.5)), connect=min(6.0, left))) as r:
+            if r.status_code in (400, 404, 410, 416):
+                raise Missing
+            r.raise_for_status()
+            parts = []
+            for piece in r.iter_bytes():
+                parts.append(piece)
+                if time.monotonic() > until:
+                    raise httpx.ReadTimeout("too slow", request=r.request)
+            return Answer(r.status_code, r.headers, b"".join(parts))
 
     def ranges(self, url: str, spans: list[tuple[int, int]]) -> list[bytes]:
         """Several byte ranges of one large file in as few requests as possible."""
         out: dict[int, bytes] = {}
 
         def fetch(part: list[tuple[int, int]]) -> None:
-            r = self.get(url, {"Range": "bytes=" + ",".join(f"{a}-{a + n - 1}" for a, n in part)})
+            r = self.get(url, {"Range": "bytes=" + ",".join(f"{a}-{a + n - 1}" for a, n in part)}, seconds=18)
             if r.status_code != 206:
                 raise Unavailable("This server cannot send parts of a file.")
             kind = r.headers.get("content-type", "")

@@ -155,8 +155,15 @@ const parts = {
     const [file] = await Promise.all([p.waitForEvent("download"), p.locator(".version a").filter({ hasText: "STEP" }).click()]);
     assert.equal(file.suggestedFilename(), `tower-${mark}-v1.step`);
     say("shaped, saved and sent out a design");
+    await p.locator(".version button").filter({ hasText: "New design from this" }).click();
+    await p.locator("dialog").getByRole("button", { name: "Open it" }).click();
+    await p.locator(".bench .size").filter({ hasText: "×" }).waitFor({ timeout: 25000 });
+    await p.getByRole("button", { name: "Save a version" }).click();
+    await p.locator("dialog").getByRole("button", { name: "Save", exact: true }).click();
+    await p.waitForFunction(async (n) => (await (await fetch("/api/designs")).json()).some((d) => d.name === `${n} B` && d.latest?.number === 1), `Tower ${mark}`, { timeout: 25000 });
+    say("branched it into a separate design");
     await p.getByLabel("Close the workshop").click();
-    await p.locator(".design").filter({ hasText: `Tower ${mark}` }).waitFor();
+    await p.locator(".design").filter({ hasText: `Tower ${mark}` }).first().waitFor();
   },
   async settings({ p, say }) {
     await p.getByLabel("Settings").click();

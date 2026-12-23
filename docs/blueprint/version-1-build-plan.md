@@ -1,5 +1,7 @@
 # Cortexa — Version 1 Specification and Build Plan
 
+> **Later note, 23 December 2026.** Version 1 has been built. This document is the plan it was built from and is kept unchanged. For what exists, see `docs/PROJECT_STATE.md`; where the two differ, the newer decision records in `docs/decisions/` apply.
+
 **Version 1.1 · 22 December 2026 · Status: proposed, awaiting the owner's go-ahead**
 
 This document tells the developer exactly what to build, in what order, and how completion is judged. It is subordinate to the *Implementation Blueprint* (architecture) and the *Technical Decision Register* (binding decisions). "Blueprint §9.3" and "D-11" point to those documents.

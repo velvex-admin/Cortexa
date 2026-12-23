@@ -2,10 +2,10 @@
 # Builds the one file the owner needs: dist/cortexa-<version>.tar.gz with the interface already built.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-version="$(python3 -c "import re;print(re.search(r'\"(.*?)\"', open('backend/cortexa/__init__.py').read())[1])")"
+version="$(python3 -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('backend/cortexa/__init__.py').read())[1])")"
 sha="$(curl -fsSL --retry 3 "https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-x86_64-unknown-linux-musl.tar.gz" | sha256sum | cut -d' ' -f1)"
 [ "${#sha}" = 64 ] || { echo "no checksum for pixi"; exit 1; }
-(cd apps/web && npx tsc --noEmit -p . && npx vite build >/dev/null)
+(cd apps/web && npx tsc --noEmit -p . && npx vite build >/dev/null 2>&1)
 stage="$(mktemp -d)"; out="$stage/cortexa-$version"
 mkdir -p "$out/apps/web" dist
 cp -r backend catalogue hangar pixi.toml pixi.lock scripts "$out/"

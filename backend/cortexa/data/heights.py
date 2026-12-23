@@ -22,6 +22,7 @@ from scipy import ndimage
 
 from cortexa.core.errors import NoData, Unavailable
 from cortexa.data import catalogue, downloads, tiling
+from cortexa.data.alone import Alone
 from cortexa.data.remote import Missing, Remote
 from cortexa.data.tilecache import TileCache
 
@@ -54,8 +55,7 @@ class Heights:
         self._grids: dict[str, np.ndarray] = {}
         self._pyramids: dict[str, list[np.ndarray]] = {}
         self._ocean: np.ndarray | None = None
-        self._locks: dict[Any, threading.Lock] = {}
-        self._guard = threading.Lock()
+        self._alone, self._guard = Alone(), threading.Lock()
 
     # -- which source ------------------------------------------------------------
     @staticmethod
@@ -310,9 +310,7 @@ class Heights:
         if entry["source"]["type"] in ("grid", "quads", "molaquads") and not entry.get("local"):
             strip = max(1, min(STRIP, int(45 / tiling.box(z, x, y)[3])))
         first = x // strip * strip
-        with self._guard:
-            lock = self._locks.setdefault((name, z, first, y), threading.Lock())
-        with lock:
+        with self._alone((name, z, first, y)):
             if hit := self.cache.get(name, z, x, y):
                 return hit[0]
             north, west, tall, wide = tiling.box(z, first, y)
@@ -330,8 +328,6 @@ class Heights:
                     self.cache.put(name, z, first + i, y, data, "application/octet-stream")
                 if first + i == x:
                     answer = data
-        with self._guard:
-            self._locks.pop((name, z, first, y), None)
         return answer
 
     def _encode(self, body: str, h: np.ndarray, lat: np.ndarray, lon: np.ndarray) -> bytes:

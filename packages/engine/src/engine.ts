@@ -1035,7 +1035,7 @@ export class Engine {
     const level = g?.pictureAt(t.lat, t.lon) ?? -1;
     this.status = {
       fps: 1000 / this.smoothFrame, time: this.clock.now, waiting, body: t.body, lat: t.lat, lon: t.lon, ground: g?.heightAt(t.lat, t.lon) ?? 0,
-      range: v.pose.range, above: v.above, heading: ((v.pose.heading % 360) + 360) % 360, tilt: v.pose.tilt, tiles: g?.shown.length ?? 0, loading: this.loader.busy,
+      range: v.pose.range, above: v.above, heading: ((v.pose.heading % 360) + 360) % 360, tilt: v.pose.tilt, tiles: g?.shown.length ?? 0, loading: g && !g.settled ? this.loader.busy + 1 : 0,
       pictureLevel: level, sharp: !!g?.settled && this.loader.busy === 0, drawnDetail: (g?.shared.uDetail!.value ?? 0) > 0.05 && v.pose.range < 3000, enlarged: this.enlargedNow,
       sunHeight: c ? Math.asin(clamp(dot(rotate(this.turnOf(t.body), normal(t.lat, t.lon)), unit(mul(c, -1))), -1, 1)) * DEG : 0, walking: v.walk !== null,
       flight: this.player ? { ...this.player.now } : null, following: v.follow !== null,

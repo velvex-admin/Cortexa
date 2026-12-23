@@ -18,6 +18,7 @@ from PIL import Image, ImageFilter
 
 from cortexa.core.errors import NoData, NotFound, Unavailable
 from cortexa.data import catalogue, downloads, tiling
+from cortexa.data.alone import Alone
 from cortexa.data.remote import Missing, Remote
 from cortexa.data.tilecache import TileCache, TilePack
 
@@ -47,8 +48,7 @@ class Maps:
     def __init__(self, datasets: Path, cache: TileCache, remote: Remote) -> None:
         self.datasets, self.cache, self.remote = datasets, cache, remote
         self._packs: dict[str, TilePack] = {}
-        self._locks: dict[Any, threading.Lock] = {}
-        self._guard = threading.Lock()
+        self._alone, self._making_clouds, self._guard = Alone(), Alone(150), threading.Lock()
 
     # -- the layers of a world -----------------------------------------------------
     @staticmethod
@@ -95,16 +95,12 @@ class Maps:
         name = "map:" + e["id"]
         if hit := self.cache.get(name, z, x, y):
             return hit[0]
-        with self._guard:
-            lock = self._locks.setdefault((name, z, x, y), threading.Lock())
-        with lock:
+        with self._alone((name, z, x, y)):
             if hit := self.cache.get(name, z, x, y):
                 return hit[0]
             im = self._fine(e, z, x, y)
             data = jpeg(im) if im else b""
             self.cache.put(name, z, x, y, data, JPEG)
-        with self._guard:
-            self._locks.pop((name, z, x, y), None)
         return data
 
     def _source(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
@@ -300,7 +296,7 @@ class Maps:
             box = f"{-180 + x * f},{90 - (y + block) * f},{-180 + (x + block) * f},{90 - y * f}"
             url = (f"{s['url']}&SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS={s['layers']}&STYLES=&SRS=EPSG:4326"
                    f"&BBOX={box}&WIDTH={block}&HEIGHT={block}&FORMAT=image/png&TRANSPARENT=TRUE")
-            im = open_image(self.remote.get(url, attempts=6).content).convert("RGBA")
+            im = open_image(self.remote.get(url, attempts=6, seconds=90).content).convert("RGBA")
             a = np.asarray(im).copy()
             rgb = a[..., :3]
             a[(rgb.max(-1) < 3) | (rgb.min(-1) > 253), 3] = 0  # providers mark unseen ground black or white
@@ -311,7 +307,7 @@ class Maps:
 
     def _bands(self, e: dict[str, Any], width: int) -> Image.Image:
         """Hubble's maps of Uranus and Neptune: the median colour of each latitude, unseen rows filled."""
-        a = np.asarray(open_image(self.remote.get(e["source"]["url"], attempts=6).content).convert("RGB"), "f4")
+        a = np.asarray(open_image(self.remote.get(e["source"]["url"], attempts=6, seconds=90).content).convert("RGB"), "f4")
         rows = np.median(a, axis=1)
         spread = (np.percentile(a, 90, axis=1) - np.percentile(a, 10, axis=1)).max(-1)
         good = np.where((rows.max(-1) > 25) & (spread < 60))[0]
@@ -341,9 +337,7 @@ class Maps:
             if layer is None:
                 raise NoData("No satellite pictured the whole Earth's clouds on that date (they begin in July 2002).")
             f = folder / f"{d.isoformat()}.jpg"
-            with self._guard:
-                lock = self._locks.setdefault(("clouds", d), threading.Lock())
-            with lock:
+            with self._making_clouds(d):
                 if not f.exists():
                     try:
                         data = self._make_clouds(entry, layer, d)
@@ -375,7 +369,7 @@ class Maps:
                 url = (f"{e['source']['url']}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS={layer}&STYLES="
                        f"&SRS=EPSG:4326&BBOX={-180 + x * f},{90 - (y + block) * f},{-180 + (x + block) * f},{90 - y * f}"
                        f"&WIDTH={block}&HEIGHT={block}&FORMAT=image/jpeg&TIME={d.isoformat()}")
-                day.paste(open_image(self.remote.get(url, attempts=5).content).convert("RGB"), (x, y))
+                day.paste(open_image(self.remote.get(url, attempts=4, seconds=45).content).convert("RGB"), (x, y))
         a, c = np.asarray(day, "f4"), np.asarray(clear, "f4")
         seen = a.max(-1) > 6
         # between 50° south and north every place has daylight: anything dark there was not photographed

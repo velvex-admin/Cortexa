@@ -1,5 +1,7 @@
 # Cortexa — Implementation Blueprint
 
+> **Later note, 23 December 2026.** Version 1 has been built. This document is the plan it was built from and is kept unchanged. For what exists, see `docs/PROJECT_STATE.md`; where the two differ, the newer decision records in `docs/decisions/` apply.
+
 **Version 1.1 · 22 December 2026 · Status: proposed, awaiting the owner's go-ahead**
 
 **Companion documents:** *Technical Decision Register* · *Version 1 Specification and Build Plan* · Research annexes A1–A10

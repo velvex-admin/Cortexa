@@ -2,15 +2,15 @@
 
 import { Bench } from "@cortexa/engine";
 import { useQuery } from "@tanstack/react-query";
-import { Copy, Download, Maximize, Plus, Redo2, Tag, Trash2, Undo2, X } from "lucide-react";
+import { Copy, Download, GitBranch, Maximize, Plus, Redo2, Tag, Trash2, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { attempt, beginPlacing, refresh } from "./actions";
-import { type Feature, type Properties, type Recipe, type Repeat, type Version, get, patch, post, put, query, shape } from "./api";
+import { type Design, type Feature, type Properties, type Recipe, type Repeat, type Version, get, patch, post, put, query, shape } from "./api";
 import { mass, moment, num } from "./format";
 import { game, useGame } from "./store";
 import { Ask, Button, IconButton, Rename, Slider } from "./ui";
 
-interface Detail { id: string; name: string; kind: string; origin: string; versions: Version[]; draft: { recipe: Recipe; base_version_id: string | null } | null; used: { installations?: { site: string }[]; [k: string]: unknown } }
+interface Detail { id: string; project_id: string | null; name: string; kind: string; origin: string; versions: Version[]; draft: { recipe: Recipe; base_version_id: string | null } | null; used: { installations?: { site: string }[]; [k: string]: unknown } }
 interface Shapes { shapes: Record<string, Record<string, { label: string; default: number }>>; looks: string[] }
 const TINT: Record<string, string> = { white: "#dfe2e4", grey: "#7c8087", dark: "#24272c", steel: "#a5adb6", gold: "#e9b252", copper: "#b56a43", orange: "#e8651f", red: "#b0231c", blue: "#24479c", green: "#33683b", glass: "#9ecbdc", solar: "#16204a", concrete: "#8b8881", regolith: "#6b645c", light: "#ffdf9f" };
 const NAMES: Record<string, string> = { box: "Block", cylinder: "Cylinder", cone: "Cone", sphere: "Ball", dome: "Dome", torus: "Ring", prism: "Prism", wedge: "Wedge" };
@@ -243,6 +243,7 @@ function Versions({ d, reload, onRestore }: { d: Detail; reload: () => void; onR
   const list = [...d.versions].sort((a, b) => b.number - a.number);
   const [pair, setPair] = useState<string[]>([]);
   const [tagging, setTagging] = useState<string | null>(null);
+  const [copying, setCopying] = useState<Detail["versions"][number] | null>(null);
   const { data: diff } = useQuery({ queryKey: ["diff", pair], queryFn: () => get<{ sizes?: Diff[]; recipe?: Diff[]; properties?: Diff[]; [k: string]: unknown }>(`/versions/compare?${query({ a: pair[0], b: pair[1] })}`), enabled: pair.length === 2 });
   const rows = diff ? Object.values(diff).filter(Array.isArray).flat() as Diff[] : [];
   const show = (v: unknown): string => (v === null || v === undefined ? "–" : typeof v === "number" ? num(v, 3) : String(v));
@@ -256,6 +257,7 @@ function Versions({ d, reload, onRestore }: { d: Detail; reload: () => void; onR
           {v.labels?.length ? <span className="chips">{v.labels.map((l) => <i className="chip still" key={l}>{l}</i>)}</span> : null}
           <div className="mini">
             {v.recipe ? <Button small kind="quiet" onClick={() => void attempt(async () => { const r = await post<{ recipe: Recipe }>(`/versions/${v.id}/restore`); onRestore(r.recipe ?? v.recipe!); reload(); game().say(`Version ${v.number} is open again. Save it to keep it as a new version.`); })}>Go back to this</Button> : null}
+            {v.recipe ? <Button small kind="quiet" onClick={() => setCopying(v)}><GitBranch size={13} />New design from this</Button> : null}
             <Button small kind="quiet" onClick={() => setTagging(v.id)}><Tag size={13} />Label</Button>
             {(["step", "glb", "stl"] as const).map((k) => <a key={k} className="btn btn-quiet btn-small" href={`/api/versions/${v.id}/export/${k}`} download><Download size={13} />{k.toUpperCase()}</a>)}
           </div>
@@ -263,6 +265,10 @@ function Versions({ d, reload, onRestore }: { d: Detail; reload: () => void; onR
       ))}
       {pair.length === 1 ? <p className="muted">Tick another version to see what changed.</p> : null}
       {pair.length === 2 && diff ? <table className="diff"><tbody>{rows.slice(0, 40).map((r, i) => <tr key={i}><th>{r.key.replace(/[._]/g, " ")}</th><td>{show(r.a)}</td><td>{show(r.b)}</td></tr>)}{!rows.length ? <tr><td>They are the same.</td></tr> : null}</tbody></table> : null}
+      {copying ? <Ask title="A separate design" note={`It starts as version ${copying.number} of ${d.name} and goes its own way. The original stays as it is.`} start={`${d.name} B`} action="Open it" onClose={() => setCopying(null)} onDone={async (name) => {
+        const a = await attempt(() => post<Design>("/designs", { project_id: d.project_id, name, start: `version:${copying.id}`, sizes: {} }));
+        if (a) { await refresh("designs"); game().set({ workshop: a.id }); }
+      }} /> : null}
       {tagging ? <Ask title="Label this version" action="Add" onClose={() => setTagging(null)} onDone={async (label) => { await attempt(() => post(`/versions/${tagging}/labels`, { label })); reload(); }} /> : null}
     </>
   );

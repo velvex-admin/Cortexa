@@ -162,7 +162,7 @@ class Flights:
         ship, need = rec["setup"]["ship"], j["first_burn"] + j["second_burn"]
         head = {"first_burn": j["first_burn"], "second_burn": j["second_burn"], "total": need, "flight_s": j["flight_s"]}
         leave, arrive = self.astro.utc(j["depart_et"]), self.astro.utc(j["arrive_et"])
-        summary = f"Leave {leave[:10]}, arrive {arrive[:10]}: {duration(j['flight_s'])}"
+        summary = f"Leave {day(leave)}, arrive {day(arrive)}: {duration(j['flight_s'])}"
         outcome = "within_limits"
         if ship:
             head |= {"ship_speed": ship["speed"], "margin": ship["speed"] - need}
@@ -197,3 +197,10 @@ class Flights:
                                 earliest_et=overrides.get("et") or s["earliest_et"], version_id=version,
                                 payload_kg=(s["ship"] or {}).get("payload_kg"), parent_id=experiment_id, mission_id=e["mission_id"])
         raise CortexaError("This kind of test is repeated from its own page.")
+
+
+def day(iso: str) -> str:
+    """2026-12-29T... as 29 December 2026."""
+    y, m, d = iso[:10].split("-")
+    months = "January February March April May June July August September October November December".split()
+    return f"{int(d)} {months[int(m) - 1]} {y}"

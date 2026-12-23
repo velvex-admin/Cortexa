@@ -90,17 +90,27 @@ export class Node {
     return this.color !== null && this.height !== null && this.night !== null;
   }
 
+  private unpacking = new Set<string>();
+  private freed = false;
+
   request(priority: number): void {
     const { surface, loader, id } = this.globe;
     if (this.retry > performance.now()) return;
     const want = (role: Role, max: number, slot: "color" | "height" | "night", take: (b: ArrayBuffer) => void | Promise<void>): void => {
-      if (this[slot] !== null) return;
+      if (this[slot] !== null || this.unpacking.has(slot)) return;
       if (this.z > max) {
         this[slot] = "none";
         return;
       }
       loader.ask(id, role, this.z, this.x, this.y, priority, (g: Got) => {
-        if (g.status === "data") void Promise.resolve(take(g.bytes)).catch(() => (this[slot] = "none"));
+        if (g.status === "data") {
+          this.unpacking.add(slot); // it is here but not yet a picture: do not ask for it again meanwhile
+          void Promise.resolve(take(g.bytes)).catch(() => (this[slot] = "none")).finally(() => {
+            this.unpacking.delete(slot);
+            if (this.freed) this.discard(); // came too late: this piece has been put away
+            else loader.onArrive();
+          });
+        }
         else if (g.status === "none") this[slot] = "none";
         else this.retry = performance.now() + 8000; // asked again a little later
       });
@@ -159,14 +169,24 @@ export class Node {
     return { x: (this.box.west - b.west) / b.wide, y: (b.north - this.box.north) / b.tall, w: this.box.wide / b.wide, h: this.box.tall / b.tall };
   }
 
-  free(): void {
-    this.children?.forEach((c) => c.free());
-    this.children = null;
-    for (const t of [this.color, this.night]) if (t && t !== "none") t.dispose();
+  private discard(): void {
+    for (const t of [this.color, this.night])
+      if (t && t !== "none") {
+        t.dispose();
+        (t.image as ImageBitmap | undefined)?.close();
+      }
     if (this.height && this.height !== "none") {
       this.height.slopes.dispose();
       this.height.water?.dispose();
     }
+    this.color = this.night = this.height = "none";
+  }
+
+  free(): void {
+    this.freed = true;
+    this.children?.forEach((c) => c.free());
+    this.children = null;
+    this.discard();
     if (this.mesh) {
       this.mesh.removeFromParent();
       this.mesh.geometry.dispose();

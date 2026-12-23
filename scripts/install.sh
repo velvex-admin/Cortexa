@@ -16,7 +16,7 @@ HOME_DIR="${CORTEXA_HOME:-$HOME/Cortexa}"
 DATA_DIR="${CORTEXA_DATA:-$HOME/CortexaData}"
 PIXI_VERSION=0.87.0
 PIXI_SHA256=@PIXI_SHA256@
-NEED_NEW_MB=4500
+NEED_NEW_MB=3000
 NEED_UPDATE_MB=1200
 
 [ "$(uname -s)" = Linux ] || stop "Cortexa runs in Linux. On a Chromebook, open the Terminal app and choose Linux."
@@ -35,6 +35,9 @@ if [ -x "$HOME/.local/bin/cortexa" ] && [ -d "$DATA_DIR/db" ]; then
   note "Closing Cortexa if it is open, and keeping a safety copy of your world first."
   "$HOME/.local/bin/cortexa" stop || true
   "$HOME/.local/bin/cortexa" backup || stop "The safety copy could not be made, so nothing was updated."
+  rm -rf "$DATA_DIR/db-before-update"
+  mkdir -p "$DATA_DIR/db-before-update"
+  cp -p "$DATA_DIR"/db/cortexa.sqlite* "$DATA_DIR/db-before-update/"
 fi
 
 say "2 of 5  Putting the program in place"
@@ -57,6 +60,11 @@ go_back() {
   [ -d "$HOME_DIR/.pixi" ] && mv "$HOME_DIR/.pixi" "$HOME_DIR.old/.pixi"
   rm -rf "$HOME_DIR"
   mv "$HOME_DIR.old" "$HOME_DIR"
+  if [ -f "$DATA_DIR/db-before-update/cortexa.sqlite" ]; then  # the new version may have changed its form
+    "$HOME/.local/bin/cortexa" stop >/dev/null 2>&1 || true
+    rm -f "$DATA_DIR"/db/cortexa.sqlite*
+    mv "$DATA_DIR"/db-before-update/cortexa.sqlite* "$DATA_DIR/db/"
+  fi
   "$HOME_DIR/.pixi/bin/pixi" install --manifest-path "$HOME_DIR/pixi.toml" --locked -e default >/dev/null 2>&1 || true
 }
 trap 'code=$?; trap - EXIT; [ "$code" = 0 ] || go_back; exit "$code"' EXIT
@@ -123,7 +131,7 @@ else
   note "Skipped."
 fi
 
-rm -rf "$HOME_DIR.old"
+rm -rf "$HOME_DIR.old" "$DATA_DIR/db-before-update"
 say "Cortexa is installed."
 note "Open it from the launcher: look for Cortexa among the Linux apps."
 note "Or type:  cortexa"

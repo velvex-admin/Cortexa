@@ -66,6 +66,21 @@ export function goSite(id: string, range = 700): void {
   }, 400));
 }
 
+/** The first visit to a base: arrive in the warm light two hours before its next sunset. */
+export async function visitInDaylight(id: string, range: number): Promise<void> {
+  const s = sites().find((x) => x.id === id);
+  const { engine } = game();
+  if (!s || !engine) return;
+  if (engine.sunFrom(s.body, s.latitude, s.longitude).height < 12) {
+    const r = await get<{ et: number }>(`/sunrise?${query({ body: s.body, lat: s.latitude, lon: s.longitude, et: engine.clock.now, setting: true })}`).catch(() => null);
+    if (r) {
+      setTime(r.et - 2 * 3600);
+      setClock(1, true);
+    }
+  }
+  goSite(id, range);
+}
+
 /** Go to the next time the Sun stands well up here. */
 export async function morning(): Promise<void> {
   const { engine } = game();
@@ -95,7 +110,7 @@ export function walk(body: string, lat: number, lon: number): void {
   engine.view.gravity = w?.surface_gravity ?? 9.81;
   const start = (): void => {
     engine.view.startWalk(lat, lon);
-    set({ selection: null });
+    set({ open: false, selection: null });
     const jump = (3.1 * 3.1) / (2 * engine.view.gravity);
     say(`W A S D to walk, drag to look, Space to jump. Here a jump takes you ${jump > 20 ? `${Math.round(jump)} m` : `${jump.toFixed(1)} m`} up.`);
   };
@@ -340,6 +355,7 @@ export function watchEclipse(e: Eclipse): void {
   void engine.view.go({ body: "earth", lat, lon, range: 300, tilt: 70 }).then(() => {
     setTime(e.et - 140);
     engine.view.startWalk(lat, lon);
+    game().set({ open: false, selection: null });
     const s = engine.sunFrom("earth", lat, lon);
     if (engine.view.walk) Object.assign(engine.view.walk, { heading: s.heading, pitch: Math.min(80, s.height - 6) });
     say(e.kind === "total" ? "Look up. In a little over two minutes the Moon covers the Sun." : "Look up. The Moon will leave a ring of the Sun showing.");

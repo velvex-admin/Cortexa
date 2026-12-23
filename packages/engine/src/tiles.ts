@@ -45,6 +45,11 @@ export class TileLoader {
   pump(): void {
     for (const [id, w] of this.wanted) if (w.frame < this.frame - 2) this.wanted.delete(id);
     this.frame++;
+    this.launch();
+  }
+
+  /** Also called when a stream ends, so that a computer drawing few pictures a second still loads at full speed. */
+  private launch(): void {
     while (this.streams < STREAMS && this.wanted.size > 0) {
       const all = [...this.wanted.entries()].sort((a, b) => b[1].priority - a[1].priority);
       const body = all[0]![1].body;
@@ -56,6 +61,7 @@ export class TileLoader {
       this.streams++;
       void this.stream(body, batch).finally(() => {
         this.streams--;
+        this.launch();
         this.onArrive();
       });
     }

@@ -25,7 +25,7 @@ class Climate:
         url = ("https://power.larc.nasa.gov/api/temporal/climatology/point?community=RE&format=JSON"
                f"&parameters={FIELDS}&latitude={la}&longitude={lo}")
         try:
-            data = self.remote.get(url).json()["properties"]["parameter"]
+            data = self.remote.get(url, seconds=25).json()["properties"]["parameter"]
         except (Missing, KeyError, ValueError) as e:
             raise Unavailable("There are no weather averages for this place.") from e
         out = {k: {m: v for m, v in months.items() if v is not None and v > -900} for k, months in data.items()}

@@ -261,7 +261,7 @@ function Tank({ file }: { file: string }) {
   return (
     <figure className="tank">
       <canvas ref={canvas} aria-label="The tank cut open, coloured by stress" />
-      {data ? <figcaption><span>0</span><i style={{ background: `linear-gradient(90deg, #1c2b42, #b9793a ${(55 * data.allowed) / top}%, #ffe9c4 ${(100 * data.allowed) / top}%${top > data.allowed ? `, #ff6a4d ${(100 * data.allowed) / top}%, #ff6a4d` : ""})` }} /><span>{num(top)} MPa</span><small>Allowed: {num(data.allowed)} MPa{top > data.allowed ? ". Red is beyond it." : ""} Drag to turn it.</small></figcaption> : null}
+      {data ? <figcaption><span>0</span><i style={{ background: `linear-gradient(90deg, #1c2b42, #b9793a ${(55 * data.allowed) / top}%, #ffe9c4 ${(100 * data.allowed) / top}%${top > data.allowed ? `, #ff6a4d ${(100 * data.allowed) / top}%, #ff6a4d` : ""})` }} /><span>{num(top)} MPa</span><small>Allowed: {num(data.allowed)} MPa.{top > data.allowed ? " Red is beyond it." : ""} Drag to turn it.</small></figcaption> : null}
     </figure>
   );
 }

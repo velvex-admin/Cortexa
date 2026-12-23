@@ -144,8 +144,8 @@ export class Bench {
     };
     const turns = 72;
     for (const side of [1, -1]) {
-      for (const j of [0, cols - 1]) sheet(rows, turns + 1, (i, k) => at(i, j, (k / turns) * Math.PI * 1.5, side));
-      for (const angle of [0, Math.PI * 1.5]) sheet(rows, cols, (i, j) => at(i, j, angle, side));
+      for (const j of [0, cols - 1]) sheet(rows, turns + 1, (i, k) => at(i, j, Math.PI / 2 + (k / turns) * Math.PI * 1.5, side));
+      for (const angle of [Math.PI / 2, Math.PI * 2]) sheet(rows, cols, (i, j) => at(i, j, angle, side));
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));

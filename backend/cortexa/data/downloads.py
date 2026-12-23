@@ -12,7 +12,7 @@ import httpx
 
 from cortexa.core.errors import Unavailable
 
-AGENT = {"User-Agent": "Cortexa/0.1 (personal use)"}
+AGENT = {"User-Agent": "Cortexa/1.0 (personal use)"}
 Progress = Callable[[float], None]
 
 
