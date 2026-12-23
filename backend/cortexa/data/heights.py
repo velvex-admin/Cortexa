@@ -193,7 +193,8 @@ class Heights:
         block = np.stack([np.frombuffer(b, dtype) for b in self.remote.ranges(url, spans)]).astype("f4")
         index = {row: i for i, row in enumerate(wanted)}
         if dense:
-            return block[np.array([index[i] for i in need_r.tolist()])][:, need_c - first]
+            wide = max(1, round(float(c[1] - c[0]))) if len(c) > 1 else 1  # the mean of the columns between, not one at random
+            return ndimage.uniform_filter1d(block, wide, axis=1)[np.array([index[i] for i in need_r.tolist()])][:, need_c - first]
         ri = np.array([index[b] for b in base.tolist()]) + (np.clip(r, 0, rows - 1) - base)
         rr, cc = np.meshgrid(ri, np.clip(c - first, 0, last - first), indexing="ij")
         return bilinear(block, rr, cc, wrap=False)
@@ -202,12 +203,11 @@ class Heights:
         """Cylindrical archive files. `lat` and `lon` are the axes of a regular grid."""
         s = entry["source"]
         if s["type"] == "grid":
-            ppd, height = s["rows"] / 180, s["rows"]
-            east = lon % 360
-            if east.max() - east.min() > 180:  # straddles the file's edge
-                east = np.where(east > 180, east - 360, east)
-            return self._rows(s["url"], (height, s["cols"]), s["dtype"], (90 - lat) * ppd - 0.5,
-                              east * ppd - 0.5, step > 1.25 / ppd) * s["scale"]
+            ppd = s["rows"] / 180
+            turn = np.floor(lon / 360)  # the file runs from 0 to 360: what lies on either side of its edge is read apart
+            return np.hstack([self._rows(s["url"], (s["rows"], s["cols"]), s["dtype"], (90 - lat) * ppd - 0.5,
+                                         (lon[turn == t] - 360 * t) * ppd - 0.5, step > 1.25 / ppd)
+                              for t in np.unique(turn)]) * s["scale"]
         ppd = s["ppd"]
         out = np.empty((len(lat), len(lon)), "f4")
         dlat, dlon = (15, 30) if s["type"] == "quads" else (44, 90)
@@ -337,7 +337,7 @@ class Heights:
 
     def _tile_from(self, entry: dict[str, Any], z: int, x: int, y: int) -> bytes:
         kind = ("-tide" if self._outline.exists() else "-rough") if entry["body"] == "earth" else ""
-        name = f"heights{kind}:{entry['id']}"  # tiles kept from before the sea was level are left behind
+        name = f"ground{kind}:{entry['id']}"  # tiles kept from before the sea was level are left behind
         if hit := self.cache.get(name, z, x, y):
             return hit[0]
         strip = 1

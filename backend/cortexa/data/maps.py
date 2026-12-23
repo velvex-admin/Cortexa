@@ -94,6 +94,11 @@ class Maps:
 
     def _streamed(self, e: dict[str, Any], z: int, x: int, y: int) -> bytes:
         name = "map:" + e["id"]
+        if fades := e.get("fades_between"):
+            name += "-faded"
+            north, _, tall, _ = tiling.box(z, x, y)
+            if min(abs(north), abs(north - tall)) >= fades[1]:
+                return b""  # the global map is better there: keep it
         if hit := self.cache.get(name, z, x, y):
             return hit[0]
         with self._alone((name, z, x, y)):
@@ -170,6 +175,10 @@ class Maps:
             blurred = np.full_like(grey, grey[ok].mean() if ok.any() else 128)
         ratio = np.clip((grey + 6) / (blurred + 6), 0.35, 2.2)
         ratio = 1 + (ratio - 1) * np.where((alpha > 0.8) & (grey > 1), 1, 0)
+        if fades := e.get("fades_between"):  # towards the poles this camera saw little but long, hard shadows
+            north, _, tall, _ = tiling.box(z, x, y)
+            lat = np.abs(north - (np.arange(size) + 0.5) * tall / size)
+            ratio = 1 + (ratio - 1) * np.clip((fades[1] - lat) / (fades[1] - fades[0]), 0, 1)[:, None]
         out = np.asarray(under.resize((size, size), Image.Resampling.BICUBIC), "f4") * ratio[..., None]
         return Image.fromarray(np.clip(out, 0, 255).astype("u1")).resize((PX, PX), Image.Resampling.LANCZOS) \
             if size > 512 else Image.fromarray(np.clip(out, 0, 255).astype("u1"))

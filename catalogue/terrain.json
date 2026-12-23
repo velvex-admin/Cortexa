@@ -123,7 +123,7 @@
    "body": "moon",
    "levels": [
     0,
-    4
+    6
    ],
    "title": "LOLA elevation, 16 samples per degree",
    "attribution": "NASA/GSFC/MIT, Lunar Orbiter Laser Altimeter",
@@ -151,7 +151,7 @@
    "kind": "terrain",
    "body": "moon",
    "levels": [
-    5,
+    7,
     8
    ],
    "title": "LOLA elevation, 128 samples per degree",
@@ -265,7 +265,7 @@
    "body": "mars",
    "levels": [
     0,
-    4
+    6
    ],
    "title": "MOLA elevation, 16 samples per degree",
    "attribution": "NASA/GSFC, Mars Orbiter Laser Altimeter",
@@ -293,7 +293,7 @@
    "kind": "terrain",
    "body": "mars",
    "levels": [
-    5,
+    7,
     9
    ],
    "title": "MOLA elevation, 128 samples per degree",

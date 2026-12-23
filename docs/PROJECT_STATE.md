@@ -32,10 +32,11 @@ Version 1 is built and passes its tests in the development container, including 
 ## Verification
 
 - `tools/check.sh`: rules, layers, types, engine tests and all server tests.
-- `tests/e2e/play.cjs`: plays the real interface: travel, claim, walk, place, remove and undo, launch, compare, tank test, mission board, chronicle, workshop, branching, export, safety copy, photograph.
+- `tests/e2e/play.cjs`: plays the real interface: travel, claim, walk, place, remove and undo, launch, compare, tank test, mission board, chronicle, workshop, branching, export, safety copy, photograph; and what happens with haste, interruptions, the last known day and a server that goes away.
 - Positions against JPL Horizons on ten dates: Earth and Mars within 1 m, the Moon within 4 m, most others within 6 km, Jupiter within 15 km, Triton within 341 km. The remainders are differences between editions of NASA's own files.
 - Eclipses of 2024 and 2027 match published times and places.
-- Two independent reviews of the code; the first found fifteen faults in the server, all corrected.
+- Two independent reviews of the code: one of the server and installer, one of the 3D engine and interface. Each found fifteen real faults. All thirty were corrected and, where a test could be written, tested.
+- Looking closely at pictures afterwards found three more, also corrected: the sea lay on the sea bed, the ground west of the middle of the Moon was smeared, and hard shadows were stamped on the lunar poles.
 - Flight and journey formulas reproduce 7 textbook examples. Stress: Lamé's cylinder within 0.6 %.
 - Acceptance list (blueprint 21.3): A6 was judged by eye on screenshots, not by automatic comparison. A20 needs the owner. The rest have automated tests.
 
@@ -49,8 +50,9 @@ Version 1 is built and passes its tests in the development container, including 
 - **Weather is a long-term average,** not today's. Clouds are real pictures, one to two days old.
 - **Fine ground at walking height is drawn,** and labelled so. Settings can switch it off.
 - **Worlds with maps but no height data** (most moons, Mercury, Venus, Pluto) are smooth.
-- **Detail needs the internet** the first time a place is visited; afterwards it is kept.
-
+- **Detail needs the internet** the first time a place is visited; afterwards it is kept. NASA's server for lunar and Martian heights is slow: the finest ground there can take a minute to arrive.
+- **The edge of the sea** follows survey data. Off some coasts small patches of water look dull instead of shining.
+- **Time runs from 2000 to 2050.** It stops there and says so.
 - **Earth's finest pictures** (EOX, Sentinel-2) are licensed for non-commercial use only. That is fine for a private game; it would not be for a product.
 
 ## For the owner to decide

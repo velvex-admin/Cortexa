@@ -140,3 +140,19 @@ def test_the_sea_is_level_and_low_land_is_not_flooded(shared, name, lat, lon, he
     h = np.full((9, 9), height)
     sure, _ = shared.heights._is_sea(h, np.full((9, 9), lat), np.full((9, 9), lon))
     assert sure.all() == sea and sure.any() == sea, name
+
+
+def test_heights_run_on_across_the_edge_of_an_archive_file(shared, monkeypatch):
+    """The ground 45 degrees west of the Moon's middle was once one row of the file, smeared out."""
+    from cortexa.data.heights import GRID
+
+    entry = {"source": {"type": "grid", "url": "x", "rows": 1800, "cols": 3600, "dtype": "<i2", "scale": 1.0}, "body": "moon"}
+    rows, cols = np.mgrid[0:1800, 0:3600]
+    truth = np.rint(3000 * np.sin(np.radians(cols / 10 * 3)) * np.cos(np.radians(rows / 10 - 90))).astype("<i2")
+    raw = truth.tobytes()
+    monkeypatch.setattr(shared.heights.remote, "ranges", lambda url, spans: [raw[a:a + n] for a, n in spans])
+    for west in (-45.0, -5.625, 0.0, 174.375):
+        lat, lon = np.linspace(20, 17, GRID), np.linspace(west - 0.05, west + 5.7, GRID)
+        h = shared.heights._sample(entry, lat, lon, 0.05)
+        expect = 3000 * np.sin(np.radians((lon % 360) * 3 - 0.15)) * np.cos(np.radians(lat))[:, None]
+        assert np.abs(h - expect).max() < 12, west

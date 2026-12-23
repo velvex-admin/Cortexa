@@ -163,7 +163,11 @@
    "landing": "https://trek.nasa.gov/moon/",
    "retrieved": "2026-12-23",
    "detail_over": 4,
-   "notes": "Fine detail comes from this image; its overall brightness is matched to the global colour map."
+   "notes": "Fine detail comes from this image; its overall brightness is matched to the global colour map.",
+   "fades_between": [
+    48,
+    66
+   ]
   },
   {
    "id": "mars-viking",

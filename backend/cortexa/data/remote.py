@@ -109,7 +109,7 @@ class Remote:
         out: dict[int, bytes] = {}
 
         def fetch(part: list[tuple[int, int]]) -> None:
-            r = self.get(url, {"Range": "bytes=" + ",".join(f"{a}-{a + n - 1}" for a, n in part)}, seconds=18)
+            r = self.get(url, {"Range": "bytes=" + ",".join(f"{a}-{a + n - 1}" for a, n in part)}, seconds=30)
             if r.status_code != 206:
                 raise Unavailable("This server cannot send parts of a file.")
             kind = r.headers.get("content-type", "")
@@ -122,7 +122,7 @@ class Remote:
                 out[int(m[1])] = r.content
 
         # the server spends its time per range, so a few smaller requests side by side are quicker
-        list(self._pool.map(fetch, [spans[i:i + 24] for i in range(0, len(spans), 24)]))
+        list(self._pool.map(fetch, [spans[i:i + 12] for i in range(0, len(spans), 12)]))
         return [_cut(out, a, n) for a, n in spans]
 
     def close(self) -> None:
