@@ -1049,12 +1049,12 @@ export class Engine {
   private listen(c: HTMLCanvasElement): void {
     let down: { x: number; y: number; t: number } | null = null;
     c.addEventListener("pointerdown", (e) => {
-      down = { x: e.offsetX, y: e.offsetY, t: performance.now() };
+      down = { x: e.offsetX, y: e.offsetY, t: e.timeStamp }; // when it happened, not when a busy page got round to it
     });
     c.addEventListener("pointerup", (e) => {
       const d = down;
       down = null;
-      if (!d || e.button !== 0 || Math.hypot(e.offsetX - d.x, e.offsetY - d.y) > 5 || performance.now() - d.t > 600) return;
+      if (!d || e.button !== 0 || Math.hypot(e.offsetX - d.x, e.offsetY - d.y) > 5 || e.timeStamp - d.t > 600) return;
       if (this.placing) {
         this.aim(e.offsetX, e.offsetY, true);
         return;

@@ -1,0 +1,78 @@
+"""The map store stays inside its limit, survives damage, and worlds saved by earlier versions still open (A25, A27).
+
+tests/fixtures/world-<revision>.sql is a small world as each database version wrote it. Add one per migration:
+    python tests/backend/test_storage.py
+"""
+
+from __future__ import annotations
+
+import sqlite3
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "backend"))
+FIXTURES = ROOT / "tests" / "fixtures"
+
+
+def test_the_map_store_forgets_the_oldest_first(tmp_path):
+    from cortexa.data.tilecache import TileCache
+
+    c = TileCache(tmp_path / "t.sqlite", cap=1_000_000)
+    for i in range(300):
+        c.put("a", 9, i, 0, b"x" * 9_900, "image/webp")
+        c._c.execute("UPDATE tile SET used=? WHERE x=?", (float(i), i))
+    kept = [i for i in range(300) if c.get("a", 9, i, 0)]
+    assert c._total <= 1_000_000
+    assert kept and kept[0] > 150 and kept[-1] == 299
+    assert sum(1 for _ in kept) * 10_000 <= 1_000_000
+    c.set_cap(100_000)
+    assert c._total <= 100_000 and c.get("a", 9, 299, 0)
+
+
+def test_a_damaged_map_store_starts_again(tmp_path):
+    from cortexa.data.tilecache import TileCache
+
+    f = tmp_path / "t.sqlite"
+    f.write_bytes(b"this is not a database" * 500)
+    c = TileCache(f)
+    c.put("a", 1, 1, 1, b"ok", "x")
+    assert c.get("a", 1, 1, 1) == (b"ok", "x")
+
+
+def test_worlds_of_every_earlier_version_open(tmp_path):
+    from cortexa.registry.db import Database
+
+    found = sorted(FIXTURES.glob("world-*.sql"))
+    assert found
+    for f in found:
+        path = tmp_path / f"{f.stem}.sqlite"
+        with sqlite3.connect(path) as c:
+            c.executescript(f.read_text())
+        db = Database(path)
+        with db.begin() as tx:
+            assert [p["name"] for p in tx.rows("project")] == ["Old world"]
+            site = tx.rows("site")[0]
+            assert site["name"] == "Harbour" and abs(site["latitude"] - 12.5) < 1e-12
+            assert len(tx.rows("event_log", order="seq")) == 2
+        db.engine.dispose()
+        with sqlite3.connect(path) as c:
+            assert c.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+            assert not c.execute("PRAGMA foreign_key_check").fetchall()
+
+
+if __name__ == "__main__":
+    import tempfile
+
+    from cortexa.registry import projects, sites
+    from cortexa.registry.db import Database
+
+    with tempfile.TemporaryDirectory() as t:
+        db = Database(Path(t) / "w.sqlite")
+        with db.begin() as tx:
+            p = projects.create(tx, "Old world", "Kept so that later versions can prove they still open it")
+            sites.claim(tx, project_id=p["id"], name="Harbour", body="moon", body_name="Moon", latitude=12.5, longitude=-40.25, elevation=-1200.0, frame="MOON_ME")
+        rev = db.revision()
+        db.engine.dispose()
+        with sqlite3.connect(Path(t) / "w.sqlite") as c:
+            (FIXTURES / f"world-{rev}.sql").write_text("\n".join(c.iterdump()) + "\n")

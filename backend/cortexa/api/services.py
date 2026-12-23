@@ -37,7 +37,7 @@ from cortexa.geometry.designs import Designs
 from cortexa.registry import backup, projects
 from cortexa.registry.db import Database
 from cortexa.registry.store import BlobStore
-from cortexa.simulation import stress, verify
+from cortexa.simulation import verify
 from cortexa.simulation.flights import Flights
 from cortexa.simulation.jobs import Supervisor
 from cortexa.simulation.stress import StressTests
@@ -206,7 +206,7 @@ class Services:
 
     def _program_size(self, env: Path, size: Callable[[Path], int]) -> int:
         if self._program is None:  # it does not change while running
-            self._program = size(env) + size(stress.PACK)
+            self._program = size(env)
         return self._program
 
     # -- space ----------------------------------------------------------------------------------

@@ -1,0 +1,71 @@
+# Decisions
+
+Written by `tools/check_governance.py --write`. Newer records supersede older ones where they say so.
+
+| No. | Decision | Approved by the owner |
+|---|---|---|
+| [D-01](decisions/D-01.md) | Product architecture: local web application, modular monolith, supervised workers | yes |
+| [D-02](decisions/D-02.md) | Shell: ChromeOS Chrome for the interface, Linux environment for the back end; no desktop shell | yes |
+| [D-03](decisions/D-03.md) | Environment and toolchain: pixi with one lockfile; nothing frozen | yes |
+| [D-04](decisions/D-04.md) | Back-end framework: FastAPI on Uvicorn, one process, loopback only | yes |
+| [D-05](decisions/D-05.md) | Database: SQLite with SQLAlchemy and Alembic | yes |
+| [D-06](decisions/D-06.md) | Asset storage: content-addressed files with metadata in SQLite | yes |
+| [D-07](decisions/D-07.md) | Job execution: supervisor, job table, one process per job, job-directory contract | yes |
+| [D-08](decisions/D-08.md) | Front-end stack: React, TypeScript, Vite; TanStack Query and Zustand | yes |
+| [D-09](decisions/D-09.md) | The 3D engine is an imperative package with no React dependency | yes |
+| [D-10](decisions/D-10.md) | Main renderer: Three.js only; CesiumJS not used at runtime | yes |
+| [D-11](decisions/D-11.md) | Renderer back end: `WebGPURenderer` with TSL, WebGL 2 fallback | yes |
+| [D-12](decisions/D-12.md) | Planet surfaces: NASA-AMMOS `3d-tiles-renderer`, one instance per body | yes |
+| [D-13](decisions/D-13.md) | Scale and precision: 64-bit universe graph, camera-relative rendering, split depth | yes |
+| [D-14](decisions/D-14.md) | Atmospheres physically based; clouds from dated imagery | yes |
+| [D-15](decisions/D-15.md) | Native engines and existing viewers rejected | yes |
+| [D-16](decisions/D-16.md) | Ephemerides: SPICE through SpiceyPy in the back end; the browser interpolates | yes |
+| [D-17](decisions/D-17.md) | Conventions: time, frames, units | yes |
+| [D-18](decisions/D-18.md) | Datasets: manifest-driven catalogue, data outside Git, stream-first through a caching proxy | yes |
+| [D-19](decisions/D-19.md) | Provenance: five classes stored, three plain labels shown | yes |
+| [D-20](decisions/D-20.md) | One environment provider; lightweight models first | yes |
+| [D-21](decisions/D-21.md) | Geometry kernel: OCCT through build123d, in an isolated worker | yes |
+| [D-22](decisions/D-22.md) | Design source of truth: recipe plus stored results per immutable revision | yes |
+| [D-23](decisions/D-23.md) | Modelling scope: form-driven recipe modeller; FreeCAD as optional external editor | yes |
+| [D-24](decisions/D-24.md) | Meshes are a separate, permanently labelled asset class | yes |
+| [D-25](decisions/D-25.md) | Exchange formats | yes |
+| [D-26](decisions/D-26.md) | Assemblies: database-authoritative, explicit joints, no general solver initially | yes |
+| [D-27](decisions/D-27.md) | Materials: curated open library with per-property provenance | yes |
+| [D-28](decisions/D-28.md) | Two axes: model fidelity (L0–L2) and evidence (E0–E2) | yes |
+| [D-29](decisions/D-29.md) | One source of numerical truth: the Python back end | yes |
+| [D-30](decisions/D-30.md) | First structural solver: CalculiX with Gmsh | yes |
+| [D-31](decisions/D-31.md) | Results display: VTU archive, surface extraction to Three.js; no vtk.js | yes |
+| [D-32](decisions/D-32.md) | Flight: owned calculations in Version 1; TudatPy with GMAT reference in Version 2 | yes |
+| [D-33](decisions/D-33.md) | Thermochemistry: NASA CEA, CoolProp, Cantera | yes |
+| [D-34](decisions/D-34.md) | Fluid dynamics and coupling deferred | yes |
+| [D-35](decisions/D-35.md) | Real-time sandbox physics deferred and fenced | yes |
+| [D-36](decisions/D-36.md) | Missions: typed dependency graph, manifest and lock, evidence-linked status | yes |
+| [D-37](decisions/D-37.md) | Experiment records: native, immutable, mapped to W3C PROV | yes |
+| [D-38](decisions/D-38.md) | Interface: one world, five modes, one selection card | yes |
+| [D-39](decisions/D-39.md) | Interface libraries | yes |
+| [D-40](decisions/D-40.md) | Character: a game of ownership — no teaching layer | yes |
+| [D-41](decisions/D-41.md) | Source control: one private repository, source only | yes |
+| [D-42](decisions/D-42.md) | Backup: consistent snapshots to a shared folder or external drive, with restore drills | yes |
+| [D-43](decisions/D-43.md) | Installation and update on the Chromebook | yes |
+| [D-44](decisions/D-44.md) | Development governance | yes |
+| [D-45](decisions/D-45.md) | Local-service security | yes |
+| [D-46](decisions/D-46.md) | No in-application AI in the initial versions | yes |
+| [D-47](decisions/D-47.md) | Hardware posture: Version 1 on the present Chromebook | yes |
+| [D-48](decisions/D-48.md) | Optional remote runner | yes |
+| [D-49](decisions/D-49.md) | Sites, holdings and site reports | yes |
+| [D-50](decisions/D-50.md) | The Hangar: ready-made structures | yes |
+| [D-51](decisions/D-51.md) | Place names from official gazetteers | yes |
+| [D-52](decisions/D-52.md) | Version 1 and Version 2 | yes |
+| [D-53](decisions/D-53.md) | Renderer: Three.js WebGLRenderer, pinned at r187 (gate G2 fallback adopted) | pending |
+| [D-54](decisions/D-54.md) | Planet surfaces: Cortexa's own quadtree | pending |
+| [D-55](decisions/D-55.md) | Earth's glow: Cortexa's own single-scattering atmosphere shader | pending |
+| [D-56](decisions/D-56.md) | Portable drive: the world travels, the program does not | requested |
+| [D-57](decisions/D-57.md) | Backups by Cortexa's own verified copy; restic not used | pending |
+| [D-58](decisions/D-58.md) | Lighter packaging for the Chromebook | pending |
+| [D-59](decisions/D-59.md) | The stress solver is part of the installation, not an extra pack | pending |
+| [D-60](decisions/D-60.md) | Depth: reversed, 32-bit floating point; logarithmic as fallback | pending |
+| [D-61](decisions/D-61.md) | What latitude means | pending |
+| [D-62](decisions/D-62.md) | Fewer interface libraries; hand-written client | pending |
+| [D-63](decisions/D-63.md) | jplephem beside SpiceyPy, and a correction of excerpt files | pending |
+| [D-64](decisions/D-64.md) | Maps travel in streams; fine ground is drawn by default | pending |
+| [D-65](decisions/D-65.md) | Which third-party pictures are kept in the repository | pending |

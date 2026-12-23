@@ -1,6 +1,6 @@
 /** The camera: where it looks, how it is steered, and how it travels between worlds. */
 
-import { Shape, along, eastNorthUp, locate, meet, normal, place } from "./geo";
+import { Shape, along, eastNorthUp, locate, meet, normal, place, within } from "./geo";
 import { Q4, RAD, DEG, V3, add, basis, clamp, conj, dot, len, lerp, mul, qmul, rotate, slerp, smooth, sub, unit, wrap180 } from "./math";
 
 export interface Pose {
@@ -465,7 +465,7 @@ export class View {
     const d = this.ray(x, y);
     const o = this.local;
     const top = 9500;
-    const start = len(o) < s.b + top ? o : meet(s, o, d, top);
+    const start = within(s, o, top) ? o : meet(s, o, d, top);
     if (!start) return null;
     let t = len(sub(start, o));
     let last = t;

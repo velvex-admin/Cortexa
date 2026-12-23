@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Every check that needs no browser, side by side. Usage: CORTEXA_TEST_DATA=<folder with datasets/> tools/check.sh
+set -uo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$PWD/.pixi/envs/dev/bin:$PATH" PYTHONPATH="$PWD/backend"
+out="$(mktemp -d)"; names=(); pids=()
+run() { local n="$1"; shift; names+=("$n"); ( "$@" >"$out/$n" 2>&1 ) & pids+=($!); }
+py() { python -m pytest -q --no-header -p no:cacheprovider "$@"; }
+engine() { (cd packages/engine && npx tsc --noEmit -p . && npx vitest run); }
+web() { (cd apps/web && npx tsc --noEmit -p .); }
+run rules       python tools/check_governance.py
+run layers      lint-imports
+run engine      engine
+run interface   web
+run registry    py tests/backend/test_registry.py tests/backend/test_storage.py tests/backend/test_twins.py
+run jobs        py tests/backend/test_jobs.py
+run flight      py tests/backend/test_flight.py tests/backend/test_stress.py
+run sky         py tests/backend/test_sky.py
+run designs     py tests/backend/test_designs.py
+run api         py tests/backend/test_api.py
+bad=0
+for i in "${!names[@]}"; do
+  if wait "${pids[$i]}"; then printf 'ok      %-10s %s\n' "${names[$i]}" "$(grep -E 'passed|kept|Tests' "$out/${names[$i]}" | tail -1 | sed 's/\x1b\[[0-9;]*m//g' | tr -s ' ')"
+  else bad=1; printf 'FAILED  %s\n' "${names[$i]}"; tail -40 "$out/${names[$i]}" | sed 's/^/        /'; fi
+done
+rm -rf "$out"
+exit $bad

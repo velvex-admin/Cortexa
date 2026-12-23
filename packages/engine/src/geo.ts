@@ -98,6 +98,12 @@ export function meet(s: Shape, from: V3, dir: V3, lift = 0): V3 | null {
   return [from[0] + dir[0] * t, from[1] + dir[1] * t, from[2] + dir[2] * t];
 }
 
+/** Is a point inside the world's shape raised by `lift`? The bulge matters: Earth's equator is 21 km further out than its poles. */
+export function within(s: Shape, p: V3, lift = 0): boolean {
+  const k = (s.a + lift) / (s.b + lift);
+  return Math.hypot(p[0], p[1], p[2] * k) < s.a + lift;
+}
+
 /** Angle between two places, in radians, and the place a share of the way along. */
 export function along(a: { lat: number; lon: number }, b: { lat: number; lon: number }, t: number): { lat: number; lon: number; angle: number } {
   const p = normal(a.lat, a.lon);

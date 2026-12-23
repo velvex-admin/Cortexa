@@ -7,3 +7,4 @@ export type { Pose } from "./view";
 export { AIRS } from "./air";
 export { offset, between, locate, place } from "./geo";
 export { Bench } from "./bench";
+export type { TankSkin } from "./bench";

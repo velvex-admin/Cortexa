@@ -1,0 +1,10 @@
+{
+  "_": "Every direct dependency and the decision that allows it. Checked by tools/check_governance.py.",
+  "python": "D-03", "sqlite": "D-05", "numpy": "D-29", "scipy": "D-29", "calculix": "D-59",
+  "fastapi": "D-04", "uvicorn": "D-04", "sqlalchemy": "D-05", "alembic": "D-05", "pydantic": "D-04", "httpx": "D-18",
+  "pillow": "D-18", "spiceypy": "D-16", "jplephem": "D-63", "build123d": "D-21", "nanocct": "D-21",
+  "nodejs": "D-08", "pnpm": "D-08", "pytest": "D-44", "hypothesis": "D-44", "import-linter": "D-44",
+  "three": "D-53", "@types/three": "D-53", "typescript": "D-08", "vitest": "D-44", "vite": "D-08", "@vitejs/plugin-react": "D-08",
+  "react": "D-08", "react-dom": "D-08", "@types/react": "D-08", "@types/react-dom": "D-08", "zustand": "D-08", "@tanstack/react-query": "D-08",
+  "@xyflow/react": "D-62", "lucide-react": "D-62", "@fontsource/barlow": "D-62", "@fontsource/barlow-condensed": "D-62"
+}

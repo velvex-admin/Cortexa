@@ -1,20 +1,20 @@
-"""Stress tests of a pressurised tank (D-30). The solver is an optional pack, installed on first use."""
+"""Stress tests of a pressurised tank (D-30, D-59)."""
 
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 from cortexa.core.errors import CortexaError, Unavailable
-from cortexa.core.settings import PROGRAM_ROOT
 from cortexa.experiments import records
 from cortexa.registry import projects
 from cortexa.registry.db import Database
 from cortexa.registry.store import BlobStore
-from cortexa.simulation.jobs import Kind, Supervisor
+from cortexa.simulation.jobs import Kind, Supervisor, python_worker
 
-PACK = PROGRAM_ROOT / ".pixi" / "envs" / "stress"
+SOLVER = Path(sys.prefix) / "bin" / "ccx"
 
 # Typical room-temperature values, not design allowables. Sources are named with each.
 MATERIALS: dict[str, dict[str, Any]] = {
@@ -36,19 +36,15 @@ class StressTests:
 
     @property
     def installed(self) -> bool:
-        return (PACK / "bin" / "ccx").exists() and (PACK / "bin" / "python").exists()
+        return SOLVER.exists()
 
     def _register(self) -> None:
-        worker = Path(__file__).resolve().parents[1] / "workers" / "stress.py"
-        self.jobs.register("stress", Kind(
-            [str(PACK / "bin" / "python"), str(worker)], timeout=900, needs_mb=900,
-            environment={"PATH": f"{PACK / 'bin'}:/usr/bin:/bin", "CONDA_PREFIX": str(PACK), "LD_LIBRARY_PATH": ""},
-            finish=self._finish))
+        self.jobs.register("stress", Kind(python_worker("stress"), timeout=900, needs_mb=700, environment={"CCX": str(SOLVER)}, finish=self._finish))
 
     def test_tank(self, *, project_id: str, radius: float, length: float, wall: float, pressure: float, material: str,
                   safety: float = 1.5, title: str = "Pressurised tank", parent_id: str | None = None) -> str:
         if not self.installed:
-            raise Unavailable("The stress-test tools are not installed yet.")
+            raise Unavailable("The stress solver is missing from this installation. Run the installer again.")
         if material not in MATERIALS:
             raise CortexaError("Choose a material from the list.")
         if not (0.05 <= radius <= 10 and radius <= length <= 60 and 0.0005 <= wall <= radius * 0.5 and 1e3 <= pressure <= 1e8):

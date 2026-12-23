@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Globe2, Play, RotateCw } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Bench, type TankSkin } from "@cortexa/engine";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { attempt, playFlight, refresh, runTest, showJourney } from "./actions";
 import { type Job, type Test, type TestRow, get, post, query } from "./api";
 import { distance, mass, moment, num, span, speed, toDate, toEt } from "./format";
@@ -171,7 +172,7 @@ function StressForm({ onBack }: { onBack: () => void }) {
       <Slider label="Pressure" unit="bar" value={v.pressure} min={0.5} max={300} step={0.5} onChange={(pressure) => setV({ ...v, pressure })} />
       <Slider label="Safety factor" unit="×" value={v.safety} min={1} max={4} step={0.1} onChange={(safety) => setV({ ...v, safety })} />
       <label className="field">Metal<select value={v.material} onChange={(e) => setV({ ...v, material: e.target.value })}>{Object.entries(data?.materials ?? {}).map(([k, m]) => <option key={k} value={k}>{m.name}</option>)}</select></label>
-      {data && !data.installed ? <p className="hint">The stress tools are an extra download of about 650 MB on disk. To add them, open the Terminal and run <code>cortexa add-stress</code>, then open Cortexa again.</p> : null}
+      {data && !data.installed ? <p className="hint">The stress solver is missing. Run the installer again to add it.</p> : null}
       <div className="actions"><Button kind="main" busy={busy} disabled={!data?.installed} onClick={() => void go()}>{busy ? "Calculating" : "Test it"}</Button></div>
     </>
   );
@@ -218,6 +219,7 @@ function Result({ id }: { id: string }) {
           <Line title="Push felt on board" unit="g" x={f.series.t!} y={f.series.g!} format={(v) => num(v, 1)} xLabel={(v) => `at ${span(v)}`} />
         </>
       ) : null}
+      {t.files["stress.json"] ? <Tank file={t.files["stress.json"]} /> : null}
       {t.kind === "journey" && t.files["journey.json"] ? <Button kind="main" className="wide" onClick={() => void showJourney(t)}><Globe2 size={16} />Watch the trip</Button> : null}
       <dl>
         {main.filter((k) => h[k] !== undefined && h[k] !== null).map((k) => <Row key={k} name={NAMES[k]?.[0] ?? k}>{say(k, h[k]!)}</Row>)}
@@ -242,6 +244,25 @@ function Result({ id }: { id: string }) {
         <p><Label kind="Calculated" /> Method grade {t.fidelity}, checked against known answers: {t.evidence === "E1" ? "yes" : "no"}. How far off it may be is not known.</p>
       </details>
     </>
+  );
+}
+
+/** The tank itself, cut open and coloured by how hard each part works. */
+function Tank({ file }: { file: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const { data } = useQuery({ queryKey: ["file", file], queryFn: () => get<TankSkin>(`/files/${file}`), staleTime: Infinity });
+  useEffect(() => {
+    if (!data || !canvas.current) return;
+    const b = new Bench(canvas.current, 0x0a0f17);
+    b.showTank(data);
+    return () => b.close();
+  }, [data]);
+  const top = data ? Math.max(data.allowed, ...data.mises.flat()) : 0;
+  return (
+    <figure className="tank">
+      <canvas ref={canvas} aria-label="The tank cut open, coloured by stress" />
+      {data ? <figcaption><span>0</span><i style={{ background: `linear-gradient(90deg, #1c2b42, #b9793a ${(55 * data.allowed) / top}%, #ffe9c4 ${(100 * data.allowed) / top}%${top > data.allowed ? `, #ff6a4d ${(100 * data.allowed) / top}%, #ff6a4d` : ""})` }} /><span>{num(top)} MPa</span><small>Allowed: {num(data.allowed)} MPa{top > data.allowed ? ". Red is beyond it." : ""} Drag to turn it.</small></figcaption> : null}
+    </figure>
   );
 }
 

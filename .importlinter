@@ -1,0 +1,31 @@
+# Which part of the server may use which (D-01). Checked by tools/check.sh.
+[importlinter]
+root_package = cortexa
+exclude_type_checking_imports = True
+
+[importlinter:contract:layers]
+name = Layers of the server
+type = layers
+layers =
+    cortexa.cli
+    cortexa.selftest
+    cortexa.api
+    cortexa.seeds
+    cortexa.missions | cortexa.simulation | cortexa.geometry
+    cortexa.experiments | cortexa.environment
+    cortexa.astro | cortexa.registry
+    cortexa.data
+    cortexa.core
+ignored_imports =
+    cortexa.api.services -> cortexa.seeds
+
+[importlinter:contract:workers]
+name = Workers never touch the database, the web server or the registry
+type = forbidden
+source_modules = cortexa.workers
+forbidden_modules =
+    cortexa.registry
+    cortexa.api
+    cortexa.missions
+    cortexa.experiments
+allow_indirect_imports = True

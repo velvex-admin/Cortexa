@@ -1,0 +1,214 @@
+/* Plays Cortexa through its real interface and stops at the first thing that does not work.
+ *
+ *   node tests/e2e/play.cjs <address with key> [part]
+ *
+ * Parts can run side by side against one server: explore, build, fly, plan, workshop, settings.
+ */
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+
+const url = process.argv[2];
+const only = process.argv[3];
+const shots = process.env.SHOTS;
+const mark = Date.now().toString(36).slice(-5); // so that the same server can be played on twice
+
+const parts = {
+  async explore({ p, state, say }) {
+    await p.locator(".world button").filter({ hasText: /^Mars/ }).first().click();
+    await p.waitForFunction(() => cortexa.engine.probe.status.body === "mars" && !cortexa.engine.view.travelling, null, { timeout: 25000 });
+    await p.locator(".card h2").filter({ hasText: "Mars" }).waitFor();
+    say("travelled to Mars");
+    await p.getByLabel("Search").fill("olympus mons");
+    await p.locator(".found button").first().click();
+    await p.waitForFunction(() => Math.abs(cortexa.engine.probe.status.lat - 18.65) < 1.5 && !cortexa.engine.view.travelling, null, { timeout: 25000 });
+    await p.locator(".facts .row").first().waitFor({ timeout: 20000 });
+    say("found Olympus Mons and read its report");
+    await p.getByRole("tab", { name: "Sources" }).click();
+    await p.locator(".sources article").first().waitFor();
+    // claim from the card
+    await p.getByRole("button", { name: "Claim this place" }).click();
+    await p.locator("dialog input").fill(`Summit ${Date.now() % 1000}`);
+    await p.getByRole("button", { name: "Claim it" }).click();
+    await p.locator(".card .over").filter({ hasText: "Your site" }).waitFor({ timeout: 15000 });
+    say("claimed it");
+    await p.getByRole("button", { name: "Walk here" }).click();
+    await p.waitForFunction(() => cortexa.engine.probe.status.walking, null, { timeout: 20000 });
+    const before = await state();
+    await p.keyboard.down("KeyW");
+    await p.waitForTimeout(1500);
+    await p.keyboard.up("KeyW");
+    const after = await state();
+    assert.notEqual(before.lat.toFixed(7), after.lat.toFixed(7));
+    await p.keyboard.press("Space");
+    await p.waitForFunction(() => cortexa.engine.view.walk?.height > 0.4, null, { timeout: 4000 });
+    say("walked and jumped");
+    await p.getByRole("button", { name: "Stop walking" }).click();
+    await p.locator(".date").click();
+    await p.locator(".menu.up button small").first().waitFor({ timeout: 15000 });
+    await p.keyboard.press("Escape");
+    await p.getByLabel("Faster").click();
+    await p.getByLabel("Faster").click();
+    const t0 = (await state()).time;
+    await p.waitForTimeout(1200);
+    assert.ok((await state()).time - t0 > 30);
+    say("time runs faster when asked");
+  },
+  async build({ p, say }) {
+    await p.locator(".rail button").nth(1).click();
+    await p.locator(".panel select").selectOption({ label: "Cape Canaveral" });
+    await p.waitForFunction(() => cortexa.engine.probe.status.body === "earth" && !cortexa.engine.view.travelling, null, { timeout: 25000 });
+    await p.locator(".tiles button").filter({ hasText: "Habitat" }).click();
+    const n = await p.evaluate(async () => (await (await fetch("/api/structures")).json()).length);
+    await p.getByRole("button", { name: "Place it" }).click();
+    await p.locator(".placing").waitFor({ timeout: 25000 });
+    await p.waitForFunction(() => !cortexa.engine.view.travelling);
+    await p.waitForTimeout(400);
+    await p.mouse.click(760, 330);
+    await p.getByLabel("Turn right").click();
+    await p.waitForFunction(() => cortexa.game().placing?.set && cortexa.game().placing.heading === 15);
+    await p.getByRole("button", { name: "Build here" }).click();
+    await p.locator(".toast").filter({ hasText: "built at Cape Canaveral" }).waitFor({ timeout: 20000 });
+    const now = await p.evaluate(async () => (await (await fetch("/api/structures")).json()));
+    assert.equal(now.length, n + 1);
+    say("placed a habitat");
+    await p.evaluate((id) => cortexa.game().set({ selection: { type: "structure", id } }), now.at(-1).id);
+    await p.getByRole("button", { name: "Remove" }).click();
+    await p.getByRole("button", { name: "Yes, remove it" }).click();
+    await p.locator(".toast").filter({ hasText: "removed" }).getByRole("button", { name: "Put it back" }).click();
+    await p.waitForFunction(async (want) => (await (await fetch("/api/structures")).json()).length === want, n + 1, { timeout: 10000 });
+    say("removed it and put it back");
+  },
+  async fly({ p, say }) {
+    await p.locator(".rail button").nth(3).click();
+    await p.locator(".starts button").filter({ hasText: "Launch" }).click();
+    await p.locator(".field select").first().selectOption({ index: 0 });
+    await p.getByRole("button", { name: "Launch", exact: true }).click();
+    await p.locator(".flight").waitFor({ timeout: 45000 });
+    say("launched");
+    await p.waitForFunction(() => cortexa.engine.probe.status.flight?.phase === "climbing", null, { timeout: 40000 });
+    await p.locator(".seg button").filter({ hasText: "20×" }).click();
+    await p.waitForFunction(() => cortexa.engine.probe.status.flight?.height > 3000, null, { timeout: 40000 });
+    if (shots) await p.screenshot({ path: `${shots}/fly.png` });
+    await p.getByLabel("Leave the flight").click();
+    await p.locator(".outcome").waitFor();
+    await p.locator(".line svg").first().waitFor();
+    say("watched it climb and read the result");
+    await p.getByRole("button", { name: "Do it again" }).click();
+    await p.waitForTimeout(500);
+    await p.waitForFunction(() => !document.querySelector(".panel .btn[aria-busy=true]"), null, { timeout: 45000 });
+    await p.locator(".back").click();
+    const boxes = p.locator(".run input");
+    await boxes.nth(0).check();
+    await boxes.nth(1).check();
+    await p.getByRole("button", { name: "Compare 2" }).click();
+    await p.locator(".panel table tr").nth(3).waitFor();
+    say("flew it again and compared the two");
+  },
+  async plan({ p, say }) {
+    await p.locator(".rail button").nth(3).click();
+    await p.locator(".starts button").filter({ hasText: "Pressure tank" }).click();
+    await p.getByRole("button", { name: "Test it" }).click();
+    await p.locator(".outcome").waitFor({ timeout: 50000 });
+    await p.locator(".tank figcaption").waitFor({ timeout: 10000 });
+    say("burst-tested a tank");
+    if (shots) await p.screenshot({ path: `${shots}/tank.png` });
+    await p.locator(".rail button").nth(2).click();
+    await p.getByRole("button", { name: "New mission" }).click();
+    await p.locator("dialog input").fill(`Plan ${mark}`);
+    await p.getByRole("button", { name: "Create" }).click();
+    await p.locator(".board").waitFor();
+    await p.locator(".board select").first().selectOption({ label: "Cape Canaveral" });
+    await p.locator(".node.site").waitFor();
+    await p.locator(".board select").first().selectOption({ label: "Two-stage rocket" });
+    await p.locator(".node.vehicle").waitFor({ timeout: 15000 });
+    say("drew a plan with two cards");
+    await p.locator(".board").getByLabel("Close").click();
+    await p.locator(".rail button").nth(4).click();
+    await p.locator(".event").filter({ hasText: `Plan ${mark}` }).waitFor();
+    await p.getByRole("button", { name: "Write a note" }).click();
+    await p.locator("dialog textarea").fill(`A quiet evening ${mark}`);
+    await p.getByRole("button", { name: "Add to the chronicle" }).click();
+    await p.locator(".event").filter({ hasText: `A quiet evening ${mark}` }).waitFor();
+    say("the chronicle remembers");
+  },
+  async workshop({ p, say }) {
+    await p.locator(".rail button").nth(1).click();
+    await p.getByRole("button", { name: "New design" }).click();
+    await p.locator("dialog input").fill(`Tower ${mark}`);
+    await p.getByRole("button", { name: "Open the workshop" }).click();
+    await p.locator(".workshop").waitFor({ timeout: 15000 });
+    await p.locator(".bench .size").filter({ hasText: "×" }).waitFor({ timeout: 25000 });
+    await p.locator(".chips.add button").filter({ hasText: "Dome" }).click();
+    await p.locator(".num input").first().fill("3");
+    await p.locator(".num input").first().press("Enter");
+    await p.locator(".looks button").nth(4).click();
+    await p.waitForTimeout(900);
+    await p.waitForFunction(() => !document.querySelector(".bench > .spin"), null, { timeout: 20000 });
+    assert.equal(await p.locator(".problem").count(), 0);
+    await p.getByLabel("Undo").click();
+    await p.getByLabel("Redo").click();
+    if (shots) await p.screenshot({ path: `${shots}/workshop.png` });
+    await p.getByRole("button", { name: "Save a version" }).click();
+    await p.locator("dialog").getByRole("button", { name: "Save", exact: true }).click();
+    await p.locator(".toast").filter({ hasText: "Saved as version 1" }).waitFor({ timeout: 25000 });
+    await p.getByRole("tab", { name: "Versions" }).click();
+    const [file] = await Promise.all([p.waitForEvent("download"), p.locator(".version a").filter({ hasText: "STEP" }).click()]);
+    assert.equal(file.suggestedFilename(), `tower-${mark}-v1.step`);
+    say("shaped, saved and sent out a design");
+    await p.getByLabel("Close the workshop").click();
+    await p.locator(".design").filter({ hasText: `Tower ${mark}` }).waitFor();
+  },
+  async settings({ p, say }) {
+    await p.getByLabel("Settings").click();
+    await p.locator(".switch").nth(1).locator("input").uncheck();
+    assert.equal(await p.evaluate(() => cortexa.engine.settings.labels), false);
+    await p.locator(".switch").nth(1).locator("input").check();
+    await p.getByRole("button", { name: "Storage and copies" }).click();
+    await p.locator(".bars dt").first().waitFor({ timeout: 15000 });
+    await p.getByRole("button", { name: "Prove that a copy works" }).click();
+    await p.locator(".settings .good").waitFor({ timeout: 30000 });
+    say("a copy was made and proved");
+    for (const page of ["Portable drive", "Projects", "Sources and licences", "Checks", "Controls"]) {
+      await p.locator(".settings nav button").filter({ hasText: page }).click();
+      await p.waitForTimeout(350);
+    }
+    await p.locator(".settings nav button").filter({ hasText: "Checks" }).click();
+    assert.equal(await p.locator(".checks .bad").count(), 0);
+    await p.keyboard.press("Escape");
+    await p.getByLabel("Take a picture").click();
+    const [shot] = await Promise.all([p.waitForEvent("download", { timeout: 40000 }), p.getByRole("button", { name: "Take the picture" }).click()]);
+    assert.match(shot.suggestedFilename(), /^Cortexa .*\.png$/);
+    say("took a picture");
+  },
+};
+
+(async () => {
+  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  let failed = 0;
+  for (const [name, play] of Object.entries(parts)) {
+    if (only && only !== name) continue;
+    const context = await browser.newContext({ viewport: { width: 1200, height: 700 }, acceptDownloads: true });
+    const p = await context.newPage();
+    const faults = [];
+    p.on("pageerror", (e) => faults.push(e.message));
+    p.on("response", (r) => r.status() >= 500 && faults.push(`${r.status()} ${r.url()}`));
+    p.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && faults.push(m.text().slice(0, 300)));
+    try {
+      await p.goto(url);
+      await p.waitForFunction(() => window.cortexa?.engine.probe.status, null, { timeout: 30000 });
+      await p.evaluate(() => { cortexa.engine.settings.autoQuality = false; cortexa.engine.setQuality("low"); });
+      const later = p.getByRole("button", { name: "Look around on my own" });
+      if (await later.isVisible().catch(() => false)) await later.click();
+      await play({ p, state: () => p.evaluate(() => cortexa.engine.probe.status), say: (t) => console.log(`  ${name}: ${t}`) });
+      assert.deepEqual(faults, []);
+      console.log(`ok      ${name}`);
+    } catch (e) {
+      failed++;
+      console.log(`FAILED  ${name}: ${e.message.slice(0, 900)}${faults.length ? `\n  faults: ${faults.join("\n  ")}` : ""}`);
+      if (shots) await p.screenshot({ path: `${shots}/failed-${name}.png` }).catch(() => {});
+    }
+    await context.close();
+  }
+  await browser.close();
+  process.exit(failed ? 1 : 0);
+})();

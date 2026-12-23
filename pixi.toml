@@ -16,6 +16,7 @@ python = "3.13.*"
 sqlite = ">=3.51.3"
 numpy = "2.*"
 scipy = "1.*"
+calculix = "2.24.*"  # stress tests, run as a separate program (D-59)
 
 [feature.core.pypi-dependencies]
 fastapi = "==0.168.4"
@@ -33,14 +34,6 @@ jplephem = "==2.24"
 [feature.core.activation.env]
 PYTHONPATH = "$PIXI_PROJECT_ROOT/backend"
 
-# --- stress: optional pack, installed on first use (D-30, D-52) ------------
-[feature.stress.dependencies]
-python = "3.13.*"
-numpy = "2.*"
-calculix = "2.24.*"
-gmsh = "4.15.2.*"
-python-gmsh = "4.15.2.*"
-
 # --- dev: tests and checks; never installed on the owner's machine ---------
 [feature.dev.dependencies]
 nodejs = "22.*"
@@ -53,5 +46,4 @@ import-linter = "*"
 
 [environments]
 default = { features = ["core"], no-default-feature = true, solve-group = "main" }
-stress = { features = ["stress"], no-default-feature = true }
 dev = { features = ["core", "dev"], no-default-feature = true, solve-group = "main" }

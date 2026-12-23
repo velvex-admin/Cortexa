@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Window } from "./ephemeris";
-import { along, between, locate, meet, offset, place } from "./geo";
+import { along, between, locate, meet, offset, place, within } from "./geo";
 import { Q4, V3, basis, conj, len, qmul, rotate, slerp, sub } from "./math";
 import { box, columns, kids, reduction } from "./tiling";
 import twins from "../../../tests/twins.json";
@@ -70,6 +70,12 @@ describe("places", () => {
     expect(meet(EARTH, eye, [-1, 0, 0])![0]).toBeCloseTo(EARTH.a, 3);
     expect(meet(EARTH, eye, [0, 1, 0])).toBeNull();
     expect(meet(EARTH, eye, [1, 0, 0])).toBeNull();
+  });
+  it("knows a low camera is inside the air at every latitude", () => {
+    for (const lat of [0, 28.6, 45, -75, 90]) {
+      expect(within(EARTH, place(EARTH, lat, 12, 60), 9500), `${lat}`).toBe(true);
+      expect(within(EARTH, place(EARTH, lat, 12, 9600), 9500), `${lat}`).toBe(false);
+    }
   });
   it("goes the short way round", () => {
     const m = along({ lat: 0, lon: 170 }, { lat: 0, lon: -170 }, 0.5);

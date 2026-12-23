@@ -5,6 +5,8 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Models } from "./builds";
 
+export interface TankSkin { r: number[][]; z: number[][]; mises: number[][]; allowed: number; yield: number }
+
 export class Bench {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -107,6 +109,61 @@ export class Bench {
     if (this.grid) this.grid.position.y = this.floor.position.y + 0.004;
     if (!this.framed) this.frame();
     this.dirty = true;
+  }
+
+  /** A tank from the stress test, three quarters round so that the inside of the wall shows. */
+  showTank(d: TankSkin): void {
+    const rows = d.r.length;
+    const cols = d.r[0]!.length;
+    const low = new THREE.Color(0x1c2b42);
+    const mid = new THREE.Color(0xb9793a);
+    const high = new THREE.Color(0xffe9c4);
+    const over = new THREE.Color(0xff6a4d);
+    const paint = (v: number): THREE.Color => {
+      if (v > d.allowed) return over;
+      const t = v / d.allowed;
+      return t < 0.55 ? low.clone().lerp(mid, t / 0.55) : mid.clone().lerp(high, (t - 0.55) / 0.45);
+    };
+    const p: number[] = [];
+    const c: number[] = [];
+    const ix: number[] = [];
+    // walls thinner than this would be a hairline: thickened for the eye only
+    const thin = d.r[0]![cols - 1]! - d.r[0]![0]!;
+    const fat = Math.max(1, (0.03 * d.r[0]![0]!) / thin);
+    const at = (i: number, j: number, angle: number, side: number): void => {
+      const r = d.r[i]![0]! + (d.r[i]![j]! - d.r[i]![0]!) * fat;
+      const z = d.z[i]![0]! + (d.z[i]![j]! - d.z[i]![0]!) * fat;
+      p.push(r * Math.cos(angle), z * side, r * Math.sin(angle));
+      const q = paint(d.mises[i]![j]!);
+      c.push(q.r, q.g, q.b);
+    };
+    const sheet = (n: number, m: number, put: (a: number, b: number) => void): void => {
+      const base = p.length / 3;
+      for (let a = 0; a < n; a++) for (let b = 0; b < m; b++) put(a, b);
+      for (let a = 0; a < n - 1; a++) for (let b = 0; b < m - 1; b++) { const o = base + a * m + b; ix.push(o, o + 1, o + m, o + 1, o + m + 1, o + m); }
+    };
+    const turns = 72;
+    for (const side of [1, -1]) {
+      for (const j of [0, cols - 1]) sheet(rows, turns + 1, (i, k) => at(i, j, (k / turns) * Math.PI * 1.5, side));
+      for (const angle of [0, Math.PI * 1.5]) sheet(rows, cols, (i, j) => at(i, j, angle, side));
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
+    g.setIndex(ix);
+    g.computeVertexNormals();
+    const tank = new THREE.Group();
+    tank.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide })));
+    tank.rotation.z = Math.PI / 2;
+    if (this.shown) this.scene.remove(this.shown);
+    this.shown = tank;
+    this.scene.add(tank);
+    this.person.visible = false;
+    this.floor.visible = false;
+    this.controls.maxPolarAngle = Math.PI;
+    this.sun.castShadow = false;
+    this.sun.position.set(2, 5, 6);
+    this.frame();
   }
 
   frame(): void {
