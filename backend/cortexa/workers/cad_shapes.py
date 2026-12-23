@@ -37,7 +37,9 @@ def place(shape: Solid, at: list[float], turn: list[float], repeat: dict[str, An
         step = repeat["angle"] / (n if full else max(1, n - 1))
         return [shape.moved(Location((0, 0, 0), (0, 0, i * step)) * base) for i in range(n)]
     dx, dy, dz = repeat["step"]
-    return [shape.moved(Location((dx * i, dy * i, dz * i)) * base) for i in range(n)]
+    ex, ey, ez = repeat.get("step2", (0, 0, 0))
+    return [shape.moved(Location((dx * i + ex * j, dy * i + ey * j, dz * i + ez * j)) * base)
+            for j in range(repeat.get("count2", 1)) for i in range(n)]
 
 
 def cut(parts: list[tuple[str, str, Solid]], tools: list[Solid]) -> list[tuple[str, str, Solid]]:

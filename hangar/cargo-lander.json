@@ -1,0 +1,268 @@
+{
+ "key": "cargo-lander",
+ "name": "Cargo lander",
+ "kind": "vehicle",
+ "group": "Fly",
+ "order": 4,
+ "recipe": {
+  "schema_version": 1,
+  "parameters": {
+   "size": {
+    "label": "Size",
+    "value": 1,
+    "unit": "\u00d7",
+    "min": 0.5,
+    "max": 3,
+    "step": 0.1
+   },
+   "payload": {
+    "label": "Cargo",
+    "value": 3,
+    "unit": "t",
+    "min": 0,
+    "max": 60,
+    "step": 0.5
+   }
+  },
+  "features": [
+   {
+    "type": "prism",
+    "op": "add",
+    "size": {
+     "radius": "2.5*size",
+     "sides": 8,
+     "height": "1.9*size"
+    },
+    "at": [
+     0,
+     0,
+     "2.4*size"
+    ],
+    "look": "gold",
+    "id": "f1"
+   },
+   {
+    "type": "prism",
+    "op": "add",
+    "size": {
+     "radius": "2.3*size",
+     "sides": 8,
+     "height": "0.35*size"
+    },
+    "at": [
+     0,
+     0,
+     "4.3*size"
+    ],
+    "look": "white",
+    "id": "f2"
+   },
+   {
+    "type": "sphere",
+    "op": "add",
+    "size": {
+     "radius": "0.95*size"
+    },
+    "at": [
+     "1.45*size",
+     0,
+     "1.5*size"
+    ],
+    "look": "white",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f3"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "0.95*size",
+     "top_radius": "0.3*size",
+     "height": "1.75*size"
+    },
+    "at": [
+     0,
+     0,
+     "0.7*size"
+    ],
+    "look": "steel",
+    "id": "f4"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "0.11*size",
+     "height": "3.4*size"
+    },
+    "at": [
+     "3.9*size",
+     0,
+     "0.15*size"
+    ],
+    "look": "steel",
+    "turn": [
+     0,
+     -32,
+     0
+    ],
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f5"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "0.55*size",
+     "height": "0.12*size"
+    },
+    "at": [
+     "3.9*size",
+     0,
+     "0.1*size"
+    ],
+    "look": "grey",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f6"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "0.1*size",
+     "width": "0.1*size",
+     "height": "1.2*size"
+    },
+    "at": [
+     "3.0*size",
+     0,
+     "2.2*size"
+    ],
+    "look": "steel",
+    "turn": [
+     0,
+     60,
+     0
+    ],
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f7"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "1.6*size",
+     "width": "1.3*size",
+     "height": "1.35*size"
+    },
+    "at": [
+     "0.95*size",
+     "0.75*size",
+     "4.65*size"
+    ],
+    "look": "white",
+    "id": "f8"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "1.6*size",
+     "width": "1.3*size",
+     "height": "1.35*size"
+    },
+    "at": [
+     "-0.95*size",
+     "0.75*size",
+     "4.65*size"
+    ],
+    "look": "orange",
+    "id": "f9"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "1.6*size",
+     "width": "1.3*size",
+     "height": "1.35*size"
+    },
+    "at": [
+     "0.95*size",
+     "-0.75*size",
+     "4.65*size"
+    ],
+    "look": "blue",
+    "id": "f10"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "1.6*size",
+     "width": "1.3*size",
+     "height": "1.35*size"
+    },
+    "at": [
+     "-0.95*size",
+     "-0.75*size",
+     "4.65*size"
+    ],
+    "look": "white",
+    "id": "f11"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "0.12*size",
+     "width": "0.3*size",
+     "height": "0.3*size"
+    },
+    "at": [
+     "2.35*size",
+     0,
+     "3.1*size"
+    ],
+    "look": "light",
+    "repeat": {
+     "kind": "ring",
+     "count": 8,
+     "angle": 360
+    },
+    "id": "f12"
+   }
+  ],
+  "facts": {
+   "mass_kg": "17000*size**3+payload*1000",
+   "payload_kg": "payload*1000",
+   "diameter_m": "5*size",
+   "max_slope_deg": 12,
+   "drag_factor": 2.5,
+   "stages": [
+    {
+     "dry_kg": "4000*size**3",
+     "propellant_kg": "13000*size**3",
+     "thrust_vac_n": "130000*size**3",
+     "isp_vac_s": 335
+    }
+   ]
+  }
+ }
+}

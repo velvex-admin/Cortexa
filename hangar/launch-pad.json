@@ -1,0 +1,228 @@
+{
+ "key": "launch-pad",
+ "name": "Launch pad",
+ "kind": "structure",
+ "group": "Launch",
+ "order": 1,
+ "recipe": {
+  "schema_version": 1,
+  "parameters": {
+   "size": {
+    "label": "Width",
+    "value": 60,
+    "unit": "m",
+    "min": 20,
+    "max": 160,
+    "step": 5
+   }
+  },
+  "features": [
+   {
+    "type": "prism",
+    "op": "add",
+    "size": {
+     "radius": "size/2",
+     "sides": 8,
+     "height": "1.6"
+    },
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "look": "concrete",
+    "id": "f1"
+   },
+   {
+    "type": "box",
+    "op": "cut",
+    "size": {
+     "length": "size*1.2",
+     "width": "size*0.14",
+     "height": "6"
+    },
+    "at": [
+     0,
+     0,
+     -1
+    ],
+    "look": "dark",
+    "id": "f2"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "size*0.92",
+     "width": "size*0.139",
+     "height": "0.5"
+    },
+    "at": [
+     0,
+     0,
+     -0.4
+    ],
+    "look": "dark",
+    "id": "f3"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "size*0.17",
+     "height": "0.5"
+    },
+    "at": [
+     0,
+     0,
+     1.6
+    ],
+    "look": "grey",
+    "id": "f4"
+   },
+   {
+    "type": "cylinder",
+    "op": "cut",
+    "size": {
+     "radius": "size*0.12",
+     "height": "0.8"
+    },
+    "at": [
+     0,
+     0,
+     1.6
+    ],
+    "look": "dark",
+    "id": "f5"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "size*0.10",
+     "width": "size*0.05",
+     "height": "2.2"
+    },
+    "at": [
+     "size*0.17",
+     0,
+     1.4
+    ],
+    "look": "steel",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f6"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "0.45",
+     "height": "size*0.85"
+    },
+    "at": [
+     "size*0.42",
+     0,
+     1.6
+    ],
+    "look": "steel",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f7"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "0.45",
+     "top_radius": "0.02",
+     "height": "size*0.09"
+    },
+    "at": [
+     "size*0.42",
+     0,
+     "1.6+size*0.85"
+    ],
+    "look": "steel",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f8"
+   },
+   {
+    "type": "sphere",
+    "op": "add",
+    "size": {
+     "radius": "0.7"
+    },
+    "at": [
+     "size*0.42",
+     0,
+     "1.0+size*0.85"
+    ],
+    "look": "red",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f9"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "0.5",
+     "width": "0.5",
+     "height": "0.4"
+    },
+    "at": [
+     "size*0.45",
+     0,
+     1.6
+    ],
+    "look": "light",
+    "turn": [
+     0,
+     0,
+     0
+    ],
+    "repeat": {
+     "kind": "ring",
+     "count": 24,
+     "angle": 360
+    },
+    "id": "f10"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "size*0.12",
+     "width": "size*0.08",
+     "height": "3.2"
+    },
+    "at": [
+     "-size*0.30",
+     "size*0.33",
+     1.6
+    ],
+    "look": "white",
+    "id": "f11"
+   }
+  ],
+  "facts": {
+   "mass_kg": "2400*0.8*size*size*0.707*1.6",
+   "max_slope_deg": 3,
+   "holds_vehicles": 1
+  }
+ }
+}

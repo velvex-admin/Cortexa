@@ -49,7 +49,7 @@ def release(tx: Tx, id: str) -> dict[str, Any]:
 
 def install(
     tx: Tx, *, site_id: str, version_id: str, name: str, east: float, north: float, heading: float,
-    slope: float | None, body_name: str, replaces_id: str | None = None, seeded: bool = False,
+    slope: float | None, body_name: str, lift: float = 0.0, replaces_id: str | None = None, seeded: bool = False,
 ) -> dict[str, Any]:
     s = tx.need("site", site_id)
     if s["state"] != "held":
@@ -57,7 +57,7 @@ def install(
     v = tx.need("asset_version", version_id)
     i = tx.insert(
         "installation", id=new_id(), site_id=site_id, version_id=version_id, name=name, east=east, north=north,
-        heading=heading % 360, slope=slope, state="standing", replaces_id=replaces_id, installed_at=now_iso(),
+        heading=heading % 360, lift=lift, slope=slope, state="standing", replaces_id=replaces_id, installed_at=now_iso(),
         removed_at=None,
     )
     events.record(
@@ -79,11 +79,11 @@ def remove(tx: Tx, id: str, quiet: bool = False) -> dict[str, Any]:
     return tx.need("installation", id)
 
 
-def move(tx: Tx, id: str, *, east: float, north: float, heading: float, slope: float | None) -> dict[str, Any]:
+def move(tx: Tx, id: str, *, east: float, north: float, heading: float, slope: float | None, lift: float = 0.0) -> dict[str, Any]:
     i = tx.need("installation", id)
     if i["state"] != "standing":
         raise Conflict("That structure has been removed.")
-    tx.update("installation", id, east=east, north=north, heading=heading % 360, slope=slope)
+    tx.update("installation", id, east=east, north=north, heading=heading % 360, slope=slope, lift=lift)
     s = tx.need("site", i["site_id"])
     events.record(tx, "structure.moved", project_id=s["project_id"], subject_type="installation", subject_id=id,
                   name=i["name"], east=east, north=north, heading=heading)

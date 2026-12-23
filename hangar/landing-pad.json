@@ -1,0 +1,139 @@
+{
+ "key": "landing-pad",
+ "name": "Landing pad",
+ "kind": "structure",
+ "group": "Launch",
+ "order": 6,
+ "recipe": {
+  "schema_version": 1,
+  "parameters": {
+   "size": {
+    "label": "Width",
+    "value": 40,
+    "unit": "m",
+    "min": 12,
+    "max": 120,
+    "step": 2
+   }
+  },
+  "features": [
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "size/2",
+     "height": 0.6
+    },
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "look": "concrete",
+    "id": "f1"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "size*0.40",
+     "height": 0.05
+    },
+    "at": [
+     0,
+     0,
+     0.6
+    ],
+    "look": "white",
+    "id": "f2"
+   },
+   {
+    "type": "cylinder",
+    "op": "cut",
+    "size": {
+     "radius": "size*0.36",
+     "height": 0.6
+    },
+    "at": [
+     0,
+     0,
+     0.4
+    ],
+    "look": "concrete",
+    "id": "f3"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "size*0.36",
+     "height": 0.25
+    },
+    "at": [
+     0,
+     0,
+     0.35
+    ],
+    "look": "concrete",
+    "id": "f4"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "size*0.34",
+     "width": "size*0.05",
+     "height": 0.05
+    },
+    "at": [
+     0,
+     0,
+     0.6
+    ],
+    "look": "white",
+    "id": "f5"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "size*0.05",
+     "width": "size*0.34",
+     "height": 0.05
+    },
+    "at": [
+     0,
+     0,
+     0.6
+    ],
+    "look": "white",
+    "id": "f6"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 0.28,
+     "height": 0.35
+    },
+    "at": [
+     "size*0.47",
+     0,
+     0.6
+    ],
+    "look": "light",
+    "repeat": {
+     "kind": "ring",
+     "count": 20,
+     "angle": 360
+    },
+    "id": "f7"
+   }
+  ],
+  "facts": {
+   "mass_kg": "2400*0.6*0.785*size*size",
+   "max_slope_deg": 5,
+   "holds_vehicles": 1
+  }
+ }
+}

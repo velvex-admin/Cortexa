@@ -1,0 +1,315 @@
+{
+ "key": "two-stage-rocket",
+ "name": "Two-stage rocket",
+ "kind": "vehicle",
+ "group": "Fly",
+ "order": 3,
+ "recipe": {
+  "schema_version": 1,
+  "parameters": {
+   "size": {
+    "label": "Size",
+    "value": 1,
+    "unit": "\u00d7",
+    "min": 0.5,
+    "max": 2.4,
+    "step": 0.1
+   },
+   "payload": {
+    "label": "Cargo",
+    "value": 10,
+    "unit": "t",
+    "min": 0,
+    "max": 400,
+    "step": 1
+   }
+  },
+  "features": [
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "1.9*size",
+     "height": "29*size"
+    },
+    "at": [
+     0,
+     0,
+     "2.2*size"
+    ],
+    "look": "white",
+    "id": "f1"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "1.915*size",
+     "height": "0.35*size"
+    },
+    "at": [
+     0,
+     0,
+     "8*size"
+    ],
+    "look": "grey",
+    "repeat": {
+     "kind": "row",
+     "count": 3,
+     "step": [
+      0,
+      0,
+      "8*size"
+     ]
+    },
+    "id": "f2"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "1.65*size",
+     "top_radius": "1.9*size",
+     "height": "1.25*size"
+    },
+    "at": [
+     0,
+     0,
+     "1.0*size"
+    ],
+    "look": "dark",
+    "id": "f3"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "0.5*size",
+     "top_radius": "0.22*size",
+     "height": "1.1*size"
+    },
+    "at": [
+     "1.15*size",
+     0,
+     0
+    ],
+    "look": "steel",
+    "repeat": {
+     "kind": "ring",
+     "count": 8,
+     "angle": 360
+    },
+    "id": "f4"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "0.5*size",
+     "top_radius": "0.22*size",
+     "height": "1.1*size"
+    },
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "look": "steel",
+    "id": "f5"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "1.9*size",
+     "height": "3.6*size"
+    },
+    "at": [
+     0,
+     0,
+     "31.2*size"
+    ],
+    "look": "dark",
+    "id": "f6"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "1.9*size",
+     "height": "9*size"
+    },
+    "at": [
+     0,
+     0,
+     "34.8*size"
+    ],
+    "look": "white",
+    "id": "f7"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "1.915*size",
+     "height": "0.9*size"
+    },
+    "at": [
+     0,
+     0,
+     "40*size"
+    ],
+    "look": "blue",
+    "id": "f8"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "1.9*size",
+     "top_radius": "2.35*size",
+     "height": "1.1*size"
+    },
+    "at": [
+     0,
+     0,
+     "43.8*size"
+    ],
+    "look": "white",
+    "id": "f9"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "2.35*size",
+     "height": "5.4*size"
+    },
+    "at": [
+     0,
+     0,
+     "44.9*size"
+    ],
+    "look": "white",
+    "id": "f10"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "2.35*size",
+     "top_radius": "1.15*size",
+     "height": "3.3*size"
+    },
+    "at": [
+     0,
+     0,
+     "50.3*size"
+    ],
+    "look": "white",
+    "id": "f11"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "1.15*size",
+     "top_radius": "0.12*size",
+     "height": "1.5*size"
+    },
+    "at": [
+     0,
+     0,
+     "53.6*size"
+    ],
+    "look": "white",
+    "id": "f12"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "1.1*size",
+     "width": "0.16*size",
+     "height": "2.6*size"
+    },
+    "at": [
+     "2.35*size",
+     0,
+     "2.4*size"
+    ],
+    "look": "dark",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f13"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "1.1*size",
+     "width": "1.0*size",
+     "height": "0.14*size"
+    },
+    "at": [
+     "2.2*size",
+     0,
+     "30*size"
+    ],
+    "look": "steel",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f14"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "0.05*size",
+     "width": "0.55*size",
+     "height": "7*size"
+    },
+    "at": [
+     "1.93*size",
+     0,
+     "12*size"
+    ],
+    "look": "orange",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f15"
+   }
+  ],
+  "facts": {
+   "mass_kg": "408000*size**3+payload*1000",
+   "payload_kg": "payload*1000",
+   "diameter_m": "3.8*size",
+   "max_slope_deg": 2,
+   "drag_factor": 1.1,
+   "stages": [
+    {
+     "dry_kg": "22000*size**3",
+     "propellant_kg": "300000*size**3",
+     "thrust_vac_n": "6100000*size**3",
+     "thrust_sea_n": "5600000*size**3",
+     "isp_vac_s": 309
+    },
+    {
+     "dry_kg": "6000*size**3",
+     "propellant_kg": "80000*size**3",
+     "thrust_vac_n": "750000*size**3",
+     "isp_vac_s": 345
+    }
+   ]
+  }
+ }
+}

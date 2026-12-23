@@ -1,0 +1,224 @@
+{
+ "key": "hangar-building",
+ "name": "Hangar building",
+ "kind": "structure",
+ "group": "Work",
+ "order": 9,
+ "recipe": {
+  "schema_version": 1,
+  "parameters": {
+   "length": {
+    "label": "Length",
+    "value": 60,
+    "unit": "m",
+    "min": 15,
+    "max": 200,
+    "step": 5
+   },
+   "width": {
+    "label": "Width",
+    "value": 40,
+    "unit": "m",
+    "min": 10,
+    "max": 120,
+    "step": 5
+   },
+   "height": {
+    "label": "Height",
+    "value": 22,
+    "unit": "m",
+    "min": 6,
+    "max": 80,
+    "step": 2
+   }
+  },
+  "features": [
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "length",
+     "width": "width",
+     "height": "height"
+    },
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "look": "white",
+    "id": "f1"
+   },
+   {
+    "type": "wedge",
+    "op": "add",
+    "size": {
+     "length": "width*1.02",
+     "width": "length*1.01",
+     "height": "height*0.18",
+     "top_length": "width*0.2"
+    },
+    "at": [
+     0,
+     0,
+     "height"
+    ],
+    "look": "grey",
+    "turn": [
+     0,
+     0,
+     90
+    ],
+    "id": "f2"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.4,
+     "width": "width*0.72",
+     "height": "height*0.86"
+    },
+    "at": [
+     "length/2",
+     0,
+     0
+    ],
+    "look": "dark",
+    "id": "f3"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.25,
+     "width": "width*0.16",
+     "height": "height*0.85"
+    },
+    "at": [
+     "length/2+0.15",
+     "-width*0.27",
+     0
+    ],
+    "look": "steel",
+    "repeat": {
+     "kind": "row",
+     "count": 4,
+     "step": [
+      0,
+      "width*0.18",
+      0
+     ]
+    },
+    "id": "f4"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.3,
+     "width": 1.2,
+     "height": "height*0.88"
+    },
+    "at": [
+     "length/2+0.3",
+     "-width*0.40",
+     0
+    ],
+    "look": "orange",
+    "repeat": {
+     "kind": "row",
+     "count": 2,
+     "step": [
+      0,
+      "width*0.80",
+      0
+     ]
+    },
+    "id": "f5"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.6,
+     "width": 0.5,
+     "height": "height"
+    },
+    "at": [
+     "-length*0.42",
+     "width/2",
+     0
+    ],
+    "look": "steel",
+    "repeat": {
+     "kind": "grid",
+     "count": "6",
+     "step": [
+      "length*0.168",
+      0,
+      0
+     ],
+     "count2": 2,
+     "step2": [
+      0,
+      "-width",
+      0
+     ]
+    },
+    "id": "f6"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "length*0.11",
+     "width": 0.2,
+     "height": 1.6
+    },
+    "at": [
+     "-length*0.33",
+     "width/2+0.05",
+     "height*0.68"
+    ],
+    "look": "light",
+    "repeat": {
+     "kind": "grid",
+     "count": 5,
+     "step": [
+      "length*0.168",
+      0,
+      0
+     ],
+     "count2": 2,
+     "step2": [
+      0,
+      "-width-0.1",
+      0
+     ]
+    },
+    "id": "f7"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "length+8",
+     "width": "width+6",
+     "height": 0.4
+    },
+    "at": [
+     0,
+     0,
+     -0.2
+    ],
+    "look": "concrete",
+    "id": "f8"
+   }
+  ],
+  "facts": {
+   "mass_kg": "110*(length*width+2*height*(length+width))+300*length*width",
+   "max_slope_deg": 3
+  }
+ }
+}

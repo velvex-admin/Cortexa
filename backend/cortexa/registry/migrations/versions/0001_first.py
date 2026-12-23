@@ -54,6 +54,7 @@ CREATE TABLE installation (
   id TEXT PRIMARY KEY, site_id TEXT NOT NULL REFERENCES site(id),
   version_id TEXT NOT NULL REFERENCES asset_version(id), name TEXT NOT NULL,
   east REAL NOT NULL, north REAL NOT NULL, heading REAL NOT NULL DEFAULT 0,
+  lift REAL NOT NULL DEFAULT 0,
   slope REAL, state TEXT NOT NULL DEFAULT 'standing' CHECK (state IN ('standing','removed')),
   replaces_id TEXT REFERENCES installation(id),
   installed_at TEXT NOT NULL, removed_at TEXT) STRICT;

@@ -1,0 +1,344 @@
+{
+ "key": "launch-tower",
+ "name": "Launch tower",
+ "kind": "structure",
+ "group": "Launch",
+ "order": 2,
+ "recipe": {
+  "schema_version": 1,
+  "parameters": {
+   "height": {
+    "label": "Height",
+    "value": 70,
+    "unit": "m",
+    "min": 20,
+    "max": 160,
+    "step": 5
+   }
+  },
+  "features": [
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.7,
+     "width": 0.7,
+     "height": "height"
+    },
+    "at": [
+     "3.5",
+     "3.5",
+     0
+    ],
+    "look": "orange",
+    "repeat": {
+     "kind": "ring",
+     "count": 4,
+     "angle": 360
+    },
+    "id": "f1"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 7,
+     "width": 0.35,
+     "height": 0.35
+    },
+    "at": [
+     0,
+     "3.5",
+     4
+    ],
+    "look": "steel",
+    "repeat": {
+     "kind": "grid",
+     "count": "floor(height/5)",
+     "step": [
+      0,
+      0,
+      5
+     ],
+     "count2": 2,
+     "step2": [
+      0,
+      -7,
+      0
+     ]
+    },
+    "id": "f2"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.35,
+     "width": 7,
+     "height": 0.35
+    },
+    "at": [
+     "3.5",
+     0,
+     4
+    ],
+    "look": "steel",
+    "repeat": {
+     "kind": "grid",
+     "count": "floor(height/5)",
+     "step": [
+      0,
+      0,
+      5
+     ],
+     "count2": 2,
+     "step2": [
+      -7,
+      0,
+      0
+     ]
+    },
+    "id": "f3"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.25,
+     "width": 0.25,
+     "height": 8.2
+    },
+    "at": [
+     0,
+     "3.5",
+     1.5
+    ],
+    "look": "steel",
+    "turn": [
+     0,
+     35,
+     0
+    ],
+    "repeat": {
+     "kind": "row",
+     "count": "floor(height/5)-1",
+     "step": [
+      0,
+      0,
+      5
+     ]
+    },
+    "id": "f4"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.25,
+     "width": 0.25,
+     "height": 8.2
+    },
+    "at": [
+     0,
+     "-3.5",
+     1.5
+    ],
+    "look": "steel",
+    "turn": [
+     0,
+     -35,
+     0
+    ],
+    "repeat": {
+     "kind": "row",
+     "count": "floor(height/5)-1",
+     "step": [
+      0,
+      0,
+      5
+     ]
+    },
+    "id": "f5"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 2.6,
+     "width": 2.6,
+     "height": "height"
+    },
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "look": "grey",
+    "id": "f6"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 9,
+     "width": 9,
+     "height": 2.4
+    },
+    "at": [
+     0,
+     0,
+     "height"
+    ],
+    "look": "white",
+    "id": "f7"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 9,
+     "width": 1.8,
+     "height": 2.6
+    },
+    "at": [
+     7.5,
+     0,
+     "height*0.78"
+    ],
+    "look": "white",
+    "id": "f8"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 8,
+     "width": 1.1,
+     "height": 1.1
+    },
+    "at": [
+     7,
+     0,
+     "height*0.5"
+    ],
+    "look": "steel",
+    "id": "f9"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 8,
+     "width": 1.1,
+     "height": 1.1
+    },
+    "at": [
+     7,
+     0,
+     "height*0.28"
+    ],
+    "look": "steel",
+    "id": "f10"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.4,
+     "width": 0.4,
+     "height": 0.8
+    },
+    "at": [
+     "3.9",
+     "3.9",
+     9
+    ],
+    "look": "light",
+    "repeat": {
+     "kind": "row",
+     "count": "floor(height/10)",
+     "step": [
+      0,
+      0,
+      10
+     ]
+    },
+    "id": "f11"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.4,
+     "width": 0.4,
+     "height": 0.8
+    },
+    "at": [
+     "-3.9",
+     "3.9",
+     9
+    ],
+    "look": "light",
+    "repeat": {
+     "kind": "row",
+     "count": "floor(height/10)",
+     "step": [
+      0,
+      0,
+      10
+     ]
+    },
+    "id": "f12"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 0.18,
+     "height": "height*0.16"
+    },
+    "at": [
+     0,
+     0,
+     "height+2.4"
+    ],
+    "look": "steel",
+    "id": "f13"
+   },
+   {
+    "type": "sphere",
+    "op": "add",
+    "size": {
+     "radius": 0.5
+    },
+    "at": [
+     0,
+     0,
+     "height*1.16+2.4"
+    ],
+    "look": "red",
+    "id": "f14"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 12,
+     "width": 12,
+     "height": 0.8
+    },
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "look": "concrete",
+    "id": "f15"
+   }
+  ],
+  "facts": {
+   "mass_kg": "4200*height+350000",
+   "max_slope_deg": 3
+  }
+ }
+}

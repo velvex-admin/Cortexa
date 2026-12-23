@@ -1,0 +1,334 @@
+"""Everything the running game is made of, created once and handed to the routes."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import hmac
+import os
+import secrets
+import shutil
+import threading
+from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from cortexa import __version__
+from cortexa.api.drives import Drives
+from cortexa.astro import kernels
+from cortexa.astro.service import Astronomy
+from cortexa.core.bus import Bus
+from cortexa.core.errors import CortexaError
+from cortexa.core.ids import now_iso
+from cortexa.core.settings import Paths
+from cortexa.data import catalogue
+from cortexa.data.cover import Cover
+from cortexa.data.heights import Heights
+from cortexa.data.maps import Maps
+from cortexa.data.names import Names
+from cortexa.data.remote import Remote
+from cortexa.data.tilecache import DEFAULT_CAP, TileCache
+from cortexa.environment.climate import Climate
+from cortexa.environment.provider import Environment
+from cortexa.geometry.client import GeometryClient
+from cortexa.geometry.designs import Designs
+from cortexa.registry import backup, projects
+from cortexa.registry.db import Database
+from cortexa.registry.store import BlobStore
+from cortexa.simulation import verify
+from cortexa.simulation.flights import Flights
+from cortexa.simulation.jobs import Supervisor
+from cortexa.simulation.stress import StressTests
+
+
+class Services:
+    def __init__(self, root: Path) -> None:
+        self.paths = Paths(root)
+        self.paths.refuse_unsafe_location()
+        self.paths.create()
+        self.bus = Bus()
+        if self.paths.db.exists():
+            self._guard_before_migration()
+        self.db = Database(self.paths.db)
+        self.store = BlobStore(self.paths.blobs)
+        config = self.paths.load_config()
+        self.remote = Remote()
+        self.remote.enabled = config.get("online", True)
+        self.cache = TileCache(self.paths.cache_index, int(config.get("cache_cap", DEFAULT_CAP)))
+        d = self.paths.datasets
+        self.astro = Astronomy(d)
+        self.maps, self.heights = Maps(d, self.cache, self.remote), Heights(d, self.cache, self.remote)
+        self.names, self.cover = Names(d), Cover(d)
+        self.climate = Climate(d, self.remote)
+        self.environment = Environment(self.astro, self.heights, self.cover, self.climate)
+        self.kernel = GeometryClient(self.paths.logs)
+        self.designs = Designs(self.db, self.store, self.kernel)
+        self.jobs = Supervisor(self.db, self.paths.runs, self.bus)
+        self.jobs.recover()
+        self.flights = Flights(self.db, self.store, self.jobs, self.astro, self.environment, d)
+        self.stress = StressTests(self.db, self.store, self.jobs)
+        self.setup = Setup(self)
+        self.drives = Drives(self)
+        self.wants_restart = False
+        self.stop_server: Callable[[], None] = lambda: None
+        self.started_at = now_iso()
+        self.launch_key = os.environ.get("CORTEXA_KEY") or secrets.token_urlsafe(24)
+        self._secret = self._device_secret()
+
+    # -- who may talk to this server (D-45) -----------------------------------------
+    def _device_secret(self) -> bytes:
+        f = self.paths.root / "device.key"
+        if not f.exists():
+            f.write_bytes(secrets.token_bytes(32))
+            f.chmod(0o600)
+        return f.read_bytes()
+
+    @property
+    def cookie(self) -> str:
+        return hmac.new(self._secret, b"cortexa-window", hashlib.sha256).hexdigest()
+
+    def allowed(self, cookie: str | None) -> bool:
+        return bool(cookie) and hmac.compare_digest(cookie, self.cookie)
+
+    # -- life ----------------------------------------------------------------------------
+    def _guard_before_migration(self) -> None:
+        """A new program version never touches the database without a copy being taken first."""
+        config = self.paths.load_config()
+        if config.get("program") not in (None, __version__):
+            stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+            import sqlite3
+
+            target = self.paths.backups / f"before-{__version__}-{stamp}.sqlite"
+            src, dst = sqlite3.connect(self.paths.db), sqlite3.connect(target)
+            src.backup(dst)
+            src.close()
+            dst.close()
+
+    def start(self, loop: asyncio.AbstractEventLoop) -> None:
+        self.bus.attach(loop)
+        self.jobs.attach(loop)
+        self.paths.save_config(program=__version__)
+        threading.Thread(target=self._after_start, daemon=True).start()
+
+    def _after_start(self) -> None:
+        with self.db.begin() as tx:
+            known = projects.get_setting(tx, "verification", {})
+        if known.get("program") != __version__:
+            self.verify_flight()
+        if self.astro.ready:
+            self._refresh_earth_orientation()
+
+    def verify_flight(self) -> dict[str, Any]:
+        results = verify.run()
+        with self.db.begin() as tx:
+            v = projects.get_setting(tx, "verification", {})
+            if v.get("program") != __version__:
+                v = {"program": __version__}
+            v |= {"flight": all(r["ok"] for r in results), "flight_results": results, "at": now_iso()}
+            projects.set_setting(tx, "verification", v)
+        return v
+
+    def _refresh_earth_orientation(self) -> None:
+        """NAIF renews this small file twice a week; fetch it again when it is a month old."""
+        from cortexa.data import downloads
+
+        entry = catalogue.entry("naif-earth-now")
+        f = kernels.folder(self.paths.datasets) / entry["file"]
+        try:
+            age = datetime.now().timestamp() - f.stat().st_mtime
+            if age < 30 * 86400 or not self.remote.enabled:
+                return
+            fresh = f.with_suffix(".new")
+            sha = downloads.fetch(entry["url"], fresh, attempts=1)
+            fresh.replace(f)
+            catalogue.note_installed(self.paths.datasets, entry["id"], file=entry["file"], sha256=sha, retrieved_at=now_iso())
+            self.astro.reload()
+        except (OSError, CortexaError):
+            pass  # the older file still works for the dates it covers
+
+    def restart(self) -> None:
+        self.wants_restart = True
+        self.bus.publish("restart")
+        threading.Timer(0.6, self.stop_server).start()
+
+    async def stop(self) -> None:
+        await self.jobs.close()
+        self.kernel.close()
+        if not self.wants_restart:
+            await asyncio.to_thread(self.closing_backup)
+        self.astro.close()
+        self.cache.close()
+        self.remote.close()
+        self.db.close()
+
+    # -- copies ------------------------------------------------------------------------------
+    def backup_target(self) -> Path:
+        chosen = self.paths.load_config().get("backup_dir")
+        return Path(chosen) if chosen else self.paths.backups / "latest"
+
+    def back_up(self, target: Path | None = None) -> dict[str, Any]:
+        target = target or self.backup_target()
+        if target.parent != self.paths.backups and not target.parent.exists():
+            raise CortexaError("That folder is not there. Is the drive plugged in and shared with Linux?")
+        last = {"n": -1}
+
+        def tell(f: float) -> None:
+            if int(f * 20) != last["n"]:
+                last["n"] = int(f * 20)
+                self.bus.publish("backup", progress=f)
+
+        m = backup.save(self.db, self.paths.blobs, target, progress=tell)
+        with self.db.begin() as tx:
+            projects.set_setting(tx, "last_backup", {"at": m["saved_at"], "target": str(target), "files": m["files"], "bytes": m["bytes"]})
+        self.bus.publish("backup", progress=1.0, done=True, at=m["saved_at"])
+        return m
+
+    def closing_backup(self) -> None:
+        """At the end of a session the world is copied beside itself, and to the drive if it is in use."""
+        config = self.paths.load_config()
+        targets = [self.paths.backups / "latest"]
+        if d := config.get("drive_world"):
+            targets.append(Path(d))
+        for t in targets:
+            try:
+                if t.parent.exists() and (t != targets[-1] or len(targets) == 1 or backup.relation(self.db, t) in ("none", "device_newer", "same")):
+                    backup.save(self.db, self.paths.blobs, t)
+            except (OSError, CortexaError, RuntimeError):
+                continue
+
+    # -- space ----------------------------------------------------------------------------------
+    def storage(self) -> dict[str, Any]:
+        def size(p: Path) -> int:
+            return sum(f.stat().st_size for f in p.rglob("*") if f.is_file() and not f.is_symlink()) if p.exists() else 0
+
+        d = self.paths.datasets
+        disk = shutil.disk_usage(self.paths.root)
+        env = Path(os.environ.get("CONDA_PREFIX", ""))
+        return {
+            "parts": [
+                {"id": "creations", "name": "Your world and designs", "bytes": size(self.paths.db.parent) - size(self.paths.cache_index) + size(self.paths.blobs)},
+                {"id": "runs", "name": "Flight and test workings", "bytes": size(self.paths.runs)},
+                {"id": "maps", "name": "Maps of the worlds", "bytes": size(d / "maps") + size(d / "terrain") + size(d / "clouds")},
+                {"id": "positions", "name": "Positions and names", "bytes": size(d / "kernels") + size(d / "names") + size(d / "cover") + size(d / "climate")},
+                {"id": "cache", "name": "Close-up pictures (kept while there is room)", "bytes": int(self.cache.stats()["bytes"]), "cap": self.cache.cap},
+                {"id": "backups", "name": "Safety copies on this computer", "bytes": size(self.paths.backups)},
+                {"id": "program", "name": "The program", "bytes": size(env) if env.name else 0},
+            ],
+            "disk_free": disk.free, "disk_total": disk.total,
+        }
+
+
+class Setup:
+    """The first download of maps, positions and names, with progress and resume."""
+
+    def __init__(self, s: Services) -> None:
+        self.s = s
+        self.running = False
+        self.error = ""
+        self.progress: dict[str, Any] = {"share": 0.0, "text": ""}
+        self._lock = threading.Lock()
+
+    def steps(self) -> list[dict[str, Any]]:
+        d = self.s.paths.datasets
+        terrain = [e for e in catalogue.of_kind("terrain") if e.get("local")]
+        maps = self.s.maps.base_layers()
+        return [
+            {"id": "positions", "name": "Positions of the worlds", "ready": not kernels.missing_core(d), "weight": 240},
+            {"id": "maps", "name": "Global maps", "ready": all(self.s.maps.pack(e["id"]).exists for e in maps), "weight": 120},
+            {"id": "terrain", "name": "Mountains and valleys", "ready": all(self.s.heights.local_path(e).exists() for e in terrain), "weight": 130},
+            {"id": "names", "name": "Place names", "ready": self.s.names.exists, "weight": 40},
+            {"id": "cover", "name": "Coastlines and ice", "ready": self.s.cover.ready, "weight": 10},
+        ]
+
+    def state(self) -> dict[str, Any]:
+        steps = self.steps()
+        return {"steps": steps, "ready": all(x["ready"] for x in steps), "playable": steps[0]["ready"] and self.s.maps.pack("earth-blue-marble").exists,
+                "running": self.running, "error": self.error, **self.progress}
+
+    def start(self) -> None:
+        with self._lock:
+            if self.running:
+                return
+            self.running, self.error = True, ""
+        threading.Thread(target=self._run, daemon=True).start()
+
+    def run_blocking(self, tell: Any = None) -> None:
+        self._tell = tell
+        self.running, self.error = True, ""
+        self._run()
+        if self.error:
+            raise CortexaError(self.error)
+
+    _tell: Any = None
+
+    def _run(self) -> None:
+        d = self.s.paths.datasets
+        steps = self.steps()
+        total = sum(x["weight"] for x in steps if not x["ready"]) or 1
+        done = 0.0
+
+        def report(share: float, text: str, weight: float) -> None:
+            value = min(0.999, (done + share * weight) / total)
+            if value - self.progress["share"] > 0.004 or text != self.progress["text"]:
+                self.progress = {"share": value, "text": text}
+                self.s.bus.publish("setup", **self.progress)
+                if self._tell:
+                    self._tell(value, text)
+
+        self.progress = {"share": 0.0, "text": "Starting"}
+        failures: list[str] = []
+        try:
+            for x in steps:
+                if x["ready"]:
+                    continue
+                w = x["weight"]
+                try:
+                    match x["id"]:
+                        case "positions":
+                            kernels.install(d, report=lambda f, t, w=w: report(f, t, w))
+                            self.s.astro.reload()
+                        case "maps":
+                            self._many(self.s.maps.base_layers(), lambda e, f: self.s.maps.install(e, f),
+                                       lambda f, t, w=w: report(f, t, w), first="earth-blue-marble")
+                        case "terrain":
+                            self._many([e for e in catalogue.of_kind("terrain") if e.get("local")],
+                                       lambda e, f: self.s.heights.install(e, f), lambda f, t, w=w: report(f, t, w))
+                        case "names":
+                            self.s.names.install(lambda f, t, w=w: report(f, t, w))
+                        case "cover":
+                            self.s.cover.install(lambda f, t, w=w: report(f, t, w))
+                except (CortexaError, OSError) as e:
+                    failures.append(f"{x['name']}: {getattr(e, 'message', e)}")
+                done += w
+            self.error = "; ".join(failures)
+        finally:
+            self.running = False
+            self.progress = {"share": 1.0 if not failures else done / total, "text": "" if not failures else "Some parts are still missing"}
+            self.s.bus.publish("setup", **self.progress, done=True, error=self.error)
+
+    @staticmethod
+    def _many(entries: list[dict[str, Any]], work: Any, report: Any, first: str = "") -> None:
+        """Several downloads side by side; one failing does not stop the others."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        shares = dict.fromkeys((e["id"] for e in entries), 0.0)
+        entries = sorted(entries, key=lambda e: e["id"] != first)
+        problems: list[str] = []
+
+        def one(e: dict[str, Any]) -> None:
+            def step(f: float) -> None:
+                shares[e["id"]] = f
+                report(sum(shares.values()) / len(shares), e["title"])
+            try:
+                work(e, step)
+                step(1.0)
+            except (CortexaError, OSError) as x:
+                problems.append(f"{e['title']} ({getattr(x, 'message', x)})")
+
+        if first:
+            one(entries.pop(0))
+        with ThreadPoolExecutor(5) as pool:
+            list(pool.map(one, entries))
+        if problems:
+            raise CortexaError(", ".join(problems))

@@ -1,0 +1,192 @@
+{
+ "key": "space-tug",
+ "name": "Space tug",
+ "kind": "vehicle",
+ "group": "Fly",
+ "order": 5,
+ "recipe": {
+  "schema_version": 1,
+  "parameters": {
+   "size": {
+    "label": "Size",
+    "value": 1,
+    "unit": "\u00d7",
+    "min": 0.5,
+    "max": 3,
+    "step": 0.1
+   },
+   "payload": {
+    "label": "Cargo",
+    "value": 10,
+    "unit": "t",
+    "min": 0,
+    "max": 400,
+    "step": 1
+   }
+  },
+  "features": [
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "2.2*size",
+     "height": "11*size"
+    },
+    "at": [
+     0,
+     0,
+     "3*size"
+    ],
+    "look": "white",
+    "id": "f1"
+   },
+   {
+    "type": "dome",
+    "op": "add",
+    "size": {
+     "radius": "2.2*size"
+    },
+    "at": [
+     0,
+     0,
+     "14*size"
+    ],
+    "look": "white",
+    "id": "f2"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "2.22*size",
+     "height": "2.2*size"
+    },
+    "at": [
+     0,
+     0,
+     "5*size"
+    ],
+    "look": "gold",
+    "id": "f3"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "2.22*size",
+     "height": "2.2*size"
+    },
+    "at": [
+     0,
+     0,
+     "10*size"
+    ],
+    "look": "gold",
+    "id": "f4"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "1.4*size",
+     "top_radius": "2.2*size",
+     "height": "1.0*size"
+    },
+    "at": [
+     0,
+     0,
+     "2.0*size"
+    ],
+    "look": "dark",
+    "id": "f5"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "0.85*size",
+     "top_radius": "0.25*size",
+     "height": "2.1*size"
+    },
+    "at": [
+     "0.95*size",
+     0,
+     0
+    ],
+    "look": "steel",
+    "repeat": {
+     "kind": "ring",
+     "count": 2,
+     "angle": 360
+    },
+    "id": "f6"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "9*size",
+     "width": "0.09*size",
+     "height": "3.4*size"
+    },
+    "at": [
+     "6.7*size",
+     0,
+     "8*size"
+    ],
+    "look": "solar",
+    "repeat": {
+     "kind": "ring",
+     "count": 2,
+     "angle": 360
+    },
+    "id": "f7"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "0.8*size",
+     "height": "1.0*size"
+    },
+    "at": [
+     0,
+     0,
+     "16*size"
+    ],
+    "look": "steel",
+    "id": "f8"
+   },
+   {
+    "type": "torus",
+    "op": "add",
+    "size": {
+     "radius": "0.8*size",
+     "thickness": "0.12*size"
+    },
+    "at": [
+     0,
+     0,
+     "16.8*size"
+    ],
+    "look": "dark",
+    "id": "f9"
+   }
+  ],
+  "facts": {
+   "mass_kg": "38000*size**3+payload*1000",
+   "payload_kg": "payload*1000",
+   "diameter_m": "4.4*size",
+   "max_slope_deg": 2,
+   "space_only": 1,
+   "stages": [
+    {
+     "dry_kg": "5000*size**3",
+     "propellant_kg": "33000*size**3",
+     "thrust_vac_n": "110000*size**3",
+     "isp_vac_s": 455
+    }
+   ]
+  }
+ }
+}

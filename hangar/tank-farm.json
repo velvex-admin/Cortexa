@@ -1,0 +1,233 @@
+{
+ "key": "tank-farm",
+ "name": "Tank farm",
+ "kind": "structure",
+ "group": "Launch",
+ "order": 11,
+ "recipe": {
+  "schema_version": 1,
+  "parameters": {
+   "count": {
+    "label": "Tanks",
+    "value": 4,
+    "unit": "",
+    "min": 1,
+    "max": 12,
+    "step": 1
+   },
+   "radius": {
+    "label": "Tank radius",
+    "value": 4,
+    "unit": "m",
+    "min": 1.5,
+    "max": 10,
+    "step": 0.5
+   }
+  },
+  "features": [
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "count*radius*2.8+2",
+     "width": "radius*3.2",
+     "height": 0.5
+    },
+    "at": [
+     "(count-1)*radius*1.4",
+     0,
+     0
+    ],
+    "look": "concrete",
+    "id": "f1"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "radius",
+     "height": "radius*2.4"
+    },
+    "at": [
+     0,
+     0,
+     "radius*0.4"
+    ],
+    "look": "white",
+    "repeat": {
+     "kind": "row",
+     "count": "count",
+     "step": [
+      "radius*2.8",
+      0,
+      0
+     ]
+    },
+    "id": "f2"
+   },
+   {
+    "type": "dome",
+    "op": "add",
+    "size": {
+     "radius": "radius"
+    },
+    "at": [
+     0,
+     0,
+     "radius*2.8"
+    ],
+    "look": "white",
+    "repeat": {
+     "kind": "row",
+     "count": "count",
+     "step": [
+      "radius*2.8",
+      0,
+      0
+     ]
+    },
+    "id": "f3"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "radius*1.012",
+     "height": "radius*0.25"
+    },
+    "at": [
+     0,
+     0,
+     "radius*1.4"
+    ],
+    "look": "blue",
+    "repeat": {
+     "kind": "row",
+     "count": "count",
+     "step": [
+      "radius*2.8",
+      0,
+      0
+     ]
+    },
+    "id": "f4"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.4,
+     "width": 0.4,
+     "height": "radius*0.8"
+    },
+    "at": [
+     "radius*0.6",
+     "radius*0.6",
+     0.4
+    ],
+    "look": "steel",
+    "repeat": {
+     "kind": "grid",
+     "count": "count",
+     "step": [
+      "radius*2.8",
+      0,
+      0
+     ],
+     "count2": 2,
+     "step2": [
+      0,
+      "-radius*1.2",
+      0
+     ]
+    },
+    "id": "f5"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.4,
+     "width": 0.4,
+     "height": "radius*0.8"
+    },
+    "at": [
+     "-radius*0.6",
+     "radius*0.6",
+     0.4
+    ],
+    "look": "steel",
+    "repeat": {
+     "kind": "grid",
+     "count": "count",
+     "step": [
+      "radius*2.8",
+      0,
+      0
+     ],
+     "count2": 2,
+     "step2": [
+      0,
+      "-radius*1.2",
+      0
+     ]
+    },
+    "id": "f6"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 0.22,
+     "height": "count*radius*2.8"
+    },
+    "at": [
+     "-radius",
+     "-radius*1.35",
+     0.9
+    ],
+    "look": "orange",
+    "turn": [
+     0,
+     90,
+     0
+    ],
+    "id": "f7"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 0.16,
+     "height": "radius*0.6"
+    },
+    "at": [
+     0,
+     "-radius*1.35",
+     0.9
+    ],
+    "look": "orange",
+    "turn": [
+     -90,
+     0,
+     0
+    ],
+    "repeat": {
+     "kind": "row",
+     "count": "count",
+     "step": [
+      "radius*2.8",
+      0,
+      0
+     ]
+    },
+    "id": "f8"
+   }
+  ],
+  "facts": {
+   "mass_kg": "count*(55*radius*radius*20)+60000",
+   "capacity_kg": "count*1000*(3.1416*radius**2*radius*2.4+2.094*radius**3)",
+   "max_slope_deg": 3
+  }
+ }
+}

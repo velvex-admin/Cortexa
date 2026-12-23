@@ -1,0 +1,194 @@
+{
+ "key": "control-centre",
+ "name": "Control centre",
+ "kind": "structure",
+ "group": "Work",
+ "order": 10,
+ "recipe": {
+  "schema_version": 1,
+  "parameters": {
+   "height": {
+    "label": "Height",
+    "value": 30,
+    "unit": "m",
+    "min": 12,
+    "max": 90,
+    "step": 2
+   }
+  },
+  "features": [
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 26,
+     "width": 16,
+     "height": 5
+    },
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "look": "white",
+    "id": "f1"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 22,
+     "width": 0.3,
+     "height": 2.2
+    },
+    "at": [
+     0,
+     -8.02,
+     1.6
+    ],
+    "look": "glass",
+    "id": "f2"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 22,
+     "width": 0.2,
+     "height": 1.0
+    },
+    "at": [
+     0,
+     8.02,
+     1.6
+    ],
+    "look": "light",
+    "id": "f3"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 2.6,
+     "height": "height-6"
+    },
+    "at": [
+     -6,
+     0,
+     0
+    ],
+    "look": "concrete",
+    "id": "f4"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": 2.6,
+     "top_radius": 5.2,
+     "height": 2
+    },
+    "at": [
+     -6,
+     0,
+     "height-6"
+    ],
+    "look": "white",
+    "id": "f5"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 5.2,
+     "height": 3
+    },
+    "at": [
+     -6,
+     0,
+     "height-4"
+    ],
+    "look": "glass",
+    "id": "f6"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 2.4,
+     "height": 2.9
+    },
+    "at": [
+     -6,
+     0,
+     "height-4"
+    ],
+    "look": "light",
+    "id": "f7"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 5.6,
+     "height": 0.8
+    },
+    "at": [
+     -6,
+     0,
+     "height-1"
+    ],
+    "look": "white",
+    "id": "f8"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": 0.15,
+     "height": "height*0.25"
+    },
+    "at": [
+     -6,
+     0,
+     "height-0.2"
+    ],
+    "look": "steel",
+    "id": "f9"
+   },
+   {
+    "type": "sphere",
+    "op": "add",
+    "size": {
+     "radius": 0.35
+    },
+    "at": [
+     -6,
+     0,
+     "height*1.25-0.4"
+    ],
+    "look": "red",
+    "id": "f10"
+   },
+   {
+    "type": "dome",
+    "op": "add",
+    "size": {
+     "radius": 3.2
+    },
+    "at": [
+     6,
+     0,
+     5
+    ],
+    "look": "white",
+    "id": "f11"
+   }
+  ],
+  "facts": {
+   "mass_kg": "9000*height+420000",
+   "max_slope_deg": 4,
+   "people": 40
+  }
+ }
+}

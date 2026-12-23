@@ -1,0 +1,185 @@
+{
+ "key": "antenna-dish",
+ "name": "Antenna dish",
+ "kind": "structure",
+ "group": "Work",
+ "order": 14,
+ "recipe": {
+  "schema_version": 1,
+  "parameters": {
+   "diameter": {
+    "label": "Diameter",
+    "value": 18,
+    "unit": "m",
+    "min": 4,
+    "max": 70,
+    "step": 2
+   }
+  },
+  "features": [
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "diameter*0.06",
+     "top_radius": "diameter/2",
+     "height": "diameter*0.17"
+    },
+    "at": [
+     0,
+     0,
+     "diameter*0.52"
+    ],
+    "look": "white",
+    "turn": [
+     0,
+     38,
+     0
+    ],
+    "id": "f1"
+   },
+   {
+    "type": "cone",
+    "op": "cut",
+    "size": {
+     "radius": "diameter*0.05",
+     "top_radius": "diameter*0.495",
+     "height": "diameter*0.175"
+    },
+    "at": [
+     "0.02*diameter",
+     0,
+     "diameter*0.535"
+    ],
+    "look": "white",
+    "turn": [
+     0,
+     38,
+     0
+    ],
+    "id": "f2"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "diameter*0.008",
+     "height": "diameter*0.34"
+    },
+    "at": [
+     "diameter*0.03",
+     0,
+     "diameter*0.55"
+    ],
+    "look": "steel",
+    "turn": [
+     0,
+     38,
+     0
+    ],
+    "id": "f3"
+   },
+   {
+    "type": "sphere",
+    "op": "add",
+    "size": {
+     "radius": "diameter*0.024"
+    },
+    "at": [
+     "diameter*0.225",
+     0,
+     "diameter*0.80"
+    ],
+    "look": "orange",
+    "id": "f4"
+   },
+   {
+    "type": "torus",
+    "op": "add",
+    "size": {
+     "radius": "diameter*0.497",
+     "thickness": "diameter*0.009"
+    },
+    "at": [
+     "diameter*0.105",
+     0,
+     "diameter*0.645"
+    ],
+    "look": "grey",
+    "turn": [
+     0,
+     38,
+     0
+    ],
+    "id": "f5"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "diameter*0.12",
+     "width": "diameter*0.18",
+     "height": "diameter*0.17"
+    },
+    "at": [
+     "-diameter*0.02",
+     0,
+     "diameter*0.38"
+    ],
+    "look": "steel",
+    "id": "f6"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "diameter*0.15",
+     "top_radius": "diameter*0.07",
+     "height": "diameter*0.40"
+    },
+    "at": [
+     0,
+     0,
+     0.6
+    ],
+    "look": "white",
+    "id": "f7"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "diameter*0.22",
+     "height": 0.6
+    },
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "look": "concrete",
+    "id": "f8"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "diameter*0.18",
+     "width": "diameter*0.2",
+     "height": "max(2.4,diameter*0.12)"
+    },
+    "at": [
+     "-diameter*0.30",
+     0,
+     0
+    ],
+    "look": "white",
+    "id": "f9"
+   }
+  ],
+  "facts": {
+   "mass_kg": "260*diameter**2+9000",
+   "max_slope_deg": 6
+  }
+ }
+}

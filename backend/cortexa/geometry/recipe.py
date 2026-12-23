@@ -147,10 +147,16 @@ def resolve(recipe: dict[str, Any]) -> list[dict[str, Any]]:
             repeat = {"kind": r["kind"], "count": n}
             if r["kind"] == "ring":
                 repeat["angle"] = evaluate(r.get("angle", 360), names)
-            elif r["kind"] == "row":
+            elif r["kind"] in ("row", "grid"):
                 repeat["step"] = [evaluate(x, names) for x in r.get("step", [1, 0, 0])]
+                if r["kind"] == "grid":
+                    m = int(evaluate(r.get("count2", 1), names))
+                    if not 1 <= m <= 200:
+                        raise CortexaError("Copies must be between 1 and 200.")
+                    repeat["count2"], n = m, n * m
+                    repeat["step2"] = [evaluate(x, names) for x in r.get("step2", [0, 1, 0])]
             else:
-                raise CortexaError("Copies can be made in a row or in a ring.")
+                raise CortexaError("Copies can be made in a row, a grid or a ring.")
             solids += n
         else:
             solids += 1

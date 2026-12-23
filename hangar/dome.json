@@ -1,0 +1,281 @@
+{
+ "key": "dome",
+ "name": "Garden dome",
+ "kind": "structure",
+ "group": "Live",
+ "order": 8,
+ "recipe": {
+  "schema_version": 1,
+  "parameters": {
+   "diameter": {
+    "label": "Diameter",
+    "value": 30,
+    "unit": "m",
+    "min": 8,
+    "max": 100,
+    "step": 2
+   }
+  },
+  "features": [
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "diameter/2+0.6",
+     "height": 0.9
+    },
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "look": "concrete",
+    "id": "f1"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "diameter/2-0.8",
+     "height": 0.15
+    },
+    "at": [
+     0,
+     0,
+     0.9
+    ],
+    "look": "green",
+    "id": "f2"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "diameter*0.10",
+     "height": 2.6
+    },
+    "at": [
+     0,
+     0,
+     0.9
+    ],
+    "look": "white",
+    "id": "f3"
+   },
+   {
+    "type": "cone",
+    "op": "add",
+    "size": {
+     "radius": "diameter*0.07",
+     "top_radius": "diameter*0.03",
+     "height": 1.0
+    },
+    "at": [
+     0,
+     0,
+     3.5
+    ],
+    "look": "light",
+    "id": "f4"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": "diameter*0.2",
+     "width": "diameter*0.07",
+     "height": 0.9
+    },
+    "at": [
+     "diameter*0.27",
+     0,
+     1.05
+    ],
+    "look": "green",
+    "repeat": {
+     "kind": "ring",
+     "count": 8,
+     "angle": 360
+    },
+    "id": "f5"
+   },
+   {
+    "type": "cylinder",
+    "op": "add",
+    "size": {
+     "radius": "0.12",
+     "height": "1.6"
+    },
+    "at": [
+     "diameter*0.38",
+     0,
+     1.0
+    ],
+    "look": "copper",
+    "repeat": {
+     "kind": "ring",
+     "count": 12,
+     "angle": 360
+    },
+    "id": "f6"
+   },
+   {
+    "type": "sphere",
+    "op": "add",
+    "size": {
+     "radius": "0.95"
+    },
+    "at": [
+     "diameter*0.38",
+     0,
+     2.0
+    ],
+    "look": "green",
+    "repeat": {
+     "kind": "ring",
+     "count": 12,
+     "angle": 360
+    },
+    "id": "f7"
+   },
+   {
+    "type": "torus",
+    "op": "add",
+    "size": {
+     "radius": "diameter/2",
+     "thickness": 0.32
+    },
+    "at": [
+     0,
+     0,
+     0.75
+    ],
+    "look": "steel",
+    "id": "f8"
+   },
+   {
+    "type": "torus",
+    "op": "add",
+    "size": {
+     "radius": "diameter/2",
+     "thickness": 0.18
+    },
+    "at": [
+     0,
+     "-0.18",
+     "0.9-diameter/2"
+    ],
+    "look": "steel",
+    "turn": [
+     90,
+     0,
+     0
+    ],
+    "repeat": {
+     "kind": "ring",
+     "count": 6,
+     "angle": 150
+    },
+    "id": "f9"
+   },
+   {
+    "type": "torus",
+    "op": "add",
+    "size": {
+     "radius": "diameter*0.433",
+     "thickness": 0.16
+    },
+    "at": [
+     0,
+     0,
+     "0.72+diameter*0.25"
+    ],
+    "look": "steel",
+    "id": "f10"
+   },
+   {
+    "type": "torus",
+    "op": "add",
+    "size": {
+     "radius": "diameter*0.255",
+     "thickness": 0.16
+    },
+    "at": [
+     0,
+     0,
+     "0.72+diameter*0.43"
+    ],
+    "look": "steel",
+    "id": "f11"
+   },
+   {
+    "type": "box",
+    "op": "cut",
+    "size": {
+     "length": "diameter*2",
+     "width": "diameter*2",
+     "height": "diameter"
+    },
+    "at": [
+     0,
+     0,
+     "-diameter"
+    ],
+    "look": "steel",
+    "id": "f12"
+   },
+   {
+    "type": "dome",
+    "op": "add",
+    "size": {
+     "radius": "diameter/2"
+    },
+    "at": [
+     0,
+     0,
+     0.9
+    ],
+    "look": "glass",
+    "id": "f13"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 3.6,
+     "width": 2.8,
+     "height": 3.0
+    },
+    "at": [
+     "diameter/2+1.4",
+     0,
+     0
+    ],
+    "look": "white",
+    "id": "f14"
+   },
+   {
+    "type": "box",
+    "op": "add",
+    "size": {
+     "length": 0.2,
+     "width": 1.4,
+     "height": 2.2
+    },
+    "at": [
+     "diameter/2+3.25",
+     0,
+     0.3
+    ],
+    "look": "orange",
+    "id": "f15"
+   }
+  ],
+  "facts": {
+   "mass_kg": "1500*0.785*diameter*diameter*0.9+90*3.14*diameter*diameter/2",
+   "living_volume_m3": "2.09*(diameter/2)**3",
+   "people": "max(1,floor(0.785*diameter*diameter/40))",
+   "max_slope_deg": 4
+  }
+ }
+}
