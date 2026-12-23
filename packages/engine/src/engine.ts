@@ -499,7 +499,7 @@ export class Engine {
     this.paintOrbits(eye, focus, wide, project);
     this.paintBuilds(focus, focusAt, eye, target, sunHere, inside, air, marks, project, focal);
     this.paintFlight(focus, focusAt, eye, time, marks, project);
-    this.paintAir(nearestAir, eye, dpr, focal);
+    this.paintAir(nearestAir, dpr, focal);
     this.paintLabels(marks, focus, focusAt, eye, target, focal, project);
     this.clouds();
     this.renderer.info.reset();
@@ -857,9 +857,7 @@ export class Engine {
     const q = this.turnOf(body);
     const at = sub(c, eye);
     const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...q));
-    const up = rotate(q, normal(0, 0));
     const start = rotate(q, unit(p.show.file.path_fixed[0]!));
-    void up;
     p.update(this.clock.now, g, q, turn, at, dot(start, unit(mul(c, -1))), time);
     if (p.group.parent !== this.scene) this.scene.add(p.group);
     const where = add(rotate(q, p.local), at);
@@ -867,9 +865,8 @@ export class Engine {
     if (s && len(where) > 2500 && p.now.phase !== "down") marks.push({ id: `craft:${p.show.id}`, kind: "craft", text: p.show.name, x: s.x, y: s.y - 6, weight: 300 });
   }
 
-  private paintAir(a: { id: string; at: V3 } | null, eye: V3, dpr: number, focal: number): void {
+  private paintAir(a: { id: string; at: V3 } | null, dpr: number, focal: number): void {
     if (!a) return;
-    void eye;
     const air = AIRS[a.id]!;
     const s = this.shapes.get(a.id)!;
     const q = this.turnOf(a.id);

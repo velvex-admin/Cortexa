@@ -11,7 +11,7 @@ import { DISPLAY, type DisplayKey, SettingsDialog, Setup } from "./SettingsPages
 import { Tests } from "./Tests";
 import { Workshop } from "./Workshop";
 import { CompareSites } from "./CompareSites";
-import { attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, visitInDaylight, jobNews, leaveFlight, refresh, saveState, setClock, structures, travel } from "./actions";
+import { attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, visitInDaylight, jobNews, leaveFlight, refresh, reloadWhenReady, saveState, setClock, structures, travel } from "./actions";
 import type { AppState, Job } from "./api";
 import { get, post, put } from "./api";
 import { type Mode, game, useGame } from "./store";
@@ -119,10 +119,14 @@ export function App() {
         else if (e.what === "designs") void refresh("designs");
         else void cache.invalidateQueries();
       } else if (e.kind === "job") jobNews((e.job ?? e) as Job);
-      else if (e.kind === "restart") setTimeout(() => location.reload(), 5000);
+      else if (e.kind === "restart") void reloadWhenReady();
     };
     return () => es.close();
   }, [!!state]);
+
+  useEffect(() => {
+    if (state?.notice) game().say(state.notice, "bad");
+  }, [state?.notice]);
 
   // the first download starts by itself
   useEffect(() => {

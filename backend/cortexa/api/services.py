@@ -10,6 +10,7 @@ import hmac
 import os
 import secrets
 import shutil
+import sqlite3
 import sys
 import threading
 from collections.abc import Callable
@@ -77,6 +78,7 @@ class Services:
         self.stress = StressTests(self.db, self.store, self.jobs)
         self.setup = Setup(self)
         self.drives = Drives(self)
+        self.notice: str | None = config.get("closing_problem")  # told to the owner once, at the next start
         self.wants_restart = False
         self.stopping = False
         self.stop_server: Callable[[], None] = lambda: None
@@ -105,8 +107,6 @@ class Services:
         config = self.paths.load_config()
         if config.get("program") not in (None, __version__):
             stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-            import sqlite3
-
             target = self.paths.backups / f"before-{__version__}-{stamp}.sqlite"
             src, dst = sqlite3.connect(self.paths.db), sqlite3.connect(target)
             src.backup(dst)
@@ -124,7 +124,7 @@ class Services:
 
     async def look_after(self) -> None:
         """Keep this computer free for other things: return memory that is not needed, and leave when nobody is here."""
-        away = 0.0
+        away, was_here = 0.0, False
         while not self.stopping:
             await asyncio.sleep(TICK)
             await asyncio.to_thread(self.kernel.rest, SHAPES_IDLE)
@@ -132,6 +132,11 @@ class Services:
                 ctypes.CDLL("libc.so.6").malloc_trim(0)
             busy = self.bus.audience or self.setup.running or self.jobs.busy
             away = 0.0 if busy else away + TICK
+            if busy:
+                was_here = was_here or self.bus.audience > 0
+            elif was_here and away >= 2 * TICK:  # the last window was closed about a minute ago: save now, not at the very end
+                was_here = False
+                await asyncio.to_thread(self.closing_backup)
             if away >= float(os.environ.get("CORTEXA_LEAVE_AFTER", LEAVE_AFTER)):
                 self.stop_server()
                 return
@@ -212,17 +217,23 @@ class Services:
         return m
 
     def closing_backup(self) -> None:
-        """At the end of a session the world is copied beside itself, and to the drive if it is in use."""
-        config = self.paths.load_config()
-        targets = [self.paths.backups / "latest"]
-        if d := config.get("drive_world"):
-            targets.append(Path(d))
-        for t in targets:
+        """When the owner leaves, the world is copied beside itself, and to the drive if it is in use."""
+        problems = []
+        drive = self.paths.load_config().get("drive_world")
+        try:
+            backup.save(self.db, self.paths.blobs, self.paths.backups / "latest")
+        except (OSError, CortexaError, RuntimeError) as e:
+            problems.append(f"The safety copy on this computer could not be made: {getattr(e, 'message', e)}")
+        if drive and Path(drive).parent.exists():
             try:
-                if t.parent.exists() and (t != targets[-1] or len(targets) == 1 or backup.relation(self.db, t) in ("none", "device_newer", "same")):
-                    backup.save(self.db, self.paths.blobs, t)
-            except (OSError, CortexaError, RuntimeError):
-                continue
+                how = backup.relation(self.db, Path(drive))
+                if how in ("none", "device_newer"):
+                    backup.save(self.db, self.paths.blobs, Path(drive))
+                elif how != "same":
+                    problems.append("The world on the drive has moved on separately, so it was not replaced. Choose under Settings, Portable drive.")
+            except (OSError, CortexaError, RuntimeError, sqlite3.Error) as e:
+                problems.append(f"Your world could not be saved to the drive: {getattr(e, 'message', e)}")
+        self.paths.save_config(closing_problem=" ".join(problems) or None)
 
     _program: int | None = None
 
@@ -332,7 +343,7 @@ class Setup:
                             self.s.names.install(lambda f, t, w=w: report(f, t, w))
                         case "cover":
                             self.s.cover.install(lambda f, t, w=w: report(f, t, w))
-                except (CortexaError, OSError) as e:
+                except Exception as e:  # one part failing, for whatever reason, must not keep the others away
                     failures.append(f"{x['name']}: {getattr(e, 'message', e)}")
                 done += w
             self.error = "; ".join(failures)
@@ -368,7 +379,7 @@ class Setup:
             try:
                 work(e, step)
                 shares[e["id"]] = 1.0
-            except (CortexaError, OSError) as x:
+            except Exception as x:
                 problems.append(f"{e['title']} ({getattr(x, 'message', x)})")
             finally:
                 going.pop(e["id"], None)

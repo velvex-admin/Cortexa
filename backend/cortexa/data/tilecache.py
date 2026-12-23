@@ -76,7 +76,7 @@ class TileCache:
             self._c.execute("BEGIN")
             self._c.executemany("DELETE FROM tile WHERE rowid=?", gone)
             self._c.execute("COMMIT")
-        self._c.execute("PRAGMA incremental_vacuum")
+        self._c.execute("PRAGMA incremental_vacuum").fetchall()  # each step frees one page, so all of them must be taken
         self._c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 
     def set_cap(self, cap: int) -> None:

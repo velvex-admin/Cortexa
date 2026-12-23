@@ -12,7 +12,7 @@ run rules       python tools/check_governance.py
 run layers      lint-imports
 run engine      engine
 run interface   web
-run registry    py tests/backend/test_registry.py tests/backend/test_storage.py tests/backend/test_twins.py tests/backend/test_remote.py
+run registry    py tests/backend/test_registry.py tests/backend/test_storage.py tests/backend/test_twins.py tests/backend/test_remote.py tests/backend/test_missions.py
 run jobs        py tests/backend/test_jobs.py
 run flight      py tests/backend/test_flight.py tests/backend/test_stress.py
 run sky         py tests/backend/test_sky.py

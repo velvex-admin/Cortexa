@@ -36,7 +36,7 @@ class BlobStore:
                 os.fsync(out.fileno())
             digest = h.hexdigest()
             target = self.path(digest)
-            if not target.exists():
+            if not target.exists() or target.stat().st_size != size:  # a cut-off file must not pass for the real one
                 target.parent.mkdir(parents=True, exist_ok=True)
                 tmp.replace(target)
                 target.chmod(0o444)

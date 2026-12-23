@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import fcntl
 import os
 import secrets
 import sys
@@ -114,7 +115,7 @@ def create_app(root: Path | None = None, port: int = PORT) -> FastAPI:
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
-        return {"name": "Cortexa", "version": __version__, "status": "ok"}
+        return {"name": "Cortexa", "version": __version__, "status": "ok", "since": services.started_at}
 
     app.include_router(routes.router, prefix="/api")
 
@@ -131,17 +132,28 @@ def create_app(root: Path | None = None, port: int = PORT) -> FastAPI:
     return app
 
 
+ALREADY = 75
+
+
 def serve() -> None:
     import uvicorn
 
     port, root = int(os.environ.get("CORTEXA_PORT", PORT)), default_data_root()
+    root.mkdir(parents=True, exist_ok=True)
+    only = (root / "server.lock").open("w")
+    try:
+        fcntl.flock(only, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:  # the icon was clicked twice: the first one is already on its way
+        print("Cortexa is already running with this world.", file=sys.stderr)
+        sys.exit(ALREADY)
+    (root / "server.pid").write_text(str(os.getpid()))
     key = secrets.token_urlsafe(24)
     os.environ["CORTEXA_KEY"] = key
     while True:
-        if problem := apply_pending(root):
-            print(problem, file=sys.stderr)
+        problem = apply_pending(root)
         app = create_app(root, port)
         s: Services = app.state.services
+        s.notice = problem or s.notice
         address = root / "launch.url"
         address.write_text(f"http://localhost:{port}/?key={key}\n")
         address.chmod(0o600)

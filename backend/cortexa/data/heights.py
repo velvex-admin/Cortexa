@@ -22,6 +22,7 @@ from scipy import ndimage
 
 from cortexa.core.errors import NoData, Unavailable
 from cortexa.data import catalogue, downloads, tiling
+from cortexa.core.files import write_whole
 from cortexa.data.alone import Alone
 from cortexa.data.remote import Missing, Remote
 from cortexa.data.tilecache import TileCache
@@ -109,7 +110,7 @@ class Heights:
         else:
             grid = np.frombuffer(data, s["dtype"]).reshape(s["rows"], s["cols"]) * s["scale"]
             grid = np.roll(grid, s["cols"] // 2, axis=1)  # 0–360° becomes −180–180°
-        np.save(out, grid.astype("<f4"))
+        write_whole(out, lambda f: np.save(f, grid.astype("<f4")))
         raw.unlink()
         catalogue.note_installed(self.folder.parent, entry["id"], file=f"terrain/{out.name}", sha256=sha,
                                  bytes=out.stat().st_size)

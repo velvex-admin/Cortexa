@@ -45,9 +45,10 @@ def S(r: Request) -> Services:
 def state(r: Request) -> dict[str, Any]:
     """What the interface needs first."""
     s = S(r)
+    notice, s.notice = s.notice, None
     with s.db.begin() as tx:
         return {
-            "version": __version__, "setup": s.setup.state(), "online": s.remote.enabled,
+            "version": __version__, "notice": notice, "setup": s.setup.state(), "online": s.remote.enabled,
             "projects": projects.listing(tx), "active_project": projects.get_setting(tx, "active_project"),
             "preferences": projects.get_setting(tx, "preferences", {}), "last_backup": projects.get_setting(tx, "last_backup"),
             "verification": projects.get_setting(tx, "verification", {}), "stress_pack": s.stress.installed,
@@ -620,8 +621,7 @@ def update_structure(r: Request, id: str) -> dict[str, Any]:
     with s.db.begin() as tx:
         i = tx.need("installation", id)
         v = tx.need("asset_version", i["version_id"])
-        last = assets.latest(tx, v["asset_id"])
-        assert last
+        last = assets.newest_like(tx, v["id"])
         if last["id"] == v["id"]:
             raise CortexaError("This is already the newest version.")
         site_row = tx.need("site", i["site_id"])

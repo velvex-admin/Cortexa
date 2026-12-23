@@ -47,7 +47,12 @@ class Astronomy:
         spice.kclear()
         self.loaded = []
         for p in kernels.present(self.datasets):
-            spice.furnsh(str(p))
+            try:
+                spice.furnsh(str(p))
+            except spice.exceptions.SpiceyError:  # damaged: put it aside, and it will be fetched again
+                spice.reset()
+                p.replace(p.with_name(p.name + ".broken"))
+                continue
             self.loaded.append(p.name)
         self.manifest = kernels.manifest_hash(self.datasets)
         self._cover.cache_clear()
@@ -105,6 +110,12 @@ class Astronomy:
             if own and p:
                 own = (max(own[0], p[0]), min(own[1], p[1]))
         return (own[0] + 1, own[1] - 1) if own else None
+
+    def known_until(self, id: str) -> float:
+        """The last moment at which this world's position is known."""
+        self._require()
+        span = self.run(self._span, self.body(id))
+        return span[1] if span else -math.inf
 
     def _frame(self, b: Body, et: float) -> str:
         if b.id == "earth":

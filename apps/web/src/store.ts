@@ -58,7 +58,7 @@ export const useGame = create<Game>((set, get) => ({
   say: (text, tone = "plain", action) => {
     const id = next++;
     set({ toasts: [...get().toasts.filter((t) => t.text !== text).slice(-3), { id, text, tone, action }] });
-    setTimeout(() => get().dismiss(id), tone === "bad" ? 9000 : action ? 8000 : 4500);
+    setTimeout(() => get().dismiss(id), tone === "bad" ? 6000 + text.length * 60 : action ? 8000 : 4500);
   },
   dismiss: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
 }));

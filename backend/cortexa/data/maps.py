@@ -18,6 +18,7 @@ from PIL import Image, ImageFilter
 
 from cortexa.core.errors import NoData, NotFound, Unavailable
 from cortexa.data import catalogue, downloads, tiling
+from cortexa.core.files import write_whole
 from cortexa.data.alone import Alone
 from cortexa.data.remote import Missing, Remote
 from cortexa.data.tilecache import TileCache, TilePack
@@ -220,10 +221,7 @@ class Maps:
         """What the coarser layers show here, enlarged."""
         level = min(level, z)
         ax, ay = self._up(z, x, y, z - level)
-        try:
-            got = self.tile(body, "color", level, ax, ay)
-        except Unavailable:
-            return None
+        got = self.tile(body, "color", level, ax, ay)  # when it cannot be reached just now, say so: "nothing here" would be kept for good
         if got is None:
             return self._under(body, z, x, y, level - 1) if level > 0 else None
         im = open_image(got[0]).convert("RGB")
@@ -344,7 +342,7 @@ class Maps:
                     except (Missing, NoData):
                         continue
                     folder.mkdir(parents=True, exist_ok=True)
-                    f.write_bytes(data)
+                    write_whole(f, data)
                     kept = sorted(folder.glob("*.jpg"), key=lambda p: p.stat().st_mtime)
                     for old in kept[:-40]:
                         old.unlink()

@@ -91,8 +91,8 @@ function Drive() {
     setAsking(null);
     try {
       const r = await post<{ restarting?: boolean }>(`/drives/${what}`, { path, replace });
-      if (r.restarting) { game().say("Opening the world from the drive. This window will reload."); setTimeout(() => location.reload(), 6000); }
-      else { game().say("Your world is on the drive. It will be brought up to date each time Cortexa closes.", "good"); await refetch(); }
+      if (r.restarting) { game().say("Opening the world from the drive. This window will reload when it is ready."); }
+      else { game().say("Your world is on the drive. You can unplug it now.", "good"); await refetch(); }
     } catch (e) {
       if (e instanceof Refused && e.status === 409) setAsking({ path, what, text: e.message });
       else game().say(e instanceof Error ? e.message : String(e), "bad");
@@ -103,6 +103,7 @@ function Drive() {
   return (
     <>
       <p>Plug in a USB drive, open the Files app, right-click the drive and choose <b>Share with Linux</b>. Then your whole world can travel with you to any computer that has Cortexa.</p>
+      {data?.in_use ? <p>The drive is brought up to date about a minute after you close the window. To unplug it sooner, save here first.</p> : null}
       {data?.drives.length ? data.drives.map((d) => (
         <article className="drive" key={d.path}>
           <div><b>{d.name}</b><small>{bytes(d.free)} free · {d.world ? `${STATE[d.relation]}, saved ${moment(d.world.saved_at)}` : "No world on it yet"}{d.in_use ? " · in use" : ""}</small></div>

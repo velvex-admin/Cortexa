@@ -34,16 +34,23 @@ def fetch(url: str, target: Path, *, expected: str | None = None, progress: Prog
     target.parent.mkdir(parents=True, exist_ok=True)
     part = target.with_name(target.name + ".part")
     problem: Exception | None = None
+    if not expected:  # without a known fingerprint, a piece from another day could belong to another edition
+        part.unlink(missing_ok=True)
+    edition = ""
     with client(patience) as c:
         for attempt in range(attempts):
             have = part.stat().st_size if part.exists() else 0
             try:
                 headers = {"Range": f"bytes={have}-"} if have else {}
+                if have and edition:
+                    headers["If-Range"] = edition
                 with c.stream("GET", url, headers=headers) as r:
                     if r.status_code == 416:  # the part file is complete or stale
                         part.unlink()
                         continue
                     r.raise_for_status()
+                    tag = r.headers.get("etag", "")
+                    edition = tag if tag.startswith('"') else ""
                     resumed = r.status_code == 206
                     total = int(r.headers.get("content-length") or 0) + (have if resumed else 0)
                     done = have if resumed else 0

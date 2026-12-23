@@ -83,6 +83,20 @@ def latest(tx: Tx, asset_id: str) -> dict[str, Any] | None:
     return tx.need("asset_version", v[0]["id"]) if v else None
 
 
+def _sizes(v: dict[str, Any]) -> dict[str, Any]:
+    return {k: p.get("value") for k, p in ((v.get("recipe") or {}).get("parameters") or {}).items()}
+
+
+def newest_like(tx: Tx, version_id: str) -> dict[str, Any]:
+    """The newest version that continues this one. Every size of a ready-made thing is a version of its own,
+    so there only one of the very same size counts as newer."""
+    v = tx.need("asset_version", version_id)
+    if tx.need("asset", v["asset_id"])["origin"] != "hangar":
+        return latest(tx, v["asset_id"]) or v
+    same = [w for w in tx.rows("asset_version", asset_id=v["asset_id"], order="number", desc=True) if _sizes(w) == _sizes(v)]
+    return same[0] if same else v
+
+
 def file_of(tx: Tx, version_id: str, role: str) -> str | None:
     f = tx.rows("version_file", version_id=version_id, role=role)
     return f[0]["blob_hash"] if f else None

@@ -149,11 +149,14 @@ class Flights:
                      "propellant_left": f["propellant_left"], **{f"loss_{k}": v for k, v in f["losses"].items()}}
             km = rec["setup"]["altitude_m"] / 1000
             summary = (f"Reaches a {km:.0f} km orbit with {f['margin']:,.0f} m/s to spare" if f["reached"]
-                       else f"Falls short of orbit by about {-f['margin']:,.0f} m/s")
+                       else "No path was found, although the rocket still had propellant. That is a limit of this calculation, not of the rocket"
+                       if f.get("gave_up") else f"Falls short of orbit by about {-f['margin']:,.0f} m/s")
         body = rec["lock"]["site"]["body"]
+        early = (f.get("steering") or {}).get("first_stage_burnt")
+        notes = [f"The first stage was let go with {(1 - early) * 100:.0f}% of its propellant unused; burning it all would have thrown the rocket too high."] if early else []
         return records.create(
-            tx, **common, metrics={"headline": head, "orbit": f.get("orbit"), "steering": f.get("steering")},
-            outcome="within_limits" if f["reached"] else "exceeds_limit", summary=summary,
+            tx, **common, warnings=notes, metrics={"headline": head, "orbit": f.get("orbit"), "steering": f.get("steering")},
+            outcome="within_limits" if f["reached"] else "not_converged" if f.get("gave_up") else "exceeds_limit", summary=summary,
             files=self._attach(tx, "flight.json", f),
             event=("flight.flown", {"body": body, "body_name": rec["body_name"], "site": rec["lock"]["site"]["name"],
                                     "site_id": rec["lock"]["site"]["id"], "vehicle": rec["lock"]["vehicle"]["name"]}))
@@ -184,8 +187,7 @@ class Flights:
             vehicle = e["lock"].get("vehicle")
             version = vehicle["version_id"] if vehicle else None
             if newest and vehicle:
-                last = assets.latest(tx, vehicle["asset_id"])
-                version = last["id"] if last else version
+                version = assets.newest_like(tx, vehicle["version_id"])["id"]
         s = e["setup"]
         if e["kind"] == "launch":
             return self.launch(site_id=overrides.get("site_id") or e["site_id"], version_id=version, et=overrides.get("et") or s["et"],

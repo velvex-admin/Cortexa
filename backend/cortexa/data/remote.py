@@ -13,15 +13,18 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from cortexa.core.errors import Unavailable
+from cortexa.core.errors import CortexaError, Unavailable
 from cortexa.data.downloads import AGENT
 
 PER_HOST = 10  # about what one browser window showing the same maps would use
 ROOMY = {"s3.amazonaws.com": 24, "elevation-tiles-prod.s3.amazonaws.com": 24}  # storage built for many readers
 
 
-class Missing(Exception):
+class Missing(CortexaError):
     """The provider answered: there is nothing here."""
+
+    def __init__(self, message: str = "The provider has nothing at that address.") -> None:
+        super().__init__(message)
 
 
 @dataclass(frozen=True)

@@ -3,7 +3,7 @@ import { Globe2, Play, RotateCw } from "lucide-react";
 import { Bench, type TankSkin } from "@cortexa/engine";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { attempt, playFlight, refresh, runTest, showJourney } from "./actions";
-import { type Job, type Test, type TestRow, get, post, query } from "./api";
+import { type Job, type Test, type TestRow, get, post } from "./api";
 import { distance, mass, moment, num, span, speed, toDate, toEt } from "./format";
 import { game, useGame } from "./store";
 import { Button, Empty, Label, Line, Row, Slider } from "./ui";
@@ -290,4 +290,3 @@ function Compare({ ids, onBack }: { ids: string[]; onBack: () => void }) {
   );
 }
 interface Diff { key: string; values: unknown[]; same: boolean }
-void query;

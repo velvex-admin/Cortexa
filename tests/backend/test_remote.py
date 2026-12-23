@@ -110,3 +110,50 @@ def test_waiting_for_the_same_thing_has_an_end():
     with alone("a"):
         pass
     assert done and not alone._held
+
+
+def test_a_hiccup_leaves_no_hole_in_the_map(tmp_path, monkeypatch):
+    """The coarse layer could not be reached for a moment; afterwards the fine tile must appear."""
+    from PIL import Image
+
+    from cortexa.data.maps import Maps
+    from cortexa.data.tilecache import TileCache
+
+    r = Remote()
+    m = Maps(tmp_path / "d", TileCache(tmp_path / "t.sqlite"), r)
+    down = {"yes": True}
+    fine = Image.effect_noise((256, 256), 40).convert("RGB")
+
+    def source(e, z, x, y):
+        if "ctx" not in e["id"] and down["yes"]:
+            raise Unavailable("503")
+        return fine
+
+    monkeypatch.setattr(m, "_source", source)
+    monkeypatch.setattr(m, "_window", lambda e, z, x, y: source(e, z, x, y))
+    with pytest.raises(Unavailable):
+        m.tile("mars", "color", 9, 400, 200)
+    down["yes"] = False
+    got = m.tile("mars", "color", 9, 400, 200)
+    assert got and got[0][:2] == b"\xff\xd8"
+    r.close()
+
+
+def test_a_piece_from_another_edition_is_not_continued(tmp_path, host):
+    from cortexa.data import downloads
+
+    (tmp_path / "f.part").write_bytes(b"an older edition")
+    downloads.fetch(host + "/fine", tmp_path / "f")
+    assert (tmp_path / "f").read_bytes() == b"here it is"
+
+
+def test_a_full_disk_leaves_no_half_file(tmp_path):
+    from cortexa.core.files import write_whole
+
+    def half(f):
+        f.write(b"half")
+        raise OSError(28, "No space left on device")
+
+    with pytest.raises(OSError):
+        write_whole(tmp_path / "grid.npy", half)
+    assert not list(tmp_path.iterdir())

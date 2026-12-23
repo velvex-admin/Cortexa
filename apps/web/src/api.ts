@@ -66,6 +66,7 @@ export interface AppState {
   last_backup: { at: string; target: string } | null;
   verification: { flight?: boolean; flight_results?: Check[]; stress?: boolean; stress_results?: unknown };
   stress_pack: boolean;
+  notice: string | null;
 }
 export interface Check { name: string; source: string; got: number; expected: number; error: number; tolerance: number; ok: boolean }
 export interface SiteRow { id: string; project_id: string; name: string; body: string; latitude: number; longitude: number; elevation: number | null; claimed_at: string }

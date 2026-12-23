@@ -52,7 +52,7 @@ def fly(inputs: dict[str, Any], progress: Progress) -> dict[str, Any]:
     }
     if f.impossible:
         return out
-    out |= {"margin": f.margin, "propellant_left": f.left_over, "max_q": f.max_q, "max_g": f.max_g, "losses": f.losses,
+    out |= {"gave_up": f.gave_up, "margin": f.margin, "propellant_left": f.left_over, "max_q": f.max_q, "max_g": f.max_g, "losses": f.losses,
             "duration": f.duration, "steering": f.steering}
     ref = r0 - site["elevation"]
     if f.orbit:
@@ -91,7 +91,7 @@ def _paths(f: ascent.Flight, inputs: dict[str, Any], here: np.ndarray, centric: 
     pos, vel = turn @ (out_dir * final_r), turn @ (out_dir * vr + fwd * vh)
     gm = inputs["body"]["gm"]
     if f.reached and f.first_orbit:
-        half = math.pi * math.sqrt(f.first_orbit.a**3 / gm)
+        half = _to_the_top(gm, f.first_orbit.a, f.first_orbit.e, final_r, vr)
         coast = np.linspace(0, half, 60)
         climb = orbits.kepler(gm, pos, vel, coast)
         n = np.cross(pos, vel)
@@ -111,6 +111,17 @@ def _paths(f: ascent.Flight, inputs: dict[str, Any], here: np.ndarray, centric: 
         stop = int(np.argmax(under)) if under.any() else len(fall)
         out |= {"coast": np.round(fall[:stop + 1], 1).tolist(), "coast_seconds": float(times[min(stop, 399)]), "falls_back": bool(under.any())}
     return out
+
+
+def _to_the_top(gm: float, a: float, e: float, r: float, vr: float) -> float:
+    """Seconds from here to the highest point of the orbit."""
+    pace = math.sqrt(a**3 / gm)
+    if e < 1e-6:
+        return math.pi * pace
+    ea = math.acos(max(-1.0, min(1.0, (1 - r / a) / e)))
+    if vr < 0:
+        ea = 2 * math.pi - ea
+    return ((math.pi - (ea - e * math.sin(ea))) % (2 * math.pi)) * pace
 
 
 # -- journeys between worlds ----------------------------------------------------------
@@ -143,12 +154,17 @@ def _between(inputs: dict[str, Any], astro: Astronomy, progress: Progress) -> di
     span = float(inputs.get("span_s") or min(synodic * 1.05, 6 * 365.25 * DAY))
     half = math.pi * math.sqrt(((a.orbit + b.orbit) / 2) ** 3 / gm)
     nd, nt = 180, 110
+    # the slow way to the outer planets would arrive after the positions run out: look only as far as they reach
+    known = min(astro.known_until(a.id), astro.known_until(b.id)) - DAY
+    span = min(span, known - start - half * 0.45)
+    if span <= 0:
+        raise NoData("The positions of these worlds are not known that far ahead.")
     leave = start + np.linspace(0, span, nd)
     fly_for = half * np.linspace(0.45, 1.75, nt)
     progress(0.05, "Reading the positions of both worlds")
     try:
         pa = np.array([astro.state(a.id, float(t), centre) for t in leave])
-        grid = np.linspace(leave[0] + fly_for[0], leave[-1] + fly_for[-1], 500)
+        grid = np.linspace(leave[0] + fly_for[0], min(leave[-1] + fly_for[-1], known), 500)
         from scipy.interpolate import CubicHermiteSpline
 
         states = np.array([astro.state(b.id, float(t), centre) for t in grid])
@@ -156,7 +172,8 @@ def _between(inputs: dict[str, Any], astro: Astronomy, progress: Progress) -> di
     except NoData as e:
         raise NoData("The positions of these worlds are not known that far ahead.") from e
     arrive = leave[:, None] + fly_for[None, :]
-    pb, vb = spline(arrive), spline(arrive, 1)
+    too_late = arrive > known
+    pb, vb = spline(np.minimum(arrive, known)), spline(np.minimum(arrive, known), 1)
     progress(0.3, "Trying departure dates")
     r1 = np.repeat(pa[:, None, :3], nt, 1).reshape(-1, 3)
     va = np.repeat(pa[:, None, 3:], nt, 1).reshape(-1, 3)
@@ -166,6 +183,7 @@ def _between(inputs: dict[str, Any], astro: Astronomy, progress: Progress) -> di
     first = orbits.burn_from_parking(ca["gm"], ra, out_speed)
     second = orbits.burn_from_parking(cb["gm"], rb, in_speed)
     total = np.where(np.isfinite(first + second), first + second, np.inf).reshape(nd, nt)
+    total[too_late] = np.inf
     if not np.isfinite(total).any():
         raise CortexaError("No path was found in that span of time.")
     i, j = np.unravel_index(int(np.argmin(total)), total.shape)
@@ -176,6 +194,7 @@ def _between(inputs: dict[str, Any], astro: Astronomy, progress: Progress) -> di
         dd = np.clip(t0 + np.linspace(-1, 1, 9) * sd, start, None)
         ff = np.maximum(tf + np.linspace(-1, 1, 9) * st, half * 0.2)
         for d in dd:
+            ff = np.minimum(ff, known - d)
             sa = astro.state(a.id, float(d), centre)
             sb = np.array([astro.state(b.id, float(d + x), centre) for x in ff])
             w1, w2 = orbits.lambert(gm, np.repeat(sa[None, :3], 9, 0), sb[:, :3], ff)
@@ -210,6 +229,7 @@ def _to_moon(inputs: dict[str, Any], astro: Astronomy, progress: Progress) -> di
     cp, rp = _depth(astro, planet.id)
     cm, rm = _depth(astro, moon.id)
     gm, start = cp["gm"], float(inputs["earliest_et"])
+    outward = planet.id == a.id
     straight = math.pi * math.sqrt(((rp + moon.orbit) / 2) ** 3 / gm)
     v_park = orbits.circular_speed(gm, rp)
     best = None
@@ -218,7 +238,11 @@ def _to_moon(inputs: dict[str, Any], astro: Astronomy, progress: Progress) -> di
         progress(k / 60, "Trying departure times")
         for share in np.linspace(0.62, 1.0, 14):
             f = straight * share
-            m = astro.state(moon.id, float(leave + f), planet.id)
+            if outward:
+                m = astro.state(moon.id, float(leave + f), planet.id)
+            else:  # the way back is the way there with time running backwards, from where the moon is on leaving
+                m = np.array(astro.state(moon.id, float(leave), planet.id))
+                m[3:] *= -1
             dist = float(np.linalg.norm(m[:3]))
             sol = _reach(gm, rp, dist, f)
             if sol is None:
@@ -243,14 +267,13 @@ def _to_moon(inputs: dict[str, Any], astro: Astronomy, progress: Progress) -> di
     _, leave, f, r1, v1, one, two, inf = best
     times = np.linspace(0, f, 200)
     path = orbits.kepler(gm, r1, v1, times)
-    outward = planet.id == a.id
-    if not outward:  # the way back costs the same; the path is mirrored in time
+    if not outward:
         path, one, two = path[::-1], two, one
     return {
         "origin": a.id, "target": b.id, "centre": planet.id, "depart_et": leave, "arrive_et": leave + f, "flight_s": f,
         "first_burn": one, "second_burn": two, "leave_speed": 0.0, "arrive_speed": inf,
         "path": np.round(path, 0).tolist(), "path_times": (leave + times).tolist(),
-        "parking_m": [rp, rm] if outward else [rm, rp], "chart": None, "approximate": not outward,
+        "parking_m": [rp, rm] if outward else [rm, rp], "chart": None,
     }
 
 

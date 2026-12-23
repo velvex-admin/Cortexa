@@ -382,3 +382,14 @@ export async function openProject(id: string, move = true): Promise<void> {
 }
 
 export type { AppState, HangarItem };
+
+/** The server is opening another world and starts itself again: load the page anew once the new one answers. */
+export async function reloadWhenReady(): Promise<void> {
+  const since = async (): Promise<string | null> => fetch("/api/health", { cache: "no-store" }).then(async (r) => ((await r.json()) as { since: string }).since, () => null);
+  const before = await since();
+  for (let i = 0; i < 900; i++) {
+    await new Promise((r) => setTimeout(r, 700));
+    const now = await since();
+    if (now && now !== before) return location.reload();
+  }
+}

@@ -8,14 +8,19 @@ Through the air the rocket tips over once and then follows its own path (a gravi
 it, the last stage steers by powered explicit guidance, the method the Space Shuttle used. How far
 to tip over, and how low to level out, is found by trying many paths at once and closing in on
 the best. The rocket levels out at that lowest point, coasts half a turn up to the wanted height,
-and makes one more burn there to round the orbit off.
+and makes one more burn there to round the orbit off. An earlier stage that can finish alone does so,
+and one that would overshoot is let go early.
+
+Where there is no air worth the name, a second method competes with the first: burn at a low slant until
+the arc ahead is as high as the wanted orbit, coast up to its top, and burn again there. On the smallest
+worlds, where orbit is reached within seconds, it is the only one that works.
 """
 
 from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -66,6 +71,33 @@ class Rocket:
             m -= s.propellant + s.dry
         return total
 
+    def left_after(self, used: float) -> float:
+        """Speed the rocket can still gain once `used` kilograms of propellant are gone."""
+        total, m = 0.0, self.mass
+        for s in self.stages:
+            burnt = min(max(used, 0.0), s.propellant)
+            used -= burnt
+            m -= burnt
+            rest = s.propellant - burnt
+            total += rocket_equation(s.isp_vac, m, m - rest) if rest > 0 else 0.0
+            m -= rest + s.dry
+        return total
+
+    def spend(self, used: float, speed: float) -> float:
+        """Propellant gone in all after gaining `speed` more."""
+        m, gone = self.mass, 0.0
+        for s in self.stages:
+            burnt = min(max(used - gone, 0.0), s.propellant)
+            m -= burnt
+            rest = s.propellant - burnt
+            can = rocket_equation(s.isp_vac, m, m - rest) if rest > 0 else 0.0
+            if speed <= can:
+                return gone + burnt + m * (1 - math.exp(-speed / (s.isp_vac * G0)))
+            speed -= can
+            gone += s.propellant
+            m -= rest + s.dry
+        return gone
+
     @staticmethod
     def from_facts(f: dict[str, Any], payload: float | None = None) -> Rocket:
         return Rocket(
@@ -98,6 +130,7 @@ class Flight:
     duration: float = 0.0
     steering: dict[str, float] = field(default_factory=dict)
     first_orbit: Elements | None = None  # before the last burn that rounds it off
+    gave_up: bool = False  # no path was found although there was propellant left: says nothing about the rocket
 
 
 def _drag(mach: np.ndarray) -> np.ndarray:
@@ -126,17 +159,22 @@ class _Air:
                 np.where(on, np.exp(np.interp(h, self.h, self.log_p)), 0), np.interp(h, self.h, self.sound))
 
 
+THIN = 50.0  # pascals at the ground: below this the air does not steer a rocket
+
+
 def _fly(rocket: Rocket, pad: Pad, air: _Air, target_r: float, azimuth: float, p: np.ndarray, dt: float,
-         keep: bool) -> dict[str, Any]:
+         keep: bool, hop: bool = False) -> dict[str, Any]:
     """Fly many steering choices together. p: (n, 3) = degrees of tip-over near the ground, degrees
-    of extra climb held after leaving the air until guidance takes over, and the radius to level out at."""
+    of extra climb held after leaving the air until guidance takes over, and the radius to level out at.
+
+    For a hop, p is the slant (degrees above level) at the beginning and at the end of the burn; the third is unused."""
     n = len(p)
     r, s = np.full(n, pad.radius), np.zeros(n)
     vr, vt = np.zeros(n), np.full(n, pad.ground_speed * math.sin(azimuth))
     vc = np.full(n, pad.ground_speed * math.cos(azimuth))
     air_t, air_c = pad.ground_speed * math.sin(azimuth), pad.ground_speed * math.cos(azimuth)
     area = math.pi * rocket.diameter**2 / 4 * rocket.drag
-    low_r = p[:, 2]
+    low_r = np.full(n, target_r) if hop else p[:, 2]
     goal = -pad.gm / (low_r + target_r)
     v_low = np.sqrt(2 * (pad.gm / low_r + goal))
     done, crashed = np.zeros(n, bool), np.zeros(n, bool)
@@ -145,9 +183,13 @@ def _fly(rocket: Rocket, pad: Pad, air: _Air, target_r: float, azimuth: float, p
     max_q, max_g = np.zeros(n), np.zeros(n)
     free = np.full(n, np.inf)  # when each path leaves the thick air
     log: list[tuple[Any, ...]] = []
-    has_air = air.top > 0
+    has_air = air.top > 0 and atmosphere.air(pad.body, pad.height).pressure > THIN
     kick = np.radians(p[:, 0])
     rise = 12.0 if has_air else 6.0  # seconds of straight climb at an ordinary pace
+    whole = circular_speed(pad.gm, target_r)
+    if hop:  # clear the tower, no more: on a small world every second counts
+        push = rocket.stages[0].thrust_vac / rocket.mass - pad.gm / pad.radius**2
+        rise = min(math.sqrt(2 * 40 / push), 12.0, 0.2 * whole / push)
     t, m_top = 0.0, rocket.mass
 
     def deriv(r, vr, vt, vc, m, pitch, side, thrust_vac, exit_area):
@@ -169,6 +211,18 @@ def _fly(rocket: Rocket, pad: Pad, air: _Air, target_r: float, azimuth: float, p
     guided = np.zeros(n, bool)
     last_index = len(rocket.stages) - 1
     dv_left = rocket.ideal_speed()
+    # a stage steers itself into orbit if it is the last one, or strong enough to do it alone
+    alone, m_now = [], rocket.mass
+    for st in rocket.stages:
+        alone.append(rocket_equation(st.isp_vac, m_now, m_now - st.propellant) > 1.3 * float(v_low.max()))
+        m_now -= st.propellant + st.dry
+    alone[last_index] = True
+
+    def arc(r, vr, vt, vc):
+        """One over the height of the top of the arc: it falls steadily as speed is gained, even through escape."""
+        v2 = vt**2 + vc**2
+        en = (vr**2 + v2) / 2 - pad.gm / r
+        return -2 * en / (pad.gm * (1 + np.sqrt(np.maximum(0, 1 + 2 * en * r**2 * v2 / pad.gm**2))))
 
     def guide(r, vr, vh, m, thrust, flow, elapsed):
         """One pass of powered explicit guidance towards level flight at the low point of the orbit."""
@@ -226,7 +280,11 @@ def _fly(rocket: Rocket, pad: Pad, air: _Air, target_r: float, azimuth: float, p
             # straight up, then tip over, then follow the path through the air, then a held climb
             pitch = np.where(t < rise + 14, math.pi / 2 - kick * np.clip((t - rise) / 10, 0, 1), np.clip(path, -0.3, math.pi / 2))
             pitch = np.where(np.isinf(free), pitch, np.clip(np.arctan2(vr, vh) + np.radians(p[:, 1]), -0.3, 1.45))
-            if flow and stage == last_index:
+            if hop:
+                gained = np.clip(np.sqrt(vr**2 + vt**2 + vc**2) / whole, 0, 1)
+                slant = np.radians(p[:, 0] + (p[:, 1] - p[:, 0]) * gained)
+                pitch = math.pi / 2 + (slant - math.pi / 2) * min(1.0, max(0.0, (t - rise) / max(rise, 1e-3)))
+            elif flow and alone[stage]:
                 ready = ~np.isinf(free) | (has_air & (t > rise + 60) & (h > 0.5 * air.top))
                 if ready.any():
                     if fresh:
@@ -238,6 +296,9 @@ def _fly(rocket: Rocket, pad: Pad, air: _Air, target_r: float, azimuth: float, p
             to_go = dv_left + (thrust / flow * math.log(m / m_top) if flow else 0)
             side = -np.arcsin(np.clip(vc / max(to_go * 0.55, 200), -0.45, 0.45)) if abs(air_c) > 1 else np.zeros(n)
             side = np.where(t < rise + 14, 0, side)
+            if hop:  # the ground's own sideways speed can be a good part of the whole on a small world
+                still = np.maximum(whole - np.sqrt(vr**2 + vt**2), 0.12 * whole)
+                side = np.zeros(n) if t < rise else -np.arcsin(np.clip(vc / (still * 0.55), -0.7, 0.7))
             if keep:
                 x = deriv(r, vr, vt, vc, m, pitch, side, thrust, exit_area)
                 log.append((t, float(h[0]), float(s[0]), float(vr[0]), float(vt[0]), float(vc[0]), float(x[7][0]), m,
@@ -259,6 +320,10 @@ def _fly(rocket: Rocket, pad: Pad, air: _Air, target_r: float, azimuth: float, p
             # stop exactly when the orbit has the wanted size
             hit = going & (energy >= goal)
             part = np.where(hit, np.clip((goal - before) / np.maximum(energy - before, 1e-9), 0, 1), 1)
+            if hop:
+                u0, u1 = arc(r, vr, vt, vc), arc(new_r, nr, nt, nc)
+                hit = going & (u1 <= 1 / target_r) & (t > rise)
+                part = np.where(hit, np.clip((u0 - 1 / target_r) / np.maximum(u0 - u1, 1e-30), 0, 1), 1)
             w = np.where(going, part, 0)
             s = s + w * d_t * vt / r
             if flow:
@@ -318,8 +383,32 @@ def launch(rocket: Rocket, pad: Pad, *, altitude: float, inclination: float | No
     if lift < 1.03:
         why = (f"The engines push {lift * 100:.0f}% of the rocket's weight here, so it cannot leave the ground.")
         return Flight(False, why, max_g=lift)
+    thin = not air.top or p0 < THIN
+    found = [_search(rocket, pad, air, target_r, azimuth, inclination, altitude, level_out, seed, progress)]
+    if thin:
+        found.append(_search_hop(rocket, pad, air, target_r, azimuth, inclination, seed, progress))
+    if not any(f.reached for f in found) and len(rocket.stages) > 1:
+        # the lower stage throws the rocket past the wanted orbit: let it go early
+        one = rocket.stages[0]
+        for share in (0.85, 0.7, 0.55, 0.4, 0.25, 0.12):
+            early = replace(rocket, stages=(replace(one, dry=one.dry + one.propellant * (1 - share), propellant=one.propellant * share), *rocket.stages[1:]))
+            f = _search(early, pad, air, target_r, azimuth, inclination, altitude, level_out, seed, progress)
+            f.steering["first_stage_burnt"] = share
+            found.append(f)
+            if f.reached:
+                break
+    best = max(found, key=lambda f: (f.reached, f.margin))
+    if not best.reached:
+        # out of propellant is an answer; a path not found while plenty was left is not
+        best.gave_up = best.left_over > 0.03 * sum(st.propellant for st in rocket.stages)
+    return best
+
+
+def _search(rocket: Rocket, pad: Pad, air: _Air, target_r: float, azimuth: float, inclination: float, altitude: float,
+            level_out: float, seed: int, progress: Callable[[float, str], None]) -> Flight:
+    """Climb, level out at the low point, and coast half a turn up."""
     rng = np.random.default_rng(seed)
-    has_air = air.top > 0
+    has_air = air.top > 0 and atmosphere.air(pad.body, pad.height).pressure > THIN
     base = pad.radius - pad.height
     low = np.array([0.1 if has_air else 5.0, -12.0, base + min(level_out, altitude)])
     high = np.array([30.0 if has_air else 88.0, 40.0, target_r])
@@ -343,24 +432,56 @@ def launch(rocket: Rocket, pad: Pad, *, altitude: float, inclination: float | No
     return _result(o, rocket, pad, target_r, floor, azimuth, inclination, best, burn_all)
 
 
+def _search_hop(rocket: Rocket, pad: Pad, air: _Air, target_r: float, azimuth: float, inclination: float, seed: int,
+                progress: Callable[[float, str], None]) -> Flight:
+    """Burn at a slant, coast to the top of the arc, burn again there."""
+    rng = np.random.default_rng(seed)
+    low, high = np.array([0.5, -25.0, 0.0]), np.array([80.0, 60.0, 1.0])
+    whole = circular_speed(pad.gm, target_r)
+    first = rocket.stages[0]
+    dt = float(np.clip(1.4 * whole / (first.thrust_vac / rocket.mass) / 160, 1e-4, 2.0))
+    burn_all = sum(s.propellant for s in rocket.stages)
+    lefts = rocket.ideal_speed()
+    table = np.linspace(0, burn_all, 400)
+    speeds = lefts - np.array([rocket.left_after(float(u)) for u in table])  # speed given for propellant used
+
+    def score(o: dict[str, Any]) -> np.ndarray:
+        vh2 = o["vt"] ** 2 + o["vc"] ** 2
+        top = np.sqrt(vh2) * o["r"] / target_r  # speed left at the top of the arc
+        cost = (np.interp(o["used"], table, speeds) + np.abs(whole - top)) / whole
+        return cost + np.where(o["done"], 0, 100) + np.where(o["crashed"], 500, 0) + np.where(o["vr"] < 0, 50, 0)
+
+    pool = low + (high - low) * rng.random((300, 3))
+    best, best_score = pool[0], math.inf
+    for i in range(6):
+        sc = score(_fly(rocket, pad, air, target_r, azimuth, pool, dt, False, hop=True))
+        order = np.argsort(sc)
+        if sc[order[0]] < best_score:
+            best, best_score = pool[order[0]].copy(), float(sc[order[0]])
+        elite = np.vstack([pool[order[:16]], best])
+        pool = np.clip(np.vstack([best[None], elite.mean(0) + (elite.std(0) * 1.2 + (high - low) * 0.001) * rng.standard_normal((99, 3))]), low, high)
+        progress((i + 1) / 7, "Trying short hops")
+    o = _fly(rocket, pad, air, target_r, azimuth, best[None], dt, True, hop=True)
+    return _result(o, rocket, pad, target_r, -math.inf, azimuth, inclination, best, burn_all, hop=True)
+
+
 def _result(o: dict[str, Any], rocket: Rocket, pad: Pad, target_r: float, floor: float, azimuth: float,
-            inclination: float, steering: np.ndarray, burn_all: float) -> Flight:
+            inclination: float, steering: np.ndarray, burn_all: float, hop: bool = False) -> Flight:
     r, vr = float(o["r"][0]), float(o["vr"][0])
     vh = math.hypot(float(o["vt"][0]), float(o["vc"][0]))
     # the finished orbit, in a frame where x is up and y is along the track
     first_orbit = elements_in_plane(pad.gm, r, vr, vh, inclination)
-    last = rocket.stages[-1]
-    empty = rocket.payload + last.dry
-    left = min(burn_all - float(o["used"][0]), last.propellant)
+    used = float(o["used"][0])
+    left = burn_all - used
     round_off = 0.0
     orbit = first_orbit
     reached = False
-    if o["done"][0] and first_orbit.periapsis >= floor:
+    if o["done"][0] and not o["crashed"][0] and (vr >= 0 if hop else first_orbit.periapsis >= floor):
         round_off = abs(circular_speed(pad.gm, target_r) - math.sqrt(max(0.0, pad.gm * (2 / target_r - 1 / first_orbit.a))))
-        margin = rocket_equation(last.isp_vac, empty + left, empty) - round_off
+        margin = rocket.left_after(used) - round_off
         reached = margin >= 0
         if reached:
-            left = empty * math.exp(margin / (last.isp_vac * G0)) - empty
+            left = burn_all - rocket.spend(used, round_off)
             orbit = Elements(target_r, 0.0, inclination, 0.0, target_r, target_r, 2 * math.pi * math.sqrt(target_r**3 / pad.gm))
     else:
         need = math.sqrt(max(0.0, 2 * (pad.gm / r - pad.gm / (2 * target_r))))
@@ -376,7 +497,7 @@ def _result(o: dict[str, Any], rocket: Rocket, pad: Pad, target_r: float, floor:
     f = Flight(reached, "", samples, orbit, max(0.0, left), margin, float(o["max_q"][0]), float(o["max_g"][0]),
                dict(zip(("gravity", "drag", "steering"), (float(x[0]) for x in o["loss"]), strict=True)), end,
                {"azimuth": math.degrees(azimuth), "tip_over": float(steering[0]), "held_climb": float(steering[1]),
-                "level_out_height": float(steering[2]) - (pad.radius - pad.height), "round_off": round_off})
+                "level_out_height": (r if hop else float(steering[2])) - (pad.radius - pad.height), "round_off": round_off, "hop": float(hop)})
     f.samples["final"] = [r, vr, vh, float(o["s"][0])]
     f.first_orbit = first_orbit
     return f

@@ -30,6 +30,46 @@ def test_the_map_store_forgets_the_oldest_first(tmp_path):
     assert c._total <= 100_000 and c.get("a", 9, 299, 0)
 
 
+def test_lowering_the_limit_really_frees_the_disk(tmp_path):
+    from cortexa.data.tilecache import TileCache
+
+    f = tmp_path / "t.sqlite"
+    c = TileCache(f, cap=50_000_000)
+    for i in range(400):
+        c.put("a", 9, i, 0, bytes(50_000), "image/webp")
+    c._c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    before = f.stat().st_size
+    c.set_cap(2_000_000)
+    assert before > 20_000_000 and f.stat().st_size < 2_500_000
+
+
+def test_a_cut_off_stored_file_is_replaced(tmp_path, db, project):
+    """A full disk once left a short file under a real name, and it was trusted ever after."""
+    from cortexa.core.settings import Paths
+    from cortexa.registry import backup
+    from cortexa.registry.store import BlobStore
+
+    paths = Paths(tmp_path / "w")
+    paths.create()
+    store = BlobStore(paths.blobs)
+    with db.begin() as tx:
+        h = store.put(tx, b"a whole file" * 1000, "text/plain")
+    backup.save(db, paths.blobs, tmp_path / "usb")
+    other = Paths(tmp_path / "other")
+    other.create()
+    cut = other.blobs / h[:2] / h[2:4] / h
+    cut.parent.mkdir(parents=True)
+    cut.write_bytes(b"a whole")
+    backup.restore(tmp_path / "usb", other)
+    assert BlobStore(other.blobs).verify(h)
+    # and damage on the drive is repaired by a save the owner asks for
+    bad = tmp_path / "usb" / "files" / h[:2] / h
+    bad.write_bytes(bytes(bad.stat().st_size))
+    assert not backup.verify(tmp_path / "usb")["ok"]
+    backup.save(db, paths.blobs, tmp_path / "usb", thorough=True)
+    assert backup.verify(tmp_path / "usb")["ok"]
+
+
 def test_a_damaged_map_store_starts_again(tmp_path):
     from cortexa.data.tilecache import TileCache
 

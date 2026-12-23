@@ -68,7 +68,7 @@ class Drives:
         if rel in ("drive_newer", "diverged", "other"):  # never throw a world away: set it aside first
             aside = folder.with_name(f"{FOLDER} set aside {datetime.now(UTC).strftime('%Y-%m-%d %H%M%S')}")
             folder.rename(aside)
-        m = backup.save(self.s.db, self.s.paths.blobs, folder)
+        m = backup.save(self.s.db, self.s.paths.blobs, folder, thorough=True)
         self.s.paths.save_config(drive_world=str(folder))
         return {**m, "relation": "same"}
 
@@ -93,26 +93,38 @@ class Drives:
 
 
 def apply_pending(root: Path) -> str | None:
-    """Before the database is opened: swap in the world chosen last time, keeping the old one."""
+    """Before the database is opened: swap in the world chosen last time, keeping the old one.
+
+    Every step can be cut off by a power failure and is then taken up again at the next start. The present world
+    is not moved until the new one lies beside it, complete and checked.
+    """
     note = root / PENDING
     if not note.exists():
         return None
-    source = Path(json.loads(note.read_text())["from"])
-    note.unlink()
     paths = Paths(root)
-    aside = paths.backups / f"set-aside-{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
-    aside.mkdir(parents=True)
-    moved = []
-    for p in [*paths.db.parent.glob("cortexa.sqlite*")]:
-        p.rename(aside / p.name)
-        moved.append(p)
     try:
-        backup.restore(source, paths)
-    except Exception as e:
-        for p in paths.db.parent.glob("cortexa.sqlite*"):
-            p.unlink()
-        for p in moved:
-            (aside / p.name).rename(p)
-        return f"The world on the drive could not be opened: {e}"
+        order = json.loads(note.read_text())
+        source = Path(order["from"])
+    except (OSError, ValueError, KeyError):
+        note.unlink()
+        return None
+    staged = paths.db.with_name("incoming.sqlite")
+    if "aside" not in order:
+        try:
+            staged, _ = backup.stage(source, paths)
+        except Exception as e:
+            note.unlink()
+            return f"The world on the drive could not be opened, so this computer kept its own: {getattr(e, 'message', e)}"
+        order["aside"] = f"set-aside-{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
+        tmp = note.with_suffix(".part")
+        tmp.write_text(json.dumps(order))
+        os.replace(tmp, note)
+    if staged.exists():
+        aside = paths.backups / order["aside"]
+        aside.mkdir(parents=True, exist_ok=True)
+        for p in sorted(paths.db.parent.glob("cortexa.sqlite*"), reverse=True):  # the main file last
+            os.replace(p, aside / p.name)
+        os.replace(staged, paths.db)
     paths.save_config(drive_world=str(source))
+    note.unlink()
     return None

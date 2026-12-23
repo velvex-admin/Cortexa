@@ -31,30 +31,22 @@ if [ -x "$HOME_DIR/.pixi/envs/default/bin/python" ]; then need=$NEED_UPDATE_MB; 
 note "$free_mb MB are free; about $need MB are used while installing."
 [ "$free_mb" -ge "$need" ] || stop "There is not enough free space. Nothing was changed. On a Chromebook: Settings, Linux, Disk size."
 
-if [ -x "$HOME/.local/bin/cortexa" ] && [ -d "$DATA_DIR/db" ]; then
-  note "Closing Cortexa if it is open, and keeping a safety copy of your world first."
-  "$HOME/.local/bin/cortexa" stop || true
-  "$HOME/.local/bin/cortexa" backup || stop "The safety copy could not be made, so nothing was updated."
+if [ -f "$DATA_DIR/db/cortexa.sqlite" ]; then
   rm -rf "$DATA_DIR/db-before-update"
   mkdir -p "$DATA_DIR/db-before-update"
-  cp -p "$DATA_DIR"/db/cortexa.sqlite* "$DATA_DIR/db-before-update/"
+  if [ -x "$HOME/.local/bin/cortexa" ] && "$HOME/.local/bin/cortexa" version >/dev/null 2>&1; then
+    note "Closing Cortexa if it is open, and keeping a safety copy of your world first."
+    "$HOME/.local/bin/cortexa" stop || stop "Cortexa is still closing. Wait a minute and run this again. Nothing was changed."
+    "$HOME/.local/bin/cortexa" backup || stop "The safety copy could not be made, so nothing was updated."
+  else
+    note "The program is missing or damaged, so it will be repaired. Your world is copied aside first."
+  fi
+  cp -p "$DATA_DIR"/db/cortexa.sqlite* "$DATA_DIR/db-before-update/" || stop "Your world could not be copied aside, so nothing was changed."
 fi
 
-say "2 of 5  Putting the program in place"
-if [ "$HERE" != "$HOME_DIR" ]; then
-  mkdir -p "$HOME_DIR.new"
-  tar -C "$HERE" --exclude=./.pixi --exclude=./.git --exclude=./node_modules -cf - . | tar -C "$HOME_DIR.new" -xf -
-  if [ -d "$HOME_DIR/.git" ]; then rm -rf "$HOME_DIR.new"; stop "$HOME_DIR holds a Git checkout. Move it elsewhere first."; fi
-  if [ -d "$HOME_DIR" ]; then
-    [ -f "$HOME_DIR/pixi.lock" ] || { rm -rf "$HOME_DIR.new"; stop "$HOME_DIR exists but is not Cortexa. Rename it and run this again."; }
-    [ -d "$HOME_DIR/.pixi" ] && mv "$HOME_DIR/.pixi" "$HOME_DIR.new/.pixi"
-    rm -rf "$HOME_DIR.old"
-    mv "$HOME_DIR" "$HOME_DIR.old"
-  fi
-  mv "$HOME_DIR.new" "$HOME_DIR"
-fi
 # until the new version has proved itself, any failure puts the previous one back
 go_back() {
+  rm -rf "$HOME_DIR.new"
   [ -d "$HOME_DIR.old" ] || return 0
   note "Putting the previous version back."
   [ -d "$HOME_DIR/.pixi" ] && mv "$HOME_DIR/.pixi" "$HOME_DIR.old/.pixi"
@@ -67,7 +59,35 @@ go_back() {
   fi
   "$HOME_DIR/.pixi/bin/pixi" install --manifest-path "$HOME_DIR/pixi.toml" --locked -e default >/dev/null 2>&1 || true
 }
-trap 'code=$?; trap - EXIT; [ "$code" = 0 ] || go_back; exit "$code"' EXIT
+finished=
+leave() {
+  code=$?
+  set +e  # the Terminal may be gone; nothing may stop the way back
+  trap - EXIT
+  trap '' INT HUP TERM
+  if [ -z "$finished" ]; then
+    go_back
+    [ "$code" != 0 ] || code=1
+  fi
+  exit "$code"
+}
+trap leave EXIT
+trap 'exit 130' INT HUP TERM
+
+say "2 of 5  Putting the program in place"
+if [ "$HERE" != "$HOME_DIR" ]; then
+  rm -rf "$HOME_DIR.new"
+  mkdir -p "$HOME_DIR.new"
+  tar -C "$HERE" --exclude=./.pixi --exclude=./.git --exclude=./node_modules -cf - . | tar -C "$HOME_DIR.new" -xf -
+  if [ -d "$HOME_DIR/.git" ]; then rm -rf "$HOME_DIR.new"; stop "$HOME_DIR holds a Git checkout. Move it elsewhere first."; fi
+  if [ -d "$HOME_DIR" ]; then
+    [ -f "$HOME_DIR/pixi.lock" ] || { rm -rf "$HOME_DIR.new"; stop "$HOME_DIR exists but is not Cortexa. Rename it and run this again."; }
+    rm -rf "$HOME_DIR.old"
+    mv "$HOME_DIR" "$HOME_DIR.old"
+  fi
+  mv "$HOME_DIR.new" "$HOME_DIR"
+  [ -d "$HOME_DIR.old/.pixi" ] && mv "$HOME_DIR.old/.pixi" "$HOME_DIR/.pixi" || true
+fi
 # if the home folder is itself a Git project, these two must never end up in it
 printf '*\n' > "$HOME_DIR/.gitignore"
 mkdir -p "$DATA_DIR"
@@ -132,6 +152,7 @@ else
 fi
 
 rm -rf "$HOME_DIR.old" "$DATA_DIR/db-before-update"
+finished=1
 say "Cortexa is installed."
 note "Open it from the launcher: look for Cortexa among the Linux apps."
 note "Or type:  cortexa"

@@ -111,6 +111,105 @@ def test_a_world_travels_and_nothing_is_lost(pair):
     assert a.names() == {"From the first computer", "Added on the second"}
 
 
+def test_quiet_edits_count_and_never_vanish(pair):
+    """A mission plan leaves no entry in the record, yet it must not be overwritten as if nothing had changed."""
+    a, b, _ = pair
+    p = a.post("/projects", name="Plans").json()
+    m = a.post("/missions", project_id=p["id"], name="First").json()
+    assert a.post("/drives/save", path=a.drive()["path"]).status_code == 200
+    b.post("/drives/open", path=b.drive()["path"], replace=True)
+    b.reopen()
+    node = {"id": "n1", "kind": "cargo", "name": "Seeds", "site_id": None, "version_id": None, "x": 1, "y": 2}
+    r = b.http.put(f"/api/missions/{m['id']}", json={"name": "First", "goal": "Grow something", "nodes": [node], "links": []}, headers={"origin": f"http://127.0.0.1:{b.port}"})
+    assert r.status_code == 200, r.text
+    assert b.drive()["relation"] == "device_newer"
+    assert b.post("/drives/save", path=b.drive()["path"]).status_code == 200
+    assert a.drive()["relation"] == "drive_newer"  # said "same" before
+    a.http.put(f"/api/missions/{m['id']}", json={"name": "First", "goal": "Something else", "nodes": [], "links": []}, headers={"origin": f"http://127.0.0.1:{a.port}"})
+    assert a.drive()["relation"] == "diverged"
+    a.close()  # closing may not replace the other computer's work
+    assert b.drive()["relation"] == "same"
+
+
+def test_an_interrupted_opening_is_finished_or_undone(tmp_path):
+    """Killed at every step, the next start holds one complete world, never an empty one."""
+    from cortexa.api.drives import apply_pending
+    from cortexa.core.settings import Paths
+    from cortexa.registry import backup, projects
+    from cortexa.registry.db import Database
+
+    def world(root: Path, name: str) -> Paths:
+        paths = Paths(root)
+        paths.create()
+        db = Database(paths.db)
+        with db.begin() as tx:
+            projects.create(tx, name, "")
+        db.close()
+        return paths
+
+    def names(paths: Paths) -> list[str]:
+        db = Database(paths.db)
+        with db.begin() as tx:
+            out = [p["name"] for p in tx.rows("project")]
+        db.close()
+        return out
+
+    away = world(tmp_path / "away", "From the drive")
+    db = Database(away.db)
+    backup.save(db, away.blobs, tmp_path / "usb" / "Cortexa World")
+    db.close()
+    real, calls = os.replace, {"n": 0}
+
+    class PowerCut(BaseException):
+        pass
+
+    for stop_at in range(1, 9):
+        here = world(tmp_path / f"here{stop_at}", "Mine")
+        note = here.root / "open-next.json"
+        note.write_text(json.dumps({"from": str(tmp_path / "usb" / "Cortexa World")}))
+        calls["n"] = 0
+
+        def cut(a, b, stop_at=stop_at):
+            calls["n"] += 1
+            if calls["n"] == stop_at:
+                raise PowerCut
+            real(a, b)
+
+        os.replace = cut
+        try:
+            apply_pending(here.root)
+        except PowerCut:
+            pass
+        finally:
+            os.replace = real
+        assert apply_pending(here.root) is None
+        assert names(here) == ["From the drive"], stop_at
+        old = next((here.root / "backups").glob("set-aside-*"))
+        assert (old / "cortexa.sqlite").exists(), stop_at
+        assert not note.exists()
+
+    # and when the drive is gone, the present world simply stays
+    here = world(tmp_path / "stays", "Mine")
+    (here.root / "open-next.json").write_text(json.dumps({"from": str(tmp_path / "nowhere")}))
+    assert "kept its own" in apply_pending(here.root)
+    assert names(here) == ["Mine"]
+
+
+def test_two_clicks_on_the_icon_make_one_server(tmp_path):
+    drives = tmp_path / "usb"
+    drives.mkdir()
+    a = Computer(tmp_path / "a", drives)
+    key, pid = (a.root / "launch.url").read_text(), (a.root / "server.pid").read_text()
+    env = {**os.environ, "PYTHONPATH": str(BACKEND), "CORTEXA_DATA": str(a.root), "CORTEXA_PORT": str(a.port), "CORTEXA_SEEDS": "0"}
+    again = subprocess.run([sys.executable, "-m", "cortexa.api.app"], env=env, capture_output=True, timeout=20)
+    assert again.returncode == 75
+    assert (a.root / "launch.url").read_text() == key and (a.root / "server.pid").read_text() == pid
+    done = subprocess.run([sys.executable, "-m", "cortexa.cli", "stop"], env=env, capture_output=True, text=True, timeout=40)
+    a.process.wait(1)  # it had really ended when `stop` said so
+    assert "can be unplugged now" in done.stdout
+    assert (a.root / "backups" / "latest" / "cortexa-world.json").exists()
+
+
 def test_it_leaves_when_nobody_is_there(tmp_path, monkeypatch):
     """No window open and nothing running: the server saves a copy and ends by itself."""
     monkeypatch.setenv("CORTEXA_LEAVE_AFTER", "4")

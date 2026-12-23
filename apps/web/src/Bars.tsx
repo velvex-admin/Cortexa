@@ -1,6 +1,6 @@
 /** Everything along the edges: search, projects, time, and the controls that appear while placing or flying. */
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Footprints, Home, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, Sunrise, Sunset, X, ZoomIn, ZoomOut } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, setClock, setTime, sun, travel, watchEclipse, world } from "./actions";
@@ -257,7 +257,6 @@ export function WalkBar() {
 export function PhotoBar() {
   const photo = useGame((s) => s.photo);
   const engine = useGame((s) => s.engine);
-  const qc = useQueryClient();
   const [big, setBig] = useState(2);
   if (!photo || !engine) return null;
   const take = (): void => void attempt(async () => {
@@ -268,7 +267,6 @@ export function PhotoBar() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 20000);
     game().say("The picture is in your Downloads folder.", "good");
-    void qc;
   });
   return (
     <div className="photobar">

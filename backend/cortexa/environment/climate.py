@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from cortexa.core.files import write_whole
 from cortexa.core.errors import Unavailable
 from cortexa.data.remote import Missing, Remote
 
@@ -29,6 +30,5 @@ class Climate:
         except (Missing, KeyError, ValueError) as e:
             raise Unavailable("There are no weather averages for this place.") from e
         out = {k: {m: v for m, v in months.items() if v is not None and v > -900} for k, months in data.items()}
-        self.folder.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps(out))
+        write_whole(f, json.dumps(out))
         return out

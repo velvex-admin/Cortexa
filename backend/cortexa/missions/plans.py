@@ -49,6 +49,17 @@ def save(tx: Tx, id: str, *, name: str, goal: str, nodes: list[dict[str, Any]], 
     tx.update("mission", id, name=name.strip() or m["name"], goal=goal, updated_at=now_iso())
 
 
+def _mass(tx: Tx, d: dict[str, Any], cargo: dict[str, Any]) -> float | None:
+    v = _version(tx, cargo["version_id"])
+    return (d["requirement"] or {}).get("mass_kg") or (v or {}).get("properties", {}).get("facts", {}).get("mass_kg")
+
+
+def _load(tx: Tx, vehicle: dict[str, Any], nodes: dict[str, Any], links: list[dict[str, Any]]) -> tuple[float, int, bool]:
+    """Everything the plan puts aboard this vehicle: kilograms, how many things, and whether every mass is known."""
+    masses = [_mass(tx, x, nodes[x["target_id"]]) for x in links if x["kind"] == "transports" and x["source_id"] == vehicle["id"]]
+    return sum(m for m in masses if m), len(masses), all(masses)
+
+
 def _version(tx: Tx, id: str | None) -> dict[str, Any] | None:
     return tx.get("asset_version", id) if id else None
 
@@ -88,6 +99,13 @@ def _status(tx: Tx, d: dict[str, Any], a: dict[str, Any], b: dict[str, Any], nod
     def fall_back(why: str) -> dict[str, Any]:
         return say("assumed", "Taken on trust") if d["assumed"] else say("incomplete", why)
 
+    def too_light(aboard: float | None, run: dict[str, Any], how: str) -> dict[str, Any] | None:
+        """A flight with an empty hold proves nothing about a full one. One that failed already fails with more."""
+        total, _, _ = _load(tx, a, nodes, links)
+        if aboard is None or total <= aboard * 1.001 or run["verdict"] != "holds":
+            return None
+        return say("stale", f"Last {how} with {aboard / 1000:,.1f} t aboard, but this plan loads {total / 1000:,.1f} t", run)
+
     v = _version(tx, a["version_id"])
     if d["kind"] == "launches_from":
         if not v or not b["site_id"]:
@@ -99,17 +117,17 @@ def _status(tx: Tx, d: dict[str, Any], a: dict[str, Any], b: dict[str, Any], nod
             return say("stale", "Last flown with another version of the vehicle", run)
         if run["verdict"] == "no_answer":
             return say("incomplete", "The last attempt gave no answer", run)
+        if short := too_light(run["setup"].get("payload_kg"), run, "flown"):
+            return short
         return say("satisfied" if run["verdict"] == "holds" else "violated", run["assessment"]["summary"], run)
     if d["kind"] == "transports":
         facts = (v or {}).get("properties", {}).get("facts", {})
-        cargo = _version(tx, b["version_id"])
-        mass = (d["requirement"] or {}).get("mass_kg") or (cargo or {}).get("properties", {}).get("facts", {}).get("mass_kg")
-        room = facts.get("payload_kg")
+        mass, room = _mass(tx, d, b), facts.get("payload_kg")
         if not mass or not room:
             return fall_back("The mass of the cargo or the vehicle's capacity is not known")
-        ok = mass <= room
-        return say("satisfied" if ok else "violated",
-                   f"{mass / 1000:,.1f} t of cargo, room for {room / 1000:,.1f} t")
+        total, count, _ = _load(tx, a, nodes, links)
+        return say("satisfied" if total <= room else "violated",
+                   f"{mass / 1000:,.1f} t of cargo{f', {total / 1000:,.1f} t with everything else aboard' if count > 1 else ''}, room for {room / 1000:,.1f} t")
     if d["kind"] == "delivers_to":
         site = tx.get("site", b["site_id"]) if b["site_id"] else None
         if not v or not site:
@@ -125,5 +143,7 @@ def _status(tx: Tx, d: dict[str, Any], a: dict[str, Any], b: dict[str, Any], nod
             return say("stale", "Last planned with another version of the vehicle", run)
         if run["verdict"] == "no_answer":
             return say("incomplete", "The last attempt gave no answer", run)
+        if short := too_light((run["setup"].get("ship") or {}).get("payload_kg"), run, "planned"):
+            return short
         return say("satisfied" if run["verdict"] == "holds" else "violated", run["assessment"]["summary"], run)
     return fall_back("Nothing backs this up yet")

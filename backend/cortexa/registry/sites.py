@@ -6,7 +6,7 @@ from typing import Any
 
 from cortexa.core.errors import Conflict, CortexaError
 from cortexa.core.ids import new_id, now_iso
-from cortexa.registry import events
+from cortexa.registry import assets, events
 from cortexa.registry.db import Tx
 
 
@@ -92,7 +92,7 @@ def move(tx: Tx, id: str, *, east: float, north: float, heading: float, slope: f
 
 def standing(tx: Tx, site_id: str | None = None) -> list[dict[str, Any]]:
     """Structures now standing, each with its design's figures and display file."""
-    return tx.sql(
+    rows = tx.sql(
         """SELECT i.*, a.name AS asset_name, a.id AS asset_id, a.kind, a.hangar_key, a.origin, v.number, v.properties,
              (SELECT blob_hash FROM version_file f WHERE f.version_id=v.id AND f.role='display') AS display,
              (SELECT max(number) FROM asset_version w WHERE w.asset_id=a.id) AS latest_number
@@ -102,6 +102,13 @@ def standing(tx: Tx, site_id: str | None = None) -> list[dict[str, Any]]:
            ORDER BY i.installed_at""",
         site=site_id,
     )
+    known: dict[str, int] = {}
+    for r in rows:
+        if r["origin"] == "hangar":
+            if r["version_id"] not in known:
+                known[r["version_id"]] = assets.newest_like(tx, r["version_id"])["number"]
+            r["latest_number"] = known[r["version_id"]]
+    return rows
 
 
 def holdings(tx: Tx) -> dict[str, Any]:

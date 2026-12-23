@@ -36,11 +36,10 @@ def start(open_window: bool = True) -> int:
         p = subprocess.Popen([sys.executable, "-m", "cortexa.api.app"], stdout=out, stderr=out, stdin=subprocess.DEVNULL,
                              start_new_session=True, cwd=PROGRAM_ROOT,
                              env={**os.environ, "MALLOC_ARENA_MAX": "2"})  # many threads would otherwise each hoard memory
-        (root / "server.pid").write_text(str(p.pid))
         for _ in range(240):
             if _alive(port):
                 break
-            if p.poll() is not None:
+            if p.poll() is not None and p.returncode != 75:  # 75: another click got there first, so wait for that one
                 print("Cortexa could not start. The reason is at the end of", log / "server.log", file=sys.stderr)
                 return 1
             time.sleep(0.25)
@@ -59,27 +58,36 @@ def start(open_window: bool = True) -> int:
     return 0
 
 
+def _running(root: Path) -> int | None:
+    """The process that holds this world, if there is one."""
+    try:
+        pid = int((root / "server.pid").read_text())
+        words = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+    except (OSError, ValueError):
+        return None
+    return pid if b"cortexa.api.app" in words or b"serve" in words else None
+
+
 def stop() -> int:
-    root, port = default_data_root(), int(os.environ.get("CORTEXA_PORT", PORT))
-    f = root / "server.pid"
-    if not _alive(port) or not f.exists():
+    root = default_data_root()
+    pid = _running(root)
+    if pid is None:
         print("Cortexa is not running.")
         return 0
-    pid = int(f.read_text())
     try:
-        if "cortexa" not in Path(f"/proc/{pid}/cmdline").read_text():
-            raise ProcessLookupError
         os.kill(pid, signal.SIGTERM)
-    except (OSError, ProcessLookupError):
-        print("The running copy could not be found.")
+    except OSError:
+        print("The running copy could not be closed.")
         return 1
-    print("Saving a safety copy and closing.")
-    for _ in range(160):
-        if not _alive(port):
-            print("Cortexa is closed.")
+    print("Saving a safety copy and closing. This can take a few minutes with a slow drive.", flush=True)
+    for i in range(2400):  # until it has really ended: only then is the last copy complete
+        if _running(root) is None:
+            print("Cortexa is closed. A portable drive can be unplugged now.")
             return 0
+        if i and i % 120 == 0:
+            print("  still saving", flush=True)
         time.sleep(0.25)
-    print("It is still closing. Try again in a minute.")
+    print("It is still saving. Do not unplug a drive yet; run this again in a minute.")
     return 1
 
 
