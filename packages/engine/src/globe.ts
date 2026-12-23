@@ -40,6 +40,8 @@ export class Node {
   radius = 0;
   used = 0;
   retry = 0;
+  /** A tiny copy of the picture, kept where colours can be read back. */
+  tone: Uint8ClampedArray | null = null;
   drawn = false;
   private built: Heights | null | undefined;
 
@@ -65,6 +67,13 @@ export class Node {
       for (let i = 0; i <= 2; i++)
         for (const h of [low, high]) r = Math.max(r, len(sub(place(s, north - (tall * j) / 2, west + (wide * i) / 2, h), this.centre)));
     this.radius = r;
+  }
+
+  /** Heights have arrived: pieces made before anything was known here stand at their true height from now on. */
+  private rise(): void {
+    const h = this.heights();
+    if (h) this.measure(Math.min(0, h.low), h.high);
+    for (const c of this.children ?? []) if (!c.height || c.height === "none") c.rise();
   }
 
   heights(): Heights | null {
@@ -115,9 +124,17 @@ export class Node {
         else this.retry = performance.now() + 8000; // asked again a little later
       });
     };
-    want("c", surface.color, "color", async (b) => void (this.color = await picture(b)));
-    want("n", surface.night, "night", async (b) => void (this.night = await picture(b)));
-    want("h", surface.height, "height", (b) => void (this.height = this.globe.unpack(this, b)));
+    want("c", surface.color, "color", async (b) => {
+      const { map, tone } = await picture(b, this.z > 10 ? 128 : this.z > 3 ? 32 : 0);
+      this.tone = tone;
+      this.color = map;
+    });
+    want("n", surface.night, "night", async (b) => void (this.night = (await picture(b)).map));
+    want("h", surface.height, "height", (b) => {
+      this.height = this.globe.unpack(this, b);
+      this.rise();
+      this.globe.grown++;
+    });
   }
 
   /** Build (or rebuild, once finer heights are known) the mesh and point its material at the best pictures. */
@@ -197,8 +214,17 @@ export class Node {
   }
 }
 
-async function picture(bytes: ArrayBuffer): Promise<THREE.Texture> {
+const LIGHT = Array.from({ length: 256 }, (_, i) => (i / 255 <= 0.04045 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4));
+let reader: OffscreenCanvasRenderingContext2D | null = null;
+
+async function picture(bytes: ArrayBuffer, read = 0): Promise<{ map: THREE.Texture; tone: Uint8ClampedArray | null }> {
   const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/jpeg" }), { colorSpaceConversion: "none" });
+  let tone: Uint8ClampedArray | null = null;
+  if (read) {
+    reader ??= new OffscreenCanvas(128, 128).getContext("2d", { willReadFrequently: true, alpha: false });
+    reader!.drawImage(bitmap, 0, 0, read, read);
+    tone = reader!.getImageData(0, 0, read, read).data;
+  }
   const t = new THREE.Texture(bitmap as unknown as HTMLImageElement);
   t.colorSpace = THREE.SRGBColorSpace;
   t.flipY = false;
@@ -206,7 +232,7 @@ async function picture(bytes: ArrayBuffer): Promise<THREE.Texture> {
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.needsUpdate = true;
   t.onUpdate = () => bitmap.close();
-  return t;
+  return { map: t, tone };
 }
 
 function flat(color: number): THREE.DataTexture {
@@ -234,6 +260,8 @@ export class Globe {
   shown: Node[] = [];
   /** Finest picture level drawn near the middle of the view, and whether it still sharpens. */
   settled = true;
+  /** Counts the pieces of ground that have arrived. */
+  grown = 0;
 
   constructor(
     readonly id: string,
@@ -264,10 +292,21 @@ export class Globe {
       uEast: { value: new THREE.Vector3(1, 0, 0) },
       uNorth: { value: new THREE.Vector3(0, 1, 0) },
       uDetail: { value: 0 },
+      uAloft: { value: new THREE.Vector3(0, 0, 1) },
+      uSoil: { value: null },
+      uSoilMean: { value: [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Vector4(0.2, 0.2, 0.2, 0.5)) },
+      uHasSoil: { value: 0 },
+      uYards: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0, 0, -1)) },
+      uRoads: { value: Array.from({ length: 10 }, () => new THREE.Vector4()) },
+      uWorks: { value: new THREE.Vector3(0, 0, 0) },
+      uSoilWay: { value: new THREE.Vector3(1, 0) },
       uKind: { value: 0 },
       uTau: { value: new THREE.Vector3() },
       uSkyLight: { value: new THREE.Vector3() },
       uGain: { value: 1 },
+      uFire: { value: new THREE.Vector4() },
+      uPart: { value: new THREE.Vector4(1, 1, 0, 0) },
+      uPatch: { value: new THREE.Vector3(0, 0, 1) },
       uTime: { value: 0 },
       uFill: { value: 0 },
       uGlim: { value: 0 },
@@ -486,11 +525,41 @@ export class Globe {
     return f ? Globe.sample(f.node.height as Heights, f.u, f.v) : 0;
   }
 
+  /** The point of the ground as it is drawn at this moment: its mesh is coarser than the height map. */
+  surfaceAt(lat: number, lon: number): V3 | null {
+    const f = this.find(lat, lon, (n) => !!n.mesh?.parent);
+    const at = f?.node.mesh!.geometry.getAttribute("position") as THREE.BufferAttribute | undefined;
+    if (!f || !at) return null;
+    const q = this.quads;
+    const x = Math.min(q - 1e-6, f.u * q);
+    const y = Math.min(q - 1e-6, f.v * q);
+    const i = Math.floor(x);
+    const j = Math.floor(y);
+    const s = x - i;
+    const t = y - j;
+    const o = j * (q + 1) + i;
+    const w = q + 1;
+    const [a, b, c, wa, wb, wc] = s + t < 1 ? [o, o + 1, o + w, 1 - s - t, s, t] : [o + w + 1, o + w, o + 1, s + t - 1, 1 - s, 1 - t];
+    const p = at.array;
+    const mixed = (k: number): number => p[a! * 3 + k]! * wa! + p[b! * 3 + k]! * wb! + p[c! * 3 + k]! * wc! + f.node.centre[k]!;
+    return [mixed(0), mixed(1), mixed(2)];
+  }
+
   /** Is this place under open water, as far as the loaded map knows? */
   wetAt(lat: number, lon: number): boolean {
     const f = this.find(lat, lon, (n) => n.height !== null && n.height !== "none");
     const wet = f && (f.node.height as Heights).wet;
     return !!wet && wet[Math.round(f.v * (POSTS - 1)) * POSTS + Math.round(f.u * (POSTS - 1))]! > 127;
+  }
+
+  /** The colour of the ground in the finest picture here, as light (linear), or null. */
+  toneAt(lat: number, lon: number): [number, number, number] | null {
+    const f = this.find(lat, lon, (n) => n.tone !== null);
+    if (!f) return null;
+    const t = f.node.tone!;
+    const w = Math.sqrt(t.length / 4);
+    const o = (Math.min(w - 1, Math.floor(f.v * w)) * w + Math.min(w - 1, Math.floor(f.u * w))) * 4;
+    return [LIGHT[t[o]!]!, LIGHT[t[o + 1]!]!, LIGHT[t[o + 2]!]!];
   }
 
   /** Is there open water within a few hundred metres? */

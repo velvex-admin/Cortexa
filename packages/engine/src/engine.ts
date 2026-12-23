@@ -2,13 +2,16 @@
 
 import * as THREE from "three";
 import { AIRS, Air, GAINS, ICE, TINTS, VEILS, sunlight } from "./air";
-import { Model, Models, Site, Standing, Structure, ghost } from "./builds";
+import { BANK, Model, Models, Site, Standing, Structure, ghost } from "./builds";
 import { Clock, Ephemeris, Window, unpack } from "./ephemeris";
-import { FAR, Finish, NEAR, QUALITIES, Quality } from "./finish";
+import { CINEMA, FAR, Finish, NEAR, QUALITIES, Quality } from "./finish";
 import { FlightNow, FlightPlayer, FlightShow } from "./flights";
 import { Shape, between, eastNorthUp, locate, normal, offset, place } from "./geo";
 import { Globe, Lens, Surface } from "./globe";
 import { Skins } from "./skins";
+import { Surround } from "./surround";
+import { Anchor, Litter, Road, Yard } from "./litter";
+import { SoilMaps, soilOf, stack } from "./soils";
 import { LabelKind, Labels, Mark } from "./labels";
 import { DEG, Q4, V3, add, clamp, conj, cross, dot, len, lerp, mul, rotate, smooth, sub, unit } from "./math";
 import { makeNoise } from "./noise";
@@ -109,6 +112,8 @@ type Cloud = { day: string; exact: boolean; texture: THREE.Texture };
 
 const J2000_UNIX = 946727930.816; // TDB second 0 in Unix time, with the leap seconds in force since 2017
 
+interface Pass { n: number; show: boolean; now: number; sharp: number; part: "all" | "sun" | "sky"; jitter: [number, number]; disc: [number, number]; patch: [number, number]; lens: [number, number]; seed: number }
+const LITTER = { low: 0.4, medium: 1, high: 2 };
 const SKIN = { low: 512, medium: 1024, high: 2048 };
 
 export class Engine {
@@ -159,7 +164,7 @@ export class Engine {
   private exposure = 1;
   private anchor: { body: string; lat: number; lon: number; p: V3 } | null = null;
   private stopped = false;
-  settings = { orbits: true, labels: true, clouds: true, detail: true, enlarge: true, autoQuality: true };
+  settings = { orbits: true, labels: true, clouds: true, detail: true, enlarge: true, autoQuality: true, refine: true };
 
   onTap: (t: Tap) => void = () => {};
   onStatus: (s: Status) => void = () => {};
@@ -192,14 +197,20 @@ export class Engine {
     this.skins.onArrive = wake;
     this.skins.size = SKIN[this.quality.id];
     this.models = new Models(this.skins);
+    void this.skins.dress(BANK);
+    this.litter = new Litter(this.skins);
+    this.litter.amount = LITTER[this.quality.id];
     this.sky = new Sky(o.sky, this.noise, wake);
     this.scene.add(this.sky.scene, this.dots.points, this.light, this.light.target, this.fill);
     this.light.shadow.bias = -0.0004;
     this.light.shadow.normalBias = 0.25;
     this.light.shadow.mapSize.set(this.quality.shadow, this.quality.shadow);
-    this.scene.environment = this.surroundings();
+    this.surround = new Surround(this.renderer);
     this.loader = new TileLoader(o.api);
-    this.loader.onArrive = wake;
+    // coarser pieces fetched only as a safety net change nothing on the screen
+    this.loader.onArrive = () => {
+      if (!this.globes.get(this.view.pose.body)?.settled) this.wake();
+    };
     this.clock = new Clock(Date.now() / 1000 - J2000_UNIX);
     this.ephemeris = new Ephemeris(async (a, b) => {
       const r = await fetch(`${o.api}/ephemeris?start=${a}&end=${b}`);
@@ -272,6 +283,8 @@ export class Engine {
     this.finish.dispose();
     this.finish = new Finish(this.renderer, this.quality, this.noise);
     this.ratio = 1;
+    this.skins.size = SKIN[id];
+    this.litter.amount = LITTER[id];
     this.light.shadow.mapSize.set(this.quality.shadow, this.quality.shadow);
     this.light.shadow.map?.dispose();
     this.light.shadow.map = null;
@@ -312,20 +325,6 @@ export class Engine {
   setPin(p: { body: string; lat: number; lon: number } | null): void {
     this.pin = p;
     this.wake();
-  }
-
-  private surroundings(): THREE.Texture {
-    const s = new THREE.Scene();
-    const m = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      vertexShader: "varying vec3 v; void main(){ v = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-      fragmentShader: "varying vec3 v; void main(){ float h = normalize(v).y; vec3 c = h > 0.0 ? mix(vec3(0.62,0.72,0.85), vec3(0.16,0.27,0.48), pow(h, 0.55)) : mix(vec3(0.34,0.31,0.28), vec3(0.16,0.15,0.14), pow(-h, 0.5)); gl_FragColor = vec4(c, 1.0); }",
-    });
-    s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), m));
-    const g = new THREE.PMREMGenerator(this.renderer);
-    const t = g.fromScene(s, 0.02).texture;
-    g.dispose();
-    return t;
   }
 
   // -- where things are ---------------------------------------------------------------------------------
@@ -380,7 +379,7 @@ export class Engine {
     const c = this.o.canvas;
     const w = c.clientWidth || 1;
     const h = c.clientHeight || 1;
-    const dpr = Math.min(this.quality.pixels, window.devicePixelRatio || 1) * this.ratio;
+    const dpr = Math.min(this.quality.pixels, window.devicePixelRatio || 1) * (this.full ? 1 : this.ratio);
     const key = `${w}x${h}@${dpr.toFixed(3)}`;
     if (key === this.resized) return;
     this.resized = key;
@@ -413,10 +412,38 @@ export class Engine {
     // At its real pace nothing in the sky moves visibly from one frame to the next, so the picture then rests:
     // twice a second, or often enough for waves when the sea is near. That keeps the computer cool.
     const busy = this.view.moving || this.dirty > 0 || this.placing !== null || (this.player !== null && this.clock.playing) || (this.clock.playing && Math.abs(this.clock.rate) > 1);
-    const calm = this.clock.playing ? (this.nearSea ? 66 : 500) : waiting || this.unsettled ? 1500 : Number.POSITIVE_INFINITY;
+    const settling = this.settings.refine && !busy && !this.nearSea && !this.unsettled && !waiting && !this.skins.busy && this.refined < this.quality.passes;
+    const calm = settling ? 0 : this.clock.playing ? (this.nearSea ? 66 : 500) : waiting || this.unsettled || this.fetching ? 1500 : Number.POSITIVE_INFINITY;
+    if (this.posing) return;
     if (this.covered || !this.window || (!busy && now - this.drawnAt < calm)) {
       this.lastFrame = now;
       return;
+    }
+    if (busy || this.nearSea || this.unsettled || waiting || this.skins.busy || !this.settings.refine) {
+      this.refined = 0;
+      this.hadOne = false;
+      if (this.full) {
+        this.full = false;
+        this.fit();
+      }
+    } else {
+      this.lastFrame = now;
+      if (!this.full) {
+        // what rests is always drawn at full sharpness, however slow the computer
+        this.full = true;
+        if (this.ratio < 1) {
+          this.fit();
+          this.paint(now);
+          return;
+        }
+      }
+      if (this.refine(now) || this.refined) {
+        this.loader.pump();
+        this.fetching = this.loader.busy > 0;
+        this.drawnAt = now - (this.refined < this.quality.passes ? 1e4 : 0);
+        this.report(now, waiting);
+        return;
+      }
     }
     this.drawnAt = now;
     if (this.dirty > 0) this.dirty--;
@@ -426,12 +453,18 @@ export class Engine {
     this.paint(now);
     this.loader.pump();
     const g = this.globes.get(this.view.pose.body);
-    this.unsettled = this.loader.busy > 0 || (g !== undefined && !g.settled);
+    this.unsettled = g ? !g.settled : this.loader.busy > 0;
+    this.fetching = this.loader.busy > 0;
+    if (g && !this.unsettled && this.grown.id === g.id && !this.view.moving && this.grown.n !== `${g.grown}.${g.shown.length}`) this.wake(2); // stones and plants onto the finest ground
     const t = this.view.target();
-    this.nearSea = this.view.above < 4000 && this.view.pose.body === "earth" && (g?.wetNear(t.lat, t.lon, Math.max(400, this.view.above * 3)) ?? false);
+    this.nearSea = this.clock.playing && this.view.above < 400 && this.view.pose.body === "earth" && (g?.wetNear(t.lat, t.lon, Math.max(120, this.view.above * 1.2)) ?? false);
     this.report(now, waiting);
   }
 
+  private full = false;
+  private fetching = false;
+  private daylight = 0;
+  private posing = false;
   private drawnAt = 0;
   private unsettled = true;
   private nearSea = false;
@@ -444,11 +477,17 @@ export class Engine {
     if (this.smoothFrame > 36) this.slow++;
     else if (this.smoothFrame < 19) this.slow -= 0.5;
     else this.slow *= 0.98;
-    if (this.slow > 45 && this.ratio > 0.55) {
-      this.ratio = Math.max(0.55, this.ratio * 0.86);
+    if (this.slow > 45 && !this.finish.light) {
+      this.finish.light = true; // first without the extras of a moving picture, then less sharp
+      this.slow = 0;
+    } else if (this.slow > 45 && this.ratio > 0.5) {
+      this.ratio = Math.max(0.5, this.ratio * 0.86);
       this.slow = 0;
     } else if (this.slow < -240 && this.ratio < 1) {
       this.ratio = Math.min(1, this.ratio * 1.1);
+      this.slow = 0;
+    } else if (this.slow < -600 && this.finish.light) {
+      this.finish.light = false;
       this.slow = 0;
     }
   }
@@ -464,13 +503,20 @@ export class Engine {
     cam.updateProjectionMatrix();
     const q = new THREE.Quaternion(...v.turn);
     cam.matrix.makeRotationFromQuaternion(q);
+    if (this.pass) {
+      // the same view through a slightly different spot of the lens, so that edges and depth turn soft
+      const [lx, ly] = this.pass.lens;
+      const back = (v.height / (2 * Math.tan(v.fov / 2))) / this.pass.sharp;
+      cam.matrix.setPosition(...add(mul(rotate(v.turn, [1, 0, 0]), lx), mul(rotate(v.turn, [0, 1, 0]), ly)));
+      cam.setViewOffset(v.width, v.height, this.pass.jitter[0] - lx * back, this.pass.jitter[1] + ly * back, v.width, v.height);
+    } else if (cam.view) cam.clearViewOffset();
     cam.matrixWorld.copy(cam.matrix);
     cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
     cam.quaternion.copy(q);
     const focal = v.height / (2 * Math.tan(v.fov / 2));
     const dpr = this.renderer.getPixelRatio();
     const wide = this.settings.enlarge && !v.follow && !v.walk ? smooth(Math.log(1.5e9), Math.log(4e10), Math.log(v.pose.range)) : 0;
-    const time = now / 1000;
+    const time = (this.pass?.now ?? now) / 1000;
     const marks: Mark[] = [];
     const forward = rotate(v.turn, [0, 0, -1]);
     const project = (p: V3): { x: number; y: number } | null => {
@@ -530,8 +576,9 @@ export class Engine {
     const inside = air && focusWorld.solid ? Math.exp(-Math.max(0, v.above) / 1000 / air.gasKm / 1.4) : 0;
     const dark = Math.max(smooth(0.06, -0.2, sunHere), 1 - smooth(0.05, 0.4, this.eclipsed));
     const wish = lerp(1, air ? lerp(1, 2.7, dark) : lerp(1, 1.7, dark), close);
-    this.exposure = lerp(this.exposure, wish, 0.12);
-    if (Math.abs(this.exposure - wish) > 0.01) this.wake(2); // eyes still adapting
+    this.daylight = sunHere + 0.12;
+    this.exposure = this.pass ? this.exposure : lerp(this.exposure, wish, 0.12);
+    if (!this.pass && Math.abs(this.exposure - wish) > 0.01) this.wake(2); // eyes still adapting
     const day = inside * smooth(-0.22, 0.03, sunHere) * smooth(0.02, 0.5, this.eclipsed);
     const bright = close * (1 - dark) * 0.55; // eyes used to a sunlit ground see few stars
     this.sky.show(clamp((1 - day) * (1 - bright), 0, 1), dpr);
@@ -543,7 +590,8 @@ export class Engine {
     this.paintLabels(marks, focus, focusAt, eye, target, focal, project);
     this.clouds();
     this.renderer.info.reset();
-    this.finish.draw(this.scene, cam, nearestAir !== null, this.exposure, 1);
+    this.finish.air.uniforms.uSeed!.value = this.pass?.seed ?? 0;
+    this.finish.draw(this.scene, cam, nearestAir !== null, this.exposure, 1, focal * dpr, this.pass && { n: this.pass.n, show: this.pass.show });
   }
 
   private labelWorld(marks: Mark[], w: World, at: V3, share: number, d: number, project: (p: V3) => { x: number; y: number } | null, seen: { id: string; at: V3; r: number }[]): void {
@@ -637,6 +685,16 @@ export class Engine {
       u.uAnchor!.value.set(...p);
       u.uEast!.value.set(...rotate(q, e));
       u.uNorth!.value.set(...rotate(q, north));
+      u.uAloft!.value.set(...rotate(q, normal(k.lat, k.lon)));
+      this.lay(id, g);
+      const works = this.works(id, g, k);
+      const from = sub(lens.eye, k.p);
+      const spot = v.target();
+      const away = sub(place(g.shape, spot.lat, spot.lon), k.p);
+      g.shared.uSoilWay!.value.z = Math.max(smooth(50, 62, Math.abs(k.lat)), smooth(2200, 3600, g.heightAt(k.lat, k.lon) + Math.abs(k.lat) * 25));
+      if (this.settings.detail) this.litter.update(g, k, [dot(from, e), dot(from, north)], v.walk ? null : [dot(away, e), dot(away, north)], Math.max(0, v.above), turn, s.at, works.yards, works.roads, `${works.key}/${this.grownAt(g)}`);
+      this.litter.group.visible = this.settings.detail && v.above < 700;
+      if (this.litter.group.parent !== this.scene) this.scene.add(this.litter.group);
       u.uDetail!.value = this.settings.detail && v.above < 6000 ? 1 - smooth(1500, 6000, v.above) : 0;
     } else u.uDetail!.value = 0;
     g.trim(id === v.pose.body ? this.quality.tiles : 60);
@@ -648,6 +706,68 @@ export class Engine {
       m.material.uniforms.uSun!.value.set(...sun);
       m.material.uniforms.uEye!.value.set(...lens.eye);
     }
+  }
+
+  private litter: Litter;
+  private grown = { id: "", n: "" };
+  /** Changes only once the finest ground here has arrived, so that stones are not laid again for every piece of it. */
+  private grownAt(g: Globe): string {
+    if (this.grown.id !== g.id || (g.settled && !this.view.moving)) this.grown = { id: g.id, n: `${g.grown}.${g.shown.length}` };
+    return this.grown.n;
+  }
+  private surround: Surround;
+  private worked: { key: string; yards: Yard[]; roads: Road[] } = { key: "", yards: [], roads: [] };
+
+  /** Yards round what is built here and ways between, in metres from the anchor. */
+  private works(id: string, g: Globe, k: Anchor): { key: string; yards: Yard[]; roads: Road[] } {
+    const near = [...this.standing.values()].filter((s) => s.site.body === id && s.body && s.root.parent);
+    const key = `${id}/${k.lat}/${k.lon}/${near.map((s) => `${s.item.id}:${s.item.east}:${s.item.north}:${s.box.max.x}`).join()}`;
+    if (key === this.worked.key) return this.worked;
+    const { e, n } = eastNorthUp(k.lat, k.lon);
+    const all = near.map((s) => {
+      const d = sub(s.local, k.p);
+      const size = s.box.getSize(new THREE.Vector3());
+      return { x: dot(d, e), y: dot(d, n), r: clamp(Math.hypot(size.x, size.z) / 2, 3, 90) };
+    }).filter((p) => Math.hypot(p.x, p.y) < 5000).sort((a, b) => b.r - a.r);
+    const yards: Yard[] = [];
+    for (const p of all) if (yards.length < 10 && !yards.some((q) => Math.hypot(p.x - q.x, p.y - q.y) + p.r < q.r + 4)) yards.push({ ...p, r: p.r + 7 });
+    const roads: Road[] = [];
+    yards.forEach((p, i) => {
+      if (i === 0) return;
+      const to = yards.slice(0, i).reduce((a, b) => (Math.hypot(a.x - p.x, a.y - p.y) < Math.hypot(b.x - p.x, b.y - p.y) ? a : b));
+      if (Math.hypot(to.x - p.x, to.y - p.y) < 1200) roads.push({ ax: p.x, ay: p.y, bx: to.x, by: to.y, w: id === "earth" ? 4.6 : 4 });
+    });
+    const u = g.shared;
+    yards.forEach((p, i) => (u.uYards!.value as THREE.Vector3[])[i]!.set(p.x, p.y, p.r));
+    roads.forEach((r, i) => (u.uRoads!.value as THREE.Vector4[])[i]!.set(r.ax, r.ay, r.bx, r.by));
+    const snow = id === "earth" && near.some((s) => Math.abs(s.site.lat) > 66);
+    u.uWorks!.value.set(yards.length, roads.length, snow ? 3 : id === "earth" ? 1 : 2);
+    this.worked = { key, yards, roads };
+    return this.worked;
+  }
+
+  private soils = new Map<string, "asked" | SoilMaps>();
+
+  /** Fetch the scans of this world's ground the first time it is seen from close by. */
+  private lay(id: string, g: Globe): void {
+    const u = g.shared;
+    if (!this.settings.detail || this.view.above > 7000) return;
+    const s = this.soils.get(id);
+    if (!s) {
+      this.soils.set(id, "asked");
+      const soil = soilOf(id, ICE.has(id));
+      void stack(this.skins, soil.layers, { low: 512, medium: 1024, high: 1024 }[this.quality.id], { low: 2, medium: 4, high: 8 }[this.quality.id]).then((m) => {
+        this.soils.set(id, m);
+        this.wake(4);
+      }).catch(() => setTimeout(() => this.soils.delete(id), 20000));
+      return;
+    }
+    if (s === "asked" || u.uSoil!.value === s.map) return;
+    const soil = soilOf(id, ICE.has(id));
+    u.uSoil!.value = s.map;
+    u.uSoilMean!.value = s.mean;
+    u.uSoilWay!.value.set(soil.relief, soil.own, 0);
+    u.uHasSoil!.value = 1;
   }
 
   private paintSun(at: V3, dir: V3, seen: { id: string; at: V3; r: number; scale: number }[], focal: number, dpr: number, time: number, through: V3 | null): void {
@@ -858,26 +978,51 @@ export class Engine {
     const sun = unit(mul(focusAt, -1));
     const tint: V3 = air && inside > 0 ? sunlight(air.tau, sunHere) : [1, 1, 1];
     const lit = smooth(-0.02, 0.03, sunHere);
+    const part = this.pass?.part ?? "all";
+    // one patch of the sky as the only lamp of this pass
+    const patch: V3 = part === "sky" ? this.dome(up) : up;
+    if (g) {
+      const w = g.shared;
+      w.uPart!.value.set(part === "all" ? 1 : part === "sun" ? 2 : 0, part === "all" ? 1 : part === "sky" ? 2 : 0, part === "sky" ? 1 : 0, 0);
+      w.uPatch!.value.set(...rotate(conj(q), patch));
+    }
     this.light.color.setRGB(tint[0], tint[1], tint[2]);
-    this.light.intensity = 3.6 * lit;
+    this.light.intensity = 3.6 * lit * (part === "sun" ? 2 : 1);
     this.light.visible = any;
     this.fill.visible = any;
     const soft = air ? smooth(-0.16, 0.35, sunHere) * inside : 0;
     if (air) this.fill.color.setRGB(air.sky[0], air.sky[1], air.sky[2]).multiplyScalar(3.4);
     else this.fill.color.setRGB(0.05, 0.05, 0.055);
     this.fill.groundColor.setRGB(0.22, 0.2, 0.18).multiplyScalar(air ? 0.7 * soft : 0.8 * lit);
-    this.fill.intensity = air ? Math.max(0.09, soft) : 1;
+    if (part === "sky") {
+      this.light.color.setRGB(air!.sky[0], air!.sky[1], air!.sky[2]);
+      this.light.intensity = 4 * Math.PI * soft;
+    }
+    this.fill.intensity = air ? Math.max(0.05, soft * 0.3) : 1;
     this.fill.position.set(...up);
-    this.scene.environmentIntensity = air ? 0.07 + 0.5 * soft : 0.06 + 0.1 * lit;
-    this.scene.environmentRotation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...up), new THREE.Vector3(0, 1, 0)));
+    this.skins.ambient.value = part === "all" ? 1 : 0;
+    const tone = this.toneHere(g, target, focus);
+    if (any) {
+      const day = lit * Math.max(0, sunHere) * 1.1;
+      const s = air ? air.sky : ([0, 0, 0] as V3);
+      const floor: V3 = [tone[0] * (day * tint[0] + s[0] * soft), tone[1] * (day * tint[1] + s[1] * soft), tone[2] * (day * tint[2] + s[2] * soft)];
+      const rim: V3 = [(s[0] * 1.7 + 0.16 * tint[0]) * soft, (s[1] * 1.6 + 0.16 * tint[1]) * soft, (s[2] * 1.35 + 0.15 * tint[2]) * soft];
+      const least = 0.004;
+      this.scene.environment = this.surround.look(air ? mul(s, 0.9 * soft + least) : [least, least, least], air ? add(rim, [least, least, least]) : [least, least, least], add(floor, [least, least, least]), mul(tint, air ? 0.55 * lit : 0), sun, up);
+      this.scene.environmentIntensity = 1;
+      const k = 0.85;
+      this.skins.dust.value.set(tone[0] * k, tone[1] * k, tone[2] * k, focus === "earth" ? 0.7 : 1);
+      BANK.color.setRGB(tone[0] * 0.8, Math.min(tone[1], tone[0]) * 0.78, Math.min(tone[2], tone[0] * (focus === "earth" ? 0.82 : 1)) * 0.76);
+    }
     const near = any && v.pose.range < 9000;
-    this.light.castShadow = near && lit > 0;
+    this.light.castShadow = near && (lit > 0 || part === "sky");
     if (near) {
       // the middle of the shadowed area: what is being looked at
       const middle = this.player ? add(rotate(q, this.player.local), at) : v.walk ? [0, 0, 0] as V3 : rotate(v.turn, [0, 0, -Math.min(v.pose.range, 8000)]);
       const half = clamp(v.pose.range * 0.95, 70, 2600);
       this.light.target.position.set(...middle);
-      this.light.position.set(...add(middle, mul(sun, half * 2.5)));
+      const lamp = part === "sky" ? patch : this.pass ? unit(add(sun, add(mul(this.side(sun), this.pass.disc[0]), mul(cross(sun, this.side(sun)), this.pass.disc[1])))) : sun;
+      this.light.position.set(...add(middle, mul(lamp, half * 2.5)));
       const c = this.light.shadow.camera;
       c.left = c.bottom = -half;
       c.right = c.top = half;
@@ -894,6 +1039,72 @@ export class Engine {
     this.fill.updateMatrixWorld();
   }
 
+  private side(d: V3): V3 {
+    return unit(cross(Math.abs(d[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1], d));
+  }
+
+  private dome(up: V3): V3 {
+    const [a, h] = this.pass!.patch;
+    const x = this.side(up);
+    const y = cross(up, x);
+    const s = Math.sqrt(1 - h * h);
+    return add(mul(up, h), add(mul(x, s * Math.cos(a)), mul(y, s * Math.sin(a))));
+  }
+
+  private toneAt = { key: "", tone: [0.2, 0.19, 0.17] as V3 };
+  private toneHere(g: Globe | undefined, t: { lat: number; lon: number }, focus: string): V3 {
+    const key = `${focus}/${t.lat.toFixed(3)}/${t.lon.toFixed(3)}/${this.loader.busy === 0}`;
+    if (key !== this.toneAt.key) this.toneAt = { key, tone: (g?.toneAt(t.lat, t.lon) as V3 | null) ?? this.toneAt.tone };
+    return this.toneAt.tone;
+  }
+
+  // -- refining a still picture --------------------------------------------------------------------------------------
+
+  private pass: Pass | null = null;
+  private refined = 0;
+  private refinedAt = 0;
+  private started = 0;
+  private hadOne = false;
+
+  /** What changes from one pass to the next: the spot on the pixel, on the lens, on the Sun and in the sky. */
+  private passOf(n: number, show: boolean, blur = 0, sharp = 100): Pass {
+    const h = (i: number, b: number): number => {
+      let f = 1;
+      let r = 0;
+      for (let k = i + 1; k > 0; k = Math.floor(k / b)) r += (f /= b) * (k % b);
+      return r;
+    };
+    const air = AIRS[this.view.pose.body];
+    const skyish = !!air && this.daylight > 0.02 && this.view.pose.range < 9000;
+    const i = skyish ? n >> 1 : n;
+    const r = Math.sqrt(h(i, 5)) * 0.0062;
+    const a = h(i, 7) * Math.PI * 2;
+    const lr = Math.sqrt(h(n, 11)) * blur;
+    const la = h(n, 13) * Math.PI * 2;
+    return {
+      n, show, now: this.started, sharp, part: skyish ? (n % 2 ? "sky" : "sun") : "all", jitter: [h(n, 2) - 0.5, h(n, 3) - 0.5], disc: [r * Math.cos(a), r * Math.sin(a)],
+      patch: [h(i, 2) * Math.PI * 2, 0.1 + 0.9 * h(i, 3)], lens: [lr * Math.cos(la), lr * Math.sin(la)], seed: h(n, 2),
+    };
+  }
+
+  /** One more pass over a picture in which nothing moves. Returns false when it is as good as it gets. */
+  private refine(now: number): boolean {
+    if (this.refined >= this.quality.passes) {
+      if (!this.clock.playing || now - this.refinedAt < 60000) return false;
+      this.refined = 0; // the Sun has moved on by a quarter of a degree: begin again, quietly
+    }
+    if (this.refined === 0) this.started = now;
+    const quiet = this.hadOne && this.refined < Math.min(24, this.quality.passes - 1);
+    this.pass = this.passOf(this.refined, !quiet && (this.refined > 2 || !this.passOf(0, true).part.startsWith("s")));
+    this.paint(now);
+    this.pass = null;
+    if (++this.refined >= this.quality.passes) {
+      this.refinedAt = now;
+      this.hadOne = true;
+    }
+    return true;
+  }
+
   private paintFlight(focus: string, focusAt: V3, eye: V3, time: number, marks: Mark[], project: (p: V3) => { x: number; y: number } | null): void {
     const p = this.player;
     if (!p) return;
@@ -904,8 +1115,8 @@ export class Engine {
     const q = this.turnOf(body);
     const at = sub(c, eye);
     const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...q));
-    const start = rotate(q, unit(p.show.file.path_fixed[0]!));
-    p.update(this.clock.now, g, q, turn, at, dot(start, unit(mul(c, -1))), time);
+    p.update(this.clock.now, g, q, turn, at, unit(mul(c, -1)), time, this.pass?.seed ?? 0);
+    g.shared.uFire!.value.set(...p.blazeAt, p.blaze * p.width ** 2 * 260);
     if (p.group.parent !== this.scene) this.scene.add(p.group);
     const where = add(rotate(q, p.local), at);
     const s = project(where);
@@ -947,6 +1158,7 @@ export class Engine {
     const cloudy = a.id === "earth" && this.cloud && this.settings.clouds;
     u.uHasClouds!.value = cloudy ? 1 : 0;
     u.uClouds!.value = this.cloud?.texture ?? null;
+    u.uDeep!.value = this.finish.light && !this.pass ? Math.min(5, this.quality.clouds) : this.quality.clouds;
     // a total eclipse overhead darkens the whole sky
     let open = 1;
     if (a.id === "earth") {
@@ -1079,7 +1291,7 @@ export class Engine {
     const level = g?.pictureAt(t.lat, t.lon) ?? -1;
     this.status = {
       fps: 1000 / this.smoothFrame, time: this.clock.now, waiting, body: t.body, lat: t.lat, lon: t.lon, ground: g?.heightAt(t.lat, t.lon) ?? 0,
-      range: v.pose.range, above: v.above, heading: ((v.pose.heading % 360) + 360) % 360, tilt: v.pose.tilt, tiles: g?.shown.length ?? 0, loading: g && !g.settled ? this.loader.busy + 1 : 0,
+      range: v.pose.range, above: v.above, heading: ((v.pose.heading % 360) + 360) % 360, tilt: v.pose.tilt, tiles: g?.shown.length ?? 0, loading: (g && !g.settled ? this.loader.busy + 1 : 0) + this.skins.busy + (this.soils.get(t.body) === "asked" ? 1 : 0),
       pictureLevel: level, sharp: !!g?.settled && this.loader.busy === 0, drawnDetail: (g?.shared.uDetail!.value ?? 0) > 0.05 && v.pose.range < 3000, enlarged: this.enlargedNow,
       sunHeight: c ? Math.asin(clamp(dot(rotate(this.turnOf(t.body), normal(t.lat, t.lon)), unit(mul(c, -1))), -1, 1)) * DEG : 0, walking: v.walk !== null,
       flight: this.player ? { ...this.player.now } : null, following: v.follow !== null,
@@ -1226,6 +1438,7 @@ export class Engine {
   // -- flights ------------------------------------------------------------------------------------------------------------------------
 
   async showFlight(f: FlightShow | null, follow = true): Promise<void> {
+    if (this.player) this.globes.get(this.player.show.body)?.shared.uFire!.value.set(0, 0, 0, 0);
     this.player?.free();
     this.player = null;
     if (!f) {
@@ -1292,22 +1505,85 @@ export class Engine {
 
   // -- pictures and reports ---------------------------------------------------------------------------------------------------------------
 
-  /** A picture of the present view, larger than the screen when `scale` is above one. */
-  async photograph(scale = 2): Promise<Blob> {
+  /** A picture of the present view. With `passes` above one it is drawn that many times over and averaged, as film gathers light. */
+  async photograph(o: { width?: number; passes?: number; blur?: number; progress?: (share: number) => void; stop?: () => boolean } = {}): Promise<Blob> {
     const c = this.o.canvas;
-    const w = c.clientWidth;
-    const h = c.clientHeight;
-    const most = this.renderer.capabilities.maxTextureSize;
-    const k = Math.min(scale * (window.devicePixelRatio || 1), most / Math.max(w, h), 4);
-    this.renderer.setPixelRatio(k);
-    this.renderer.setSize(w, h, false);
-    this.finish.size(Math.floor(w * k), Math.floor(h * k));
-    this.paint(performance.now());
-    const blob = await new Promise<Blob | null>((done) => c.toBlob(done, "image/png"));
-    this.resized = "";
-    this.wake();
-    if (!blob) throw new Error("The picture could not be made.");
-    return blob;
+    const v = this.view;
+    const most = Math.min(this.renderer.capabilities.maxTextureSize, 7680);
+    const passes = o.passes ?? 1;
+    const frame = (): Promise<number> => new Promise((r) => requestAnimationFrame(r));
+    const usual = this.quality;
+    this.posing = true;
+    const wide = Math.min(o.width ?? c.clientWidth * 2, most, (most * c.clientWidth) / c.clientHeight);
+    const k = wide / c.clientWidth;
+    try {
+      if (passes > 1) {
+        this.quality = { ...CINEMA, id: usual.id, detail: Math.max(CINEMA.detail, 170 * k) };
+        this.finish.dispose();
+        this.finish = new Finish(this.renderer, this.quality, this.noise);
+        this.shadowSize(Math.min(this.renderer.capabilities.maxTextureSize, CINEMA.shadow));
+      }
+      this.renderer.setPixelRatio(k);
+      this.renderer.setSize(c.clientWidth, c.clientHeight, false);
+      this.finish.size(Math.floor(c.clientWidth * k), Math.floor(c.clientHeight * k));
+      this.paint(performance.now());
+      if (passes > 1) {
+        // let the finest pictures of the ground arrive first
+        const until = performance.now() + 45000;
+        let calm = 0;
+        while (calm < 4 && performance.now() < until && !o.stop?.()) {
+          await frame();
+          this.paint(performance.now());
+          this.loader.pump();
+          const g = this.globes.get(v.pose.body);
+          calm = (g ? !g.settled : this.loader.busy > 0) || this.skins.busy ? 0 : calm + 1;
+          o.progress?.(0.15 * (1 - (until - performance.now()) / 45000));
+        }
+        this.started = performance.now();
+        const focal = v.height / (2 * Math.tan(v.fov / 2));
+        const sharp = v.walk ? Math.min(400, this.sight()) : Math.max(4, v.pose.range);
+        for (let n = 0; n < passes; n++) {
+          this.pass = this.passOf(n, n === passes - 1 || n % 12 === 11, ((o.blur ?? 0) * 0.5 * v.height * sharp) / focal, sharp);
+          this.paint(performance.now());
+          this.pass = null;
+          o.progress?.(0.15 + (0.85 * (n + 1)) / passes);
+          if (o.stop?.()) throw new Error("The picture was stopped.");
+          if (n < passes - 1) await frame();
+        }
+      }
+      const blob = await new Promise<Blob | null>((done) => c.toBlob(done, "image/png"));
+      if (!blob) throw new Error("The picture could not be made.");
+      return blob;
+    } finally {
+      this.pass = null;
+      if (passes > 1) {
+        this.quality = usual;
+        this.finish.dispose();
+        this.finish = new Finish(this.renderer, usual, this.noise);
+        this.shadowSize(usual.shadow);
+      }
+      this.posing = false;
+      this.resized = "";
+      this.refined = 0;
+      this.hadOne = false;
+      this.wake();
+    }
+  }
+
+  private shadowSize(n: number): void {
+    this.light.shadow.mapSize.set(n, n);
+    this.light.shadow.map?.dispose();
+    this.light.shadow.map = null;
+  }
+
+  /** Metres to what stands in the middle of the view. */
+  private sight(): number {
+    const v = this.view;
+    const u = this.under(v.width / 2, v.height / 2);
+    const s = u.structure ? this.standing.get(u.structure) : undefined;
+    if (s) return Math.max(3, len(sub(s.local, v.local)));
+    if (u.ground) return Math.max(3, len(sub(place(this.shapes.get(u.ground.body)!, u.ground.lat, u.ground.lon, u.ground.height), v.local)));
+    return 400;
   }
 
   /** What this machine's graphics can do, measured here (gate G1). */

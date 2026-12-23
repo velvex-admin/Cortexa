@@ -23,7 +23,7 @@ export function SettingsDialog() {
   );
 }
 
-export const DISPLAY = { orbits: true, labels: true, clouds: true, detail: true, enlarge: true, autoQuality: true };
+export const DISPLAY = { orbits: true, labels: true, clouds: true, detail: true, enlarge: true, autoQuality: true, refine: true };
 export type DisplayKey = keyof typeof DISPLAY;
 
 function Display() {
@@ -35,7 +35,7 @@ function Display() {
   const quality = engine?.qualityId;
   const names: Record<DisplayKey, [string, string]> = {
     orbits: ["Paths of the worlds", "The lines they travel along"], labels: ["Names", "Of worlds, places and structures"], clouds: ["Clouds on Earth", "From that day's satellite pictures"], detail: ["Fine ground when close", "Drawn, because no picture is that sharp"],
-    enlarge: ["Larger worlds from afar", "At true size they would be specks"], autoQuality: ["Keep it smooth", "Draws a little softer when the computer is busy"],
+    enlarge: ["Larger worlds from afar", "At true size they would be specks"], autoQuality: ["Keep it smooth", "Draws a little softer when the computer is busy"], refine: ["Refine still pictures", "When you stop moving, light and edges settle over a few seconds"],
   };
   return (
     <>

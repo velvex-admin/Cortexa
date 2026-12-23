@@ -43,7 +43,8 @@ export interface FlightNow {
   g: number;
 }
 
-const PUFFS = 150;
+const PUFFS = 260;
+const PAD = 150;
 
 export class FlightPlayer {
   readonly group = new THREE.Group();
@@ -53,6 +54,11 @@ export class FlightPlayer {
   private rocket = new THREE.Group();
   private plume: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private puffs: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>;
+  /** The light of the fire on everything near it. */
+  private lamp = new THREE.PointLight(0xff8a3c, 0, 900, 2);
+  /** How brightly the engine burns now, and where (world's own axes). */
+  blaze = 0;
+  blazeAt: V3 = [0, 0, 0];
   private spots: Float32Array;
   private looks: Float32Array;
   private size = new THREE.Vector3(4, 40, 4);
@@ -80,35 +86,20 @@ export class FlightPlayer {
       this.ring = new Track(f.orbit_path.flat(), 0x7ce0c0, 0, true);
       this.group.add(this.ring.line);
     }
-    // the flame: two crossed sheets, widening with height
-    const g = new THREE.BufferGeometry();
-    const p: number[] = [];
-    const at: number[] = [];
-    const ix: number[] = [];
-    for (let s = 0; s < 3; s++) {
-      const a = (s * Math.PI) / 3;
-      const base = p.length / 3;
-      for (let j = 0; j <= 12; j++)
-        for (const side of [-1, 1]) {
-          p.push(Math.cos(a) * side, -j / 12, Math.sin(a) * side);
-          at.push(side, j / 12);
-        }
-      for (let j = 0; j < 12; j++) {
-        const o = base + j * 2;
-        ix.push(o, o + 1, o + 2, o + 1, o + 3, o + 2);
-      }
-    }
-    g.setIndex(ix);
-    g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-    g.setAttribute("at", new THREE.Float32BufferAttribute(at, 2));
+    // the flame: a box in which the drawing step follows every line of sight through the fire
+    const g = new THREE.BoxGeometry(2, 1, 2).translate(0, -0.5, 0);
     this.plume = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      vertexShader: S.PLUME_VERT, fragmentShader: S.PLUME_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-      uniforms: { uTime: { value: 0 }, uShow: { value: 0 }, uThin: { value: 0 }, uNoise: { value: noise } },
+      vertexShader: S.PLUME_VERT, fragmentShader: S.PLUME_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 }, uShow: { value: 0 }, uThin: { value: 0 }, uNoise: { value: noise }, uSeed: { value: 0 }, uGround: { value: 9 },
+        uEyeAt: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector2(1, 1) },
+      },
     }));
     this.plume.frustumCulled = false;
     this.plume.renderOrder = 40;
     this.rocket.matrixAutoUpdate = false;
     this.rocket.add(this.plume);
+    this.rocket.add(this.lamp);
     this.group.add(this.rocket);
     const q = new THREE.InstancedBufferGeometry();
     const plane = new THREE.PlaneGeometry(2, 2);
@@ -120,7 +111,7 @@ export class FlightPlayer {
     q.setAttribute("look", new THREE.InstancedBufferAttribute(this.looks, 2).setUsage(THREE.DynamicDrawUsage));
     this.puffs = new THREE.Mesh(q, new THREE.ShaderMaterial({
       vertexShader: S.PUFF_VERT, fragmentShader: S.PUFF_FRAG, transparent: true, depthWrite: false,
-      uniforms: { uTint: { value: new THREE.Vector3() }, uNoise: { value: noise } },
+      uniforms: { uTint: { value: new THREE.Vector3() }, uSunTint: { value: new THREE.Vector3() }, uSoft: { value: new THREE.Vector3() }, uSunWay: { value: new THREE.Vector3() }, uFlame: { value: new THREE.Vector4() }, uNoise: { value: noise } },
     }));
     this.puffs.frustumCulled = false;
     this.puffs.matrixAutoUpdate = false;
@@ -145,6 +136,11 @@ export class FlightPlayer {
     this.ready = true;
   }
 
+  /** Half the width of the rocket, as the flame sees it. */
+  get width(): number {
+    return Math.max(1, (this.size.x + this.size.z) / 4);
+  }
+
   get height(): number {
     return this.size.y;
   }
@@ -163,7 +159,7 @@ export class FlightPlayer {
   }
 
   /** Move everything to a moment; `turn` is the world's rotation, `centre` its place relative to the camera. */
-  update(et: number, globe: Globe, turnQ: Q4, turn: THREE.Matrix4, centre: V3, sunUp: number, time: number): void {
+  update(et: number, globe: Globe, turnQ: Q4, turn: THREE.Matrix4, centre: V3, sun: V3, time: number, seed = 0): void {
     const f = this.show.file;
     const s = f.series;
     const t = et - this.show.liftoff;
@@ -242,25 +238,41 @@ export class FlightPlayer {
     const airless = this.airless;
     const thin = airless ? 1 : smooth(4e3, 60e3, n.height);
     const w = Math.max(1, (this.size.x + this.size.z) / 4);
+    const wide = w * lerp(1.7, 7, thin);
+    const long = w * lerp(17, 26, thin) * (0.96 + 0.04 * Math.sin(time * 31));
     this.plume.position.y = gone + 0.2;
-    this.plume.scale.set(w * lerp(0.75, 3.4, thin), w * lerp(15, 21, thin) * (0.92 + 0.08 * Math.sin(time * 53)), w * lerp(0.75, 3.4, thin));
+    this.plume.scale.set(wide, long, wide);
     const u = this.plume.material.uniforms;
     u.uTime!.value = time;
+    u.uSeed!.value = seed;
     u.uShow!.value = burning * (1 - 0.35 * thin);
     u.uThin!.value = thin;
+    u.uSize!.value.set(wide, long);
+    const upright = dot(nose, normal3(this.local));
+    const above = Math.max(0, n.height - s.height[0]!) + gone;
+    u.uGround!.value = t < this.end && upright > 0.5 ? Math.max(0.02, (above + 0.6) / long / upright) : 9;
     this.plume.visible = burning > 0.01;
+    if (this.plume.visible) {
+      this.plume.updateMatrixWorld(true);
+      u.uEyeAt!.value.set(0, 0, 0).applyMatrix4(this.back.copy(this.plume.matrixWorld).invert());
+    }
+    this.blaze = burning * (1 - 0.6 * thin) * (0.93 + 0.07 * Math.sin(time * 47) * Math.sin(time * 19));
+    this.blazeAt = sub(this.local, mul(nose, Math.min(long * 0.22, above * 0.7) - gone));
+    this.lamp.position.y = gone - Math.min(long * 0.2, above * 0.6) - 0.5;
+    this.lamp.intensity = this.blaze * w * w * 900;
     // paths
     this.climb.set(centre, t > -1 ? 0.9 : 0.25, head, turn);
     const after = t - this.end;
     this.coast?.set(centre, after > 0 ? 0.8 : 0.16, after > 0 ? clamp(after / (f.coast_seconds ?? 1), 0, 1) : 1);
     this.ring?.set(centre, after > (f.coast_seconds ?? 0) ? 0.7 : 0.12, 1);
-    this.smoke(t, turn, centre, sunUp);
+    this.smoke(t, turn, centre, sun);
   }
 
+  private back = new THREE.Matrix4();
   nose: V3 = [0, 0, 1];
 
   /** Clouds of steam at the pad and a trail in thick air; flat sheets of dust where there is none. */
-  private smoke(t: number, turn: THREE.Matrix4, centre: V3, sunUp: number): void {
+  private smoke(t: number, turn: THREE.Matrix4, centre: V3, sun: V3): void {
     const f = this.show.file;
     const start = f.path_fixed[0]!;
     const up = normal3(start);
@@ -275,7 +287,7 @@ export class FlightPlayer {
     this.puffs.matrixWorldNeedsUpdate = true;
     this.puffs.visible = t > -3 && t < 300;
     if (!this.puffs.visible) return;
-    const pad = this.airless ? PUFFS : 84;
+    const pad = this.airless ? PUFFS : PAD;
     for (let i = 0; i < PUFFS; i++) {
       let p: V3 = [0, 0, 0];
       let size = 0;
@@ -306,16 +318,35 @@ export class FlightPlayer {
           show = 0.55 * smooth(0, 1.2, age) * smooth(170, 40, age) * smooth(17e3, 9e3, f.series.height[j]!);
         }
       }
-      this.spots.set([p[0], p[1], p[2], size], i * 4);
-      this.looks[i * 2] = show;
-      this.looks[i * 2 + 1] = at(i + 77);
+      this.all[i] = [p[0], p[1], p[2], size, show, at(i + 77)];
     }
+    // the farthest first, so that nearer smoke covers what is behind it
+    const eye = new THREE.Vector3(0, 0, 0).applyMatrix4(this.back.copy(m).invert());
+    const far = (q: number[]): number => (q[0]! - eye.x) ** 2 + (q[1]! - eye.y) ** 2 + (q[2]! - eye.z) ** 2;
+    const shown = this.all.filter((q) => q[4]! > 0.003).sort((a, b) => far(b) - far(a));
+    shown.forEach((q, i) => {
+      this.spots.set([q[0]!, q[1]!, q[2]!, q[3]!], i * 4);
+      this.looks[i * 2] = q[4]!;
+      this.looks[i * 2 + 1] = q[5]!;
+    });
+    this.puffs.geometry.instanceCount = shown.length;
     this.puffs.geometry.getAttribute("place").needsUpdate = true;
     this.puffs.geometry.getAttribute("look").needsUpdate = true;
-    const light = 0.06 + 0.86 * smooth(-0.08, 0.25, sunUp) + 0.4 * smooth(9, 0, Math.abs(t)) * (sunUp < 0.05 ? 1 : 0);
-    const c = this.airless ? this.dust : new THREE.Color(0.93, 0.92, 0.9);
-    this.puffs.material.uniforms.uTint!.value.set(c.r * light, c.g * light * (sunUp < 0.05 ? 0.8 : 1), c.b * light * (sunUp < 0.05 ? 0.6 : 1));
+    const u = this.puffs.material.uniforms;
+    const sunUp = dot(sun, new THREE.Vector3(...up).transformDirection(turn).toArray() as V3);
+    const day = smooth(-0.04, 0.1, sunUp);
+    const low = smooth(0.35, 0.02, sunUp);
+    const c = this.airless ? this.dust : new THREE.Color(0.86, 0.86, 0.85);
+    u.uTint!.value.set(c.r, c.g, c.b);
+    u.uSunTint!.value.set(1.05 * day, lerp(1.02, 0.72, low) * day, lerp(0.96, 0.48, low) * day);
+    if (this.airless) u.uSoft!.value.set(0.02, 0.02, 0.02);
+    else u.uSoft!.value.set(0.01 + 0.17 * day, 0.012 + 0.2 * day, 0.016 + 0.26 * day);
+    u.uSunWay!.value.set(...sun);
+    const b = sub(this.blazeAt, start);
+    u.uFlame!.value.set(b[0], b[1], b[2], this.airless ? 0 : this.blaze * 2.6);
   }
+
+  private all: number[][] = [];
 
   free(): void {
     this.climb.free();
@@ -323,6 +354,7 @@ export class FlightPlayer {
     this.ring?.free();
     this.plume.geometry.dispose();
     this.plume.material.dispose();
+    this.lamp.dispose();
     this.puffs.geometry.dispose();
     this.puffs.material.dispose();
     this.group.removeFromParent();

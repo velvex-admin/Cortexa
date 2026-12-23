@@ -11,6 +11,7 @@ import { DISPLAY, type DisplayKey, SettingsDialog, Setup } from "./SettingsPages
 import { Tests } from "./Tests";
 import { Workshop } from "./Workshop";
 import { CompareSites } from "./CompareSites";
+import { useQuery } from "@tanstack/react-query";
 import { attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, visitInDaylight, jobNews, leaveFlight, refresh, reloadWhenReady, saveState, setClock, structures, travel } from "./actions";
 import type { AppState, Job } from "./api";
 import { get, post, put } from "./api";

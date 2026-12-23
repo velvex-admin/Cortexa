@@ -94,6 +94,10 @@ uniform sampler2D uWater; uniform float uHasWater;
 uniform sampler2D uNight; uniform vec4 uNightAt; uniform float uHasNight;
 uniform sampler2D uClouds; uniform float uHasClouds; uniform vec4 uBox; // west, north, wide, tall
 uniform sampler2D uNoise; uniform vec3 uEast; uniform vec3 uNorth; uniform float uDetail;
+uniform vec3 uAloft;           // straight up at the anchor
+uniform highp sampler2DArray uSoil; uniform vec4 uSoilMean[7]; uniform float uHasSoil;
+uniform vec3 uYards[10]; uniform vec4 uRoads[10]; uniform vec3 uWorks; // how many yards and roads, and 1 asphalt / 2 tracks / 3 packed snow
+uniform vec3 uSoilWay;        // relief, own colour, 1 where snow is to be expected
 uniform float uKind;          // 0 bare, 1 with air, 2 cloud tops, 3 ice
 uniform vec3 uTau;            // how strongly the air reddens low sunlight
 uniform vec3 uSkyLight;
@@ -101,8 +105,44 @@ uniform float uGain;
 uniform float uTime;
 uniform float uFill;
 uniform float uGlim;           // starlight, so that a night on the ground is not black
+uniform vec4 uFire;           // a burning engine: where, from the anchor, and how bright
+uniform vec4 uPart;           // refining: share of sunlight and of skylight in this pass, and 1 when the shadow is that of one patch of sky
+uniform vec3 uPatch;          // towards that patch
 uniform vec4 uVeil;           // colour of a closed cloud deck, and how closed it is
 
+float bright(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+/** Which way a scan leans, its brightness and its warmth, both relative to its own mean: all in one reading. */
+vec4 scan(vec3 at, vec2 dx, vec2 dy){
+  vec4 t = textureGrad(uSoil, at, dx, dy);
+  return vec4(t.rg * 2.0 - 1.0, t.b * t.b * 4.0, t.a * 2.0 - 1.0);
+}
+/** One scan laid on the ground, broken up so that its repeat does not show. Lean in the ground's east and north. */
+void lay(int k, vec2 q, vec2 qx, vec2 qy, float zoom, float mixer, inout vec3 own, inout vec2 lean, float w){
+  if (w < 0.02) return;
+  float s = uSoilMean[k].w * zoom;
+  vec4 c = vec4(0.0);
+  if (mixer < 0.98) c += (1.0 - mixer) * scan(vec3(q * s, float(k)), qx * s, qy * s);
+  if (mixer > 0.02) { // turned and larger
+    mat2 t = mat2(0.8, 0.6, -0.6, 0.8) * (0.71 * s);
+    vec4 o = scan(vec3(t * q + 0.37, float(k)), t * qx, t * qy);
+    c += mixer * vec4(0.8 * o.x - 0.6 * o.y, 0.6 * o.x + 0.8 * o.y, o.zw);
+  }
+  own += w * c.z * vec3(1.0 + c.w, 1.0, 1.0 - c.w);
+  lean += w * c.xy * vec2(-1.0, 1.0);
+}
+/** The slopes of one drawn crater in each square of the ground; z is how deep in its bowl the point lies. */
+vec3 pit(vec2 q, float size, float many){
+  vec2 cell = floor(q / size), at = q / size - cell;
+  vec3 h = fract(sin(vec3(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)), dot(cell, vec2(419.2, 371.9)))) * 43758.5453);
+  if (h.z > many) return vec3(0.0);
+  float wide = 0.07 + 0.25 * pow(h.z / many, 3.0);
+  vec2 o = at - (0.36 + 0.28 * h.xy); float r = length(o) / wide;
+  if (r > 1.6) return vec3(0.0);
+  float worn = 0.35 + 0.65 * fract(h.x * 17.0); // old ones are shallow
+  float lean = r < 1.0 ? 0.62 * r * ramp(1.02, 0.86, r) : 0.0;
+  lean -= 0.30 * ramp(0.92, 1.06, r) * ramp(1.6, 1.06, r);
+  return vec3(o / max(length(o), 1e-4) * lean * worn, ramp(1.0, 0.4, r) * worn);
+}
 float ggx(float nh, float rough){ float a = rough * rough; float d = nh * nh * (a * a - 1.0) + 1.0; return a * a / (3.14159 * d * d); }
 
 void main(){
@@ -134,8 +174,94 @@ void main(){
     vec2 stray = (c.gb * 2.0 + b.gb * 1.6) * near / 256.0;
     vec3 loose = texture(uColor, uColorAt.xy + vGrid * uColorAt.zw + stray).rgb;
     color = mix(color, loose, 0.8 * near);
-    color *= 1.0 + a.r * 0.8 * f1 + b.r * 0.75 * f2 + c.r * 0.5 * near;
-    slope += (a.gb * 0.9 * f1 + b.gb * 0.6 * f2 + c.gb * 0.3 * near) * (uKind < 0.5 || uKind > 2.5 ? 0.38 : 1.0);
+    if (uHasSoil < 0.5) {
+      color *= 1.0 + a.r * 0.8 * f1 + b.r * 0.75 * f2 + c.r * 0.5 * near;
+      slope += (a.gb * 0.9 * f1 + b.gb * 0.6 * f2 + c.gb * 0.3 * near) * (uKind < 0.5 || uKind > 2.5 ? 0.38 : 1.0);
+    } else {
+      // which ground this is, read from the picture's colour and from how steep it is
+      float lum = bright(color), top = max(color.r, max(color.g, color.b)), low = min(color.r, min(color.g, color.b));
+      float grey = 1.0 - (top - low) / max(top, 1e-3);
+      float steep = ramp(0.42, 0.85, length(slope) + (b.r + a.r * 0.5) * 0.25);
+      float w0, w1, w2, w4;
+      float patches = clamp(0.5 + b.r * 1.5 + c.r * 1.1, 0.0, 1.0);
+      if (uKind > 0.5 && uKind < 1.5 && uSoilWay.y > 0.3) { // a living world
+        float green = ramp(0.02, 0.22, (color.g - max(color.r, color.b * 1.1)) / max(top, 1e-3) + (0.05 - lum) * 1.2);
+        w4 = ramp(0.42, 0.62, lum) * ramp(0.72, 0.88, grey) * uSoilWay.z;
+        w2 = ramp(0.16, 0.30, lum) * (1.0 - w4) * (1.0 - green);
+        w0 = (1.0 - w4) * (1.0 - w2) * clamp(green * (0.45 + 0.9 * patches), 0.0, 1.0);
+        w1 = max(0.0, 1.0 - w0 - w2 - w4);
+      } else {
+        w0 = 1.0 - patches * 0.75; w1 = patches * 0.75; w2 = 0.0; w4 = 0.0;
+        float lone = ramp(0.62, 0.95, patches); w2 = lone * 0.6 * w0; w0 -= w2;
+      }
+      // only what clearly prevails is drawn: crisper edges, and fewer readings
+      float most = max(max(w0, w1), max(w2, w4));
+      vec4 pick = max(vec4(0.0), vec4(w0, w1, w2, w4) - 0.62 * most); pick /= pick.x + pick.y + pick.z + pick.w;
+      w0 = pick.x; w1 = pick.y; w2 = pick.z; w4 = pick.w;
+      vec3 own = vec3(0.0), air = vec3(0.0); vec2 lean = vec2(0.0), leanAir = vec2(0.0);
+      float dist = length(vRel), mixer = ramp(0.43, 0.57, 0.5 + c.g * 0.6 + b.r * 0.4);
+      vec2 qx = dFdx(q), qy = dFdy(q);
+      float flat_ = 1.0 - steep, close = 1.0 - ramp(25.0, 260.0, dist);
+      // close by at its true size; farther off a larger copy keeps the unevenness visible
+      if (close > 0.01) {
+        lay(0, q, qx, qy, 1.0, mixer, own, lean, w0 * flat_ * close); lay(1, q, qx, qy, 1.0, mixer, own, lean, w1 * flat_ * close);
+        lay(2, q, qx, qy, 1.0, mixer, own, lean, w2 * flat_ * close); lay(4, q, qx, qy, 1.0, mixer, own, lean, w4 * flat_ * close);
+      }
+      if (steep > 0.01) {
+        float h = dot(vRel, uAloft);
+        vec2 side = abs(slope.x) > abs(slope.y) ? vec2(q.y, h) : vec2(q.x, h);
+        lay(3, side, dFdx(side), dFdy(side), 1.0, mixer, own, lean, steep * close); lay(3, side, dFdx(side), dFdy(side), 0.13, 0.0, own, lean, steep * (1.0 - close) );
+      }
+      float rocky = clamp(steep + (uKind > 0.5 && uKind < 1.5 ? w1 * 0.35 : patches * 0.5), 0.0, 1.0);
+      rocky = ramp(0.3, 0.7, rocky);
+      lay(5, q, qx, qy, 1.0, mixer, air, leanAir, 1.0 - rocky); lay(6, q, qx, qy, 1.0, mixer, air, leanAir, rocky);
+      air = mix(vec3(bright(air)), air, 0.25);
+      own += air * (1.0 - close) * flat_; lean += leanAir * (1.0 - close) * flat_;
+      own = mix(own, own * mix(vec3(1.0), air, 0.55), close * flat_);
+      lean += leanAir * 0.45 * close * flat_;
+      float keep = near * (1.0 - 0.45 * ramp(700.0, 3500.0, dist));
+      float shade = pow(max(bright(own), 0.02), 1.0 + 0.55 * ramp(8.0, 90.0, dist));
+      vec3 mean = uSoilMean[0].rgb * w0 + uSoilMean[1].rgb * w1 + uSoilMean[2].rgb * w2 + uSoilMean[4].rgb * w4;
+      mean = mix(mean, uSoilMean[3].rgb, steep);
+      if (uKind > 0.5 && uKind < 1.5 && uSoilWay.y > 0.3) { // bright ground in a warm land is sand, not snow: less glaring, and warmer
+        float sand = ramp(0.15, 0.30, lum) * (1.0 - uSoilWay.z) * near;
+        vec3 dry = vec3(1.18, 1.0, 0.74) * (min(lum, 0.24) + max(0.0, lum - 0.24) * 0.42);
+        color = mix(color, dry, sand * 0.72); lum = bright(color);
+      }
+      vec3 tinted = own * mean * (lum / max(bright(mean), 1e-3));
+      vec3 made = mix(color * clamp(shade, 0.12, 2.6), tinted, uSoilWay.y * ramp(900.0, 60.0, dist) * ramp(0.32, 0.12, lum));
+      color = mix(color * (1.0 + c.r * 0.35 * near), made * (1.0 + c.r * 0.3), keep);
+      if (uWorks.x > 0.5) { // ground people have worked on: yards round what is built, and ways between
+        float ragged = (b.r * 9.0 + a.r * 2.0), yard = -1e3, road = 1e3;
+        for (int i = 0; i < 10; i++) {
+          if (float(i) < uWorks.x) yard = max(yard, uYards[i].z - length(q - uYards[i].xy));
+          if (float(i) < uWorks.y) {
+            vec2 o = q - uRoads[i].xy, way = uRoads[i].zw - uRoads[i].xy;
+            road = min(road, length(o - way * clamp(dot(o, way) / max(dot(way, way), 1e-3), 0.0, 1.0)));
+          }
+        }
+        float worn = ramp(-9.0, 5.0, yard + ragged), paved = ramp(4.6, 4.1, road + a.r * 0.5), bank = ramp(9.5, 4.5, road + ragged * 0.35);
+        if (uWorks.z < 1.5) {
+          float gs = uSoilMean[1].w * 0.8, grit = scan(vec3(q * gs, 1.0), qx * gs, qy * gs).z;
+          color = mix(color, vec3(0.255, 0.232, 0.198) * grit * (1.0 + b.r * 0.35 + c.r * 0.3), max(worn, bank) * 0.9 * near);
+          float tar = 0.082 * (1.0 + a.r * 0.5 + b.r * 0.55) * (0.75 + 0.25 * grit);
+          color = mix(color, vec3(tar), paved * near);
+          slope = mix(slope, slope * 0.35, paved * near);
+        } else {
+          float pressed = max(worn * 0.55, bank);
+          float tread = 0.5 + 0.5 * cos(road * 5.2);
+          color *= 1.0 - (uWorks.z > 2.5 ? 0.12 : 0.24) * near * max(pressed * 0.75, paved * (0.55 + 0.45 * tread));
+          slope *= 1.0 - 0.5 * pressed * near;
+        }
+      }
+      if (uKind < 0.5) { // without air nothing smooths the ground, and craters come in every size
+        vec3 p1 = pit(q + b.gb * 1.2, 4.7, 0.7) * f1, p2 = pit(q * mat2(0.8, 0.6, -0.6, 0.8) + 13.0 + b.gb * 1.4, 23.0, 0.75) * f2, p3 = pit(q * mat2(0.6, -0.8, 0.8, 0.6) + 71.0 + b.gb * 3.0, 118.0, 0.6) * near;
+        p2.xy = mat2(0.8, -0.6, 0.6, 0.8) * p2.xy; p3.xy = mat2(0.6, 0.8, -0.8, 0.6) * p3.xy;
+        slope += p1.xy + p2.xy + p3.xy + a.gb * 0.75 * f1 + b.gb * 0.32 * f2;
+        color *= 1.0 - 0.10 * (p1.z + p2.z + p3.z);
+      }
+      slope += lean * uSoilWay.x * keep * mix(1.0, 0.55, ramp(300.0, 2500.0, dist));
+    }
   }
 
   float level = dot(up, uSun);
@@ -153,7 +279,7 @@ void main(){
     // bare rock scatters light back evenly across the disc, unlike paper
     float ls = 2.0 * mu0 / (mu0 + mu);
     light = vec3(mix(ls * 0.62, mu0 * 1.25, 0.45)) * ramp(-0.012, 0.012, level) * shadow;
-    light += 0.0035;
+    light += 0.0035 + 0.011 * uDetail * ramp(-0.05, 0.05, level) * (0.6 + 0.4 * dot(n, up)); // what sunlit ground nearby sends back
   } else if (kind < 1.5) {
     float s = max(level, 0.0);
     float air = 1.0 / (s + 0.15 * pow(max(0.02, 93.885 - degrees(acos(clamp(s, 0.0, 1.0)))), -1.253));
@@ -166,12 +292,17 @@ void main(){
       vec2 at = vec2(uBox.x + vGrid.x * uBox.z, uBox.y + vGrid.y * uBox.w);
       cloud = textureLod(uClouds, at + shift * vec2(0.1592, 0.3183), 1.0).r;
     }
-    light = direct * mu0 * shadow * (1.0 - 0.72 * cloud) * 1.12
-          + uSkyLight * ramp(-0.16, 0.35, level) * (0.72 + 0.28 * dot(n, up)) * (1.0 - 0.35 * cloud);
+    vec3 soft = uSkyLight * ramp(-0.16, 0.35, level) * (1.0 - 0.35 * cloud);
+    light = direct * mu0 * (uPart.z > 0.5 ? 1.0 : shadow) * (1.0 - 0.72 * cloud) * 1.12 * uPart.x
+          + soft * uPart.y * (uPart.z > 0.5 ? 2.0 * max(0.0, dot(n, uPatch)) * shadow : 0.72 + 0.28 * dot(n, up));
   } else {
     light = vec3(pow(mu0, 0.86) * pow(mu, 0.16) * 1.12);
   }
   light = light * open + uFill + uGlim * vec3(0.7, 0.85, 1.2) * (0.6 + 0.4 * dot(n, up));
+  if (uFire.w > 0.0) { // a burning engine lights the ground around it
+    vec3 to = uFire.xyz - vP; float d2 = dot(to, to);
+    light += vec3(1.0, 0.47, 0.17) * uFire.w * (0.25 + 0.75 * max(0.0, dot(n, to) / sqrt(d2))) / (d2 + 300.0);
+  }
   vec3 outc = color * light * uGain;
 
   if (water > 0.02 && level > -0.08) {
@@ -182,7 +313,7 @@ void main(){
     vec3 h = normalize(view + uSun);
     float f = 0.02 + 0.98 * pow(max(0.0, 1.0 - max(0.0, dot(wn, view))), 5.0);
     float rough = mix(0.34, 0.16, calm);
-    float spec = ggx(max(0.0, dot(wn, h)), rough) * f * max(0.0, level) * shadow;
+    float spec = ggx(max(0.0, dot(wn, h)), rough) * f * max(0.0, level) * (uPart.z > 0.5 ? 1.0 : shadow) * uPart.x;
     outc += water * (spec * exp(-uTau * 2.0) * open * 1.7 + f * uSkyLight * 0.9 * ramp(-0.05, 0.3, level) * open);
   }
   if (uHasNight > 0.5) {
@@ -210,7 +341,7 @@ uniform vec3 uRay; uniform vec3 uDust; uniform vec3 uDustLoss; uniform vec3 uOzo
 uniform vec3 uScale;          // height scale of gas, of dust, forwardness of dust
 uniform float uPower;
 uniform sampler2D uClouds; uniform float uCloudKm; uniform float uHasClouds; uniform sampler2D uNoise;
-uniform float uPixel;
+uniform float uPixel; uniform float uSeed; uniform float uDeep; // steps through clouds that have depth, 0 for a sheet
 ${NOISE}
 
 float chapman(float x, float h, float c){
@@ -247,6 +378,56 @@ float cover(vec3 p, float lod, float t){
   return c;
 }
 
+const float FLOOR = 1.3, ROOF = 4.6; // km, between which the drawn clouds stand
+float billow(vec2 q, float z, float s, float lod){
+  float f = floor(z), k = z - f;
+  return mix(textureLod(uNoise, q / s + f * 0.37, lod).r, textureLod(uNoise, q / s + (f + 1.0) * 0.37, lod).r, k * k * (3.0 - 2.0 * k));
+}
+/** How thick the cloud is here: the measured map says where, the shape is drawn. */
+float puff(vec2 q, float h, float c, float lod){
+  float n = billow(q + h * vec2(1.9, 0.8), h * 5.0, 9.0, lod) * 0.58 + billow(q + 3.7 - h * vec2(0.7, 1.6), h * 13.0, 2.7, lod + 1.0) * 0.42;
+  float body = c * 1.35 - 0.30 - 0.50 * h * h - 0.35 * ramp(0.12, 0.0, h);
+  return clamp((body + (n - 0.5) * 1.5) * 2.6, 0.0, 1.0);
+}
+/** Light and cover of the clouds along a ray, and how far away they are. */
+vec4 heap(vec3 dir, float t1, float shift, vec3 sun, vec3 soft, float mu, out float where){
+  where = -1.0;
+  vec2 lower = ball(uEyeKm, dir, uRadius + FLOOR), upper = ball(uEyeKm, dir, uRadius + ROOF);
+  float r = length(uEyeKm), a, b;
+  if (upper.y <= 0.0) return vec4(0.0);
+  if (r < uRadius + FLOOR) { a = lower.y; b = upper.y; }
+  else { a = max(0.0, upper.x); b = lower.x > 0.0 && lower.y > lower.x ? lower.x : upper.y; }
+  b = min(min(b, t1), a + 45.0);
+  if (b <= a) return vec4(0.0);
+  float go = (b - a) / uDeep, clear = 1.0, seen = 0.0, sum = 0.0; vec3 light = vec3(0.0);
+  float g = 0.55, ahead = 0.55 + 0.45 * (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * mu, 1.5) * 0.35;
+  for (float i = 0.0; i < uDeep; i += 1.0) {
+    float t = a + (i + shift) * go;
+    vec3 p = uEyeKm + dir * t; float pr = length(p); vec3 n = p / pr;
+    float lat = asin(clamp(n.z, -1.0, 1.0)), lon = atan(n.y, n.x), h = clamp((pr - uRadius - FLOOR) / (ROOF - FLOOR), 0.0, 1.0);
+    vec2 q = vec2(lon * cos(lat), lat) * 6371.0;
+    float lod = clamp(log2(t * uPixel * 28.0) , 0.0, 5.0);
+    float c = textureLod(uClouds, vec2(lon * 0.159155 + 0.5, 0.5 - lat * 0.31831), 0.0).r;
+    c = clamp(c * 1.2 + (textureLod(uNoise, q / 47.0, 0.0).r - 0.5) * 0.7 * ramp(0.0, 0.25, c), 0.0, 1.0);
+    if (c < 0.1) continue;
+    float d = puff(q, h, c, lod);
+    if (d < 0.01) continue;
+    vec3 east = vec3(-n.y, n.x, 0.0) / max(length(n.xy), 1e-4), north = cross(n, east);
+    float up = max(dot(uSun, n), 0.08);
+    vec2 way = vec2(dot(uSun, east), dot(uSun, north)) / up;
+    float reach = 0.55, tau = 2.2 * (d * 0.3 + puff(q + way * min(reach, 0.6) * 0.6, min(1.0, h + reach / (ROOF - FLOOR)), c, lod + 0.5) * (1.0 - h) * 1.7);
+    float lit = 0.62 * exp(-tau) + 0.38 * exp(-tau * 0.22);
+    float gone = 1.0 - exp(-d * 3.4 * go);
+    light += clear * gone * (sun * lit * ahead * 1.25 + soft * mix(0.55, 1.15, h));
+    seen += clear * gone * t; sum += clear * gone;
+    clear *= 1.0 - gone;
+    if (clear < 0.02) break;
+  }
+  if (sum < 0.003) return vec4(0.0);
+  where = seen / sum;
+  return vec4(light / sum, sum);
+}
+
 void main(){
   vec4 base = texture2D(tColor, vUv);
   vec3 cam = vec3((vUv * 2.0 - 1.0) * uTan, -1.0);
@@ -272,13 +453,25 @@ void main(){
     if (tc > t1 + tc * 0.004) tc = -1.0;
     else tc = min(tc, t1);
   }
+  float shift = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))) + uSeed);
+  // from the ground up to some tens of kilometres the clouds have depth; from farther away the measured map is enough
+  float eyeUp = length(uEyeKm) - uRadius;
+  float deep = uHasClouds > 0.5 && uDeep > 0.5 ? ramp(90.0, 45.0, eyeUp) : 0.0;
+  vec4 stack = vec4(0.0);
+  if (deep > 0.0) {
+    vec3 here = normalize(uEyeKm); float level = dot(here, uSun);
+    float at;
+    stack = heap(dir, t1, shift, toSun(here * (uRadius + 3.0), uRadius + 3.0) * ramp(-0.06, 0.1, level), vec3(0.13, 0.19, 0.29) * 1.5 * ramp(-0.12, 0.3, level), dot(normalize(dir), uSun), at);
+    stack.a *= deep;
+    if (deep > 0.99) tc = at; else if (tc < 0.0) tc = at;
+    if (tc > t1) tc = -1.0;
+  }
   float mu = dot(normalize(dir), uSun);
   float g = uScale.z;
   float pGas = 0.0596831 * (1.0 + mu * mu);
   float pDust = 0.0795775 * (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * mu, 1.5);
   vec3 depth = vec3(0.0), glow = vec3(0.0);
   float kept = 1.0;
-  float shift = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   float last = t0;
   bool inside = shell.x < 0.0;
   for (int i = 0; i < STEPS; i++) {
@@ -297,6 +490,11 @@ void main(){
       bool under = length(uEyeKm) < uRadius + uCloudKm;
       float lit = under ? 0.42 + 0.35 * pow(max(mu, 0.0), 8.0) * (1.0 - c) : 0.30 + 0.80 * max(0.0, level);
       vec3 cloud = (sun * lit + vec3(0.13, 0.19, 0.29) * ramp(-0.12, 0.3, level)) * uOpen * 1.05 + vec3(0.0016, 0.0019, 0.0026);
+      if (deep > 0.0) {
+        float sheet = c * (1.0 - deep), all = sheet + stack.a * (1.0 - sheet);
+        cloud = (cloud * sheet + (stack.rgb * uOpen * 1.05 + vec3(0.0016, 0.0019, 0.0026)) * stack.a * (1.0 - sheet)) / max(all, 1e-4);
+        c = all;
+      }
       glow += kept * exp(-depth) * cloud * c / max(uPower, 1e-3) ;
       kept *= 1.0 - c;
     }
@@ -322,6 +520,55 @@ void main(){
 export const SCREEN_VERT = /* glsl */ `
 varying vec2 vUv;
 void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }
+`;
+
+/** Creases and corners catch less light: worked out from the depth picture. */
+export const CREASE_FRAG = /* glsl */ `
+varying vec2 vUv; uniform sampler2D tDepth; uniform vec3 uNearFar; uniform vec2 uTan; uniform vec2 uTexel; uniform float uFocal; uniform float uSeed;
+vec2 snap(vec2 at){ return (floor(at / uTexel) + 0.5) * uTexel; } // always the middle of a depth pixel, or rows of them flicker between two neighbours
+float deep(vec2 at){ float d = texture2D(tDepth, at).r; return uNearFar.z > 0.5 ? (d <= 0.0 ? 1e9 : uNearFar.x * uNearFar.y / (d * (uNearFar.y - uNearFar.x) + uNearFar.x)) : (d >= 1.0 ? 1e9 : exp2(d * log2(uNearFar.y + 1.0)) - 1.0); }
+vec3 spot(vec2 at, float z){ return vec3((at * 2.0 - 1.0) * uTan * z, -z); }
+void main(){
+  vec2 here = snap(vUv);
+  float z = deep(here);
+  if (z > 2500.0) { gl_FragColor = vec4(1.0, 0.0, 0.0, 1.0); return; }
+  vec3 p = spot(here, z);
+  vec2 ex = vec2(uTexel.x, 0.0), ey = vec2(0.0, uTexel.y);
+  float l = deep(here - ex), r = deep(here + ex), b = deep(here - ey), t = deep(here + ey);
+  vec3 dx = abs(l - z) < abs(r - z) ? p - spot(here - ex, l) : spot(here + ex, r) - p;
+  vec3 dy = abs(b - z) < abs(t - z) ? p - spot(here - ey, b) : spot(here + ey, t) - p;
+  vec3 n = normalize(cross(dx, dy));
+  float reach = clamp(z * 0.035, 0.35, 9.0), wide = min(reach * uFocal / z, 90.0);
+  float turn = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))) + uSeed), sum = 0.0;
+  for (int i = 0; i < 11; i++) {
+    float k = (float(i) + 0.5) / 11.0, a = turn + float(i) * 2.3999632;
+    vec2 at = snap(here + vec2(cos(a), sin(a)) * uTexel * wide * k);
+    vec3 v = spot(at, deep(at)) - p;
+    float vv = dot(v, v), vn = dot(v, n) - 0.16 * sqrt(vv) - 0.0015 * z;
+    float f = max(0.0, reach * reach - vv);
+    sum += f * f * f * max(0.0, vn) / (vv + 0.01 * reach * reach);
+  }
+  float s6 = reach * reach * reach; s6 *= s6;
+  float open = max(0.0, 1.0 - sum * 5.0 * reach / (s6 * 11.0) * 1.25);
+  gl_FragColor = vec4(mix(open, 1.0, smoothstep(1200.0, 2500.0, z)), z, 0.0, 1.0);
+}
+`;
+export const CREASE_MIX_FRAG = /* glsl */ `
+varying vec2 vUv; uniform sampler2D tColor; uniform sampler2D tCrease; uniform vec2 uTexel;
+void main(){
+  vec4 c = texture2D(tColor, vUv); vec2 m = texture2D(tCrease, vUv).rg; float sum = m.r, w = 1.0;
+  for (int y = -2; y <= 1; y++) for (int x = -2; x <= 1; x++) {
+    vec2 s = texture2D(tCrease, vUv + (vec2(float(x), float(y)) + 0.5) * uTexel).rg;
+    float k = 1.0 / (0.02 + abs(s.g - m.g) / max(m.g, 0.1) * 8.0); sum += s.r * k; w += k;
+  }
+  float o = sum / w;
+  gl_FragColor = vec4(c.rgb * mix(vec3(o), vec3(1.0), 0.25), c.a);
+}
+`;
+/** Average of all passes so far. */
+export const GATHER_FRAG = /* glsl */ `
+varying vec2 vUv; uniform sampler2D tColor; uniform sampler2D tMore; uniform float uShare;
+void main(){ vec3 n = texture2D(tColor, vUv).rgb; if (!(n.r + n.g + n.b >= 0.0)) n = vec3(0.0); n = min(n, vec3(60.0)); gl_FragColor = vec4(uShare >= 1.0 ? n : mix(texture2D(tMore, vUv).rgb, n, uShare), 1.0); }
 `;
 
 export const DOWN_FRAG = /* glsl */ `${RAMP}
@@ -529,37 +776,59 @@ void main(){
 }
 `;
 
-export const PLUME_FRAG = /* glsl */ `${RAMP}
-#include <common>
-#include <logdepthbuf_pars_fragment>
-varying vec2 vAt; uniform float uTime; uniform float uShow; uniform float uThin; uniform sampler2D uNoise;
-void main(){
-  #include <logdepthbuf_fragment>
-  float along = vAt.y, side = abs(vAt.x);
-  float n = texture(uNoise, vec2(vAt.x * 0.4, along * 0.7 - uTime * 2.7)).r;
-  float core = ramp(1.0, 0.0, side) * pow(max(0.0, 1.0 - along), 1.6);
-  float diamonds = 1.0 + 0.5 * (1.0 - uThin) * cos(along * 46.0) * (1.0 - along);
-  vec3 hot = mix(vec3(1.0, 0.55, 0.20), vec3(0.55, 0.66, 1.0), uThin * 0.75);
-  vec3 c = mix(hot, vec3(1.0, 0.95, 0.85), core * core) * core * (0.55 + 0.9 * n) * diamonds;
-  gl_FragColor = vec4(c * uShow * mix(7.0, 1.7, uThin), 1.0);
-}
-`;
+/** A flame with a body: the eye's ray is followed through it. Units: radius 1 at its widest, length 1. */
 export const PLUME_VERT = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_vertex>
-attribute vec2 at; varying vec2 vAt;
-void main(){ vAt = at; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+varying vec3 vAt;
+void main(){ vAt = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   #include <logdepthbuf_vertex>
+}
+`;
+export const PLUME_FRAG = /* glsl */ `${RAMP}
+#include <common>
+#include <logdepthbuf_pars_fragment>
+varying vec3 vAt; uniform vec3 uEyeAt; uniform float uTime; uniform float uShow; uniform float uThin; uniform float uGround; uniform vec2 uSize; uniform sampler2D uNoise; uniform float uSeed;
+void main(){
+  #include <logdepthbuf_fragment>
+  vec3 dir = normalize(vAt - uEyeAt);
+  // until it leaves the box again, or meets the ground
+  float go = min(min((sign(dir.x) - vAt.x) / (dir.x + 1e-6 * sign(dir.x)), (sign(dir.z) - vAt.z) / (dir.z + 1e-6 * sign(dir.z))), ((dir.y > 0.0 ? 0.0 : -1.0) - vAt.y) / (dir.y + 1e-6 * sign(dir.y)));
+  if (dir.y < 0.0) go = min(go, (-uGround - vAt.y) / dir.y);
+  if (go <= 0.0) discard;
+  float shift = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))) + uSeed), step = go / 18.0;
+  float thick = length(dir * vec3(uSize.x, uSize.y, uSize.x)) / uSize.x * step; // in widths of the flame
+  vec3 sum = vec3(0.0);
+  vec3 outer = mix(vec3(1.0, 0.36, 0.09), vec3(0.42, 0.52, 1.0), uThin * 0.8), inner = mix(vec3(1.0, 0.80, 0.52), vec3(0.80, 0.86, 1.0), uThin * 0.7);
+  for (int i = 0; i < 18; i++) {
+    vec3 p = vAt + dir * step * (float(i) + shift);
+    float y = -p.y, r = length(p.xz);
+    if (y < 0.0) continue;
+    float splash = uGround < 1.0 ? ramp(0.16, 0.0, uGround - y) : 0.0; // against the ground it spreads
+    float wide = mix(mix(0.34, 0.60, pow(y, 0.6)), mix(0.22, 0.98, sqrt(y)), uThin) + splash * 0.42;
+    float turn = atan(p.z, p.x) * 0.31831;
+    float n = texture(uNoise, vec2(turn + r * 0.3, y * uSize.y / uSize.x * 0.055 - uTime * 1.9)).r * 0.65 + texture(uNoise, vec2(turn * 3.0 - r, y * uSize.y / uSize.x * 0.16 - uTime * 3.7)).r * 0.35;
+    float edge = r / wide + (n - 0.5) * mix(0.35, 1.25, y) * (1.0 - uThin * 0.7);
+    float body = ramp(1.0, 0.25, edge), core = ramp(0.55, 0.0, edge);
+    float fade = pow(max(0.0, 1.0 - y), mix(1.1, 1.9, uThin));
+    float beads = 1.0 + 1.3 * (1.0 - uThin) * pow(0.5 + 0.5 * cos(y * uSize.y / uSize.x * 2.6), 4.0) * ramp(0.4, 0.05, y) * core;
+    sum += (outer * body * 0.9 + inner * core * 3.2 * beads * ramp(1.0, 0.15, y)) * fade * thick;
+  }
+  gl_FragColor = vec4(sum * uShow * mix(6.0, 0.9, uThin), 1.0);
 }
 `;
 
 export const PUFF_VERT = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_vertex>
-attribute vec4 place; attribute vec2 look; varying vec2 vAt; varying vec2 vLook;
+attribute vec4 place; attribute vec2 look; varying vec2 vAt; varying vec2 vLook; varying vec3 vSun; varying vec3 vFire;
+uniform vec3 uSunWay; uniform vec4 uFlame; uniform vec3 uTop;
 void main(){
   vAt = position.xy; vLook = look;
   vec4 mv = modelViewMatrix * vec4(place.xyz, 1.0);
+  vSun = mat3(viewMatrix) * uSunWay;
+  vec3 to = (modelViewMatrix * vec4(uFlame.xyz, 1.0)).xyz - mv.xyz; float d = max(length(to), place.w * 0.6);
+  vFire = to / d * uFlame.w * min(1.0, 900.0 / (d * d + 60.0));
   mv.xy += position.xy * place.w;
   gl_Position = projectionMatrix * mv;
   #include <logdepthbuf_vertex>
@@ -568,13 +837,17 @@ void main(){
 export const PUFF_FRAG = /* glsl */ `${RAMP}
 #include <common>
 #include <logdepthbuf_pars_fragment>
-varying vec2 vAt; varying vec2 vLook; uniform vec3 uTint; uniform sampler2D uNoise;
+varying vec2 vAt; varying vec2 vLook; varying vec3 vSun; varying vec3 vFire; uniform vec3 uTint; uniform vec3 uSunTint; uniform vec3 uSoft; uniform sampler2D uNoise;
 void main(){
   #include <logdepthbuf_fragment>
-  float r = length(vAt);
-  float n = texture(uNoise, vAt * 0.33 + vLook.y).r;
-  float a = ramp(1.0, 0.15, r + (n - 0.5) * 0.7) * vLook.x;
-  if (a < 0.004) discard;
-  gl_FragColor = vec4(uTint * (0.72 + 0.4 * n + 0.15 * vAt.y), a);
+  vec3 a = texture(uNoise, vAt * 0.21 + vLook.y).rgb - 0.5, b = texture(uNoise, vAt * 0.66 + vLook.y * 3.1).rgb - 0.5;
+  float r = length(vAt) + a.r * 0.75 + b.r * 0.42;
+  float show = ramp(0.98, 0.42, r) * vLook.x;
+  if (show < 0.004 || length(vAt) > 0.995) discard;
+  vec3 n = normalize(vec3(vAt * 1.15 - (a.gb * 2.2 + b.gb * 1.5), sqrt(max(0.05, 1.0 - dot(vAt, vAt)))));
+  float s = dot(n, vSun);
+  float lit = (0.22 + 0.78 * ramp(-0.35, 0.95, s)) * (0.86 + 0.5 * b.r + 0.4 * a.r) + 0.35 * ramp(0.75, 1.0, -vSun.z) * ramp(0.5, 0.95, r); // bright rims against the Sun
+  vec3 fire = vec3(1.0, 0.42, 0.13) * max(0.0, dot(n, normalize(vFire + 1e-6)) * 0.6 + 0.4) * length(vFire);
+  gl_FragColor = vec4(uTint * (uSunTint * lit + uSoft * (0.75 + 0.25 * n.y) + fire), show);
 }
 `;

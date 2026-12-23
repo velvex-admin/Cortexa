@@ -35,6 +35,8 @@ const LOOKS: Record<string, Use> = {
   rust: { skin: "rust", color: 1, relief: 1, dirt: 0.2 },
   grass: { skin: "leaf-grass", color: 1, relief: 1, dirt: 0 },
   leaves: { skin: "leaf-grass", color: 1, relief: 1, dirt: 0, metres: 0.8 },
+  stones: { skin: "boulder", color: 1, relief: 1, dirt: 0, metres: 1.6 },
+  earthworks: { skin: "soil", color: 1, relief: 1, dirt: 0 },
   hazard: { skin: "hazard", color: 1, relief: 0.4, dirt: 0.35 },
 };
 
@@ -45,6 +47,9 @@ export class Skins {
   size = 1024;
   /** Dust of the world a thing stands on, and how much of it has settled. */
   readonly dust = { value: new THREE.Vector4(0.4, 0.36, 0.3, 1) };
+
+  /** How much of the light from all around reaches a surface; none while a picture is refined patch by patch. */
+  readonly ambient = { value: 1 };
 
   constructor(private api: string, private noise: THREE.Texture) {}
 
@@ -61,14 +66,18 @@ export class Skins {
     return this.about;
   }
 
+  bitmap(name: string, which: "c" | "n", size: number): Promise<ImageBitmap> {
+    return fetch(`${this.api}/skins/${name}/${which}/${size}`).then((r) => {
+      if (!r.ok) throw new Error("no such material");
+      return r.blob();
+    }).then((b) => createImageBitmap(b, { colorSpaceConversion: "none" }));
+  }
+
   map(name: string, which: "c" | "n", size = this.size): Promise<THREE.Texture> {
     const key = `${name}/${which}/${size}`;
     let t = this.maps.get(key);
     if (!t) {
-      t = fetch(`${this.api}/skins/${key}`).then((r) => {
-        if (!r.ok) throw new Error("no such material");
-        return r.blob();
-      }).then((b) => createImageBitmap(b, { colorSpaceConversion: "none" })).then((bitmap) => {
+      t = this.bitmap(name, which, size).then((bitmap) => {
         const m = new THREE.Texture(bitmap as unknown as HTMLImageElement);
         m.colorSpace = which === "c" ? THREE.SRGBColorSpace : THREE.NoColorSpace;
         m.wrapS = m.wrapT = THREE.RepeatWrapping;
@@ -85,6 +94,10 @@ export class Skins {
   }
 
   private pending = new Set<Promise<void>>();
+
+  get busy(): number {
+    return this.pending.size;
+  }
 
   /** Resolves when every material asked for so far has its scan, or never will. */
   async settled(): Promise<void> {
@@ -109,7 +122,7 @@ export class Skins {
     }
     try {
       const [c, n] = await Promise.all([this.map(use.skin, "c"), this.map(use.skin, "n")]);
-      clothe(m, use, about, c, n, this.noise, this.dust);
+      clothe(m, use, about, c, n, this.noise, this.dust, this.ambient);
       this.onArrive();
     } catch {
       m.userData.dressed = false;
@@ -122,7 +135,7 @@ export class Skins {
   }
 }
 
-function clothe(m: THREE.MeshStandardMaterial, use: Use, about: About, c: THREE.Texture, n: THREE.Texture, noise: THREE.Texture, dust: { value: THREE.Vector4 }): void {
+function clothe(m: THREE.MeshStandardMaterial, use: Use, about: About, c: THREE.Texture, n: THREE.Texture, noise: THREE.Texture, dust: { value: THREE.Vector4 }, ambient: { value: number }): void {
   m.map = c;
   m.normalMap = n;
   m.roughnessMap = n;
@@ -135,7 +148,7 @@ function clothe(m: THREE.MeshStandardMaterial, use: Use, about: About, c: THREE.
   const flat = m.roughness;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
-      uGrain: { value: noise }, uDust: dust, uMean: { value: mean }, uUse: { value: new THREE.Vector4(use.color, use.relief, use.dirt, scale) }, uRough: { value: new THREE.Vector2(flat, about.rough) },
+      uGrain: { value: noise }, uDust: dust, uAmbient: ambient, uMean: { value: mean }, uUse: { value: new THREE.Vector4(use.color, use.relief, use.dirt, scale) }, uRough: { value: new THREE.Vector2(flat, about.rough) },
     });
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vOwn; varying vec3 vOwnUp; uniform vec4 uUse;")
@@ -143,7 +156,8 @@ function clothe(m: THREE.MeshStandardMaterial, use: Use, about: About, c: THREE.
         vMapUv = uv * uUse.w; vNormalMapUv = vMapUv; vRoughnessMapUv = vMapUv; vOwn = position; vOwnUp = normal;`);
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
-        varying vec3 vOwn; varying vec3 vOwnUp; uniform vec4 uUse; uniform vec3 uMean; uniform vec2 uRough; uniform sampler2D uGrain; uniform vec4 uDust;`)
+        varying vec3 vOwn; varying vec3 vOwnUp; uniform vec4 uUse; uniform vec3 uMean; uniform vec2 uRough; uniform sampler2D uGrain; uniform vec4 uDust; uniform float uAmbient;`)
+      .replace("#include <lights_fragment_maps>", "#include <lights_fragment_maps>\niblIrradiance *= uAmbient;")
       .replace("#include <map_fragment>", `
         vec4 scan = texture2D(map, vMapUv);
         ${about.holes ? "diffuseColor.a = scan.g; scan.rgb = scan.rrr;" : ""}

@@ -255,23 +255,44 @@ export function WalkBar() {
   );
 }
 
+const CARE = [["Quick", 1, 0], ["Careful", 80, 0], ["Cinematic", 260, 0.006]] as const;
+
 export function PhotoBar() {
   const photo = useGame((s) => s.photo);
   const engine = useGame((s) => s.engine);
-  const [big, setBig] = useState(2);
+  const [wide, setWide] = useState(2560);
+  const [care, setCare] = useState(2);
+  const [share, setShare] = useState<number | null>(null);
+  const halt = useRef(false);
   if (!photo || !engine) return null;
   const take = (): void => void attempt(async () => {
-    const b = await engine.photograph(big);
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(b);
-    a.download = `Cortexa ${world(game().status?.body ?? "")?.name ?? ""} ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}.png`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 20000);
-    game().say("The picture is in your Downloads folder.", "good");
+    halt.current = false;
+    setShare(0);
+    try {
+      const [, passes, blur] = CARE[care]!;
+      const b = await engine.photograph({ width: wide, passes, blur, progress: setShare, stop: () => halt.current });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(b);
+      a.download = `Cortexa ${world(game().status?.body ?? "")?.name ?? ""} ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+      game().say("The picture is in your Downloads folder.", "good");
+    } finally {
+      setShare(null);
+    }
   });
+  if (share !== null)
+    return (
+      <div className="photobar">
+        <progress value={share} max={1} aria-label="Taking the picture" />
+        <span>{share < 0.15 ? "Fetching the finest detail" : "Gathering light"}</span>
+        <Button kind="quiet" onClick={() => (halt.current = true)}>Stop</Button>
+      </div>
+    );
   return (
     <div className="photobar">
-      <div className="seg" role="group" aria-label="Size">{([[1, "Screen size"], [2, "Twice as sharp"], [3, "Poster"]] as const).map(([v, n]) => <button type="button" key={v} aria-pressed={big === v} onClick={() => setBig(v)}>{n}</button>)}</div>
+      <div className="seg" role="group" aria-label="Care">{CARE.map(([n], i) => <button type="button" key={n} aria-pressed={care === i} title={["As you see it now", "Soft shadows and smooth edges, about a minute", "As above with a real lens: what is far from the middle turns soft. A few minutes"][i]} onClick={() => setCare(i)}>{n}</button>)}</div>
+      <div className="seg" role="group" aria-label="Size">{([[1366, "Screen"], [2560, "Large"], [3840, "Poster"]] as const).map(([v, n]) => <button type="button" key={v} aria-pressed={wide === v} onClick={() => setWide(v)}>{n}</button>)}</div>
       <Button kind="main" onClick={take}><Camera size={16} />Take the picture</Button>
       <Button kind="quiet" onClick={() => game().set({ photo: false })}>Done</Button>
     </div>

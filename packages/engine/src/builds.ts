@@ -70,6 +70,31 @@ export class Models {
 
 const SLAB = new THREE.MeshStandardMaterial({ color: 0x77746d, roughness: 0.95 });
 
+export const BANK = new THREE.MeshStandardMaterial({ color: 0x8a8274, roughness: 1 });
+BANK.name = "earthworks";
+
+/** A flat top with sloping sides and cut corners, as earth is heaped up under a building. */
+function bank(wide: number, long: number, deep: number): THREE.BufferGeometry {
+  const ring = (grow: number, y: number): number[][] => {
+    const x = wide / 2 + grow;
+    const z = long / 2 + grow;
+    const c = Math.min(x, z) * 0.42;
+    return [[x, y, z - c], [x - c, y, z], [c - x, y, z], [-x, y, z - c], [-x, y, c - z], [c - x, y, -z], [x - c, y, -z], [x, y, c - z]];
+  };
+  const a = ring(0, 0);
+  const b = ring(deep * 1.7, -deep);
+  const p: number[] = [];
+  for (let i = 0; i < 8; i++) {
+    const j = (i + 1) % 8;
+    p.push(...a[i]!, ...b[j]!, ...b[i]!, ...a[i]!, ...a[j]!, ...b[j]!, 0, 0, 0, ...a[j]!, ...a[i]!);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+  g.computeVertexNormals();
+  unroll(g);
+  return g;
+}
+
 /** One thing standing on (or held above) the ground. */
 export class Standing {
   readonly root = new THREE.Group();
@@ -129,8 +154,8 @@ export class Standing {
     const deep = top - low + this.item.lift;
     if (deep > 0.25) {
       // uneven ground is levelled with a plinth; it is drawn, not designed
-      this.slab = new THREE.Mesh(new THREE.BoxGeometry(size.x + 1, deep + 0.6, size.z + 1), SLAB);
-      this.slab.position.set((this.box.min.x + this.box.max.x) / 2, -(deep + 0.6) / 2 - 0.02, (this.box.min.z + this.box.max.z) / 2);
+      this.slab = new THREE.Mesh(bank(size.x + 1.5, size.z + 1.5, deep + 0.8), this.item.lift > 0.5 ? SLAB : BANK);
+      this.slab.position.set((this.box.min.x + this.box.max.x) / 2, -0.04, (this.box.min.z + this.box.max.z) / 2);
       this.slab.castShadow = this.slab.receiveShadow = true;
       this.slab.frustumCulled = false;
       this.root.add(this.slab);
