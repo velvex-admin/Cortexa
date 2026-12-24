@@ -1,5 +1,6 @@
 /** Loose stones, grass and shrubs around the camera. Always the same ones in the same place, but drawn, not surveyed (D-67). */
 
+import { GAINS } from "./air";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Globe, Memo } from "./globe";
@@ -272,7 +273,7 @@ export class Litter {
           const dry = luck(i, j, kind + 11) * 0.6;
           color.setRGB((0.15 + 0.2 * dry) * vary, (0.2 + 0.14 * dry) * vary, (0.055 + 0.05 * dry) * vary);
           if (tone) color.lerp(new THREE.Color(tone[0], tone[1], tone[2]).multiplyScalar(1.4), 0.25);
-        } else if (tone) color.setRGB(tone[0], tone[1], tone[2]).multiplyScalar(vary * (g.id === "earth" ? 0.62 : 1.05));
+        } else if (tone) color.setRGB(tone[0], tone[1], tone[2]).multiplyScalar(vary * (g.id === "earth" ? 0.62 : 1.05 * (GAINS[g.id] ?? 1)));
         else color.setRGB(0.3, 0.29, 0.27).multiplyScalar(vary);
         color.toArray(colors[which]!, counts[which]! * 3);
         counts[which]!++;

@@ -57,11 +57,13 @@ varying vec2 vGrid;
 varying vec3 vP;
 varying vec3 vUp;
 varying vec3 vRel;
+varying vec3 vAt; // from the middle of the tile: small numbers survive the way to the pixel unharmed
 uniform vec3 uAnchor;
 
 void main(){
   vGrid = grid;
   vP = uCentre + position;
+  vAt = position;
   vUp = vP * uAxes * 1e13;
   vec4 worldPosition = modelMatrix * vec4(position, 1.0);
   vRel = worldPosition.xyz - uAnchor;
@@ -86,6 +88,8 @@ varying vec2 vGrid;
 varying vec3 vP;
 varying vec3 vUp;
 varying vec3 vRel;
+varying vec3 vAt;
+uniform vec3 uCentre;
 ${SHADE}
 uniform vec3 uEye;            // camera, in the world's axes
 uniform sampler2D uColor; uniform vec4 uColorAt;
@@ -95,7 +99,11 @@ uniform sampler2D uNight; uniform vec4 uNightAt; uniform float uHasNight;
 uniform sampler2D uClouds; uniform float uHasClouds; uniform vec4 uBox; // west, north, wide, tall
 uniform sampler2D uNoise; uniform vec3 uEast; uniform vec3 uNorth; uniform float uDetail;
 uniform vec3 uAloft;           // straight up at the anchor
-uniform highp sampler2DArray uSoil; uniform vec4 uSoilMean[7]; uniform float uHasSoil; uniform float uFine; // 1: the picture is an aerial photograph sharp enough to stand on its own
+uniform highp sampler2DArray uSoil; uniform vec4 uSoilMean[7]; uniform float uHasSoil; uniform vec4 uFace; // the drawn face of a world without measured heights: ridges, craters, unevenness, relief read from the picture
+uniform vec3 uDark; uniform vec3 uPale; uniform vec3 uTinge; // colours of dark and bright ground on a world mapped in black and white; from and to which brightness; how much
+uniform vec2 uGrain; // metres one screen pixel covers at one metre, radius in metres
+uniform float uPix; // metres per pixel of the sharpest picture there is here
+uniform float uFine; // 1: the picture is an aerial photograph sharp enough to stand on its own
 uniform float uSoilSize; uniform float uThrift; // 1: as few readings as possible
 uniform vec3 uYards[10]; uniform vec4 uRoads[10]; uniform vec3 uWorks; // how many yards and roads, and 1 asphalt / 2 tracks / 3 packed snow
 uniform vec3 uSoilWay;        // relief, own colour, 1 where snow is to be expected
@@ -145,6 +153,41 @@ vec3 pit(vec2 q, float size, float many){
   lean -= 0.30 * ramp(0.92, 1.06, r) * ramp(1.6, 1.06, r);
   return vec3(o / max(length(o), 1e-4) * lean * worn, ramp(1.0, 0.4, r) * worn);
 }
+float toss(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+/** One family of cracks with raised double rims, as on Europa: circles cut into the globe by parallel planes. Slope in xyz, stain in w. */
+vec4 rims(vec3 d, vec3 e, float size, float seed, float many, float sway){
+  // whole numbers and small remainders are kept apart: far from the globe's middle a single number is too coarse
+  float far = dot(uCentre, d) / size, whole = floor(far), at = dot(uCentre + vAt, e) / size;
+  float s = far - whole + dot(vAt, d) / size + 0.45 * sin(at * 0.21 + seed * 7.0) + 0.16 * sin(dot(uCentre + vAt, e.yzx) / size * 0.83 + seed * 3.0) + sway;
+  float near = floor(s + 0.5), id = whole + near, h = toss(vec2(id, seed));
+  if (h > many) return vec4(0.0);
+  float h2 = toss(vec2(id + 17.0, seed)), along = at * (0.06 + 0.12 * h2) + h2 * 40.0;
+  float part = ramp(0.30, 0.42, toss(vec2(floor(along), id))) * ramp(0.0, 0.12, fract(along)) * ramp(1.0, 0.88, fract(along)); // they begin and end
+  float x = s - near - (h2 - 0.5) * 0.5, wide = 0.018 + 0.05 * h2 * h2, u = (abs(x) - wide) / (0.6 * wide);
+  float rise = -2.0 * u * exp(-u * u) * sign(x) * 0.85;
+  return vec4(d * rise, exp(-x * x / (5.0 * wide * wide)) * h2) * part;
+}
+/** Uneven ground: slope in xyz, light and dark in w. Laid on from three sides, so that it fits a ball without seams. */
+vec4 hills(vec3 n, float period, float lod){
+  vec3 w = pow(abs(n), vec3(6.0)); w /= w.x + w.y + w.z;
+  vec3 p = fract(uCentre / period) + vAt / period, x = textureLod(uNoise, p.yz, lod).rgb - 0.5, y = textureLod(uNoise, p.zx + 0.37, lod).rgb - 0.5, z = textureLod(uNoise, p.xy + 0.71, lod).rgb - 0.5;
+  return vec4(vec3(0.0, x.g, x.b) * w.x + vec3(y.b, 0.0, y.g) * w.y + vec3(z.g, z.b, 0.0) * w.z, x.r * w.x + y.r * w.y + z.r * w.z);
+}
+/** Craters of one size in a grid of latitude and longitude whose squares stay square, so that nothing is cut and nothing jumps. */
+vec3 holes(float lat, float lon, float size, float many, float seed){
+  float step = size / uGrain.y, row = floor(lat / step), around = floor(6.2831853 * cos((row + 0.5) * step) / step);
+  if (around < 3.0) return vec3(0.0);
+  float u = fract(lon * 0.15915494 + 1.0) * around;
+  vec2 cell = vec2(floor(u), row), at = vec2(u - cell.x, lat / step - row);
+  float h = toss(cell + seed);
+  if (h > many) return vec3(0.0);
+  float a = toss(cell + seed + 3.1), b = toss(cell + seed + 7.7), wide = 0.05 + 0.15 * pow(toss(cell + seed + 11.3), 3.0);
+  vec2 o = at - (0.36 + 0.28 * vec2(a, b)); float r = length(o) / wide;
+  if (r > 1.6) return vec3(0.0);
+  float worn = 0.25 + 0.75 * fract(a * 17.0), lean = r < 1.0 ? 0.55 * r * ramp(1.02, 0.84, r) : 0.0;
+  lean -= 0.30 * ramp(0.92, 1.06, r) * ramp(1.6, 1.06, r);
+  return vec3(o / max(length(o), 1e-4) * lean * worn, ramp(1.0, 0.4, r) * worn);
+}
 float ggx(float nh, float rough){ float a = rough * rough; float d = nh * nh * (a * a - 1.0) + 1.0; return a * a / (3.14159 * d * d); }
 
 void main(){
@@ -166,6 +209,53 @@ void main(){
     water = max((water - 0.43) / 0.57, min(1.0, water / 0.43) * blue);
   }
 
+  float tone = 0.0;
+  vec2 firm = slope; // measured, not drawn
+  float foot = far * uGrain.x; // metres one pixel of the screen covers here
+  if (uFace.w > 0.0 && foot < uPix * 6.0) { // brighter usually means higher or turned to the Sun: enough to let the low Sun find something to hold on to
+    vec2 at = uColorAt.xy + vGrid * uColorAt.zw; float t = 1.0 / 256.0, m = bright(color);
+    vec2 way = vec2(at.x < 0.5 ? t : -t, at.y < 0.5 ? t : -t);
+    vec2 d = vec2(bright(texture(uColor, at + vec2(way.x, 0.0)).rgb), bright(texture(uColor, at + vec2(0.0, way.y)).rgb)) - m;
+    slope += clamp(d * sign(way) * vec2(1.0, -1.0) / max(m, 0.02) * uFace.w, -0.5, 0.5) * ramp(uPix * 6.0, uPix * 2.0, foot);
+  }
+  if (uFace.x + uFace.y > 0.0 && foot < uPix * 0.9) {
+    // Between the sharpest map and the ground at one's feet nothing is photographed: drawn in the manner of this world (illustrative)
+    vec3 ball = normalize(uCentre + vAt); float lat = asin(clamp(ball.z, -1.0, 1.0)), lon = atan(ball.y, ball.x), size = uPix * 22.0;
+    vec3 rise = vec3(0.0), sway = vec3(0.0); vec2 sunk = vec2(0.0);
+    if (uFace.x > 0.0) sway = vec3(hills(ball, uPix * 60.0, max(0.0, log2(foot * 4.3 / uPix))).w, hills(ball, uPix * 9.6, max(0.0, log2(foot * 27.0 / uPix))).w, hills(ball, uPix * 1.54, max(0.0, log2(foot * 166.0 / uPix))).w);
+    for (int i = 0; i < 4; i++) { // the general unevenness
+      if (uFace.z <= 0.0 || (uThrift > 0.5 && i > 1)) break;
+      float period = uPix * 60.0 * pow(0.16, float(i)), lod = log2(foot * 256.0 / period);
+      if (lod > 5.0) break;
+      vec4 h = hills(ball, period, max(lod, 0.0)) * uFace.z * ramp(5.0, 2.5, lod) * ramp(uPix * 0.9, uPix * 0.35, foot);
+      rise += h.xyz * 2.4; tone += h.w * (uFace.x > 0.3 ? 0.8 : 0.5);
+    }
+    for (int i = 0; i < 6; i++) {
+      float seen = ramp(uFace.x > 0.0 ? 22.0 : 14.0, uFace.x > 0.0 ? 60.0 : 40.0, size / foot) * ramp(uPix * 0.9, uPix * 0.35, foot); // too small to be drawn, or still in the map
+      if (seen <= 0.0) break;
+      float k = float(i);
+      if (uFace.y > 0.0) {
+        vec3 c = holes(lat, lon, size, uFace.y, k * 13.0) + holes(lat + 0.5 * size / uGrain.y, lon + 0.37 * size / uGrain.y, size * 0.61, uFace.y, k * 13.0 + 5.0);
+        sunk += c.xy * seen; tone -= 0.09 * c.z * seen;
+      }
+      if (uFace.x > 0.0) {
+        float many = i < 2 ? uFace.x : uFace.x * 0.42; // the small ones are fewer, else they stand in rows
+        float bent = i < 2 ? sway.x * 1.1 : (i < 4 ? sway.y * 0.8 : sway.z * 0.8);
+        vec4 r = rims(vec3(0.267, 0.535, 0.802), vec3(0.873, -0.436, 0.0), size, k + 0.1, many, bent) + rims(vec3(-0.802, 0.267, 0.535), vec3(0.0, 0.894, -0.447), size / 1.17, k + 0.3, many, bent);
+        if (uThrift < 0.5 || i < 3) r += rims(vec3(0.535, -0.802, 0.267), vec3(0.447, 0.0, -0.894), size / 0.83, k + 0.5, many, bent) + rims(vec3(0.707, 0.707, 0.05), vec3(-0.707, 0.707, 0.1), size / 1.41, k + 0.7, many, bent);
+        rise += r.xyz * seen; tone -= 0.45 * r.w * seen;
+      }
+      size *= 0.31;
+    }
+    slope += sunk + vec2(dot(rise, east), dot(rise, north));
+    tone = clamp(tone, -0.62, 0.6);
+  }
+  if (uTinge.z > 0.0) { // what is darker is also browner: salts and dust on the ice
+    float here = 0.45 * step(2.5, uKind) * uDetail * ramp(80.0, 4.0, length(vRel) * 0.02), m = mix(bright(color), uTinge.y, here) * (1.0 + tone); // at one's feet it is ice first of all
+    vec3 c = mix(uDark, uPale, ramp(uTinge.x, uTinge.y, m));
+    color = mix(color * (1.0 + tone), m * c / bright(c), uTinge.z);
+  } else color *= 1.0 + tone;
+
   // close to the ground no photograph is sharp enough: a drawn grain takes over (illustrative)
   float near = uDetail * (1.0 - ramp(900.0, 5200.0, length(vRel)));
   if (near > 0.0 && water < 0.5) {
@@ -175,7 +265,7 @@ void main(){
     // ragged instead of blurred edges between the picture's own pixels
     vec2 stray = (c.gb * 2.0 + b.gb * 1.6) * near * (1.0 - uFine) / 256.0;
     vec3 loose = texture(uColor, uColorAt.xy + vGrid * uColorAt.zw + stray).rgb;
-    color = mix(color, loose, 0.8 * near);
+    if (uFace.z <= 0.0) color = mix(color, loose, 0.8 * near);
     if (uHasSoil < 0.5) {
       color *= 1.0 + a.r * 0.8 * f1 + b.r * 0.75 * f2 + c.r * 0.5 * near;
       slope += (a.gb * 0.9 * f1 + b.gb * 0.6 * f2 + c.gb * 0.3 * near) * (uKind < 0.5 || uKind > 2.5 ? 0.38 : 1.0);
@@ -183,7 +273,7 @@ void main(){
       // which ground this is, read from the picture's colour and from how steep it is
       float lum = bright(color), top = max(color.r, max(color.g, color.b)), low = min(color.r, min(color.g, color.b));
       float grey = 1.0 - (top - low) / max(top, 1e-3);
-      float steep = ramp(0.42, 0.85, length(slope) + (b.r + a.r * 0.5) * 0.25);
+      float steep = ramp(0.42, 0.85, length(firm) + (b.r + a.r * 0.5) * 0.25);
       float w0, w1, w2, w4;
       float patches = clamp(0.5 + b.r * 1.5 + c.r * 1.1, 0.0, 1.0);
       if (uKind > 0.5 && uKind < 1.5 && uSoilWay.y > 0.3) { // a living world
@@ -212,7 +302,7 @@ void main(){
       }
       if (steep > 0.01) {
         float h = dot(vRel, uAloft);
-        vec2 side = abs(slope.x) > abs(slope.y) ? vec2(q.y, h) : vec2(q.x, h);
+        vec2 side = abs(firm.x) > abs(firm.y) ? vec2(q.y, h) : vec2(q.x, h);
         lay(3, side, dFdx(side), dFdy(side), 1.0, mixer, own, lean, steep * close); lay(3, side, dFdx(side), dFdy(side), 0.13, 0.0, own, lean, steep * (1.0 - close) );
       }
       float rocky = clamp(steep + (uKind > 0.5 && uKind < 1.5 ? w1 * 0.35 : patches * 0.5), 0.0, 1.0);

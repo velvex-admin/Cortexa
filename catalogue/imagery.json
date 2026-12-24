@@ -726,7 +726,8 @@
    "publisher": "USGS Astrogeology Science Center",
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
-   "retrieved": "2026-12-23"
+   "retrieved": "2026-12-23",
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "europa-fine",
@@ -749,7 +750,8 @@
    "licence": "No terms stated by the service; NASA data",
    "landing": "https://trek.nasa.gov/europa/",
    "retrieved": "2026-12-23",
-   "detail_over": 3
+   "detail_over": 3,
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "europa-close",
@@ -1814,7 +1816,7 @@
    "landing": "https://trek.nasa.gov/europa/",
    "retrieved": "2026-12-24",
    "period": "1996 to 1999",
-   "notes": "61 strips. Galileo passed close to only a small part of Europa; between the strips the global map is all there is."
+   "notes": "61 strips. Galileo passed close to only a small part of Europa; between the strips the global map is all there is. The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "ganymede-galileo",
@@ -1839,7 +1841,8 @@
    "publisher": "USGS Astrogeology Science Center",
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
-   "retrieved": "2026-12-23"
+   "retrieved": "2026-12-23",
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "ganymede-fine",
@@ -1862,7 +1865,8 @@
    "licence": "No terms stated by the service; NASA data",
    "landing": "https://trek.nasa.gov/ganymede/",
    "retrieved": "2026-12-24",
-   "detail_over": 3
+   "detail_over": 3,
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "callisto-galileo",
@@ -1887,7 +1891,8 @@
    "publisher": "USGS Astrogeology Science Center",
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
-   "retrieved": "2026-12-23"
+   "retrieved": "2026-12-23",
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "callisto-fine",
@@ -1911,7 +1916,8 @@
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
    "retrieved": "2026-12-24",
-   "detail_over": 3
+   "detail_over": 3,
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "saturn-cassini",
@@ -1963,7 +1969,8 @@
    "publisher": "USGS Astrogeology Science Center",
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
-   "retrieved": "2026-12-23"
+   "retrieved": "2026-12-23",
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "enceladus-cassini",
@@ -1988,7 +1995,8 @@
    "publisher": "USGS Astrogeology Science Center",
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
-   "retrieved": "2026-12-23"
+   "retrieved": "2026-12-23",
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "enceladus-fine",
@@ -2011,7 +2019,8 @@
    "licence": "No terms stated by the service; NASA data",
    "landing": "https://trek.nasa.gov/enceladus/",
    "retrieved": "2026-12-23",
-   "detail_over": 3
+   "detail_over": 3,
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "tethys-cassini",
@@ -2036,7 +2045,8 @@
    "publisher": "USGS Astrogeology Science Center",
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
-   "retrieved": "2026-12-23"
+   "retrieved": "2026-12-23",
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "tethys-fine",
@@ -2060,7 +2070,8 @@
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
    "retrieved": "2026-12-24",
-   "detail_over": 3
+   "detail_over": 3,
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "dione-cassini",
@@ -2085,7 +2096,8 @@
    "publisher": "USGS Astrogeology Science Center",
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
-   "retrieved": "2026-12-23"
+   "retrieved": "2026-12-23",
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "dione-fine",
@@ -2109,7 +2121,8 @@
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
    "retrieved": "2026-12-24",
-   "detail_over": 3
+   "detail_over": 3,
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "rhea-cassini",
@@ -2134,7 +2147,8 @@
    "publisher": "USGS Astrogeology Science Center",
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
-   "retrieved": "2026-12-23"
+   "retrieved": "2026-12-23",
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "rhea-fine",
@@ -2158,7 +2172,8 @@
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
    "retrieved": "2026-12-24",
-   "detail_over": 3
+   "detail_over": 3,
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "titan-cassini",
@@ -2209,7 +2224,8 @@
    "publisher": "USGS Astrogeology Science Center",
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
-   "retrieved": "2026-12-23"
+   "retrieved": "2026-12-23",
+   "notes": "The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "uranus-opal",
@@ -2339,7 +2355,7 @@
    "landing": "https://astrogeology.usgs.gov/search",
    "retrieved": "2026-12-23",
    "period": "July 2015",
-   "notes": "One side was seen well, the other from far away, and the far south not at all."
+   "notes": "One side was seen well, the other from far away, and the far south not at all. The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "pluto-fine",
@@ -2364,7 +2380,7 @@
    "landing": "https://astrogeology.usgs.gov/search",
    "retrieved": "2026-12-24",
    "period": "July 2015",
-   "notes": "One side was seen well, the other from far away, and the far south not at all.",
+   "notes": "One side was seen well, the other from far away, and the far south not at all. The map is black and white. Its colour is drawn after colour photographs of the whole globe.",
    "detail_over": 3
   },
   {
@@ -2392,7 +2408,7 @@
    "landing": "https://astrogeology.usgs.gov/search",
    "retrieved": "2026-12-23",
    "period": "July 2015",
-   "notes": "One side was seen well; the far south was not seen at all."
+   "notes": "One side was seen well; the far south was not seen at all. The map is black and white. Its colour is drawn after colour photographs of the whole globe."
   },
   {
    "id": "charon-fine",
@@ -2417,7 +2433,7 @@
    "landing": "https://astrogeology.usgs.gov/search",
    "retrieved": "2026-12-24",
    "period": "July 2015",
-   "notes": "One side was seen well; the far south was not seen at all.",
+   "notes": "One side was seen well; the far south was not seen at all. The map is black and white. Its colour is drawn after colour photographs of the whole globe.",
    "detail_over": 3
   }
  ]

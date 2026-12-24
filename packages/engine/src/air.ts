@@ -52,7 +52,7 @@ export const TINTS: Record<string, number> = {
 };
 
 /** How strongly each map is lifted so that dark worlds are not lost: an exposure, not a property. */
-export const GAINS: Record<string, number> = { earth: 1.3, mercury: 1.25, moon: 1.15, callisto: 1.3, umbriel: 1.4, iapetus: 1.2, charon: 1.2, phobos: 1.4, deimos: 1.3, venus: 1.1, neptune: 1.15 };
+export const GAINS: Record<string, number> = { earth: 1.3, mercury: 1.25, moon: 1.15, callisto: 2.3, ganymede: 1.7, europa: 1.65, pluto: 1.15, umbriel: 1.6, iapetus: 1.3, charon: 1.35, phobos: 1.4, deimos: 1.3, venus: 1.1, neptune: 1.15 };
 export const ICE = new Set(["europa", "enceladus", "tethys", "dione", "rhea", "mimas", "triton", "pluto", "charon", "ariel", "miranda", "titania", "oberon"]);
 
 /** Sunlight left after crossing the air, for a Sun at this height (sine), seen from the ground. */

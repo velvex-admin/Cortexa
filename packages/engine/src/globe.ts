@@ -1,5 +1,6 @@
 /** One world's surface: a quadtree of tiles that refines where the camera looks (D-54). */
 
+import { tinged } from "./soils";
 import * as THREE from "three";
 import { Shape, locate, normal, place } from "./geo";
 import { V3, clamp, len, sub } from "./math";
@@ -189,6 +190,7 @@ export class Node {
       u.uColor!.value = c.map;
       const f = this.within(c.from.box);
       u.uColorAt!.value.set(f.x, f.y, f.w, f.h);
+      u.uPix!.value = (Math.PI * this.globe.shape.a) / 2 ** Math.max(c.from.z, this.globe.surface.color) / 256;
       u.uFine!.value = this.globe.id === "earth" && c.from.photo >= 0 ? 1 : 0;
     }
     const n = this.nearest("night");
@@ -316,6 +318,11 @@ export class Globe {
       uSoilMean: { value: [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Vector4(0.2, 0.2, 0.2, 0.5)) },
       uHasSoil: { value: 0 },
       uThrift: { value: 0 },
+      uFace: { value: new THREE.Vector4() },
+      uDark: { value: new THREE.Vector3(1, 1, 1) },
+      uPale: { value: new THREE.Vector3(1, 1, 1) },
+      uTinge: { value: new THREE.Vector3() },
+      uGrain: { value: new THREE.Vector2(1e-3, 1e6) },
       uSoilSize: { value: 1024 },
       uYards: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0, 0, -1)) },
       uRoads: { value: Array.from({ length: 10 }, () => new THREE.Vector4()) },
@@ -350,6 +357,7 @@ export class Globe {
         uColor: { value: this.tint },
         uColorAt: { value: new THREE.Vector4(0, 0, 1, 1) },
         uFine: { value: 0 },
+        uPix: { value: 1e3 },
         uSlope: { value: null },
         uSlopeAt: { value: new THREE.Vector4(0, 0, 1, 1) },
         uHasSlope: { value: 0 },
@@ -588,7 +596,7 @@ export class Globe {
     const t = f.node.tone!;
     const w = Math.sqrt(t.length / 4);
     const o = (Math.min(w - 1, Math.floor(f.v * w)) * w + Math.min(w - 1, Math.floor(f.u * w))) * 4;
-    return [LIGHT[t[o]!]!, LIGHT[t[o + 1]!]!, LIGHT[t[o + 2]!]!];
+    return tinged(this.id, [LIGHT[t[o]!]!, LIGHT[t[o + 1]!]!, LIGHT[t[o + 2]!]!]);
   }
 
   /** Is there open water within a few hundred metres? */

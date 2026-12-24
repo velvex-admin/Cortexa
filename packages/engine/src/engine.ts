@@ -12,7 +12,7 @@ import { Pace, STEPS } from "./pace";
 import { Skins } from "./skins";
 import { Surround } from "./surround";
 import { Anchor, Litter, Road, Yard } from "./litter";
-import { SoilMaps, soilOf, stack } from "./soils";
+import { FACES, SoilMaps, TINGES, soilOf, stack } from "./soils";
 import { LabelKind, Labels, Mark } from "./labels";
 import { DEG, Q4, V3, add, clamp, conj, cross, dot, len, lerp, mul, rotate, smooth, sub, unit } from "./math";
 import { makeNoise } from "./noise";
@@ -362,6 +362,13 @@ export class Engine {
         u.uSkyLight!.value.set(...air.sky);
       }
       u.uGain!.value = GAINS[id] ?? 1;
+      const c = TINGES[id];
+      if (c) {
+        const linear = (x: number): number => x ** 2.2;
+        u.uDark!.value.set(...c.dark.map(linear));
+        u.uPale!.value.set(...c.pale.map(linear));
+        u.uTinge!.value.set(c.from, c.to, c.share);
+      }
       if (id === "saturn") {
         this.ring ??= new Ring(this.o.sky, g.shape, () => {
           u.uRing!.value = this.ring!.texture;
@@ -566,6 +573,7 @@ export class Engine {
     const sunAt = mul(eye, -1);
     const sunDir = unit(sunAt);
     for (const [id, g] of this.globes) if (!faces.has(id)) g.hide();
+    this.litter.group.visible = false;
     for (const id of faces) this.paintGlobe(id, seen.find((s) => s.id === id)!, focal, dpr, time, rests);
     if (this.ring && !faces.has("saturn")) this.ring.mesh.removeFromParent();
 
@@ -647,6 +655,9 @@ export class Engine {
     u.uSun!.value.set(...sun);
     u.uSunAngle!.value = 695700e3 / dist;
     u.uEye!.value.set(...lens.eye);
+    u.uGrain!.value.set(1 / (focal * dpr * (rests ? 1 : this.finish.ratio)), g.shape.a);
+    if (!this.settings.detail) u.uFace!.value.set(0, 0, 0, 0);
+    else if (g.surface.height < 0) u.uFace!.value.set(...(FACES[id] ?? [0, 0, 0, 0]));
     u.uTime!.value = time;
     u.uFill!.value = s.scale > 1.02 ? 0.16 : 0; // worlds drawn larger are symbols: their night side stays visible
     u.uGlim!.value = id === this.view.pose.body ? 0.022 * (1 - smooth(2e4, 4e5, this.view.above)) : 0;
@@ -995,7 +1006,7 @@ export class Engine {
       if (p.ghost.root.parent !== this.scene) this.scene.add(p.ghost.root);
       any = true;
     }
-    if (this.player) any = true;
+    if (this.player || this.litter.group.visible) any = true; // loose stones need light too
 
     // sunlight and skylight for built things
     const up = rotate(q, normal(target.lat, target.lon));
