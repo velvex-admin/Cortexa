@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 24 December 2026. Version 2.1.0. Version 2.0.0 (Stages 0, 1, 2 in part, 3) was built the same day; the last version the owner has installed is 1.2.0 (commit `acc8c41`).
+Updated 24 December 2026. Version 2.2.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3) and 2.1.0 (Stage 4) were built the same day; the last version the owner has installed is 1.2.0 (commit `acc8c41`).
 
 ## In one paragraph
 
@@ -13,9 +13,10 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | 0 Reset | Done. Other worlds, chance, feats and the calendar of 1.2.0 are removed. A world made with version 1 is put away whole, not deleted |
 | 1 Three true worlds | Done, except that the speed on the Chromebook has not been measured by the owner. What was corrected and what is open stands at the end of `docs/research/errors-1.2.0.md` |
 | 2 Register | 616 entries with sources in `register/`, visible under Industry: search, filters, figures with their mark and source, comparison side by side, marks on the three worlds. Open: nine entries without an owner; events of 24 to 31 December 2026 |
-| 3 Rules of proving, suit | Built, under Proving: a suit is entered, calculated at once, saved as a version, tested step by step to readiness 8, reviewed, and compared with the Apollo suit, the station suit and the xEMU. The owner's own suit research has not been entered. Level 9 needs a mission (Stage 5) |
-| 4 Flights | Built. One vehicle from lift-off to the end (D-83): 25 of 70 real rockets and 45 real craft can fly, together with the owner's own, from real pads to orbit, stations, the Moon and Mars and back. The 26 errors of version 1 are corrected or gone, except winds during the climb and launch corridors |
-| 5 to 9 | Not started |
+| 3 Rules of proving, suit | Built, under Proving: a suit is entered, calculated at once, saved as a version, tested step by step to readiness 8, reviewed, and compared with the Apollo suit, the station suit and the xEMU. The owner's own suit research has not been entered. Level 9 needs a mission in a programme of the owner's own |
+| 4 Flights | Built. One vehicle from lift-off to the end (D-83): 25 of 70 real rockets and 45 real craft can fly, together with the owner's own, from real pads to orbit, stations, the Moon and Mars and back. The 26 errors of version 1 are corrected or gone, except winds during the climb |
+| 5 Programmes | Built (D-87). 16 real programmes with 204 steps, 100 of them done before the freeze. 41 steps are flown (60 flights, 59 with a prepared plan), 57 are work on the ground that the owner takes as done. A step before its turn is always refused, with the reason. Programmes of the owner's own go through the reviews NASA prescribes, and an invention that was used reaches readiness 9. The direction of a launch and the usual December weather are judged where rules are published |
+| 6 to 9 | Not started |
 
 ## What was compared with outside data
 
@@ -52,9 +53,13 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 
 - **Payloads of rockets with few published figures come out too high.** Compared with the makers' own figures for low orbit: Saturn V 9 % too low; Falcon Heavy 5 %, Vulcan 8 %, Falcon 9 14 % too high; Long March 5B, 10A and 2F, Electron, Atlas V and Zhuque-3 27 to 57 % too high; H3-24L twice the published figure. Starship's published figure includes the fuel for coming back, the calculated one does not. The empty masses of many stages are estimates. Do not plan close to the limit of such a rocket.
 - **45 of the 70 rockets cannot fly,** because their stages are not published. Cortexa says so and does not invent them.
-- **No wind during the climb, no launch corridors, no turns.** The launch weather rules belong to Stage 5.
+- **No wind during the climb, no turns.** For Starbase, Jiuquan, Wenchang and Hainan no published limit of the launch direction could be read, so the direction is not judged there. The weather is that of a usual December, not of one day.
+- **Work on the ground is not calculated.** Assembly, qualification and certification are taken as done by the owner. Every later step shows that it rests on them.
+- **Plans of the real flights rest partly on assumptions,** which are listed beside each. For the Mars Telecommunications Orbiter too little is published for a plan.
+- **A tanker campaign is calculated once** and counted as often as it would be flown.
 - **Boosters that come back** are not calculated: a rocket is flown to its end without recovery.
-- **The last metres of a docking** are not calculated; the way ends about one metre beside the port.
+- **The last part of a docking** is not calculated; the way ends between a few metres and some hundred metres beside the other craft, at rest against it.
+- **The orbit of the real plan at the Moon** (nearly rectilinear, up to 70,000 km from the Moon) cannot be calculated yet. Artemis IV uses a low orbit instead. Artemis V uses one of 100 by 8,000 km, and the return of its crew to the Earth is not calculated: from that orbit it needs more than Orion has left. The step says so.
 - **Lifetimes of low orbits** are right to about a third, and only for the activity of the Sun of autumn 2026.
 - **Dark lunar craters** are calculated with scattered light and heat from their walls. The result is plausible (39 to 85 K) but has not been compared with a measured map.
 - **Winds on Mars** are averages over about 300 km. Hills and craters make their own.
@@ -66,6 +71,5 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 
 ## Next
 
-1. The programmes (Stage 5), with the weather and the corridors at the pad.
-2. The second proving ground (Stage 6): rover, habitat, power, local resources, radio.
-3. What is open in the register (Stage 2).
+1. The second proving ground (Stage 6): rover, habitat, power, local resources, radio.
+2. What is open in the register (Stage 2).

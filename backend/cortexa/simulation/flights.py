@@ -17,6 +17,7 @@ from cortexa.core.ids import now_iso
 from cortexa.core.jsonio import digest
 from cortexa.environment.provider import Environment
 from cortexa.experiments import records
+from cortexa.flight import gates
 from cortexa.flight import plan as plans
 from cortexa.flight.ascent import SHAPE, SPIN
 from cortexa.flight.gravity import field
@@ -47,6 +48,19 @@ def evidence(tx: Tx, area: str) -> str:
     v = projects.get_setting(tx, "verification", {})
     good = v.get("program") == __version__ and v.get(area) is True
     return "E1" if good else "E0"
+
+
+def overload(plan: dict[str, Any]) -> list[str]:
+    """The makers know their rocket better than any calculation from outside estimates."""
+    rocket = plan.get("rocket") or {}
+    e = rocket.get("entry")
+    most = ((e or {}).get("figures", {}).get("payload_leo_kg") or {}).get("value")
+    if not most or rocket.get("ship") or plan.get("resume") or (plan.get("pad") or {}).get("world") != "earth":
+        return []
+    load = sum(float(c.get("dry_kg") or 0) + float(c.get("propellant_kg") or 0) for c in plan.get("craft") or []) or float(plan.get("payload_kg") or 0)
+    if load <= 1.01 * most:
+        return []
+    return [f"{e['name']} carries {load:,.0f} kg here. Its makers state at most {most:,.0f} kg to a low orbit. The calculation allows more, because figures of its stages are outside estimates and nothing is held back; the published limit is the better guide."]
 
 
 class Flights:
@@ -152,11 +166,21 @@ class Flights:
             e = r.get(str(spec["register"]))
             if e["kind"] != "rocket":
                 raise CortexaError(f"{e['name']} is not a rocket.")
+            off = [str(x) for x in spec.get("without") or []]
+            if off:  # flown without its upper stage, as the rocket of Artemis III
+                kept = [s for s in e.get("stages", []) if s["name"] not in off]
+                if len(kept) + len(off) != len(e.get("stages", [])) or not any(s["role"] == "core" for s in kept) or any(s["role"] == "stage" for s in kept[:-1]) and off != [e["stages"][-1]["name"]]:
+                    raise CortexaError("Only upper stages of this rocket can be left out, from the top downwards.")
+                e = {**e, "stages": kept}
             engines = {s["engine"]: r.get(s["engine"]) for s in e.get("stages", []) if s.get("engine")}
             out = {"entry": e, "engines": engines}
-            lock = {"name": e["name"], "register": e["id"], "fingerprint": digest(e)}
+            lock = {"name": e["name"], "register": e["id"], "fingerprint": digest(e)} | ({"without": off} if off else {})
         else:
             raise CortexaError("Choose a rocket.")
+        if keep := {str(int(k)): float(v) for k, v in (spec.get("keep") or {}).items()}:
+            out["keep"], lock["keep_kg"] = keep, keep
+        if ship := spec.get("ship"):  # the last stage is itself a craft that goes on
+            out["ship"] = lock["ship"] = {k: v for k, v in ship.items() if k in ("name", "look", "dry_kg", "least", "model", "basis")}
         if spec.get("fault"):
             out["fault"] = {"stage": int(spec["fault"].get("stage", 0)), "share": float(spec["fault"].get("share", 0.5))}
         return out, lock
@@ -205,14 +229,14 @@ class Flights:
             struck = self.under_ground(f) if f["ok"] else ""
             if struck:
                 outcome, summary, f["ok"], f["why"], f["kind"] = "exceeds_limit", struck, False, struck, "ground"
-            warnings = f["notes"]
+            warnings = [*f["notes"], *overload(i["plan"]), *(f"{p['seen']} {p['text'].replace('lies within', 'does not lie within', 1)}" for p in gates.points({"lock": rec["lock"], "setup": rec["setup"]}, f) if p["state"] == "open")]
         with self.db.begin() as tx:
             job = tx.need("job", id)
             site = rec["lock"].get("site")
             common: dict[str, Any] = {
                 "project_id": job["project_id"], "kind": "flight", "title": spec["title"], "lock": rec["lock"], "setup": rec["setup"], "fidelity": "L1", "evidence": evidence(tx, "flight"),
                 "parent_id": rec["parent_id"], "mission_id": rec["mission_id"], "execution": {"solver": "Cortexa flight core", "job": id, "state": state},
-                "assumptions": plans.ASSUMED, "limits": plans.LIMITS, "site_id": site["id"] if site else None,
+                "assumptions": [*plans.ASSUMED, *(rec["setup"]["plan"].get("assumed") or [])], "limits": plans.LIMITS, "site_id": site["id"] if site else None,
             }
             if f is None:
                 outcome = (result or {}).get("outcome") or records.JOB_TO_OUTCOME.get(state, "unclassified_failure")

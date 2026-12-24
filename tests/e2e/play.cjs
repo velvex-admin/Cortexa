@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, fly, journey, plan, workshop, works, settings, limits.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, fly, journey, programmes, plan, workshop, works, settings, limits.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -185,6 +185,65 @@ const parts = {
     await p.waitForFunction(() => cortexa.engine.fleet.near && !cortexa.engine.view.travelling, null, { timeout: 60000 });
     say("the lander stands on Mars");
   },
+  /** A real programme in its order, and one of the owner's own through its first reviews. */
+  async programmes({ p, say }) {
+    const at = p.locator(".programmes");
+    const step = async (name) => { await at.locator(".path button").filter({ hasText: name }).first().click(); await at.locator(".form h2").filter({ hasText: name }).waitFor({ timeout: 15000 }); };
+    const goal = (name) => at.locator(".form").filter({ has: p.locator("h2", { hasText: name }) });
+    await p.locator(".rail button").filter({ hasText: "Programmes" }).click();
+    await p.locator(".mission").filter({ hasText: "Artemis" }).first().click();
+    await at.locator(".path button").nth(20).waitFor();
+    await step("Artemis IV: first landing");
+    await at.locator(".note.warn").filter({ hasText: "Its turn has not come" }).waitFor();
+    assert.equal(await at.getByRole("button", { name: "Prepare the flight" }).count(), 0);
+    say("the first landing cannot be flown before its turn, and says what comes first");
+    await step("New Glenn flies again");
+    await at.locator(".leg").first().waitFor();
+    if (await at.getByText("Withdraw this decision").count()) {
+      await at.getByRole("button", { name: "Withdraw this decision" }).click();
+      await p.locator("dialog textarea").fill("The test begins again");
+      await p.locator("dialog").getByRole("button", { name: "Withdraw" }).click();
+    }
+    await at.getByRole("button", { name: "Assess", exact: true }).waitFor({ timeout: 15000 });
+    await at.getByRole("button", { name: "Prepare the flight" }).click();
+    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
+    await p.getByRole("button", { name: /Back to the programme/ }).click();
+    await at.getByRole("button", { name: "Assess", exact: true }).click();
+    await at.locator(".proof h3").filter({ hasText: "Answer: accepted" }).waitFor({ timeout: 15000 });
+    await at.getByRole("button", { name: "Accept and go on" }).click();
+    await at.locator(".over").filter({ hasText: "flown by you" }).waitFor({ timeout: 15000 });
+    if (shots) await p.screenshot({ path: `${shots}/programme.png` });
+    say("flew the next real step, had it assessed and accepted it");
+    await at.getByLabel("Close", { exact: true }).click();
+    await p.getByRole("button", { name: "New programme" }).click();
+    await p.locator("dialog input").fill(`Pathfinder ${mark}`);
+    await p.getByRole("button", { name: "Begin" }).click();
+    await at.locator(".form h2").filter({ hasText: "The plan" }).waitFor({ timeout: 15000 });
+    await at.locator(".path button").filter({ hasText: "Concept review" }).click();
+    await at.getByRole("button", { name: "Hold the review" }).click();
+    await at.locator(".proof h3").filter({ hasText: "not ready" }).waitFor({ timeout: 15000 });
+    say("an empty plan does not pass its first review");
+    await at.locator(".path button").filter({ hasText: "The plan" }).click();
+    await at.locator("textarea").first().fill("To learn whether a small craft of my own reaches its orbit and stays there for three days.");
+    await choose(goal("The plan"), "It goes to", /Earth/);
+    await at.getByLabel("Add a requirement").selectOption({ index: 1 });
+    await at.locator(".requirement input").first().fill("500");
+    await at.locator(".requirement input").first().press("Enter");
+    await at.getByLabel("Add hardware").selectOption("falcon-9");
+    await at.getByRole("button", { name: "Save the plan" }).click();
+    for (const name of ["Concept review", "Requirements review"]) {
+      await at.locator(".path button").filter({ hasText: name }).click();
+      await at.locator(".form h2").filter({ hasText: name }).waitFor();
+      await at.getByRole("button", { name: "Hold the review" }).click();
+      await at.locator(".proof h3").filter({ hasText: "Answer: ready" }).waitFor({ timeout: 15000 });
+      await at.getByRole("button", { name: "Accept and go on" }).click();
+      await at.locator(".path button.yours").filter({ hasText: name }).waitFor({ timeout: 15000 });
+    }
+    if (shots) await p.screenshot({ path: `${shots}/own.png` });
+    say("a programme of my own passes its first two reviews");
+    await at.getByLabel("Close", { exact: true }).click();
+  },
   async plan({ p, say }) {
     await p.locator(".rail button").filter({ hasText: "Test" }).click();
     await p.locator(".starts button").filter({ hasText: "Pressure tank" }).click();
@@ -193,19 +252,7 @@ const parts = {
     await p.locator(".tank figcaption").waitFor({ timeout: 10000 });
     say("burst-tested a tank");
     if (shots) await p.screenshot({ path: `${shots}/tank.png` });
-    await p.locator(".rail button").filter({ hasText: "Missions" }).click();
-    await p.getByRole("button", { name: "New mission" }).click();
-    await p.locator("dialog input").fill(`Plan ${mark}`);
-    await p.getByRole("button", { name: "Create" }).click();
-    await p.locator(".board").waitFor();
-    await p.locator(".board select").first().selectOption({ label: "Test pad" });
-    await p.locator(".node.site").waitFor();
-    await p.locator(".board select").first().selectOption({ label: "Two-stage rocket" });
-    await p.locator(".node.vehicle").waitFor({ timeout: 15000 });
-    say("drew a plan with two cards");
-    await p.locator(".board").getByLabel("Close").click();
     await p.locator(".rail button").filter({ hasText: "Chronicle" }).click();
-    await p.locator(".event").filter({ hasText: `Plan ${mark}` }).waitFor();
     await p.getByRole("button", { name: "Write a note" }).click();
     await p.locator("dialog textarea").fill(`A quiet evening ${mark}`);
     await p.getByRole("button", { name: "Add to the chronicle" }).click();

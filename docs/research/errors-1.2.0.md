@@ -143,12 +143,12 @@ Examination of 24 December 2026. The state of each is kept here; the stage that 
 | G7 | Minor | 13 of 197 tests fail when run together | They pass when run in groups, which is how I ran them. | Isolate the position service. | tests/backend |
 | G8 | Major | Promised in the blueprint, not built | Magnetic field, radiation, upper air, local horizon, detailed gravity, Vesta and Ceres, sea floor, standard stress tests, export for research. | Build or strike out, each by decision. | docs/blueprint |
 
-## State on 24 December 2026, version 2.1
+## State on 24 December 2026, version 2.2
 
 | Group | Corrected | Gone with the reset | Open |
 |---|---|---|---|
-| A Flights and journeys | A1 to A9, A11, A13 to A16, A19, A20, A22, A23, A25, A26; A17 (such a flight is refused with the reason); A21 for the orbits, the Moon and Mars, but payloads of rockets with few published figures are too high; A24 for both directions | A10, A12, A18 | A24: corridors of the launch sites and turns during the climb, with Stage 5. Wind during the climb |
-| B Missions and design | none | none | Stages 3 and 5 |
+| A Flights and journeys | A1 to A9, A11, A13 to A16, A19, A20, A22, A23, A25, A26; A17 (such a flight is refused with the reason); A21 for the orbits, the Moon and Mars, but payloads of rockets with few published figures are too high; A24 for both directions and the published corridors | A10, A12, A18 | A24: turns during the climb. Wind during the climb |
+| B Missions and design | B1, B2 and B5 (one ledger from lift-off to the end; landing is calculated), B4 (programmes with aim, requirements and reviews), B11 (one timeline for each flight), B13, B14, B16 | none | B3 (a shape from the Workshop with typed-in engine figures is still taken at its word), B6 to B10, B12, B15: designs made of parts that do something, with Stage 6 |
 | C Places | C1, C2, C4 to C7, C9, C10, C12, C14 to C16 (C15 for flights; the weight at a place still follows from height and latitude alone) | C3, C8, C11, C13 | none |
 | D Lag and picture | D1 to D4, D6 to D8, D10 to D15; D5 in part | none | D5: large pieces are still unpacked on the main thread, but only a few milliseconds of it for each picture. D9: needs a drive |
 | E Interface | E1 to E14. E5: the planets stand still (D-79), so the diagram shows the length of the way and not the date of departure | none | none |

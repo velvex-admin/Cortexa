@@ -10,7 +10,6 @@ Settings, Sources and licences, and are kept in `catalogue/`.
 | @fontsource/barlow | 5.3.1 | OFL-1.1 |
 | @fontsource/barlow-condensed | 5.3.1 | OFL-1.1 |
 | @tanstack/react-query | 5.108.9 | MIT |
-| @xyflow/react | 13.1.0 | MIT |
 | lucide-react | 1.95.0 | ISC |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
@@ -46,11 +45,15 @@ Settings, Sources and licences, and are kept in `catalogue/`.
 | fastapi | 0.168.4 | MIT |
 | fasteners | 0.20 | Apache-2.0 |
 | fonttools | 4.69.1 | MIT |
+| grimp | 3.21 | BSD License |
 | h11 | 0.16.0 | MIT License |
 | httpcore | 1.0.9 | BSD-3-Clause |
 | httpx | 0.29.0 | BSD-3-Clause |
+| hypothesis | 6.177.3 | MPL-2.0 |
 | icu | 79.1 | MIT |
 | idna | 3.22 | BSD-3-Clause |
+| import-linter | 2.18 | BSD License |
+| iniconfig | 2.3.1 | MIT |
 | ipython | 9.19.1 | BSD-3-Clause |
 | ipython_pygments_lexers | 1.2.0 | BSD-3-Clause |
 | jedi | 0.20.2 | MIT License |
@@ -74,14 +77,18 @@ Settings, Sources and licences, and are kept in `catalogue/`.
 | libsqlite | 3.55.0 | blessing |
 | libstdcxx | 16.2.0 | GPL-3.0-only WITH GCC-exception-3.1 |
 | libuuid | 2.42.4 | BSD-3-Clause |
+| libuv | 1.52.1 | MIT |
 | libzlib | 1.3.2 | Zlib |
 | mako | 1.4.3 | MIT |
+| markdown-it-py | 4.4.0 | MIT License |
 | markupsafe | 3.0.4 | BSD-3-Clause |
 | marshmallow | 3.26.2 | MIT License |
 | matplotlib-inline | 0.2.2 | BSD-3-Clause |
+| mdurl | 0.1.2 | MIT License |
 | mypy_extensions | 1.2.0 | MIT |
 | nanocct | 8.0.2.2 | Apache-2.0 AND LGPL-2.1-only WITH OCCT-exception-1.0 AND Unicode-3.0 AND dtoa AND LicenseRef-FlexLexer AND MIT AND LicenseRef-Khronos-khrplatform AND Bitstream-Vera AND FTL AND FreeImage AND Zlib AND libpng-2.0 AND libpng-1.6.35 AND LicenseRef-IJG-libjpeg-10 AND libtiff AND BSD-2-Clause AND BSD-3-Clause AND HPND-sell-variant AND LicenseRef-libpng-1.6.34 AND bzip2-1.0.6 AND LicenseRef-libuuid |
 | ncurses | 6.6 | X11 AND BSD-3-Clause |
+| nodejs | 22.24.0 | MIT |
 | numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
 | ocp_gordon | 0.4.0 | Apache-2.0 |
 | ocpsvg | 0.8.0 | see the package |
@@ -93,6 +100,8 @@ Settings, Sources and licences, and are kept in `catalogue/`.
 | pexpect | 4.9.0 | ISC License (ISCL) |
 | pillow | 13.0.0 | MIT-CMU |
 | platformdirs | 4.16.0 | MIT |
+| pluggy | 1.7.0 | MIT License |
+| pnpm | 10.33.2 | MIT |
 | prompt_toolkit | 3.0.53 | BSD License |
 | psutil | 7.2.2 | BSD-3-Clause |
 | ptyprocess | 0.7.0 | ISC License (ISCL) |
@@ -102,14 +111,17 @@ Settings, Sources and licences, and are kept in `catalogue/`.
 | pygltflib | 1.16.5 | MIT License |
 | pygments | 2.21.1 | BSD-2-Clause |
 | pyparsing | 3.3.4 | MIT |
+| pytest | 9.2.0 | MIT |
 | python | 3.13.18 | Python-2.0 |
 | python-dateutil | 2.9.0.post0 | BSD License, Apache Software License |
 | python_abi | 3.13 | BSD-3-Clause |
 | pyyaml | 6.0.3 | MIT License |
 | readline | 8.3 | GPL-3.0-only |
 | requests | 2.34.2 | Apache Software License |
+| rich | 15.0.0 | MIT License |
 | scipy | 1.18.1 | BSD License |
 | six | 1.17.0 | MIT License |
+| sortedcontainers | 2.4.0 | Apache Software License |
 | spiceypy | 8.4.0 | MIT |
 | sqlalchemy | 2.1.10 | MIT |
 | sqlite | 3.55.0 | blessing |

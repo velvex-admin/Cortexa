@@ -1001,6 +1001,120 @@
    "publisher": "Wikipedia",
    "url": "https://en.wikipedia.org/wiki/Zero_Gravity_Research_Facility",
    "read": "2026-12-24"
+  },
+  "nasa-shuttle-launch-sites": {
+   "title": "Space Shuttle Reference: Launch Sites (updated 7 April 2002)",
+   "publisher": "NASA (Human Space Flight web site; copy in the UNT web archive)",
+   "url": "https://webarchive.library.unt.edu/eot2008/20090117090828id_/http://spaceflight.nasa.gov/shuttle/reference/shutref/sts/launch.html",
+   "read": "2026-12-24"
+  },
+  "falcon-users-guide-2025": {
+   "title": "Falcon User's Guide, May 2025",
+   "publisher": "SpaceX",
+   "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+   "read": "2026-12-24"
+  },
+  "delta-iv-guide-2013": {
+   "title": "Delta IV Launch Services User's Guide, June 2013",
+   "publisher": "United Launch Alliance",
+   "url": "https://www.ulalaunch.com/docs/default-source/rockets/delta-iv-user%27s-guide.pdf",
+   "read": "2026-12-24"
+  },
+  "wallops-handbook-2024": {
+   "title": "Wallops Range User's Handbook, 840-HDBK-0004, Version 4, 1 April 2024",
+   "publisher": "NASA Goddard Space Flight Center, Wallops Flight Facility",
+   "url": "https://www.nasa.gov/wp-content/uploads/2023/09/wallopsrangeusershandbook-2024.pdf",
+   "read": "2026-12-24"
+  },
+  "wiki-centre-spatial-guyanais": {
+   "title": "Centre spatial guyanais",
+   "publisher": "French Wikipedia",
+   "url": "https://fr.wikipedia.org/wiki/Centre_spatial_guyanais",
+   "read": "2026-12-24"
+  },
+  "ils-proton-guide-2009": {
+   "title": "Proton Launch System Mission Planner's Guide, LKEB-9812-1990, Revision 7, July 2009, Section 2",
+   "publisher": "International Launch Services",
+   "url": "https://www.ilslaunch.com/wp-content/uploads/pdf/PMPG%20Section%202.pdf",
+   "read": "2026-12-24"
+  },
+  "rsw-baikonur-downrange": {
+   "title": "Drop zones downrange from Baikonur",
+   "publisher": "RussianSpaceWeb (Anatoly Zak)",
+   "url": "https://russianspaceweb.com/baikonur_downrange.html",
+   "read": "2026-12-24"
+  },
+  "rsw-vostochny-downrange": {
+   "title": "Vostochny drop zones (last update 9 September 2024)",
+   "publisher": "RussianSpaceWeb (Anatoly Zak), reporting Roskosmos",
+   "url": "https://russianspaceweb.com/vostochny-downrange.html",
+   "read": "2026-12-24"
+  },
+  "rsw-angara-1": {
+   "title": "Angara-1 family",
+   "publisher": "RussianSpaceWeb (Anatoly Zak)",
+   "url": "https://www.russianspaceweb.com/angara1.html",
+   "read": "2026-12-24"
+  },
+  "encyclopedia-launch-sites": {
+   "title": "Launch Sites (Space Sciences encyclopedia, article by John F. Kross)",
+   "publisher": "Encyclopedia.com (Macmillan Reference / Gale)",
+   "url": "https://www.encyclopedia.com/science/news-wires-white-papers-and-books/launch-sites",
+   "read": "2026-12-24"
+  },
+  "jaxa-h3-f7-plan": {
+   "title": "H3 Flight 7 / HTV-X1 launch plan, August 2025",
+   "publisher": "Japan Aerospace Exploration Agency (JAXA)",
+   "url": "https://www.jaxa.jp/press/2025/08/files/20250822-1_01.pdf",
+   "read": "2026-12-24"
+  },
+  "isro-lvm3-m5-brochure": {
+   "title": "LVM3-M5 / CMS-03 brochure",
+   "publisher": "Indian Space Research Organisation (ISRO)",
+   "url": "https://www.isro.gov.in/media_isro/pdf/CMS-03-LVM3M5_Brochure.pdf",
+   "read": "2026-12-24"
+  },
+  "andoya-brochure-2025": {
+   "title": "Andøya Spaceport brochure 2025",
+   "publisher": "Andøya Space",
+   "url": "https://andoyaspace.no/wp-content/uploads/2025/09/asx-brochure-2025-20x20cm-web.pdf",
+   "read": "2026-12-24"
+  },
+  "caa-saxavord-licence": {
+   "title": "Space Industry Act 2018, Spaceport Licence No. SR-APP-001019/V002 for SaxaVord Spaceport",
+   "publisher": "UK Civil Aviation Authority",
+   "url": "https://www.caa.co.uk/publication/download/20951",
+   "read": "2026-12-24"
+  },
+  "faa-kodiak-pad-3-draft-2014": {
+   "title": "Draft Environmental Assessment for the Kodiak Launch Complex Launch Pad 3, September 2014",
+   "publisher": "Federal Aviation Administration, lead agency, for Alaska Aerospace Corporation (copy hosted by KMXT)",
+   "url": "https://kmxt.org/wp-content/uploads/2014/10/Kodiak_3_Mod.pdf",
+   "read": "2026-12-24"
+  },
+  "electron-guide-7": {
+   "title": "Electron Payload User's Guide, version 7.0 (November 2022)",
+   "publisher": "Rocket Lab",
+   "url": "https://rocketlabusa.com/assets/Electron-Payload-User-Guide-7.0-v6.pdf",
+   "read": "2026-12-24"
+  },
+  "csis-spaceports-2019": {
+   "title": "Spaceports of the World, March 2019",
+   "publisher": "Center for Strategic and International Studies",
+   "url": "https://aerospace.csis.org/wp-content/uploads/2019/03/190313__SpaceportsOfTheWorld.pdf",
+   "read": "2026-12-24"
+  },
+  "moneytoday-nuri-5": {
+   "title": "Report of 15 September 2026 on the fifth Nuri launch",
+   "publisher": "Money Today (mt.co.kr), Republic of Korea",
+   "url": "https://www.mt.co.kr/en/tech/2026/09/15/2026091515432410246",
+   "read": "2026-12-24"
+  },
+  "nasa-power-climatology": {
+   "title": "POWER Climatology API: averages for 2001 to 2025",
+   "publisher": "NASA Langley Research Center",
+   "url": "https://power.larc.nasa.gov/docs/services/api/temporal/climatology/",
+   "read": "2026-12-24"
   }
  },
  "entries": [
@@ -1092,7 +1206,73 @@
      "source": "wiki-kennedy-space-center-launch-complex-39a",
      "note": "Approval of the aviation authority FAA of 30 January 2026."
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "limit",
+     "azimuth_deg": [
+      35,
+      120
+     ],
+     "said": "These two azimuths - 35 and 120 degrees - represent the launch limits from the KSC.",
+     "source": "nasa-shuttle-launch-sites",
+     "note": "The limit of the Space Shuttle. NASA names the land to the north and south as the reason."
+    },
+    {
+     "kind": "offered",
+     "inclination_deg": [
+      85,
+      105
+     ],
+     "said": "The guide's table lists polar and Sun-synchronous orbits, 85 to 105 degrees, from the Eastern Range.",
+     "source": "falcon-users-guide-2025",
+     "note": "The Falcon guide of 2025 also sells polar orbits from here, inclined 85 to 105 degrees. The direction in which such a flight leaves is not published."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 19.61,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 2.54,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 27.62,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 6.71,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 17.67,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 2.16,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 55.62,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "ccsfs",
@@ -1242,7 +1422,73 @@
      "source": "osm",
      "note": "Still used for Falcon Heavy boosters."
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "limit",
+     "azimuth_deg": [
+      35,
+      120
+     ],
+     "said": "These two azimuths - 35 and 120 degrees - represent the launch limits from the KSC.",
+     "source": "nasa-shuttle-launch-sites",
+     "note": "The limit of the Space Shuttle. NASA names the land to the north and south as the reason."
+    },
+    {
+     "kind": "offered",
+     "inclination_deg": [
+      85,
+      105
+     ],
+     "said": "The guide's table lists polar and Sun-synchronous orbits, 85 to 105 degrees, from the Eastern Range.",
+     "source": "falcon-users-guide-2025",
+     "note": "The Falcon guide of 2025 also sells polar orbits from here, inclined 85 to 105 degrees. The direction in which such a flight leaves is not published."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 19.61,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 2.54,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 27.62,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 6.71,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 17.67,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 2.16,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 55.62,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "starbase",
@@ -1309,7 +1555,51 @@
      "source": "wiki-spacex-starbase",
      "note": "The production site, about 3 km inland from the pads."
     }
-   ]
+   ],
+   "december": {
+    "mean_c": {
+     "value": 20.29,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 8.79,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 26.08,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 7.83,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 20.81,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 1.21,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 66.05,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "vandenberg",
@@ -1428,7 +1718,73 @@
      "basis": "published",
      "source": "wiki-vandenberg-space-force-base"
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "limit",
+     "azimuth_deg": [
+      151,
+      210
+     ],
+     "said": "This site can accommodate flight azimuths in the range of 151 deg to 210 deg.",
+     "source": "delta-iv-guide-2013",
+     "note": "Stated for the Delta IV. The Shuttle had 158 to 201 degrees. No limit of the whole base is published."
+    },
+    {
+     "kind": "offered",
+     "inclination_deg": [
+      105,
+      180
+     ],
+     "said": "LEO / 105+ deg, Falcon 9, Western Range, Retrograde",
+     "source": "falcon-users-guide-2025",
+     "note": "The Falcon guide of 2025 sells orbits inclined 105 degrees and more."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 11.75,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 2.41,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 24.75,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 5.39,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 20.66,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 2.36,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 52.36,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "wallops",
@@ -1518,7 +1874,67 @@
      "source": "wiki-mid-atlantic-regional-spaceport",
      "note": "The page calls these launch azimuths. The figures look like orbit inclinations; treat them with care."
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "limit",
+     "azimuth_deg": [
+      90,
+      160
+     ],
+     "inclination_deg": [
+      38,
+      60
+     ],
+     "said": "In general, launch azimuths between 90 degrees and 160 degrees can be accommodated depending on impact locations. For most orbital vehicles, this translates into orbital inclinations between 38 degrees and approximately 60 degrees.",
+     "source": "wallops-handbook-2024",
+     "note": "The handbook adds that other directions can be reached by a turn in flight."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 5.98,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -7.95,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 20.78,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 7.75,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 25.01,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 3.4,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 62.62,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "kourou",
@@ -1601,7 +2017,63 @@
      "source": "wiki-2026-in-spaceflight",
      "note": "7 reached their goal, 0 failed. Counted to 24 December 2026."
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "limit",
+     "azimuth_deg": [
+      349.5,
+      93.5
+     ],
+     "said": "Tous les azimuts de lancement entre -10,5° et +93,5° sont possibles.",
+     "source": "wiki-centre-spatial-guyanais",
+     "note": "From an encyclopedia. ESA states only that the span is 102 degrees wide, which is two degrees less."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 26.25,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 23.17,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 31.48,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 4.26,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 7.75,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 9.78,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 69.41,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "andoya",
@@ -1654,7 +2126,66 @@
      "basis": "published",
      "source": "wiki-andoya"
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "limit",
+     "azimuth_deg": [
+      300,
+      5
+     ],
+     "inclination_deg": [
+      90,
+      110.6
+     ],
+     "said": "Launch azimuths between -60° and +5° offer orbital inclinations from 90° to 110.6°.",
+     "source": "andoya-brochure-2025"
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 0.11,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -12.88,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 8.15,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 7.67,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 25.67,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 3.96,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 84.66,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "saxavord",
@@ -1699,7 +2230,63 @@
    ],
    "links": [
     "rfa"
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "limit",
+     "azimuth_deg": [
+      330,
+      30
+     ],
+     "said": "All launch trajectories are to be undertaken along azimuths between 330° to 030° relative to true north except as otherwise agreed in writing by the Regulator.",
+     "source": "caa-saxavord-licence",
+     "note": "A condition of the licence of the spaceport."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 7.23,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 0.38,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 11.39,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 11.8,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 38.25,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 4.06,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 86.22,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "baikonur",
@@ -1809,7 +2396,85 @@
      "basis": "published",
      "source": "wiki-baikonur-cosmodrome"
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "fixed",
+     "azimuth_deg": [
+      61.3,
+      35.0,
+      22.5
+     ],
+     "inclination_deg": [
+      51.5,
+      64.8,
+      72.6
+     ],
+     "said": "Proton M LV launch inclinations of 51.5⁰, 64.8⁰, and 72.6⁰ are standard inclinations from the Baikonur Cosmodrome.",
+     "source": "ils-proton-guide-2009",
+     "note": "Three fixed directions of the Proton rocket. Between them nothing is allowed for it."
+    },
+    {
+     "kind": "fixed",
+     "inclination_deg": [
+      49.3,
+      51.3,
+      51.6,
+      56,
+      63,
+      64.83,
+      70,
+      98.7
+     ],
+     "said": "Known impact sites, also referred to as \"drop zones,\" for orbital launches in Baikonur (as of 2007)",
+     "source": "rsw-baikonur-downrange",
+     "note": "Inclinations for which places exist where spent stages may fall, as of 2007. Secondary source."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": -7.42,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -28.28,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 6.28,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 6.48,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 18.91,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 0.48,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 58.75,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "vostochny",
@@ -1867,7 +2532,66 @@
      "source": "wiki-2026-in-spaceflight",
      "note": "1 reached their goal, 0 failed. Counted to 24 December 2026."
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "fixed",
+     "inclination_deg": [
+      51,
+      63,
+      72,
+      83,
+      98
+     ],
+     "said": "Roskosmos selected five flight corridors fanning out from the spaceport, which enable to enter orbits with inclinations 51, 63, 72, 83 and 98 degrees toward the Equator.",
+     "source": "rsw-vostochny-downrange",
+     "note": "Five fixed corridors. Secondary source, which reports Roskosmos."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": -26.14,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -44.07,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": -4.29,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 4.29,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 11.34,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 0.31,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 50.66,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "plesetsk",
@@ -1946,7 +2670,65 @@
      "source": "wiki-2026-in-spaceflight",
      "note": "11 reached their goal, 0 failed. Counted to 24 December 2026."
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "fixed",
+     "inclination_deg": [
+      63,
+      75,
+      85.8,
+      93.4
+     ],
+     "said": "From its original launch pad in Plesetsk, Angara could fly north or east to reach four types of orbits with inclinations of 63, 75, 85.8 and 93.4 degrees toward the Equator.",
+     "source": "rsw-angara-1",
+     "note": "Stated for the Angara. Secondary source."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": -10.67,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -40.29,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 3.36,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 5.16,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 13.29,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 1.71,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 84.38,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "jiuquan",
@@ -2094,7 +2876,51 @@
      "source": "wiki-jiuquan-satellite-launch-center",
      "note": "The page lists these pads as active but gives no co-ordinates."
     }
-   ]
+   ],
+   "december": {
+    "mean_c": {
+     "value": -7.35,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -23.63,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 11.71,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 5.2,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 17.8,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 0.05,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 59.84,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "xichang",
@@ -2151,7 +2977,63 @@
      "source": "wiki-2026-in-spaceflight",
      "note": "6 reached their goal, 1 failed. Counted to 24 December 2026."
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "limit",
+     "azimuth_deg": [
+      94,
+      104
+     ],
+     "said": "The nominal launching azimuth is 97°, with downrange safety constraints limiting launch azimuths to 94° to 104°.",
+     "source": "encyclopedia-launch-sites",
+     "note": "An old text in an encyclopedia. No Chinese document confirms it."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 2.69,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -9.47,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 18.23,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 1.98,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 7.92,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 0.13,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 55.89,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "taiyuan",
@@ -2236,7 +3118,63 @@
      "basis": "published",
      "source": "wiki-taiyuan-satellite-launch-center"
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "flown",
+     "inclination_deg": [
+      86,
+      101
+     ],
+     "said": "From 1988 to 2018, all primary payloads from the spaceport were placed into LEO with inclinations between 86° and 101°.",
+     "source": "csis-spaceports-2019",
+     "note": "Orbits reached from 1988 to 2018. A limit is not published."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": -10.53,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -28.16,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 8.52,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 6.13,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 17.09,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 0.08,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 40.35,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "wenchang",
@@ -2308,7 +3246,51 @@
      "source": "wiki-wenchang-space-launch-site",
      "note": "In use since 11 February 2026. No page with its co-ordinates was found, so it is not placed on the map."
     }
-   ]
+   ],
+   "december": {
+    "mean_c": {
+     "value": 22.18,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 14.56,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 26.56,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 8.27,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 15.89,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 1.71,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 72.91,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "wenchang-commercial",
@@ -2366,7 +3348,51 @@
      "source": "wiki-wenchang-commercial",
      "note": "17 from pad 1 and 12 from pad 2, to 21 December 2026."
     }
-   ]
+   ],
+   "december": {
+    "mean_c": {
+     "value": 20.15,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 10.54,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 29.35,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 6.2,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 12.16,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 1.92,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 72.91,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "haiyang-sea-launch",
@@ -2411,7 +3437,51 @@
      "source": "osm",
      "note": "The rockets start at sea, at a different place each time. 20 of the first 27 sea launches took place in the Yellow Sea."
     }
-   ]
+   ],
+   "december": {
+    "mean_c": {
+     "value": 3.79,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -7.21,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 14.88,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 7.06,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 17.84,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 0.46,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 56.89,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "tanegashima",
@@ -2470,7 +3540,67 @@
      "source": "wiki-2026-in-spaceflight",
      "note": "3 reached their goal, 0 failed. Counted to 24 December 2026."
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "flown",
+     "azimuth_deg": [
+      90,
+      105.5
+     ],
+     "inclination_deg": [
+      51.6,
+      98.1
+     ],
+     "said": "H3 F7 flew at 105.5 degrees; F1, F3 and F8 at 90 to 90.8 degrees.",
+     "source": "jaxa-h3-f7-plan",
+     "note": "Directions flown by the H3 so far. A limit is not published. Flights over the poles leave towards the east and turn later."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 16.81,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 6.32,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 24.9,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 8.41,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 23.74,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 4.8,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 76.35,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "sriharikota",
@@ -2532,7 +3662,63 @@
      "source": "wiki-2026-in-spaceflight",
      "note": "3 reached their goal, 1 failed. Counted to 24 December 2026."
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "flown",
+     "azimuth_deg": [
+      106,
+      140
+     ],
+     "said": "Launch Azimuth 107°",
+     "source": "isro-lvm3-m5-brochure",
+     "note": "Directions flown: 106 and 107 degrees to geostationary transfer orbit, 138 and 140 degrees to polar orbits. A limit is not published."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 24.19,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 18.21,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 30.18,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 5.45,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 14.51,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 3.62,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 51.28,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "mahia",
@@ -2585,7 +3771,63 @@
      "source": "wiki-2026-in-spaceflight",
      "note": "20 reached their goal, 0 failed. Counted to 24 December 2026."
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "offered",
+     "inclination_deg": [
+      39,
+      120
+     ],
+     "said": "From Launch Complex 1, Electron can be flown on trajectories of inclinations ranging from 39 degrees to 120 degrees.",
+     "source": "electron-guide-7",
+     "note": "Orbits that Rocket Lab offers. More are possible on request."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 17.02,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 12.11,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 22.5,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 7.56,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 29.39,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 2.79,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 65.07,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "naro",
@@ -2638,7 +3880,63 @@
      "source": "wiki-2026-in-spaceflight",
      "note": "1 reached their goal, 0 failed. Counted to 24 December 2026."
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "flown",
+     "azimuth_deg": [
+      170,
+      170
+     ],
+     "said": "Nuri-rocket No. 5 will fly south along a launch azimuth of 170° to ensure safe flight during the first and second stage thrust phases.",
+     "source": "moneytoday-nuri-5",
+     "note": "The direction of the Nuri rocket. A limit is not published."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 6.52,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -4.28,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 17.06,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 7.42,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 20.49,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 1.16,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 56.0,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "kii",
@@ -2681,7 +3979,51 @@
      "source": "wiki-2026-in-spaceflight",
      "note": "0 reached their goal, 1 failed. Counted to 24 December 2026."
     }
-   ]
+   ],
+   "december": {
+    "mean_c": {
+     "value": 10.81,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 0.88,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 22.05,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 7.93,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 25.6,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 2.71,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 64.24,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "kodiak",
@@ -2714,7 +4056,63 @@
      "status": "operating",
      "note": "Position from OpenStreetMap."
     }
-   ]
+   ],
+   "corridors": [
+    {
+     "kind": "limit",
+     "azimuth_deg": [
+      110,
+      220
+     ],
+     "said": "The KLC launch azimuth (110° to 220° true) would keep these hazard areas over the ocean.",
+     "source": "faa-kodiak-pad-3-draft-2014",
+     "note": "From the draft of the environmental assessment."
+    }
+   ],
+   "december": {
+    "mean_c": {
+     "value": 0.11,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -15.21,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 7.44,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 8.89,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 28.14,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 5.32,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 72.89,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "kwajalein",
@@ -2744,7 +4142,51 @@
      "source": "wiki-2026-in-spaceflight",
      "note": "1 reached their goal, 0 failed. Counted to 24 December 2026."
     }
-   ]
+   ],
+   "december": {
+    "mean_c": {
+     "value": 28.16,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 26.2,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 29.72,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 9.15,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 16.51,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 3.71,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 64.32,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "uchinoura",
@@ -2776,7 +4218,51 @@
      ],
      "status": "paused"
     }
-   ]
+   ],
+   "december": {
+    "mean_c": {
+     "value": 10.27,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -2.59,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 23.52,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 6.79,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 22.42,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 3.19,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 59.44,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "esrange",
@@ -2796,7 +4282,51 @@
    "sources": [
     "wiki-esrange"
    ],
-   "pads": []
+   "pads": [],
+   "december": {
+    "mean_c": {
+     "value": -10.78,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -29.02,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 1.16,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 5.71,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 19.02,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 1.56,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 79.82,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "kulasekarapattinam",
@@ -2827,7 +4357,51 @@
      ],
      "status": "development"
     }
-   ]
+   ],
+   "december": {
+    "mean_c": {
+     "value": 26.01,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 21.02,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 32.01,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 6.97,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 14.89,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 2.41,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 66.11,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "alcantara",
@@ -2855,7 +4429,51 @@
      "rockets": [],
      "status": "paused"
     }
-   ]
+   ],
+   "december": {
+    "mean_c": {
+     "value": 28.03,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 23.46,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 34.33,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 4.57,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 8.06,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 1.53,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 57.83,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "bowen",
@@ -2874,7 +4492,51 @@
    "sources": [
     "wiki-gilmour-space-technologies"
    ],
-   "pads": []
+   "pads": [],
+   "december": {
+    "mean_c": {
+     "value": 27.57,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": 21.19,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 39.82,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 6.32,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 14.26,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 3.01,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 45.51,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "spaceport-america",
@@ -2900,7 +4562,51 @@
      "source": "wiki-spaceport-america"
     }
    },
-   "pads": []
+   "pads": [],
+   "december": {
+    "mean_c": {
+     "value": 4.08,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -8.42,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 22.85,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 5.17,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 21.91,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 0.47,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 41.08,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "corn-ranch",
@@ -2920,7 +4626,51 @@
    "sources": [
     "wiki-corn-ranch"
    ],
-   "pads": []
+   "pads": [],
+   "december": {
+    "mean_c": {
+     "value": 5.79,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December averages of 2001 to 2025, 2 m above the ground, for a cell of about 50 by 60 km."
+    },
+    "coldest_c": {
+     "value": -9.8,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The coldest hour of all Decembers from 2001 to 2025."
+    },
+    "warmest_c": {
+     "value": 24.26,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The warmest hour of all Decembers from 2001 to 2025."
+    },
+    "wind_mean_ms": {
+     "value": 6.31,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average, 50 m above the ground."
+    },
+    "strongest_ms": {
+     "value": 25.89,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "The strongest hour of all Decembers from 2001 to 2025, 50 m above the ground. Gusts are stronger."
+    },
+    "rain_mm_day": {
+     "value": 0.41,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average."
+    },
+    "cloud_pct": {
+     "value": 40.94,
+     "basis": "published",
+     "source": "nasa-power-climatology",
+     "note": "December average share of the sky."
+    }
+   }
   },
   {
    "id": "dsn-goldstone",

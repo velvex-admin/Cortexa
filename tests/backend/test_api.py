@@ -55,15 +55,9 @@ def test_a_whole_evening(client):
     assert any("payload" in d["key"] for d in diff["inputs"])
     again = wait(client, ok(client.post(f"/api/tests/{a['id']}/again", json={}))["job_id"])
     assert ok(client.get(f"/api/tests/{again['experiment_id']}"))["metrics"]["headline"]["margin"] == a["metrics"]["headline"]["margin"]
-    # a plan resting on that flight
-    m = ok(client.post("/api/missions", json={"project_id": p["id"], "name": "Up"}))
-    v = a["lock"]["vehicle"]["version_id"]
-    plan = {"name": "Up", "nodes": [{"id": "n1", "kind": "vehicle", "name": "Lander", "version_id": v}, {"id": "n2", "kind": "site", "name": "Base", "site_id": s["id"]}],
-            "links": [{"id": "l1", "source_id": "n1", "target_id": "n2", "kind": "launches_from"}]}
-    done = ok(client.put(f"/api/missions/{m['id']}", json=plan))
-    assert done["links"][0]["status"] in ("satisfied", "violated") and done["links"][0]["evidence_id"]
+    ok(client.post("/api/own", json={"project_id": p["id"], "name": "Up"}))
     kinds = [e["kind"] for e in ok(client.get("/api/chronicle"))]
-    assert {"project.created", "site.claimed", "structure.installed", "flight.flown", "mission.created"} <= set(kinds)
+    assert {"project.created", "site.claimed", "structure.installed", "flight.flown", "programme.created"} <= set(kinds)
     ok(client.put(f"/api/projects/{p['id']}/state", json={"state": {"pose": {"body": "moon"}}}))
     assert ok(client.post(f"/api/projects/{p['id']}/open"))["state"]["pose"]["body"] == "moon"
 

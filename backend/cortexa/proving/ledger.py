@@ -121,6 +121,15 @@ def keep_test(tx: Tx, v: dict[str, Any], row: dict[str, Any], step: str, result:
         fidelity="L1", evidence="E1", assumptions=ASSUMPTIONS, limits=LIMITS, event=("invention.tested", {"step": step, "version": v["number"]}))
 
 
+def keep_use(tx: Tx, v: dict[str, Any], row: dict[str, Any], programme: str, flight: str) -> None:
+    """The invention was used on a mission of the owner's that met its requirements."""
+    records.create(
+        tx, project_id=row["project_id"], kind="proving", title=f"{v['name']}, version {v['number']}: used on a mission",
+        lock={"invention_id": row["id"], "version_id": v["id"], "version": v["number"], "digest": v["digest"], "step": "mission"}, setup={"step": "Mission", "facility": None, "place": v["choices"]["values"].get("place"), "programme": programme, "flight": flight},
+        execution={}, metrics={"headline": {"level": 9}, "cases": []}, outcome="within_limits", summary=f"Taken along on the mission of “{programme}”, which met its requirements.", fidelity="L1", evidence="E1",
+        assumptions=ASSUMPTIONS, limits=[*LIMITS, "The mission was calculated in Cortexa. Nothing was flown in reality."], event=("invention.tested", {"step": "mission", "version": v["number"]}))
+
+
 def keep_review(tx: Tx, v: dict[str, Any], row: dict[str, Any], id: str, result: dict[str, Any]) -> dict[str, Any]:
     name = ladder.REVIEWS[id][0]
     passed = result["answer"] != "not ready"

@@ -1059,49 +1059,18 @@ def job_cancel(r: Request, id: str) -> dict[str, bool]:
     return {"ok": True}
 
 
-# -- missions ------------------------------------------------------------------------------------------------------------------
-
-class NewMission(BaseModel):
-    project_id: str
-    name: Short
-    goal: Words = ""
-
-
-class Plan(BaseModel):
-    name: Short
-    goal: Words = ""
-    nodes: list[dict[str, Any]]
-    links: list[dict[str, Any]]
-
+# -- plans drawn in version 2.1 and before -----------------------------------------------------------------------------------------
 
 @router.get("/missions")
 def missions(r: Request, project_id: str | None = None) -> list[dict[str, Any]]:
     with S(r).db.begin() as tx:
-        rows = tx.rows("mission", order="updated_at", desc=True, **({"project_id": project_id} if project_id else {}))
-        out = []
-        for m in rows:
-            links = plans.evaluate(tx, m["id"])["links"]
-            out.append({**m, "counts": {k: sum(x["status"] == k for x in links) for k in plans.STATUSES}})
-        return out
-
-
-@router.post("/missions")
-def mission_new(r: Request, b: NewMission) -> dict[str, Any]:
-    with S(r).db.begin() as tx:
-        return plans.create(tx, b.project_id, b.name, b.goal)
+        return tx.rows("mission", order="updated_at", desc=True, **({"project_id": project_id} if project_id else {}))
 
 
 @router.get("/missions/{id}")
 def mission(r: Request, id: str) -> dict[str, Any]:
     with S(r).db.begin() as tx:
-        return plans.evaluate(tx, id)
-
-
-@router.put("/missions/{id}")
-def mission_save(r: Request, id: str, b: Plan) -> dict[str, Any]:
-    with S(r).db.begin() as tx:
-        plans.save(tx, id, name=b.name, goal=b.goal, nodes=b.nodes, links=b.links)
-        return plans.evaluate(tx, id)
+        return plans.drawn(tx, id)
 
 
 # -- the Chronicle ------------------------------------------------------------------------------------------------------------------

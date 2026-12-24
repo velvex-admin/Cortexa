@@ -8,12 +8,14 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, Field
 
+from cortexa.api.programmes import may_fly
 from cortexa.api.services import Services
 from cortexa.astro import frozen
 from cortexa.core.errors import CortexaError
 from cortexa.experiments import records
 from cortexa.flight import ways
 from cortexa.geometry.industry_shape import dressed
+from cortexa.missions import ledger
 from cortexa.registry import projects
 from cortexa.simulation import export as flight_export
 from cortexa.simulation import stations
@@ -70,6 +72,8 @@ class Plan(BaseModel):
     waiting: list[dict[str, Any]] = Field([], max_length=6)
     resume: str | None = Field(None, max_length=60)
     steps: list[dict[str, Any]] = Field([], max_length=24)
+    crew: int | None = Field(None, ge=0, le=20)
+    assumed: list[Annotated[str, Field(max_length=600)]] | None = Field(None, max_length=20)  # figures that nobody has published, in words
 
 
 class Flight(BaseModel):
@@ -81,6 +85,9 @@ class Flight(BaseModel):
 
 @router.post("/flights/fly")
 def fly(r: Request, b: Flight) -> dict[str, str]:
+    if b.mission_id and "#" in b.mission_id:  # a flight for a step of a real programme: refused if its turn has not come
+        with S(r).db.begin() as tx:
+            may_fly(tx, b.project_id, b.mission_id)
     return {"job_id": S(r).flights.fly(project_id=b.project_id, plan=b.plan.model_dump(exclude_none=True), et=b.et, mission_id=b.mission_id)}
 
 
@@ -97,6 +104,10 @@ def asides(r: Request) -> list[str]:
 
 @router.post("/tests/{id}/aside")
 def aside(r: Request, id: str, b: Aside) -> dict[str, bool]:
+    if b.aside:
+        with S(r).db.begin() as tx:
+            if step := ledger.relies(tx, id):
+                raise CortexaError(f"This flight has proved the step “{step}”. Withdraw that step first.")
     S(r).fleet.aside(id, b.aside)
     S(r).bus.publish("changed", what="fleet")
     return {"ok": True}

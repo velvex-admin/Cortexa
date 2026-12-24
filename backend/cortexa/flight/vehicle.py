@@ -39,6 +39,7 @@ class Stage:
     restarts: bool | None = None
     basis: str = "published"
     engines: int = 1
+    peak: float = 1.0  # a solid booster: its push at lift-off against the mean of its burn; from there it falls evenly
     lost: tuple[float, float] | None = None  # a failure to test: after which share of the propellant, and which share of the thrust is left
 
     def failing(self, share: float) -> Stage:
@@ -50,6 +51,13 @@ class Stage:
     @property
     def flow(self) -> float:
         return self.thrust / (self.isp * G0)
+
+    def push(self, left: float) -> float:
+        """How hard a solid booster pushes with `left` kg to burn, against its mean. The burn takes as long as with an even push."""
+        if self.peak <= 1.0:
+            return 1.0
+        p, u = self.peak, min(max(1 - left / self.usable, 0.0), 1.0)
+        return max(math.sqrt(p * p - 4 * (p - 1) * u), 2 - p)
 
     @property
     def usable(self) -> float:
@@ -171,8 +179,9 @@ def timetable(v: Vehicle, *, core_throttle: float = 1.0, fairing_at: float | Non
                 note("lit", b)
         while left > 1e-9 or (s is None and any(x[2] for x in side)) or (first and any(x[2] for x in side)):
             burning = [x for x in side if x[2]] if first else []
-            f_side = sum(x[0].thrust * x[0].count for x in burning)
-            flow_side = sum(x[0].flow * x[0].count for x in burning)
+            hard = {id(x): x[0].push(x[1]) for x in burning}
+            f_side = sum(x[0].thrust * x[0].count * hard[id(x)] for x in burning)
+            flow_side = sum(x[0].flow * x[0].count * hard[id(x)] for x in burning)
             a_side = sum(x[0].area * x[0].count for x in burning)
             share = 0.0
             health = 1.0
@@ -200,7 +209,7 @@ def timetable(v: Vehicle, *, core_throttle: float = 1.0, fairing_at: float | Non
                 if s.lost and not failed:
                     step = min(step, (left - (1 - s.lost[0]) * s.usable) * s.count / flow_line + 1e-9)
             for x in burning:
-                step = min(step, x[1] / x[0].flow)
+                step = min(step, x[1] / (x[0].flow * hard[id(x)]))
             if fairing and fairing_at is not None and t < fairing_at:
                 step = min(step, max(fairing_at - t, 1e-9))
             log(f, a)
@@ -210,7 +219,7 @@ def timetable(v: Vehicle, *, core_throttle: float = 1.0, fairing_at: float | Non
                 left -= flow_line / s.count * step
             log(f, a)
             for x in burning:
-                x[1] -= x[0].flow * step
+                x[1] -= x[0].flow * hard[id(x)] * step
                 if x[1] <= 1e-6:
                     x[2] = False
             if burning and not any(x[2] for x in side):
@@ -281,6 +290,10 @@ def from_register(entry: dict[str, Any], engines: dict[str, dict[str, Any]], pay
             mean = need["propellant_kg"] * need["isp_vac_s"] * G0 / burn
             sea = mean * (min(sea / thrust, 0.95) if sea and thrust else 0.92)
             thrust = mean
+            top, middle = get("thrust_peak_sl_n")[0], get("thrust_sl_n")[0]
+            peak = min(max(top / middle, 1.0), 1.9) if top and middle and s["role"] == "booster" else 1.0
+        else:
+            peak = 1.0
         if thrust is None:
             raise NoData(f"{entry['name']}: the thrust of “{s['name']}” is not published, so its flight cannot be calculated.")
         if not sea:
@@ -295,7 +308,7 @@ def from_register(entry: dict[str, Any], engines: dict[str, dict[str, Any]], pay
         stages.append(Stage(s["name"], need["dry_mass_kg"], need["propellant_kg"], float(thrust), need["isp_vac_s"], float(sea),
                             int(s.get("count") or 1), s["role"], solid, 1.0 if solid else (low / 100 if low else 0.6) * fewer,
                             need["propellant_kg"] * (0.0 if solid else RESIDUE) + (kept or {}).get(i, 0.0), engine=s.get("engine") or "",
-                            basis=worst, engines=n))
+                            basis=worst, engines=n, peak=peak))
     if not stages:
         raise NoData(f"{entry['name']}: its stages are not published, so its flight cannot be calculated.")
     f = entry["figures"]

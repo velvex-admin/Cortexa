@@ -39,6 +39,12 @@ def normal(s: np.ndarray) -> np.ndarray:
     return n / np.linalg.norm(n)
 
 
+def lap(g: float, own: np.ndarray, other: np.ndarray) -> float:
+    """The time after which the lower and faster craft has gained a whole turn on the other, seconds."""
+    a, b = (space.path(g, s[:3], s[3:6], np.array([0, 0, 1.0]))["period"] for s in (own, other))
+    return a * b / max(abs(a - b), 1.0)
+
+
 def _cost(g: float, own: np.ndarray, other: np.ndarray, tof: np.ndarray, low: float) -> np.ndarray:
     """Speed for both burns; own, other: (n, 6). Ways through the ground cost infinitely much."""
     z = normal(own[0])
@@ -102,7 +108,10 @@ def meet(sky: Sky, world: str, start: Callable[[float], tuple[float, np.ndarray]
         if math.isfinite(c[i]) and (best is None or c[i] < best[0]):
             best = (float(c[i]), float(d), float(tt[i] - t0), float(ff[i]))
     if best is None:
-        raise CortexaError("No way was found on which the two craft meet.")
+        whole = lap(g, s_own, target[1]) / 3600
+        if not patience and 1.15 * whole * 3600 < 8 * 86400:  # nobody has set a limit: as long as it takes
+            return meet(sky, world, start, delays, target, mass, engine, rest=rest, patience=max(1.15 * whole * 3600, span * 1.5))
+        raise CortexaError(f"Within {span / 3600:,.0f} hours the other craft does not come to the right place ahead. " + (f"In these two orbits that can take up to {whole:,.0f} hours: allow a longer wait, or first bring the craft into an orbit of another height, where it moves faster or slower than the other." if whole * 3600 > span else "The two orbits lie too far apart."))
     _, delay, wait, tof = best
     t0, s0 = start(delay)
     leg = fly(sky, world, s0, t0, t0 + wait + 2 * turn, change=False, fine=1e-10, detail=12)[-1]
@@ -145,7 +154,7 @@ def meet(sky: Sky, world: str, start: Callable[[float], tuple[float, np.ndarray]
         kick = kick - np.linalg.lstsq(slopes, off, rcond=1e-6)[0]
         fire, way, off = try_(kick)
     if np.linalg.norm(off) > 500:
-        raise CortexaError("No way was found on which the two craft meet.")
+        raise CortexaError(f"The way to the other craft could not be calculated closely enough: it ends {np.linalg.norm(off) / 1000:,.1f} km beside it.")
     # -- matching speeds: the burn is spread around the meeting ------------------------------------------------------------
     gap = b[3:] - way.states[-1][3:6]
     left = fire.after

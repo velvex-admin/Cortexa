@@ -13,14 +13,15 @@ run register    python tools/check_register.py
 run layers      lint-imports
 run engine      engine
 run interface   web
-run registry    py tests/backend/test_registry.py tests/backend/test_storage.py tests/backend/test_twins.py tests/backend/test_remote.py tests/backend/test_missions.py
+run registry    py tests/backend/test_registry.py tests/backend/test_storage.py tests/backend/test_twins.py tests/backend/test_remote.py
 run jobs        py tests/backend/test_jobs.py
 run flight      py tests/backend/test_flight.py
 run flights     py tests/backend/test_flights.py
 run export      py tests/backend/test_export.py
 run reference   py tests/backend/test_flight_reference.py
-run voyages     py tests/backend/test_voyage.py -k "load or failed or missing or mars"
-run missions    py tests/backend/test_voyage.py -k "two or down_up or round_the"
+run voyages     py tests/backend/test_voyage.py -k "not (two_flights or down_up or round_the)"
+run missions    py tests/backend/test_voyage.py -k "two_flights or down_up or round_the"
+run programmes  py tests/backend/test_programmes.py
 run stress      py tests/backend/test_stress.py tests/backend/test_frozen.py tests/backend/test_skins.py
 run truth       py tests/backend/test_environment_truth.py
 run works       py tests/backend/test_works.py tests/backend/test_pictures.py

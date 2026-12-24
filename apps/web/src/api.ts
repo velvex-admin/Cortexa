@@ -95,7 +95,7 @@ export interface Repeat { kind: "row" | "ring" | "grid"; count: number | string;
 export interface Recipe { schema_version: number; parameters: Record<string, Parameter>; features: Feature[]; facts?: Record<string, unknown>; density_kg_m3?: number; [k: string]: unknown }
 /** A real flight, calculated anew and compared with what was published about it. */
 export interface Compared { id: string; subject: string; name: string; unit: string; source: string; note: string; agrees: boolean; real: number; calculated: number; allowed: number }
-export interface TestRow { id: string; project_id: string; kind: "flight" | "launch" | "journey" | "stress" | "trial"; title: string; site_id: string | null; outcome: string; verdict: "holds" | "fails" | "no_answer"; fidelity: string; evidence: string; parent_id: string | null; created_at: string; summary: string; headline: Record<string, number>; lock: Record<string, any> }
+export interface TestRow { id: string; project_id: string; kind: "flight" | "launch" | "journey" | "stress" | "trial"; title: string; site_id: string | null; mission_id?: string | null; outcome: string; verdict: "holds" | "fails" | "no_answer"; fidelity: string; evidence: string; parent_id: string | null; created_at: string; summary: string; headline: Record<string, number>; lock: Record<string, any> }
 export interface Test extends Omit<TestRow, "summary" | "headline"> { setup: Record<string, any>; execution: Record<string, any>; metrics: Record<string, any>; assessment: { summary: string; assumptions: string[]; limits: string[]; warnings: string[]; uncertainty: string; review: string }; files: Record<string, string> }
 export interface PartShape { name: string; url: string; look: string }
 export interface OrbitFigures { low_m: number; high_m: number; inclination_deg: number; period_s: number }
@@ -111,8 +111,8 @@ export interface PlaceRef { site?: string; place?: string; pad?: string; world?:
 export interface WaysTo { world: string; from_km: number; into_km: number; days: number[]; leave: number[]; brake: number[]; arrive: number[]; least: number; arrive_at: string }
 export interface PlanStep { do: string; parts?: string[]; [k: string]: unknown }
 export interface PlanSpec {
-  name?: string; rocket?: { register?: string; version?: string; fault?: { stage: number; share: number } }; pad?: PlaceRef; fairing?: boolean; payload_kg?: number; craft?: CraftPart[]; orbit?: Record<string, number>;
-  waiting?: { station?: string; craft?: string; name?: string }[]; resume?: string; steps?: PlanStep[];
+  name?: string; rocket?: { register?: string; version?: string; fault?: { stage: number; share: number }; without?: string[]; keep?: Record<string, number>; ship?: { name?: string } & Record<string, unknown> }; pad?: PlaceRef; fairing?: boolean; payload_kg?: number; craft?: CraftPart[]; orbit?: Record<string, number>;
+  waiting?: { station?: string; craft?: string; name?: string }[]; resume?: string; steps?: PlanStep[]; crew?: number; assumed?: string[];
 }
 export interface Shelf {
   rockets: (EntryBrief & { problem: string; basis: string | null; height_m: number | null; diameter_m: number | null; payload_leo_kg: number | null; stages: { name: string; role: string; engines: number }[]; pads: string[] })[];
@@ -124,17 +124,17 @@ export interface Shelf {
   steps: { do: string; name: string; about: string; fields: string[] }[];
 }
 export interface Job { id: string; kind: string; title: string; state: string; progress: number; message: string | null; experiment_id: string | null }
-export interface MissionRow { id: string; project_id: string; name: string; goal: string; counts: Record<string, number>; updated_at: string }
+export interface MissionRow { id: string; project_id: string; name: string; goal: string; updated_at: string }
 export interface MissionNode { id: string; kind: string; name: string; site_id: string | null; version_id: string | null; x: number; y: number }
-export interface MissionLink { id: string; source_id: string; target_id: string; kind: string; requirement: Record<string, number> | null; assumed: boolean | number; status: string; why: string; evidence_id: string | null; grade: string | null }
-export interface Mission { id: string; project_id: string; name: string; goal: string; nodes: MissionNode[]; links: MissionLink[]; history: { id: string; statuses: Record<string, string>; created_at: string }[] }
+export interface MissionLink { id: string; source_id: string; target_id: string; kind: string; requirement: Record<string, number> | null; assumed: boolean | number }
+export interface Mission { id: string; project_id: string; name: string; goal: string; nodes: MissionNode[]; links: MissionLink[] }
 export interface Event { id: string; at: string; kind: string; project_id: string | null; subject_type: string | null; subject_id: string | null; payload: Record<string, any>; first: string | null }
 export interface Found { type: "world" | "site" | "design" | "project" | "industry" | "place"; id: string | number; name: string; kind: string; body?: string; lat?: number; lon?: number; size_km?: number | null; region?: string; project_id?: string }
 export interface EntryBrief { id: string; kind: string; name: string; who: string | null; regions: string[]; status: string | null; trl: number | null; tier: string; type: string | null; body?: string; lat?: number; lon?: number; pads?: { id: string; name: string; lat: number; lon: number }[] }
 export interface EntryLink { id: string; name: string; kind: string; status: string | null; trl: number | null }
 export interface Figure { key?: string; label: string; text: string; range: string | null; value: number | string | null; basis: string; note: string | null; as_of: string | null; source: { title: string; url: string } | null }
 export interface EntryFull extends Omit<EntryBrief, "who" | "pads"> {
-  kind_name: string; type_name: string | null; who: EntryLink | null; summary: string; now: string; confirmed: string; country: string; trl_note?: string;
+  kind_name: string; type_name: string | null; december?: Figure[]; corridors?: { text: string; source: { title: string; url: string } }[]; who: EntryLink | null; summary: string; now: string; confirmed: string; country: string; trl_note?: string;
   figures: Figure[]; limits: Figure[]; facts?: Record<string, unknown> | string[]; orbit?: { text?: string }; date?: string; mission?: string; outcome?: string;
   stages: { name: string; role: string; count: number; engine?: string; engine_name: string | null; engines?: number; figures: Figure[] }[];
   parts: { name: string; passive: boolean; stays: boolean; figures: Figure[] }[];

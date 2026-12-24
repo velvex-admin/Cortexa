@@ -90,3 +90,4 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-84](decisions/D-84.md) | Proving calculations and the real cases they must reproduce | requested |
 | [D-85](decisions/D-85.md) | Derived data: small tables made from large public archives | requested |
 | [D-86](decisions/D-86.md) | Version 2 runs on the present Chromebook | yes |
+| [D-87](decisions/D-87.md) | Programmes: the real order of steps, assessment of flights, and programmes of the owner's own | requested |

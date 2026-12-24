@@ -26,6 +26,11 @@ function words(e: Event): string {
     case "invention.created": return `New invention begun: ${p.name}`;
     case "invention.version": return `${p.name} saved as version ${p.number}`;
     case "invention.tested": case "invention.reviewed": return `${p.title}. ${p.summary}`;
+    case "programme.created": return `New programme begun: ${p.name}`;
+    case "programme.reviewed": return `${p.programme}: ${String(p.name).toLowerCase()}, answer “${p.answer}”`;
+    case "step.accepted": return `${p.programme ? `${p.programme}: ` : ""}${p.name}: flown and accepted`;
+    case "step.taken": return `${p.name}: taken as done`;
+    case "step.withdrawn": return `${p.programme ? `${p.programme}: ` : ""}${p.name}: decision withdrawn`;
     case "note.written": return p.text as string;
     default: return p.name ? `${p.name}: ${e.kind.replace(".", " ")}` : e.kind.replace(".", " ");
   }
@@ -47,7 +52,9 @@ export function Chronicle() {
     else if (e.subject_type === "invention") game().set({ proving: e.subject_id });
     else if (e.kind.startsWith("invention.")) game().set({ mode: "proving", open: true });
     else if (e.subject_type === "experiment") game().set({ mode: "test", testId: e.subject_id });
-    else if (e.subject_type === "mission") game().set({ mode: "missions", missionId: e.subject_id });
+    else if (e.subject_type === "mission") game().set({ mode: "programmes", open: true });
+    else if (e.subject_type === "programme") game().set({ mode: "programmes", programme: { id: e.subject_id!, own: true } });
+    else if (e.kind.startsWith("step.")) { const [id, step] = String(e.payload.step ?? "").split("/"); if (id && step) game().set({ mode: "programmes", programme: { id, step } }); }
     else if (e.subject_type === "asset") game().set({ workshop: e.subject_id });
   };
   return (

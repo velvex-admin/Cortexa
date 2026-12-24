@@ -40,6 +40,7 @@ class Part:
     used: float = 0.0
     note: str = ""
     model: str = ""  # whose shape it has: a part of the register or a design of the owner's
+    tank: float = 0.0  # what its tanks hold when they are full; 0: as much as it was launched with
 
     @property
     def left(self) -> float:
@@ -77,8 +78,9 @@ class Part:
         p = Part(name, n("dry_kg", 1, 2e6, "the empty mass (kg)"), n("propellant_kg", 0, 6e6, "the propellant (kg)"), n("thrust_n", 0, 1e9, "the thrust (N)"),
                  n("isp_s", 0, 1200, "the specific impulse (s)"), n("least", 0, 1, "the lowest throttle") or 0.1, str(d.get("shell") or ""), n("diameter_m", 0, 30, "the diameter (m)"),
                  str(d.get("basis") or "entered"), stays=bool(d.get("stays")), look=str(d.get("look") or "")[:20], tower=n("tower_kg", 0, 1e5, "the escape tower (kg)"),
-                 model=str(d.get("model") or "")[:80])
-        if p.propellant and not (p.thrust and p.isp):
+                 model=str(d.get("model") or "")[:80], tank=n("tank_kg", 0, 6e6, "the size of the tanks (kg)"))
+        p.tank = max(p.tank, p.propellant)
+        if p.propellant and not (p.thrust and p.isp) and p.look != "tank":
             raise CortexaError(f"{name}: propellant needs an engine: give its thrust and specific impulse.")
         if p.shell not in ("", "capsule", "cone"):
             raise CortexaError(f"{name}: that kind of shell is not known.")
@@ -88,7 +90,7 @@ class Part:
 
     def as_dict(self) -> dict[str, Any]:
         return {"name": self.name, "dry_kg": self.dry, "propellant_kg": self.propellant, "thrust_n": self.thrust, "isp_s": self.isp, "least": self.least, "shell": self.shell,
-                "diameter_m": self.diameter, "basis": self.basis, "stays": self.stays, "look": self.look, "tower_kg": self.tower, "model": self.model}
+                "diameter_m": self.diameter, "basis": self.basis, "stays": self.stays, "look": self.look, "tower_kg": self.tower, "model": self.model, "tank_kg": self.tank}
 
 
 @dataclass(frozen=True, slots=True)

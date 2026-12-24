@@ -233,7 +233,7 @@ const waiting = new Map<string, (j: Job) => void>();
 export function jobNews(j: Job): void {
   cache.setQueryData<Job[]>(["jobs"], (old) => [j, ...(old ?? []).filter((x) => x.id !== j.id)].slice(0, 20));
   if (["succeeded", "failed", "cancelled", "timed_out", "refused", "lost"].includes(j.state)) {
-    void refresh("tests", "missions", "mission", "holdings", "chronicle");
+    void refresh("tests", "programmes", "step", "own", "holdings", "chronicle");
     if (j.experiment_id || j.state !== "succeeded") {
       waiting.get(j.id)?.(j);
       waiting.delete(j.id);
@@ -260,7 +260,7 @@ export async function runTest(path: string, body: unknown): Promise<string | nul
   return (await attempt(async () => {
     const { job_id } = await post<{ job_id: string }>(path, body);
     const j = await finished(job_id);
-    await refresh("tests", "missions", "mission", "chronicle", "holdings", "fleet");
+    await refresh("tests", "programmes", "step", "own", "chronicle", "holdings", "fleet");
     if (!j.experiment_id) throw new Error(j.message ?? "It did not finish.");
     game().set({ testId: j.experiment_id });
     return j.experiment_id;
@@ -372,8 +372,8 @@ export async function openProject(id: string, move = true): Promise<void> {
   await saveState();
   const r = await attempt(() => post<{ state: { pose?: never; siteId?: string | null } | null }>(`/projects/${id}/open`));
   if (!r) return;
-  game().set({ project: id, selection: null, siteId: r.state?.siteId ?? null, missionId: null, testId: null });
-  await refresh("state", "designs", "tests", "missions", "chronicle");
+  game().set({ project: id, selection: null, siteId: r.state?.siteId ?? null, programme: null, testId: null });
+  await refresh("state", "designs", "tests", "programmes", "own", "chronicle");
   const first = sites().find((s) => s.project_id === id);
   if (!move) return;
   if (r.state?.pose) void game().engine?.view.go(r.state.pose);

@@ -6,7 +6,7 @@ import { Build } from "./Build";
 import { Chronicle } from "./Chronicle";
 import { Explore } from "./Explore";
 import { CompareEntries, Industry } from "./Industry";
-import { MissionBoard, Missions } from "./Missions";
+import { ProgrammeList, Programmes } from "./Programmes";
 import { Inventions, Proving } from "./Proving";
 import { SelectionCard } from "./Selection";
 import { DISPLAY, type DisplayKey, SettingsDialog, Setup } from "./SettingsPages";
@@ -23,7 +23,7 @@ import { Button, Guard } from "./ui";
 import { useAppState, useFleet, useHoldings, useIndustry, useStanding, useStations, useStructures, useWorlds } from "./worlds";
 
 const MODES: { id: Mode; name: string; icon: typeof Compass }[] = [
-  { id: "explore", name: "Explore", icon: Compass }, { id: "industry", name: "Industry", icon: Factory }, { id: "build", name: "Build", icon: Hammer }, { id: "missions", name: "Missions", icon: Route }, { id: "test", name: "Test", icon: FlaskConical }, { id: "proving", name: "Proving", icon: Lightbulb }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
+  { id: "explore", name: "Explore", icon: Compass }, { id: "industry", name: "Industry", icon: Factory }, { id: "build", name: "Build", icon: Hammer }, { id: "programmes", name: "Programmes", icon: Route }, { id: "test", name: "Test", icon: FlaskConical }, { id: "proving", name: "Proving", icon: Lightbulb }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
 ];
 
 function tapped(t: Tap): void {
@@ -64,7 +64,7 @@ export function App() {
   const engine = useGame((s) => s.engine);
   const [life, setLife] = useState(0); // a new canvas for a new engine, after the computer took the drawing context away
   const resume = useRef<Pose | null>(null);
-  const { mode, open, photo, flight, making, missionId, workshop, works, proving } = useGame();
+  const { mode, open, photo, flight, making, programme, workshop, works, proving } = useGame();
   const [bare, setBare] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const playable = state?.setup.playable;
@@ -196,7 +196,7 @@ export function App() {
       if (e.key === "Escape") {
         if (g.photo) g.set({ photo: false });
         else if (g.making) cancelPlacing();
-        else if (g.missionId) g.set({ missionId: null });
+        else if (g.programme) g.set({ programme: null });
         else if (g.engine?.view.walk) g.engine.view.endWalk();
         else if (g.flight) leaveFlight();
         else { g.set({ selection: null }); g.engine?.setPin(null); }
@@ -226,7 +226,7 @@ export function App() {
           <nav className="rail" aria-label="What to do">
             {MODES.map((m) => <button type="button" key={m.id} aria-current={mode === m.id && open} onClick={() => game().set(mode === m.id ? { open: !open } : { mode: m.id, open: true })}><m.icon size={20} /><span>{m.name}</span></button>)}
           </nav>
-          {open && !flight && !missionId && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "missions" ? <Missions /> : mode === "test" ? <Tests /> : mode === "proving" ? <Inventions /> : <Chronicle />}</Guard></aside> : null}
+          {open && !flight && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "programmes" ? <ProgrammeList /> : mode === "test" ? <Tests /> : mode === "proving" ? <Inventions /> : <Chronicle />}</Guard></aside> : null}
           <Guard name="This card"><SelectionCard /></Guard>
           {flight ? <FlightBar /> : <TimeBar />}
           <Where />
@@ -234,7 +234,6 @@ export function App() {
           <WalkBar />
           <CompareSites />
           <Guard name="The comparison"><CompareEntries /></Guard>
-          {missionId ? <Guard name="The plan"><MissionBoard /></Guard> : null}
           {!state.setup.ready && state.setup.running ? <div className="fetching"><span className="spin" />Still fetching: {state.setup.text}</div> : null}
         </>
       ) : null}
@@ -243,6 +242,7 @@ export function App() {
       <Toasts />
       {workshop ? <Guard name="The workshop"><Workshop key={workshop} /></Guard> : null}
       {works ? <Guard name="The rocket works"><Works /></Guard> : null}
+      {programme ? <Guard name="The programme"><Programmes /></Guard> : null}
       {proving ? <Guard name="The proving ground"><Proving /></Guard> : null}
       <Guard name="The settings"><SettingsDialog /></Guard>
       {welcome ? <Welcome onDone={() => { setWelcome(false); void attempt(() => cachePut()); }} /> : null}

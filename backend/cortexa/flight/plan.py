@@ -95,7 +95,8 @@ def rocket(spec: dict[str, Any], payload: float, *, fairing: bool) -> Vehicle:
     if spec.get("facts"):
         v = works(spec["facts"], payload, str(spec.get("name") or "Own rocket"))
     elif spec.get("entry"):
-        v = from_register(spec["entry"], spec.get("engines") or {}, payload, fairing=fairing)
+        kept = {int(k): float(x) for k, x in (spec.get("keep") or {}).items()}  # propellant that stages keep for their own return
+        v = from_register(spec["entry"], spec.get("engines") or {}, payload, fairing=fairing, kept=kept or None)
     else:
         raise CortexaError("Choose a rocket.")
     return v
@@ -194,7 +195,9 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
         raise CortexaError("Two parts have the same name. Give each its own.")
     tick(0.02, "Reading the positions of the worlds")
     p = Pilot(astro, start, length(plan), tick)
-    taken = set(names)
+    taken = set(names) | {str(q.get("name")) for q in (plan.get("resume") or {}).get("parts", [])}
+    if (stages := ((plan.get("rocket") or {}).get("entry") or {}).get("stages")) and not plan.get("resume"):
+        taken.add(str((plan["rocket"].get("ship") or {}).get("name") or stages[-1]["name"]))
     for name, c in (plan.get("waiting") or {}).items():
         p.expect(name, _apart(_craft(c), taken, name))
     if plan.get("resume"):
@@ -205,6 +208,9 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
         load = sum(x.mass for x in parts) if parts else float(plan.get("payload_kg") or 0.0)
         shell = any(x.shell == "capsule" for x in parts)
         v = rocket(plan["rocket"], load, fairing=bool(plan.get("fairing", not shell)))
+        ship = plan["rocket"].get("ship")  # the last stage is itself the craft, as with Starship
+        if ship and ship.get("dry_kg"):
+            v = replace(v, stages=(*v.stages[:-1], replace(v.stages[-1], dry=_number(ship, "dry_kg", 100, 2e6, "The empty mass of the ship (kg)") or 0.0)))
         tower = sum(x.tower for x in parts)
         if tower:
             v = replace(v, fairing=v.fairing + tower)
@@ -221,7 +227,8 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
             if abs(points) + 0.8 > abs(pad.latitude):
                 inclination = round(abs(points) + 1.2, 1)
                 p.out.notes.append(f"The orbit is inclined {inclination:.1f}°, more than a launch due east gives: the way to {NAMES[target]} points {abs(points):.1f}° {'north' if points > 0 else 'south'} of the equator, and an orbit inclined less never points there.")
-        goal = Goal(height * 1000, inclination, bool(o.get("south")))
+        high = _number(o, "high_km", 150, 40e3, "The highest point of the first orbit (km)")
+        goal = Goal(height * 1000, inclination, bool(o.get("south")), apoapsis=high * 1000 if high and high > height + 1 else None)
         fault = plan["rocket"].get("fault")
         if fault:
             i, share = int(fault.get("stage", 0)), float(fault.get("share", 0.5))
@@ -230,10 +237,10 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
                 p.launch(v, pad, parts, goal)
                 _stops(p, i, share)
             else:
-                p.launch(failing, pad, parts, goal)
+                p.launch(failing, pad, parts, goal, ship=ship)
                 p.out.notes.append("The steering is worked out with the failure known beforehand. A real rocket can only react when it happens and reaches a little less.")
         else:
-            p.launch(v, pad, parts, goal)
+            p.launch(v, pad, parts, goal, ship=ship)
         p.out.notes += [n for n in v.notes if n not in p.out.notes]
     reached = 0
     if p.out.ok:
@@ -263,7 +270,7 @@ def step(p: Pilot, s: dict[str, Any]) -> None:
         days = _number(s, "days", 1.8 if world == "moon" else 100, 6 if world == "moon" else 420, "The length of the way (days)", DAYS[world])
         assert days
         p.leave(world, days=days, height=(height or 0) * 1000, inclination=_number(s, "inclination", 0, 180, "The inclination (degrees)", 90.0) or 0.0, site=site,
-                straight_down=bool(s.get("straight")), stay=not s.get("pass"), high=far)
+                straight_down=bool(s.get("straight")), stay=not s.get("pass"), high=far, to=str(s.get("to") or ""))
     elif do == "around":
         p.around(height=(height or 100.0) * 1000)
         if s.get("land", True):
@@ -272,6 +279,13 @@ def step(p: Pilot, s: dict[str, Any]) -> None:
         p.stop(height=height * 1000 if height else None, high=far)
     elif do == "rest":
         p.rest((_number(s, "hours", 0, 1000 * 24, "The stay (hours)", 0.0) or 0.0) * 3600)
+    elif do == "under":
+        p.under(str(s["name"]))
+    elif do == "fill":
+        if len(s.get("parts") or []) != 1 or not s.get("into"):
+            raise CortexaError("Name the part that gives propellant and the part that receives it.")
+        p.fill(str(s["parts"][0]), str(s["into"]), kg=_number(s, "kg", 1, 6e6, "The propellant (kg)"), keep=_number(s, "keep_kg", 0, 6e6, "What the giver keeps (kg)", 0.0) or 0.0,
+               times=int(_number(s, "times", 1, 60, "The number of tankers", 1) or 1))
     elif do == "turn":
         p.turn([str(x) for x in s["parts"]])
     elif do == "split":

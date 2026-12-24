@@ -35,6 +35,9 @@ export function place(lat: number, lon: number, fine = 2): string {
 
 export const day = (iso: string): string => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 /** Universal time, as all mission work uses it. */
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** The dates of the register, such as "2026-12-28 (planned)" or "2027-01 to 2027-03", in words. */
+export const dates = (text: string): string => text.replace(/\b(\d{4})-(0[1-9]|1[0-2])(?:-(\d{2}))?\b/g, (_, y: string, m: string, d?: string) => `${d ? `${+d} ` : ""}${MONTHS[+m - 1]} ${y}`);
 export const moment = (iso: string): string => `${new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC`;
 export const local = (iso: string): string => `${new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} on your own clock`;
 export const bytes = (b: number): string => (b >= 1e9 ? `${num(b / 1e9, 1)} GB` : b >= 1e6 ? `${num(b / 1e6)} MB` : `${num(b / 1e3)} KB`);

@@ -218,14 +218,10 @@ class Problem:
             push = thrust
         first = float(t[0])
         if middle > self.steer:
-            vu = v[0] * up[0] + v[1] * up[1] + v[2] * up[2]
-            flat = v - vu * up
-            f2 = flat[0] * flat[0] + flat[1] * flat[1] + flat[2] * flat[2]
-            slow = 9e4 if self.has_air else 400.0
-            if f2.min() < slow:
-                ahead = np.sin(x[1]) * self.east[:, None] + np.cos(x[1]) * self.north[:, None]
-                flat = np.where(f2 > slow, flat, unit(ahead - dot(ahead, up) * up))
-                f2 = dot(flat, flat)
+            # the guidance holds one plane from the pad on: the speed that the turning world gives is allowed for in the heading
+            ahead = np.sin(x[1]) * self.east[:, None] + np.cos(x[1]) * self.north[:, None]
+            flat = ahead - dot(ahead, up) * up
+            f2 = dot(flat, flat)
             s = (t - self.steer) / self.span
             tan = x[2] + s * (x[3] + s * x[4])
             c = 1 / np.sqrt(1 + tan * tan)
@@ -236,9 +232,13 @@ class Problem:
             if middle < self.rise:
                 old = self.up0[:, None] * np.ones_like(d)
             else:
-                old = w / speed
+                # along the airflow, but in the plane of the flight: a rocket that only followed its airflow would be carried
+                # 5 to 8 degrees to the west by the turning of the Earth, because every small sideways speed grows as it leans over
+                ahead = np.sin(x[1]) * self.east[:, None] + np.cos(x[1]) * self.north[:, None]
+                side = np.cross(ahead, up, axis=0)
+                side = side / np.sqrt(dot(side, side))
+                old = unit(w - dot(w, side) * side)
                 if middle < self.rise + self.leaning:
-                    ahead = np.sin(x[1]) * self.east[:, None] + np.cos(x[1]) * self.north[:, None]
                     a = np.radians(x[0]) * math.sin(math.pi * (first - self.rise) / self.leaning) ** 2
                     old = np.cos(a) * old + np.sin(a) * unit(ahead - dot(ahead, old) * old)
             if tilt is None:
@@ -430,10 +430,11 @@ class Problem:
                 x[7] = lo
             return x
 
-        def look(y: np.ndarray) -> tuple[float, np.ndarray, np.ndarray, np.ndarray]:
+        def look(y: np.ndarray, last: bool = False) -> tuple[float, np.ndarray, np.ndarray, np.ndarray]:
+            """`last`: only to know the values, the search is over."""
             key = y.tobytes()
             if key not in memo:
-                if len(memo) >= MOST_TRIES:
+                if len(memo) >= MOST_TRIES and not last:
                     raise StopIteration
                 pts = np.repeat(y[:, None], len(y) + 1, 1)
                 for i in range(len(y)):
@@ -442,36 +443,72 @@ class Problem:
                 f, c = self.measure(xs, self.run(xs, fine=fine))
                 f, c = np.nan_to_num(f, nan=1e3), np.nan_to_num(c, nan=1e3)
                 memo[key] = (float(f[0]) * 10, c[:, 0], (f[1:] - f[0]) / eps * 10, (c[:, 1:] - c[:, :1]) / eps)
-                if np.abs(c[:, 0]).max() < 2e-3:
+                if np.abs(c[:, 0]).max() < 2e-3 and not last:
                     good.append((float(f[0]), y.copy()))
                     if len(good) > 3 and max(g[0] for g in good[-3:]) - min(g[0] for g in good[-3:]) < 3e-6:
                         raise StopIteration
             return memo[key]
 
         y0 = np.clip(x0[free] / s, [bounds[i][0] / k for i, k in zip(free, s, strict=True)], [bounds[i][1] / k for i, k in zip(free, s, strict=True)])
-        try:
-            y = minimize(lambda y: look(y)[0], y0, jac=lambda y: look(y)[2], method="SLSQP",
-                         bounds=[(bounds[i][0] / k, bounds[i][1] / k) for i, k in zip(free, s, strict=True)],
-                         constraints={"type": "eq", "fun": lambda y: look(y)[1], "jac": lambda y: look(y)[3]},
-                         options={"maxiter": rounds, "ftol": 1e-6}).x
-        except StopIteration:  # nothing more to gain, or no hope
-            y = min(good, key=lambda g: g[0])[1] if good else np.frombuffer(list(memo)[-1]).copy()
-        f, c, *_ = look(y)
+        edges = [(bounds[i][0] / k, bounds[i][1] / k) for i, k in zip(free, s, strict=True)]
+
+        def best(y: np.ndarray) -> np.ndarray:
+            try:
+                y = minimize(lambda y: look(y)[0], y, jac=lambda y: look(y)[2], method="SLSQP", bounds=edges,
+                             constraints={"type": "eq", "fun": lambda y: look(y)[1], "jac": lambda y: look(y)[3]},
+                             options={"maxiter": rounds, "ftol": 1e-6}).x
+                if np.abs(look(y, True)[1]).max() < 2e-3 or not good:
+                    return y
+            except StopIteration:  # nothing more to gain, or no hope
+                pass
+            return min(good, key=lambda g: g[0])[1] if good else np.frombuffer(list(memo)[-1]).copy()
+
+        def meet(y: np.ndarray) -> np.ndarray:
+            """Only to the orbit, by the smallest changes, whatever it costs."""
+            _, c, _, slopes = look(y)
+            for _ in range(14):
+                if np.abs(c).max() < 2e-3:
+                    break
+                step = -np.linalg.lstsq(slopes, c, rcond=1e-8)[0]
+                size = min(1.0, 0.6 / max(float(np.abs(step).max()), 1e-9))
+                for _ in range(5):
+                    z = np.clip(y + size * step, [e[0] for e in edges], [e[1] for e in edges])
+                    _, d, _, next_ = look(z)
+                    if np.linalg.norm(d) < np.linalg.norm(c):
+                        break
+                    size /= 3
+                else:
+                    break
+                y, c, slopes = z, d, next_
+            return y
+
+        y = best(y0)
+        if np.abs(look(y, True)[1]).max() > 0.02:  # the search has run off into a corner: first to the orbit, then to the best way
+            memo.clear()
+            try:
+                z = meet(y0)
+                if np.abs(look(z, True)[1]).max() < 0.02:
+                    y = best(z)
+            except StopIteration:
+                pass
+        f, c, *_ = look(y, True)
         return full(y), f / 10, c, len(memo)
 
 
 def refine(p: Problem, starts: np.ndarray, rounds: int = 60) -> tuple[np.ndarray, float, int] | None:
     best: tuple[np.ndarray, float, int] | None = None
     used = 0
+    found: list[float] = []
     for i in range(starts.shape[1]):
-        x, f, c, n = p.solve(starts[:, i], rounds=min(rounds, 25))
+        x, f, c, n = p.solve(starts[:, i], rounds=min(rounds, 45))
         used += n
         if np.abs(c).max() < 0.02:
             if best is not None and abs(f - best[1]) < 2e-3:  # two starts agree
                 return min(best, (x, f, used), key=lambda b: b[1])
+            found.append(f)
             if best is None or f < best[1] - 1e-4:
                 best = (x, f, used)
-        if best is not None and i >= 1:
+        if len(found) >= 2 and sorted(found)[1] - min(found) < 0.05 or found and i >= 2:
             break
     return best
 
@@ -480,21 +517,27 @@ def _by_steps(p: Problem, rocket: Vehicle, pad: Pad, goal: Goal, k: dict[str, An
     """The easiest orbit first, due east and low; from its path in steps to the one that is wanted."""
     x, used, heading = None, 0, 0.0
     low = min(goal.height, 185e3 if pad.world == "earth" else goal.height)
-    for share in (0.0, 0.1, 0.35, 0.7, 1.0):
+    at, wanted, misses = 0.0, [0.0, 0.1, 0.35, 0.7, 1.0], 0
+    while wanted:
+        share = wanted.pop(0)
         i = None if goal.inclination is None or not share else math.degrees(math.acos((1 - share) * math.cos(math.radians(pad.latitude)) + share * math.cos(math.radians(goal.inclination))))
         q = p if share == 1.0 else Problem(rocket, pad, replace(goal, inclination=i, height=low + share * (goal.height - low)), **k)
         try:
             if x is None:
                 got = refine(q, q.begin(), 40)
             else:
-                x = x.copy()
-                x[1], x[7] = x[1] + 0.5 * (q.azimuth() - heading), np.clip(x[7], *q.entries())
-                got = refine(q, x[:, None], 25)
+                y = x.copy()
+                y[1], y[7] = x[1] + 0.5 * (q.azimuth() - heading), np.clip(x[7], *q.entries())
+                got = refine(q, y[:, None], 25)
         except LookupError:
             return None
         if got is None:
-            return None
-        x, used, heading = got[0], used + got[2], q.azimuth()
+            misses += 1
+            if x is None or misses > 4:
+                return None
+            wanted = [(at + share) / 2, share, *wanted]  # too large a step: half of it first
+            continue
+        x, used, heading, at = got[0], used + got[2], q.azimuth(), share
     assert x is not None
     return x, 0.0, used
 

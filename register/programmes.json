@@ -925,6 +925,12 @@
      "needs": [
       "suit-review"
      ],
+     "made_of": [
+      "axemu-development/first-suit-assembled",
+      "axemu-development/vibration-test",
+      "axemu-development/vacuum-test",
+      "axemu-development/life-test"
+     ],
      "what": "The first complete suit of flight design is put together by early 2027, then tested for performance, in vacuum with heat and cold, for vibration and for length of life.",
      "proves": "The suit does what is required with margin, so that NASA can certify it.",
      "uses": [
@@ -956,17 +962,17 @@
      "needs": [
       "a3-return"
      ],
+     "needs_any": [
+      "hls-uncrewed",
+      "blue-moon-uncrewed"
+     ],
      "what": "NASA chooses the first lander by readiness and certifies it. At least one of the two uncrewed Moon landings must have succeeded, that of the lander chosen.",
      "proves": "The lander meets the requirements for carrying people.",
      "uses": [
       "starship-hls",
       "blue-moon-mk2"
      ],
-     "source": "nasa-lander-acceleration",
-     "needs_any": [
-      "hls-uncrewed",
-      "blue-moon-uncrewed"
-     ]
+     "source": "nasa-lander-acceleration"
     },
     {
      "id": "artemis-iv",
@@ -1084,6 +1090,7 @@
      "state": "next",
      "date": "2027-01 to 2027-03 (planned, not before)",
      "needs": [],
+     "same": "artemis/mk1-landing",
      "what": "First landing of the Blue Moon cargo lander, with a camera set that films the engine plume and a mirror for measuring distance.",
      "proves": "Precise landing near the pole and what the engine does to the ground.",
      "uses": [
@@ -1201,6 +1208,10 @@
      "state": "planned",
      "date": "2028 (planned)",
      "needs": [],
+     "made_of": [
+      "artemis/artemis-iv",
+      "artemis/artemis-v"
+     ],
      "what": "Artemis IV and Artemis V. Their own steps are given under Artemis.",
      "proves": "People can work where the base is to stand.",
      "uses": [
@@ -1373,6 +1384,7 @@
      "needs": [
       "peregrine-1"
      ],
+     "same": "moon-base/griffin-1",
      "what": "First flight of the larger Griffin lander, on Falcon Heavy, with the FLIP rover.",
      "proves": "A lander of the size needed for rovers.",
      "uses": [
@@ -1390,6 +1402,7 @@
      "needs": [
       "im-2"
      ],
+     "same": "moon-base/trinity",
      "what": "Landing at the magnetic feature Reiner Gamma.",
      "proves": "That the faults of the first two flights are cured.",
      "uses": [
@@ -1406,6 +1419,7 @@
      "needs": [
       "blue-ghost-1"
      ],
+     "same": "moon-base/blue-ghost-2",
      "what": "Landing on the far side with a radio telescope.",
      "proves": "Landing out of sight of Earth.",
      "uses": [
@@ -1420,6 +1434,7 @@
      "state": "next",
      "date": "2027 early (planned)",
      "needs": [],
+     "same": "artemis/mk1-landing",
      "what": "Blue Origin’s cargo lander goes to the ridge beside Shackleton crater.",
      "proves": "Payloads of up to three tonnes on one lander.",
      "uses": [
@@ -1452,6 +1467,7 @@
      "needs": [
       "mk1-first"
      ],
+     "same": "moon-base/viper-landing",
      "what": "Delivery of the VIPER rover.",
      "proves": "A private lander can bring a large science rover safely down.",
      "uses": [
@@ -1483,6 +1499,7 @@
      "needs": [
       "blue-ghost-3"
      ],
+     "same": "moon-base/ipex",
      "what": "South polar landing with several instruments and the digger IPEx.",
      "proves": "Digging and moving lunar soil.",
      "uses": [
@@ -2040,6 +2057,7 @@
      "state": "next",
      "date": "2027 early (planned)",
      "needs": [],
+     "same": "change-programme/change-7",
      "what": "See the Chang’e programme.",
      "proves": "Where the station can stand and whether there is ice.",
      "uses": [
@@ -2066,6 +2084,7 @@
      "needs": [
       "change-7-survey"
      ],
+     "same": "change-programme/change-8",
      "what": "See the Chang’e programme.",
      "proves": "Building with lunar soil.",
      "uses": [],
@@ -2330,6 +2349,7 @@
      "needs": [
       "flight-16"
      ],
+     "same": "artemis/starship-florida",
      "what": "Booster 24 and Ship 44 from pad 39A.",
      "proves": "A second launch place, needed for frequent tanker flights.",
      "uses": [
@@ -2377,6 +2397,7 @@
       "flight-16",
       "long-duration"
      ],
+     "same": "artemis/propellant-transfer",
      "what": "A target ship is launched, a second three to four weeks later. They dock and propellant is pushed across.",
      "proves": "Refilling in orbit. It decides whether Starship can go beyond Earth orbit with cargo.",
      "uses": [
@@ -2431,6 +2452,7 @@
      "needs": [
       "first-cape-flight"
      ],
+     "same": "artemis/a3-starship-docking",
      "what": "A Starship with a docking port in its nose is the target for Orion in Earth orbit.",
      "proves": "Starship can be docked with by a crewed spacecraft.",
      "uses": [
@@ -2448,6 +2470,7 @@
       "propellant-transfer",
       "booster-reuse"
      ],
+     "same": "artemis/hls-tanking",
      "what": "Tankers begin to fill the depot for the uncrewed landing.",
      "proves": "Launches in quick succession. SpaceX aims at one tanker every six days.",
      "uses": [
@@ -2465,6 +2488,7 @@
       "first-tanker",
       "landing-legs"
      ],
+     "same": "artemis/hls-uncrewed",
      "what": "A Starship lander lands and lifts off again without crew.",
      "proves": "The complete lander on the Moon.",
      "uses": [
@@ -2482,6 +2506,9 @@
       "cabin-one",
       "artemis-iii-docking"
      ],
+     "made_of": [
+      "artemis/artemis-iv"
+     ],
      "what": "With Artemis IV or V, if NASA chooses Starship for it.",
      "proves": "People can use the lander.",
      "uses": [
@@ -2498,6 +2525,7 @@
      "needs": [
       "propellant-transfer"
      ],
+     "same": "mars-2028/starship-mars",
      "what": "SpaceX writes that cargo flights start no earlier than 2028. In December 2026 Elon Musk predicted a first uncrewed landing within five or six years.",
      "proves": "The heat shield and landing work in the thin air of Mars.",
      "uses": [
@@ -2597,6 +2625,7 @@
      "needs": [
       "ng-failure"
      ],
+     "same": "artemis/new-glenn-return",
      "what": "Return to flight from the rebuilt pad.",
      "proves": "The cause has been removed.",
      "uses": [
@@ -2613,6 +2642,7 @@
       "ng-return",
       "mk1-vacuum"
      ],
+     "same": "artemis/mk1-landing",
      "what": "“Endurance” flies to the ridge beside Shackleton crater. Aim: landing within 100 m of the chosen point.",
      "proves": "BE-7 engine, storage of hydrogen, precise landing.",
      "uses": [
@@ -2654,6 +2684,7 @@
      "state": "next",
      "date": "2027-01 to 2027-06 (planned)",
      "needs": [],
+     "same": "artemis/a3-blue-moon-article",
      "what": "Weld, pressure proof, communications, assembly and test, final software, enclosure in the rocket nose.",
      "proves": "Crew cabin and life support exist as flight hardware.",
      "uses": [
@@ -2670,6 +2701,7 @@
       "article-build",
       "ng-return"
      ],
+     "same": "artemis/a3-blue-moon-docking",
      "what": "Two days of work inside the test craft in Earth orbit.",
      "proves": "The cabin supports people.",
      "uses": [
@@ -2686,6 +2718,7 @@
      "needs": [
       "mk1-landing-1"
      ],
+     "same": "moon-base/viper-landing",
      "what": "Second Mark 1 landing with NASA’s ice-searching rover.",
      "proves": "A second precise landing, with a rover driving off.",
      "uses": [
@@ -2719,6 +2752,7 @@
       "be7-qualification",
       "mission-review-2028"
      ],
+     "same": "artemis/blue-moon-uncrewed",
      "what": "Lander and transfer stages fly the whole profile to the Moon and up again.",
      "proves": "The complete route, required by NASA before a crew.",
      "uses": [
@@ -2736,6 +2770,9 @@
      "needs": [
       "uncrewed-landing",
       "artemis-iii-docking"
+     ],
+     "made_of": [
+      "artemis/artemis-v"
      ],
      "what": "With Artemis IV or V, if NASA chooses Blue Moon for it. Three transfer stages push the lander, so that no refilling in orbit is needed.",
      "proves": "People can use the lander.",
@@ -2798,6 +2835,7 @@
      "needs": [
       "pool-tests"
      ],
+     "same": "artemis/suit-review",
      "what": "Drawings, analyses and prototype tests of every component were reviewed, and the whole suit as a system.",
      "proves": "The design is complete and may go into production.",
      "uses": [
@@ -2905,6 +2943,7 @@
      "needs": [
       "certification"
      ],
+     "same": "artemis/suit-orbit-test",
      "what": "Demonstration outside the International Space Station.",
      "proves": "Work in real vacuum.",
      "uses": [
@@ -2921,6 +2960,9 @@
      "needs": [
       "certification",
       "lander-interfaces"
+     ],
+     "made_of": [
+      "artemis/artemis-iv"
      ],
      "what": "Two astronauts of Artemis IV go outside, probably in the sortie version.",
      "proves": "Work on the Moon.",
@@ -3049,6 +3091,9 @@
      "state": "planned",
      "date": "2028-12 or later (planned)",
      "needs": [],
+     "made_of": [
+      "mars-2028/sr1-launch"
+     ],
      "what": "NASA’s nuclear-powered Mars craft uses the same kind of turbine and fuel.",
      "proves": "How such a reactor behaves in space.",
      "uses": [],
@@ -3078,6 +3123,7 @@
      "needs": [
       "zero-power-test"
      ],
+     "same": "moon-base/lunar-reactor-ready",
      "what": "The reactor is delivered, not yet used at power.",
      "proves": "A complete and approved system.",
      "uses": [
@@ -3773,6 +3819,7 @@
      "needs": [
       "zhurong-landing"
      ],
+     "same": "mars-2028/tianwen-3-build",
      "what": "Prototype of lander, ascent rocket, service craft, orbiter and return capsule, and a sealed laboratory for the samples.",
      "proves": "The parts work, and Earth and Mars are protected from each other’s contamination.",
      "uses": [],
@@ -3786,6 +3833,7 @@
      "needs": [
       "tianwen-3-prototype"
      ],
+     "same": "mars-2028/tianwen-3-launch",
      "what": "Lander with ascent rocket, and orbiter with return craft.",
      "proves": "Two craft leave for one mission.",
      "uses": [
@@ -3827,6 +3875,7 @@
      "needs": [
       "tianwen-3-ascent"
      ],
+     "same": "mars-2028/tianwen-3-return",
      "what": "A capsule lands with at least 500 g.",
      "proves": "The complete way to Mars and back.",
      "uses": [],

@@ -62,7 +62,7 @@ def standing(kind: Kind, version: dict[str, Any], records: list[dict[str, Any]])
         elif id == "complete":
             done, why = not missing, "" if not missing else "Still empty: " + ", ".join(f.name.lower() for f in missing) + "."
         elif id == "mission":
-            done, why = False, "Missions follow in a later stage of Cortexa."
+            done, why = _holds(records, id) is not None, "" if _holds(records, id) else "Name the invention in a programme of your own, fly its mission and pass the assessment after the flight."
         else:
             done, why = _holds(records, id) is not None, ""
         done = done and open_

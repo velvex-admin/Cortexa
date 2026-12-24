@@ -100,7 +100,7 @@ class Database:
 
 JSON_COLUMNS = {
     "recipe", "properties", "stamp", "lock", "setup", "execution", "metrics", "assessment",
-    "state_json", "payload", "requirement", "statuses", "draft", "choices",
+    "state_json", "payload", "requirement", "statuses", "draft", "choices", "flights", "result",
 }
 
 

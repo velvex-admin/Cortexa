@@ -24,7 +24,7 @@ PROPELLANTS = {"lox/rp1", "lox/lh2", "lox/ch4", "nto/udmh", "nto/mmh", "solid", 
 VOCABULARY: dict[str, tuple[str, ...]] = {
     "rocket": ("height_m", "diameter_m", "liftoff_mass_kg", "liftoff_thrust_n", "payload_leo_kg", "payload_leo_reused_kg", "payload_sso_kg", "payload_gto_kg",
                "payload_moon_kg", "payload_mars_kg", "fairing_diameter_m", "fairing_length_m", "fairing_mass_kg", "flights", "successes", "flights_2026"),
-    "stage": ("propellant_kg", "dry_mass_kg", "thrust_sl_n", "thrust_vac_n", "isp_sl_s", "isp_vac_s", "burn_s", "diameter_m", "length_m"),
+    "stage": ("propellant_kg", "dry_mass_kg", "thrust_sl_n", "thrust_peak_sl_n", "thrust_vac_n", "isp_sl_s", "isp_vac_s", "burn_s", "diameter_m", "length_m"),
     "engine": ("thrust_sl_n", "thrust_vac_n", "isp_sl_s", "isp_vac_s", "chamber_bar", "mass_kg", "throttle_min_pct", "expansion_ratio", "mixture_ratio", "exit_diameter_m"),
     "ship": ("mass_kg", "dry_mass_kg", "propellant_kg", "delta_v_ms", "crew", "endurance_days", "docked_days", "habitable_m3", "pressurised_m3", "diameter_m",
              "length_m", "main_thrust_n", "isp_s", "cabin_pressure_pa", "cargo_up_kg", "cargo_down_kg", "power_w", "flights"),
@@ -41,6 +41,7 @@ VOCABULARY: dict[str, tuple[str, ...]] = {
     "place": ("elevation_m",),
     "limits": ("diameter_m", "height_m", "length_m", "width_m", "depth_m", "pressure_min_pa", "temperature_min_c", "temperature_max_c", "sun_w_m2", "wind_max_ms",
                "acoustic_db", "force_n", "mass_max_kg", "area_m2", "beam_mev"),
+    "december": ("mean_c", "coldest_c", "warmest_c", "wind_mean_ms", "strongest_ms", "rain_mm_day", "cloud_pct"),
     "technology": ("output_kg_h", "output_total_kg", "purity_pct", "efficiency_pct", "mass_kg", "power_w", "temperature_c", "pressure_pa", "life_h", "conversion_pct",
                    "rate_mbit_s", "range_km", "electric_w", "energy_kwh_kg"),
     "organisation": ("people", "founded", "budget_usd"),
@@ -84,6 +85,7 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
     ids: dict[str, str] = {}
     entries = [(f, e) for f, d in data.items() for e in d.get("entries", [])]
     counts: dict[str, int] = {}
+    every = {f"{e['id']}/{s.get('id')}": s for _, e in entries for s in e.get("steps", [])}
     for f, e in entries:
         w = f"{f.name} {e.get('id')}"
         if not SLUG.match(str(e.get("id", ""))):
@@ -142,6 +144,14 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
                 out.append(f"{w}: lat/lon")
             for n, v in e.get("limits", {}).items():
                 figure(w, n, v, sources, VOCABULARY["limits"], out)
+            for n, v in e.get("december", {}).items():
+                figure(w, n, v, sources, VOCABULARY["december"], out)
+            for c in e.get("corridors", []):
+                a, i = c.get("azimuth_deg", []), c.get("inclination_deg", [])
+                if c.get("kind") not in ("limit", "fixed", "offered", "flown") or c.get("source") not in sources or not c.get("said") or not (a or i):
+                    out.append(f"{w}: a corridor needs kind, said, source and directions or inclinations")
+                if any(not 0 <= x < 360 for x in a) or any(not 0 <= x <= 180 for x in i) or c.get("kind") != "fixed" and any(len(x) not in (0, 2) for x in (a, i)):
+                    out.append(f"{w}: the directions of a corridor")
             if set(e.get("tests", [])) - TESTS:
                 out.append(f"{w}: unknown tests {set(e['tests']) - TESTS}")
         if k in ("spacecraft", "station") and (o := e.get("orbit")) and "text" not in o:
@@ -160,8 +170,13 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
             for s in e.get("steps", []):
                 if s.get("state") not in ("done", "next", "planned") or s.get("source") not in sources or not s.get("name") or not s.get("date") or not s.get("proves"):
                     out.append(f"{w}/{s.get('id')}: state, source, name, date and proves are needed")
-                if set(s.get("needs", [])) - steps:
-                    out.append(f"{w}/{s.get('id')}: needs unknown steps {set(s['needs']) - steps}")
+                if (set(s.get("needs", [])) | set(s.get("needs_any", []))) - steps:
+                    out.append(f"{w}/{s.get('id')}: needs unknown steps {(set(s.get('needs', [])) | set(s.get('needs_any', []))) - steps}")
+                for x in [*([s["same"]] if s.get("same") else []), *s.get("made_of", [])]:
+                    if x not in every:
+                        out.append(f"{w}/{s.get('id')}: points to “{x}”, which is no step")
+                    elif x == s.get("same") and (every[x].get("same") or (every[x]["state"] == "done") != (s["state"] == "done")):
+                        out.append(f"{w}/{s.get('id')}: “{x}” is itself the same as another step, or only one of the two is done")
     if links:
         for f, e in entries:
             w = f"{f.name} {e['id']}"

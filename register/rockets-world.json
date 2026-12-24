@@ -3611,6 +3611,12 @@
        "low": 3578200,
        "high": 5150000
       },
+      "thrust_peak_sl_n": {
+        "value": 5150000,
+        "basis": "published",
+        "source": "wiki-lvm3",
+        "note": "Development paper of ISRO (IAC-16,C4,2,2): over 6,000 kN, in vacuum or for another mixture; not stated."
+      },
       "thrust_vac_n": {
        "value": 4311000,
        "basis": "estimate",

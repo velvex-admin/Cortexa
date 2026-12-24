@@ -112,20 +112,19 @@ def test_a_world_travels_and_nothing_is_lost(pair):
 
 
 def test_quiet_edits_count_and_never_vanish(pair):
-    """A mission plan leaves no entry in the record, yet it must not be overwritten as if nothing had changed."""
+    """A changed plan leaves no entry in the record, yet it must not be overwritten as if nothing had changed."""
     a, b, _ = pair
     p = a.post("/projects", name="Plans").json()
-    m = a.post("/missions", project_id=p["id"], name="First").json()
+    m = a.post("/own", project_id=p["id"], name="First").json()
     assert a.post("/drives/save", path=a.drive()["path"]).status_code == 200
     b.post("/drives/open", path=b.drive()["path"], replace=True)
     b.reopen()
-    node = {"id": "n1", "kind": "cargo", "name": "Seeds", "site_id": None, "version_id": None, "x": 1, "y": 2}
-    r = b.http.put(f"/api/missions/{m['id']}", json={"name": "First", "goal": "Grow something", "nodes": [node], "links": []}, headers={"origin": f"http://127.0.0.1:{b.port}"})
+    r = b.http.put(f"/api/own/{m['id']}", json={"aim": "Grow something"}, headers={"origin": f"http://127.0.0.1:{b.port}"})
     assert r.status_code == 200, r.text
     assert b.drive()["relation"] == "device_newer"
     assert b.post("/drives/save", path=b.drive()["path"]).status_code == 200
     assert a.drive()["relation"] == "drive_newer"  # said "same" before
-    a.http.put(f"/api/missions/{m['id']}", json={"name": "First", "goal": "Something else", "nodes": [], "links": []}, headers={"origin": f"http://127.0.0.1:{a.port}"})
+    a.http.put(f"/api/own/{m['id']}", json={"aim": "Something else"}, headers={"origin": f"http://127.0.0.1:{a.port}"})
     assert a.drive()["relation"] == "diverged"
     a.close()  # closing may not replace the other computer's work
     assert b.drive()["relation"] == "same"

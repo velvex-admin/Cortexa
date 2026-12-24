@@ -138,6 +138,15 @@ class Rockets:
         return thrust / (isp * G0 * self.exhaust)
 
 
+@dataclass(frozen=True, slots=True)
+class First:
+    """A stage that begins the braking, burns until it is empty and is left behind on the way down, as the propulsion module of Lanyue."""
+
+    engine: Rockets
+    propellant: float
+    shed: float
+
+
 # -- places ----------------------------------------------------------------------------------------------------------------------
 
 def zero(world: str, r: np.ndarray) -> float:
@@ -384,7 +393,8 @@ class Descent:
     """From the start of braking to the ground. Many tries fly together: arrays are (3, tries)."""
 
     def __init__(self, world: str, site: Pad, before: np.ndarray, engine: Rockets, gates: tuple[Gate, ...], *, end_speed: float | None = None, hang: float = 0.0,
-                 air: tuple[Layers, float] | None = None, spare: float = 120.0, trim: float = 0.0) -> None:
+                 air: tuple[Layers, float] | None = None, spare: float = 120.0, trim: float = 0.0, begins: First | None = None) -> None:
+        self.begins = begins
         self.world, self.site, self.engine, self.gates = world, site, engine, gates
         self.gm = field(world).gm
         self.turn = np.array([[0.0], [0.0], [SPIN[world]]])
@@ -421,6 +431,7 @@ class Descent:
         e = self.engine
         n = start.shape[1]
         r, v, m = start[:3].copy(), start[3:].copy(), np.full(n, float(mass))
+        h, gone, switch = self.begins, np.full(n, self.begins is None), None
         gained = np.zeros(n)
         lowest = np.full(n, np.inf)
         rows: list[tuple[Any, ...]] = []
@@ -430,7 +441,7 @@ class Descent:
         most = np.zeros(n)  # the largest wish in the last `spare` seconds before the first gate, as a share of what the engine follows
 
         def move(r1: np.ndarray, v1: np.ndarray, a1: np.ndarray, last: np.ndarray, count: int, part: int) -> None:
-            nonlocal r, v, m, gained, clock, free, lowest, most
+            nonlocal r, v, m, gained, clock, free, lowest, most, gone, switch
             dt = last / count
             stuck = np.ones(n, bool)
             jerk, snap = curve(r, v, r1, v1, a1, last)
@@ -443,7 +454,8 @@ class Descent:
                     g = self.gravity(r, v)
                     want = a1 - jerk * left + snap * left**2 / 2 - g
                     size = np.sqrt(dot(want, want))
-                    share = size * m / e.thrust
+                    top = e.thrust if h is None else np.where(gone, e.thrust, h.engine.thrust)
+                    share = size * m / top
                     if e.band:
                         full = share > e.band[0] * np.where(stuck, 1.0, 1.15)  # once throttled down, small wishes beyond the band are cut off
                         push = np.where(full, 1.0, np.clip(share, e.least, e.band[0]))
@@ -452,11 +464,12 @@ class Descent:
                         push = np.clip(share, e.least, 1.0)
                     trimming = (last - left < self.trim) if part == 0 else np.zeros(n, bool)
                     push = np.where(trimming, e.least, push)
-                    thrust = push * e.thrust
+                    thrust = push * top
                     a = g + want / size * thrust / m
                     if self.air:
                         a = a + self.drag(r, v, m)
-                    return v, a, -e.flow(thrust, full), thrust / m, push, full & ~trimming, share
+                    use = e.flow(thrust, full) if h is None else np.where(gone, e.flow(thrust, full), h.engine.flow(thrust, full))
+                    return v, a, -use, thrust / m, push, full & ~trimming, share
 
                 was = stuck
                 k1 = rate(r, v, m, left)
@@ -474,6 +487,12 @@ class Descent:
                 m = m + dt / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2])
                 gained = gained + dt * k2[3]
                 clock = clock + dt
+                if h is not None and not gone.all():
+                    empty = ~gone & (m <= mass - h.propellant)
+                    m = np.where(empty, m - h.shed, m)
+                    gone = gone | empty
+                    if keep and empty[0]:
+                        switch = (float(clock[0]), float(gained[0]))
                 lowest = np.minimum(lowest, np.sqrt(dot(r, r)))
                 stuck = k1[5] | (clock <= self.trim + 2 * dt) if part == 0 else k1[5]
                 if part == 0:
@@ -497,7 +516,7 @@ class Descent:
             r1 = self.place[:, None] + self.hang * self.up[:, None] + 0 * r
             move(r1, np.repeat(-sink * self.up[:, None], n, 1), np.zeros((3, n)), np.maximum(last, 1.0), max(4, int(round(float(last.max()) / step))), 3)
         return {"mass": m, "seconds": clock, "gained": gained, "free": free, "most": most, "lowest": lowest, "miss": np.sqrt(dot(r - (self.place + self.hang * self.up)[:, None], r - (self.place + self.hang * self.up)[:, None])),
-                "speed": np.sqrt(dot(v, v)), "rows": rows, "marks": marks}
+                "speed": np.sqrt(dot(v, v)), "rows": rows, "marks": marks, "gone": gone, "switch": switch}
 
     def drag(self, r: np.ndarray, v: np.ndarray, m: np.ndarray) -> np.ndarray:
         assert self.air
@@ -516,12 +535,14 @@ def brake(world: str, site: Pad, orbit_state: Callable[[np.ndarray], np.ndarray]
     d = Descent(world, site, v0, engine, gates, spare=spare, trim=trim, **k)
     radius = float(np.linalg.norm(site.place))
     speed = float(np.linalg.norm(v0))
-    hard = engine.thrust / mass
+    begins: First | None = k.get("begins")
+    hard = (begins.engine if begins else engine).thrust / mass
     last = speed / (hard * 1.25)
     if guess:
         a0, t0 = guess
     else:
-        a0, t0 = speed * last * 0.62 / radius, last * 1.15 + spare * 0.4
+        t0 = last * 1.15 + spare * 0.4
+        a0 = speed * (trim + 0.55 * (t0 - trim)) / radius  # at first the engine hardly brakes, then almost evenly
     wide_a, wide_t = 0.45, 0.35
     best: tuple[float, float, float] | None = None
     for turn in range(6):
@@ -531,7 +552,7 @@ def brake(world: str, site: Pad, orbit_state: Callable[[np.ndarray], np.ndarray]
         out = d.fly(orbit_state(aa), mass, tt, step=8.0 if turn < 2 else 4.0 if turn < 4 else 2.0)
         dip = np.maximum(radius + floor - out["lowest"], 0.0)
         cost = (mass - out["mass"]) + 3.0 * mass / 1000 * (np.minimum(out["miss"], 1e5) / 10 + 5 * out["speed"] / 10) / 10 + mass * np.minimum(np.maximum(out["most"] - 0.98, 0), 3.0) + mass * dip / 1e4
-        cost = np.where(np.isfinite(cost), cost, 1e30)
+        cost = np.where(np.isfinite(cost), cost + mass * ~out["gone"], 1e30)
         i = int(np.argmin(cost))
         best = (float(cost[i]), float(aa[i]), float(tt[i]))
         a0, t0 = best[1], best[2]

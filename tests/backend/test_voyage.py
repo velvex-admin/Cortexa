@@ -12,7 +12,9 @@ import pytest
 
 from cortexa.astro import frozen
 from cortexa.astro.service import Astronomy
-from cortexa.flight import plan
+from cortexa.flight import gates, plan
+from cortexa.flight.meet import lap
+from cortexa.flight.plan import rocket as make
 from cortexa.flight.sky import FRAMES, Sky
 from cortexa.industry.register import register
 
@@ -152,3 +154,138 @@ def test_what_is_missing_is_said(astro):
     assert f["stretches"][-1]["world"] == "moon"  # everything flown until then is kept
     f = fly(astro, rocket=rocket("falcon-9"), payload_kg=100, steps=[{"do": "land", "site": JEZERO}])
     assert not f["ok"] and "is at the Earth" in f["why"]
+
+
+# -- craft that stand in orbit already, and what programmes ask of them (D-87) ----------------------------------------------------------------
+
+def low_moon(parts: list[dict], height: float = 100e3) -> dict:
+    """In a round orbit above the equator of the Moon."""
+    r = 1737.4e3 + height
+    return {"world": "moon", "parts": parts, "fixed": [r, 0, 0, 0, math.sqrt(4902.8e9 / r) - 2.6617e-6 * r, 0]}
+
+
+SHIP_LANDER = {"name": "Starship lander", "dry_kg": 150800.0, "propellant_kg": 1600000.0, "thrust_n": 15828000.0, "isp_s": 366.0, "least": 0.02}
+DEPOT = {"world": "earth", "parts": [SHIP_LANDER], "fixed": [246941.09, -5897995.74, -3109845.11, 7228.277, 707.219, -760.350]}
+
+
+def event(f: dict, kind: str) -> dict:
+    return next(e for e in f["events"] if e["kind"] == kind)
+
+
+def told(f: dict, begins: str, before: str) -> float:
+    """The speed that an event names, m/s."""
+    what = next(e["what"] for e in f["events"] if e["what"].startswith(begins))
+    return float(what.split(before)[1].split(" m/s")[0].replace(",", ""))
+
+
+def test_a_craft_in_orbit_waits_until_the_moon_crosses_its_plane(astro):
+    """The push out of a low orbit costs 3,050 to 3,200 m/s when it follows the flight, as on every real way to the Moon.
+    To turn the plane by 16° at the same time would cost a third more."""
+    f = fly(astro, resume=DEPOT, pad=None, steps=[{"do": "leave", "world": "moon", "days": 4, "height_km": 100}])
+    assert f["ok"], f["why"]
+    waits = event(f, "waits")
+    assert waits["beside"] > 10 and 1 < waits["days"] < 12
+    assert 3050 < told(f, "Leaving for the Moon", "changes the speed by ") < 3200
+    unbroken(astro, f)
+
+
+def test_a_very_strong_engine_lands_as_cheaply_as_a_weak_one(astro):
+    """The plan of Apollo 11 allowed about 2,000 m/s for the braking and the landing. A stronger engine loses no more against gravity."""
+    spent = {}
+    for name, part in (("strong", SHIP_LANDER | {"propellant_kg": 900000.0}), ("weak", LANDER[0] | {"dry_kg": 6855})):
+        f = fly(astro, resume=low_moon([part]), pad=None, steps=[{"do": "land", "site": {"world": "moon", "latitude": 0.0, "longitude": 60.0, "height": 0}}])
+        assert f["ok"], f["why"]
+        spent[name] = told(f, "Landing on the Moon", "takes away ")
+    assert 1800 < spent["strong"] < 2150 and spent["strong"] < spent["weak"] + 100, spent
+
+
+def test_a_landing_shared_by_two_stages(astro):
+    """The propulsion module of Lanyue brakes until it is empty and falls away; the lunar module lands."""
+    parts = [{"name": "Propulsion module", "dry_kg": 1850, "propellant_kg": 9000, "thrust_n": 60000, "isp_s": 315}, {"name": "Lunar module", "dry_kg": 4200, "propellant_kg": 6000, "thrust_n": 30000, "isp_s": 313}]
+    f = fly(astro, resume=low_moon(parts), pad=None, steps=[{"do": "land", "site": {"world": "moon", "latitude": 0.0, "longitude": 60.0, "height": 0}}])
+    assert f["ok"], f["why"]
+    said = " ".join(e["what"] for e in f["events"])
+    assert "until it is empty" in said and "Lunar module goes on" in said and "Touchdown" in said
+    down = f["left"][""]
+    assert [p["name"] for p in down["parts"]] == ["Lunar module"] and down["ground"]
+
+
+def test_transfer_stages_burn_one_after_another(astro):
+    """No stage can send the craft to the Moon alone. Each runs until it is empty, and none is thrown away full."""
+    stage = {"dry_kg": 5000, "propellant_kg": 40000, "thrust_n": 133447, "isp_s": 460}
+    parts = [{**stage, "name": f"Transfer stage {n}"} for n in (1, 2, 3)] + [{"name": "Lander", "dry_kg": 16000, "propellant_kg": 28500, "thrust_n": 133447, "isp_s": 460}]
+    f = fly(astro, resume={**DEPOT, "parts": parts}, pad=None, steps=[{"do": "leave", "world": "moon", "days": 4, "height_km": 100}, {"do": "stop", "height_km": 100}])
+    assert f["ok"], f["why"]
+    burns = [e["part"] for e in f["events"] if e["kind"] == "burn"]
+    assert burns[:3] == ["Transfer stage 1", "Transfer stage 2", "Transfer stage 3"]
+    assert all("it is empty" in e["what"] for e in f["events"] if e["kind"] == "drop")
+    spent = sum(x["burnt_kg"] for x in f["ledger"])
+    left = f["left"][""]
+    assert sum(p["propellant_kg"] for p in left["parts"]) + spent == pytest.approx(148500, abs=5) and [p["name"] for p in left["parts"]] == ["Transfer stage 3", "Lander"]
+
+
+def test_a_lander_alone_with_too_little_propellant_is_refused_in_words(astro):
+    alone = {"name": "Lander", "dry_kg": 16000, "propellant_kg": 8000, "thrust_n": 133447, "isp_s": 460}
+    f = fly(astro, resume=low_moon([alone]), pad=None, steps=[{"do": "land", "site": {"world": "moon", "latitude": 0.0, "longitude": 60.0, "height": 0}}])
+    assert not f["ok"] and "are missing" in f["why"], f["why"]
+
+
+def test_two_craft_meet_in_a_stretched_orbit_around_the_moon(astro):
+    """The second one is launched on the day on which its way leads into the plane of the first, with the lowest point on the same side."""
+    ship = {"name": "Ship", "dry_kg": 9000, "propellant_kg": 12000, "thrust_n": 60000, "isp_s": 320}
+    there = {"height_km": 100, "high_km": 8000}
+    ahead = fly(astro, craft=[ship], rocket=rocket("saturn-v"), steps=[{"do": "leave", "world": "moon", "days": 4, **there}, {"do": "stop", **there}])
+    assert ahead["ok"], ahead["why"]
+    first = {k: ahead["left"][""][k] for k in ("world", "parts", "fixed")}
+    f = fly(astro, craft=[{**ship, "name": "Second"}], rocket=rocket("saturn-v"), waiting={"First": first},
+            steps=[{"do": "leave", "world": "moon", "days": 4, **there, "to": "First"}, {"do": "stop", **there}, {"do": "meet", "name": "First", "patience_h": 72}])
+    assert f["ok"], f["why"]
+    assert event(f, "docked")["miss"] < 500
+    assert sum(b["speed_ms"] for b in f["ledger"] if b["what"].startswith(("Setting out", "Matching"))) < 120  # an orbit that does not fit would cost many hundred
+
+
+def test_propellant_passed_on_is_neither_lost_nor_made(astro):
+    a = {"name": "Tanker", "dry_kg": 100000, "propellant_kg": 150000, "thrust_n": 2e6, "isp_s": 370, "tank_kg": 1200000}
+    b = {"name": "Depot", "dry_kg": 100000, "propellant_kg": 20000, "thrust_n": 2e6, "isp_s": 370, "tank_kg": 1200000}
+
+    def pass_on(**more) -> dict:
+        return fly(astro, resume={**DEPOT, "parts": [b, a]}, pad=None, steps=[{"do": "fill", "parts": ["Tanker"], "into": "Depot", "keep_kg": 30000, **more}])
+
+    f = pass_on()
+    assert f["ok"], f["why"]
+    left = {p["name"]: p["propellant_kg"] for p in f["left"][""]["parts"]}
+    assert event(f, "filled")["kg"] == pytest.approx(120000) and left["Tanker"] == pytest.approx(30000) and left["Depot"] == pytest.approx(140000)
+    assert event(pass_on(times=5), "filled")["kg"] == pytest.approx(600000)  # five equal tankers, of which one is flown
+    assert event(pass_on(times=60), "filled")["kg"] == pytest.approx(1180000)  # never more than fits
+
+
+def test_the_heading_to_the_station_is_the_real_one(astro):
+    """Rockets to the station leave Florida on about 45° over the ground; seen from there, with the turning of the Earth, a little further north."""
+    f = fly(astro, rocket=rocket("falcon-9"), payload_kg=12000, orbit={"height_km": 200, "inclination": 51.6})
+    assert f["ok"], f["why"]
+    assert gates.heading(next(s for s in f["stretches"] if s["kind"] == "climb")) == pytest.approx(43.5, abs=2.5)
+    assert f["climb"]["inclination_deg"] == pytest.approx(51.6, abs=0.1)
+
+
+def test_a_solid_booster_pushes_hardest_at_lift_off():
+    """The S200 of the LVM3: 5,150 kN at its peak. Its burn and its whole push stay as published."""
+    s = next(s for s in make(rocket("lvm3"), 5000, fairing=True).stages if s.role == "booster")
+    assert s.peak > 1.2
+    n = 4000
+    left, took, burn = s.usable, 0.0, s.thrust / (s.isp * 9.80665)
+    for _ in range(n):  # as much is burnt as it pushes
+        took += s.usable / n / (burn * s.push(left - s.usable / n / 2))
+        left -= s.usable / n
+    assert s.push(s.usable) == pytest.approx(s.peak) and s.push(0.0) < 1 < s.peak
+    assert took == pytest.approx(s.usable / burn, rel=0.02)
+
+
+def test_the_time_until_two_craft_stand_alike():
+    g = 398600.4418e9
+
+    def ring(h: float) -> np.ndarray:
+        r = 6378.1e3 + h
+        return np.array([r, 0, 0, 0, math.sqrt(g / r), 0])
+
+    slow, fast = (2 * math.pi * math.sqrt((6378.1e3 + h) ** 3 / g) for h in (400e3, 200e3))
+    assert lap(g, ring(200e3), ring(400e3)) == pytest.approx(1 / (1 / fast - 1 / slow), rel=0.01)

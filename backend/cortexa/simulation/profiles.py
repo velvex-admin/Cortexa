@@ -34,6 +34,8 @@ STEPS: dict[str, dict[str, Any]] = {
     "land": {"name": "Land", "about": "On the Moon with engines; on the Earth and Mars through the air.", "fields": ["site", "storm"]},
     "up": {"name": "Take off", "about": "From the ground into orbit, to a ship that waits there or alone.", "fields": ["to", "height_km"]},
     "join": {"name": "Take up a craft on the ground", "about": "One that stands beside this one: its parts belong to this craft from then on.", "fields": ["name"]},
+    "fill": {"name": "Pass propellant on", "about": "From the named parts into another part that is docked. How well this works without weight is not calculated.", "fields": ["parts", "into", "kg", "keep_kg", "times"]},
+    "under": {"name": "Launch under another orbit", "about": "Only as the first step: the hour of launch is chosen so that the pad passes under the orbit of the other craft, which later comes to this one.", "fields": ["name"]},
     "home": {"name": "Go home to the Earth", "about": "One burn, the way back, and the entry of the capsule.", "fields": ["days", "site", "land"]},
 }
 
