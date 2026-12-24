@@ -7,11 +7,11 @@ The same list is run by the tests and shown on the screen.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
 
+from cortexa.core.cases import Case
 from cortexa.proving import physics as ph
 from cortexa.proving.shell import Skin, pass_through
 from cortexa.proving.surroundings import Course, steady
@@ -35,27 +35,6 @@ VOLTS = 16.8
 WALKS = (("Apollo 15", 26.1322, 3.6339, (("1971-07-31T13:13:17", 392, 8), ("1971-08-01T11:48:48", 433, 142), ("1971-08-02T08:52:14", 290, 176))),
          ("Apollo 16", -8.9730, 15.5002, (("1972-04-21T16:47:38", 431, 135), ("1972-04-22T16:33:35", 444, 220), ("1972-04-23T15:25:28", 341, 290))))
 SUIT_ON_THE_MOON = Skin(3.6, {"vacuum": 0.0016, "mars": 0.014, "air": 0.026}, 0.0035, 0.36, 0.84)
-
-
-@dataclass(frozen=True, slots=True)
-class Case:
-    id: str
-    subject: str
-    name: str
-    real: float
-    calculated: float
-    unit: str
-    allowed: float  # largest difference, in the unit
-    source: str
-    note: str = ""
-
-    @property
-    def agrees(self) -> bool:
-        return abs(self.calculated - self.real) <= self.allowed
-
-    def as_dict(self) -> dict[str, Any]:
-        return {k: getattr(self, k) for k in ("id", "subject", "name", "unit", "source", "note", "agrees")} | {
-            "real": round(self.real, 3), "calculated": round(self.calculated, 3), "allowed": round(self.allowed, 3)}
 
 
 def consumed() -> list[tuple[str, float, float, float, float]]:

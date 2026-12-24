@@ -12,7 +12,8 @@ import numpy as np
 from cortexa.astro.service import Astronomy
 from cortexa.core import geo
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.simulation.flight import ascent, orbits
+from cortexa.flight import orbits
+from cortexa.simulation.flight import ascent
 from cortexa.simulation.flight.ascent import Pad, Rocket
 
 Progress = Callable[[float, str], None]

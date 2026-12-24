@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 
 from cortexa.environment import atmosphere, gravity
-from cortexa.simulation.flight import orbits
+from cortexa.flight import orbits
 from cortexa.simulation.flight.ascent import Pad, Rocket, Stage, launch
 
 GM = 398600.4418e9

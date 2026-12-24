@@ -1,0 +1,564 @@
+"""From the pad to orbit, in three dimensions.
+
+The rocket rises straight up, leans over once, then lets its own path turn it while the air is thick: it always points where it
+flies. Above the air it is steered so that the tangent of its slant changes evenly with time, which is close to the best that
+can be done (Lawden; the guidance of the Saturn V worked the same way). A few numbers describe the whole path. They are chosen
+so that the wanted orbit is met exactly and the most mass arrives; the search follows slopes, not chance.
+
+If the propellant does not suffice, the calculation goes on as if there were more and says how much was missing. So "the rocket
+cannot do it" and "no path was found" are never confused.
+
+Left out: wind, bending, the turning of the body itself, failures.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field, replace
+from typing import Any
+
+import numpy as np
+from scipy.optimize import minimize
+
+from cortexa.environment import atmosphere
+from cortexa.flight.gravity import field as gravity
+from cortexa.flight.vehicle import G0, Piece, Timetable, Vehicle, timetable
+
+HEATING = 1135.0  # W/m²: below this flow of energy fairings are let go (user's guides of Ariane and Falcon)
+LOWEST = {"earth": 140e3, "mars": 80e3, "moon": 15e3}  # no orbit is entered lower than this
+SPIN = {"earth": 7.292115e-5, "mars": 7.088218e-5, "moon": 2.6617e-6}
+SHAPE = {"earth": (6378137.0, 6356752.314), "mars": (3396190.0, 3376200.0), "moon": (1737400.0, 1737400.0)}
+
+
+@dataclass(frozen=True, slots=True)
+class Pad:
+    world: str
+    latitude: float  # geographic, degrees
+    longitude: float
+    height: float = 0.0  # of the ground above the sea or the reference surface, metres
+
+    @property
+    def place(self) -> np.ndarray:
+        a, b = SHAPE[self.world]
+        la, lo = math.radians(self.latitude), math.radians(self.longitude)
+        n = a * a / math.sqrt((a * math.cos(la)) ** 2 + (b * math.sin(la)) ** 2)
+        return np.array([(n + self.height) * math.cos(la) * math.cos(lo), (n + self.height) * math.cos(la) * math.sin(lo),
+                         ((b / a) ** 2 * n + self.height) * math.sin(la)])
+
+    @property
+    def up(self) -> np.ndarray:
+        la, lo = math.radians(self.latitude), math.radians(self.longitude)
+        return np.array([math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)])
+
+
+@dataclass(frozen=True, slots=True)
+class Goal:
+    """Heights above the mean equator radius, metres. Inclination in degrees; None: as the pad gives it, due east."""
+
+    height: float
+    inclination: float | None = None
+    south: bool = False
+    apoapsis: float | None = None  # a stretched orbit: its highest point; the engine stops at the lowest
+    lowest: float | None = None  # enter here, coast up and round the orbit off with a second burn
+
+
+@dataclass(slots=True)
+class Climb:
+    ok: bool
+    why: str = ""
+    kind: str = ""  # "": fine, "short": not enough propellant, "path": no path was found, "lift": it does not rise
+    margin_kg: float = 0.0  # propellant left in the last stage; negative: missing
+    margin_ms: float = 0.0
+    x: np.ndarray | None = None
+    series: dict[str, np.ndarray] = field(default_factory=dict)
+    events: list[dict[str, Any]] = field(default_factory=list)
+    losses: dict[str, float] = field(default_factory=dict)
+    state: np.ndarray | None = None  # at the end of the climb, in the frame of the world as it stood at lift-off
+    end: float = 0.0
+    mass: float = 0.0
+    second: float = 0.0  # speed the second burn must add
+    after: float = 0.0  # mass after it
+    table: Timetable | None = None
+    peak_q: float = 0.0
+    peak_g: float = 0.0
+    inclination: float = 0.0
+    rounds: int = 0
+
+
+class Air:
+    """The standard air as an even table, for many paths at once: density, pressure, and drag coefficient over speed squared."""
+
+    STEP = 100.0
+
+    def __init__(self, world: str) -> None:
+        self.top = atmosphere.top(world)
+        if self.top:
+            h = np.arange(-1000.0, self.top + 2 * self.STEP, self.STEP)
+            a = [atmosphere.air(world, float(max(z, -900.0))) for z in h]
+            self.last = len(h) - 2
+            self.rho = np.array([x.density if z < self.top else 0.0 for x, z in zip(a, h, strict=True)])
+            self.p = np.array([x.pressure if z < self.top else 0.0 for x, z in zip(a, h, strict=True)])
+            self.sound = np.array([max(x.sound, 1.0) for x in a])
+
+    def at(self, h: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        x = (h + 1000.0) / self.STEP
+        i = np.minimum(np.maximum(x, 0.0), self.last).astype(np.intp)
+        s = np.minimum(np.maximum(x - i, 0.0), 1.0)
+        return (self.rho[i] + s * (self.rho[i + 1] - self.rho[i]), self.p[i] + s * (self.p[i + 1] - self.p[i]),
+                self.sound[i] + s * (self.sound[i + 1] - self.sound[i]))
+
+
+MACH = (0, 0.6, 0.85, 1.05, 1.3, 2.0, 3.0, 5.0, 10.0)
+DRAG = (0.28, 0.28, 0.38, 0.56, 0.52, 0.40, 0.30, 0.24, 0.22)  # a slender rocket; the same curve for every one
+
+
+def dot(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    return (a * b).sum(0)
+
+
+def unit(a: np.ndarray) -> np.ndarray:
+    return a / np.sqrt(dot(a, a) + 1e-12)
+
+
+class Problem:
+    """One rocket, one pad, one orbit. `run` flies many choices together."""
+
+    NAMES = ("lean", "azimuth", "slant", "slope", "bend", "side", "burn", "entry")
+
+    def __init__(self, rocket: Vehicle, pad: Pad, goal: Goal, *, fairing_at: float | None = None, bucket: tuple[float, float, float] | None = None,
+                 core_throttle: float = 1.0, again: bool = True) -> None:
+        self.rocket, self.pad, self.goal = rocket, pad, goal
+        f = gravity(pad.world)
+        self.gm, self.j2, self.re = f.gm, f.j2, f.radius
+        self.air = Air(pad.world)
+        self.table = timetable(self._over(rocket), core_throttle=core_throttle, fairing_at=fairing_at, bucket=bucket)
+        last = rocket.last
+        # the moment the real propellant ends: the mass at which it does
+        self.mass_dry = rocket.payload + (0.0 if fairing_at is not None else rocket.fairing) + (last.dry + last.propellant - last.usable) * last.count
+        t, m = self.table.at, self.table.mass
+        on = t >= self.table.last_light
+        self.dry_at = float(np.interp(-self.mass_dry, -m[on], t[on]))
+        self.up0 = pad.up
+        east = np.array([-math.sin(math.radians(pad.longitude)), math.cos(math.radians(pad.longitude)), 0.0])
+        self.east, self.north = east, np.cross(self.up0, east)
+        self.omega = np.array([0.0, 0.0, SPIN[pad.world]])
+        self.start_r = pad.place
+        self.start_v = np.cross(self.omega, self.start_r)
+        self.a_e, b_e = SHAPE[pad.world]
+        self.flat = 1 - b_e / self.a_e
+        self.kept: dict[tuple[float, float, int], list[tuple[Any, ...]]] = {}
+        first = float(np.interp(1e-3, t, self.table.thrust) - np.interp(1e-3, t, self.table.area) * (float(self.air.at(np.array([pad.height]))[1][0]) if self.air.top else 0.0))
+        self.lift = first / (rocket.mass * self.gm / float(self.start_r @ self.start_r))
+        self.has_air = bool(self.air.top) and float(self.air.at(np.array([pad.height]))[1][0]) > 50.0
+        push = max((self.lift - 1), 0.05) * self.gm / float(self.start_r @ self.start_r)
+        self.rise = min(max(math.sqrt(2 * (130.0 if self.has_air else 60.0) / push), 4.0), 14.0)
+        self.leaning = 22.0 if self.has_air else 0.0
+        ends = [p.end for p in self.table.pieces]
+        self.first_off = next((e["t"] for e in self.table.events if e["kind"] in ("boosters off", "burnt out")), ends[-1])
+        self.steer = self.first_off + 2.0 if self.has_air and len(rocket.stages) > 1 else self.rise + self.leaning
+        if self.steer >= self.dry_at:
+            self.steer = self.rise + self.leaning + 60.0 if self.has_air else self.rise
+        self.span = max(self.dry_at - self.steer, 30.0)
+        self.zero = self.a_e  # heights of orbits count from the equator
+        self.r_goal = self.zero + goal.height
+        self.again = again and goal.apoapsis is None
+        lat = abs(math.degrees(math.asin(self.start_r[2] / math.sqrt(self.start_r @ self.start_r))))
+        self.lat = lat
+        i = goal.inclination
+        self.east_only = i is None or abs(min(i, 180 - i) - lat) < 0.15 and i < 90 or (i is not None and i < lat)
+        self.cos_i = math.cos(math.radians(i)) if i is not None else 0.0
+        self.tilt = math.radians(i or 0.0)
+        self.scale = np.array([5.0, 0.2, 0.3, 0.6, 0.4, 0.1, 60.0, 50e3])
+
+    @staticmethod
+    def _over(rocket: Vehicle) -> Vehicle:
+        """The same rocket with borrowed propellant in its last stage, so that a shortage can be measured."""
+        s = rocket.last
+        left = rocket.payload + s.dry * s.count
+        extra = 0.75 * left / s.count
+        return replace(rocket, stages=(*rocket.stages[:-1], replace(s, propellant=s.propellant + extra, dry=s.dry - extra)))
+
+    # -- the forces ------------------------------------------------------------------------------------------------
+    def _slope(self, t: np.ndarray, r: np.ndarray, v: np.ndarray, x: np.ndarray, now: tuple[Any, Any, Any], middle: float, tell: bool = False) -> Any:
+        # `middle` is the midst of the piece: it says which way of steering holds, without doubt at the seams.
+        m, thrust, area = now
+        rx, ry, rz = r
+        d2 = rx * rx + ry * ry + rz * rz
+        d = np.sqrt(d2)
+        up = r / d
+        z2 = up[2] * up[2]
+        k = 1.5 * self.j2 * self.re**2 / d2
+        g0 = -self.gm / d2
+        flat_pull = g0 * (1 - k * (5 * z2 - 1))
+        g = np.empty_like(r)
+        g[0], g[1], g[2] = flat_pull * up[0], flat_pull * up[1], g0 * (1 - k * (5 * z2 - 3)) * up[2]
+        w = v.copy()
+        w[0] += self.omega[2] * ry
+        w[1] -= self.omega[2] * rx
+        h = d - self.a_e * (1 - self.flat * z2 * (1 + 1.5 * self.flat * (1 - z2)))
+        w2 = w[0] * w[0] + w[1] * w[1] + w[2] * w[2] + 1e-12
+        speed = np.sqrt(w2)
+        thick = self.air.top and h.min() < self.air.top
+        if thick:
+            rho, p, sound = self.air.at(h)
+            q = 0.5 * rho * w2
+            drag = (-q * np.interp(speed / sound, MACH, DRAG) * self.rocket.frontal / m / speed) * w
+            push = np.maximum(thrust - p * area, 0.0)
+        else:
+            p = q = 0.0 * d
+            drag = 0.0
+            push = thrust
+        first = float(t[0])
+        if middle > self.steer:
+            vu = v[0] * up[0] + v[1] * up[1] + v[2] * up[2]
+            flat = v - vu * up
+            f2 = flat[0] * flat[0] + flat[1] * flat[1] + flat[2] * flat[2]
+            slow = 9e4 if self.has_air else 400.0
+            if f2.min() < slow:
+                ahead = np.sin(x[1]) * self.east[:, None] + np.cos(x[1]) * self.north[:, None]
+                flat = np.where(f2 > slow, flat, unit(ahead - dot(ahead, up) * up))
+                f2 = dot(flat, flat)
+            s = (t - self.steer) / self.span
+            tan = x[2] + s * (x[3] + s * x[4])
+            c = 1 / np.sqrt(1 + tan * tan)
+            tilt = (c / np.sqrt(f2)) * flat + (c * tan) * up
+        else:
+            tilt = None
+        if middle < self.steer + self.BLEND:
+            if middle < self.rise:
+                old = self.up0[:, None] * np.ones_like(d)
+            else:
+                old = w / speed
+                if middle < self.rise + self.leaning:
+                    ahead = np.sin(x[1]) * self.east[:, None] + np.cos(x[1]) * self.north[:, None]
+                    a = np.radians(x[0]) * math.sin(math.pi * (first - self.rise) / self.leaning) ** 2
+                    old = np.cos(a) * old + np.sin(a) * unit(ahead - dot(ahead, old) * old)
+            if tilt is None:
+                tilt = old
+            else:
+                b = min(max((first - self.steer) / self.BLEND, 0.0), 1.0)
+                tilt = unit(b * tilt + (1 - b) * old)
+        if tell:
+            return g, drag + 0.0 * r, push / m, tilt, m, thrust, p * area, q, h, w
+        return g + drag + (push / m) * tilt
+
+    BLEND = 8.0
+
+    def _steps(self, a: float, b: float, fine: float) -> int:
+        step = (2.0 if a < 170 else 8.0) if self.has_air else 5.0
+        return max(int(math.ceil((b - a) / (step * fine) - 1e-9)), 1)
+
+    def _now(self, t: np.ndarray, piece: Piece) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        tt = np.minimum(np.maximum(t, piece.start + 1e-6), piece.end - 1e-6)
+        return tuple(np.interp(tt, self.table.at, y) for y in (self.table.mass, self.table.thrust, self.table.area))  # type: ignore[return-value]
+
+    def _same(self, piece: Piece, k: int) -> list[tuple[Any, ...]]:
+        """Mass, thrust and nozzle area at the beginning, middle and end of every step, when all paths share their moments."""
+        key = (piece.start, piece.end, k)
+        if key not in self.kept:
+            t = np.linspace(piece.start, piece.end, 2 * k + 1)
+            m, f, a = self._now(t, piece)
+            self.kept[key] = [tuple((float(m[2 * j + i]), float(f[2 * j + i]), float(a[2 * j + i])) for i in range(3)) for j in range(k)]
+        return self.kept[key]
+
+    def _cuts(self) -> list[Piece]:
+        """The pieces of the timetable, cut again where the steering changes, up to the start of the last stage's burn."""
+        marks = [self.rise, self.rise + self.leaning, self.steer, self.steer + self.BLEND]
+        out: list[Piece] = []
+        for p in self.table.pieces:
+            a = p.start
+            for m in sorted(marks):
+                if a + 1e-6 < m < p.end - 1e-6:
+                    out.append(replace(p, start=a, end=m))
+                    a = m
+            out.append(replace(p, start=a))
+        return out
+
+    def run(self, xs: np.ndarray, *, fine: float = 1.0, watch: bool = False, log: list[Any] | None = None) -> dict[str, np.ndarray]:
+        """`xs` is (8, many) in natural units. With `watch`, every path is flown to the end of the borrowed propellant and the
+        moment noted at which it is as fast as the orbit needs."""
+        n = xs.shape[1]
+        r, v = np.repeat(self.start_r[:, None], n, 1), np.repeat(self.start_v[:, None], n, 1)
+        t = np.zeros(n)
+        stop = np.full(n, self.table.end - 0.01) if watch else np.clip(xs[6], self.table.last_light + 1.0, self.table.end - 0.01)
+        low = np.full(n, np.inf)
+        found = np.full(n, np.nan)
+        at_found = np.full((3, n), np.nan)
+        peak_q = np.zeros(n)
+        for piece in self._cuts():
+            # The last pieces are stretched so that each path ends at its own moment.
+            a, b = np.minimum(piece.start, stop), np.minimum(piece.end, stop)
+            if not (b > a).any():
+                break
+            k = self._steps(piece.start, float(b.max()), fine)
+            dt = (b - a) / k
+            mid = (piece.start + piece.end) / 2
+            whole = bool((b == piece.end).all()) and bool((a == piece.start).all())
+            shared = self._same(piece, k) if whole else None
+            for j in range(k):
+                now = a + j * dt
+                h2 = dt / 2
+                n0, n1, n2 = shared[j] if shared else (self._now(now, piece), self._now(now + h2, piece), self._now(now + dt, piece))
+                if log is not None:
+                    log.append((now.copy(), r.copy(), v.copy(), self._slope(now, r, v, xs, n0, mid, True)))
+                k1v = self._slope(now, r, v, xs, n0, mid)
+                k2r = v + h2 * k1v
+                k2v = self._slope(now + h2, r + h2 * v, k2r, xs, n1, mid)
+                k3r = v + h2 * k2v
+                k3v = self._slope(now + h2, r + h2 * k2r, k3r, xs, n1, mid)
+                k4r = v + dt * k3v
+                k4v = self._slope(now + dt, r + dt * k3r, k4r, xs, n2, mid)
+                k1r = v
+                r = r + dt / 6 * (k1r + 2 * k2r + 2 * k3r + k4r)
+                v = v + dt / 6 * (k1v + 2 * k2v + 2 * k3v + k4v)
+                d = np.sqrt(dot(r, r))
+                low = np.minimum(low, d)
+                if watch and piece.start >= self.table.last_light - 1e-6:
+                    energy = dot(v, v) / 2 - self.gm / d
+                    goal = -self.gm / (self.zero + xs[7] + self.r_top(xs[7]))
+                    new = np.isnan(found) & (energy >= goal)
+                    found = np.where(new, now + dt, found)
+                    at_found = np.where(new, np.stack([d, dot(v, r) / d, np.sqrt(dot(v, v))]), at_found)
+            t = b
+        if log is not None:
+            log.append((t.copy(), r.copy(), v.copy(), self._slope(t, r, v, xs, self._now(t, piece), mid, True)))
+        m = np.interp(t, self.table.at, self.table.mass)
+        return {"r": r, "v": v, "t": t, "m": m, "low": low, "found": found, "at": at_found, "q": peak_q}
+
+    def r_top(self, entry: np.ndarray | float) -> np.ndarray | float:
+        """The far side of the orbit that is entered at the height `entry`."""
+        if self.goal.apoapsis is not None:
+            return self.zero + self.goal.apoapsis
+        return self.r_goal
+
+    def measure(self, xs: np.ndarray, out: dict[str, np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
+        """What is to be small (first) and what must be zero (rows)."""
+        r, v, m = out["r"], out["v"], out["m"]
+        d = np.sqrt(dot(r, r))
+        entry = self.zero + xs[7]
+        far = self.r_top(xs[7])
+        goal = np.sqrt(2 * self.gm * (1 / entry - 1 / (entry + far)))
+        vr = dot(v, r) / d
+        rows = [(d - entry) / 10e3, vr / 50.0, (np.sqrt(dot(v, v)) - goal) / 50.0]
+        if not self.east_only:
+            h = np.cross(r, v, axis=0)
+            rows.append((np.arctan2(np.sqrt(h[0] ** 2 + h[1] ** 2), h[2]) - self.tilt) * 50.0)
+        after = m * np.exp(-self.second(xs[7]) / (self.rocket.last.isp * G0))
+        return -after / self.mass_dry, np.array(rows)
+
+    def second(self, entry: np.ndarray | float) -> np.ndarray | float:
+        """The burn at the top that rounds the orbit off, m/s."""
+        if self.goal.apoapsis is not None:
+            return np.zeros_like(entry) if isinstance(entry, np.ndarray) else 0.0
+        a, b = self.zero + entry, self.r_goal
+        return np.maximum(math.sqrt(self.gm / b) - np.sqrt(np.maximum(2 * self.gm * (1 / b - 1 / (a + b)), 0.0)), 0.0)
+
+    # -- the search --------------------------------------------------------------------------------------------------
+    def azimuth(self) -> float:
+        """The heading that gives the inclination, allowing for the turning of the world."""
+        if self.east_only:
+            return math.pi / 2
+        s = max(-1.0, min(1.0, self.cos_i / math.cos(math.radians(self.lat))))
+        az = math.asin(s)
+        if self.goal.south:
+            az = math.pi - az
+        v = math.sqrt(self.gm / self.r_goal)
+        ground = float(self.start_v @ self.east)
+        return math.atan2(v * math.sin(az) - ground, v * math.cos(az))
+
+    def entries(self) -> tuple[float, float]:
+        low = LOWEST[self.pad.world] if self.goal.lowest is None else self.goal.lowest
+        if not self.again or self.goal.height <= low:
+            return self.goal.height, self.goal.height
+        return low, self.goal.height
+
+    def begin(self) -> np.ndarray:
+        """Hundreds of coarse paths; the most promising one starts the search."""
+        lo, _hi = self.entries()
+        az = self.azimuth()
+        entry = max(lo, min(self.goal.height, 185e3 if self.pad.world == "earth" else lo))
+        leans = np.array([0.6, 1.2, 1.8, 2.5, 3.3, 4.3, 5.5, 7, 9, 12, 16, 21]) if self.has_air else np.array([0.0])
+        starts = np.array([0.05, 0.25, 0.5, 0.8, 1.2, 1.7, 2.4] if self.has_air else [0.1, 0.2, 0.35, 0.5, 0.7, 1.0, 1.4, 1.9, 2.5, 3.3, 4.5])
+        ends = np.array([-0.9, -0.55, -0.3, -0.1, 0.05, 0.2])
+        g = np.array(np.meshgrid(leans, starts, ends, indexing="ij")).reshape(3, -1)
+        xs = np.zeros((8, g.shape[1]))
+        xs[0], xs[1], xs[2], xs[3], xs[6], xs[7] = g[0], az, g[1], g[2] - g[1], self.dry_at, entry
+        out = self.run(xs, fine=2.5, watch=True)
+        d, vr, _ = out["at"]
+        cost = np.abs(d - self.zero - entry) / 25e3 + np.abs(vr) / 150.0 + (out["found"] - self.table.last_light) / self.span * 2
+        cost = np.where(np.isnan(cost) | (out["low"] < self.start_r @ self.up0 - 30e3), np.inf, cost)
+        order = np.argsort(cost)
+        self.tried = [x for x in order[:40] if np.isfinite(cost[x])]
+        self.scan = (xs, out, cost)
+        if not self.tried:
+            raise LookupError
+        # different leans, so that the starts are really different
+        chosen: list[int] = []
+        for i in self.tried:
+            if all(xs[0, i] != xs[0, j] for j in chosen):
+                chosen.append(int(i))
+            if len(chosen) == 3:
+                break
+        x = xs[:, chosen].copy()
+        x[6] = out["found"][chosen]
+        return x
+
+    def solve(self, x0: np.ndarray, *, rounds: int = 60, fine: float = 1.0) -> tuple[np.ndarray, float, np.ndarray, int]:
+        lo, hi = self.entries()
+        free = [i for i in range(8) if not (i == 0 and not self.has_air) and not (i == 1 and self.east_only) and i != 5 and not (i == 7 and hi - lo < 1)]
+        s = self.scale[free]
+        bounds = {0: (0.05, 40), 1: (x0[1] - 0.8, x0[1] + 0.8), 2: (-1.5, 8), 3: (-14, 6), 4: (-6, 8), 6: (self.table.last_light + 2, self.table.end - 1), 7: (lo, hi)}
+        memo: dict[bytes, tuple[float, np.ndarray, np.ndarray, np.ndarray]] = {}
+        good: list[tuple[float, np.ndarray]] = []  # every choice that met the orbit, in the order found
+        eps = 1e-5
+
+        def full(y: np.ndarray) -> np.ndarray:
+            x = x0.copy()
+            x[free] = y * s
+            if hi - lo < 1:
+                x[7] = lo
+            return x
+
+        def look(y: np.ndarray) -> tuple[float, np.ndarray, np.ndarray, np.ndarray]:
+            key = y.tobytes()
+            if key not in memo:
+                pts = np.repeat(y[:, None], len(y) + 1, 1)
+                for i in range(len(y)):
+                    pts[i, i + 1] += eps
+                xs = np.stack([full(pts[:, j]) for j in range(pts.shape[1])], 1)
+                f, c = self.measure(xs, self.run(xs, fine=fine))
+                f, c = np.nan_to_num(f, nan=1e3), np.nan_to_num(c, nan=1e3)
+                memo[key] = (float(f[0]) * 10, c[:, 0], (f[1:] - f[0]) / eps * 10, (c[:, 1:] - c[:, :1]) / eps)
+                if np.abs(c[:, 0]).max() < 2e-3:
+                    good.append((float(f[0]), y.copy()))
+                    if len(good) > 3 and max(g[0] for g in good[-3:]) - min(g[0] for g in good[-3:]) < 3e-6:
+                        raise StopIteration
+            return memo[key]
+
+        y0 = np.clip(x0[free] / s, [bounds[i][0] / k for i, k in zip(free, s, strict=True)], [bounds[i][1] / k for i, k in zip(free, s, strict=True)])
+        try:
+            y = minimize(lambda y: look(y)[0], y0, jac=lambda y: look(y)[2], method="SLSQP",
+                         bounds=[(bounds[i][0] / k, bounds[i][1] / k) for i, k in zip(free, s, strict=True)],
+                         constraints={"type": "eq", "fun": lambda y: look(y)[1], "jac": lambda y: look(y)[3]},
+                         options={"maxiter": rounds, "ftol": 1e-6}).x
+        except StopIteration:  # nothing more to gain
+            y = min(good, key=lambda g: g[0])[1]
+        f, c, *_ = look(y)
+        return full(y), f / 10, c, len(memo)
+
+
+def refine(p: Problem, starts: np.ndarray, rounds: int = 60) -> tuple[np.ndarray, float, int] | None:
+    best: tuple[np.ndarray, float, int] | None = None
+    used = 0
+    for i in range(starts.shape[1]):
+        x, f, c, n = p.solve(starts[:, i], rounds=rounds)
+        used += n
+        if np.abs(c).max() < 0.02 and (best is None or f < best[1] - 1e-4):
+            best = (x, f, used)
+    return best
+
+
+def climb(rocket: Vehicle, pad: Pad, goal: Goal, *, again: bool = True, start: np.ndarray | None = None, bucket: tuple[float, float, float] | None = None,
+          core_throttle: float = 1.0, full: bool = True) -> Climb:
+    """The whole way to orbit. `start` is the answer of a similar flight and saves the search."""
+    p = Problem(rocket, pad, goal, bucket=bucket, core_throttle=core_throttle, again=again)
+    if p.lift <= 1.0:
+        return Climb(False, f"It does not rise: its engines push with {p.lift:.2f} times its weight.", "lift")
+    try:
+        starts = p.begin() if start is None else start[:, None]
+        got = refine(p, starts, 40)
+        if got is None and start is not None:
+            got = refine(p, p.begin(), 60)
+    except LookupError:
+        got = None
+    if got is None:
+        return Climb(False, "No path was found. This says nothing about the rocket.", "path")
+    x, _f, used = got
+    if rocket.fairing:  # now it is known when the air no longer heats: let the fairing go there and search again nearby
+        log: list[Any] = []
+        p.run(x[:, None], log=log)
+        for now, _r, _v, parts in log:
+            w = math.sqrt(float(dot(parts[9], parts[9])[0]))
+            rho = float(p.air.at(parts[8])[0][0]) if p.air.top else 0.0
+            if parts[8][0] > 60e3 and 0.5 * rho * w**3 < HEATING or not p.air.top:
+                at = float(now[0])
+                break
+        else:
+            at = None  # type: ignore[assignment]
+        if at is not None:
+            light = [e["t"] for e in p.table.events if e["kind"] == "lit"]
+            at = max(at, 1.0)
+            if any(abs(at - u) < 5 for u in light):
+                at = min(light, key=lambda u: abs(at - u)) + 5
+            p = Problem(rocket, pad, goal, fairing_at=at, bucket=bucket, core_throttle=core_throttle, again=again)
+            got = refine(p, x[:, None], 40)
+            if got is None:
+                return Climb(False, "No path was found. This says nothing about the rocket.", "path")
+            used += got[2]
+            x = got[0]
+    return tell(p, x, used, full)
+
+
+def tell(p: Problem, x: np.ndarray, used: int, full: bool = True) -> Climb:
+    """Flies the chosen path once more with fine steps and writes everything down."""
+    log: list[Any] = []
+    out = p.run(x[:, None], fine=0.5 if full else 1.0, log=log if full else None)
+    last = p.rocket.last
+    m = float(out["m"][0])
+    again = float(p.second(float(x[7])))
+    after = m * math.exp(-again / (last.isp * G0))
+    left = after - p.mass_dry
+    r, v = out["r"][:, 0], out["v"][:, 0]
+    h = np.cross(r, v)
+    c = Climb(left >= 0, "" if left >= 0 else f"The propellant does not suffice: {-left:,.0f} kg are missing.", "" if left >= 0 else "short",
+              left, last.isp * G0 * math.log(after / p.mass_dry), x, state=np.concatenate([r, v]), end=float(out["t"][0]), mass=m, second=again,
+              after=after, table=p.table, inclination=math.degrees(math.acos(h[2] / math.sqrt(h @ h))), rounds=used,
+              events=[e for e in p.table.events if e["t"] <= float(out["t"][0]) and not (e["kind"] == "burnt out" and e["stage"] == len(p.rocket.stages) - 1)])
+    if not full:
+        return c
+    t = np.array([e[0][0] for e in log])
+    rs, vs = np.array([e[1][:, 0] for e in log]), np.array([e[2][:, 0] for e in log])
+    col = lambda k: np.array([np.atleast_1d(e[3][k])[..., 0] for e in log])  # noqa: E731
+    g, drag, push, tilt, mass, thrust, back, q, height, w = (col(k) for k in range(10))
+    speed = np.sqrt((vs * vs).sum(1))
+    along = vs / np.maximum(speed, 1e-9)[:, None]
+    ideal = thrust / mass
+    dt = np.diff(t)
+    add = lambda y: float((dt * (y[1:] + y[:-1]) / 2).sum())  # noqa: E731
+    lost_p = np.where(thrust > 0, back / mass, 0.0)
+    c.losses = {"gravity": -add((g * along).sum(1)), "drag": -add((drag * along).sum(1)), "steering": add(push * (1 - (tilt * along).sum(1))),
+                "pressure": add(np.minimum(lost_p, ideal)), "ground": -float(speed[0]), "ideal": add(ideal), "speed": float(speed[-1])}
+    up = rs / np.sqrt((rs * rs).sum(1))[:, None]
+    w2 = np.sqrt((w * w).sum(1))
+    felt = np.sqrt(((push[:, None] * tilt + drag) ** 2).sum(1)) / G0
+    c.series = {"t": t, "r": rs, "v": vs, "height": height, "air_speed": w2, "speed": speed, "q": q, "g": felt, "mass": mass, "thrust": thrust,
+                "nose": tilt, "pitch": np.degrees(np.arcsin(np.clip((tilt * up).sum(1), -1, 1))), "drag": np.sqrt((drag * drag).sum(1)) * mass,
+                "path": np.degrees(np.arcsin(np.clip((up * along).sum(1), -1, 1)))}
+    c.peak_q, c.peak_g = float(q.max()), float(felt.max())
+    return c
+
+
+def most(rocket: Vehicle, pad: Pad, goal: Goal, *, first: float, again: bool = True, close: float = 0.004, **k: Any) -> tuple[float, Climb | None]:
+    """The heaviest payload that still reaches the orbit: the payload at which nothing is left."""
+    a, last = first, None
+    past: list[tuple[float, float]] = []
+    x = None
+    for _ in range(9):
+        c = climb(rocket.carrying(a), pad, goal, again=again, start=x, full=False, **k)
+        if c.kind in ("path", "lift"):
+            x = None
+            a *= 0.8
+            continue
+        x, last = c.x, c
+        past.append((a, c.margin_kg))
+        if abs(c.margin_kg) < close * max(a, 50.0):
+            break
+        if len(past) == 1:
+            a = max(a + 0.7 * c.margin_kg, 0.1 * a)
+        else:
+            (a0, m0), (a1, m1) = past[-2:]
+            slope = (m1 - m0) / (a1 - a0) if a1 != a0 else -1.0
+            a = max(a1 - m1 / min(slope, -0.3), 0.1 * a1)
+    if not past:
+        return 0.0, None
+    return past[-1][0] + past[-1][1], last

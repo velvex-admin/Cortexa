@@ -10,7 +10,7 @@ import math
 from typing import Any
 
 from cortexa.astro.service import Astronomy
-from cortexa.simulation.flight import orbits
+from cortexa.flight import orbits
 from cortexa.simulation.flight.run import low_orbit
 
 G0 = 9.80665

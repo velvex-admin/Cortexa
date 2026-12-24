@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 
 from cortexa.environment import atmosphere
-from cortexa.simulation.flight.orbits import G0, Elements, circular_speed, rocket_equation
+from cortexa.flight.orbits import G0, Elements, circular_speed, rocket_equation
 
 
 SEPARATION = 3.0  # seconds without thrust between stages
