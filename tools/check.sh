@@ -17,6 +17,8 @@ run registry    py tests/backend/test_registry.py tests/backend/test_storage.py 
 run jobs        py tests/backend/test_jobs.py
 run flight      py tests/backend/test_flight.py
 run reference   py tests/backend/test_flight_reference.py
+run voyages     py tests/backend/test_voyage.py -k "load or failed or missing or mars"
+run missions    py tests/backend/test_voyage.py -k "two or down_up or round_the"
 run stress      py tests/backend/test_stress.py tests/backend/test_frozen.py tests/backend/test_skins.py
 run truth       py tests/backend/test_environment_truth.py
 run works       py tests/backend/test_works.py tests/backend/test_pictures.py

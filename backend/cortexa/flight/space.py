@@ -120,6 +120,7 @@ class Aim:
     turn: int = -1
     angle: Callable[[float], float] | None = None  # for an entry: how far beyond the side it comes from it lands, by the energy of its path
     spread: tuple[float, float] = (0.0, 0.0)  # how much shorter or longer the way through the air can be made, radians
+    roll: float | None = None  # instead of an inclination: which way round it passes, radians from exactly backwards about the pole
     found: Callable[[np.ndarray, float], float] | None = None  # no fixed place: told the direction (J2000) in which it comes down and the moment,
     # it answers how many seconds later the wanted longitude lies there. The inclination then stays as it is, as Apollo's did.
 
@@ -168,6 +169,11 @@ class Aim:
         raise Beyond(min(lats), max(lats))
 
     def point(self, gm_: float, far: np.ndarray, axis: np.ndarray, t: float, energy: float | None = None) -> np.ndarray:
+        if self.roll is not None:
+            way = far / np.linalg.norm(far)
+            n = (axis @ way) * way - axis
+            n /= np.linalg.norm(n)
+            return orbits.aim_through(gm_, far, self.closest, math.cos(self.roll) * n + math.sin(self.roll) * np.cross(way, n), energy)
         if self.place is None:
             return orbits.aim_for(gm_, far, self.closest, self.inclination, axis, self.north, energy)
         n = np.cross(-far, self.place(t))

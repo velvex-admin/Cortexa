@@ -38,6 +38,14 @@ class Stage:
     engine: str = ""
     restarts: bool | None = None
     basis: str = "published"
+    engines: int = 1
+    lost: tuple[float, float] | None = None  # a failure to test: after which share of the propellant, and which share of the thrust is left
+
+    def failing(self, share: float) -> Stage:
+        """This stage, one of whose engines stops after `share` of the propellant. With one engine the rest is dead weight."""
+        if self.engines > 1:
+            return replace(self, lost=(share, (self.engines - 1) / self.engines))
+        return replace(self, kept=self.kept + (1 - share) * self.usable)
 
     @property
     def flow(self) -> float:
@@ -152,6 +160,7 @@ def timetable(v: Vehicle, *, core_throttle: float = 1.0, fairing_at: float | Non
     order: list[Stage | None] = ([None] if alone else []) + list(line)
     for k, s in enumerate(order):
         left = s.usable if s else 0.0
+        failed = False
         if s is not None:
             last_light = t
             note("lit", s)
@@ -164,6 +173,12 @@ def timetable(v: Vehicle, *, core_throttle: float = 1.0, fairing_at: float | Non
             flow_side = sum(x[0].flow * x[0].count for x in burning)
             a_side = sum(x[0].area * x[0].count for x in burning)
             share = 0.0
+            health = 1.0
+            if s and s.lost and left <= (1 - s.lost[0]) * s.usable + 1e-6:
+                health = s.lost[1]
+                if not failed:
+                    failed = True
+                    note("engine out", s)
             if s and left > 1e-9:
                 share = 1.0
                 if not s.solid:
@@ -172,13 +187,16 @@ def timetable(v: Vehicle, *, core_throttle: float = 1.0, fairing_at: float | Non
                     if bucket and bucket[0] <= t < bucket[1] and k == 0:
                         share = min(share, max(bucket[2], s.throttle))
                     room = v.most_g * G0 * m - f_side
-                    share = min(share, max(room / (s.thrust * s.count), s.throttle))
+                    share = min(share, max(room / (s.thrust * s.count * health), s.throttle))
+            share *= health
             f = f_side + (s.thrust * s.count * share if s else 0.0)
-            a = a_side + (s.area * s.count if s and share else 0.0)
+            a = a_side + (s.area * s.count * health if s and share else 0.0)
             flow_line = s.flow * s.count * share if s else 0.0
             step = FINE
             if flow_line and s:
                 step = min(step, left * s.count / flow_line)
+                if s.lost and not failed:
+                    step = min(step, (left - (1 - s.lost[0]) * s.usable) * s.count / flow_line + 1e-9)
             for x in burning:
                 step = min(step, x[1] / x[0].flow)
             if fairing and fairing_at is not None and t < fairing_at:
@@ -270,10 +288,12 @@ def from_register(entry: dict[str, Any], engines: dict[str, dict[str, Any]], pay
             else:
                 sea = 0.0
         low = ((engine.get("figures") or {}).get("throttle_min_pct") or {}).get("value")
+        n = int(s.get("engines") or 1)
+        fewer = max(1, round(n / 3)) / n  # in a cluster engines can also be shut down early, as in the Saturn V
         stages.append(Stage(s["name"], need["dry_mass_kg"], need["propellant_kg"], float(thrust), need["isp_vac_s"], float(sea),
-                            int(s.get("count") or 1), s["role"], solid, 1.0 if solid else (low / 100 if low else 0.6),
+                            int(s.get("count") or 1), s["role"], solid, 1.0 if solid else (low / 100 if low else 0.6) * fewer,
                             need["propellant_kg"] * (0.0 if solid else RESIDUE) + (kept or {}).get(i, 0.0), engine=s.get("engine") or "",
-                            basis=worst))
+                            basis=worst, engines=n))
     if not stages:
         raise NoData(f"{entry['name']}: its stages are not published, so its flight cannot be calculated.")
     f = entry["figures"]

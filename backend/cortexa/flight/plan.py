@@ -1,0 +1,463 @@
+"""A flight plan: a rocket, a pad, what it carries, and steps. In: plain data. Out: the whole flight as plain data.
+
+Whatever cannot be done ends the flight at that step, with the reason, and everything flown until then is kept.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from dataclasses import replace
+from typing import Any
+
+import numpy as np
+
+from cortexa.astro.service import Astronomy
+from cortexa.core.errors import CortexaError, NoData
+from cortexa.flight import orbits
+from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad
+from cortexa.flight.craft import Part
+from cortexa.flight.gravity import field
+from cortexa.flight.sky import FRAMES, gm
+from cortexa.flight.vehicle import Stage, Vehicle, from_register
+from cortexa.flight.voyage import DAY, EQUATOR, NAMES, Pilot, Short, Voyage, finish
+
+Progress = Callable[[float, str], None]
+DAYS = {"moon": 3.0, "mars": 300.0}  # usual lengths of the way
+MOST_STEPS = 24
+GOOD_HOME = 14.5e3  # m/s: no capsule has entered the air faster than about 12.9 km/s (Stardust); beyond this none is offered
+
+ASSUMED = [
+    "The craft is a point with mass, thrust and, in air, measured lift and drag.",
+    "Gravity: the uneven fields of the Earth, the Moon and Mars, and the pull of the others and of the Sun.",
+    "The air over the Earth is the standard atmosphere of 1976, without wind. The air over Mars follows place, season and hour.",
+    "Engines burn at their stated thrust and specific impulse; steering is exact.",
+]
+LIMITS = [
+    "Bending, sloshing, heating of the structure, winds and errors of navigation are not calculated.",
+    "The last metres of a docking are not calculated.",
+    "Results are for study inside Cortexa, not for real flights.",
+]
+
+
+# -- reading a plan --------------------------------------------------------------------------------------------------------------------
+
+def ground(p: dict[str, Any]) -> Pad:
+    """A place whose height is given above the zero surface of the maps, as the flight needs it: above the ellipsoid."""
+    world = str(p.get("world") or p.get("body") or "")
+    if world not in SHAPE:
+        raise CortexaError("Flights go to and from the Earth, the Moon and Mars.")
+    lat, lon = float(p["latitude"]), float(p["longitude"])
+    height = float(p.get("height") or 0.0)
+    if world in EQUATOR:
+        flat = Pad(world, lat, lon, 0.0).place
+        r = float(np.linalg.norm(flat))
+        height += field(world).level(flat / r, SPIN[world], EQUATOR[world]) - r
+    return Pad(world, lat, lon, height)
+
+
+def works(facts: dict[str, Any], payload: float, name: str) -> Vehicle:
+    """A rocket from the owner's own works: its stages burn one after the other; boosters are already counted into the first."""
+    stages = []
+    for i, s in enumerate(facts.get("stages") or []):
+        try:
+            stages.append(Stage(str(s.get("name") or f"Stage {i + 1}"), float(s["dry_kg"]), float(s["propellant_kg"]), float(s["thrust_vac_n"]), float(s["isp_vac_s"]), float(s.get("thrust_sea_n") or 0.0),
+                                role="core" if i == 0 else "stage", pause=float(s.get("pause_s") or 3.0), basis="entered", engines=int(s.get("engines") or 1)))
+        except KeyError as e:
+            raise CortexaError("That design has no complete engine figures, so it cannot fly.") from e
+    if not stages:
+        raise CortexaError("That design has no engine figures, so it cannot fly.")
+    return Vehicle(name, tuple(stages), payload, float(facts.get("core_m") or facts["diameter_m"]), drag=max(1.0, float(facts.get("drag_factor") or 1.0) / 1.1), basis="entered")
+
+
+def rocket(spec: dict[str, Any], payload: float, *, fairing: bool) -> Vehicle:
+    if spec.get("facts"):
+        v = works(spec["facts"], payload, str(spec.get("name") or "Own rocket"))
+    elif spec.get("entry"):
+        v = from_register(spec["entry"], spec.get("engines") or {}, payload, fairing=fairing)
+    else:
+        raise CortexaError("Choose a rocket.")
+    return v
+
+
+def _fail(v: Vehicle, i: int, share: float) -> Vehicle:
+    """The failure the owner has chosen to test: one engine of one stage stops part of the way through its burn."""
+    if not 0 <= i < len(v.stages) or not 0.01 <= share <= 0.99:
+        raise CortexaError("Choose a stage of this rocket and a moment within its burn for the engine to stop.")
+    if v.stages[i].role == "booster":
+        raise CortexaError("An engine that fails in one of the boosters turns the whole rocket. That is not calculated. Choose the core or an upper stage.")
+    return replace(v, stages=(*v.stages[:i], v.stages[i].failing(share), *v.stages[i + 1:]))
+
+
+def _stops(p: Pilot, i: int, share: float) -> None:
+    """The only engine of a stage stops: the rocket falls on, unpowered, from where it was."""
+    o = p.out
+    c = o.climb
+    if c is None or not c.series or c.table is None or o.pad is None:
+        return
+    lit = next(e["t"] for e in c.table.events if e["kind"] == "lit" and e["stage"] == i)
+    s, stage = c.series, p.out.rocket.stages[i]  # type: ignore[union-attr]
+    burnt = np.interp(lit, s["t"], s["mass"]) - s["mass"]
+    past = (s["t"] > lit) & (burnt >= share * stage.usable * stage.count)
+    if not past.any():
+        raise CortexaError("The orbit is reached before that moment: with this load the stage does not burn so long.")
+    k = int(np.argmax(past)) + 1
+    c.series = {key: x[:k] for key, x in s.items()}
+    t = float(s["t"][k - 1])
+    c.events = [e for e in c.events if e["t"] < t] + [{"t": round(t, 2), "kind": "engine out", "stage": i, "name": stage.name, "dropped_kg": 0.0, "mass_kg": float(s["mass"][k - 1])},
+                                                    {"t": round(t, 2), "kind": "lost", "stage": i, "name": stage.name, "dropped_kg": 0.0, "mass_kg": float(s["mass"][k - 1])}]
+    world = o.pad.world
+    need = math.sqrt(gm(world) / float(np.linalg.norm(s["r"][k - 1]))) - float(s["speed"][k - 1])
+    c.end, c.ok, c.margin_ms, c.margin_kg = t, False, -need, 0.0
+    o.stretches, o.ledger, o.events = [], [], []
+    o.ok, o.kind = False, "fault"
+    o.why = (f"Chosen failure: the only engine of “{stage.name}” stops {t:,.0f} s after lift-off, {s['height'][k - 1] / 1000:,.0f} km high and at {s['speed'][k - 1]:,.0f} m/s. "
+             f"{need:,.0f} m/s are missing for an orbit. What is left falls back.")
+    p.stack = []
+
+
+def _craft(c: dict[str, Any]) -> dict[str, Any]:
+    """A craft that an earlier flight left behind."""
+    out = {"world": c["world"], "parts": [Part.read(p) for p in c["parts"]]}
+    if c.get("ground"):
+        g = c["ground"]
+        return out | {"ground": Pad(c["world"], g["latitude"], g["longitude"], g["height"])}
+    return out | {"fixed": c["fixed"]}
+
+
+def _number(s: dict[str, Any], key: str, low: float, high: float, word: str, otherwise: float | None = None) -> float | None:
+    v = s.get(key)
+    if v is None or v == "":
+        return otherwise
+    x = float(v)
+    if not math.isfinite(x) or not low <= x <= high:
+        raise CortexaError(f"{word} must lie between {low:g} and {high:g}.")
+    return x
+
+
+def length(plan: dict[str, Any]) -> float:
+    """How many days the positions of the worlds must be known for."""
+    days = 12.0
+    for s in plan["steps"]:
+        do = s.get("do")
+        if do == "leave":
+            days += float(s.get("days") or DAYS.get(str(s.get("world")), 3.0)) + 12
+        elif do == "rest":
+            days += float(s.get("hours") or 0) / 24
+        elif do == "home":
+            days += 1250.0 if not s.get("days") else float(s["days"]) + 5
+        elif do in ("land", "around"):
+            days += 14
+    # the way home from Mars waits for its window
+    return min(days, 3000.0)
+
+
+# -- flying it --------------------------------------------------------------------------------------------------------------------------
+
+def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = lambda _a, _b: None) -> dict[str, Any]:
+    steps = plan.get("steps") or []
+    if len(steps) > MOST_STEPS:
+        raise CortexaError(f"A plan has at most {MOST_STEPS} steps.")
+    parts = [Part.read(p) for p in plan.get("craft") or []]
+    names = [p.name for p in parts]
+    if len(set(names)) < len(names):
+        raise CortexaError("Two parts have the same name. Give each its own.")
+    tick(0.02, "Reading the positions of the worlds")
+    p = Pilot(astro, start, length(plan), tick)
+    for name, c in (plan.get("waiting") or {}).items():
+        p.expect(name, _craft(c))
+    if plan.get("resume"):
+        first = _craft(plan["resume"])
+        p.resume(first)
+    else:
+        o = plan.get("orbit") or {}
+        load = sum(x.mass for x in parts) if parts else float(plan.get("payload_kg") or 0.0)
+        shell = any(x.shell == "capsule" for x in parts)
+        v = rocket(plan["rocket"], load, fairing=bool(plan.get("fairing", not shell)))
+        pad = ground(plan["pad"])
+        height = _number(o, "height_km", {"earth": 150, "moon": 15, "mars": 120}[pad.world], 2000, "The height of the orbit (km)", {"earth": 200.0, "moon": 60.0, "mars": 250.0}[pad.world])
+        assert height
+        goal = Goal(height * 1000, _number(o, "inclination", 0, 180, "The inclination (degrees)"), bool(o.get("south")))
+        fault = plan["rocket"].get("fault")
+        if fault:
+            i, share = int(fault.get("stage", 0)), float(fault.get("share", 0.5))
+            failing = _fail(v, i, share)
+            if v.stages[i].engines == 1:  # the flight as planned, until its only engine stops
+                p.launch(v, pad, parts, goal)
+                _stops(p, i, share)
+            else:
+                p.launch(failing, pad, parts, goal)
+                p.out.notes.append("The steering is worked out with the failure known beforehand. A real rocket can only react when it happens and reaches a little less.")
+        else:
+            p.launch(v, pad, parts, goal)
+        p.out.notes += [n for n in v.notes if n not in p.out.notes]
+    reached = 0
+    if p.out.ok:
+        try:
+            for s in steps:
+                step(p, s)
+                reached += 1
+        except (CortexaError, NoData) as e:
+            p.out.ok, p.out.why, p.out.kind = False, e.message, "short" if isinstance(e, Short) else "limit"
+    tick(0.95, "Writing it down")
+    finish(p.out)
+    return tell(p, start, plan, reached)
+
+
+def step(p: Pilot, s: dict[str, Any]) -> None:
+    """One step of the plan."""
+    do, site = s.get("do"), ground(s["site"]) if s.get("site") else None
+    high = _number(s, "high_km", 50, 100e3, "The far side of the orbit (km)")
+    height = _number(s, "height_km", 15, 40e3, "The height (km)")
+    far = high * 1000 if high else None
+    if do == "cast":
+        p.cast([str(x) for x in s["parts"]])
+    elif do == "leave":
+        world = str(s["world"])
+        if world not in DAYS:
+            raise CortexaError("From the Earth the ways lead to the Moon and to Mars.")
+        days = _number(s, "days", 1.8 if world == "moon" else 100, 6 if world == "moon" else 420, "The length of the way (days)", DAYS[world])
+        assert days
+        p.leave(world, days=days, height=(height or 0) * 1000, inclination=_number(s, "inclination", 0, 180, "The inclination (degrees)", 90.0) or 0.0, site=site,
+                straight_down=bool(s.get("straight")), stay=not s.get("pass"), high=far)
+    elif do == "around":
+        p.around(height=(height or 100.0) * 1000)
+        if s.get("land", True):
+            p.land()
+    elif do == "stop":
+        p.stop(height=height * 1000 if height else None, high=far)
+    elif do == "rest":
+        p.rest((_number(s, "hours", 0, 1000 * 24, "The stay (hours)", 0.0) or 0.0) * 3600)
+    elif do == "split":
+        p.split([str(x) for x in s["parts"]], str(s.get("keep") or "Ship in orbit"))
+    elif do == "land":
+        if site is None and p.goal is None:
+            raise CortexaError("Choose a landing place.")
+        p.land(site, storm=bool(s.get("storm")))
+    elif do == "up":
+        p.up(to=str(s.get("to") or ""), height=height * 1000 if height else None)
+    elif do == "meet":
+        p.meet(str(s["name"]), patience=(_number(s, "patience_h", 0, 240, "The longest wait (hours)", 0.0) or 0.0) * 3600)
+    elif do == "join":
+        p.join(str(s["name"]))
+    elif do == "raise":  # another height for the orbit, by two burns
+        assert height
+        base = SHAPE[p.world][0]
+        up = height * 1000 > p.orbit()["high_m"]
+        p.move(base + height * 1000, "Changing the height of the orbit", at="lowest" if up else "highest", after=60.0)
+        p.move(base + height * 1000, "Rounding off the orbit", at="highest" if up else "lowest", after=60.0)
+    elif do == "home":
+        days = _number(s, "days", 2.0, 420, "The length of the way (days)")
+        if p.world == "mars":
+            wait, days = window(p, days)
+            if wait > 0:
+                p.rest(wait)
+        p.home(days=days or 3.0, site=site)
+        if s.get("land", True):
+            p.land()
+    else:
+        raise CortexaError(f"“{do}” is not a step Cortexa knows.")
+
+
+def window(p: Pilot, days: float | None) -> tuple[float, float]:
+    """How long to wait at Mars for the cheapest way home, and how long that takes."""
+    sun, last = gm("sun"), float(p.sky.at[-1]) - 5 * DAY
+    leave = np.arange(p.t + 2 * DAY, last - 130 * DAY, 10 * DAY)
+    flights = np.array([days]) if days else np.arange(130.0, 400.0, 10.0)
+    if not len(leave):
+        raise CortexaError("No way home begins within the time that is calculated.")
+    best: tuple[float, float, float] | None = None
+    for t in leave:
+        a = p.sky.state("mars", "sun", float(t))
+        d = flights[t + flights * DAY < last]
+        if not len(d):
+            continue
+        b = np.array([p.sky.state("earth", "sun", float(t + x * DAY)) for x in d])
+        v1, v2 = orbits.lambert(sun, np.repeat(a[None, :3], len(d), 0), b[:, :3], d * DAY)
+        out, back = np.linalg.norm(v1 - a[3:], axis=1), np.linalg.norm(v2 - b[:, 3:], axis=1)
+        entry = np.sqrt(back**2 + 2 * gm("earth") / 6.5e6)
+        cost = np.where(np.isfinite(out) & (entry < GOOD_HOME), out, np.inf)
+        k = int(np.argmin(cost))
+        if np.isfinite(cost[k]) and (best is None or cost[k] < best[0]):
+            best = float(cost[k]), float(t), float(d[k])
+    if best is None:
+        raise CortexaError("Within three years no way home arrives slowly enough for a capsule.")
+    return best[1] - p.t - 0.5 * DAY, best[2]
+
+
+# -- telling it -------------------------------------------------------------------------------------------------------------------------
+
+def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str, Any]:
+    o, c = p.out, p.out.climb
+    out: dict[str, Any] = {
+        "version": 2, "ok": o.ok, "why": o.why, "kind": o.kind, "steps_done": reached, "lift_off_et": start + o.lift_off, "lift_off_s": o.lift_off,
+        "stretches": o.stretches, "events": o.events, "ledger": o.ledger, "notes": o.notes, "marks": o.marks, "assumed": ASSUMED, "limits": LIMITS,
+    }
+    if o.rocket:
+        v = o.rocket
+        out["rocket"] = {"name": v.name, "mass_kg": round(v.mass), "payload_kg": round(v.payload, 1), "fairing_kg": round(v.fairing), "basis": v.basis,
+                         "ideal_ms": round(_ideal(v), 0), "push": round(sum(s.thrust_sea * s.count for s in v.stages if s.role in ("booster", "core")) / (v.mass * 9.80665), 3)}
+    if c is not None and c.series:
+        assert o.rocket and o.pad
+        out["climb"] = _climb(p, o)
+        out["stretches"] = [out["climb"].pop("stretch"), *o.stretches]
+        out["events"] = sorted([*_climb_events(c.events), *o.events], key=lambda e: e["t"])
+    out["left"] = {k: _keep(x) for k, x in p.left().items()} if o.ok or o.stretches else {}
+    out["others"] = [_other(x, o.lift_off) for x in o.others]
+    out["parts"] = [{**q.as_dict(), "left_kg": round(q.left, 1), "from_rocket": q.from_rocket} for q in p.stack]
+    out["turn"] = p.sky.turn(FRAMES[o.pad.world], o.lift_off).tolist() if o.pad else None
+    if o.stretches or c is not None:
+        out["orbit"] = _ring(p)
+    out["took_s"] = round(max((s["t"][-1] for s in out["stretches"]), default=0.0), 1)
+    return out
+
+
+def _ideal(v: Vehicle) -> float:
+    m, total = v.mass, 0.0
+    boosters = [s for s in v.stages if s.role == "booster"]
+    for s in v.stages:
+        burnt = s.usable * s.count
+        if s.role == "booster":
+            continue
+        with_ = boosters if s.role == "core" else []
+        burnt += sum(b.usable * b.count for b in with_)
+        flow = (s.flow * s.count * s.usable + sum(b.flow * b.count * b.usable for b in with_)) or 1.0
+        isp = (s.isp * s.flow * s.count * s.usable + sum(b.isp * b.flow * b.count * b.usable for b in with_)) / flow
+        total += isp * 9.80665 * math.log(m / (m - burnt))
+        m -= burnt + (s.dry + s.kept) * s.count + sum((b.dry + b.kept) * b.count for b in with_)
+        boosters = []
+    return total
+
+
+def _keep(x: dict[str, Any]) -> dict[str, Any]:
+    out = {"world": x["world"], "parts": [{**q.as_dict(), "propellant_kg": round(max(q.left, 0.0), 2), "dry_kg": round(q.dry, 2)} for q in x["parts"]]}
+    if x.get("ground"):
+        g = x["ground"]
+        return out | {"ground": {"latitude": g.latitude, "longitude": g.longitude, "height": g.height}}
+    return out | {"fixed": x["fixed"], "orbit": x["orbit"]}
+
+
+def _other(x: dict[str, Any], lift_off: float) -> dict[str, Any]:
+    """The path of a craft that waited, while the other came to it."""
+    leg = x["leg"]
+    end = float(leg.times[-1])
+    begin = max(float(leg.times[0]), end - 2 * DAY)
+    t = np.linspace(begin, end, 1200)
+    return {"name": x["name"], "world": x["world"], "t": np.round(t - lift_off, 1).tolist(), "path": np.round(np.array([leg.solution(float(u))[:3] for u in t]), 1).tolist()}
+
+
+def _ring(p: Pilot) -> dict[str, Any] | None:
+    """One turn of the orbit in which the craft is left, for the picture."""
+    if p.ground or not p.stack:
+        return None
+    o = p.orbit()
+    if o["high_m"] < 0 or o["low_m"] < 0:
+        return None
+    ring = orbits.kepler(gm(p.world), p.state[:3], p.state[3:], np.linspace(0, o["period_s"], 181)[:-1])
+    return {**o, "world": p.world, "path": np.round(ring, 1).tolist()}
+
+
+SAID = {"lost": "falls back", "lit": "lights", "burnt out": "has burnt out", "dropped": "has burnt out and is let go", "boosters off": "The boosters are let go", "fairing off": "The fairing is let go",
+        "engine out": "one engine stops: the failure chosen for this test"}
+
+
+def _climb_events(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    out = [{"t": 0.0, "kind": "lift_off", "what": "Lift-off."}]
+    for e in events:
+        if e["kind"] == "fairing kept" or e["kind"] == "lit" and e["t"] == 0 or e["kind"] == "burnt out" and any(x["kind"] == "dropped" and x["stage"] == e["stage"] for x in events):
+            continue
+        w = SAID.get(e["kind"], e["kind"])
+        what = f"{w}." if e["kind"] in ("boosters off", "fairing off") else f"{e['name']}: {w}." if e["kind"] == "engine out" else f"{e['name']} {w}."
+        out.append({"t": e["t"], "kind": e["kind"], "what": what, "stage": e["stage"], "mass_kg": round(e["mass_kg"]), "dropped_kg": round(e["dropped_kg"])})
+    return out
+
+
+def _climb(p: Pilot, o: Voyage) -> dict[str, Any]:
+    c, v, pad = o.climb, o.rocket, o.pad
+    assert c and v and pad and c.table
+    s, spin = c.series, SPIN[pad.world]
+    t = s["t"]
+    angle = -spin * t
+
+    def fixed(r: np.ndarray, a: np.ndarray) -> np.ndarray:
+        return np.stack([r[:, 0] * np.cos(a) - r[:, 1] * np.sin(a), r[:, 0] * np.sin(a) + r[:, 1] * np.cos(a), r[:, 2]], 1)
+
+    pieces = c.table.pieces
+    stage = np.array([next((q.stage for q in pieces if x < q.end - 1e-6), pieces[-1].stage) for x in t])
+    off = {e["kind"]: e["t"] for e in c.events}
+    peak = int(s["q"].argmax())
+    path = fixed(s["r"], angle)
+    shape = {
+        "world": pad.world, "frame": "fixed", "kind": "climb", "name": "Climb", "t": np.round(t, 2).tolist(), "path": np.round(path, 1).tolist(), "speed": np.round(s["speed"], 1).tolist(),
+        "air_speed": np.round(s["air_speed"], 1).tolist(), "height": np.round(s["height"], 1).tolist(), "q": np.round(s["q"], 0).tolist(), "g": np.round(s["g"], 3).tolist(),
+        "pitch": np.round(s["pitch"], 2).tolist(), "nose": np.round(fixed(s["nose"], angle), 4).tolist(), "push": np.round(s["thrust"] / max(float(s["thrust"].max()), 1.0), 3).tolist(),
+        "mass": np.round(s["mass"], 0).tolist(), "stage": stage.tolist()}
+    way = fixed(s["r"][-1:], angle[-1:])[0]
+    down = math.acos(max(-1.0, min(1.0, float(way @ path[0]) / float(np.linalg.norm(way) * np.linalg.norm(path[0])))))
+    return {
+        "stretch": shape, "seconds": round(c.end, 1), "margin_kg": round(c.margin_kg, 0), "margin_ms": round(c.margin_ms, 1), "peak_q": round(c.peak_q), "peak_q_s": round(float(t[peak]), 1), "peak_g": round(c.peak_g, 2),
+        "inclination_deg": round(c.inclination, 2), "losses": {k: round(x, 1) for k, x in c.losses.items()}, "downrange_m": round(down * SHAPE[pad.world][0]),
+        "boosters_off_s": off.get("boosters off"), "nose_off_s": off.get("fairing off"), "dropped": _falling(c, v, pad), "second_ms": round(c.second, 1)}
+
+
+def _falling(c: Any, v: Vehicle, pad: Pad) -> list[dict[str, Any]]:
+    """Where each spent stage and the fairing go once they are let go: tumbling bodies with drag, until they come down."""
+    s, g, spin = c.series, gm(pad.world), SPIN[pad.world]
+    a, b = SHAPE[pad.world]
+    air = Air(pad.world)
+    out = []
+    for e in c.events:
+        if e["kind"] not in ("dropped", "boosters off", "fairing off", "lost"):
+            continue
+        i = min(int(np.searchsorted(s["t"], e["t"])), len(s["t"]) - 1)
+        r, w = s["r"][i].copy(), s["v"][i].copy()
+        st = v.stages[e["stage"]] if e["stage"] is not None else None
+        if e["kind"] == "lost":
+            area, mass = 1.1 * v.diameter**2 * 2.0, float(e["mass_kg"])
+        elif st is None:
+            area, mass = v.diameter**2 * 0.8, max(v.fairing / 2, 1.0)
+        else:
+            alone = max(st.dry + st.kept, 1.0)
+            area, mass = 1.1 * v.diameter**2 * 2.0 * (0.4 if st.role == "booster" else 1.0), alone
+        t, times, points, down = 0.0, [], [], False
+        while t < 1500:
+            turn = -spin * (e["t"] + t)
+            points.append([r[0] * math.cos(turn) - r[1] * math.sin(turn), r[0] * math.sin(turn) + r[1] * math.cos(turn), r[2]])
+            times.append(t)
+            if down:
+                break
+            far = min(4.0, 1.0 + t / 60)
+            n = max(2, math.ceil(far / 0.5))
+            dt = far / n
+            for _ in range(n):
+                d = math.sqrt(float(r @ r))
+                sea = a * b / math.sqrt(b * b * (r[0] ** 2 + r[1] ** 2) + a * a * r[2] ** 2) * d if d else a
+                h = d - sea
+                rho = float(air.at(np.array([h]))[0][0]) if air.top else 0.0
+                rel = w - np.array([-spin * r[1], spin * r[0], 0.0])
+                u = math.sqrt(float(rel @ rel))
+                w = w + (-g / d**3 * r - min(0.5 * rho * u * area / mass, 0.9 / dt) * rel) * dt
+                r = r + w * dt
+                t += dt
+                if h <= pad.height:
+                    down = True
+                    break
+        out.append({"part": "fairing" if st is None else e["stage"], "booster": bool(st and st.role == "booster"), "all": e["kind"] == "lost", "t0": e["t"], "t": np.round(times, 2).tolist(), "path": np.round(points, 1).tolist(), "lands": down})
+    return out
+
+
+def summary(f: dict[str, Any], plan: dict[str, Any]) -> tuple[str, str]:
+    """The outcome class and one sentence."""
+    name = NAMES.get
+    if not f["ok"]:
+        done = f["steps_done"]
+        where = "" if not (plan.get("steps") and done) else f"After {done} of {len(plan['steps'])} steps: "
+        return ("not_converged" if f["kind"] == "path" else "exceeds_limit"), where + (f["why"] or "The flight could not be completed.")
+    left = f["left"].get("")
+    if left and left.get("ground"):
+        g = left["ground"]
+        return "within_limits", f"Lands on {name(left['world'])} at {abs(g['latitude']):.3f}° {'north' if g['latitude'] >= 0 else 'south'}, {abs(g['longitude']):.3f}° {'east' if g['longitude'] >= 0 else 'west'}."
+    if left and left.get("orbit"):
+        o = left["orbit"]
+        return "within_limits", f"In orbit around {name(left['world'])}, {o['low_m'] / 1000:,.0f} × {o['high_m'] / 1000:,.0f} km, inclined {o['inclination_deg']:.1f}°."
+    return "within_limits", "The flight is complete."

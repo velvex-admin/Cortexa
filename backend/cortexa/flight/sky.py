@@ -108,3 +108,18 @@ class Sky:
         i, _ = self._where(t)
         # The step turns the frame, so the world turns by the opposite; seen from the stars it is this.
         return -(m[i].T @ between[i]) / self._step
+
+    def hour(self, world: str, longitude: float, t: float) -> float:
+        """True solar time at a place, 0 to 24."""
+        s = self.turn(FRAMES[world], t) @ self.relative("sun", world, t)
+        return (12 + (longitude - math.degrees(math.atan2(s[1], s[0]))) / 15) % 24
+
+    def season(self, t: float) -> float:
+        """The season on Mars as the angle of the Sun, 0 to 360: 0 is the beginning of northern spring."""
+        s = self.relative("sun", "mars", t)
+        n = np.cross(s, -self.speed("mars", t) + self.speed("sun", t))
+        n /= np.linalg.norm(n)
+        axis = self.turn(FRAMES["mars"], t)[2]
+        node = np.cross(axis, n)
+        node /= np.linalg.norm(node)
+        return math.degrees(math.atan2(float(np.cross(n, node) @ s), float(node @ s))) % 360

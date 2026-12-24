@@ -24,9 +24,11 @@ from cortexa.environment import atmosphere
 from cortexa.flight.gravity import field as gravity
 from cortexa.flight.vehicle import G0, Piece, Timetable, Vehicle, timetable
 
+MOST_TRIES = 70  # paths looked at from one start before it is given up
 HEATING = 1135.0  # W/m²: below this flow of energy fairings are let go (user's guides of Ariane and Falcon)
 LOWEST = {"earth": 140e3, "mars": 80e3, "moon": 15e3}  # no orbit is entered lower than this
 SPIN = {"earth": 7.292115e-5, "mars": 7.088218e-5, "moon": 2.6617e-6}
+WEIGHT = {"earth": 3.986004418e14, "mars": 4.282837362e13, "moon": 4.902800066e12}  # GM, m³/s²
 SHAPE = {"earth": (6378137.0, 6356752.314), "mars": (3396190.0, 3376200.0), "moon": (1737400.0, 1737400.0)}
 
 
@@ -176,7 +178,8 @@ class Problem:
         s = rocket.last
         left = rocket.payload + s.dry * s.count
         extra = 0.75 * left / s.count
-        return replace(rocket, stages=(*rocket.stages[:-1], replace(s, propellant=s.propellant + extra, dry=s.dry - extra)))
+        lost = (s.lost[0] * s.usable / (s.usable + extra), s.lost[1]) if s.lost else None
+        return replace(rocket, stages=(*rocket.stages[:-1], replace(s, propellant=s.propellant + extra, dry=s.dry - extra, lost=lost)))
 
     # -- the forces ------------------------------------------------------------------------------------------------
     def _slope(self, t: np.ndarray, r: np.ndarray, v: np.ndarray, x: np.ndarray, now: tuple[Any, Any, Any], middle: float, tell: bool = False) -> Any:
@@ -377,7 +380,7 @@ class Problem:
         lo, _hi = self.entries()
         az = self.azimuth()
         entry = max(lo, min(self.goal.height, 185e3 if self.pad.world == "earth" else lo))
-        leans = np.array([0.6, 1.2, 1.8, 2.5, 3.3, 4.3, 5.5, 7, 9, 12, 16, 21]) if self.has_air else np.array([0.0])
+        leans = np.array([0.15, 0.3, 0.45, 0.6, 0.85, 1.2, 1.8, 2.5, 3.3, 4.3, 5.5, 7, 9, 12, 16, 21]) if self.has_air else np.array([0.0])
         starts = np.array([0.05, 0.25, 0.5, 0.8, 1.2, 1.7, 2.4] if self.has_air else [0.1, 0.2, 0.35, 0.5, 0.7, 1.0, 1.4, 1.9, 2.5, 3.3, 4.5])
         ends = np.array([-0.9, -0.55, -0.3, -0.1, 0.05, 0.2])
         g = np.array(np.meshgrid(leans, starts, ends, indexing="ij")).reshape(3, -1)
@@ -385,7 +388,10 @@ class Problem:
         xs[0], xs[1], xs[2], xs[3], xs[6], xs[7] = g[0], az, g[1], g[2] - g[1], self.dry_at, entry
         out = self.run(xs, fine=2.5, watch=True)
         d, vr, _ = out["at"]
-        cost = np.abs(d - self.zero - entry) / 25e3 + np.abs(vr) / 150.0 + (out["found"] - self.table.last_light) / self.span * 2
+        # the engine may stop anywhere between the lowest and the highest entry: the nearest of them counts
+        top = max(entry, min(self.goal.height, _hi))
+        xs[7] = np.clip(np.nan_to_num(d - self.zero, nan=entry), lo, top)
+        cost = np.abs(d - self.zero - xs[7]) / 25e3 + np.abs(vr) / 150.0 + (out["found"] - self.table.last_light) / self.span * 2
         cost = np.where(np.isnan(cost) | (out["low"] < self.start_r @ self.up0 - 30e3), np.inf, cost)
         order = np.argsort(cost)
         self.tried = [x for x in order[:40] if np.isfinite(cost[x])]
@@ -397,7 +403,7 @@ class Problem:
         for i in self.tried:
             if all(xs[0, i] != xs[0, j] for j in chosen):
                 chosen.append(int(i))
-            if len(chosen) == 3:
+            if len(chosen) == 4:
                 break
         x = xs[:, chosen].copy()
         x[6] = out["found"][chosen]
@@ -422,6 +428,8 @@ class Problem:
         def look(y: np.ndarray) -> tuple[float, np.ndarray, np.ndarray, np.ndarray]:
             key = y.tobytes()
             if key not in memo:
+                if len(memo) >= MOST_TRIES:
+                    raise StopIteration
                 pts = np.repeat(y[:, None], len(y) + 1, 1)
                 for i in range(len(y)):
                     pts[i, i + 1] += eps
@@ -441,8 +449,8 @@ class Problem:
                          bounds=[(bounds[i][0] / k, bounds[i][1] / k) for i, k in zip(free, s, strict=True)],
                          constraints={"type": "eq", "fun": lambda y: look(y)[1], "jac": lambda y: look(y)[3]},
                          options={"maxiter": rounds, "ftol": 1e-6}).x
-        except StopIteration:  # nothing more to gain
-            y = min(good, key=lambda g: g[0])[1]
+        except StopIteration:  # nothing more to gain, or no hope
+            y = min(good, key=lambda g: g[0])[1] if good else np.frombuffer(list(memo)[-1]).copy()
         f, c, *_ = look(y)
         return full(y), f / 10, c, len(memo)
 
@@ -451,11 +459,39 @@ def refine(p: Problem, starts: np.ndarray, rounds: int = 60) -> tuple[np.ndarray
     best: tuple[np.ndarray, float, int] | None = None
     used = 0
     for i in range(starts.shape[1]):
-        x, f, c, n = p.solve(starts[:, i], rounds=rounds)
+        x, f, c, n = p.solve(starts[:, i], rounds=min(rounds, 25))
         used += n
-        if np.abs(c).max() < 0.02 and (best is None or f < best[1] - 1e-4):
-            best = (x, f, used)
+        if np.abs(c).max() < 0.02:
+            if best is not None and abs(f - best[1]) < 2e-3:  # two starts agree
+                return min(best, (x, f, used), key=lambda b: b[1])
+            if best is None or f < best[1] - 1e-4:
+                best = (x, f, used)
+        if best is not None and i >= 1:
+            break
     return best
+
+
+def _by_steps(p: Problem, rocket: Vehicle, pad: Pad, goal: Goal, k: dict[str, Any]) -> tuple[np.ndarray, float, int] | None:
+    """The easiest orbit first, due east and low; from its path in steps to the one that is wanted."""
+    x, used, heading = None, 0, 0.0
+    low = min(goal.height, 185e3 if pad.world == "earth" else goal.height)
+    for share in (0.0, 0.1, 0.35, 0.7, 1.0):
+        i = None if goal.inclination is None or not share else math.degrees(math.acos((1 - share) * math.cos(math.radians(pad.latitude)) + share * math.cos(math.radians(goal.inclination))))
+        q = p if share == 1.0 else Problem(rocket, pad, replace(goal, inclination=i, height=low + share * (goal.height - low)), **k)
+        try:
+            if x is None:
+                got = refine(q, q.begin(), 40)
+            else:
+                x = x.copy()
+                x[1], x[7] = x[1] + 0.5 * (q.azimuth() - heading), np.clip(x[7], *q.entries())
+                got = refine(q, x[:, None], 25)
+        except LookupError:
+            return None
+        if got is None:
+            return None
+        x, used, heading = got[0], used + got[2], q.azimuth()
+    assert x is not None
+    return x, 0.0, used
 
 
 def climb(rocket: Vehicle, pad: Pad, goal: Goal, *, again: bool = True, start: np.ndarray | None = None, bucket: tuple[float, float, float] | None = None,
@@ -464,6 +500,13 @@ def climb(rocket: Vehicle, pad: Pad, goal: Goal, *, again: bool = True, start: n
     p = Problem(rocket, pad, goal, bucket=bucket, core_throttle=core_throttle, again=again)
     if p.lift <= 1.0:
         return Climb(False, f"It does not rise: its engines push with {p.lift:.2f} times its weight.", "lift")
+    whole = timetable(rocket)
+    can = float(whole.ideal[-1])
+    radius = SHAPE[pad.world][0]
+    need = math.sqrt(WEIGHT[pad.world] / (radius + goal.height)) - SPIN[pad.world] * radius * math.cos(math.radians(pad.latitude))
+    if can < need:
+        return Climb(False, f"The propellant does not suffice: even in empty space and without weight the rocket would only gain {can:,.0f} m/s. An orbit needs {need:,.0f} m/s and, on top of that, what the climb costs.", "short",
+                     margin_ms=can - need, table=whole)
     try:
         starts = p.begin() if start is None else start[:, None]
         got = refine(p, starts, 40)
@@ -471,6 +514,8 @@ def climb(rocket: Vehicle, pad: Pad, goal: Goal, *, again: bool = True, start: n
             got = refine(p, p.begin(), 60)
     except LookupError:
         got = None
+    if got is None and full:
+        got = _by_steps(p, rocket, pad, goal, {"bucket": bucket, "core_throttle": core_throttle, "again": again})
     if got is None:
         return Climb(False, "No path was found. This says nothing about the rocket.", "path")
     x, _f, used = got

@@ -37,6 +37,7 @@ class Field:
         self._along = k * (a - b + 1)
         # the same as plain numbers: for a single point they are several times faster than arrays
         rows = range(n + 1)
+        self._k = k.tolist()
         self._terms = [[(self._up[a, b].item(), self._down[a, b].item(), self._along[a, b].item()) for b in range(a + 1)] for a in rows]
         self._steps = [[((2 * a - 1) / (a - b), (a + b - 1) / (a - b)) for b in range(a)] for a in range(n + 2)]
         self.strength = [0.0, 0.0] + [float(np.sqrt((np.abs(np.array(r)) ** 2).sum())) * (i + 1) for i, r in enumerate(d["normalised"], 2)]
@@ -77,6 +78,37 @@ class Field:
         side = -(cut(self._up) * f[1:, 1:]).sum((0, 1)) + np.conj((cut(self._down)[:, 1:] * f[1:, : n]).sum((0, 1)))
         return g * np.array([side.real, side.imag, -(cut(self._along) * f[1:, : n + 1]).sum((0, 1)).real])
 
+
+    def level(self, way: np.ndarray, spin: float, equator: float) -> float:
+        """Distance from the centre of the zero surface of the maps in a direction (unit vector): the surface of rest, whose mean
+        distance at the equator is `equator`."""
+        if not hasattr(self, "_rest"):
+            ring = [(math.cos(a), math.sin(a), 0.0) for a in np.arange(0, 2 * math.pi, math.pi / 90)]
+            self._rest = float(np.mean([self._height((x * equator, y * equator, 0.0), spin) for x, y, _ in ring]))
+        d = equator
+        for _ in range(6):
+            r = way * d
+            d += (self._height((float(r[0]), float(r[1]), float(r[2])), spin) - self._rest) / (self.gm / d**2)
+        return d
+
+    def _height(self, p: tuple[float, float, float], spin: float) -> float:
+        """Gravity potential and the potential of the turning, m²/s²."""
+        x, y, z = p
+        d2 = x * x + y * y + z * z
+        q = self.radius / d2
+        flat, up, back = complex(x * q, y * q), z * q, q * self.radius
+        one: list[complex] = [complex(self.radius / math.sqrt(d2))]
+        two: list[complex] = []
+        k = self._k
+        whole = one[0].real
+        for a in range(1, self.degree + 1):
+            row = [u * up * f for (u, _), f in zip(self._steps[a], one, strict=True)]
+            for b, f in enumerate(two):
+                row[b] -= self._steps[a][b][1] * back * f
+            row.append((2 * a - 1) * flat * one[-1])
+            whole += sum((k[a][b] * row[b]).real for b in range(a + 1))
+            two, one = one, row
+        return self.gm / self.radius * whole + spin * spin * (x * x + y * y) / 2
 
     def _single(self, x: float, y: float, z: float, n: int) -> np.ndarray:
         d2 = x * x + y * y + z * z
