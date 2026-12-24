@@ -29,6 +29,9 @@ interface Heights {
 
 type Slot<T> = T | "none" | null; // null: not known yet
 
+/** The piece of ground last found, so that the next look nearby is quick. */
+export interface Memo { node?: Node }
+
 export class Node {
   readonly box: Box;
   children: Node[] | null = null;
@@ -297,6 +300,7 @@ export class Globe {
       uSoilMean: { value: [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Vector4(0.2, 0.2, 0.2, 0.5)) },
       uHasSoil: { value: 0 },
       uThrift: { value: 0 },
+      uSoilSize: { value: 1024 },
       uYards: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0, 0, -1)) },
       uRoads: { value: Array.from({ length: 10 }, () => new THREE.Vector4()) },
       uWorks: { value: new THREE.Vector3(0, 0, 0) },
@@ -502,7 +506,13 @@ export class Globe {
   }
 
   /** The best known node over a place, and where in it the place lies. */
-  private find(lat: number, lon: number, wants: (n: Node) => boolean): { node: Node; u: number; v: number } | null {
+  private find(lat: number, lon: number, wants: (n: Node) => boolean, memo?: Memo): { node: Node; u: number; v: number } | null {
+    const m = memo?.node;
+    if (m && !m.children) { // neighbours usually lie on the same piece
+      const u = (lon - m.box.west) / m.box.wide;
+      const v = (m.box.north - lat) / m.box.tall;
+      if (u >= 0 && u <= 1 && v >= 0 && v <= 1 && wants(m)) return { node: m, u, v };
+    }
     let best: { node: Node; u: number; v: number } | null = null;
     let level: Node[] | null = this.roots;
     while (level) {
@@ -518,17 +528,18 @@ export class Globe {
       }
       level = next;
     }
+    if (memo) memo.node = best?.node;
     return best;
   }
 
-  heightAt(lat: number, lon: number): number {
-    const f = this.find(lat, lon, (n) => n.height !== null && n.height !== "none");
+  heightAt(lat: number, lon: number, memo?: Memo): number {
+    const f = this.find(lat, lon, (n) => n.height !== null && n.height !== "none", memo);
     return f ? Globe.sample(f.node.height as Heights, f.u, f.v) : 0;
   }
 
   /** The point of the ground as it is drawn at this moment: its mesh is coarser than the height map. */
-  surfaceAt(lat: number, lon: number): V3 | null {
-    const f = this.find(lat, lon, (n) => !!n.mesh?.parent);
+  surfaceAt(lat: number, lon: number, memo?: Memo): V3 | null {
+    const f = this.find(lat, lon, (n) => !!n.mesh?.parent, memo);
     const at = f?.node.mesh!.geometry.getAttribute("position") as THREE.BufferAttribute | undefined;
     if (!f || !at) return null;
     const q = this.quads;
@@ -547,15 +558,15 @@ export class Globe {
   }
 
   /** Is this place under open water, as far as the loaded map knows? */
-  wetAt(lat: number, lon: number): boolean {
-    const f = this.find(lat, lon, (n) => n.height !== null && n.height !== "none");
+  wetAt(lat: number, lon: number, memo?: Memo): boolean {
+    const f = this.find(lat, lon, (n) => n.height !== null && n.height !== "none", memo);
     const wet = f && (f.node.height as Heights).wet;
     return !!wet && wet[Math.round(f.v * (POSTS - 1)) * POSTS + Math.round(f.u * (POSTS - 1))]! > 127;
   }
 
   /** The colour of the ground in the finest picture here, as light (linear), or null. */
-  toneAt(lat: number, lon: number): [number, number, number] | null {
-    const f = this.find(lat, lon, (n) => n.tone !== null);
+  toneAt(lat: number, lon: number, memo?: Memo): [number, number, number] | null {
+    const f = this.find(lat, lon, (n) => n.tone !== null, memo);
     if (!f) return null;
     const t = f.node.tone!;
     const w = Math.sqrt(t.length / 4);

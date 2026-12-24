@@ -72,6 +72,7 @@ export class Bench {
     const loop = (): void => {
       this.raf = requestAnimationFrame(loop);
       this.controls.update();
+      skins.upload(this.renderer);
       if (!this.dirty) return;
       this.dirty = false;
       this.renderer.render(this.scene, this.camera);

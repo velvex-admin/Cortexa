@@ -55,7 +55,7 @@ export class Models {
     scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.castShadow = o.receiveShadow = true;
-        o.frustumCulled = false;
+        o.geometry.computeBoundingSphere();
         const m = o.material as THREE.MeshStandardMaterial;
         m.envMapIntensity = 1;
         unroll(o.geometry as THREE.BufferGeometry);
@@ -95,11 +95,25 @@ function bank(wide: number, long: number, deep: number): THREE.BufferGeometry {
   return g;
 }
 
+/**
+ * Leave out parts that would be smaller than a pixel. Within a model they come largest first, so this only shortens the list.
+ * `seen`: for every shape the most pixels one of its metres covers in this picture.
+ */
+export function thin(seen: Map<THREE.BufferGeometry, number>, least: number): void {
+  for (const [g, pixels] of seen) {
+    let count = Infinity;
+    for (const [weight, n] of g.userData.steps as [number, number][]) if (weight * pixels <= least) count = n;
+    g.setDrawRange(0, count);
+  }
+}
+
 /** One thing standing on (or held above) the ground. */
 export class Standing {
   readonly root = new THREE.Group();
   body: THREE.Group | null = null;
   box = new THREE.Box3();
+  /** Shapes whose small parts can be left out from afar; models of the same kind share them. */
+  parts: THREE.BufferGeometry[] = [];
   private slab: THREE.Mesh | null = null;
   private heightKey = "";
   base = 0;
@@ -115,10 +129,12 @@ export class Standing {
   wear(m: Model, ghost?: THREE.Material): void {
     this.body?.removeFromParent();
     this.body = m.scene.clone(true);
+    this.parts = [];
     this.box = m.box;
     this.body.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.userData.id = this.item.id;
+        if (o.geometry.userData.steps) this.parts.push(o.geometry as THREE.BufferGeometry);
         if (ghost) {
           o.material = ghost;
           o.castShadow = false;

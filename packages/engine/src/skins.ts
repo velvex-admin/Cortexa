@@ -85,12 +85,24 @@ export class Skins {
         m.anisotropy = 8;
         m.needsUpdate = true;
         m.onUpdate = () => bitmap.close();
-        return m;
+        // Large pictures reach the graphics chip one at a time, between two drawings: all at once they would make the view stop.
+        return new Promise<THREE.Texture>((done) => this.waiting.push(() => (done(m), m)));
       });
       t.catch(() => this.maps.delete(key));
       this.maps.set(key, t);
     }
     return t;
+  }
+
+  private waiting: (() => THREE.Texture)[] = [];
+
+  /** Hand over one picture. Called once between two drawings; `all` for pictures that nobody watches being made. */
+  upload(renderer: THREE.WebGLRenderer, all = false): void {
+    do {
+      const next = this.waiting.shift();
+      if (!next) return;
+      renderer.initTexture(next());
+    } while (all);
   }
 
   private pending = new Set<Promise<void>>();

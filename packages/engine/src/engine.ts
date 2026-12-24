@@ -2,12 +2,13 @@
 
 import * as THREE from "three";
 import { AIRS, Air, GAINS, ICE, TINTS, VEILS, sunlight } from "./air";
-import { BANK, Model, Models, Site, Standing, Structure, ghost } from "./builds";
+import { BANK, Model, Models, Site, Standing, Structure, ghost, thin } from "./builds";
 import { Clock, Ephemeris, Window, unpack } from "./ephemeris";
 import { CINEMA, FAR, Finish, NEAR, QUALITIES, Quality } from "./finish";
 import { FlightNow, FlightPlayer, FlightShow } from "./flights";
 import { Shape, between, eastNorthUp, locate, normal, offset, place } from "./geo";
 import { Globe, Lens, Surface } from "./globe";
+import { Pace, STEPS } from "./pace";
 import { Skins } from "./skins";
 import { Surround } from "./surround";
 import { Anchor, Litter, Road, Yard } from "./litter";
@@ -106,6 +107,8 @@ export interface Options {
   api: string; // where the back end answers, e.g. "/api"
   sky: string; // where the star files are
   quality?: Quality["id"];
+  /** Where the pace settled the last time. */
+  pace?: number;
 }
 
 type Cloud = { day: string; exact: boolean; texture: THREE.Texture };
@@ -152,9 +155,7 @@ export class Engine {
   private pin: { body: string; lat: number; lon: number } | null = null;
   private cloud: Cloud | null = null;
   private cloudAsked = "";
-  private ratio = 1;
   private dirty = 3;
-  private slow = 0;
   private smoothFrame = 16;
   private lastFrame = performance.now();
   private raf = 0;
@@ -179,6 +180,7 @@ export class Engine {
   constructor(private o: Options) {
     const canvas = o.canvas;
     this.quality = QUALITIES[o.quality ?? "medium"];
+    this.pace = new Pace(o.pace ?? 1);
     const reversed = !!document.createElement("canvas").getContext("webgl2")?.getExtension("EXT_clip_control") && !location.search.includes("logdepth");
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, depth: false, powerPreference: "high-performance", ...(reversed ? { reversedDepthBuffer: true } : { logarithmicDepthBuffer: true }) });
     this.renderer.toneMapping = THREE.NoToneMapping;
@@ -205,6 +207,7 @@ export class Engine {
     this.light.shadow.bias = -0.0004;
     this.light.shadow.normalBias = 0.25;
     this.light.shadow.mapSize.set(this.quality.shadow, this.quality.shadow);
+    this.renderer.shadowMap.autoUpdate = false;
     this.surround = new Surround(this.renderer);
     this.loader = new TileLoader(o.api);
     // coarser pieces fetched only as a safety net change nothing on the screen
@@ -282,7 +285,7 @@ export class Engine {
     this.quality = QUALITIES[id];
     this.finish.dispose();
     this.finish = new Finish(this.renderer, this.quality, this.noise);
-    this.ratio = 1;
+    this.pace = new Pace(1);
     this.skins.size = SKIN[id];
     this.litter.amount = LITTER[id];
     this.light.shadow.mapSize.set(this.quality.shadow, this.quality.shadow);
@@ -379,13 +382,14 @@ export class Engine {
     const c = this.o.canvas;
     const w = c.clientWidth || 1;
     const h = c.clientHeight || 1;
-    const dpr = Math.min(this.quality.pixels, window.devicePixelRatio || 1) * (this.full ? 1 : this.ratio);
+    const dpr = Math.min(this.quality.pixels, window.devicePixelRatio || 1);
     const key = `${w}x${h}@${dpr.toFixed(3)}`;
     if (key === this.resized) return;
     this.resized = key;
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     this.finish.size(Math.max(2, Math.floor(w * dpr)), Math.max(2, Math.floor(h * dpr)));
+    this.pacing();
     this.view.width = w;
     this.view.height = h;
     this.camera.aspect = w / h;
@@ -412,42 +416,48 @@ export class Engine {
     // At its real pace nothing in the sky moves visibly from one frame to the next, so the picture then rests:
     // twice a second, or often enough for waves when the sea is near. That keeps the computer cool.
     const busy = this.view.moving || this.dirty > 0 || this.placing !== null || (this.player !== null && this.clock.playing) || (this.clock.playing && Math.abs(this.clock.rate) > 1);
-    const settling = this.settings.refine && !busy && !this.nearSea && !this.unsettled && !waiting && !this.skins.busy && this.refined < this.quality.passes;
-    const calm = settling ? 0 : this.clock.playing ? (this.nearSea ? 66 : 500) : waiting || this.unsettled || this.fetching ? 1500 : Number.POSITIVE_INFINITY;
     if (this.posing) return;
-    if (this.covered || !this.window || (!busy && now - this.drawnAt < calm)) {
+    this.skins.upload(this.renderer);
+    if (busy) {
+      this.movedAt = now;
+      this.pacing();
+    }
+    // a hand that only pauses goes on in a moment: the careful drawing waits until the view really rests
+    const rests = !busy && !this.view.holding && now - this.movedAt > 320;
+    const settled = rests && !this.nearSea && !this.unsettled && !waiting && !this.skins.busy;
+    if (this.covered || !this.window || (!busy && !rests)) {
       this.lastFrame = now;
       return;
     }
-    if (busy || this.nearSea || this.unsettled || waiting || this.skins.busy || !this.settings.refine) {
-      this.refined = 0;
-      this.hadOne = false;
-      if (this.full) {
-        this.full = false;
-        this.fit();
-      }
-    } else {
+    if (settled && this.settings.refine) {
       this.lastFrame = now;
-      if (!this.full) {
-        // what rests is always drawn at full sharpness, however slow the computer
-        this.full = true;
-        if (this.ratio < 1) {
-          this.fit();
-          this.paint(now);
-          return;
-        }
-      }
       if (this.refine(now) || this.refined) {
         this.loader.pump();
         this.fetching = this.loader.busy > 0;
-        this.drawnAt = now - (this.refined < this.quality.passes ? 1e4 : 0);
         this.report(now, waiting);
         return;
       }
     }
+    if (!settled) {
+      this.refined = 0;
+      this.hadOne = false;
+    }
+    const calm = this.clock.playing ? (this.nearSea ? 66 : 500) : waiting || this.unsettled || this.fetching ? 1500 : Number.POSITIVE_INFINITY;
+    if (!busy && this.full === settled && now - this.drawnAt < calm) {
+      this.lastFrame = now;
+      return;
+    }
+    this.full = settled;
     this.drawnAt = now;
     if (this.dirty > 0) this.dirty--;
-    if (busy) this.pace(now - this.lastFrame);
+    if (busy) {
+      const ms = now - this.lastFrame;
+      if (ms < 500) this.smoothFrame = lerp(this.smoothFrame, ms, 0.12);
+      if (this.settings.autoQuality && this.pace.feed(ms)) {
+        this.pacing();
+        this.onPace(this.pace.level);
+      }
+    }
     this.lastFrame = now;
     this.view.step();
     this.paint(now);
@@ -462,6 +472,7 @@ export class Engine {
   }
 
   private full = false;
+  private lean = false;
   private fetching = false;
   private daylight = 0;
   private posing = false;
@@ -469,27 +480,15 @@ export class Engine {
   private unsettled = true;
   private nearSea = false;
 
-  /** Lower the sharpness a little when the machine cannot keep up, and raise it again when it can. */
-  private pace(ms: number): void {
-    if (ms > 400) return;
-    this.smoothFrame = lerp(this.smoothFrame, ms, 0.06);
-    if (!this.settings.autoQuality) return;
-    if (this.smoothFrame > 36) this.slow++;
-    else if (this.smoothFrame < 19) this.slow -= 0.5;
-    else this.slow *= 0.98;
-    if (this.slow > 45 && !this.finish.light) {
-      this.finish.light = true; // first without the extras of a moving picture, then less sharp
-      this.slow = 0;
-    } else if (this.slow > 45 && this.ratio > 0.5) {
-      this.ratio = Math.max(0.5, this.ratio * 0.86);
-      this.slow = 0;
-    } else if (this.slow < -240 && this.ratio < 1) {
-      this.ratio = Math.min(1, this.ratio * 1.1);
-      this.slow = 0;
-    } else if (this.slow < -600 && this.finish.light) {
-      this.finish.light = false;
-      this.slow = 0;
-    }
+  /** How much is drawn while moving, as this computer has shown it can. */
+  private pace: Pace;
+  onPace: (level: number) => void = () => {};
+  private movedAt = 0;
+
+  private pacing(): void {
+    const step = this.settings.autoQuality ? this.pace.step : STEPS[0]!;
+    this.finish.sharp(step.ratio);
+    this.finish.extras = step.extras;
   }
 
   private paint(now: number): void {
@@ -515,6 +514,9 @@ export class Engine {
     cam.quaternion.copy(q);
     const focal = v.height / (2 * Math.tan(v.fov / 2));
     const dpr = this.renderer.getPixelRatio();
+    const rests = this.full || this.pass !== null;
+    const px = dpr * (rests ? 1 : this.finish.ratio); // pixels of the picture now being drawn
+    this.lean = !rests && !(this.finish.extras && this.quality.id === "high");
     const wide = this.settings.enlarge && !v.follow && !v.walk ? smooth(Math.log(1.5e9), Math.log(4e10), Math.log(v.pose.range)) : 0;
     const time = (this.pass?.now ?? now) / 1000;
     const marks: Mark[] = [];
@@ -551,7 +553,7 @@ export class Engine {
         const apart = parent ? len(cross(unit(at), unit(sub(parent, eye)))) * focal : 99;
         const pr = w.parent && w.parent !== "sun" ? this.worlds.get(w.parent)!.radii[0] : 0;
         const pd = parent ? len(sub(parent, eye)) : 1;
-        if (apart > 3 && !(apart < (pr / pd) * focal && pd < d)) this.dots.add(at, TINTS[w.id] ?? 0xffffff, (w.class === "moon" ? 2.6 : 4.4) * dpr, clamp(0.35 + share, 0.35, 1.4) * 1.5);
+        if (apart > 3 && !(apart < (pr / pd) * focal && pd < d)) this.dots.add(at, TINTS[w.id] ?? 0xffffff, (w.class === "moon" ? 2.6 : 4.4) * px, clamp(0.35 + share, 0.35, 1.4) * 1.5);
       }
       if (AIRS[w.id] && share > 14 && (!nearestAir || share > nearestAir.share)) nearestAir = { id: w.id, share, at };
       named.push([w, at, share, d]);
@@ -562,7 +564,7 @@ export class Engine {
     const sunAt = mul(eye, -1);
     const sunDir = unit(sunAt);
     for (const [id, g] of this.globes) if (!faces.has(id)) g.hide();
-    for (const id of faces) this.paintGlobe(id, seen.find((s) => s.id === id)!, focal, dpr, time);
+    for (const id of faces) this.paintGlobe(id, seen.find((s) => s.id === id)!, focal, dpr, time, rests);
     if (this.ring && !faces.has("saturn")) this.ring.mesh.removeFromParent();
 
     // daylight where the camera is
@@ -581,17 +583,17 @@ export class Engine {
     if (!this.pass && Math.abs(this.exposure - wish) > 0.01) this.wake(2); // eyes still adapting
     const day = inside * smooth(-0.22, 0.03, sunHere) * smooth(0.02, 0.5, this.eclipsed);
     const bright = close * (1 - dark) * 0.55; // eyes used to a sunlit ground see few stars
-    this.sky.show(clamp((1 - day) * (1 - bright), 0, 1), dpr);
+    this.sky.show(clamp((1 - day) * (1 - bright), 0, 1), px);
     this.paintSun(sunAt, sunDir, seen, focal, dpr, time, air && inside > 0.02 ? sunlight(mul(air.tau, inside) as V3, sunHere) : null);
     this.paintOrbits(eye, focus, wide, project);
     this.paintBuilds(focus, focusAt, eye, target, sunHere, inside, air, marks, project, focal);
     this.paintFlight(focus, focusAt, eye, time, marks, project);
-    this.paintAir(nearestAir, dpr, focal);
+    this.paintAir(nearestAir, px, focal);
     this.paintLabels(marks, focus, focusAt, eye, target, focal, project);
     this.clouds();
     this.renderer.info.reset();
     this.finish.air.uniforms.uSeed!.value = this.pass?.seed ?? 0;
-    this.finish.draw(this.scene, cam, nearestAir !== null, this.exposure, 1, focal * dpr, this.pass && { n: this.pass.n, show: this.pass.show });
+    this.finish.draw(this.scene, cam, nearestAir !== null, this.exposure, 1, focal * dpr, rests, this.pass && { n: this.pass.n, show: this.pass.show });
   }
 
   private labelWorld(marks: Mark[], w: World, at: V3, share: number, d: number, project: (p: V3) => { x: number; y: number } | null, seen: { id: string; at: V3; r: number }[]): void {
@@ -630,7 +632,7 @@ export class Engine {
     return { lens: { eye, planes, focal: focal * dpr, detail: this.quality.detail }, turn: new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...q)), q };
   }
 
-  private paintGlobe(id: string, s: { at: V3; scale: number }, focal: number, dpr: number, time: number): void {
+  private paintGlobe(id: string, s: { at: V3; scale: number }, focal: number, dpr: number, time: number, rests: boolean): void {
     const g = this.globe(id);
     const { lens, turn, q } = this.lens(id, s.at, s.scale, focal, dpr);
     g.update(lens);
@@ -689,13 +691,14 @@ export class Engine {
       this.lay(id, g);
       const works = this.works(id, g, k);
       const from = sub(lens.eye, k.p);
-      g.shared.uThrift!.value = !this.pass && (this.quality.id === "low" || this.finish.light) ? 1 : 0;
+      g.shared.uThrift!.value = this.lean ? 1 : 0;
       // the last refuge of a slow computer: near ground in full only once the view rests
-      if (g.shared.uSoil!.value) g.shared.uHasSoil!.value = !this.pass && this.quality.id === "low" && this.finish.light && this.view.moving ? 0 : 1;
+      if (g.shared.uSoil!.value) g.shared.uHasSoil!.value = this.lean && this.settings.autoQuality && this.pace.level >= (this.quality.id === "low" ? 3 : 5) ? 0 : 1;
       const spot = v.target();
       const away = sub(place(g.shape, spot.lat, spot.lon), k.p);
       g.shared.uSoilWay!.value.z = Math.max(smooth(50, 62, Math.abs(k.lat)), smooth(2200, 3600, g.heightAt(k.lat, k.lon) + Math.abs(k.lat) * 25));
-      if (this.settings.detail) this.litter.update(g, k, [dot(from, e), dot(from, north)], v.walk ? null : [dot(away, e), dot(away, north)], Math.max(0, v.above), turn, s.at, works.yards, works.roads, `${works.key}/${this.grownAt(g)}`);
+      if (this.settings.detail) this.litter.update(g, k, [dot(from, e), dot(from, north)], v.walk ? null : [dot(away, e), dot(away, north)], v.pose.range, turn, s.at, works.yards, works.roads, `${works.key}/${this.grownAt(g)}`, rests);
+      if (this.litter.busy) this.wake(2);
       this.litter.group.visible = this.settings.detail && v.above < 700;
       if (this.litter.group.parent !== this.scene) this.scene.add(this.litter.group);
       u.uDetail!.value = this.settings.detail && v.above < 6000 ? 1 - smooth(1500, 6000, v.above) : 0;
@@ -768,6 +771,7 @@ export class Engine {
     if (s === "asked" || u.uSoil!.value === s.map) return;
     const soil = soilOf(id, ICE.has(id));
     u.uSoil!.value = s.map;
+    u.uSoilSize!.value = (s.map.image as { width: number }).width;
     u.uSoilMean!.value = s.mean;
     u.uSoilWay!.value.set(soil.relief, soil.own, 0);
     u.uHasSoil!.value = 1;
@@ -932,6 +936,7 @@ export class Engine {
     let any = false;
     const reach = 120e3;
     const shown = new Set<string>();
+    const seen = new Map<THREE.BufferGeometry, number>();
     if (g)
       for (const item of this.structures) {
         const site = sites.get(item.siteId);
@@ -939,28 +944,42 @@ export class Engine {
         const d = len(sub(place(g.shape, site.lat, site.lon, 0), v.local));
         if (d > reach || this.placing?.hide === item.id) continue;
         let s = this.standing.get(item.id);
+        any = true;
         if (!s) {
           s = new Standing(item, site);
           this.standing.set(item.id, s);
           const mine = s;
-          void this.models.get(item.url).then((m) => {
+          void this.models.get(item.url).then(async (m) => {
+            // It appears once its materials and drawing programs are ready; prepared in the middle of a movement they would make it stumble
+            await Promise.race([this.skins.settled(), new Promise((r) => setTimeout(r, 6000))]);
+            await Promise.race([this.renderer.compileAsync(m.scene, this.camera, this.scene).catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
             mine.wear(m);
+            this.casters++;
             this.wake();
           }).catch(() => this.onProblem(`${item.name} could not be shown.`));
         }
         s.site = site;
         s.stand(g, turn, at);
-        if (s.root.parent !== this.scene) this.scene.add(s.root);
+        if (s.root.parent !== this.scene) {
+          this.scene.add(s.root);
+          this.casters++;
+        }
         shown.add(item.id);
         any = true;
         const size = s.box.isEmpty() ? 0 : s.box.getSize(new THREE.Vector3()).length();
         const dist = len(sub(s.local, v.local));
+        for (const part of s.parts) seen.set(part, Math.max(seen.get(part) ?? 0, focal / Math.max(1, dist - size / 2)));
         if (this.settings.labels && !v.walk && size && (size / dist) * focal > 46 && (size / dist) * focal < 700 && !this.player) {
           const p = project(add(rotate(q, add(s.local, mul(normal(site.lat, site.lon), s.box.max.y + 4))), at));
           if (p) marks.push({ id: `structure:${item.id}`, kind: "structure", text: item.name, x: p.x - 30, y: p.y - 10, weight: 30 + size / dist });
         }
       }
-    for (const [id, s] of this.standing) if (!shown.has(id)) s.root.removeFromParent();
+    thin(seen, this.full || this.pass ? 0.25 : 1.1);
+    for (const [id, s] of this.standing)
+      if (!shown.has(id) && s.root.parent) {
+        s.root.removeFromParent();
+        this.casters++;
+      }
     if (this.placing && g) {
       const p = this.placing;
       p.ghost.item = { ...p.ghost.item, east: p.state.east, north: p.state.north, heading: p.state.heading, lift: p.state.lift };
@@ -1011,7 +1030,7 @@ export class Engine {
       const floor: V3 = [tone[0] * (day * tint[0] + s[0] * soft), tone[1] * (day * tint[1] + s[1] * soft), tone[2] * (day * tint[2] + s[2] * soft)];
       const rim: V3 = [(s[0] * 1.7 + 0.16 * tint[0]) * soft, (s[1] * 1.6 + 0.16 * tint[1]) * soft, (s[2] * 1.35 + 0.15 * tint[2]) * soft];
       const least = 0.004;
-      this.scene.environment = this.surround.look(air ? mul(s, 0.9 * soft + least) : [least, least, least], air ? add(rim, [least, least, least]) : [least, least, least], add(floor, [least, least, least]), mul(tint, air ? 0.55 * lit : 0), sun, up);
+      this.scene.environment = this.surround.look(air ? mul(s, 0.9 * soft + least) : [least, least, least], air ? add(rim, [least, least, least]) : [least, least, least], add(floor, [least, least, least]), mul(tint, air ? 0.55 * lit : 0), sun, up, this.full || this.pass ? 0 : 900);
       this.scene.environmentIntensity = 1;
       const k = 0.85;
       this.skins.dust.value.set(tone[0] * k, tone[1] * k, tone[2] * k, focus === "earth" ? 0.7 : 1);
@@ -1022,10 +1041,23 @@ export class Engine {
     if (near) {
       // the middle of the shadowed area: what is being looked at
       const middle = this.player ? add(rotate(q, this.player.local), at) : v.walk ? [0, 0, 0] as V3 : rotate(v.turn, [0, 0, -Math.min(v.pose.range, 8000)]);
-      const half = clamp(v.pose.range * 0.95, 70, 2600);
-      this.light.target.position.set(...middle);
+      const reach = clamp(v.pose.range * 0.95, 70, 2600);
       const lamp = part === "sky" ? patch : this.pass ? unit(add(sun, add(mul(this.side(sun), this.pass.disc[0]), mul(cross(sun, this.side(sun)), this.pass.disc[1])))) : sun;
-      this.light.position.set(...add(middle, mul(lamp, half * 2.5)));
+      // The shadows are drawn again only when they have changed or the view has left their area, not for every picture
+      const back = conj(q);
+      const spot = rotate(back, sub(middle, at));
+      const from = rotate(back, lamp);
+      const s = this.shade;
+      const casts = `${focus}/${this.casters}/${this.litter.version}/${this.quality.shadow}`;
+      const live = this.pass !== null || this.player !== null || this.placing !== null;
+      if (live || casts !== s.key || len(sub(spot, s.middle)) > s.half * 0.2 || reach > s.half || reach < s.half * 0.5 || dot(from, s.from) < 1 - 1.2e-6) {
+        this.shade = { key: live ? "" : casts, middle: spot, half: live ? reach : reach * 1.25, from };
+        this.renderer.shadowMap.needsUpdate = true;
+      }
+      const { half } = this.shade;
+      const centre = add(rotate(q, this.shade.middle), at);
+      this.light.target.position.set(...centre);
+      this.light.position.set(...add(centre, mul(rotate(q, this.shade.from), half * 2.5)));
       const c = this.light.shadow.camera;
       c.left = c.bottom = -half;
       c.right = c.top = half;
@@ -1034,6 +1066,8 @@ export class Engine {
       c.updateProjectionMatrix();
       this.light.shadow.normalBias = (half / this.quality.shadow) * 2.6;
       this.light.target.updateMatrixWorld();
+      this.light.updateMatrixWorld();
+      if (!this.renderer.shadowMap.needsUpdate) this.light.shadow.updateMatrices(this.light);
     } else {
       this.light.position.set(...sun);
       this.light.target.position.set(0, 0, 0);
@@ -1041,6 +1075,10 @@ export class Engine {
     this.light.updateMatrixWorld();
     this.fill.updateMatrixWorld();
   }
+
+  /** The area the present shadows were drawn for, in the world's own axes. */
+  private shade = { key: "", middle: [0, 0, 0] as V3, half: 0, from: [0, 0, 1] as V3 };
+  private casters = 0;
 
   private side(d: V3): V3 {
     return unit(cross(Math.abs(d[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1], d));
@@ -1093,6 +1131,21 @@ export class Engine {
     };
   }
 
+  /** Has the graphics chip finished what it was last given? Without asking, work piles up and the first movement of the hand has to wait for all of it. */
+  private fence: WebGLSync | null = null;
+  private drained(): boolean {
+    const gl = this.renderer.getContext() as WebGL2RenderingContext;
+    if (this.fence && gl.clientWaitSync(this.fence, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - this.passedAt < 5000) return false;
+    if (this.fence) gl.deleteSync(this.fence);
+    this.fence = null;
+    return true;
+  }
+  private mark(): void {
+    const gl = this.renderer.getContext() as WebGL2RenderingContext;
+    this.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+  }
+
   /** One more pass over a picture in which nothing moves. Returns false when it is as good as it gets. */
   private refine(now: number): boolean {
     if (this.refined >= this.quality.passes) {
@@ -1110,12 +1163,14 @@ export class Engine {
       this.rested = true;
     }
     if (this.passCost > 90 && this.refined > 0 && gap < this.passCost * 2.2) return true;
+    if (!this.drained()) return true;
     this.rested = false;
     this.passedAt = now;
     const quiet = this.hadOne && this.refined < Math.min(24, this.quality.passes - 1);
     this.pass = this.passOf(this.refined, !quiet && (this.refined > 2 || !this.passOf(0, true).part.startsWith("s")));
     this.paint(now);
     this.pass = null;
+    this.mark();
     if (++this.refined >= this.quality.passes) {
       this.refinedAt = now;
       this.hadOne = true;
@@ -1176,7 +1231,7 @@ export class Engine {
     const cloudy = a.id === "earth" && this.cloud && this.settings.clouds;
     u.uHasClouds!.value = cloudy ? 1 : 0;
     u.uClouds!.value = this.cloud?.texture ?? null;
-    u.uDeep!.value = this.finish.light && !this.pass ? Math.min(5, this.quality.clouds) : this.quality.clouds;
+    u.uDeep!.value = this.full || this.pass || this.finish.extras ? this.quality.clouds : Math.min(4, this.quality.clouds);
     // a total eclipse overhead darkens the whole sky
     let open = 1;
     if (a.id === "earth") {
@@ -1561,10 +1616,11 @@ export class Engine {
         let calm = 0;
         while (calm < 4 && performance.now() < until && !o.stop?.()) {
           await frame();
+          this.skins.upload(this.renderer, true);
           this.paint(performance.now());
           this.loader.pump();
           const g = this.globes.get(v.pose.body);
-          calm = (g ? !g.settled : this.loader.busy > 0) || this.skins.busy ? 0 : calm + 1;
+          calm = (g ? !g.settled : this.loader.busy > 0) || this.skins.busy || this.litter.busy ? 0 : calm + 1;
           o.progress?.(0.15 * (1 - (until - performance.now()) / 45000));
         }
         this.started = performance.now();
@@ -1619,8 +1675,6 @@ export class Engine {
     const gl = this.renderer.getContext();
     const names = gl.getExtension("WEBGL_debug_renderer_info");
     const times: number[] = [];
-    const before = this.settings.autoQuality;
-    this.settings.autoQuality = false;
     let last = performance.now();
     const end = last + seconds * 1000;
     while (performance.now() < end) {
@@ -1630,7 +1684,6 @@ export class Engine {
       times.push(now - last);
       last = now;
     }
-    this.settings.autoQuality = before;
     times.sort((a, b) => a - b);
     const at = (p: number): number => times[Math.min(times.length - 1, Math.floor(times.length * p))] ?? 0;
     const memory = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
@@ -1638,7 +1691,7 @@ export class Engine {
       renderer: names ? gl.getParameter(names.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), vendor: names ? gl.getParameter(names.UNMASKED_VENDOR_WEBGL) : "",
       webgl: gl.getParameter(gl.VERSION), webgpu: "gpu" in navigator, depth: this.renderer.capabilities.reversedDepthBuffer ? "reversed" : "logarithmic",
       largestTexture: this.renderer.capabilities.maxTextureSize, screen: `${screen.width}x${screen.height}@${window.devicePixelRatio}`, drawn: `${this.o.canvas.width}x${this.o.canvas.height}`,
-      quality: this.quality.id, frames: times.length, frame_ms_median: +at(0.5).toFixed(2), frame_ms_p95: +at(0.95).toFixed(2), frame_ms_worst: +at(1).toFixed(2),
+      quality: this.quality.id, pace: this.settings.autoQuality ? this.pace.level : null, sharpness: this.finish.ratio, place: `${this.view.pose.body} ${this.view.pose.lat.toFixed(3)} ${this.view.pose.lon.toFixed(3)} ${Math.round(this.view.pose.range)}`, frames: times.length, frame_ms_median: +at(0.5).toFixed(2), frame_ms_p95: +at(0.95).toFixed(2), frame_ms_worst: +at(1).toFixed(2),
       triangles: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls, browser: navigator.userAgent, heap_mb: memory ? Math.round(memory.usedJSHeapSize / 1e6) : null, page: location.host,
     };
   }

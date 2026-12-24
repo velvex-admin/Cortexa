@@ -62,12 +62,17 @@ export function App() {
     const saved = state.preferences;
     let e: Engine;
     try {
-      e = new Engine({ canvas: canvas.current, labels: labels.current, api: "/api", sky: "/sky", quality: (saved.quality as "medium") ?? "medium" });
+      e = new Engine({ canvas: canvas.current, labels: labels.current, api: "/api", sky: "/sky", quality: (saved.quality as "medium") ?? "medium", pace: typeof saved.pace === "number" ? saved.pace : undefined });
     } catch {
       game().say("This browser could not start 3D graphics. Close other heavy tabs and open Cortexa again.", "bad");
       return;
     }
     for (const k of Object.keys(DISPLAY) as DisplayKey[]) if (typeof saved[k] === "boolean") e.settings[k] = saved[k];
+    let later = 0;
+    e.onPace = (pace) => {
+      clearTimeout(later);
+      later = window.setTimeout(() => void put("/preferences", { preferences: { pace } }).catch(() => {}), 4000);
+    };
     e.onStatus = (status) => game().set({ status });
     e.onTap = tapped;
     e.onPlacing = (placing) => game().set({ placing });

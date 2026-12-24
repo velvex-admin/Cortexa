@@ -94,6 +94,11 @@ export class View {
     return this.move !== null || (this.walk === null && Math.abs(this.wish / this.pose.range - 1) > 1e-3) || Math.hypot(this.spin.x, this.spin.y) > 0.02 || this.keys.size > 0 || (this.walk !== null && (this.walk.height > 0 || this.walk.speed !== 0));
   }
 
+  /** Is a finger or a button down on the picture? */
+  get holding(): boolean {
+    return this.hold !== null;
+  }
+
   get travelling(): boolean {
     return this.move !== null;
   }

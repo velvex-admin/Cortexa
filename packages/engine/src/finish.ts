@@ -30,20 +30,31 @@ export const QUALITIES: Record<Quality["id"], Quality> = {
 /** The most careful pictures, for the cinematic camera only. */
 export const CINEMA: Omit<Quality, "id"> = { samples: 0, steps: 30, glow: 6, detail: 230, quads: 64, tiles: 800, shadow: 4096, clouds: 28, crease: false, passes: 200, pixels: 3 };
 
+interface Buffers {
+  main: THREE.WebGLRenderTarget;
+  second: THREE.WebGLRenderTarget;
+  third: THREE.WebGLRenderTarget | null;
+  half: THREE.WebGLRenderTarget | null;
+  chain: THREE.WebGLRenderTarget[];
+  ups: THREE.WebGLRenderTarget[];
+}
+
 export class Finish {
-  /** Without the extras, for when the computer cannot keep up. */
-  light = false;
-  private third!: THREE.WebGLRenderTarget;
+  /** Corner shadows while moving; dropped when the computer cannot keep up. */
+  extras = true;
+  /** One set of buffers for what moves, at whatever sharpness the computer manages, and one for what rests, always in full.
+      Both stay, so that stopping and starting again never waits for new ones. */
+  private moving: Buffers | null = null;
+  private still: Buffers | null = null;
+  private now!: Buffers;
+  private wide = 4;
+  private high = 4;
+  ratio = 1;
   private gathered: THREE.WebGLRenderTarget[] = [];
   private crease: THREE.ShaderMaterial;
   private creased: THREE.ShaderMaterial;
   private gather: THREE.ShaderMaterial;
-  private half!: THREE.WebGLRenderTarget;
   readonly air: THREE.ShaderMaterial;
-  private main!: THREE.WebGLRenderTarget;
-  private second!: THREE.WebGLRenderTarget;
-  private chain: THREE.WebGLRenderTarget[] = [];
-  private ups: THREE.WebGLRenderTarget[] = [];
   private down: THREE.ShaderMaterial;
   private up: THREE.ShaderMaterial;
   private last: THREE.ShaderMaterial;
@@ -67,7 +78,7 @@ export class Finish {
     }, { STEPS: quality.steps });
     this.down = make(DOWN_FRAG, { tColor: { value: null }, uTexel: { value: new THREE.Vector2() }, uFirst: { value: 0 } });
     this.up = make(UP_FRAG, { tColor: { value: null }, tMore: { value: null }, uTexel: { value: new THREE.Vector2() }, uSpread: { value: 0.75 } });
-    this.last = make(FINISH_FRAG, { tColor: { value: null }, tGlow: { value: null }, uGlow: { value: 0 }, uExposure: { value: 1 }, uFade: { value: 1 } });
+    this.last = make(FINISH_FRAG, { tColor: { value: null }, tGlow: { value: null }, uGlow: { value: 0 }, uExposure: { value: 1 }, uFade: { value: 1 }, uTexel: { value: new THREE.Vector2() }, uCrisp: { value: 0 } });
     this.crease = make(CREASE_FRAG, { tDepth: { value: null }, uNearFar: this.air.uniforms.uNearFar!, uTan: this.air.uniforms.uTan!, uTexel: { value: new THREE.Vector2() }, uFocal: { value: 1 }, uSeed: this.air.uniforms.uSeed! });
     this.creased = make(CREASE_MIX_FRAG, { tColor: { value: null }, tCrease: { value: null }, uTexel: { value: new THREE.Vector2() } });
     this.gather = make(GATHER_FRAG, { tColor: { value: null }, tMore: { value: null }, uShare: { value: 1 } });
@@ -76,27 +87,48 @@ export class Finish {
     this.quad = new THREE.Mesh(g, this.last);
     this.quad.frustumCulled = false;
     this.scene.add(this.quad);
-    this.size(4, 4);
   }
 
+  /** The size of the picture on the screen. */
   size(w: number, h: number): void {
+    if (w === this.wide && h === this.high) return;
+    this.wide = w;
+    this.high = h;
     this.free();
+  }
+
+  /** Sharpness of what moves. */
+  sharp(ratio: number): void {
+    if (ratio === this.ratio) return;
+    this.ratio = ratio;
+    if (this.moving) drop(this.moving);
+    this.moving = null;
+  }
+
+  private buffers(w: number, h: number, extras: boolean, samples = this.quality.samples): Buffers {
     const options = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false };
     const depthTexture = new THREE.DepthTexture(w, h, THREE.FloatType);
     depthTexture.format = THREE.DepthFormat;
-    this.main = new THREE.WebGLRenderTarget(w, h, { ...options, depthTexture, samples: this.quality.samples });
-    this.second = new THREE.WebGLRenderTarget(w, h, { ...options, depthBuffer: false });
-    if (this.quality.crease) {
-      this.half = new THREE.WebGLRenderTarget(Math.max(2, w >> 1), Math.max(2, h >> 1), { ...options, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-      this.third = new THREE.WebGLRenderTarget(w, h, { ...options, depthBuffer: false });
-    }
-    this.chain = [];
-    this.ups = [];
+    const plain = { ...options, depthBuffer: false };
+    const chain: THREE.WebGLRenderTarget[] = [];
+    const ups: THREE.WebGLRenderTarget[] = [];
     for (let i = 1; i <= this.quality.glow; i++) {
       const s = (v: number): number => Math.max(2, Math.round(v / 2 ** i));
-      this.chain.push(new THREE.WebGLRenderTarget(s(w), s(h), { ...options, depthBuffer: false }));
-      this.ups.push(new THREE.WebGLRenderTarget(s(w), s(h), { ...options, depthBuffer: false }));
+      chain.push(new THREE.WebGLRenderTarget(s(w), s(h), plain));
+      ups.push(new THREE.WebGLRenderTarget(s(w), s(h), plain));
     }
+    return {
+      main: new THREE.WebGLRenderTarget(w, h, { ...options, depthTexture, samples }), second: new THREE.WebGLRenderTarget(w, h, plain),
+      half: extras ? new THREE.WebGLRenderTarget(Math.max(2, w >> 1), Math.max(2, h >> 1), { ...plain, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }) : null,
+      third: extras ? new THREE.WebGLRenderTarget(w, h, plain) : null, chain, ups,
+    };
+  }
+
+  /** Choose the buffers of this picture. */
+  private choose(rests: boolean): Buffers {
+    if (rests) return (this.still ??= this.buffers(this.wide, this.high, false));
+    const s = (v: number): number => Math.max(2, Math.floor(v * this.ratio));
+    return (this.moving ??= this.buffers(s(this.wide), s(this.high), this.quality.crease, this.ratio < 0.8 ? 0 : this.quality.samples));
   }
 
   private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null): void {
@@ -111,34 +143,36 @@ export class Finish {
     const gl = this.renderer.extensions;
     const type = gl.has("EXT_color_buffer_float") && gl.has("OES_texture_float_linear") ? THREE.FloatType : THREE.HalfFloatType;
     for (let i = 0; i < 2; i++)
-      this.gathered.push(new THREE.WebGLRenderTarget(this.main.width, this.main.height, { type, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false }));
+      this.gathered.push(new THREE.WebGLRenderTarget(this.now.main.width, this.now.main.height, { type, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false }));
   }
 
-  /** `gather`: this is pass number `n` of a picture that is being refined; `show` puts the average so far on the screen. */
-  draw(scene: THREE.Scene, camera: THREE.Camera, air: boolean, exposure: number, fade: number, focal = 600, gather: { n: number; show: boolean } | null = null): void {
+  /** `rests`: nothing moves, so the picture is drawn in full. `gather`: this is pass number `n` of a picture that is being refined; `show` puts the average so far on the screen. */
+  draw(scene: THREE.Scene, camera: THREE.Camera, air: boolean, exposure: number, fade: number, focal = 600, rests = false, gather: { n: number; show: boolean } | null = null): void {
     const r = this.renderer;
-    r.setRenderTarget(this.main);
+    const b = (this.now = this.choose(rests || gather !== null));
+    const { main } = b;
+    r.setRenderTarget(main);
     r.clear();
     r.render(scene, camera);
-    let image = this.main;
-    if (this.quality.crease && !this.light && !gather) {
+    let image = main;
+    if (b.half && b.third && this.extras) {
       const c = this.crease.uniforms;
-      c.tDepth!.value = this.main.depthTexture;
-      c.uTexel!.value.set(1 / this.main.width, 1 / this.main.height);
-      c.uFocal!.value = focal;
-      this.pass(this.crease, this.half);
+      c.tDepth!.value = main.depthTexture;
+      c.uTexel!.value.set(1 / main.width, 1 / main.height);
+      c.uFocal!.value = (focal * main.width) / this.wide;
+      this.pass(this.crease, b.half);
       const m = this.creased.uniforms;
-      m.tColor!.value = this.main.texture;
-      m.tCrease!.value = this.half.texture;
-      m.uTexel!.value.set(1 / this.half.width, 1 / this.half.height);
-      this.pass(this.creased, this.third);
-      image = this.third;
+      m.tColor!.value = main.texture;
+      m.tCrease!.value = b.half.texture;
+      m.uTexel!.value.set(1 / b.half.width, 1 / b.half.height);
+      this.pass(this.creased, b.third);
+      image = b.third;
     }
     if (air) {
       this.air.uniforms.tColor!.value = image.texture;
-      this.air.uniforms.tDepth!.value = this.main.depthTexture;
-      this.pass(this.air, this.second);
-      image = this.second;
+      this.air.uniforms.tDepth!.value = main.depthTexture;
+      this.pass(this.air, b.second);
+      image = b.second;
     }
     if (gather) {
       this.store();
@@ -153,9 +187,9 @@ export class Finish {
       if (!gather.show) return;
     }
     let glow: THREE.Texture | null = null;
-    if (this.chain.length) {
+    if (b.chain.length) {
       let from = image;
-      this.chain.forEach((t, i) => {
+      b.chain.forEach((t, i) => {
         const u = this.down.uniforms;
         u.tColor!.value = from.texture;
         u.uTexel!.value.set(1 / from.width, 1 / from.height);
@@ -163,14 +197,14 @@ export class Finish {
         this.pass(this.down, t);
         from = t;
       });
-      let more = this.chain.at(-1)!;
-      for (let i = this.chain.length - 2; i >= 0; i--) {
+      let more = b.chain.at(-1)!;
+      for (let i = b.chain.length - 2; i >= 0; i--) {
         const u = this.up.uniforms;
-        u.tColor!.value = this.chain[i]!.texture;
+        u.tColor!.value = b.chain[i]!.texture;
         u.tMore!.value = more.texture;
         u.uTexel!.value.set(1 / more.width, 1 / more.height);
-        this.pass(this.up, this.ups[i]!);
-        more = this.ups[i]!;
+        this.pass(this.up, b.ups[i]!);
+        more = b.ups[i]!;
       }
       glow = more.texture;
     }
@@ -180,22 +214,26 @@ export class Finish {
     u.uGlow!.value = glow ? 0.16 : 0;
     u.uExposure!.value = exposure;
     u.uFade!.value = fade;
+    u.uTexel!.value.set(1 / image.width, 1 / image.height);
+    u.uCrisp!.value = image.width < this.wide ? Math.min(0.9, 1.6 * (1 - image.width / this.wide) + 0.25) : 0;
     this.pass(this.last, null);
   }
 
   private free(): void {
-    this.main?.depthTexture?.dispose();
-    this.main?.dispose();
-    this.second?.dispose();
-    this.third?.dispose();
-    this.half?.dispose();
+    if (this.moving) drop(this.moving);
+    if (this.still) drop(this.still);
+    this.moving = this.still = null;
     for (const t of this.gathered) t.dispose();
     this.gathered = [];
-    for (const t of [...this.chain, ...this.ups]) t.dispose();
   }
 
   dispose(): void {
     this.free();
     for (const m of [this.air, this.crease, this.creased, this.gather, this.down, this.up, this.last]) m.dispose();
   }
+}
+
+function drop(b: Buffers): void {
+  b.main.depthTexture?.dispose();
+  for (const t of [b.main, b.second, b.half, b.third, ...b.chain, ...b.ups]) t?.dispose();
 }

@@ -113,6 +113,16 @@ def _mesh(solid: Any, tolerance: float, known: dict[int, Any]) -> tuple[np.ndarr
     return np.concatenate(pos), np.concatenate(nor), np.concatenate(tri), np.concatenate(uvs)
 
 
+STEPS = (0.03, 0.06, 0.12, 0.25, 0.5, 1.0, 2.0)  # metres
+
+
+def _weight(mesh: tuple[np.ndarray, ...]) -> float:
+    """How much a part contributes to the picture: the side of a square as large as its average outline."""
+    p, t = mesh[0], mesh[2]
+    area = np.linalg.norm(np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]), axis=1).sum() / 2 if len(t) else 0.0
+    return float(np.sqrt(area / 4))
+
+
 def _groups(parts: list[tuple[str, str, Any]], size: float) -> dict[str, Any]:
     tolerance = max(0.002, min(0.05, size / 1500))
     by: dict[str, list[Any]] = {}
@@ -121,9 +131,13 @@ def _groups(parts: list[tuple[str, str, Any]], size: float) -> dict[str, Any]:
         by.setdefault(look, []).append(_mesh(s, tolerance, known))
     out = {}
     for look, ms in by.items():
+        ms = sorted(((_weight(m), m) for m in ms), key=lambda x: -x[0])
+        weights, ms = [w for w, _ in ms], [m for _, m in ms]
+        ends = np.cumsum([m[2].size for m in ms])
+        steps = [[w, int(ends[n - 1]) if n else 0] for w in STEPS if (n := sum(x >= w for x in weights)) < len(ms)]
         offs = np.cumsum([0] + [len(m[0]) for m in ms[:-1]])
         out[look] = (np.concatenate([m[0] for m in ms]), np.concatenate([m[1] for m in ms]),
-                     np.concatenate([m[2] + o for m, o in zip(ms, offs, strict=True)]), np.concatenate([m[3] for m in ms]))
+                     np.concatenate([m[2] + o for m, o in zip(ms, offs, strict=True)]), np.concatenate([m[3] for m in ms]), steps)
     return out
 
 

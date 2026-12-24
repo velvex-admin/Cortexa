@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Globe } from "./globe";
+import { Globe, Memo } from "./globe";
 import { eastNorthUp, offset, place } from "./geo";
 import { V3, clamp, smooth, sub } from "./math";
 import { Skins } from "./skins";
@@ -154,39 +154,54 @@ export class Litter {
     ];
   }
 
-  /** `below` and `ahead`: the points below the camera and looked at, in metres east and north of the anchor. */
-  update(g: Globe, anchor: Anchor, below: [number, number], ahead: [number, number] | null, above: number, turn: THREE.Matrix4, centre: V3, yards: Yard[], roads: Road[], key: string): void {
-    const s = g.shape;
+  /** `below` and `ahead`: the points below the camera and looked at, in metres east and north of the anchor. `far`: metres from the camera to the latter. */
+  update(g: Globe, anchor: Anchor, below: [number, number], ahead: [number, number] | null, far: number, turn: THREE.Matrix4, centre: V3, yards: Yard[], roads: Road[], key: string, hurry: boolean): void {
     const at = new THREE.Vector3(...anchor.p).applyMatrix4(turn);
     this.group.matrix.copy(turn).setPosition(at.x + centre[0], at.y + centre[1], at.z + centre[2]);
     this.group.matrixWorldNeedsUpdate = true;
     const stony = STONES[g.id] ?? 0.7;
+    // from the air they stand around what is looked at, so that looking around it changes nothing
+    const [x, y] = ahead ?? below;
     for (const k of this.kinds) {
       const plant = k.id === "grass" || k.id === "shrub";
       const reach = k.reach * (k.id === "boulder" ? 1 : Math.sqrt(Math.max(0.3, this.amount)));
       const list = this.meshes.get(k.id);
-      // seen from the air, what matters lies in front of the camera and not beneath it
-      const far = ahead ? Math.hypot(ahead[0] - below[0], ahead[1] - below[1]) : 0;
-      const go = far > 0 ? Math.min(far, Math.max(0, reach * 0.8)) / far : 0;
-      const x = below[0] + (ahead ? (ahead[0] - below[0]) * go : 0);
-      const y = below[1] + (ahead ? (ahead[1] - below[1]) * go : 0);
-      if (this.amount <= 0 || above > reach * 1.1 || (plant && g.id !== "earth")) {
+      if (this.amount <= 0 || (ahead && far > reach * 2.2) || (plant && g.id !== "earth")) {
         list?.forEach((m) => (m.visible = false));
         this.last.delete(k.id);
+        this.jobs.delete(k.id);
         continue;
       }
       const was = this.last.get(k.id);
       const full = `${key}/${this.amount}/${g.id}/${anchor.lat}/${anchor.lon}`;
-      if (was && was.key === full && Math.hypot(was.x - x, was.y - y) < reach * 0.1) {
-        list?.forEach((m) => (m.visible = true));
+      if (was && was.key === full && Math.hypot(was.x - x, was.y - y) < reach * 0.16) {
+        list?.forEach((m) => (m.visible = m.count > 0));
         continue;
       }
+      if (this.jobs.has(k.id) && was?.key === full) continue;
       this.last.set(k.id, { x, y, key: full });
-      this.sow(k, g, s.a, anchor, x, y, reach, stony, yards, roads, plant);
+      this.jobs.set(k.id, this.sow(k, g, g.shape.a, anchor, x, y, reach, stony, yards, roads, plant));
+    }
+    // a little at a time: a whole meadow at once would be felt
+    const until = performance.now() + (hurry ? 1000 : 2.2);
+    for (const [id, job] of this.jobs) {
+      while (performance.now() < until) if (job.next().done) {
+        this.jobs.delete(id);
+        break;
+      }
+      if (performance.now() >= until) break;
     }
   }
 
-  private sow(k: Kind, g: Globe, a: number, anchor: Anchor, x: number, y: number, reach: number, stony: number, yards: Yard[], roads: Road[], plant: boolean): void {
+  private jobs = new Map<string, Generator<void, void>>();
+  /** Counts what has been laid down, for the shadows. */
+  version = 0;
+
+  get busy(): boolean {
+    return this.jobs.size > 0;
+  }
+
+  private *sow(k: Kind, g: Globe, a: number, anchor: Anchor, x: number, y: number, reach: number, stony: number, yards: Yard[], roads: Road[], plant: boolean): Generator<void, void> {
     const most = Math.round(k.most * Math.max(1, this.amount));
     let list = this.meshes.get(k.id);
     if (list && list[0]!.instanceMatrix.count < most) {
@@ -200,12 +215,16 @@ export class Litter {
         m.castShadow = k.cast;
         m.receiveShadow = true;
         m.setColorAt(0, new THREE.Color(1, 1, 1));
+        m.count = 0;
         this.group.add(m);
         return m;
       });
       this.meshes.set(k.id, list);
     }
     const counts = list.map(() => 0);
+    const places = list.map(() => [] as number[]);
+    const colors = list.map(() => [] as number[]);
+    const memo = { tone: {} as Memo, wet: {} as Memo, top: {} as Memo };
     const { e, n, u } = eastNorthUp(anchor.lat, anchor.lon);
     const frame = new THREE.Matrix4().makeBasis(new THREE.Vector3(...e), new THREE.Vector3(...u), new THREE.Vector3(-n[0], -n[1], -n[2]));
     const m = new THREE.Matrix4();
@@ -217,7 +236,8 @@ export class Litter {
     const j0 = Math.floor((y - reach) / k.cell);
     const j1 = Math.floor((y + reach) / k.cell);
     const kind = k.id.charCodeAt(0) + k.id.length * 7;
-    for (let j = j0; j <= j1; j++)
+    for (let j = j0; j <= j1; j++) {
+      yield;
       for (let i = i0; i <= i1; i++) {
         const px = (i + luck(i, j, kind)) * k.cell;
         const py = (j + luck(i, j, kind + 1)) * k.cell;
@@ -228,10 +248,10 @@ export class Litter {
         if (!plant && chance > stony * (0.12 + 1.1 * patch * patch)) continue;
         if (yards.some((w) => Math.hypot(px - w.x, py - w.y) < w.r + 1) || roads.some((r) => far(px, py, r) < r.w + 0.6)) continue;
         const spot = offset(a, anchor.lat, anchor.lon, px, py);
-        const tone = g.toneAt(spot.lat, spot.lon);
+        const tone = g.toneAt(spot.lat, spot.lon, memo.tone);
         const bright = tone ? tone[0] * 0.2126 + tone[1] * 0.7152 + tone[2] * 0.0722 : 0.2;
         if (g.id === "earth") {
-          if (!tone || g.wetAt(spot.lat, spot.lon)) continue;
+          if (!tone || g.wetAt(spot.lat, spot.lon, memo.wet)) continue;
           const top = Math.max(tone[0], tone[1], tone[2], 1e-3);
           const green = clamp((tone[1] - Math.max(tone[0], tone[2] * 1.1)) / top * 5 + (0.06 - bright) * 9 + 0.15, bright < 0.3 ? 0.62 - bright : 0, 1);
           if (tone[2] > tone[1] * 1.7 && tone[2] > tone[0] * 2.2) continue; // water the survey missed
@@ -241,12 +261,12 @@ export class Litter {
         if (counts[which]! >= most) continue;
         const big = k.size[0] + (k.size[1] - k.size[0]) * luck(i, j, kind + 5) ** (plant ? 1.6 : 3.4);
         const size = big * smooth(1, 0.82, d / reach);
-        const p = sub(g.surfaceAt(spot.lat, spot.lon) ?? place(g.shape, spot.lat, spot.lon, g.heightAt(spot.lat, spot.lon)), anchor.p);
+        const p = sub(g.surfaceAt(spot.lat, spot.lon, memo.top) ?? place(g.shape, spot.lat, spot.lon, g.heightAt(spot.lat, spot.lon)), anchor.p);
         tilt.set(plant ? 0 : (luck(i, j, kind + 6) - 0.5) * 0.7, luck(i, j, kind + 7) * Math.PI * 2, plant ? 0 : (luck(i, j, kind + 8) - 0.5) * 0.7);
         m.compose(new THREE.Vector3(), q.setFromEuler(tilt), new THREE.Vector3(size, size * (plant ? 0.8 + 0.4 * chance : 1), size)).premultiply(frame);
         const sink = plant ? -0.02 : size * (0.12 + 0.3 * luck(i, j, kind + 9));
         m.setPosition(p[0] - u[0] * sink, p[1] - u[1] * sink, p[2] - u[2] * sink);
-        list[which]!.setMatrixAt(counts[which]!, m);
+        m.toArray(places[which]!, counts[which]! * 16);
         const vary = 0.72 + 0.5 * luck(i, j, kind + 10);
         if (plant) {
           const dry = luck(i, j, kind + 11) * 0.6;
@@ -254,15 +274,23 @@ export class Litter {
           if (tone) color.lerp(new THREE.Color(tone[0], tone[1], tone[2]).multiplyScalar(1.4), 0.25);
         } else if (tone) color.setRGB(tone[0], tone[1], tone[2]).multiplyScalar(vary * (g.id === "earth" ? 0.62 : 1.05));
         else color.setRGB(0.3, 0.29, 0.27).multiplyScalar(vary);
-        list[which]!.setColorAt(counts[which]!, color);
+        color.toArray(colors[which]!, counts[which]! * 3);
         counts[which]!++;
       }
+    }
     list.forEach((mesh, w) => {
+      (mesh.instanceMatrix.array as Float32Array).set(places[w]!);
+      (mesh.instanceColor!.array as Float32Array).set(colors[w]!);
+      mesh.instanceMatrix.clearUpdateRanges();
+      mesh.instanceMatrix.addUpdateRange(0, counts[w]! * 16);
+      mesh.instanceColor!.clearUpdateRanges();
+      mesh.instanceColor!.addUpdateRange(0, counts[w]! * 3);
       mesh.count = counts[w]!;
       mesh.visible = mesh.count > 0;
       mesh.instanceMatrix.needsUpdate = true;
       mesh.instanceColor!.needsUpdate = true;
     });
+    if (k.cast) this.version++;
   }
 
   free(): void {

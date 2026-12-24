@@ -30,11 +30,15 @@ export class Surround {
     this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), this.skin));
   }
 
-  /** Made again only when something has visibly changed. */
-  look(zenith: V3, rim: V3, floor: V3, glow: V3, sun: V3, up: V3): THREE.Texture {
+  private madeAt = 0;
+
+  /** Made again only when something has visibly changed, and never more often than every `patience` milliseconds. */
+  look(zenith: V3, rim: V3, floor: V3, glow: V3, sun: V3, up: V3, patience: number): THREE.Texture {
     const round = (v: V3, n: number): string => v.map((x) => Math.round(x * n)).join();
     const key = [round(zenith, 60), round(rim, 40), round(floor, 40), round(glow, 12), round(sun, 14), round(up, 14)].join("/");
-    if (key !== this.key || !this.kept) {
+    const now = performance.now();
+    if (!this.kept || (key !== this.key && now - this.madeAt >= patience)) {
+      this.madeAt = now;
       this.key = key;
       const u = this.skin.uniforms;
       u.uZenith!.value.set(...zenith);

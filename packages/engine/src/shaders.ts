@@ -95,7 +95,7 @@ uniform sampler2D uNight; uniform vec4 uNightAt; uniform float uHasNight;
 uniform sampler2D uClouds; uniform float uHasClouds; uniform vec4 uBox; // west, north, wide, tall
 uniform sampler2D uNoise; uniform vec3 uEast; uniform vec3 uNorth; uniform float uDetail;
 uniform vec3 uAloft;           // straight up at the anchor
-uniform highp sampler2DArray uSoil; uniform vec4 uSoilMean[7]; uniform float uHasSoil; uniform float uThrift; // 1: as few readings as possible
+uniform highp sampler2DArray uSoil; uniform vec4 uSoilMean[7]; uniform float uHasSoil; uniform float uSoilSize; uniform float uThrift; // 1: as few readings as possible
 uniform vec3 uYards[10]; uniform vec4 uRoads[10]; uniform vec3 uWorks; // how many yards and roads, and 1 asphalt / 2 tracks / 3 packed snow
 uniform vec3 uSoilWay;        // relief, own colour, 1 where snow is to be expected
 uniform float uKind;          // 0 bare, 1 with air, 2 cloud tops, 3 ice
@@ -113,7 +113,8 @@ uniform vec4 uVeil;           // colour of a closed cloud deck, and how closed i
 float bright(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 /** Which way a scan leans, its brightness and its warmth, both relative to its own mean: all in one reading. */
 vec4 scan(vec3 at, vec2 dx, vec2 dy){
-  vec4 t = textureGrad(uSoil, at, dx, dy);
+  // while moving one reading must do; the usual way takes up to four at a flat angle
+  vec4 t = uThrift > 0.5 ? textureLod(uSoil, at, 0.25 * log2(max(dot(dx, dx) * dot(dy, dy), 1e-20)) + log2(uSoilSize)) : textureGrad(uSoil, at, dx, dy);
   return vec4(t.rg * 2.0 - 1.0, t.b * t.b * 4.0, t.a * 2.0 - 1.0);
 }
 /** One scan laid on the ground, broken up so that its repeat does not show. Lean in the ground's east and north. */
@@ -215,7 +216,7 @@ void main(){
       }
       float rocky = clamp(steep + (uKind > 0.5 && uKind < 1.5 ? w1 * 0.35 : patches * 0.5), 0.0, 1.0);
       rocky = uThrift > 0.5 ? step(0.5, rocky) : ramp(0.3, 0.7, rocky);
-      if (uThrift > 0.5 && close > 0.6) air = vec3(1.0);
+      if (uThrift > 0.5 && close > 0.93) air = vec3(1.0);
       else { lay(5, q, qx, qy, 1.0, mixer, air, leanAir, 1.0 - rocky); lay(6, q, qx, qy, 1.0, mixer, air, leanAir, rocky); }
       air = mix(vec3(bright(air)), air, 0.25);
       own += air * (1.0 - close) * flat_; lean += leanAir * (1.0 - close) * flat_;
@@ -603,7 +604,7 @@ void main(){
 `;
 
 export const FINISH_FRAG = /* glsl */ `
-varying vec2 vUv; uniform sampler2D tColor; uniform sampler2D tGlow; uniform float uGlow; uniform float uExposure; uniform float uFade;
+varying vec2 vUv; uniform sampler2D tColor; uniform sampler2D tGlow; uniform float uGlow; uniform float uExposure; uniform float uFade; uniform vec2 uTexel; uniform float uCrisp;
 vec3 aces(vec3 v){
   v = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777) * v;
   vec3 a = v * (v + 0.0245786) - 0.000090537, b = v * (0.983729 * v + 0.4329510) + 0.238081;
@@ -611,6 +612,11 @@ vec3 aces(vec3 v){
 }
 void main(){
   vec3 c = texture2D(tColor, vUv).rgb;
+  if (uCrisp > 0.0) { // drawn smaller while moving: win back some sharpness, without halos
+    vec3 l = texture2D(tColor, vUv - vec2(uTexel.x, 0.0)).rgb, r = texture2D(tColor, vUv + vec2(uTexel.x, 0.0)).rgb, d = texture2D(tColor, vUv - vec2(0.0, uTexel.y)).rgb, u = texture2D(tColor, vUv + vec2(0.0, uTexel.y)).rgb;
+    vec3 low = min(c, min(min(l, r), min(d, u))), high = max(c, max(max(l, r), max(d, u)));
+    c = clamp(c + (c - (l + r + d + u) * 0.25) * uCrisp, low, high);
+  }
   if (uGlow > 0.0) c += texture2D(tGlow, vUv).rgb * uGlow;
   c = aces(c * uExposure * 1.55);
   c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
