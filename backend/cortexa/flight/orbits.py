@@ -213,3 +213,32 @@ def aim_for(gm: float, far: np.ndarray, closest: float, inclination: float, pole
     k = np.cross(way, t)
     c = max(-1.0, min(1.0, math.cos(math.radians(inclination)) / slant))
     return b * (c * t + math.sin(math.acos(c)) * (1 if north else -1) * k)  # a point along +t gives a turn forwards about the pole
+
+
+def aim_through(gm: float, far: np.ndarray, closest: float, normal: np.ndarray, energy: float | None = None) -> np.ndarray:
+    """The aiming point that leads to a lowest point, turning about `normal` (a unit vector at right angles to the way in)."""
+    s = float(np.linalg.norm(far))
+    b = closest * math.sqrt(2 * ((s * s / 2 if energy is None else energy) + gm / closest)) / s
+    return b * np.cross(far / s, normal)
+
+
+def sweep(gm: float, energy: float, closest: float, radius: float) -> float:
+    """The angle a craft moves through, seen from the world, from the side it comes from (opposite to `Passing.far`) until it is down to `radius`."""
+    h2 = 2 * closest * closest * (energy + gm / closest)
+    p = h2 / gm
+    e = p / closest - 1
+    if energy > 0:
+        root = math.sqrt(max(e * e - 1, 0.0))
+        way = math.atan2(root, 1.0)  # direction of flight far away, counted from the lowest point
+    else:
+        c = max(-1.0, min(1.0, (p / FAR - 1) / e))
+        way = math.atan2(e + c, math.sqrt(1 - c * c))
+    here = -math.acos(max(-1.0, min(1.0, (p / radius - 1) / e)))
+    return (here - way - math.pi) % (2 * math.pi)
+
+
+def lowest_for(gm: float, energy: float, radius: float, slope: float) -> float:
+    """The lowest point (of an orbit without air) of a craft that comes through `radius` with its path `slope` radians below the horizon."""
+    v = math.sqrt(2 * (energy + gm / radius))
+    p = (radius * v * math.cos(slope)) ** 2 / gm
+    return p / (1 + math.sqrt(max(1 + 2 * energy * p / gm, 0.0)))

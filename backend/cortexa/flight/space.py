@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -49,7 +49,7 @@ class Burn:
     after: float
 
 
-def aim(r: np.ndarray, v: np.ndarray, back: bool, yaw: float) -> np.ndarray:
+def along(r: np.ndarray, v: np.ndarray, back: bool, yaw: float) -> np.ndarray:
     w = v / math.sqrt(v @ v)
     if yaw:
         n = np.cross(r, v)
@@ -66,7 +66,7 @@ def burn(sky: Sky, middle: str, state: np.ndarray, t: float, mass: float, engine
 
     def f(now: float, y: np.ndarray) -> np.ndarray:
         r, v = y[:3], y[3:]
-        w = fixed if fixed is not None else aim(r, v, back, yaw)
+        w = fixed if fixed is not None else along(r, v, back, yaw)
         return np.concatenate([v, pull(sky, middle, now, r) + engine.thrust / (mass - flow * (now - t)) * w])
 
     s = solve_ivp(f, (t, t + max(seconds, 1e-6)), state, method="DOP853", rtol=1e-10, atol=[1e-4] * 3 + [1e-7] * 3, dense_output=True)
@@ -105,6 +105,89 @@ class Leave:
     found: orbits.Passing
     closest_at: float
     rounds: int
+
+
+@dataclass(frozen=True, slots=True)
+class Aim:
+    """How to pass the world the craft is sent to. Either an inclination to its equator, or a place the path is to run over:
+    `place(t)` gives its direction (J2000) at the moment that counts, when the lowest point is reached at `t`. `turn`: 1 forwards
+    about the pole, -1 backwards, 0 the short way from where the craft comes from (for an entry that goes straight down)."""
+
+    closest: float  # from the centre, without air
+    inclination: float = 90.0
+    north: bool = True
+    place: Callable[[float], np.ndarray] | None = None
+    turn: int = -1
+    angle: Callable[[float], float] | None = None  # for an entry: how far beyond the side it comes from it lands, by the energy of its path
+    spread: tuple[float, float] = (0.0, 0.0)  # how much shorter or longer the way through the air can be made, radians
+    found: Callable[[np.ndarray, float], float] | None = None  # no fixed place: told the direction (J2000) in which it comes down and the moment,
+    # it answers how many seconds later the wanted longitude lies there. The inclination then stays as it is, as Apollo's did.
+
+    def moment(self, far: np.ndarray, energy: float, t: float, axis: np.ndarray, least: float = -math.inf) -> float:
+        """The moment nearest to `t` (and not before `least`, if possible) at which the world has turned so that the place lies where the path comes down."""
+        assert self.angle
+        back = -far / np.linalg.norm(far)
+        if self.found:
+            aim = orbits.aim_for(gm("earth"), far, self.closest, self.inclination, axis, self.north, energy)
+            n = np.cross(aim, far)
+            n /= np.linalg.norm(n)
+            swing = self.angle(energy)
+            wait = self.found(math.cos(swing) * back + math.sin(swing) * np.cross(n, back), t)
+            return t + (wait if t + wait >= least else wait + 0.99727 * DAY)
+        assert self.place
+        times = t + np.linspace(-0.54, 1.02, 157) * DAY
+        high = np.array([back @ self.place(float(x)) for x in times])
+        middle = self.angle(energy)
+
+        def rank(x: float) -> tuple[bool, bool, float]:
+            """With the turning of the world rather than against it: that makes the entry slower."""
+            assert self.place
+            return x < least, bool(np.cross(back, self.place(x)) @ axis < 0), abs(x - t)
+
+        extra = sorted({0.0, *np.linspace(self.spread[0], self.spread[1], 34).tolist()}, key=abs)
+        for more in extra:
+            want = math.cos(middle + more)
+            best = None
+            f = high - want
+            for i in np.nonzero(f[:-1] * f[1:] <= 0)[0]:
+                a, b, fa = float(times[i]), float(times[i + 1]), f[i]
+                for _ in range(30):
+                    c = (a + b) / 2
+                    if (back @ self.place(c) - want) * fa > 0:
+                        a = c
+                    else:
+                        b = c
+                if best is None or rank(a) < rank(best):
+                    best = a
+            if best is not None:
+                return best
+        tilt = math.degrees(math.asin(float(back @ axis)))
+        swings = [math.degrees(middle + x) for x in self.spread]
+        # the greatest circles around the side it comes from decide which latitudes the turning world brings under the path
+        lats = [q for w in np.linspace(swings[0], swings[1], 60) for q in (math.degrees(math.asin(math.sin(math.radians(tilt + w)))), math.degrees(math.asin(math.sin(math.radians(tilt - w)))))]
+        raise Beyond(min(lats), max(lats))
+
+    def point(self, gm_: float, far: np.ndarray, axis: np.ndarray, t: float, energy: float | None = None) -> np.ndarray:
+        if self.place is None:
+            return orbits.aim_for(gm_, far, self.closest, self.inclination, axis, self.north, energy)
+        n = np.cross(-far, self.place(t))
+        n /= np.linalg.norm(n)
+        if self.turn and (n @ axis) * self.turn < 0:
+            n = -n
+        return orbits.aim_through(gm_, far, self.closest, n, energy)
+
+
+class Beyond(CortexaError):
+    """The place lies outside the belt that can be reached by coming straight down."""
+
+    def __init__(self, low: float, high: float) -> None:
+        super().__init__("On this arrival the craft cannot come straight down there: the turning of the world does not bring the place under its path. "
+                         f"Places between {_lat(low)} and {_lat(high)} can be reached. Go into orbit first, or choose another travel time.")
+        self.low, self.high = low, high
+
+
+def _lat(x: float) -> str:
+    return f"{abs(x):.0f}° {'north' if x >= 0 else 'south'}"
 
 
 Start = Callable[[float], tuple[float, np.ndarray]]  # delay -> moment and state (J2000 about the world left) of the parking orbit
@@ -153,7 +236,7 @@ def _solve(run: Callable[[np.ndarray], np.ndarray], x: np.ndarray, steps: np.nda
 
 
 def leave(sky: Sky, world: str, target: str, start: Start, mass: float, engine: Engine, guess: tuple[float, float, float, float], arrive: float, *,
-          closest: float, inclination: float, north: bool, ground: bool, craft: Craft | None = None, draft_only: bool = False,
+          aim: Aim, ground: bool, craft: Craft | None = None, draft_only: bool = False,
           straight: bool = False) -> Leave | np.ndarray:
     """From a parking orbit around `world` past `target`, whose lowest point is reached at the moment `arrive`.
 
@@ -161,13 +244,19 @@ def leave(sky: Sky, world: str, target: str, start: Start, mass: float, engine: 
     already stands, the push is turned sideways instead. `straight` skips the draft without the pull of the target."""
     delay0, coast0, speed0, yaw0 = guess
     free = 0 if ground else 3
+    stay = None if ground else _parked(sky, world, *start(delay0), coast0)
 
     def flight(x: np.ndarray, until: float, gravity: bool, grain: float = 1e-11, detail: int | None = 8) -> tuple[Leg, Burn, list[Leg], float]:
         delay, yaw = (x[0], 0.0) if ground else (delay0, x[0])
         t, state = start(delay)
         if x[1] <= 0:
             raise CortexaError("The burn would come before the parking orbit is reached.")
-        park = fly(sky, world, state, t, t + x[1], change=False, fine=1e-10, detail=detail)[-1]
+        if stay is not None and t + x[1] <= stay.times[-1]:
+            assert stay.solution
+            cut = stay.times < t + x[1]
+            park = Leg(world, np.append(stay.times[cut], t + x[1]), np.vstack([stay.states[cut], stay.solution(t + x[1])]), stay.solution)
+        else:
+            park = fly(sky, world, state, t, t + x[1], change=False, fine=1e-10, detail=detail)[-1]
         b = burn(sky, world, park.states[-1], t + x[1], mass, engine, x[2], yaw=yaw)
         way = fly(sky, world, b.leg.states[-1], t + x[1] + b.seconds, until, craft=craft, without=() if gravity else (target,), fine=grain, detail=detail, until_low=target)
         return park, b, way, t
@@ -180,7 +269,7 @@ def leave(sky: Sky, world: str, target: str, start: Start, mass: float, engine: 
         _, _, way, _ = flight(x, arrive, False, 1e-9, 4)
         s = about(sky, way, target, arrive)
         far = s[3:]
-        goal = orbits.aim_for(g, far, closest, inclination, axis, north)
+        goal = aim.point(g, far, axis, arrive)
         return s[:3] - goal
 
     def fine(x: np.ndarray) -> np.ndarray:
@@ -193,7 +282,7 @@ def leave(sky: Sky, world: str, target: str, start: Start, mass: float, engine: 
         assert last.solution
         s = last.solution(t)
         p = orbits.passing(g, s[:3], s[3:], axis)
-        goal = orbits.aim_for(g, p.far, closest, inclination, axis, north, p.energy)
+        goal = aim.point(g, p.far, axis, t, p.energy)
         w = p.far / np.linalg.norm(p.far)
         side = np.cross(w, axis)
         side /= np.linalg.norm(side)
@@ -206,10 +295,10 @@ def leave(sky: Sky, world: str, target: str, start: Start, mass: float, engine: 
     most = np.array([2400.0 if ground else 0.35, 900.0, 250.0])
     if draft_only:
         return _solve(rough, x, steps, np.array([1.0, 1.0, 1.0]) * big / 300, most)[0]
-    # a few minutes sooner or later do not matter
+    # A few minutes sooner or later do not matter: the world turns by a degree in four minutes, and the craft steers over ten.
     if world == "mars":
         x, _ = _solve(rough, x, steps, np.array([1.0, 1.0, 1.0]) * big / 300, most)
-    x, b = _solve(fine, x, steps / 10, np.array([200.0, 200.0, 2e6]), most / 5)
+    x, b = _solve(fine, x, steps / 10, np.array([200.0, 200.0, 2e6 if aim.angle is None else 5e5]), most / 5)
     park, bb, way, _ = flight(x, arrive + 0.5 * DAY, True)
     last = way[-1]
     t = last.marks["lowest"][0] if last.marks["lowest"] else float(last.times[-1])
@@ -217,6 +306,11 @@ def leave(sky: Sky, world: str, target: str, start: Start, mass: float, engine: 
     s = last.solution(t)
     p = orbits.passing(g, s[:3], s[3:], axis)
     return Leave(x[0] if ground else delay0, x[1], x[2], 0.0 if free == 0 else x[0], park, bb, way, p, t, b)
+
+
+def _parked(sky: Sky, world: str, t: float, state: np.ndarray, coast: float) -> Leg:
+    """The parking orbit, summed up once for all tries, a little beyond the expected moment of the burn."""
+    return fly(sky, world, state, t, t + coast + 3600.0, change=False, fine=1e-10, detail=12)[-1]
 
 
 # -- first drafts --------------------------------------------------------------------------------------------------------------
@@ -294,7 +388,7 @@ def _best(sky: Sky, target: str, start: Start, mass: float, engine: Engine, gues
     raise why or CortexaError("No way there was found.")
 
 
-def to_moon(sky: Sky, start: Start, mass: float, engine: Engine, *, days: float, closest: float, inclination: float = 90.0, north: bool = True,
+def to_moon(sky: Sky, start: Start, mass: float, engine: Engine, *, days: float, aim: Aim,
             ground: bool = True, craft: Craft | None = None, rest: float = 900.0) -> Leave:
     """From a parking orbit around Earth to the lowest point above the Moon, `days` after the burn."""
     t0, s = start(0.0)
@@ -313,10 +407,10 @@ def to_moon(sky: Sky, start: Start, mass: float, engine: Engine, *, days: float,
             pick = min(options, key=lambda o: abs((o[0] - around * DAY + DAY / 2) % DAY - DAY / 2))
             arrive = start(pick[0])[0] + pick[1] + days * DAY
         guesses.append((pick, arrive))
-    return _best(sky, "moon", start, mass, engine, guesses if ground else guesses[:1], closest=closest, inclination=inclination, north=north, ground=ground, craft=craft)
+    return _best(sky, "moon", start, mass, engine, guesses if ground else guesses[:1], aim=aim, ground=ground, craft=craft)
 
 
-def to_mars(sky: Sky, start: Start, mass: float, engine: Engine, *, days: float, closest: float, inclination: float = 90.0, north: bool = True,
+def to_mars(sky: Sky, start: Start, mass: float, engine: Engine, *, days: float, aim: Aim,
             ground: bool = True, craft: Craft | None = None, rest: float = 900.0) -> Leave:
     t0, s = start(0.0)
     r0 = float(np.linalg.norm(s[:3]))
@@ -326,7 +420,12 @@ def to_mars(sky: Sky, start: Start, mass: float, engine: Engine, *, days: float,
         for _ in range(2):
             arrive = leave_at + days * DAY
             a, b = sky.state("earth", "sun", leave_at), sky.state("mars", "sun", arrive)
-            v1, _ = orbits.lambert(gm("sun"), a[:3], b[:3], np.array([days * DAY]))
+            v1, v2 = orbits.lambert(gm("sun"), a[:3], b[:3], np.array([arrive - leave_at]))
+            if aim.angle and np.isfinite(v2).all():
+                come = v2[0] - b[3:]
+                arrive = aim.moment(come, float(come @ come) / 2, arrive, pole(sky, "mars", arrive))
+                b = sky.state("mars", "sun", arrive)
+                v1, _ = orbits.lambert(gm("sun"), a[:3], b[:3], np.array([arrive - leave_at]))
             far = v1[0] - a[3:]
             if not np.isfinite(far).all():
                 raise CortexaError("No path to Mars takes that many days.")
@@ -337,10 +436,10 @@ def to_mars(sky: Sky, start: Start, mass: float, engine: Engine, *, days: float,
             options = draft(sky, "earth", start, mass, engine, far / math.sqrt(s2), angle, low, ground=ground, rest=rest)
             pick = min(options, key=lambda o: abs((o[0] - around * DAY + DAY / 2) % DAY - DAY / 2))
             leave_at = start(pick[0])[0] + pick[1]
-        guesses.append((pick, leave_at + days * DAY))
+        guesses.append((pick, arrive if aim.angle else leave_at + days * DAY))
         if not ground:
             break
-    return _best(sky, "mars", start, mass, engine, guesses, closest=closest, inclination=inclination, north=north, ground=ground, craft=craft)
+    return _best(sky, "mars", start, mass, engine, guesses, aim=aim, ground=ground, craft=craft)
 
 
 # -- arriving ------------------------------------------------------------------------------------------------------------------
@@ -386,6 +485,26 @@ def capture(sky: Sky, world: str, way: Leg, when: float, mass: float, engine: En
     return _push(sky, world, lambda t: way.solution(t), when, mass, engine, speed, back=True, miss=miss)  # type: ignore[misc]
 
 
+def sinking(world: str, low: float, fast: float, high: float, mass: float, engine: Engine) -> tuple[float, float]:
+    """How long the braking takes and how much deeper the near end of the orbit then lies, for a craft that comes from far away with the
+    speed `fast` and passes at `low`. Ball-shaped world; it is only used to aim higher from the start."""
+    g = gm(world)
+    v = math.sqrt(fast**2 + 2 * g / low)
+    speed = v - math.sqrt(2 * g * (1 / low - 1 / (low + high)))
+    seconds = engine.seconds(mass, speed)
+
+    def f(t: float, y: np.ndarray, push: float) -> list[float]:
+        r3 = math.hypot(y[0], y[1]) ** 3
+        w = math.hypot(y[2], y[3])
+        a = push * engine.thrust / (mass - engine.flow * t) / w
+        return [y[2], y[3], -g * y[0] / r3 - a * y[2], -g * y[1] / r3 - a * y[3]]
+
+    back = solve_ivp(f, (0, -seconds / 2), [low, 0, 0, v], args=(0.0,), rtol=1e-8, atol=1e-2).y[:, -1]
+    y = solve_ivp(f, (0, seconds), back, args=(1.0,), rtol=1e-8, atol=1e-2).y[:, -1]
+    p = path(g, np.array([y[0], y[1], 0.0]), np.array([y[2], y[3], 0.0]), np.array([0, 0, 1.0]))
+    return seconds, low - p["low"]
+
+
 def shape(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine: Engine, other: float, *, at: str = "lowest", after: float = 0.0) -> tuple[Leg, Burn]:
     """At the next lowest (or highest) point: a burn that moves the opposite end of the orbit to the distance `other`."""
     g = gm(world)
@@ -424,7 +543,7 @@ def _slant(direction: np.ndarray, axis: np.ndarray, inclination: float, north: b
     return c * k + math.sqrt(1 - c * c) * (-1 if north else 1) * np.cross(direction, k)  # the same "north" as in orbits.aim_for
 
 
-def home(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine: Engine, *, days: float, closest: float, inclination: float,
+def home(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine: Engine, *, days: float, aim: Aim,
          rest: float = 600.0, search: float = 0.0, craft: Craft | None = None) -> Leave:
     """From an orbit around the Moon or Mars back to Earth, `days` long. `search`: the craft may wait up to this many seconds for the
     orbit to point the right way."""
@@ -442,13 +561,13 @@ def home(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine:
             if world == "moon":
                 m = sky.state("moon", "earth", start)
                 far = float(np.linalg.norm(m[:3]))
-                got = orbits.reach(gm("earth"), closest, far, days * DAY)
+                got = orbits.reach(gm("earth"), aim.closest, far, days * DAY)
                 if got is None:
                     raise CortexaError("The way home from the Moon takes less time than that.")
                 low, _ = got
-                side = closest * low / far
-                down = math.sqrt(max(low**2 - 2 * gm("earth") * (1 / closest - 1 / far) - side**2, 0.0))
-                n = _slant(m[:3] / far, axis, inclination, north)
+                side = aim.closest * low / far
+                down = math.sqrt(max(low**2 - 2 * gm("earth") * (1 / aim.closest - 1 / far) - side**2, 0.0))
+                n = _slant(m[:3] / far, axis, aim.inclination, north)
                 v_far = -down * m[:3] / far + side * np.cross(n, m[:3] / far) - m[3:]
             else:
                 a, b = sky.state(world, "sun", start), sky.state("earth", "sun", arrive)
@@ -469,9 +588,27 @@ def home(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine:
     coast = when - t - engine.seconds(mass, size) / 2
     if coast < 60:
         coast += turn
-    got = leave(sky, world, "earth", lambda _d: (t, state), mass, engine, (0.0, coast, size, yaw), when + days * DAY, closest=closest,
-                inclination=inclination, north=n_ > 0, ground=False, craft=craft, straight=world != "mars")
+    free = replace(aim, north=n_ > 0, place=None, angle=None)
+    arrive = when + days * DAY
+    if aim.angle and world == "mars":  # the side it comes from is known before the flight is calculated
+        a, b = sky.state(world, "sun", when), sky.state("earth", "sun", arrive)
+        _, v2 = orbits.lambert(gm("sun"), a[:3], b[:3], np.array([days * DAY]))
+        come = v2[0] - b[3:]
+        free = replace(aim, north=n_ > 0)
+        arrive = free.moment(come, float(come @ come) / 2, arrive, axis)
+    got = leave(sky, world, "earth", lambda _d: (t, state), mass, engine, (0.0, coast, size, yaw), arrive, aim=free, ground=False, craft=craft, straight=world != "mars")
     assert isinstance(got, Leave)
+    if aim.found:
+        aim = replace(aim, north=n_ > 0)
+    if aim.angle and world != "mars":
+        for _ in range(3):  # each time the arrival is moved, the craft comes from a slightly different side
+            new = aim.moment(got.found.far, got.found.energy, got.closest_at, axis, got.closest_at - got.coast)
+            shift = new - got.closest_at
+            turns = round(shift / turn) if got.coast + round(shift / turn) * turn > 60 else 0  # start whole turns sooner or later: the way home stays as long as wanted
+            got = leave(sky, world, "earth", lambda _d: (t, state), mass, engine, (0.0, got.coast + turns * turn, got.speed, got.yaw), new, aim=aim, ground=False, craft=craft)
+            assert isinstance(got, Leave)
+            if abs(shift) < 300:
+                break
     return got
 
 

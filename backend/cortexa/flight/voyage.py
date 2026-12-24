@@ -1,0 +1,946 @@
+"""One craft from the pad to its last place: launch, coast, burns, arrival, landing, stay, start and return, in one unbroken sum.
+
+There is one clock, one state and one ledger of propellant. A step can only use what the steps before it left over. If something
+does not suffice, the flight ends there, and it is said how much was missing.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
+from typing import Any
+
+import numpy as np
+
+from cortexa.astro.service import Astronomy
+from cortexa.core.errors import CortexaError
+from cortexa.flight import coast, orbits, space
+from cortexa.flight.ascent import SHAPE, SPIN, Climb, Goal, Pad, climb
+from cortexa.flight.coast import RADIUS, Craft, Leg
+from cortexa.flight.craft import BACK, Part, entry, rockets
+from cortexa.flight.landing import APOLLO, TOP, Descent, Fall, Gate, brake, layers, settle, sides, spot, steer, through, zero
+from cortexa.flight.meet import Meeting, meet, normal
+from cortexa.flight.sky import FRAMES, Sky, gm
+from cortexa.flight.vehicle import G0, Stage, Vehicle
+
+DAY = 86400.0
+NAMES = {"earth": "the Earth", "moon": "the Moon", "mars": "Mars"}
+LOW = {"earth": 200e3, "moon": 100e3, "mars": 250e3}
+FLOWN = {"earth": 20.5, "mars": 10.1}  # degrees flown from the top of the air to the ground
+RECOVERY = -165.0  # degrees east: open sea in the middle of the Pacific, between 50° north and 50° south
+SPREAD = {"earth": (-5.5, 11.0), "mars": (-1.5, 1.5)}  # and how much shorter or longer steering can make it
+Tick = Callable[[float, str], None]
+
+
+class Short(CortexaError):
+    """A part has less propellant than a step needs."""
+
+    def __init__(self, part: str, what: str, need: float, have: float, speed: float) -> None:
+        super().__init__(f"{what} needs {speed:,.0f} m/s. {part} would have to burn {need:,.0f} kg for it and has {max(have, 0):,.0f} kg: {need - have:,.0f} kg are missing.")
+        self.part, self.need, self.have, self.speed = part, need, have, speed
+
+
+@dataclass(slots=True)
+class Voyage:
+    """What came out. `stretches` are the pieces of the path; `ledger` tells who burnt what and why; `others` are craft that waited."""
+
+    lift_off: float = 0.0  # seconds after the frozen moment
+    stretches: list[dict[str, Any]] = field(default_factory=list)
+    events: list[dict[str, Any]] = field(default_factory=list)
+    ledger: list[dict[str, Any]] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    others: list[dict[str, Any]] = field(default_factory=list)
+    climb: Climb | None = None
+    rocket: Vehicle | None = None
+    pad: Pad | None = None
+    ok: bool = True
+    why: str = ""
+    kind: str = ""  # "short", "path", "lift", "limit"
+    marks: dict[str, Any] = field(default_factory=dict)
+
+
+def site_way(sky: Sky, site: Pad) -> Callable[[float], np.ndarray]:
+    way = site.place / np.linalg.norm(site.place)
+    return lambda t: sky.turn(FRAMES[site.world], t).T @ way
+
+
+class Pilot:
+    """Carries a craft through the steps of a plan."""
+
+    def __init__(self, astro: Astronomy, start: float, days: float, tick: Tick = lambda _a, _b: None) -> None:
+        self.sky = Sky(astro, start, days * DAY)
+        self.tick = tick
+        self.out = Voyage()
+        self.stack: list[Part] = []
+        self.t = 0.0  # of the sky; lift-off is at self.out.lift_off
+        self.world = "earth"
+        self.state = np.zeros(6)  # about self.world, J2000
+        self.ground: Pad | None = None  # standing there
+        self.fresh: Callable[[float], tuple[float, np.ndarray]] | None = None  # just launched: the hour of launch is still free
+        self.delays = np.zeros(1)  # the hours that may be chosen
+        self.way: Leg | None = None  # the last piece of a transfer, past its lowest point
+        self.waiting: dict[str, dict[str, Any]] = {}
+        self.goal: Pad | None = None  # where a return is aimed at
+
+    # -- the ledger ----------------------------------------------------------------------------------------------------------------
+    @property
+    def mass(self) -> float:
+        return sum(p.mass for p in self.stack)
+
+    def note(self, kind: str, what: str, t: float | None = None, **more: Any) -> None:
+        self.out.events.append({"t": round((self.t if t is None else t) - self.out.lift_off, 2), "kind": kind, "what": what, **more})
+
+    def drop(self, part: Part, why: str = "") -> None:
+        self.stack.remove(part)
+        self.note("drop", f"{part.name} is left behind{why}.", name=part.name, mass_kg=round(part.mass, 1))
+
+    def who(self, speed: float, what: str) -> Part:
+        """The lowest part that can do this burn alone. What stands below it has done its work and is dropped."""
+        if not any(p.works for p in self.stack):
+            raise CortexaError(f"{what}: nothing on board has an engine with propellant.")
+        for i, p in enumerate(self.stack):
+            above = sum(q.mass for q in self.stack[i + 1:])
+            if p.works and p.speed(above) >= speed:
+                for q in self.stack[:i]:
+                    self.drop(q)
+                return p
+        best = max((p for p in self.stack if p.works), key=lambda p: p.speed(sum(q.mass for q in self.stack[self.stack.index(p) + 1:])))
+        whole = best.mass + sum(q.mass for q in self.stack[self.stack.index(best) + 1:])
+        raise Short(best.name, what, whole * (1 - math.exp(-speed / (best.isp * G0))), best.left, speed)
+
+    def pay(self, part: Part, what: str, speed: float, burnt: float, seconds: float, t: float) -> None:
+        self.out.ledger.append({"what": what, "part": part.name, "speed_ms": round(speed, 1), "burnt_kg": round(burnt, 1), "seconds": round(seconds, 1), "t": round(t - self.out.lift_off, 1),
+                                "left_kg": round(part.left - burnt, 1), "mass_kg": round(self.mass - burnt, 1), "spare_ms": 0.0})
+        if burnt > part.left + 0.5:
+            self.out.ledger.pop()
+            raise Short(part.name, what, burnt, part.left, speed)
+        part.used += burnt
+        self.out.ledger[-1]["spare_ms"] = round(part.speed(sum(q.mass for q in self.stack[self.stack.index(part) + 1:])), 1)
+
+    def burnt(self, part: Part, what: str, b: space.Burn) -> None:
+        t = float(b.leg.times[0])
+        self.pay(part, what, b.speed, b.before - b.after, b.seconds, t)
+        self.note("burn", f"{what}: {part.name} fires for {_time(b.seconds)} and changes the speed by {b.speed:,.0f} m/s.", t, seconds=round(b.seconds, 1), speed=round(b.speed, 1), part=part.name)
+
+    # -- the drawing ------------------------------------------------------------------------------------------------------------------
+    def draw(self, leg: Leg, kind: str, name: str, most: int = 2600) -> None:
+        """A piece of free path or a burn, as points close enough together that straight lines look round."""
+        assert leg.solution
+        times: list[float] = [float(leg.times[0])]
+        for a, b, x, y in zip(leg.times[:-1], leg.times[1:], leg.states[:-1], leg.states[1:], strict=True):
+            c = max(-1.0, min(1.0, float(x[:3] @ y[:3]) / float(np.linalg.norm(x[:3]) * np.linalg.norm(y[:3]))))
+            d = max(-1.0, min(1.0, float(x[3:6] @ y[3:6]) / float(np.linalg.norm(x[3:6]) * np.linalg.norm(y[3:6]))))
+            n = max(1, int(math.degrees(max(math.acos(c), math.acos(d))) / 2.5))
+            times += list(np.linspace(a, b, n + 1)[1:])
+        if len(times) > most:
+            times = list(np.interp(np.linspace(0, len(times) - 1, most), np.arange(len(times)), times))
+        s = np.array([leg.solution(t)[:6] for t in times])
+        fine = 0 if float(np.abs(s[:, :3]).max()) > 1e9 else 1
+        self.out.stretches.append({"world": leg.middle, "frame": "stars", "kind": kind, "name": name, "t": np.round(np.array(times) - self.out.lift_off, 2).tolist(),
+                                   "path": np.round(s[:, :3], fine).tolist(), "speed": np.round(np.linalg.norm(s[:, 3:], axis=1), 1).tolist(), "mass": round(self.mass, 1)})
+
+    def fixed(self, state: np.ndarray, t: float, world: str) -> np.ndarray:
+        """The state in the frame that turns with the world."""
+        m = self.sky.turn(FRAMES[world], t)
+        r = m @ state[:3]
+        return np.concatenate([r, m @ state[3:6] - np.cross([0, 0, SPIN[world]], r)])
+
+    def free(self, state: np.ndarray, t: float, world: str) -> np.ndarray:
+        m = self.sky.turn(FRAMES[world], t)
+        return np.concatenate([m.T @ state[:3], m.T @ (state[3:6] + np.cross([0, 0, SPIN[world]], state[:3]))])
+
+    def orbit(self) -> dict[str, float]:
+        p = space.path(gm(self.world), self.state[:3], self.state[3:], space.pole(self.sky, self.world, self.t))
+        r = SHAPE[self.world][0]
+        return {"low_m": round(p["low"] - r, 0), "high_m": round(p["high"] - r, 0) if math.isfinite(p["high"]) else -1.0, "inclination_deg": round(p["inclination"], 2), "period_s": round(p["period"], 0)}
+
+    # -- steps ------------------------------------------------------------------------------------------------------------------------
+    def launch(self, rocket: Vehicle, pad: Pad, craft: list[Part], goal: Goal, *, again: bool = True) -> None:
+        """From the ground into an orbit. What is left in the last stage stays on the ledger."""
+        self.tick(0.05, "Climbing to orbit")
+        self.out.rocket, self.out.pad = rocket, pad
+        load = sum(p.mass for p in craft) if craft else rocket.payload
+        rocket = replace(rocket, payload=load)
+        self.out.rocket = rocket
+        c = climb(rocket, pad, goal, again=again)
+        self.out.climb = c
+        if c.state is None or not c.ok:
+            self.out.ok, self.out.why, self.out.kind = False, c.why, c.kind or "path"
+            if c.state is None:
+                return
+        last = rocket.last
+        top = Part(last.name, last.dry * last.count + (last.propellant - last.usable) * last.count, 0.0, last.thrust * last.count, last.isp, from_rocket=True, basis=last.basis)
+        carried = load + (rocket.fairing if not any(e["kind"] == "fairing off" for e in c.events) else 0.0)
+        top.propellant = max(c.mass - carried - top.dry, 0.0)
+        self.stack = [top, *craft] if craft else [top, Part("Cargo", load)]
+        self.world, w = pad.world, np.array([0.0, 0.0, SPIN[pad.world]])
+        assert c.state is not None
+        frozen = c.state  # the frame of the ground as it stood at lift-off
+        del w
+
+        def start(delay: float) -> tuple[float, np.ndarray]:
+            m = self.sky.turn(FRAMES[pad.world], delay)
+            return delay + c.end, np.concatenate([m.T @ frozen[:3], m.T @ frozen[3:]])
+
+        self.t, self.state = start(0.0)
+        self.fresh = start
+        self.round = c.second
+        if not c.ok:
+            return
+        self.note("orbit", "The engine stops: orbit is reached.", c.end)
+        if c.second > 0.5:
+            self._round_off(top, SHAPE[pad.world][0] + goal.height, start)
+
+    def _round_off(self, part: Part, height: float, start: Callable[[float], tuple[float, np.ndarray]]) -> None:
+        """The second burn of the last stage, at the highest point of the first orbit."""
+        t, s = start(0.0)
+        way, b = space.shape(self.sky, self.world, s, t, self.mass, part.engine, height, at="highest", after=-250.0)
+        cut = float(b.leg.times[-1])
+        end = b.leg.states[-1]
+
+        def later(delay: float) -> tuple[float, np.ndarray]:
+            turn = self.sky.turn(FRAMES[self.world], delay).T @ self.sky.turn(FRAMES[self.world], 0.0)
+            return cut + delay, np.concatenate([turn @ end[:3], turn @ end[3:6]])
+
+        self.half = (part, way, b)
+        self.burnt(part, "Rounding off the orbit", b)
+        self.t, self.state, self.fresh = cut, end[:6], later
+        self.draw(way, "coast", "Coasting up to the full height")
+        self.draw(b.leg, "burn", "Rounding off the orbit")
+
+    def _launch_at(self, delay: float) -> None:
+        """The moment of launch is now known: everything drawn so far turns with the world."""
+        if not delay:
+            return
+        turn = self.sky.turn(FRAMES["earth"], delay).T @ self.sky.turn(FRAMES["earth"], 0.0)
+        for s in self.out.stretches:
+            if s["frame"] == "stars":
+                s["path"] = np.round(np.array(s["path"]) @ turn.T, 1).tolist()
+        self.out.lift_off = delay
+
+    def leave(self, target: str, *, days: float, height: float = 0.0, inclination: float = 90.0, site: Pad | None = None, straight_down: bool = False,
+              stay: bool = True, high: float | None = None) -> None:
+        """To the Moon or Mars. With `site` the path is laid over that place; `straight_down`: into the air of Mars without an orbit.
+        `stay`: the craft will brake there, into an orbit whose far side is `high`."""
+        self.world_needs("earth")
+        g, r = gm("earth"), float(np.linalg.norm(self.state[:3]))
+        name = NAMES[target]
+        self.tick(0.25, f"Finding the way to {name}")
+        if target == "moon":
+            far = float(np.linalg.norm(self.sky.relative("moon", "earth", self.t + days * DAY)))
+            found = orbits.reach(g, r, far, days * DAY)
+            if found is None:
+                raise CortexaError("That is too slow for the way to the Moon.")
+            about, fast = found[0] - math.sqrt(g / r), 850.0
+        else:
+            a, b = self.sky.state("earth", "sun", self.t), self.sky.state("mars", "sun", self.t + days * DAY)
+            v1, v2 = orbits.lambert(gm("sun"), a[:3], b[:3], np.array([days * DAY]))
+            s = v1[0] - a[3:]
+            fast = float(np.linalg.norm(v2[0] - b[3:]))
+            if not np.isfinite(s).all():
+                raise CortexaError("No path to Mars takes that many days.")
+            about = math.sqrt(float(s @ s) + 2 * g / r) - math.sqrt(g / r)
+        what = f"Leaving for {name}"
+        part = self.who(about, what)
+        height = height or LOW[target]
+        if stay and not straight_down:
+            height += self._higher(target, height, high, fast, part)
+        aim = self._aim(target, height, inclination, site, straight_down)
+        free = self.fresh
+        go = space.to_moon if target == "moon" else space.to_mars
+        L = go(self.sky, free or (lambda _d: (self.t, self.state)), self.mass, part.engine, days=days, aim=aim, ground=free is not None)
+        if free:
+            self._launch_at(L.delay)
+        self.fresh = None
+        self.draw(L.park, "coast", "Once more round the Earth")
+        self.burnt(part, what, L.burn)
+        self.draw(L.burn.leg, "burn", what)
+        for leg in L.way:
+            if leg is L.way[-1]:
+                leg = _until(leg, L.closest_at)
+            self.draw(leg, "coast", f"On the way to {name}")
+        self.t = L.closest_at
+        way = L.way[-1]
+        assert way.solution
+        self.world, self.state, self.way = target, way.solution(self.t)[:6], way
+        self.out.marks["passing"] = {"closest_m": round(L.found.closest - SHAPE[target][0], 0), "arrival_ms": round(float(np.linalg.norm(L.found.far)), 1), "days": round((self.t - L.burn.leg.times[-1]) / DAY, 3)}
+        if part.from_rocket:
+            self.drop(part, ": it has done its part and flies on alone")
+
+    def world_needs(self, world: str) -> None:
+        if self.ground:
+            raise CortexaError("The craft stands on the ground: it must take off first.")
+        if self.world != world:
+            raise CortexaError(f"The craft is at {NAMES[self.world]}, not at {NAMES[world]}.")
+
+    def _aim(self, target: str, height: float, inclination: float, site: Pad | None, straight_down: bool) -> space.Aim:
+        if straight_down:
+            assert site
+            return self._down(target, site)
+        radius = SHAPE[target][0] + height
+        if site:
+            way = site_way(self.sky, site)
+            return space.Aim(radius, place=lambda t: way(t + 14400.0), turn=-1 if target == "moon" else 1)
+        return space.Aim(radius, inclination)
+
+    def _higher(self, target: str, height: float, high: float | None, fast: float, gone: Part) -> float:
+        """How much higher than `height` to pass, because the orbit sinks during a long burn."""
+        stack = [p for p in self.stack if p is not gone] if gone.from_rocket else self.stack
+        base = SHAPE[target][0]
+        x = 0.0
+        for _ in range(4):
+            x = self._braking(target, height + x, high, fast, stack)[2] if stack else 0.0
+        return x if x > 0.002 * base else 0.0
+
+    def _down(self, world: str, site: Pad | None) -> space.Aim:
+        """Aiming an entry: the lowest point follows from the slope at the top of the air; the arrival hour from where the place then is."""
+        shell = self._shell(world)
+        e = entry(world, shell, shell.mass + sum(p.mass for p in self.stack[self.stack.index(shell) + 1:]))
+        top = RADIUS[world] + TOP[world]
+        g = gm(world)
+        flown = {"angle": math.radians(FLOWN[world]), "seconds": 420.0 if world == "mars" else 900.0}
+        way = site_way(self.sky, site) if site else None
+        first = 4.5e6 if world == "mars" else -1.05e6  # energy of a usual arrival, for the first guess of the lowest point
+        slope = math.radians(-e.slope)
+
+        def angle(energy: float) -> float:
+            return orbits.sweep(g, energy, orbits.lowest_for(g, energy, top, slope), top) + flown["angle"]
+
+        return space.Aim(orbits.lowest_for(g, first, top, slope), place=(lambda t: way(t + flown["seconds"] - 100.0)) if way else None, turn=0, angle=angle, spread=tuple(math.radians(x) for x in SPREAD[world]))  # type: ignore[arg-type]
+
+    def _shell(self, world: str) -> Part:
+        want = "cone" if world == "mars" else "capsule"
+        p = next((p for p in self.stack if p.shell == want), None)
+        if p is None:
+            raise CortexaError(f"Nothing on board can enter the air of {NAMES[world]}: a part with a {'blunt cone' if want == 'cone' else 'capsule'} is needed.")
+        return p
+
+    def _braking(self, world: str, height: float, high: float | None, fast: float, stack: list[Part]) -> tuple[Part, float, float]:
+        """Which part brakes, into which far side (from the centre), and how much higher the craft must pass so that the near end of
+        the orbit ends at `height`. A weak engine first goes into a long orbit, as the probes at Mars did, and lowers it later."""
+        base, g = SHAPE[world][0], gm(world)
+        low = base + height
+        fars = [base + high] if high else [base + x for x in (max(height + 200e3, 300e3), 2e6, 5e6, 10e6, *((20e6, 45e6, 80e6) if world == "mars" else ()))]
+        v = math.sqrt(fast**2 + 2 * g / low)
+        best: tuple[Part, float, float] | None = None
+        for far in fars:
+            speed = v - math.sqrt(2 * g * (1 / low - 1 / (low + far)))
+            for i, p in enumerate(stack):
+                whole = p.mass + sum(q.mass for q in stack[i + 1:])
+                if not p.works or p.speed(whole - p.mass) < speed:
+                    continue
+                seconds, sink = space.sinking(world, low, fast, far, whole, p.engine)
+                if best is None or sink < best[2]:
+                    best = p, far, sink
+                if seconds < 900 and sink < 0.05 * low:
+                    return p, far, sink
+                break
+        if best is None:  # nothing on board suffices: the arrival itself will say how much is missing
+            p = max((p for p in stack if p.works), key=lambda p: p.left, default=stack[-1])
+            return p, fars[-1], 0.0
+        return best
+
+    def stop(self, *, height: float | None = None, high: float | None = None) -> None:
+        """Braking into orbit at the lowest point. A round orbit takes two or more burns, as those of Apollo, Chang'e and the Mars
+        probes: the first leaves the far side high, the others bring it down."""
+        world, name = self.world, NAMES[self.world]
+        self.tick(0.5, f"Going into orbit around {name}")
+        if self.way is None:
+            raise CortexaError(f"The craft is not arriving at {name}.")
+        base, g = SHAPE[world][0], gm(world)
+        r = float(np.linalg.norm(self.state[:3]))
+        height = height or r - base
+        fast = math.sqrt(max(float(self.state[3:] @ self.state[3:]) - 2 * g / r, 0.0))
+        _, far, _ = self._braking(world, height, high, fast, self.stack)
+        speed = float(np.linalg.norm(self.state[3:])) - math.sqrt(2 * g * (1 / r - 1 / (r + far)))
+        what = f"Braking into orbit around {name}"
+        part = self.who(speed, what)
+        b = space.capture(self.sky, world, self.way, self.t, self.mass, part.engine, far)
+        self._cut(float(b.leg.times[0]), self.way)
+        self.burnt(part, what, b)
+        self.draw(b.leg, "burn", what)
+        self.t, self.state, self.way = float(b.leg.times[-1]), b.leg.states[-1][:6], None
+        if self.orbit()["low_m"] < {"moon": 15e3, "mars": 120e3, "earth": 140e3}[world]:
+            raise CortexaError(f"The engine of {part.name} is too weak: braking takes {_time(b.seconds)}, and in that time the orbit sinks too low.")
+        if not high:
+            self.round_off(height)
+        self.out.marks["orbit"] = self.orbit()
+
+    def round_off(self, height: float) -> None:
+        """Brings the far side down to `height`, in burns of at most a quarter of an hour, each at the lowest point."""
+        g, base = gm(self.world), SHAPE[self.world][0]
+        for k in range(12):
+            now = self.orbit()
+            if now["high_m"] - height < 8e3:
+                return
+            low, high = base + now["low_m"], base + now["high_m"]
+            v = math.sqrt(2 * g * (1 / low - 1 / (low + high)))
+            whole = v - math.sqrt(2 * g * (1 / low - 1 / (low + base + height)))
+            part = self.who(whole, "Rounding off the orbit")
+            step = min(whole, part.isp * G0 * math.log(self.mass / max(self.mass - part.engine.flow * 900.0, 1.0)))
+            other = base + height if step >= whole else 1 / (1 / low - (v - step) ** 2 / (2 * g)) - low
+            self.move(other, "Rounding off the orbit" if step >= whole else "Lowering the far side", at="lowest", after=now["period_s"] * (1.0 if k == 0 else 0.0))
+
+    def move(self, other: float, what: str, *, at: str = "lowest", after: float = 0.0) -> None:
+        """A burn at the lowest (or highest) point that moves the other side of the orbit to a distance from the centre."""
+        now = space.path(gm(self.world), self.state[:3], self.state[3:], space.pole(self.sky, self.world, self.t))
+        r = now["low" if at == "lowest" else "high"]
+        g = gm(self.world)
+        speed = abs(math.sqrt(2 * g * (1 / r - 1 / (r + other))) - math.sqrt(2 * g * (1 / r - 1 / (now["low"] + now["high"]))))
+        if speed < 0.5:
+            return
+        part = self.who(speed, what)
+        way, b = space.shape(self.sky, self.world, self.state, self.t, self.mass, part.engine, other, at=at, after=after)
+        self.draw(way, "coast", f"In orbit around {NAMES[self.world]}")
+        self.burnt(part, what, b)
+        self.draw(b.leg, "burn", what)
+        self.t, self.state = float(b.leg.times[-1]), b.leg.states[-1][:6]
+
+    def _cut(self, t: float, way: Leg) -> None:
+        """The last piece drawn ends at the moment `t` instead."""
+        assert way.solution
+        s, y = self.out.stretches[-1], way.solution(t)
+        k = next((i for i, x in enumerate(s["t"]) if x >= t - self.out.lift_off - 0.005), len(s["t"]))
+        s["t"], s["path"], s["speed"] = [*s["t"][:k], round(t - self.out.lift_off, 2)], [*s["path"][:k], np.round(y[:3], 1).tolist()], [*s["speed"][:k], round(float(np.linalg.norm(y[3:6])), 1)]
+
+    # -- several craft --------------------------------------------------------------------------------------------------------------------
+    def split(self, names: list[str], keep: str) -> None:
+        """The parts named fly on alone. The others stay in this orbit under the name `keep`."""
+        if self.ground:
+            raise CortexaError("On the ground nothing can wait in orbit.")
+        going = [p for p in self.stack if p.name in names]
+        missing = [n for n in names if n not in {p.name for p in going}]
+        if missing:
+            raise CortexaError(f"{missing[0]} is not on board.")
+        stay = [p for p in self.stack if p not in going]
+        if not stay:
+            raise CortexaError("Nothing would stay behind.")
+        self.waiting[keep] = {"world": self.world, "t": self.t, "state": self.state.copy(), "parts": stay}
+        self.stack = going
+        self.note("split", f"{', '.join(p.name for p in going)} undocks. {keep} stays in orbit.", name=keep)
+
+    def cast(self, names: list[str]) -> None:
+        for n in names:
+            p = next((p for p in self.stack if p.name == n), None)
+            if p is None:
+                raise CortexaError(f"{n} is not on board.")
+            if len(self.stack) == 1:
+                raise CortexaError("Nothing would be left of the craft.")
+            self.drop(p)
+
+    def meet(self, name: str, *, patience: float = 0.0) -> None:
+        """To a craft that waits in orbit, and docking with it."""
+        other = self.waiting.get(name)
+        if other is None:
+            raise CortexaError(f"No craft called {name} is waiting.")
+        if self.ground:
+            raise CortexaError("The craft stands on the ground: it must take off first.")
+        if other["world"] != self.world:
+            raise CortexaError(f"{name} is at {NAMES[other['world']]}, this craft at {NAMES[self.world]}.")
+        self.tick(0.82, f"Finding the way to {name}")
+        what = f"Setting out for {name}"
+        part = self.who(20.0, what)
+        start, delays = self.fresh or (lambda _d: (self.t, self.state)), self.delays
+        if self.fresh and self.world == "earth":
+            m, _ = self._window(start, other, part, patience or 2 * DAY)
+        else:
+            m = meet(self.sky, self.world, start, delays if self.fresh is not None else np.zeros(1), (other["t"], other["state"]), self.mass, part.engine, patience=patience)
+        if self.fresh and self.world == "earth":
+            self._launch_at(m.delay)
+        elif self.fresh:
+            self._lift_later(m.delay)
+        self.fresh = None
+        self.draw(m.wait, "coast", f"Catching up with {name}")
+        self.burnt(part, what, m.first)
+        self.draw(m.first.leg, "burn", what)
+        self.draw(m.way, "coast", f"On the way to {name}")
+        what = f"Matching the speed of {name}"
+        part = self.who(m.second.speed, what)
+        self.burnt(part, what, m.second)
+        self.draw(m.second.leg, "burn", what)
+        self.t = float(m.second.leg.times[-1])
+        assert m.target.solution
+        self.state = np.asarray(m.target.solution(self.t))[:6]
+        wait = m.target.times[m.target.times < self.t]
+        self.out.others.append({"name": name, "world": self.world, "leg": Leg(self.world, np.append(wait, self.t), m.target.states[:len(wait) + 1], m.target.solution)})
+        self.note("docked", f"Docked with {name}. The calculated way ends {m.miss:,.0f} m beside it, at {m.drift:.2f} m/s; the last metres are not calculated.", miss=round(m.miss, 1), tilt=round(m.tilt, 2))
+        del self.waiting[name]
+        parts = other["parts"]
+        self.stack = [*parts, *self.stack] if any(p.works for p in parts) else [*self.stack, *parts]
+
+    def _window(self, start: Callable[[float], tuple[float, np.ndarray]], other: dict[str, Any], part: Part, patience: float) -> tuple[Meeting, float]:
+        """The hour of launch at which the turning Earth carries the pad through the orbit of the other craft."""
+        a = coast.fly(self.sky, self.world, other["state"], other["t"], self.t + 1.05 * DAY, change=False, fine=1e-8, detail=4)[-1]
+        assert a.solution
+
+        def tilt(d: float) -> float:
+            t, s = start(d)
+            assert a.solution
+            return math.acos(max(-1.0, min(1.0, float(normal(s) @ normal(np.asarray(a.solution(min(t, float(a.times[-1]))))[:6])))))
+
+        ds = np.arange(max(0.0, other["t"] - self.t), DAY, 300.0)
+        d = float(ds[int(np.argmin([tilt(float(x)) for x in ds]))])
+        shift = 0.0
+        for _ in range(2):
+            m = meet(self.sky, self.world, start, np.array([max(d + shift, 0.0)]), (other["t"], other["state"]), self.mass, part.engine, patience=patience)
+            t1 = float(m.first.leg.times[0])
+
+            def later(x: float, t1: float = t1, m: Meeting = m) -> float:
+                """Angle between the two orbits at the burn, if the launch had been `x` seconds later."""
+                assert m.wait.solution and m.target.solution
+                n = normal(np.asarray(m.wait.solution(t1))[:6])
+                k = space.pole(self.sky, "earth", t1)
+                a = SPIN["earth"] * x
+                n = n * math.cos(a) + np.cross(k, n) * math.sin(a) + k * (k @ n) * (1 - math.cos(a))
+                return math.acos(max(-1.0, min(1.0, float(n @ normal(np.asarray(m.target.solution(t1))[:6])))))
+
+            xs = np.linspace(-1500, 1500, 301)
+            better = float(xs[int(np.argmin([later(float(x)) for x in xs]))])
+            if abs(better) < 15:
+                break
+            shift += better
+        return m, d + shift
+
+    def rest(self, seconds: float, name: str = "In orbit") -> None:
+        """Time passes. In orbit only the last turn is drawn when it is long."""
+        if self.ground:
+            self.out.stretches.append({"world": self.world, "frame": "fixed", "kind": "ground", "name": "On the ground", "t": [round(self.t - self.out.lift_off, 2), round(self.t + seconds - self.out.lift_off, 2)],
+                                       "path": [np.round(self.ground.place, 1).tolist()] * 2, "speed": [0, 0], "mass": round(self.mass, 1)})
+            self.t += seconds
+            return
+        self.fresh = None
+        leg = coast.fly(self.sky, self.world, self.state, self.t, self.t + seconds, change=False, fine=1e-10, detail=12)[-1]
+        if leg.end == "ground":
+            raise CortexaError("The orbit is too low: the craft comes down.")
+        self.draw(leg, "coast", name)
+        self.t, self.state = float(leg.times[-1]), leg.states[-1][:6]
+
+    # -- down ---------------------------------------------------------------------------------------------------------------------------
+    def land(self, site: Pad | None = None, *, off: float = 0.0, hour: float = 12.0, ls: float = 45.8, storm: bool = False) -> None:
+        if self.ground:
+            raise CortexaError("The craft already stands on the ground.")
+        site = self.goal or site
+        if site is None:
+            raise CortexaError("Choose a landing place.")
+        if site.world != self.world:
+            raise CortexaError(f"The craft is at {NAMES[self.world]}; the landing place is on {NAMES[site.world]}.")
+        self.fresh = None
+        if self.world == "moon":
+            self._land_moon(site)
+        else:
+            self._land_air(site, off, hour, ls, storm)
+
+    def _pass(self, site: Pad, seconds: float, before: float) -> tuple[Leg, float, float]:
+        """The turn on which the orbit comes nearest to a place: the orbit, the moment, and how far to the side the place lies (radians)."""
+        way = site_way(self.sky, site)
+        turn = self.orbit()["period_s"]
+        leg = coast.fly(self.sky, self.world, self.state, self.t, self.t + seconds + 1.2 * turn, change=False, fine=1e-10, detail=12)[-1]
+        assert leg.solution
+        if leg.end == "ground":
+            raise CortexaError("The orbit is too low: the craft comes down before it can land.")
+        best: tuple[float, float] | None = None
+        t = self.t + before
+        while t < self.t + seconds + turn * 0.2:
+            for _ in range(6):  # move to the moment at which the craft stands above the place
+                s = leg.solution(min(t, float(leg.times[-1])))
+                n = np.cross(s[:3], s[3:6])
+                n /= np.linalg.norm(n)
+                w = way(t)
+                a = math.atan2(float(np.cross(s[:3], w) @ n), float(s[:3] @ w))
+                t = max(t + a * turn / (2 * math.pi), self.t + 0.8 * before)
+            side = abs(math.asin(max(-1.0, min(1.0, float(n @ w)))))
+            if abs(a) < 0.02 and (best is None or side < best[1] - 1e-4):
+                best = (t, side)
+            t += turn
+        if best is None:
+            raise CortexaError("The orbit does not come near that place.")
+        return leg, best[0], best[1]
+
+    def _land_moon(self, site: Pad) -> None:
+        self.tick(0.6, "Choosing the turn on which to land")
+        now = self.orbit()
+        turn = now["period_s"]
+        if now["high_m"] > 400e3:
+            raise CortexaError("Landing begins from a low orbit around the Moon: bring the far side of the orbit below 400 km first.")
+        leg, above, side = self._pass(site, 5 * turn, 1.3 * turn)
+        if side > math.radians(8):
+            raise CortexaError(f"The orbit passes {math.degrees(side) * 30.3:,.0f} km beside that place. Lay the way to the Moon over the landing place, or land elsewhere.")
+        assert leg.solution
+        what = "Lowering the orbit"
+        ahead = 0.279  # radians before the place at which the braking begins, as Apollo 11; found exactly below
+        low = float(np.linalg.norm(site.place)) + 15.0e3
+        when = above - (math.pi + ahead) / (2 * math.pi) * turn
+        s = leg.solution(when)
+        r = float(np.linalg.norm(s[:3]))
+        g = gm("moon")
+        speed = float(np.linalg.norm(s[3:6])) - math.sqrt(2 * g * (1 / r - 1 / (r + low)))
+        part = self.who(speed + 1900.0, "Landing on the Moon")
+        b = space.burn(self.sky, "moon", leg.solution(when - part.engine.seconds(self.mass, speed) / 2)[:6], when - part.engine.seconds(self.mass, speed) / 2, self.mass, part.engine, speed, back=True)
+        self.draw(_until(leg, float(b.leg.times[0])), "coast", "In orbit around the Moon")
+        self.burnt(part, what, b)
+        self.draw(b.leg, "burn", what)
+        self.tick(0.7, "Finding the cheapest way down")
+        t0 = float(b.leg.times[-1])
+        way = coast.fly(self.sky, "moon", b.leg.states[-1], t0, t0 + 0.62 * turn, change=False, fine=1e-10, detail=12)[-1]
+        assert way.solution
+        # the states of the last quarter turn, by their distance from the place
+        times = np.linspace(above - 0.22 * turn, above - 0.012 * turn, 700)
+        rows = np.array([self.fixed(way.solution(t), t, "moon") for t in times])
+        place = site.place / np.linalg.norm(site.place)
+        units = rows[:, :3] / np.linalg.norm(rows[:, :3], axis=1)[:, None]
+        far = np.arccos(np.clip(units @ place, -1, 1))
+        order = np.argsort(far)
+
+        def begin(a: np.ndarray) -> np.ndarray:
+            a = np.clip(np.atleast_1d(a), far.min(), far.max())
+            return np.stack([np.interp(a, far[order], rows[order, i]) for i in range(6)])
+
+        lower = [p for p in self.stack[:self.stack.index(part)]]
+        for p in lower:
+            self.drop(p)
+        gates = self._gates(part)
+        engine = rockets(part)
+        trim = 26.0
+        d, o, a, _ = brake("moon", site, begin, self.mass, engine, gates, trim=trim)
+        t1 = float(np.interp(a, far[order], times[order]))
+        self.draw(_until(way, t1), "coast", "Down to 15 km")
+        self.t = t1
+        self._touch(d, o, part, site, "Landing on the Moon")
+
+    def _gates(self, part: Part) -> tuple[Gate, ...]:
+        """The points Apollo flew through, drawn wider for weaker engines so that they can follow."""
+        g = gm(self.world) / SHAPE[self.world][0] ** 2
+        light = self.mass * math.exp(-1500.0 / (part.isp * G0))  # about what it weighs at the high gate
+        push = 0.8 * part.thrust / light
+        if push < 1.15 * g:
+            raise CortexaError(f"The engine of {part.name} is too weak to land: near the ground it pushes with {push / g:.2f} times the weight there.")
+        can = math.sqrt(push * push - g * g)
+        k = min(1.0, 0.75 * can / 2.37)
+        first, second, last = APOLLO
+        return (replace(first, back=first.back / k, height=max(first.height / k, 600), sink=first.sink, slow=first.slow * k),
+                replace(second, back=second.back / k, height=second.height / k, seconds=second.seconds / k, slow=second.slow * k), replace(last, height=last.height, seconds=last.seconds / k))
+
+    def _touch(self, d: Descent, o: dict[str, Any], part: Part, site: Pad, what: str) -> None:
+        """Files a powered landing: path, propellant, touchdown."""
+        rows = o["rows"]
+        burnt, seconds, gained = self.mass - float(o["mass"][0]), float(o["seconds"][0]), float(o["gained"][0])
+        if float(o["miss"][0]) > 60 or float(o["speed"][0]) > 3.5 or float(o["lowest"][0]) < np.linalg.norm(site.place) - 40:
+            raise CortexaError(f"{part.name} cannot be brought to a stop at that place: its engine is too weak for this way down.")
+        for name, at in o["marks"]:
+            self.note("gate", f"{name}.", self.t + at)
+        start = self.t
+        self.pay(part, what, gained, burnt, seconds, start)
+        self.note("burn", f"{what}: {part.name} burns for {_time(seconds)} and takes away {gained:,.0f} m/s.", start, seconds=round(seconds, 1), speed=round(gained, 1), part=part.name)
+        every = max(1, len(rows) // 900)
+        rows = [x for i, x in enumerate(rows) if i % every == 0 or i == len(rows) - 1]
+        place = np.array([x[1] for x in rows])
+        v = np.array([x[2] for x in rows])
+        push = np.array([x[6] for x in rows]) if len(rows[0]) > 6 else None
+        radius = float(np.linalg.norm(site.place))
+        self.out.stretches.append({
+            "world": self.world, "frame": "fixed", "kind": "descent", "name": what, "t": [round(start + x[0] - self.out.lift_off, 2) for x in rows] + [round(start + seconds - self.out.lift_off, 2)],
+            "path": [*np.round(place, 1).tolist(), np.round(site.place, 1).tolist()], "speed": [*np.round(np.linalg.norm(v, axis=1), 2).tolist(), round(float(o["speed"][0]), 2)],
+            "height": [*np.round(np.linalg.norm(place, axis=1) - radius, 1).tolist(), 0.0], "push": [round(x[4], 3) for x in rows] + [0.0], "pitch": [round(x[5], 1) for x in rows] + [0.0],
+            "nose": None if push is None else [*np.round(push, 4).tolist(), np.round(push[-1], 4).tolist()], "mass": round(self.mass, 1)})
+        self.t = start + seconds
+        self.ground = site
+        self.state = self.free(np.concatenate([site.place, np.zeros(3)]), self.t, self.world)
+        self.note("landed", f"Touchdown at {float(o['speed'][0]):.1f} m/s.", self.t, speed=round(float(o["speed"][0]), 2), at=[site.latitude, site.longitude])
+        self.out.marks["landing"] = {"spare_kg": round(part.left, 1), "spare_ms": round(part.speed(sum(q.mass for q in self.stack[self.stack.index(part) + 1:])), 1), "hover_s": round(part.left / (self.mass * gm(self.world) / SHAPE[self.world][0] ** 2 / (part.isp * G0)), 0)}
+
+    def _land_air(self, site: Pad, off: float, hour: float, ls: float, storm: bool) -> None:
+        world = self.world
+        shell = self._shell(world)
+        leg = self.way or self._deorbit(site)
+        self.way = None
+        t1, s = space.entry_point([leg], TOP[world])
+        self.t = t1
+        for p in list(self.stack[:self.stack.index(shell)]):
+            self.drop(p, " before the entry")
+        self.tick(0.75, "Coming down through the air")
+        e = entry(world, shell, self.mass)
+        self.out.notes += [n for n in e.notes if n not in self.out.notes]
+        self._cut(t1, leg)
+        y = self.fixed(s, t1, world)
+        speed = float(np.linalg.norm(y[3:]))
+        inertial = float(np.linalg.norm(s[3:6]))
+        slope = math.degrees(math.asin(float(s[:3] @ s[3:6]) / float(np.linalg.norm(s[:3])) / inertial))
+        self.note("entry", f"The craft enters the air at {inertial:,.0f} m/s, {-slope:.2f}° below the horizon.", t1, speed=round(inertial, 1), slope=round(slope, 3))
+        air = layers(world, site.latitude, site.longitude, site.height - off, ls=ls, hour=hour, storm=storm)
+        assert air
+        steep = slope < -4
+        k_: dict[str, Any] = {"stop": e.stop, "off": off} | ({"hold": True, "first": 1.0} if e.hold and steep else {})
+        fall, share, miss = steer(world, y, self.mass, e.shell, e.chutes, e.drops, air, site, **k_)
+        if fall.end == "skipped" or abs(miss) > 30e3:
+            raise CortexaError("The craft bounces off the air and does not come down." if fall.end == "skipped" else f"The craft can be steered no closer than {abs(miss) / 1000:,.0f} km to that place.")
+        rows = np.array(fall.rows)
+        peak = int(rows[:, 4].argmax())
+        self.out.marks["entry"] = {"speed_ms": round(inertial, 1), "slope_deg": round(slope, 2), "peak_g": round(float(rows[peak, 4]), 2), "peak_q": round(float(rows[:, 5].max()), 0), "peak_heat": round(float(rows[:, 7].max()), 0),
+                                   "heat_load": round(fall.heat_load, 0), "miss_m": round(abs(miss), 0), "lift_share": round(share, 3)}
+        for x in fall.events:
+            self.note(x["kind"], x["what"], t1 + x["at"], **{k: round(float(v), 2) for k, v in x.items() if k in ("height", "speed", "mach", "q")})
+        self._draw_fall(fall, t1, "Through the air")
+        self.t = t1 + fall.time
+        gone = self.mass - fall.mass
+        shell.dry -= gone
+        if e.stop:  # the engine does the rest
+            back = (shell.mass + gone + sum(p.mass for p in self.stack[self.stack.index(shell) + 1:])) * BACK
+            shell.dry -= back
+            self.note("drop", "Back shell and parachute are let go.", self.t, name="Back shell", mass_kg=round(back, 1))
+            part = next((p for p in self.stack if p.works), None)
+            if shell.dry <= 0:
+                raise CortexaError(f"{shell.name} is too light: heat shield, back shell and parachute alone weigh more.")
+            if part is None:
+                raise CortexaError("Under its parachute it still falls at about 80 m/s: the air of Mars is too thin. An engine with propellant is needed for the last 2 km.")
+            hung = 0.0
+            d, o, _ = settle(world, site, fall.state, self.mass, rockets(part), (Gate("Slow", 0.0, 21.0, 0.0, 0.75, 0.0),), hang=hung, end_speed=0.75)
+            self._touch(d, o, part, site, "The last two kilometres on the engine")
+        else:
+            self.ground = replace(site)
+            at = spot(world, fall.state[:3])
+            self.ground = Pad(world, at[0], at[1], site.height)
+            v = float(rows[-1, 2])
+            self.note("landed", f"It reaches the {'water or ground' if world == 'earth' else 'ground'} at {v:.1f} m/s, {abs(miss):,.0f} m from the place aimed at.", self.t, speed=round(v, 2), at=[round(x, 4) for x in at])
+            self.out.marks["landing"] = {"speed_ms": round(v, 2), "miss_m": round(abs(miss), 0)}
+
+    def _draw_fall(self, fall: Fall, t: float, name: str) -> None:
+        rows = np.array(fall.rows)
+        every = max(1, len(rows) // 1200)
+        keep = np.unique(np.append(np.arange(0, len(rows), every), len(rows) - 1))
+        path = np.array(fall.path)[keep]
+        x = rows[keep]
+        self.out.stretches.append({"world": self.world, "frame": "fixed", "kind": "entry", "name": name, "t": np.round(x[:, 0] + t - self.out.lift_off, 2).tolist(), "path": np.round(path, 1).tolist(),
+                                   "speed": np.round(x[:, 2], 1).tolist(), "height": np.round(x[:, 1], 1).tolist(), "g": np.round(x[:, 4], 3).tolist(), "q": np.round(x[:, 5], 0).tolist(), "mach": np.round(x[:, 6], 2).tolist(),
+                                   "heat": np.round(x[:, 7], 0).tolist(), "mass": round(self.mass, 1)})
+
+    def _deorbit(self, site: Pad) -> Leg:
+        """From orbit into the air: one burn, on the turn and at the moment that lead to the place."""
+        world, g = self.world, gm(self.world)
+        self.tick(0.6, "Choosing the turn on which to land")
+        now = self.orbit()
+        top = RADIUS[world] + TOP[world]
+        leg, above, side = self._pass(site, min(3 * DAY, 40 * now["period_s"]), 1.2 * now["period_s"])
+        reach = {"earth": 0.02, "mars": 0.03}[world]
+        if side > reach:
+            raise CortexaError(f"On no turn within three days does the orbit come nearer than {math.degrees(side) * 111 * RADIUS[world] / 6371e3:,.0f} km to that place, and the craft cannot steer that far to the side. "
+                               "Choose an orbit whose inclination is a little more than the latitude of the place.")
+        assert leg.solution
+        slope = math.radians(1.6 if world == "earth" else 12.5 if now["high_m"] > 5000e3 else 9.0)
+        s = leg.solution(above)
+        r = float(np.linalg.norm(s[:3]))
+        v = float(np.linalg.norm(s[3:6]))
+
+        def path(dv: float) -> tuple[float, float]:
+            """Slope at the top of the air, and the angle from the burn to there."""
+            w = v - dv
+            energy = w * w / 2 - g / r
+            u = math.sqrt(2 * (energy + g / top))
+            c = r * w / (top * u)
+            if c >= 1:
+                return 0.0, math.pi
+            h2 = (r * w) ** 2
+            e = math.sqrt(max(1 + 2 * energy * h2 / g / g, 0.0))
+            nu = math.acos(max(-1.0, min(1.0, (h2 / g / top - 1) / e)))
+            return math.acos(c), math.pi - nu if w < math.sqrt(g / r) else nu
+        lo, hi = 0.0, 0.5 * v
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if path(mid)[0] < slope else (lo, mid)
+        dv = hi
+        down = math.radians(24.0 if world == "earth" else 9.0)
+        when = above - (path(dv)[1] + down) / (2 * math.pi) * now["period_s"]
+        what = "Leaving orbit"
+        part = self.who(dv, what)
+        for turn in range(3):
+            b = space.burn(self.sky, world, leg.solution(when)[:6], when, self.mass, part.engine, dv, back=True)
+            t0 = float(b.leg.times[-1])
+            way = coast.fly(self.sky, world, b.leg.states[-1], t0, t0 + now["period_s"], change=False, fine=1e-10, detail=12, floor=TOP[world] - 60e3)[-1]
+            t1, s1 = space.entry_point([way], TOP[world])
+            if turn == 2:
+                break
+            # fly it once with half the lift, and move the burn so that it ends at the place
+            shell = self._shell(world)
+            e = entry(world, shell, shell.mass + sum(p.mass for p in self.stack[self.stack.index(shell) + 1:]))
+            air = layers(world, site.latitude, site.longitude, site.height)
+            assert air
+            fall = through(world, self.fixed(s1, t1, world), self.mass, e.shell, e.chutes, e.drops, air, site, lift=0.35, stop=e.stop, step=1.0)
+            end, start = fall.state[:3] / np.linalg.norm(fall.state[:3]), self.fixed(s1, t1, world)[:3]
+            goal = site.place / np.linalg.norm(site.place)
+            start = start / np.linalg.norm(start)
+            n = np.cross(start, goal)
+            n /= np.linalg.norm(n)
+            long = math.atan2(float(np.cross(goal, end) @ n), float(goal @ end))
+            when -= long / (2 * math.pi) * now["period_s"]
+        self.draw(_until(leg, when), "coast", "In orbit")
+        self.burnt(part, what, b)
+        self.draw(b.leg, "burn", what)
+        self.draw(_until(way, t1), "coast", "Falling towards the air")
+        return way
+
+    # -- up again and home ------------------------------------------------------------------------------------------------------------------
+    def up(self, *, height: float | None = None, inclination: float | None = None, to: str = "") -> None:
+        """From the ground of the Moon or Mars into orbit, with what is still in the tanks. `to`: into the orbit of a craft that waits."""
+        if not self.ground:
+            raise CortexaError("The craft is not on the ground.")
+        world, site = self.world, self.ground
+        self.tick(0.8, f"Taking off from {NAMES[world]}")
+        what = f"From {NAMES[world]} into orbit"
+        south = False
+        delays = np.zeros(1)
+        if to:
+            other = self.waiting.get(to)
+            if other is None or other["world"] != world:
+                raise CortexaError(f"No craft called {to} is waiting at {NAMES[world]}.")
+            turn = space.path(gm(world), other["state"][:3], other["state"][3:6], np.array([0, 0, 1.0]))["period"]
+            a = coast.fly(self.sky, world, other["state"], other["t"], self.t + 1.1 * turn + 900, change=False, fine=1e-9, detail=8)[-1]
+            assert a.solution
+            n, place, axis = normal(np.asarray(a.solution(self.t))[:6]), site_way(self.sky, site)(self.t), space.pole(self.sky, world, self.t)
+            tilt = math.degrees(abs(math.asin(float(n @ place))))
+            if tilt > 12:
+                raise CortexaError(f"The orbit of {to} has moved {tilt:.0f}° away from this place. Take off when it passes overhead, or leave {to} in an orbit that passes over the landing place.")
+            n = n - (n @ place) * place
+            n /= np.linalg.norm(n)
+            inclination = math.degrees(math.acos(float(n @ axis)))
+            south = float(np.cross(n, place) @ axis) < 0
+            delays = np.linspace(0, 1.02 * turn, 22)
+        parts = self._lifters(what)
+        above = sum(p.mass for p in self.stack[self.stack.index(parts[-1]) + 1:])
+        stages = tuple(Stage(p.name, p.dry, p.left, p.thrust, p.isp, role="core" if i == 0 else "stage", throttle=max(p.least, 0.1), basis=p.basis) for i, p in enumerate(parts))
+        rocket = Vehicle(parts[0].name, stages, above, max((p.diameter for p in self.stack), default=0) or 4.0, most_g=6)
+        far = height or (min(LOW["moon"], 83e3) if to and world == "moon" else LOW[world])
+        goal = Goal(site.height + 18.0e3, inclination, south, apoapsis=site.height + far) if world == "moon" else Goal(far, inclination, south)
+        c = climb(rocket, site, goal, again=world != "moon")
+        last = parts[-1]
+        if c.state is None:
+            raise CortexaError(c.why or "No path was found.")
+        if not c.ok:
+            raise Short(last.name, what, last.left - c.margin_kg, last.left, c.losses["ideal"] + c.second)
+        self.begin = self.t
+        frozen = c.state
+
+        def start(delay: float) -> tuple[float, np.ndarray]:
+            m = self.sky.turn(FRAMES[world], self.begin + delay)
+            return self.begin + delay + c.end, np.concatenate([m.T @ frozen[:3], m.T @ frozen[3:]])
+
+        s = c.series
+        angle = -SPIN[world] * s["t"]
+
+        def fixed(r: np.ndarray) -> np.ndarray:
+            return np.stack([r[:, 0] * np.cos(angle) - r[:, 1] * np.sin(angle), r[:, 0] * np.sin(angle) + r[:, 1] * np.cos(angle), r[:, 2]], 1)
+
+        self.climbed = (len(self.out.stretches), len(self.out.events), len(self.out.ledger))
+        for p in parts[:-1]:
+            self.pay(p, what, p.speed(self.mass - sum(q.mass for q in self.stack[:self.stack.index(p) + 1])), p.left, p.left / p.engine.flow, self.t)
+            self.drop(p)
+        burnt = self.mass - c.mass
+        self.pay(last, what, last.isp * G0 * math.log(self.mass / c.mass), burnt, burnt / last.engine.flow, self.t)
+        self.note("burn", f"{what}: the engine burns for {_time(c.end)}.", self.t, seconds=round(c.end, 1), speed=round(c.losses["ideal"], 1), part=last.name)
+        self.out.stretches.append({"world": world, "frame": "fixed", "kind": "ascent", "name": what, "t": np.round(s["t"] + self.t - self.out.lift_off, 2).tolist(), "path": np.round(fixed(s["r"]), 1).tolist(),
+                                   "speed": np.round(s["speed"], 1).tolist(), "height": np.round(s["height"], 1).tolist(), "g": np.round(s["g"], 3).tolist(), "nose": np.round(fixed(s["nose"]), 4).tolist(),
+                                   "push": (s["thrust"] > 0).astype(int).tolist(), "mass": round(self.mass, 1)})
+        self.ground = None
+        self.t, self.state = start(0.0)
+        if to:
+            self.fresh, self.delays = start, delays
+            self.meet(to)
+            return
+        if world == "moon":
+            self.move(SHAPE[world][0] + site.height + far, "Rounding off the orbit", at="highest", after=-250.0)
+        elif c.second > 0.5:
+            self.move(SHAPE[world][0] + far, "Rounding off the orbit", at="highest", after=-250.0)
+        self.out.marks["orbit"] = self.orbit()
+
+    def _lifters(self, what: str) -> list[Part]:
+        """The parts that carry the craft up: one alone if one suffices, else all that have engines, one after the other."""
+        need = {"moon": 1850.0, "mars": 4000.0, "earth": 9000.0}[self.world]
+        g = gm(self.world) / SHAPE[self.world][0] ** 2
+        works = [p for p in self.stack if p.works]
+        if not works:
+            raise CortexaError(f"{what}: nothing on board has an engine with propellant.")
+        for p in works:
+            i = self.stack.index(p)
+            above = sum(q.mass for q in self.stack[i + 1:])
+            if p.speed(above) >= need and p.thrust > 1.15 * (p.mass + above) * g:
+                for q in self.stack[:i]:
+                    self.drop(q, " on the ground")
+                return [p]
+        for q in self.stack[:self.stack.index(works[0])]:
+            self.drop(q, " on the ground")
+        return works
+
+    def _lift_later(self, delay: float) -> None:
+        """The take-off is put off until the other craft stands right: everything since then moves with it."""
+        a, b, c = self.climbed
+        for s in self.out.stretches[a:]:
+            s["t"] = [round(x + delay, 2) for x in s["t"]]
+        for e in [*self.out.events[b:], *self.out.ledger[c:]]:
+            e["t"] = round(e["t"] + delay, 2)
+        if a and self.out.stretches[a - 1]["kind"] == "ground":
+            self.out.stretches[a - 1]["t"][-1] += delay
+
+    def home(self, *, days: float, site: Pad | None = None, land: bool = True, search: float | None = None) -> None:
+        """From an orbit around the Moon or Mars back to the Earth, straight into the air: down to `site`, or without one into the
+        Pacific, where the recovery ship goes to the latitude this return brings. Without `land` it only comes back past the Earth."""
+        if self.ground:
+            raise CortexaError("The craft stands on the ground: it must take off first.")
+        if self.world == "earth":
+            raise CortexaError("The craft is already at the Earth.")
+        world = self.world
+        self.tick(0.85, "Finding the way home")
+        far = self.orbit()["period_s"]
+        about = 850.0 if world == "moon" else 2000.0
+        what = f"Leaving {NAMES[world]} for the Earth"
+        part = self.who(about, what)
+        search = search if search is not None else (26 * 3600.0 if world == "moon" else 2 * far)
+
+        ship: dict[str, float] = {}
+
+        def come_down(way: np.ndarray, t: float) -> float:
+            """Where the capsule comes down if it arrives at `t`; and how much later the recovery ship's longitude lies there."""
+            u = self.sky.turn(FRAMES["earth"], t + 800.0) @ way
+            ship["latitude"] = math.degrees(math.atan2(u[2], math.hypot(u[0], u[1]) * 0.99330562))
+            off = (math.degrees(math.atan2(u[1], u[0])) - RECOVERY + 180) % 360 - 180  # degrees the world still has to turn
+            return off / 360 * 0.99727 * DAY
+
+        aim = self._down("earth", site) if site or land else space.Aim(RADIUS["earth"] + 40e3, 40.0)
+        if land and not site:
+            aim = replace(aim, inclination=40.0, place=None, found=come_down)
+        L = space.home(self.sky, world, self.state, self.t, self.mass, part.engine, days=days, aim=aim, search=search)
+        if land and not site:
+            site = Pad("earth", ship["latitude"], RECOVERY, 0.0)
+            self.out.notes.append(f"The recovery ship waits where this return comes down: {abs(site.latitude):.1f}° {'north' if site.latitude >= 0 else 'south'}, {abs(RECOVERY):.0f}° west, in the Pacific.")
+        self.goal = site
+        self.draw(L.park, "coast", f"In orbit around {NAMES[world]}")
+        self.burnt(part, what, L.burn)
+        self.draw(L.burn.leg, "burn", what)
+        for leg in L.way:
+            self.draw(_until(leg, L.closest_at) if leg is L.way[-1] else leg, "coast", "On the way home")
+        way = L.way[-1]
+        assert way.solution
+        self.world, self.t, self.way = "earth", L.closest_at, way
+        self.state = way.solution(self.t)[:6]
+        for name, other in list(self.waiting.items()):
+            if other["world"] == world:
+                self.note("stays", f"{name} stays in orbit around {NAMES[world]}.", name=name)
+
+
+def _until(leg: Leg, t: float) -> Leg:
+    assert leg.solution
+    if t >= leg.times[-1]:
+        return leg
+    cut = leg.times < t - 1e-6
+    return Leg(leg.middle, np.append(leg.times[cut], t), np.vstack([leg.states[cut], leg.solution(t)]), leg.solution, leg.end, leg.marks)
+
+
+def _time(s: float) -> str:
+    if s < 100:
+        return f"{s:.0f} s"
+    return f"{int(s // 60)} min {s % 60:.0f} s" if s < 5400 else f"{s / 3600:.1f} h"
+
+
+def areoid(site: Pad) -> float:
+    return zero(site.world, site.place)
+
+
+__all__ = ["Pilot", "Short", "Voyage", "sides"]

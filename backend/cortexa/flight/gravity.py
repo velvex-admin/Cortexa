@@ -35,6 +35,10 @@ class Field:
         self._up = k * half  # with the row and order above
         self._down = k * 0.5 * (a - b + 2) * (a - b + 1) * (b > 0)
         self._along = k * (a - b + 1)
+        # the same as plain numbers: for a single point they are several times faster than arrays
+        rows = range(n + 1)
+        self._terms = [[(self._up[a, b].item(), self._down[a, b].item(), self._along[a, b].item()) for b in range(a + 1)] for a in rows]
+        self._steps = [[((2 * a - 1) / (a - b), (a + b - 1) / (a - b)) for b in range(a)] for a in range(n + 2)]
         self.strength = [0.0, 0.0] + [float(np.sqrt((np.abs(np.array(r)) ** 2).sum())) * (i + 1) for i, r in enumerate(d["normalised"], 2)]
 
     def needed(self, distance: float) -> int:
@@ -48,6 +52,8 @@ class Field:
     def pull(self, r: np.ndarray, degree: int | None = None) -> np.ndarray:
         """Acceleration in the turning frame of the world, m/s². `r` is (3,) or (3, many)."""
         n = self.needed(float(np.sqrt((r * r).sum(0)).min())) if degree is None else min(degree, self.degree)
+        if r.ndim == 1:
+            return self._single(float(r[0]), float(r[1]), float(r[2]), n)
         x, y, z = r
         d2 = x * x + y * y + z * z
         if n < 2:
@@ -70,6 +76,34 @@ class Field:
         cut = lambda k: k[s, s].reshape(n + 1, n + 1, *ones)  # noqa: E731
         side = -(cut(self._up) * f[1:, 1:]).sum((0, 1)) + np.conj((cut(self._down)[:, 1:] * f[1:, : n]).sum((0, 1)))
         return g * np.array([side.real, side.imag, -(cut(self._along) * f[1:, : n + 1]).sum((0, 1)).real])
+
+
+    def _single(self, x: float, y: float, z: float, n: int) -> np.ndarray:
+        d2 = x * x + y * y + z * z
+        d = math.sqrt(d2)
+        if n < 2:
+            k = -self.gm / (d2 * d)
+            return np.array([k * x, k * y, k * z])
+        q = self.radius / d2
+        flat, up, back = complex(x * q, y * q), z * q, q * self.radius
+        one: list[complex] = [complex(self.radius / d)]
+        two: list[complex] = []
+        right, left, along = 0j, 0j, 0j
+        for a in range(1, n + 2):
+            steps = self._steps[a]
+            row = [u * up * f for (u, _), f in zip(steps, one, strict=True)]
+            for b, f in enumerate(two):
+                row[b] -= steps[b][1] * back * f
+            row.append((2 * a - 1) * flat * one[-1])
+            for b, (i, j, k_) in enumerate(self._terms[a - 1]):
+                right += i * row[b + 1]
+                along += k_ * row[b]
+                if b:
+                    left += j * row[b - 1]
+            two, one = one, row
+        g = self.gm / self.radius**2
+        side = left.conjugate() - right
+        return np.array([g * side.real, g * side.imag, -g * along.real])
 
 
 @lru_cache(maxsize=1)

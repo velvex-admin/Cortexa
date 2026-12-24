@@ -46,6 +46,7 @@ class Sky:
 
         states, turns = astro.run(read)
         self._know = states
+        self._plain = {w: [tuple(x) for x in v.tolist()] for w, v in states.items()}
         self._step = float(self.at[1] - self.at[0])
         self._first = float(self.at[0])
         self._turn = {}
@@ -65,6 +66,17 @@ class Sky:
         i, u = self._where(t)
         a, b, h, w = self._know[world][i], self._know[world][i + 1], self._step, 1 - u
         return (1 + 2 * u) * w * w * a[:3] + u * u * (3 - 2 * u) * b[:3] + h * u * w * (w * a[3:] - u * b[3:])
+
+    def spot(self, world: str, t: float) -> tuple[float, float, float]:
+        """The same as `place`, as plain numbers: much faster inside a sum over many steps."""
+        x = (t - self._first) / self._step
+        i = min(max(int(x), 0), len(self._plain[world]) - 2)
+        u = x - i
+        w = 1 - u
+        a, b = self._plain[world][i], self._plain[world][i + 1]
+        p, q = (1 + 2 * u) * w * w, u * u * (3 - 2 * u)
+        c, d = self._step * u * w * w, -self._step * u * u * w
+        return p * a[0] + q * b[0] + c * a[3] + d * b[3], p * a[1] + q * b[1] + c * a[4] + d * b[4], p * a[2] + q * b[2] + c * a[5] + d * b[5]
 
     def speed(self, world: str, t: float) -> np.ndarray:
         i, u = self._where(t)

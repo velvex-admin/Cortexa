@@ -288,7 +288,7 @@ def through(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tu
             c = chutes[n]
             if (c.mach is not None and mach <= c.mach) or (c.height is not None and h - floor <= c.height):
                 open_, opened = n, t
-                events.append({"at": t, "what": f"{c.name} opens.", "kind": "chute", "height": h, "speed": s, "mach": mach, "q": q})
+                events.append({"at": t, "what": f"{c.name} {'open' if c.name.endswith('s') else 'opens'}.", "kind": "chute", "height": h, "speed": s, "mach": mach, "q": q})
         for p in list(left):
             if (p.mach is not None and mach <= p.mach) or (p.height is not None and h - floor <= p.height) or (p.after is not None and open_ >= 0 and t - opened >= p.after):
                 left.remove(p)
@@ -321,7 +321,7 @@ def steer(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tupl
         e = a.state[:3] / np.linalg.norm(a.state[:3])
         return a, math.atan2(float(e @ along), float(e @ goal)) * big
 
-    tries = np.linspace(-1.0, 1.0, 11) if not k.get("hold") else np.geomspace(9.0, 0.8, 13)
+    tries = np.linspace(-1.0, 1.0, 11) if not k.get("hold") else np.geomspace(9.0, 0.5, 15)
     got = [miss(float(x), 1.0)[1] for x in tries]
     lo = next((i for i in range(len(tries) - 1) if got[i] <= 0 <= got[i + 1]), None)
     if lo is None:
@@ -467,7 +467,8 @@ class Descent:
                     g = self.gravity(r, v)
                     push = (k1[1] - g)[:, 0]
                     up = r[:, 0] / math.sqrt(r[:, 0] @ r[:, 0])
-                    rows.append((float(clock[0]), r[:, 0].copy(), v[:, 0].copy(), float(m[0]), float(k1[4][0]), math.degrees(math.acos(max(-1, min(1, push @ up / max(np.linalg.norm(push), 1e-9)))))))
+                    rows.append((float(clock[0]), r[:, 0].copy(), v[:, 0].copy(), float(m[0]), float(k1[4][0]), math.degrees(math.acos(max(-1, min(1, push @ up / max(np.linalg.norm(push), 1e-9))))),
+                                 push / max(float(np.linalg.norm(push)), 1e-9)))
                 r = r + dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
                 v = v + dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
                 m = m + dt / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2])

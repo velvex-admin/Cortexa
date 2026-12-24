@@ -55,14 +55,21 @@ def pull(sky: Sky, middle: str, t: float, r: np.ndarray, degree: int | None = No
         m = sky.turn("MOON_PA" if middle == "moon" else FRAMES[middle], t)
         need = f.needed(math.sqrt(r @ r))
         a = m.T @ f.pull(m @ r, need if degree is None else min(degree, need))
-    here = sky.place(middle, t)
+    x, y, z = float(r[0]), float(r[1]), float(r[2])
+    hx, hy, hz = sky.spot(middle, t)
+    ax = ay = az = 0.0
     for w in ("sun", "earth", "moon", "mars", "jupiter"):
         if w == middle or w in without or (w in ("mars", "moon") and middle not in ("sun", PARENT.get(w), "moon" if w == "earth" else None)):
             continue
-        s = sky.place(w, t) - here
-        d = s - r
-        a = a + gm(w) * (d / math.sqrt(d @ d) ** 3 - s / math.sqrt(s @ s) ** 3)
-    return a
+        sx, sy, sz = sky.spot(w, t)
+        sx, sy, sz = sx - hx, sy - hy, sz - hz
+        dx, dy, dz = sx - x, sy - y, sz - z
+        g = gm(w)
+        p, q = g / (dx * dx + dy * dy + dz * dz) ** 1.5, g / (sx * sx + sy * sy + sz * sz) ** 1.5
+        ax += dx * p - sx * q
+        ay += dy * p - sy * q
+        az += dz * p - sz * q
+    return a + np.array([ax, ay, az])
 
 
 def lit(sky: Sky, middle: str, t: float, r: np.ndarray) -> float:
