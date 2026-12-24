@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from cortexa.environment import heat
+from cortexa.environment import heat, packed
 
 GAS = 191.8  # J/kg/K, the mixture of Martian air
 CP = 770.0
@@ -33,7 +33,9 @@ STEPS = 96
 RADIATION: dict[str, Any] = {
     "absorbed_mgy_day": 0.210, "plus_minus": 0.040, "dose_equivalent_msv_day": 0.64, "dose_equivalent_plus_minus": 0.12,
     "source": "Measured by the RAD instrument on Curiosity in Gale crater, 2012 and 2013 (Hassler and others 2014, Science 343, 1244797)",
-    "note": "Measured 4.4 km below the zero level, where the air shields more than on high ground. Outbursts of the Sun come on top.",
+    "note": "Measured 4.4 km below the zero level, where the air shields more than on high ground. "
+            "Over the cycle of the Sun it may range from about 0.35 (active Sun) to 1.15 mSv a day (quiet Sun), by the models of Guo and others 2015, ApJ 810, 24. "
+            "Outbursts of the Sun come on top.",
 }
 SOIL: dict[str, Any] = {
     "friction_deg": [30, 37], "cohesion_kpa": [0, 2],
@@ -111,8 +113,8 @@ class MarsClimate:
     @property
     def t(self) -> dict[str, np.ndarray]:
         if not self._t:
-            with np.load(TABLES / "mars-climate.npz") as a, np.load(TABLES / "mars-ground.npz") as b:
-                self._t = {k: a[k] for k in a} | {k: b[k] for k in b}
+            with np.load(TABLES / "mars-ground.npz") as b:
+                self._t = packed.load(TABLES / "mars-climate.xz") | {k: b[k] for k in b}
         return self._t
 
     # -- looking up -------------------------------------------------------------------------------------------

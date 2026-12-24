@@ -5,17 +5,18 @@ from __future__ import annotations
 import hashlib
 import os
 import uuid
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from cortexa.core.errors import NotFound
+from cortexa.core.errors import CortexaError, NotFound
 from cortexa.core.ids import now_iso
 from cortexa.registry.db import Tx
 
 
 class BlobStore:
-    def __init__(self, root: Path) -> None:
-        self.root = root
+    def __init__(self, root: Path, spares: Callable[[], list[Path]] = list) -> None:
+        """`spares`: folders of safety copies, from which a damaged file can be healed."""
+        self.root, self.spares = root, spares
         root.mkdir(parents=True, exist_ok=True)
 
     def path(self, digest: str) -> Path:
@@ -47,10 +48,26 @@ class BlobStore:
         return digest
 
     def read(self, digest: str) -> bytes:
+        """The content, proved to be what was once stored. A damaged file is set aside and healed from a safety copy."""
         p = self.path(digest)
-        if not p.exists():
-            raise NotFound("A stored file is missing from this computer.", hash=digest)
-        return p.read_bytes()
+        content = p.read_bytes() if p.exists() else None
+        if content is not None and hashlib.sha256(content).hexdigest() == digest:
+            return content
+        for spare in self.spares():
+            f = spare / "files" / digest[:2] / digest
+            if f.exists() and hashlib.sha256(good := f.read_bytes()).hexdigest() == digest:
+                if p.exists():
+                    p.replace(p.with_name(p.name + ".broken"))  # kept, never used
+                tmp = self.root / f"incoming-{uuid.uuid4().hex}"
+                tmp.parent.mkdir(parents=True, exist_ok=True)
+                tmp.write_bytes(good)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                tmp.replace(p)
+                p.chmod(0o444)
+                return good
+        if content is None:
+            raise NotFound("A stored file is missing from this computer, and no safety copy holds it.", hash=digest)
+        raise CortexaError("A stored file is damaged, and no safety copy holds it. Nothing was changed.", hash=digest)
 
     def verify(self, digest: str) -> bool:
         p = self.path(digest)

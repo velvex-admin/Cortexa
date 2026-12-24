@@ -131,6 +131,11 @@ export class Finish {
     return (this.moving ??= this.buffers(s(this.wide), s(this.high), this.quality.crease, this.ratio < 0.8 ? 0 : this.quality.samples));
   }
 
+  /** What the world is drawn onto while it moves. */
+  get canvas(): THREE.WebGLRenderTarget {
+    return this.choose(false).main;
+  }
+
   private pass(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null): void {
     this.quad.material = m;
     this.renderer.setRenderTarget(to);

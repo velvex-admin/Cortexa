@@ -21,6 +21,12 @@ const SLOW = 26; // ms: below some 40 pictures a second, looking around stops fe
 const QUICK = 18.5;
 const AWFUL = 55;
 
+/** With a rocket or a spacecraft in view the picture is never made blockier than this; the ground gives way instead. */
+export const SHARP_ENOUGH = 3;
+
+/** How much coarser the ground may be drawn at each step. */
+export const GROUND = [1, 1, 1.15, 1.35, 1.6, 1.9, 2.2];
+
 export class Pace {
   private times: number[] = [];
   private quick = 0;
@@ -37,8 +43,9 @@ export class Pace {
     return STEPS[this.level]!;
   }
 
-  /** `ms`: time between two pictures drawn in a row. Returns true when the level changed. */
-  feed(ms: number): boolean {
+  /** `ms`: time between two pictures drawn in a row; `rest`: how much of it was a deliberate wait. Returns true when the level changed. */
+  feed(ms: number, rest = 0): boolean {
+    ms -= Math.min(rest, ms * 0.6);
     if (ms > 500 || ms <= 0) return false; // a pause, not a picture
     this.since++;
     this.times.push(ms);

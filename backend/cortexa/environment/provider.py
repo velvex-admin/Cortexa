@@ -305,7 +305,7 @@ class Environment:
         add(Quantity("solar_power", "Solar power", energy * PANEL * DAY / 88775.244, "kWh/m²/day", "calculated", "Two-stream calculation through the dust; clean flat panel, 20 % efficient",
                      f"A clean square metre of flat panel gives {energy * PANEL:.2f} kWh a sol", uncertainty="dust that settles takes away about 0.2 % more each sol"))
         self._radiation(snap, RADIATION["dose_equivalent_msv_day"], "mSv/day", f"{RADIATION['dose_equivalent_msv_day']:.2f} mSv a day in the open", RADIATION["source"],
-                        f"± {RADIATION['dose_equivalent_plus_minus']}; {RADIATION['note']}")
+                        f"± {RADIATION['dose_equivalent_plus_minus']} mSv a day. {RADIATION['note']}")
         add(Quantity("soil", "Soil", [*SOIL["friction_deg"], *SOIL["cohesion_kpa"]], "", "inferred", SOIL["source"],
                      f"Friction angle {SOIL['friction_deg'][0]} to {SOIL['friction_deg'][1]}°, cohesion {SOIL['cohesion_kpa'][0]} to {SOIL['cohesion_kpa'][1]} kPa",
                      conditions=f"typical loose soil elsewhere on Mars; thermal inertia here {s.inertia:.0f} (" + ("dust" if s.inertia < 100 else "sand" if s.inertia < 300 else "crusted soil with rocks" if s.inertia < 600 else "much bare rock") + ")"))
@@ -328,7 +328,7 @@ class Environment:
             add(Quantity("deep_temperature", "Below the surface", g["deep"] - c, "°C", "calculated", g["source"], f"{g['deep'] - c:.0f} °C all the time one metre down"))
             r = lunar.RADIATION
             self._radiation(snap, r["dose_equivalent_usv_h"] * 24 / 1000, "mSv/day", f"{r['dose_equivalent_usv_h'] * 24 / 1000:.1f} mSv a day in the open", r["source"],
-                            f"± {r['plus_minus'] * 24 / 1000:.1f}; {r['note']}")
+                            f"± {r['plus_minus'] * 24 / 1000:.1f} mSv a day. {r['note']}")
             hits = lunar.meteoroids(1e-6) * 365.25 * DAY
             add(Quantity("meteoroids", "Meteoroids", hits, "1/m²/year", "calculated", "Grün and others 1985, flux near Earth",
                          f"{hits:.1f} hits a year on each square metre by grains over a millionth of a gram", uncertainty="a factor of two to three"))
@@ -357,6 +357,8 @@ class Environment:
             taken = taken + 0.94 * np.interp(np.arange(360), np.arange(0, 361, 10), np.r_[from_walls, from_walls[0]])
             source += "; light and heat from the walls around the shadow"
             conditions, uncertainty = "ground in shadow, in this season", "about 15 °C"
+        elif d["highest"] < 8:
+            uncertainty = "about 20 °C: the Sun only grazes this ground, so each slope and stone is warmer or colder than the level"
         g = lunar.temperatures(np.maximum(taken, 0.0))
         return {"surface": g.surface, "deep": float(g.temperature[:, int(np.searchsorted(g.depth, 1.0))].mean()) if g.depth[-1] >= 1 else float(g.temperature[:, -1].mean()),
                 "source": source, "conditions": conditions, "uncertainty": uncertainty}

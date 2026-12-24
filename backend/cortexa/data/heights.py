@@ -32,6 +32,8 @@ from cortexa.data.tilecache import TileCache
 PERHAPS = 110  # out of 255; the shader in packages/engine knows this number
 N = 65
 GRID = N + 2
+ICE_ZOOM = 11  # from this level on the web source shows the surface of the ice
+MOST_PIECES = 64  # of a source, for one tile
 STRIP = 8  # tiles fetched together from a row-by-row archive file: same requests, eight times the ground
 
 
@@ -120,6 +122,11 @@ class Heights:
         catalogue.note_installed(self.folder.parent, entry["id"], file=f"terrain/{out.name}", sha256=sha,
                                  bytes=out.stat().st_size)
 
+    def forget(self) -> None:
+        """Look at the files afresh: one of them was set aside or replaced."""
+        with self._guard:
+            self._grids.clear()
+
     def _grid(self, entry: dict[str, Any]) -> np.ndarray:
         with self._guard:
             if entry["id"] not in self._grids:
@@ -159,15 +166,23 @@ class Heights:
         """Web-Mercator tiles whose colours encode height."""
         la = np.radians(np.clip(lat, -85.05, 85.05))
         middle = math.cos(float(la.mean()))
+
+        def window(zoom: int) -> tuple[np.ndarray, np.ndarray, int, int, int, int]:
+            world = 256 * 2**zoom
+            px = (lon + 180) / 360 * world - 0.5
+            py = (1 - np.arcsinh(np.tan(la)) / math.pi) / 2 * world - 0.5
+            return (px, py, math.floor(px.min() / 256), math.floor((px.max() + 1) / 256),
+                    max(0, math.floor(py.min() / 256)), min(2**zoom - 1, math.floor((py.max() + 1) / 256)))
+
         # one mercator pixel no larger than the spacing of the posts
         zoom = min(14, max(0, math.ceil(math.log2(360 / (256 * step / middle)) - 0.25)))
-        if abs(lat.mean()) > 59:
-            zoom = max(11, zoom)  # coarser levels of this source show the rock under the ice sheets
-        world = 256 * 2**zoom
-        px = (lon + 180) / 360 * world - 0.5
-        py = (1 - np.arcsinh(np.tan(la)) / math.pi) / 2 * world - 0.5
-        x0, x1 = math.floor(px.min() / 256), math.floor((px.max() + 1) / 256)
-        y0, y1 = max(0, math.floor(py.min() / 256)), min(2**zoom - 1, math.floor((py.max() + 1) / 256))
+        px, py, x0, x1, y0, y1 = window(zoom)
+        cold = abs(float(lat.mean())) > 59 and zoom < ICE_ZOOM  # coarser levels of this source show the rock under the ice sheets
+        if cold:
+            fine = window(ICE_ZOOM)
+            if (fine[3] - fine[2] + 1) * (fine[5] - fine[4] + 1) <= MOST_PIECES:
+                zoom, cold = ICE_ZOOM, False
+                px, py, x0, x1, y0, y1 = fine
         mosaic = np.zeros(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256), "f4")
         for ty in range(y0, y1 + 1):
             for tx in range(x0, x1 + 1):
@@ -175,7 +190,20 @@ class Heights:
                 a = np.asarray(Image.open(io.BytesIO(self.remote.get(url).content)).convert("RGB"), "f4")
                 mosaic[(ty - y0) * 256:(ty - y0 + 1) * 256, (tx - x0) * 256:(tx - x0 + 1) * 256] = (
                     a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768)
-        return bilinear(mosaic, py - y0 * 256, px - x0 * 256, wrap=False)
+        h = bilinear(mosaic, py - y0 * 256, px - x0 * 256, wrap=False)
+        return self._on_ice(h, lat, lon, step) if cold else h
+
+    def _on_ice(self, h: np.ndarray, lat: np.ndarray, lon: np.ndarray, step: float) -> np.ndarray:
+        """The surface of the two ice sheets from the maps kept here, where the fine survey would cost thousands of pieces."""
+        for entry in self.sources("earth"):
+            box = entry["source"].get("box")
+            if not box or not entry.get("local") or not self.local_path(entry).exists():
+                continue
+            east = (lon + 180) % 360 - 180
+            inside = (lat <= box[0]) & (lat >= box[1]) & (east >= box[2]) & (east <= box[3])
+            if inside.any():
+                h = np.where(inside, self._sample_local(entry, lat, east, step), h)
+        return h
 
     def _rows(self, url: str, shape: tuple[int, int], dtype: str, r: np.ndarray, c: np.ndarray, dense: bool) -> np.ndarray:
         """Bilinear samples from a row-by-row binary file on a server, reading only what is needed.

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import logging
 import sqlite3
 import threading
 import time
@@ -10,9 +12,12 @@ from pathlib import Path
 from cortexa.data.tiling import EDITION
 
 DEFAULT_CAP = 2 * 1024**3
+log = logging.getLogger(__name__)
 
 
 class TileCache:
+    refusing = False  # the disk did not take the last picture
+
     def __init__(self, path: Path, cap: int = DEFAULT_CAP) -> None:
         self.path, self.cap = path, cap
         self._lock = threading.Lock()
@@ -53,10 +58,22 @@ class TileCache:
                 return None
             now = time.time()
             if now - row[2] > 3600:
-                self._c.execute("UPDATE tile SET used=? WHERE rowid=?", (now, row[3]))
+                with contextlib.suppress(sqlite3.Error):  # on a full disk the picture is still there to be read
+                    self._c.execute("UPDATE tile SET used=? WHERE rowid=?", (now, row[3]))
             return row[0], row[1]
 
     def put(self, layer: str, z: int, x: int, y: int, data: bytes, media: str) -> None:
+        """Keep a tile. When the disk is full or refuses, the picture is still shown; it is only not kept."""
+        try:
+            self._put(layer, z, x, y, data, media)
+        except sqlite3.Error as e:
+            if not self.refusing:
+                log.warning("Close-up pictures cannot be kept: %s", e)
+            self.refusing = True
+        else:
+            self.refusing = False
+
+    def _put(self, layer: str, z: int, x: int, y: int, data: bytes, media: str) -> None:
         with self._lock:
             old = self._c.execute("SELECT size FROM tile WHERE layer=? AND z=? AND x=? AND y=?", (layer, z, x, y)).fetchone()
             size = len(data) + 100

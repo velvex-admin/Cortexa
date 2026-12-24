@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import ctypes
 import fcntl
 import os
 import secrets
@@ -136,8 +138,16 @@ def create_app(root: Path | None = None, port: int = PORT) -> FastAPI:
 ALREADY = 75
 
 
+def few_heaps() -> None:
+    """Without this the C library keeps a separate store of freed memory for each of some sixty threads."""
+    with contextlib.suppress(OSError, AttributeError):
+        ctypes.CDLL("libc.so.6").mallopt(-8, 2)  # M_ARENA_MAX
+
+
 def serve() -> None:
     import uvicorn
+
+    few_heaps()
 
     port, root = int(os.environ.get("CORTEXA_PORT", PORT)), default_data_root()
     root.mkdir(parents=True, exist_ok=True)

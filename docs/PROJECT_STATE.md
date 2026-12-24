@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 24 December 2026. Version 2.0.0, in development. The last released version is 1.2.0 (commit `acc8c41`).
+Updated 24 December 2026. Version 2.0.0, ready for release. The last released version is 1.2.0 (commit `acc8c41`).
 
 ## In one paragraph
 
@@ -11,8 +11,8 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | Stage | State |
 |---|---|
 | 0 Reset | Done. Other worlds, chance, feats and the calendar of 1.2.0 are removed. A world made with version 1 is put away whole, not deleted |
-| 1 Three true worlds | Conditions at a place: done and compared with outside data (below). Speed, data safety and small screen errors: in work |
-| 2 Register | The facts are gathered: 611 entries with sources in `register/`. Not yet visible in the program |
+| 1 Three true worlds | Done, except that the speed on the Chromebook has not been measured by the owner. What was corrected and what is open stands at the end of `docs/research/errors-1.2.0.md` |
+| 2 Register | 616 entries with sources in `register/`, visible under Industry: search, filters, figures with their mark and source, comparison side by side, marks on the three worlds. Open: nine entries without an owner; events of 24 to 31 December 2026 |
 | 3 Rules of proving, suit | 105 rules with sources in `register/rules.json`. Not yet built |
 | 4 to 9 | Not started |
 
@@ -44,5 +44,5 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 
 ## Next
 
-1. The rest of Stage 1: speed and picture (group D), data safety (F), small screen errors (E). Release 2.0.
-2. The register in the program (Stage 2), then the rules of proving with the first proving ground (Stage 3).
+1. Release 2.0.
+2. The rules of proving with the first proving ground (Stage 3), then the flight core (Stage 4).

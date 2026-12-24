@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, fly, journey, plan, workshop, works, settings, limits.
+ * Parts can run side by side against one server: explore, clocks, build, industry, fly, journey, plan, workshop, works, settings, limits.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -89,7 +89,7 @@ const parts = {
     say("each clock waits while another world is looked at");
   },
   async build({ p, say }) {
-    await p.locator(".rail button").nth(1).click();
+    await p.locator(".rail button").filter({ hasText: "Build" }).click();
     await p.locator(".panel select").selectOption({ label: "Test pad" });
     await p.waitForFunction(() => cortexa.engine.probe.status.body === "earth" && !cortexa.engine.view.travelling, null, { timeout: 25000 });
     await p.locator(".tiles button").filter({ hasText: "Habitat" }).click();
@@ -114,7 +114,7 @@ const parts = {
     say("removed it and put it back");
   },
   async fly({ p, say }) {
-    await p.locator(".rail button").nth(3).click();
+    await p.locator(".rail button").filter({ hasText: "Test" }).click();
     await p.locator(".starts button").filter({ hasText: "Launch" }).click();
     await p.locator(".field select").first().selectOption({ label: "Test pad, Earth" });
     await p.getByRole("button", { name: "Launch", exact: true }).click();
@@ -140,7 +140,7 @@ const parts = {
     say("flew it again and compared the two");
   },
   async journey({ p, state, say }) {
-    await p.locator(".rail button").nth(3).click();
+    await p.locator(".rail button").filter({ hasText: "Test" }).click();
     await p.locator(".starts button").filter({ hasText: "Journey" }).click();
     await p.getByRole("button", { name: "Plan the journey" }).click();
     await p.locator(".outcome").waitFor({ timeout: 60000 });
@@ -155,14 +155,14 @@ const parts = {
     say("the journey ran on its own time; afterwards the world stands as it stood");
   },
   async plan({ p, say }) {
-    await p.locator(".rail button").nth(3).click();
+    await p.locator(".rail button").filter({ hasText: "Test" }).click();
     await p.locator(".starts button").filter({ hasText: "Pressure tank" }).click();
     await p.getByRole("button", { name: "Test it" }).click();
     await p.locator(".outcome").waitFor({ timeout: 50000 });
     await p.locator(".tank figcaption").waitFor({ timeout: 10000 });
     say("burst-tested a tank");
     if (shots) await p.screenshot({ path: `${shots}/tank.png` });
-    await p.locator(".rail button").nth(2).click();
+    await p.locator(".rail button").filter({ hasText: "Missions" }).click();
     await p.getByRole("button", { name: "New mission" }).click();
     await p.locator("dialog input").fill(`Plan ${mark}`);
     await p.getByRole("button", { name: "Create" }).click();
@@ -173,7 +173,7 @@ const parts = {
     await p.locator(".node.vehicle").waitFor({ timeout: 15000 });
     say("drew a plan with two cards");
     await p.locator(".board").getByLabel("Close").click();
-    await p.locator(".rail button").nth(4).click();
+    await p.locator(".rail button").filter({ hasText: "Chronicle" }).click();
     await p.locator(".event").filter({ hasText: `Plan ${mark}` }).waitFor();
     await p.getByRole("button", { name: "Write a note" }).click();
     await p.locator("dialog textarea").fill(`A quiet evening ${mark}`);
@@ -182,7 +182,7 @@ const parts = {
     say("the chronicle remembers");
   },
   async workshop({ p, say }) {
-    await p.locator(".rail button").nth(1).click();
+    await p.locator(".rail button").filter({ hasText: "Build" }).click();
     await p.getByRole("button", { name: "New design" }).click();
     await p.locator("dialog input").fill(`Tower ${mark}`);
     await p.getByRole("button", { name: "Open the workshop" }).click();
@@ -216,7 +216,7 @@ const parts = {
     await p.locator(".design").filter({ hasText: `Tower ${mark}` }).first().waitFor();
   },
   async works({ p, say }) {
-    await p.locator(".rail button").nth(1).click();
+    await p.locator(".rail button").filter({ hasText: "Build" }).click();
     await p.locator(".gate").click();
     await p.locator(".works .reach li").first().waitFor({ timeout: 20000 });
     const orbit = () => p.locator(".works .reach li em").first().innerText();
@@ -259,11 +259,49 @@ const parts = {
     say("the boosters fell away");
     await p.evaluate(() => { const g = cortexa.game(); const f = g.flight.show.file; cortexa.engine.clock.leave(g.flight.show.liftoff + f.series.t.at(-1) + f.coast_seconds + 300); });
     await p.getByLabel("Leave the flight").click();
-    await p.locator(".rail button").first().click();
+    await p.locator(".rail button").filter({ hasText: "Explore" }).click();
     await p.locator(".list .link").filter({ hasText: "Satellite" }).first().click();
     await p.locator(".card .over").filter({ hasText: "In orbit around Earth" }).waitFor({ timeout: 15000 });
     await p.waitForFunction(() => cortexa.engine.fleet.near && cortexa.engine.probe.status.following, null, { timeout: 30000 });
     say("flew beside the satellite");
+  },
+  async industry({ p, say }) {
+    await p.locator(".rail button").filter({ hasText: "Industry" }).click();
+    await p.locator(".panel .link").filter({ hasText: "Rockets" }).click();
+    await p.getByLabel("Whose").selectOption({ label: "China" });
+    await p.locator(".entries li").filter({ hasText: "Long March 5" }).first().waitFor();
+    assert.equal(await p.locator(".entries li").filter({ hasText: "Falcon 9" }).count(), 0);
+    say("listed the rockets of China");
+    await p.getByLabel("Whose").selectOption({ label: "Every country" });
+    await p.getByLabel("Search the register").fill("falcon 9");
+    await p.locator(".entries li").filter({ hasText: "Falcon 9 Block 5" }).getByRole("button").click();
+    await p.locator(".card .figures div").filter({ hasText: "Lift-off mass" }).filter({ hasText: "549 t" }).waitFor();
+    await p.locator(".card [role=tab]").filter({ hasText: "Sources" }).click();
+    assert.ok((await p.locator(".card .sources a").count()) >= 3);
+    say("read Falcon 9, its figures and its sources");
+    await p.locator(".card [role=tab]").filter({ hasText: "Details" }).click();
+    await p.locator(".card").getByRole("button", { name: "Compare" }).click();
+    await p.getByLabel("Search the register").fill("starship v3");
+    await p.getByLabel(/^Compare Starship V3/).check();
+    await p.getByRole("button", { name: "Compare 2" }).click();
+    await p.locator(".compare tbody tr").filter({ hasText: "Specific impulse" }).or(p.locator(".compare tbody tr").filter({ hasText: "Height" })).first().waitFor();
+    if (shots) await p.screenshot({ path: `${shots}/industry.png` });
+    await p.keyboard.press("Escape");
+    say("compared two rockets");
+    await p.getByLabel("Search the register").fill("apollo 17 landing");
+    await p.getByRole("button", { name: /found in the whole register/ }).click(); // the list was still narrowed to rockets
+    await p.locator(".entries li button").first().click();
+    await p.getByRole("button", { name: "Go there" }).click();
+    await p.waitForFunction(() => cortexa.engine.probe.status.body === "moon" && !cortexa.engine.view.travelling && Math.abs(cortexa.engine.probe.status.lat - 20.19) < 0.5, null, { timeout: 30000 });
+    say("went to a place of the register on the Moon");
+    // a word opens to its meaning, and Escape closes it again
+    await p.getByLabel("Search the register").fill("hefei");
+    await p.locator(".entries li button").first().click();
+    await p.locator(".card .term").first().click();
+    await p.locator(".term-card").filter({ hasText: "NASA's scale" }).waitFor();
+    await p.keyboard.press("Escape");
+    await p.locator(".term-card").waitFor({ state: "detached" });
+    say("opened the meaning of a term");
   },
   async settings({ p, say }) {
     await p.getByLabel("Settings").click();

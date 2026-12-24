@@ -68,7 +68,7 @@ export interface AppState {
   stress_pack: boolean;
   notice: string | null;
 }
-export interface Check { name: string; source: string; got: number; expected: number; error: number; tolerance: number; ok: boolean }
+export interface Check { name: string; source: string; unit: string; digits: number; got: number; expected: number; error: number; tolerance: number; ok: boolean }
 export interface SiteRow { id: string; project_id: string; name: string; body: string; latitude: number; longitude: number; elevation: number | null; claimed_at: string }
 export interface Holdings { sites: number; structures: number; flights: number; worlds: Record<string, { sites: number; structures: number }>; places: SiteRow[] }
 export interface Facts {
@@ -102,6 +102,19 @@ export interface MissionNode { id: string; kind: string; name: string; site_id: 
 export interface MissionLink { id: string; source_id: string; target_id: string; kind: string; requirement: Record<string, number> | null; assumed: boolean | number; status: string; why: string; evidence_id: string | null; grade: string | null }
 export interface Mission { id: string; project_id: string; name: string; goal: string; nodes: MissionNode[]; links: MissionLink[]; history: { id: string; statuses: Record<string, string>; created_at: string }[] }
 export interface Event { id: string; at: string; kind: string; project_id: string | null; subject_type: string | null; subject_id: string | null; payload: Record<string, any>; first: string | null }
-export interface Found { type: "world" | "site" | "design" | "project" | "place"; id: string | number; name: string; kind: string; body?: string; lat?: number; lon?: number; size_km?: number | null; region?: string; project_id?: string }
+export interface Found { type: "world" | "site" | "design" | "project" | "industry" | "place"; id: string | number; name: string; kind: string; body?: string; lat?: number; lon?: number; size_km?: number | null; region?: string; project_id?: string }
+export interface EntryBrief { id: string; kind: string; name: string; who: string | null; regions: string[]; status: string | null; trl: number | null; tier: string; type: string | null; body?: string; lat?: number; lon?: number; pads?: { id: string; name: string; lat: number; lon: number }[] }
+export interface EntryLink { id: string; name: string; kind: string; status: string | null; trl: number | null }
+export interface Figure { key?: string; label: string; text: string; range: string | null; value: number | string | null; basis: string; note: string | null; as_of: string | null; source: { title: string; url: string } | null }
+export interface EntryFull extends Omit<EntryBrief, "who" | "pads"> {
+  kind_name: string; type_name: string | null; who: EntryLink | null; summary: string; now: string; confirmed: string; country: string; trl_note?: string;
+  figures: Figure[]; limits: Figure[]; facts?: Record<string, unknown> | string[]; orbit?: { text?: string }; date?: string; mission?: string; outcome?: string;
+  stages: { name: string; role: string; count: number; engine?: string; engine_name: string | null; engines?: number; figures: Figure[] }[];
+  pads: { id: string; name: string; lat: number; lon: number; status?: string; rockets: EntryLink[] }[];
+  steps?: { id: string; name: string; state: string; date: string; what: string; proves: string; uses?: string[] }[];
+  evidence?: { date: string; what: string; where: string; result: string }[]; unproven?: string | string[]; next?: string | string[];
+  links: EntryLink[]; named_by: EntryLink[]; sources: { id: string; title: string; publisher: string; url: string; read: string }[];
+}
+export interface IndustryList { entries: EntryBrief[]; kinds: Record<string, string>; regions: Record<string, string>; types: Record<string, string>; status: Record<string, { name: string; means: string }>; basis: Record<string, { name: string; means: string }> }
 export interface NamedPlace { id: number; body: string; name: string; kind: string; lat: number; lon: number; size_km: number | null; origin: string; region: string; link: string; source?: { title: string; attribution: string; licence: string; landing: string } }
 export interface Source { id: string; title: string; publisher: string; attribution: string; licence: string; landing: string; product_type?: string; kind: string; notes?: string; retrieved?: string; body?: string; installed?: { bytes?: number; sha256?: string; retrieved_at?: string } | null }

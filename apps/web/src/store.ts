@@ -4,14 +4,15 @@ import type { Engine, FlightShow, Placing, Status } from "@cortexa/engine";
 import { create } from "zustand";
 import type { HangarItem, NamedPlace, StructureRow, Test } from "./api";
 
-export type Mode = "explore" | "build" | "missions" | "test" | "chronicle";
+export type Mode = "explore" | "industry" | "build" | "missions" | "test" | "chronicle";
 export type Selection =
   | { type: "world"; id: string }
   | { type: "ground"; body: string; lat: number; lon: number; height: number }
   | { type: "place"; place: NamedPlace }
   | { type: "site"; id: string }
   | { type: "structure"; id: string }
-  | { type: "craft"; id: string };
+  | { type: "craft"; id: string }
+  | { type: "industry"; id: string };
 
 export interface Making {
   /** What is being placed: a Hangar item, a version of a design, or something already standing. */
@@ -34,7 +35,7 @@ interface Game {
   siteId: string | null;
   making: Making | null;
   placing: Placing | null;
-  flight: { show: FlightShow; test: Test } | null;
+  flight: { show: FlightShow; test: Test; ready: boolean } | null; // ready: everything to be seen has been prepared
   trip: { name: string; depart: number; arrive: number } | null; // a journey shown on its own time
   testId: string | null;
   missionId: string | null;
@@ -43,6 +44,9 @@ interface Game {
   settings: string | null; // which page of the settings is open
   photo: boolean;
   compareSites: string[];
+  industry: { text: string; kind: string; region: string; status: string; near: boolean }; // what is looked for in the register
+  compareEntries: string[]; // entries of the register chosen for the comparison
+  comparing: boolean;
   launch: { siteId?: string; version?: string; hangar?: string; cargo?: string } | null;
   clock: { playing: boolean; rate: number };
   night: boolean; // on Earth
@@ -57,7 +61,7 @@ let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
   engine: null, status: null, mode: "explore", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, trip: null, testId: null, missionId: null,
-  workshop: null, works: null, settings: null, photo: false, compareSites: [], launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
+  workshop: null, works: null, settings: null, photo: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {
     const id = next++;

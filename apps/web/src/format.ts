@@ -33,8 +33,10 @@ export function place(lat: number, lon: number, fine = 2): string {
   return `${num(Math.abs(lat), fine)}° ${lat >= 0 ? "N" : "S"}, ${num(Math.abs(lon), fine)}° ${lon >= 0 ? "E" : "W"}`;
 }
 
-export const day = (iso: string): string => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-export const moment = (iso: string): string => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+export const day = (iso: string): string => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** Universal time, as all mission work uses it. */
+export const moment = (iso: string): string => `${new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC`;
+export const local = (iso: string): string => `${new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} on your own clock`;
 export const bytes = (b: number): string => (b >= 1e9 ? `${num(b / 1e9, 1)} GB` : b >= 1e6 ? `${num(b / 1e6)} MB` : `${num(b / 1e3)} KB`);
 
 /** 13.75 as 13:45. */

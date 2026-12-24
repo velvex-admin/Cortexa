@@ -4,10 +4,11 @@ import type { FlightShow } from "@cortexa/engine";
 import { useQuery } from "@tanstack/react-query";
 import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Footprints, Home, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, Moon, Sun, X, ZoomIn, ZoomOut } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, seek, setClock, setHour, setNight, travel, world } from "./actions";
+import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, seek, setClock, setHour, setNight, showEntry, travel, world } from "./actions";
 import { type Found, type Project, get, post, query } from "./api";
 import { FASTEST, RATES, distance, hour, num, place, span, speed } from "./format";
 import { game, useGame } from "./store";
+import { Term } from "./terms";
 import { Ask, Button, IconButton, useAway } from "./ui";
 import { useAppState, useStanding } from "./worlds";
 
@@ -76,6 +77,7 @@ function SearchBox() {
     if (f.type === "world") travel(String(f.id));
     else if (f.type === "site") goSite(String(f.id));
     else if (f.type === "place") void goPlace(Number(f.id));
+    else if (f.type === "industry") showEntry(String(f.id));
     else if (f.type === "design") game().set({ workshop: String(f.id) });
     else void openProject(String(f.id));
   };
@@ -83,7 +85,7 @@ function SearchBox() {
   return (
     <div className="search">
       <Search size={16} />
-      <input ref={field} value={text} placeholder="Find any place, world or design" aria-label="Search" onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)} onChange={(e) => (setText(e.target.value), setIndex(0), setOpen(true))}
+      <input ref={field} value={text} placeholder="Find a place, rocket, company or design" aria-label="Search" onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)} onChange={(e) => (setText(e.target.value), setIndex(0), setOpen(true))}
         onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setIndex(Math.min(index + 1, data.length - 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setIndex(Math.max(0, index - 1)); } else if (e.key === "Enter" && data[index]) pick(data[index]); else if (e.key === "Escape") { setText(""); field.current?.blur(); } }} />
       <kbd>/</kbd>
       {shown ? <div className="found">{data.length ? data.map((f, i) => <button type="button" key={`${f.type}${f.id}`} className={i === index ? "on" : ""} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(f)}><span>{f.name}</span><small>{[f.kind, f.body && f.type !== "world" ? world(f.body)?.name : "", f.region].filter(Boolean).join(" · ")}</small></button>) : <p>Nothing by that name.</p>}</div> : null}
@@ -207,19 +209,20 @@ export function FlightBar() {
   return (
     <div className="flight">
       <div className="flight-head">
-        <div><b>{flight.show.name}</b><small>{flight.test.lock.site.name} · {now ? PHASE[now.phase] : ""}</small>{news ? <small className="news" role="status">{news}</small> : null}</div>
+        <div><b>{flight.show.name}</b><small>{flight.test.lock.site.name} · {!flight.ready ? "Preparing the view" : now ? PHASE[now.phase] : ""}{flight.ready ? "" : <span className="spin" />}</small>{news ? <small className="news" role="status">{news}</small> : null}</div>
         <dl>
-          <div><dt>Height</dt><dd>{distance(now?.shown ?? 0)}</dd></div>
-          <div><dt>Speed</dt><dd>{speed(now?.speed ?? 0)}</dd></div>
-          <div><dt>Push</dt><dd>{num(now?.g ?? 0, 1)} g</dd></div>
-          <div><dt>Downrange</dt><dd>{distance(now?.downrange ?? 0)}</dd></div>
+          <div><dt>{now?.phase === "climbing" || now?.phase === "waiting" ? <Term id="abovepad">Height above pad</Term> : <Term id="altitude" />}</dt><dd>{distance(now?.shown ?? 0)}</dd></div>
+          <div><dt><Term id="inertial">Speed, inertial</Term></dt><dd>{speed(now?.speed ?? 0)}</dd></div>
+          <div><dt><Term id="airspeed">Speed in the air</Term></dt><dd>{now?.air == null ? "–" : speed(now.air)}</dd></div>
+          <div><dt><Term id="load">Acceleration</Term></dt><dd>{num(now?.g ?? 0, 1)} g</dd></div>
+          <div><dt><Term id="downrange">Downrange</Term></dt><dd>{distance(now?.downrange ?? 0)}</dd></div>
           <div><dt>Stage</dt><dd>{stage}</dd></div>
         </dl>
         <IconButton label="Leave the flight" onClick={() => { leaveFlight(); game().set({ mode: "test", open: true, testId: flight.test.id }); }}><X size={18} /></IconButton>
       </div>
       <input className="scrub" type="range" aria-label="Flight time" min={-10} max={end} step={0.5} value={Math.min(end, t)} style={{ "--at": `${((Math.min(end, t) + 10) / (end + 10)) * 100}%` } as React.CSSProperties} onChange={(e) => seek(flight.show.liftoff + +e.target.value)} />
       <div className="flight-foot">
-        <IconButton label={playing ? "Pause" : "Play"} onClick={() => setClock(rate, !playing)}>{playing ? <Pause size={18} /> : <Play size={18} />}</IconButton>
+        <IconButton label={playing ? "Pause" : "Play"} disabled={!flight.ready} onClick={() => setClock(rate, !playing)}>{playing ? <Pause size={18} /> : <Play size={18} />}</IconButton>
         <span className="clock">{t < 0 ? "Lift-off in" : "After lift-off"} {span(Math.abs(t))}</span>
         <div className="seg" role="group" aria-label="Speed of time">{[1, 5, 20, 100].map((r) => <button type="button" key={r} aria-pressed={rate === r} onClick={() => setClock(r, true)}>{r}×</button>)}</div>
         <div className="seg" role="group" aria-label="Where to watch from">

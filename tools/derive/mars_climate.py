@@ -22,8 +22,11 @@ from pathlib import Path
 import netCDF4
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
+from cortexa.environment import packed  # noqa: E402
+
 LIST = "https://api.figshare.com/v2/articles/24573205/files?page_size=1000"
-OUT = Path(__file__).resolve().parents[2] / "backend/cortexa/environment/tables/mars-climate.npz"
+OUT = Path(__file__).resolve().parents[2] / "backend/cortexa/environment/tables/mars-climate.xz"
 LEVELS = [0, 6, 9, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34]
 
 
@@ -89,7 +92,7 @@ def main(work: Path) -> None:
         }
         table["sigma"] = stack["sigma"][0].astype("f8")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(OUT, **table)
+    packed.save(OUT, table)
     print(OUT, OUT.stat().st_size, hashlib.sha256(OUT.read_bytes()).hexdigest(), len(got), "files")
 
 

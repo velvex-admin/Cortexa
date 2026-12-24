@@ -26,7 +26,8 @@ from cortexa.core.bus import Bus
 from cortexa.core.errors import CortexaError
 from cortexa.core.ids import now_iso
 from cortexa.core.settings import Paths
-from cortexa.data import catalogue
+from cortexa.data import catalogue, upkeep
+from cortexa.data.ahead import Ahead
 from cortexa.data.cover import Cover
 from cortexa.data.skins import Skins
 from cortexa.data.heights import Heights
@@ -44,7 +45,7 @@ from cortexa.registry.store import BlobStore
 from cortexa.simulation import verify
 from cortexa.simulation.fleet import Fleet
 from cortexa.simulation.flights import Flights
-from cortexa.simulation.jobs import Supervisor
+from cortexa.simulation.jobs import ACTIVE, Supervisor
 from cortexa.simulation.reach import Reach
 from cortexa.simulation.stress import StressTests
 from cortexa.simulation.trials import Trials
@@ -63,23 +64,24 @@ class Services:
         if self.paths.db.exists():
             self._guard_before_migration()
         self.db = Database(self.paths.db)
-        self.store = BlobStore(self.paths.blobs)
         config = self.paths.load_config()
+        self.store = BlobStore(self.paths.blobs, lambda: [f for f in (self.paths.backups / "latest", self.backup_target()) if f.exists()])
         self.remote = Remote()
         self.remote.enabled = config.get("online", True)
         self.cache = TileCache(self.paths.cache_index, int(config.get("cache_cap", DEFAULT_CAP)))
         d = self.paths.datasets
         self.astro = Astronomy(d)
         self.maps, self.heights = Maps(d, self.cache, self.remote), Heights(d, self.cache, self.remote)
+        self.ahead = Ahead(self.piece)
         self.names, self.cover, self.skins = Names(d), Cover(d), Skins(d)
         self.climate = Climate(d, self.remote)
         self.environment = Environment(self.astro, self.heights, self.cover, self.climate, self.paths.horizons)
         self.kernel = GeometryClient(self.paths.logs)
         self.designs = Designs(self.db, self.store, self.kernel)
         self.jobs = Supervisor(self.db, self.paths.runs, self.bus)
-        self.jobs.recover()
         self.flights = Flights(self.db, self.store, self.jobs, self.astro, self.environment, d)
         self.stress = StressTests(self.db, self.store, self.jobs)
+        self.jobs.recover()  # only now: what was cut off is filed as an attempt that was lost
         self.fleet = Fleet(self.db, self.store)
         self.trials, self.reach = Trials(self.db, self.store), Reach(self.astro)
         self.setup = Setup(self)
@@ -169,8 +171,14 @@ class Services:
         self.bus.publish("restart")
         threading.Timer(0.6, self.stop_server).start()
 
+    def piece(self, body: str, p: tuple[str, int, int, int]) -> tuple[bytes, str] | None:
+        """One piece of map: `c` the ground by day, `n` its lights by night, `h` its heights."""
+        role, z, x, y = p
+        return self.heights.tile(body, z, x, y) if role == "h" else self.maps.tile(body, {"c": "color", "n": "night"}[role], z, x, y)
+
     async def stop(self) -> None:
         self.stopping = True
+        self.ahead.close()
         self._watch.cancel()
         await self.jobs.close()
         self.kernel.close()
@@ -221,6 +229,37 @@ class Services:
             except (OSError, CortexaError, RuntimeError, sqlite3.Error) as e:
                 problems.append(f"Your world could not be saved to the drive: {getattr(e, 'message', e)}")
         self.paths.save_config(closing_problem=" ".join(problems) or None)
+
+    # -- upkeep --------------------------------------------------------------------------------
+    def leftovers(self) -> dict[str, list[Path]]:
+        """Files nothing uses any more, by what they were."""
+        with self.db.begin() as tx:
+            going = {j["id"] for j in tx.rows("job", state=list(ACTIVE))}
+        return {
+            "Maps and positions of earlier versions": upkeep.leftovers(self.paths.datasets, self.maps, self.heights),
+            f"Copies of your world from before older updates (the newest {upkeep.KEPT_COPIES} stay)": upkeep.old_copies(self.paths.backups),
+            f"Working files of flights and tests older than {upkeep.KEPT_DAYS} days (their results stay)": upkeep.old_workings(self.paths.runs, going),
+        }
+
+    def clear_leftovers(self) -> int:
+        """At the owner's word only."""
+        freed = 0
+        for files in self.leftovers().values():
+            for f in files:
+                inside = [x for x in f.rglob("*") if x.is_file()] if f.is_dir() else [f]
+                freed += sum(x.stat().st_size for x in inside)
+                shutil.rmtree(f) if f.is_dir() else f.unlink()
+        return freed
+
+    def examine_data(self) -> dict[str, Any]:
+        out = upkeep.examine(self.paths.datasets) | {"at": now_iso()}
+        with self.db.begin() as tx:
+            projects.set_setting(tx, "data_check", out)
+        if out["damaged"]:
+            self.maps.forget()
+            self.heights.forget()
+            self.setup.start()
+        return out
 
     _program: int | None = None
 

@@ -93,6 +93,10 @@ class Maps:
             self._packs[id] = TilePack(self.datasets / "maps" / f"{id}.v{tiling.EDITION}.tiles")
         return self._packs[id]
 
+    def forget(self) -> None:
+        """Look at the files afresh: one of them was set aside or replaced."""
+        self._packs.clear()
+
     def _ready(self, e: dict[str, Any]) -> bool:
         return self.pack(e["id"]).exists if e.get("local") else self.remote.enabled
 
@@ -242,13 +246,13 @@ class Maps:
 
             cover = np.maximum(soft(w), 0.02)
             mine, theirs = soft(p[..., :3] * w) / cover, soft(np.asarray(seen, "f4") * w) / cover
-            got = np.where(cover > 0.1, 1 + (np.clip((theirs + 8) / (mine + 8), 0.55, 1.7) - 1) * 0.8, 1.0).astype("f4")
+            got = np.where(cover > 0.1, 1 + (np.clip((theirs + 8) / (mine + 8), 0.55, 1.7) - 1) * 0.8, 1.0).astype("f2")
             with self._guard:
                 if len(keep) > 60:
                     keep.clear()
                 keep[key] = got
         box = self._crop(z, x, y, base, ax, ay)
-        return np.dstack([np.asarray(Image.fromarray(got[..., c]).resize((PX, PX), Image.Resampling.BICUBIC, box=box)) for c in range(3)])
+        return np.dstack([np.asarray(Image.fromarray(got[..., c].astype("f4")).resize((PX, PX), Image.Resampling.BICUBIC, box=box)) for c in range(3)])
 
     # -- strips photographed in passing --------------------------------------------------
     def _fine(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
@@ -319,9 +323,9 @@ class Maps:
                 return None
             got = np.where(np.isnan(got), np.nanmean(got), got)
             with self._guard:
-                if len(keep) > 200:
+                if len(keep) > 96:
                     keep.clear()
-                keep[key] = got
+                keep[key] = got = got.astype("f2")
         box = self._crop(z, x, y, first, ax, ay)
         return np.asarray(Image.fromarray(got.astype("f4")).resize((size, size), Image.Resampling.BICUBIC, box=box), "f4")
 

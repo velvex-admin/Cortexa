@@ -7,7 +7,9 @@ import { attempt, beginPlacing, claim, demolish, goSite, refresh, release, renam
 import { type Fitness, type NamedPlace, type Report, type Series, type StructureRow, get, patch, post, query } from "./api";
 import { Chart, Skyline } from "./charts";
 import { distance, mass, num, place, span, speed } from "./format";
+import { Entry } from "./Industry";
 import { type Selection as Sel, game, useGame } from "./store";
+import { Term } from "./terms";
 import { Ask, Button, IconButton, Label, Rename, Row } from "./ui";
 import { SWATCH, type WorldInfo, useFleet, useHoldings, useStructures, useWorlds } from "./worlds";
 
@@ -49,6 +51,7 @@ function Body({ selection, ...tabs }: { selection: Sel } & TabProps) {
     case "site": return <Site id={selection.id} {...tabs} />;
     case "structure": return <Structure id={selection.id} {...tabs} />;
     case "craft": return <Craft id={selection.id} />;
+    case "industry": return <Entry id={selection.id} tab={tabs.tab} tabs={<Tabs {...tabs} />} />;
   }
 }
 
@@ -69,9 +72,9 @@ function Craft({ id }: { id: string }) {
       <dl>
         <Row name="Height" label="Calculated">{distance(c.altitude_m)}</Row>
         <Row name="Once around" label="Calculated">{span(c.period_s)}</Row>
-        <Row name="Speed" label="Calculated">{speed((2 * Math.PI * ((world?.radii[0] ?? 0) + c.altitude_m)) / c.period_s)}</Row>
+        <Row name={<Term id="inertial">Speed</Term>} label="Calculated">{speed((2 * Math.PI * ((world?.radii[0] ?? 0) + c.altitude_m)) / c.period_s)}</Row>
         {c.inclination_deg !== null ? <Row name="Tilt of the orbit">{num(c.inclination_deg, 1)}°</Row> : null}
-        <Row name="Weighs">{mass(c.payload_kg)}</Row>
+        <Row name={<Term id="mass" />}>{mass(c.payload_kg)}</Row>
         <Row name="Brought by">{c.vehicle}, from {c.from}</Row>
       </dl>
       <div className="actions">
@@ -336,7 +339,7 @@ function Structure({ id, tab, setTab }: { id: string } & TabProps) {
       ) : (
         <div className="sources">
           <article><h4>Shape<Label kind="Illustrative" /></h4><p>{s.origin === "hangar" ? "A generic structure designed for Cortexa. It copies no real product." : s.origin === "import" ? "Your imported file, kept as it arrived." : "Your own design."}</p></article>
-          <article><h4>Mass<Label kind={f.mass_from?.startsWith("entered") ? "Real" : "Calculated"} /></h4><p>{f.mass_from ?? "Estimated from its size and typical materials."}</p></article>
+          <article><h4>Mass<Label kind={f.mass_from?.startsWith("entered") ? "Entered" : "Calculated"} /></h4><p>{f.mass_from ?? "Estimated from its size and typical materials."}</p></article>
         </div>
       )}
       <div className="actions">

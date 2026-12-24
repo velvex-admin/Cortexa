@@ -8,6 +8,7 @@ import { Chart, ticks } from "./charts";
 import { distance, hour, mass, moment, num, span, speed } from "./format";
 import { game, useGame } from "./store";
 import { Button, Empty, Label, Row, Slider } from "./ui";
+import { Term, type TermId } from "./terms";
 import { useAppState, useDesigns, useHangar, useHoldings, useStanding, useStructures, useTests, useWorlds } from "./worlds";
 
 export function Tests() {
@@ -213,15 +214,16 @@ function StressForm({ onBack }: { onBack: () => void }) {
   );
 }
 
-const NAMES: Record<string, [string, (v: number) => string]> = {
-  margin: ["Speed to spare", speed], boost: ["Head start from the spin", speed], max_q: ["Hardest push of the air", (v) => `${num(v / 1000, 1)} kPa`], max_g: ["Strongest push", (v) => `${num(v, 1)} g`],
-  duration: ["Engines run for", span], liftoff_mass: ["Mass at lift-off", mass], payload_kg: ["Cargo", mass], thrust_to_weight: ["Thrust against weight", (v) => `${num(v, 2)} ×`], ideal_speed: ["Speed with no losses", speed],
-  propellant_left: ["Propellant left", mass], loss_gravity: ["Lost to gravity", speed], loss_drag: ["Lost to the air", speed], loss_steering: ["Lost to steering", speed], loss_pressure: ["Lost to air pressure", speed],
-  first_burn: ["Leaving takes", speed], second_burn: ["Arriving takes", speed], total: ["Altogether", speed], flight_s: ["The trip takes", span], ship_speed: ["The ship can do", speed],
-  peak_stress: ["Highest stress", (v) => `${num(v / 1e6)} MPa`], stress: ["Stress in the wall", (v) => `${num(v / 1e6)} MPa`], allowed: ["Allowed", (v) => `${num(v / 1e6)} MPa`], safety: ["Safety factor reached", (v) => `${num(v, 2)} ×`],
-  burnt_s: ["Burnt for", (v) => `${num(v)} s`], thrust: ["Push", (v) => `${num(v / 1e3)} kN`], isp: ["Fuel economy", (v) => `${num(v)} s`], propellant_kg: ["Propellant used", mass], load_reached: ["Load carried, against the highest in flight", (v) => `${num(v, 2)} ×`],
-  expected: ["By hand calculation", (v) => `${num(v / 1e6)} MPa`], growth: ["Tank widens by", (v) => `${num(v * 1000, 2)} mm`],
+const NAMES: Record<string, [string, (v: number) => string, TermId?]> = {
+  margin: ["Delta-v margin", speed, "margin"], boost: ["Gain from the world's rotation", speed, "inertial"], max_q: ["Maximum dynamic pressure", (v) => `${num(v / 1000, 1)} kPa`, "maxq"], max_g: ["Highest acceleration on board", (v) => `${num(v, 1)} g`, "load"],
+  duration: ["Time under thrust", span], liftoff_mass: ["Lift-off mass", mass, "liftoffmass"], payload_kg: ["Payload", mass, "payload"], thrust_to_weight: ["Thrust-to-weight ratio", (v) => num(v, 2), "twr"], ideal_speed: ["Ideal delta-v", speed, "dv"],
+  propellant_left: ["Propellant left", mass], loss_gravity: ["Gravity loss", speed, "losses"], loss_drag: ["Drag loss", speed, "losses"], loss_steering: ["Steering loss", speed, "losses"], loss_pressure: ["Back-pressure loss", speed, "losses"],
+  first_burn: ["Departure burn, delta-v", speed, "dv"], second_burn: ["Arrival burn, delta-v", speed, "dv"], total: ["Total delta-v", speed, "dv"], flight_s: ["Time of flight", span], ship_speed: ["Delta-v of the vehicle", speed, "dv"],
+  peak_stress: ["Highest stress", (v) => `${num(v / 1e6)} MPa`, "stress"], stress: ["Stress in the wall", (v) => `${num(v / 1e6)} MPa`, "stress"], allowed: ["Allowable stress", (v) => `${num(v / 1e6)} MPa`, "stress"], safety: ["Factor of safety reached", (v) => num(v, 2), "safety"],
+  burnt_s: ["Burn time", (v) => `${num(v)} s`], thrust: ["Thrust", (v) => `${num(v / 1e3)} kN`, "thrust"], isp: ["Specific impulse", (v) => `${num(v)} s`, "isp"], propellant_kg: ["Propellant used", mass], load_reached: ["Load carried, against the highest in flight", (v) => `${num(v, 2)} ×`],
+  expected: ["By hand calculation", (v) => `${num(v / 1e6)} MPa`, "stress"], growth: ["Radial growth", (v) => `${num(v * 1000, 2)} mm`],
 };
+const named = (k: string): React.ReactNode => { const n = NAMES[k]; return !n ? k : n[2] ? <Term id={n[2]}>{n[0]}</Term> : n[0]; };
 const say = (k: string, v: number): string => NAMES[k]?.[1](v) ?? num(v, 3);
 
 function Result({ id }: { id: string }) {
@@ -260,7 +262,7 @@ function Result({ id }: { id: string }) {
       {t.files["stress.json"] ? <Tank file={t.files["stress.json"]} /> : null}
       {t.kind === "journey" && t.files["journey.json"] ? <Button kind="main" className="wide" onClick={() => void showJourney(t)}><Globe2 size={16} />Watch the trip</Button> : null}
       <dl>
-        {main.filter((k) => h[k] !== undefined && h[k] !== null).map((k) => <Row key={k} name={NAMES[k]?.[0] ?? k}>{say(k, h[k]!)}</Row>)}
+        {main.filter((k) => h[k] !== undefined && h[k] !== null).map((k) => <Row key={k} name={named(k)}>{say(k, h[k]!)}</Row>)}
         {orbit ? <Row name="Orbit">{distance(orbit.periapsis_m)} by {orbit.apoapsis_m ? distance(orbit.apoapsis_m) : "endless"}, tilted {num(orbit.inclination_deg, 1)}°</Row> : null}
         {t.kind === "journey" && standing ? <Row name="Leaves">{t.metrics.depart_et - standing.epoch < 5 * 86400 ? "At once" : `After ${span(t.metrics.depart_et - standing.epoch)} at ${worlds.find((w) => w.id === t.setup.origin)?.name ?? "the start"}`}</Row> : null}
       </dl>
@@ -318,7 +320,7 @@ function Compare({ ids, onBack }: { ids: string[]; onBack: () => void }) {
           <thead><tr><th />{data.runs.map((r) => <th key={r.id}>{r.title}</th>)}</tr></thead>
           <tbody>
             <tr><th>Outcome</th>{data.runs.map((r) => <td key={r.id}><Verdict t={r} /></td>)}</tr>
-            {data.results.filter((d) => NAMES[d.key]).map((d) => <tr key={d.key} className={d.same ? "same" : ""}><th>{NAMES[d.key]![0]}</th>{d.values.map((v, i) => <td key={i}>{value(d.key, v)}</td>)}</tr>)}
+            {data.results.filter((d) => NAMES[d.key]).map((d) => <tr key={d.key} className={d.same ? "same" : ""}><th>{named(d.key)}</th>{d.values.map((v, i) => <td key={i}>{value(d.key, v)}</td>)}</tr>)}
             {useful.length ? <tr className="cap"><th colSpan={data.runs.length + 1}>What was different</th></tr> : null}
             {useful.map((d) => <tr key={d.key}><th>{d.key.replace(/^(with|set)\./, "").replace(/[._]/g, " ")}</th>{d.values.map((v, i) => <td key={i}>{typeof v === "number" ? num(v, 2) : String(v ?? "–")}</td>)}</tr>)}
           </tbody>

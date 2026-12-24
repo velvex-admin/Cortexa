@@ -24,10 +24,11 @@ OUTCOMES: dict[str, tuple[str, str]] = {
     "refused": ("no_answer", "This computer does not have the free memory for it"),
     "cancelled": ("no_answer", "Cancelled"),
     "timed_out": ("no_answer", "It took too long and was stopped"),
+    "lost": ("no_answer", "Cortexa or the computer stopped while it was running"),
 }
 
 JOB_TO_OUTCOME = {"cancelled": "cancelled", "timed_out": "timed_out", "refused": "refused", "failed": "unclassified_failure",
-                  "lost": "unclassified_failure"}
+                  "lost": "lost"}
 
 
 def machine() -> dict[str, Any]:

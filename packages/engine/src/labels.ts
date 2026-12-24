@@ -1,6 +1,6 @@
 /** Names written over the picture. Plain page elements, so that text is always sharp and clickable. */
 
-export type LabelKind = "world" | "moon" | "place" | "site" | "craft" | "structure";
+export type LabelKind = "world" | "moon" | "place" | "site" | "craft" | "structure" | "real";
 
 export interface Mark {
   id: string;
@@ -29,8 +29,17 @@ export class Labels {
 
   constructor(private layer: HTMLElement) {}
 
+  /** Parts of the picture that something lies on: a name there would show through, or half of it. */
+  covers: () => [number, number, number, number][] = () => [];
+  private covered: [number, number, number, number][] = [];
+  private coveredAt = 0;
+
   draw(marks: Mark[]): void {
-    const taken: [number, number, number, number][] = [];
+    if (performance.now() - this.coveredAt > 300) {
+      this.coveredAt = performance.now();
+      this.covered = this.covers();
+    }
+    const taken = [...this.covered];
     const seen = new Set<string>();
     marks.sort((a, b) => b.weight - a.weight);
     for (const m of marks) {
@@ -39,7 +48,7 @@ export class Labels {
       const high = m.kind === "site" ? 40 : 18;
       const pin = m.kind === "site" || m.kind === "craft";
       const w = tag.width + 6;
-      const rect: [number, number, number, number] = pin ? [m.x - w / 2, m.y - high - 14, w, high] : m.kind === "place" ? [m.x - w / 2, m.y - 9, w, high] : [m.x, m.y - 9, w + 12, high];
+      const rect: [number, number, number, number] = pin ? [m.x - w / 2, m.y - high - 14, w, high] : m.kind === "place" || m.kind === "real" ? [m.x - w / 2, m.y - 9, w, high] : [m.x, m.y - 9, w + 12, high];
       const free = taken.every((t) => rect[0] > t[0] + t[2] || rect[0] + rect[2] < t[0] || rect[1] > t[1] + t[3] || rect[1] + rect[3] < t[1]);
       if (!free) continue;
       taken.push(rect);

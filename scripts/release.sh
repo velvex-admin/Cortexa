@@ -8,7 +8,7 @@ sha="$(curl -fsSL --retry 3 "https://github.com/prefix-dev/pixi/releases/downloa
 (cd apps/web && npx tsc --noEmit -p . && npx vite build >/dev/null 2>&1)
 stage="$(mktemp -d)"; out="$stage/cortexa-$version"
 mkdir -p "$out/apps/web" dist
-cp -r backend catalogue hangar pixi.toml pixi.lock scripts "$out/"
+cp -r backend catalogue hangar register pixi.toml pixi.lock scripts "$out/"
 cp -r apps/web/dist "$out/apps/web/dist"
 mkdir -p "$out/docs" && cp -r docs/LICENCES.md "$out/docs/" 2>/dev/null || true
 find "$out" -name __pycache__ -type d -prune -exec rm -rf {} +

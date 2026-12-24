@@ -114,6 +114,7 @@ export class Standing {
   box = new THREE.Box3();
   /** Shapes whose small parts can be left out from afar; models of the same kind share them. */
   parts: THREE.BufferGeometry[] = [];
+  private meshes: THREE.Mesh[] = [];
   private slab: THREE.Mesh | null = null;
   private heightKey = "";
   base = 0;
@@ -130,10 +131,12 @@ export class Standing {
     this.body?.removeFromParent();
     this.body = m.scene.clone(true);
     this.parts = [];
+    this.meshes = [];
     this.box = m.box;
     this.body.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.userData.id = this.item.id;
+        this.meshes.push(o);
         if (o.geometry.userData.steps) this.parts.push(o.geometry as THREE.BufferGeometry);
         if (ghost) {
           o.material = ghost;
@@ -143,6 +146,14 @@ export class Standing {
     });
     this.root.add(this.body);
     this.heightKey = "";
+  }
+
+  /** Skip the drawing calls of shapes of which nothing is left, and the shadows of what is only a few pixels large. */
+  spare(pixels: number): void {
+    for (const m of this.meshes) {
+      m.visible = m.geometry.drawRange.count > 0;
+      m.castShadow = pixels > 14 && !(m.material as THREE.Material).transparent;
+    }
   }
 
   /** Where it stands: the highest ground under its footprint, so that nothing is buried. */

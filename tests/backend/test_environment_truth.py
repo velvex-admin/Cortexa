@@ -128,3 +128,14 @@ def test_figures_taken_from_papers():
     assert (martian.RADIATION["absorbed_mgy_day"], martian.RADIATION["dose_equivalent_msv_day"]) == (0.210, 0.64)  # Hassler and others 2014
     assert (lunar.RADIATION["dose_equivalent_usv_h"], lunar.RADIATION["absorbed_ugy_h"]) == (57.1, 13.2)  # Zhang and others 2020
     assert [x["average"] for x in lunar.SOIL["layers"]] == [[0.52, 42], [0.90, 46], [3.0, 54], [1.6, 49]]  # Lunar Sourcebook, table 9.12
+
+
+def test_packing_a_table_loses_nothing(tmp_path):
+    from cortexa.environment import packed
+
+    rng = np.random.default_rng(1)
+    a = {"wide": rng.integers(0, 256, (3, 7, 9), dtype=np.uint8), "signed": rng.integers(-128, 128, (5, 4), dtype=np.int8), "flat": np.arange(5, dtype=np.float32)}
+    packed.save(tmp_path / "t.xz", a)
+    b = packed.load(tmp_path / "t.xz")
+    assert a.keys() == b.keys()
+    assert all(np.array_equal(a[k], b[k]) and a[k].dtype == b[k].dtype for k in a)

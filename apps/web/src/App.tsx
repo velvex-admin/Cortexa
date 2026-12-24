@@ -1,10 +1,11 @@
-import { Engine, type Tap } from "@cortexa/engine";
-import { BookOpen, Compass, FlaskConical, Hammer, Route } from "lucide-react";
+import { Engine, type Pose, type Tap } from "@cortexa/engine";
+import { BookOpen, Compass, Factory, FlaskConical, Hammer, Route } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FlightBar, PhotoBar, PlacingBar, TimeBar, Toasts, TopBar, WalkBar, Where } from "./Bars";
 import { Build } from "./Build";
 import { Chronicle } from "./Chronicle";
 import { Explore } from "./Explore";
+import { CompareEntries, Industry } from "./Industry";
 import { MissionBoard, Missions } from "./Missions";
 import { SelectionCard } from "./Selection";
 import { DISPLAY, type DisplayKey, SettingsDialog, Setup } from "./SettingsPages";
@@ -13,15 +14,15 @@ import { Works } from "./Works";
 import { Workshop } from "./Workshop";
 import { CompareSites } from "./CompareSites";
 import { useQuery } from "@tanstack/react-query";
-import { attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, home, HOME, jobNews, leaveFlight, refresh, reloadWhenReady, saveState, setClock, structures, travel } from "./actions";
+import { showEntry, attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, home, HOME, jobNews, leaveFlight, refresh, reloadWhenReady, saveState, setClock, structures, travel } from "./actions";
 import type { AppState, Job } from "./api";
 import { get, post, put } from "./api";
 import { type Mode, game, useGame } from "./store";
-import { Button } from "./ui";
-import { useAppState, useFleet, useHoldings, useStanding, useStructures, useWorlds } from "./worlds";
+import { Button, Guard } from "./ui";
+import { useAppState, useFleet, useHoldings, useIndustry, useStanding, useStructures, useWorlds } from "./worlds";
 
 const MODES: { id: Mode; name: string; icon: typeof Compass }[] = [
-  { id: "explore", name: "Explore", icon: Compass }, { id: "build", name: "Build", icon: Hammer }, { id: "missions", name: "Missions", icon: Route }, { id: "test", name: "Test", icon: FlaskConical }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
+  { id: "explore", name: "Explore", icon: Compass }, { id: "industry", name: "Industry", icon: Factory }, { id: "build", name: "Build", icon: Hammer }, { id: "missions", name: "Missions", icon: Route }, { id: "test", name: "Test", icon: FlaskConical }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
 ];
 
 function tapped(t: Tap): void {
@@ -34,6 +35,7 @@ function tapped(t: Tap): void {
     const s = structures().find((x) => x.id === t.structure);
     if (s) set({ selection: { type: "structure", id: s.id }, siteId: s.site_id });
   } else if (t.site) goSite(t.site);
+  else if (t.industry) showEntry(t.industry);
   else if (t.place) void goPlace(t.place);
   else if (t.ground && engine && engine.view.pose.range < (engine.radius(t.ground.body) ?? 0) * 1.6) {
     engine.setPin(t.ground);
@@ -56,7 +58,10 @@ export function App() {
   const { data: held } = useHoldings();
   const { data: built } = useStructures();
   const { data: fleet } = useFleet();
+  const { data: industry } = useIndustry();
   const engine = useGame((s) => s.engine);
+  const [life, setLife] = useState(0); // a new canvas for a new engine, after the computer took the drawing context away
+  const resume = useRef<Pose | null>(null);
   const { mode, open, photo, flight, trip, making, missionId, workshop, works } = useGame();
   const [bare, setBare] = useState(false);
   const [welcome, setWelcome] = useState(false);
@@ -84,12 +89,24 @@ export function App() {
     e.onPlacing = (placing) => game().set({ placing });
     e.onClouds = (clouds) => game().set({ clouds });
     e.onProblem = (m) => game().say(m, "bad");
+    e.onLost = () => {
+      resume.current = { ...e.view.pose };
+      leaveFlight();
+      e.stop();
+      game().set({ engine: null, status: null, placing: null, making: null });
+      game().say("This computer interrupted the graphics. The view is being drawn anew; nothing was lost.");
+      setTimeout(() => setLife((n) => n + 1), 700);
+    };
+    e.covers = () => [...document.querySelectorAll(".top, .rail, .panel, .card, .time, .flight, .placing, .walkbar, .photobar, .where")].map((x) => { const r = x.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
     e.setWorlds(worlds);
     e.start();
     (window as unknown as { cortexa: unknown }).cortexa = { engine: e, game };
     game().set({ engine: e, project: state.active_project });
     const id = state.active_project;
-    if (id) {
+    if (resume.current) {
+      e.view.put(resume.current);
+      resume.current = null;
+    } else if (id) {
       void post<{ state: { pose?: never; siteId?: string } | null }>(`/projects/${id}/open`).then((r) => {
         if (r.state?.pose) {
           e.view.put(r.state.pose);
@@ -98,7 +115,7 @@ export function App() {
       }).catch(() => begin(e));
     } else begin(e);
     if (!saved.welcomed) setWelcome(true);
-  }, [playable, worlds, standing]);
+  }, [playable, worlds, standing, life]);
 
   // the view is kept every 20 seconds and on leaving
   useEffect(() => {
@@ -122,6 +139,11 @@ export function App() {
     if (!engine || !held) return;
     engine.setSites(held.places.map((s) => ({ id: s.id, name: s.name, body: s.body, lat: s.latitude, lon: s.longitude })));
   }, [engine, held]);
+  useEffect(() => {
+    if (!engine || !industry) return;
+    const order: Record<string, number> = { launch_site: 45, landing: 40, candidate: 25, test_facility: 20, ground_station: 18, control: 16, field_site: 12, works: 10, impact: 5 };
+    engine.setReal(industry.entries.filter((e) => e.body && e.lat !== undefined && e.lon !== undefined).map((e) => ({ id: e.id, name: e.name, body: e.body!, lat: e.lat!, lon: e.lon!, weight: (order[e.type ?? ""] ?? 0) + (e.tier === "A" ? 6 : 0), pads: e.pads ?? [] })));
+  }, [engine, industry]);
   useEffect(() => {
     engine?.setFleet((fleet ?? []).map((c) => ({ id: c.id, name: c.name, body: c.body, since: c.since_et, period: c.period_s, path: c.path, url: `/api/fleet/${c.cargo_version_id ? c.id : "plain"}/model` })));
   }, [engine, fleet]);
@@ -194,7 +216,7 @@ export function App() {
   const chrome = !photo && !bare;
   return (
     <main className={`app ${mode} ${chrome ? "" : "bare"} ${making ? "is-placing" : ""} ${flight ? "is-flying" : trip ? "is-travelling" : ""}`}>
-      <canvas ref={canvas} className="space" tabIndex={-1} />
+      <canvas key={life} ref={canvas} className="space" tabIndex={-1} />
       <div ref={labels} className="labels" />
       {chrome ? (
         <>
@@ -202,24 +224,24 @@ export function App() {
           <nav className="rail" aria-label="What to do">
             {MODES.map((m) => <button type="button" key={m.id} aria-current={mode === m.id && open} onClick={() => game().set(mode === m.id ? { open: !open } : { mode: m.id, open: true })}><m.icon size={20} /><span>{m.name}</span></button>)}
           </nav>
-          {open && !flight && !missionId && !welcome ? <aside className="panel" aria-label={mode}>{mode === "explore" ? <Explore /> : mode === "build" ? <Build /> : mode === "missions" ? <Missions /> : mode === "test" ? <Tests /> : <Chronicle />}</aside> : null}
-          <SelectionCard />
+          {open && !flight && !missionId && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "missions" ? <Missions /> : mode === "test" ? <Tests /> : <Chronicle />}</Guard></aside> : null}
+          <Guard name="This card"><SelectionCard /></Guard>
           {flight ? <FlightBar /> : <TimeBar />}
           <Where />
           <PlacingBar />
           <WalkBar />
           <CompareSites />
-          {missionId ? <MissionBoard /> : null}
-          <Renewal />
+          <Guard name="The comparison"><CompareEntries /></Guard>
+          {missionId ? <Guard name="The plan"><MissionBoard /></Guard> : null}
           {!state.setup.ready && state.setup.running ? <div className="fetching"><span className="spin" />Still fetching: {state.setup.text}</div> : null}
         </>
       ) : null}
       {bare && !photo ? <button type="button" className="unbare" onClick={() => setBare(false)}>Show the controls</button> : null}
       <PhotoBar />
       <Toasts />
-      {workshop ? <Workshop key={workshop} /> : null}
-      {works ? <Works /> : null}
-      <SettingsDialog />
+      {workshop ? <Guard name="The workshop"><Workshop key={workshop} /></Guard> : null}
+      {works ? <Guard name="The rocket works"><Works /></Guard> : null}
+      <Guard name="The settings"><SettingsDialog /></Guard>
       {welcome ? <Welcome onDone={() => { setWelcome(false); void attempt(() => cachePut()); }} /> : null}
     </main>
   );
@@ -229,8 +251,7 @@ export function App() {
 function Renewal() {
   const { data, refetch } = useQuery({ queryKey: ["renewal"], queryFn: () => get<{ structures: number }>("/renewal"), staleTime: Infinity });
   const [state, setState] = useState<"ask" | "busy" | "later">("ask");
-  const covered = useGame((s) => !!s.selection || !!s.flight); // it would lie on top of the card or the view
-  if (!data?.structures || state === "later" || (covered && state === "ask")) return null;
+  if (!data?.structures || state === "later") return null;
   const go = async (): Promise<void> => {
     setState("busy");
     const r = await attempt(() => post<{ structures: number }>("/renewal"));

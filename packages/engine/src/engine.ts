@@ -6,10 +6,11 @@ import { BANK, Model, Models, Site, Standing, Structure, ghost, thin } from "./b
 import { Ephemeris, Window, unpack } from "./ephemeris";
 import { CINEMA, FAR, Finish, NEAR, QUALITIES, Quality } from "./finish";
 import { Craft, Fleet } from "./fleet";
-import { FlightNow, FlightPlayer, FlightShow } from "./flights";
+import { FlightNow, FlightPlayer, FlightShow, UNCUT } from "./flights";
+import { columns } from "./tiling";
 import { Shape, between, eastNorthUp, locate, normal, offset, place } from "./geo";
 import { Globe, Lens, Surface } from "./globe";
-import { Pace, STEPS } from "./pace";
+import { GROUND, Pace, SHARP_ENOUGH, STEPS } from "./pace";
 import { Skins } from "./skins";
 import { Surround } from "./surround";
 import { Anchor, Litter, Road, Yard } from "./litter";
@@ -53,10 +54,18 @@ export interface Tap {
   /** A structure or label the owner touched. */
   structure?: string;
   site?: string;
+  /** An entry of the register of the real industry. */
+  industry?: string;
   place?: number;
   world?: string;
   craft?: string;
   ground?: { body: string; lat: number; lon: number; height: number };
+}
+
+export interface RealPlace extends Site {
+  /** The higher, the sooner its name is shown when room is short. */
+  weight: number;
+  pads: { id: string; name: string; lat: number; lon: number }[];
 }
 
 export interface Placing {
@@ -159,7 +168,7 @@ export class Engine {
   private player: FlightPlayer | null = null;
   private fleet!: Fleet;
   private journeys: { show: JourneyShow; track: Track }[] = [];
-  private names: { key: string; list: Place[]; at: number } = { key: "", list: [], at: 0 };
+  private names: { key: string; body: string; list: Place[]; at: number } = { key: "", body: "", list: [], at: 0 };
   private pin: { body: string; lat: number; lon: number } | null = null;
   private cloud: Cloud | null = null;
   private cloudAsked = "";
@@ -173,13 +182,20 @@ export class Engine {
   private exposure = 1;
   private anchor: { body: string; lat: number; lon: number; p: V3 } | null = null;
   private stopped = false;
-  settings = { orbits: true, labels: true, clouds: true, detail: true, enlarge: true, autoQuality: true, refine: true };
+  settings = { orbits: true, labels: true, clouds: true, detail: true, enlarge: true, autoQuality: true, refine: true, nightside: true, industry: true };
 
   onTap: (t: Tap) => void = () => {};
   onStatus: (s: Status) => void = () => {};
   onPlacing: (p: Placing) => void = () => {};
   onClouds: (c: { day: string; exact: boolean } | null) => void = () => {};
   onProblem: (message: string) => void = () => {};
+  /** What lies on the picture, in page pixels: x, y, width, height. */
+  set covers(f: () => [number, number, number, number][]) {
+    this.labels.covers = f;
+  }
+
+  /** The computer took the drawing context away. This engine is done; another can take its place, with nothing else lost. */
+  onLost: () => void = () => {};
   /** Set while another full-screen view covers this one. */
   covered = false;
 
@@ -187,7 +203,9 @@ export class Engine {
     const canvas = o.canvas;
     this.quality = QUALITIES[o.quality ?? "medium"];
     this.pace = new Pace(o.pace ?? 1);
-    const reversed = !!document.createElement("canvas").getContext("webgl2")?.getExtension("EXT_clip_control") && !location.search.includes("logdepth");
+    const trial = document.createElement("canvas").getContext("webgl2");
+    const reversed = !!trial?.getExtension("EXT_clip_control") && !location.search.includes("logdepth");
+    trial?.getExtension("WEBGL_lose_context")?.loseContext();
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, depth: false, powerPreference: "high-performance", ...(reversed ? { reversedDepthBuffer: true } : { logarithmicDepthBuffer: true }) });
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // the last pass does its own conversion
@@ -246,10 +264,11 @@ export class Engine {
     );
     this.view.onChange = wake;
     this.listen(canvas);
-    canvas.addEventListener("webglcontextlost", (e) => {
-      e.preventDefault();
-      this.onProblem("The graphics were interrupted. Cortexa will draw again in a moment.");
-      setTimeout(() => location.reload(), 1500);
+    canvas.addEventListener("webglcontextlost", () => {
+      if (this.stopped) return;
+      this.stopped = true;
+      cancelAnimationFrame(this.raf);
+      this.onLost();
     });
   }
 
@@ -308,6 +327,14 @@ export class Engine {
   get qualityId(): Quality["id"] {
     return this.quality.id;
   }
+
+  /** Places of the real industry, with the launch pads of each. */
+  setReal(places: RealPlace[]): void {
+    this.real = places;
+    this.wake();
+  }
+
+  private real: RealPlace[] = [];
 
   setSites(sites: Site[]): void {
     this.sites = sites;
@@ -411,8 +438,12 @@ export class Engine {
     // At its real pace nothing in the sky moves visibly from one frame to the next, so the picture then rests:
     // twice a second, or often enough for waves when the sea is near. That keeps the computer cool.
     const busy = this.view.moving || this.dirty > 0 || this.placing !== null || this.dusk !== (this.dark ? 1 : 0) || (this.player !== null && this.clock.playing) || (this.clock.playing && Math.abs(this.clock.rate) > 1);
-    if (this.posing) return;
+    if (this.posing || this.rehearsing) return;
     this.skins.upload(this.renderer);
+    // A flight or a passing day moves by itself: thirty pictures a second show it well and keep the computer cool.
+    // What the hand moves is drawn as often as the screen allows.
+    const watched = busy && !this.view.moving && !this.view.holding && this.placing === null && this.clock.playing && (this.player !== null || Math.abs(this.clock.rate) > 1);
+    if (watched && now - this.lastFrame < 31) return;
     if (busy) {
       this.movedAt = now;
       this.pacing();
@@ -448,7 +479,7 @@ export class Engine {
     if (busy) {
       const ms = now - this.lastFrame;
       if (ms < 500) this.smoothFrame = lerp(this.smoothFrame, ms, 0.12);
-      if (this.settings.autoQuality && this.pace.feed(ms)) {
+      if (this.settings.autoQuality && this.pace.feed(ms, watched ? 31 - 16.7 : 0)) {
         this.pacing();
         this.onPace(this.pace.level);
       }
@@ -483,7 +514,8 @@ export class Engine {
   private movedAt = 0;
 
   private pacing(): void {
-    const step = this.settings.autoQuality ? this.pace.step : STEPS[0]!;
+    const level = this.player ? Math.min(this.pace.level, SHARP_ENOUGH) : this.pace.level;
+    const step = STEPS[this.settings.autoQuality ? level : 0]!;
     this.finish.sharp(step.ratio);
     this.finish.extras = step.extras;
   }
@@ -716,6 +748,9 @@ export class Engine {
   private paintGlobe(id: string, s: { at: V3; scale: number }, focal: number, dpr: number, time: number, rests: boolean): void {
     const g = this.globe(id);
     const { lens, turn, q } = this.lens(id, s.at, s.scale, focal, dpr);
+    lens.brisk = this.lean;
+    if (this.lean && this.settings.autoQuality) lens.detail *= GROUND[this.pace.level] ?? 1;
+    if (id === this.view.pose.body && !this.pass) lens.rush = this.hurry(id, lens.eye, s.scale);
     g.update(lens);
     g.stand(turn, s.at, s.scale);
     const u = g.shared;
@@ -732,7 +767,8 @@ export class Engine {
     else if (g.surface.height < 0) u.uFace!.value.set(...(FACES[id] ?? [0, 0, 0, 0]));
     u.uTime!.value = time;
     u.uFill!.value = s.scale > 1.02 ? 0.16 : 0; // worlds drawn larger are symbols: their night side stays visible
-    u.uGlim!.value = id === this.view.pose.body ? 0.022 * (1 - smooth(2e4, 4e5, this.view.above)) : 0;
+    const aided = this.settings.nightside && this.view.follow !== null;
+    u.uGlim!.value = id === this.view.pose.body ? Math.max(0.022 * (1 - smooth(2e4, 4e5, this.view.above)), aided ? 0.05 : 0) : 0;
     // other worlds near enough to throw a shadow here
     const w = this.worlds.get(id)!;
     const family = [...this.worlds.values()].filter((o) => o.id !== id && o.class !== "star" && (o.parent === id || o.id === w.parent || (w.parent !== "sun" && o.parent === w.parent)));
@@ -751,7 +787,7 @@ export class Engine {
     u.uBlocks!.value = n;
     if (id === "moon") u.uBlockTint!.value.set(0.075, 0.021, 0.01);
     if (id === "earth") {
-      u.uHasClouds!.value = this.cloud && this.settings.clouds ? 1 : 0;
+      u.uHasClouds!.value = this.cloud && this.settings.clouds ? this.overcast : 0;
       u.uClouds!.value = this.cloud?.texture ?? null;
     }
     // where the drawn grain is pinned to the ground
@@ -787,6 +823,17 @@ export class Engine {
       u.uDetail!.value = this.settings.detail && v.above < 6000 ? 1 - smooth(1500, 6000, v.above) : 0;
     } else u.uDetail!.value = 0;
     g.trim(id === v.pose.body ? this.quality.tiles : 60);
+  }
+
+  private passing = { id: "", eye: [0, 0, 0] as V3, at: 0, speed: 0 };
+  /** How fast the ground runs by beneath the camera while it goes along with something, metres per second. */
+  private hurry(id: string, eye: V3, scale: number): number {
+    const p = this.passing;
+    const now = performance.now();
+    const s = (now - p.at) / 1000;
+    if (p.id !== id || scale > 1.02 || !this.view.follow || s > 0.6) this.passing = { id, eye, at: now, speed: 0 };
+    else if (s > 0.004) this.passing = { id, eye, at: now, speed: lerp(p.speed, len(sub(eye, p.eye)) / s, 0.25) };
+    return this.passing.speed;
   }
 
   private litter: Litter;
@@ -1010,6 +1057,7 @@ export class Engine {
     const reach = 120e3;
     const shown = new Set<string>();
     const seen = new Map<THREE.BufferGeometry, number>();
+    const tall: [Standing, number][] = [];
     if (g)
       for (const item of this.structures) {
         const site = sites.get(item.siteId);
@@ -1022,14 +1070,15 @@ export class Engine {
           s = new Standing(item, site);
           this.standing.set(item.id, s);
           const mine = s;
+          this.dressing++;
           void this.models.get(item.url).then(async (m) => {
             // It appears once its materials and drawing programs are ready; prepared in the middle of a movement they would make it stumble
             await Promise.race([this.skins.settled(), new Promise((r) => setTimeout(r, 6000))]);
-            await Promise.race([this.renderer.compileAsync(m.scene, this.camera, this.scene).catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
+            await this.prepare(m.scene);
             mine.wear(m);
             this.casters++;
             this.wake();
-          }).catch(() => this.onProblem(`${item.name} could not be shown.`));
+          }).catch(() => this.onProblem(`${item.name} could not be shown.`)).finally(() => this.dressing--);
         }
         s.site = site;
         s.stand(g, turn, at);
@@ -1041,6 +1090,8 @@ export class Engine {
         any = true;
         const size = s.box.isEmpty() ? 0 : s.box.getSize(new THREE.Vector3()).length();
         const dist = len(sub(s.local, v.local));
+        s.root.visible = !size || (size / dist) * focal > 1.5;
+        tall.push([s, (size / dist) * focal]);
         for (const part of s.parts) seen.set(part, Math.max(seen.get(part) ?? 0, focal / Math.max(1, dist - size / 2)));
         if (this.settings.labels && !v.walk && size && (size / dist) * focal > 46 && (size / dist) * focal < 700 && !this.player) {
           const p = project(add(rotate(q, add(s.local, mul(normal(site.lat, site.lon), s.box.max.y + 4))), at));
@@ -1048,6 +1099,7 @@ export class Engine {
         }
       }
     thin(seen, this.full || this.pass ? 0.25 : 1.1);
+    for (const [s, pixels] of tall) s.spare(pixels);
     for (const [id, s] of this.standing)
       if (!shown.has(id) && s.root.parent) {
         s.root.removeFromParent();
@@ -1083,8 +1135,6 @@ export class Engine {
     }
     this.light.color.setRGB(tint[0], tint[1], tint[2]);
     this.light.intensity = 3.6 * lit * (part === "sun" ? 2 : 1);
-    this.light.visible = any;
-    this.fill.visible = any;
     const soft = air ? smooth(-0.16, 0.35, sunHere) * inside : 0;
     if (air) this.fill.color.setRGB(air.sky[0], air.sky[1], air.sky[2]).multiplyScalar(3.4);
     else this.fill.color.setRGB(0.05, 0.05, 0.055);
@@ -1334,7 +1384,7 @@ export class Engine {
     u.uPower!.value = air.power;
     u.uPixel!.value = 1 / (focal * dpr);
     const cloudy = a.id === "earth" && this.cloud && this.settings.clouds;
-    u.uHasClouds!.value = cloudy ? 1 : 0;
+    u.uHasClouds!.value = cloudy ? this.overcast : 0;
     u.uClouds!.value = this.cloud?.texture ?? null;
     u.uDeep!.value = this.full || this.pass || this.finish.extras ? this.quality.clouds : Math.min(4, this.quality.clouds);
     u.uOpen!.value.set(1, 1, 1.05);
@@ -1365,6 +1415,18 @@ export class Engine {
         const p = put(x.lat, x.lon);
         if (p && p.d > 1400) marks.push({ id: `site:${x.id}`, kind: "site", text: x.name, x: p.x, y: p.y, weight: 150 - p.d / 1e9 });
       }
+      if (this.settings.industry && !v.walk && !this.placing && !this.player)
+        for (const x of this.real) {
+          if (x.body !== focus) continue;
+          const p = put(x.lat, x.lon);
+          if (!p) continue;
+          if (x.pads.length && p.d < 60e3) {
+            for (const pad of x.pads) {
+              const at = put(pad.lat, pad.lon);
+              if (at && at.d > 500) marks.push({ id: `real:${x.id}/${pad.id}`, kind: "real", text: pad.name, x: at.x, y: at.y, weight: 90 });
+            }
+          } else if (p.d > 500) marks.push({ id: `real:${x.id}`, kind: "real", text: x.name, x: p.x, y: p.y, weight: 40 + x.weight });
+        }
       if (this.pin && this.pin.body === focus) {
         const p = put(this.pin.lat, this.pin.lon);
         if (p) marks.push({ id: "pin", kind: "place", text: "◎", x: p.x, y: p.y, weight: 400 });
@@ -1372,7 +1434,7 @@ export class Engine {
       if (this.settings.labels && world.surface && !v.walk && !this.placing) {
         this.fetchNames(focus, target, s.a);
         const reach = v.pose.range * 6 + s.a * 0.1;
-        for (const n of this.names.list) {
+        for (const n of this.names.body === focus ? this.names.list : []) {
           const p = put(n.lat, n.lon);
           if (p && p.d < reach) marks.push({ id: `place:${n.id}`, kind: "place", text: n.name, x: p.x, y: p.y, weight: 28 - n.rank });
         }
@@ -1404,6 +1466,7 @@ export class Engine {
       .then((list: Place[]) => {
         if (this.names.key !== key) return;
         this.names.list = list;
+        this.names.body = body;
         this.wake();
       })
       .catch(() => {});
@@ -1434,6 +1497,12 @@ export class Engine {
         this.setCloud({ day: r.headers.get("x-cloud-date") ?? day, exact: r.headers.get("x-cloud-exact") === "true", texture: t });
       })
       .catch(() => {});
+  }
+
+  /** How much of the clouds beneath is drawn: they give way when the owner comes down to look at the ground. In a flight they stay. */
+  private get overcast(): number {
+    if (this.player || this.view.walk) return 1;
+    return Math.max(0.01, smooth(3.5e4, 1.2e5, this.view.pose.range));
   }
 
   private setCloud(c: Cloud | null): void {
@@ -1493,6 +1562,7 @@ export class Engine {
     const key = id.slice(id.indexOf(":") + 1);
     if (kind === "world" || kind === "moon") this.onTap({ world: key });
     else if (kind === "site") this.onTap({ site: key });
+    else if (kind === "real") this.onTap({ industry: key.split("/")[0]! });
     else if (kind === "structure") this.onTap({ structure: key });
     else if (id.startsWith("fleet:")) this.onTap({ craft: key });
     else if (kind === "place" && id.startsWith("place:")) this.onTap({ place: Number(key) });
@@ -1615,11 +1685,83 @@ export class Engine {
     const airless = !AIRS[f.body];
     const p = new FlightPlayer(f, airless, this.noise, TINTS[f.body] ?? 0x888888);
     this.player = p;
+    this.fetchAhead(p);
     const m = await this.models.get(f.url);
     if (this.player !== p) return;
     p.wear(m, (x) => this.skins.copy(x));
+    // every drawing program is made ready before the clock starts, not in the middle of the flight
+    await Promise.race([this.skins.settled(), new Promise((r) => setTimeout(r, 5000))]);
+    if (this.player !== p) return;
+    if (p.group.parent !== this.scene) this.scene.add(p.group);
+    // First go there, so that the launch pad and all around it arrive as well; then prepare everything together.
     if (follow) this.followFlight();
+    this.wake(3);
+    const until = performance.now() + 9000;
+    do await new Promise((r) => setTimeout(r, 200));
+    while (this.player === p && performance.now() < until && (this.dressing > 0 || this.view.travelling || (this.probe.status?.loading ?? 0) > 0));
+    if (this.player !== p) return;
+    this.rehearsing = true;
+    p.rehearse(true);
+    try {
+      await this.prepare(p.group, true);
+      await this.prepare(this.scene); // the light of the fire changes the programs of all that stands around
+      this.drawOnce(); // and one real picture of a single point, because the programs for shadows are only made in drawing
+    } finally {
+      p.rehearse(false);
+      this.rehearsing = false;
+    }
+    this.casters++;
     this.wake();
+  }
+
+  private rehearsing = false;
+  private dressing = 0; // structures whose shape has been asked for and does not stand yet
+
+  private drawOnce(): void {
+    const r = this.renderer;
+    const to = r.getRenderTarget();
+    const canvas = this.finish.canvas;
+    const old = [canvas.scissorTest, canvas.scissor.clone()] as const;
+    canvas.scissorTest = true;
+    canvas.scissor.set(0, 0, 1, 1);
+    r.setRenderTarget(canvas);
+    r.shadowMap.needsUpdate = true;
+    r.render(this.scene, this.camera);
+    canvas.scissorTest = old[0];
+    canvas.scissor.copy(old[1]);
+    r.setRenderTarget(to);
+  }
+
+  /** Have the drawing programs of some shapes made, without holding up the picture. `cut`: they are cut open by two planes. */
+  private async prepare(what: THREE.Object3D, cut = false): Promise<void> {
+    const r = this.renderer;
+    const to = r.getRenderTarget();
+    r.setRenderTarget(this.finish.canvas);
+    r.clippingPlanes = cut ? [UNCUT, UNCUT] : [];
+    const done = r.compileAsync(what, this.camera, this.scene).catch(() => {});
+    r.clippingPlanes = [];
+    r.setRenderTarget(to);
+    await Promise.race([done, new Promise((ok) => setTimeout(ok, 6000))]);
+  }
+
+  /** Ask the server to have the maps along the way ready: some come from far and slowly, and the flight passes over them in seconds. */
+  private fetchAhead(p: FlightPlayer): void {
+    const g = this.globe(p.show.body);
+    const want = new Set<string>();
+    for (const [lat, lon, height] of p.places()) {
+      const size = Math.max(200, height * 0.7);
+      const z = clamp(Math.floor(Math.log2((Math.PI * g.shape.a) / size)), 3, Math.max(g.surface.color, g.surface.height, 3));
+      const y = Math.min(2 ** z - 1, Math.floor(((90 - lat) / 180) * 2 ** z));
+      for (let j = Math.max(0, y - 1); j <= Math.min(2 ** z - 1, y + 1); j++) {
+        const n = columns(z, j);
+        const x = Math.floor((((lon + 540) % 360) / 360) * n);
+        for (let i = x - 1; i <= x + 1; i++)
+          for (const role of ["c", "h"] as const)
+            if (z <= (role === "c" ? g.surface.color : g.surface.height)) want.add(`${role}.${z}.${((i % n) + n) % n}.${j}`);
+      }
+      if (want.size > 900) break;
+    }
+    if (want.size) void fetch(`${this.o.api}/tiles/${p.show.body}/ahead`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ want: [...want] }) }).catch(() => {});
   }
 
   followFlight(range?: number): void {

@@ -8,12 +8,13 @@ import math
 import struct
 from collections.abc import AsyncIterator
 from datetime import date
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import numpy as np
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 from anyio import CapacityLimiter, to_thread
 from starlette.concurrency import run_in_threadpool
 
@@ -27,6 +28,7 @@ from cortexa.data import catalogue, tiling
 from cortexa.environment.provider import body_check
 from cortexa.experiments import records
 from cortexa.geometry import recipe as recipes
+from cortexa.industry import register as industry
 from cortexa.missions import plans
 from cortexa.registry import assets, backup, events, projects, sites
 from cortexa.simulation.stress import MATERIALS
@@ -65,6 +67,17 @@ def setup_start(r: Request) -> dict[str, Any]:
 @router.get("/setup")
 def setup_state(r: Request) -> dict[str, Any]:
     return S(r).setup.state()
+
+
+# what a request may hold: nothing in this program needs more
+Short = Annotated[str, StringConstraints(max_length=120)]
+Words = Annotated[str, StringConstraints(max_length=4000)]
+Latitude = Annotated[float, Query(ge=-90, le=90)]
+Longitude = Annotated[float, Query(ge=-360, le=360)]
+Moment = Annotated[float, Query(ge=-3.2e9, le=3.2e9)]  # seconds from J2000: a century to either side
+Beside = Annotated[float, Field(ge=-20000, le=20000)]  # metres from the middle of a site
+Turned = Annotated[float, Field(ge=-3600, le=3600)]
+LARGEST_FILE = 250 * 1024**2
 
 
 class Preferences(BaseModel):
@@ -119,6 +132,27 @@ def cache_cap(r: Request, b: CacheCap) -> dict[str, Any]:
 def cache_clear(r: Request) -> dict[str, Any]:
     S(r).cache.clear()
     return S(r).storage()
+
+
+@router.get("/storage/old")
+def leftovers(r: Request) -> list[dict[str, Any]]:
+    """What nothing uses any more. It is only listed here; the owner decides."""
+    return [{"name": n, "count": len(f), "bytes": sum(_size(x) for x in f)} for n, f in S(r).leftovers().items() if f]
+
+
+@router.delete("/storage/old")
+def leftovers_clear(r: Request) -> dict[str, Any]:
+    return {"bytes": S(r).clear_leftovers()}
+
+
+@router.post("/storage/examine")
+def examine(r: Request) -> dict[str, Any]:
+    """Read every data file again and compare it with its fingerprint."""
+    return S(r).examine_data()
+
+
+def _size(p: Path) -> int:
+    return sum(f.stat().st_size for f in p.rglob("*") if f.is_file()) if p.is_dir() else p.stat().st_size
 
 
 class Online(BaseModel):
@@ -224,13 +258,13 @@ def drive_forget(r: Request) -> dict[str, Any]:
 # -- projects --------------------------------------------------------------------------------
 
 class NewProject(BaseModel):
-    name: str
-    description: str = ""
+    name: Short
+    description: Words = ""
 
 
 class ProjectChange(BaseModel):
-    name: str | None = None
-    description: str | None = None
+    name: Short | None = None
+    description: Words | None = None
     status: Literal["active", "paused", "archived"] | None = None
 
 
@@ -289,7 +323,7 @@ def worlds(r: Request) -> list[dict[str, Any]]:
 
 
 @router.get("/time")
-def time(r: Request, utc: str | None = None, et: float | None = None) -> dict[str, Any]:
+def time(r: Request, utc: str | None = None, et: Moment | None = None) -> dict[str, Any]:
     a = S(r).astro
     try:
         value = a.et(utc) if utc else float(et or 0)
@@ -301,14 +335,14 @@ def time(r: Request, utc: str | None = None, et: float | None = None) -> dict[st
 
 
 @router.get("/ephemeris")
-def ephemeris(r: Request, start: float, end: float) -> Response:
+def ephemeris(r: Request, start: Moment, end: Moment) -> Response:
     if not (0 < end - start <= 60 * 366 * 86400):
         raise CortexaError("That span of time is too long.")
     return Response(S(r).astro.window(start, end), media_type="application/octet-stream")
 
 
 @router.get("/paths/{body}")
-def path(r: Request, body: str, et: float) -> Response:
+def path(r: Request, body: str, et: Moment) -> Response:
     return Response(S(r).astro.path(body, et), media_type="application/octet-stream")
 
 
@@ -320,7 +354,7 @@ def standing(r: Request) -> dict[str, Any]:
 
 @router.get("/clock")
 def clock(r: Request, body: str, lon: Annotated[float, Query(ge=-360, le=360)], hour: Annotated[float | None, Query(ge=0, le=24)] = None,
-          et: float | None = None) -> dict[str, float]:
+          et: Moment | None = None) -> dict[str, float]:
     """How far a world's clock must have run for this local solar hour at this longitude; or which hour it is at a moment."""
     a = S(r).astro
     body_check(a, body)
@@ -365,15 +399,13 @@ async def many_tiles(r: Request, body: str, want: str) -> StreamingResponse:
     if body not in BODIES:
         raise NotFound("There is no such world.")
     s = S(r)
-    roles = {"c": "color", "n": "night"}
     items = want.split(",")[:48]
     near = {e["id"]: i for i, e in enumerate(s.maps.layers(body)) if "areas" in e}
 
     def one(i: int, item: str) -> bytes:
         try:
-            role, *zxy = item.split(".")
-            z, x, y = (int(v) for v in zxy)
-            got = s.heights.tile(body, z, x, y) if role == "h" else s.maps.tile(body, roles[role], z, x, y)
+            role, z, x, y = piece(item)
+            got = s.piece(body, (role, z, x, y))
             status, data = (1, got[0]) if got and got[0] else (0, b"")
             if status and role == "c" and got[1] in near:
                 status = 16 + near[got[1]]
@@ -391,6 +423,29 @@ async def many_tiles(r: Request, body: str, want: str) -> StreamingResponse:
                 j.cancel()
 
     return StreamingResponse(frames(), media_type="application/octet-stream", headers={"cache-control": "no-store"})
+
+
+def piece(item: str) -> tuple[str, int, int, int]:
+    role, z, x, y = item.split(".")
+    if role not in ("c", "n", "h"):
+        raise ValueError(role)
+    return role, int(z), int(x), int(y)
+
+
+class Way(BaseModel):
+    want: Annotated[list[Annotated[str, Field(max_length=40)]], Field(max_length=1200)]
+
+
+@router.post("/tiles/{body}/ahead")
+def tiles_ahead(r: Request, body: str, w: Way) -> dict[str, int]:
+    """Have the maps along a flight ready before it begins."""
+    if body not in BODIES:
+        raise NotFound("There is no such world.")
+    try:
+        pieces = [piece(i) for i in w.want]
+    except ValueError:
+        raise CortexaError("That is not a list of map pieces.") from None
+    return {"asked": S(r).ahead.want(body, pieces)}
 
 
 @router.get("/clouds")
@@ -419,12 +474,13 @@ def sights(r: Request, body: str | None = None) -> list[dict[str, Any]]:
 
 
 @router.get("/nearest")
-def nearest(r: Request, body: str, lat: float, lon: float) -> dict[str, Any] | None:
+def nearest(r: Request, body: str, lat: Latitude, lon: Longitude) -> dict[str, Any] | None:
+    S(r).astro.body(body)
     return S(r).names.nearest(body, lat, lon)
 
 
 @router.get("/search")
-def search(r: Request, q: str) -> list[dict[str, Any]]:
+def search(r: Request, q: Annotated[str, Query(max_length=200)]) -> list[dict[str, Any]]:
     """Worlds, the owner's own things, then named places."""
     s, text = S(r), q.strip().lower()
     if not text:
@@ -441,15 +497,47 @@ def search(r: Request, q: str) -> list[dict[str, Any]]:
             out.append({"type": "design", "id": x["id"], "name": x["name"], "kind": "Your design", "project_id": x["project_id"]})
         for x in tx.sql("SELECT id, name FROM project WHERE lower(name) LIKE :q LIMIT 4", q=like):
             out.append({"type": "project", "id": x["id"], "name": x["name"], "kind": "Project"})
+    for e in industry.register().search(q, 8):
+        out.append({"type": "industry", "id": e["id"], "name": e["name"], "kind": industry.KINDS[e["kind"]][1], "region": e["who"] or ""})
     for p in s.names.search(q, 12):
         out.append({"type": "place", "id": p["id"], "name": p["name"], "kind": p["kind"], "body": p["body"], "lat": p["lat"], "lon": p["lon"],
                     "size_km": p["size_km"], "region": p["region"]})
     return out[:24]
 
 
+# -- the industry of 31 December 2026 (D-80) ------------------------------------------------------------------------------
+@router.get("/industry")
+def industry_all() -> dict[str, Any]:
+    reg = industry.register()
+    return {"entries": reg.all(), "kinds": {k: v[0] for k, v in industry.KINDS.items()}, "regions": industry.REGIONS, "types": industry.TYPES,
+            "status": {k: {"name": a, "means": b} for k, (a, b) in industry.STATUS.items()}, "basis": {k: {"name": a, "means": b} for k, (a, b) in industry.BASIS.items()}}
+
+
+@router.get("/industry/search")
+def industry_search(q: Annotated[str, Query(max_length=200)]) -> list[str]:
+    return [e["id"] for e in industry.register().search(q, 700)]
+
+
+@router.get("/industry/rules")
+def industry_rules() -> dict[str, Any]:
+    reg = industry.register()
+    return {"rules": reg.rules, "sources": {r["source"]: reg.sources[r["source"]] for r in reg.rules if r.get("source") in reg.sources}}
+
+
+@router.get("/industry/compare")
+def industry_compare(ids: Annotated[str, Query(max_length=900)]) -> dict[str, Any]:
+    return industry.register().compare(list(dict.fromkeys(i for i in ids.split(",") if i))[:8])
+
+
+@router.get("/industry/{id}")
+def industry_one(id: str) -> dict[str, Any]:
+    return industry.register().full(id)
+
+
 @router.get("/ground")
-def ground(r: Request, body: str, lat: float, lon: float, span: float = 90) -> dict[str, Any]:
+def ground(r: Request, body: str, lat: Latitude, lon: Longitude, span: Annotated[float, Query(gt=0)] = 90) -> dict[str, Any]:
     """Height and slope under a footprint."""
+    S(r).astro.body(body)
     g = S(r).environment.ground(body, lat, lon, min(span, 5000))
     if g is None:
         return {"height": None, "slope": None}
@@ -457,8 +545,8 @@ def ground(r: Request, body: str, lat: float, lon: float, span: float = 90) -> d
 
 
 @router.get("/report")
-def report(r: Request, body: str, lat: Annotated[float, Query(ge=-90, le=90)], lon: Annotated[float, Query(ge=-360, le=360)],
-           et: float | None = None, night: bool = False, fine: bool = False) -> dict[str, Any]:
+def report(r: Request, body: str, lat: Latitude, lon: Longitude,
+           et: Moment | None = None, night: bool = False, fine: bool = False) -> dict[str, Any]:
     s = S(r)
     s.astro.body(body)
     snap = s.environment.report(body, lat, lon, frozen.ground_time(s.astro, body, et, lon, night), fine=fine).as_dict()
@@ -470,14 +558,14 @@ def report(r: Request, body: str, lat: Annotated[float, Query(ge=-90, le=90)], l
 
 class Claim(BaseModel):
     project_id: str
-    name: str
+    name: Short
     body: str
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
 
 
 class Name(BaseModel):
-    name: str
+    name: Short
 
 
 @router.get("/holdings")
@@ -536,18 +624,16 @@ class Install(BaseModel):
     hangar_key: str | None = None
     sizes: dict[str, float] = {}
     version_id: str | None = None
-    name: str | None = None
-    east: float
-    north: float
-    heading: float = 0
+    name: Short | None = None
+    east: Beside
+    north: Beside
+    heading: Turned = 0
     lift: float = Field(0, ge=0, le=500)
 
 
 @router.post("/structures")
 def install(r: Request, b: Install) -> dict[str, Any]:
     s = S(r)
-    if not (abs(b.east) < 20000 and abs(b.north) < 20000):
-        raise CortexaError("That is too far from the site. Claim another site there.")
     if b.hangar_key:
         version_id = s.designs.hangar_version(b.hangar_key, b.sizes)["id"]
     elif b.version_id:
@@ -577,10 +663,10 @@ def install(r: Request, b: Install) -> dict[str, Any]:
 
 
 class Move(BaseModel):
-    east: float
-    north: float
-    heading: float
-    lift: float = 0
+    east: Beside
+    north: Beside
+    heading: Turned
+    lift: float = Field(0, ge=0, le=500)
 
 
 @router.patch("/structures/{id}")
@@ -677,7 +763,7 @@ def update_structure(r: Request, id: str) -> dict[str, Any]:
 
 
 @router.get("/structures/{id}/fitness")
-def fitness(r: Request, id: str, et: float | None = None, night: bool = False) -> list[dict[str, Any]]:
+def fitness(r: Request, id: str, et: Moment | None = None, night: bool = False) -> list[dict[str, Any]]:
     s = S(r)
     with s.db.begin() as tx:
         i = tx.need("installation", id)
@@ -720,7 +806,7 @@ def _shape(info: dict[str, Any], files: dict[str, bytes]) -> Response:
 
 class NewDesign(BaseModel):
     project_id: str
-    name: str
+    name: Short
     kind: Literal["structure", "vehicle", "part"] = "structure"
     start: str | None = None
     sizes: dict[str, float] = {}
@@ -864,7 +950,13 @@ def version_facts(r: Request, id: str, b: Facts) -> dict[str, Any]:
 async def bring_in(r: Request, filename: str, project_id: str, unit: str | None = None, source: str = "",
                    mass_kg: float | None = None) -> dict[str, Any]:
     """The file itself is the body of the request."""
-    content = await r.body()
+    held, size = [], 0
+    async for piece in r.stream():
+        size += len(piece)
+        if size > LARGEST_FILE:
+            raise CortexaError("That file is larger than 250 MB.")
+        held.append(piece)
+    content = b"".join(held)
     out = await run_in_threadpool(S(r).designs.bring_in, project_id=project_id, filename=filename, content=content,
                                   unit=unit, source=source, mass_kg=mass_kg)
     S(r).bus.publish("changed", what="designs")
@@ -896,7 +988,7 @@ class Launch(BaseModel):
     hangar_key: str | None = None
     sizes: dict[str, float] = {}
     version_id: str | None = None
-    et: float
+    et: Annotated[float, Field(ge=-3.2e9, le=3.2e9)]
     payload_kg: float | None = Field(None, ge=0, le=1e7)
     altitude_m: float | None = Field(None, gt=0, le=5e6)
     inclination_deg: float | None = Field(None, ge=0, le=180)
@@ -1021,13 +1113,13 @@ def job_cancel(r: Request, id: str) -> dict[str, bool]:
 
 class NewMission(BaseModel):
     project_id: str
-    name: str
-    goal: str = ""
+    name: Short
+    goal: Words = ""
 
 
 class Plan(BaseModel):
-    name: str
-    goal: str = ""
+    name: Short
+    goal: Words = ""
     nodes: list[dict[str, Any]]
     links: list[dict[str, Any]]
 

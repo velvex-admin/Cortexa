@@ -35,11 +35,12 @@ def _lambert() -> tuple[float, float]:
     return float(np.linalg.norm(v1[0])), math.hypot(2058.925, 2915.956)
 
 
-def _kepler() -> tuple[float, float]:
+def _kepler() -> tuple[float, float, float]:
     # Vallado, example 2-4: position after 40 minutes, size of (-4219.7527, 4363.0292, -3958.7666) km
     p = orbits.kepler(GM, np.array([1131340.0, -2282343.0, 6672423.0]), np.array([-5643.05, 4303.33, 2428.79]), np.array([2400.0]))[0]
     want = np.array([-4219752.7, 4363029.2, -3958766.6])
-    return float(np.linalg.norm(p - want)) + 1e6, 1e6
+    size = float(np.linalg.norm(want))
+    return float(np.linalg.norm(p)), size, float(np.linalg.norm(p - want)) / size  # the error counts the direction too
 
 
 def _air() -> tuple[float, float]:
@@ -62,22 +63,23 @@ def _launch() -> tuple[float, float]:
     return speed - 4.6 + sum(f.losses.values()) + f.margin + f.steering["round_off"], r.ideal_speed()
 
 
-BENCHMARKS: list[tuple[str, str, Callable[[], tuple[float, float]], float]] = [
-    ("Rocket equation", "closed form", _rocket, 1e-9),
-    ("Transfer between two circular orbits", "Vallado, example 6-1", _hohmann, 1e-3),
-    ("Path between two places in a set time", "Vallado, example 7-5", _lambert, 1e-3),
-    ("Motion along an orbit", "Vallado, example 2-4", _kepler, 1e-4),
-    ("Air density at 11 km", "U.S. Standard Atmosphere 1976", _air, 1e-3),
-    ("Weight at 45° latitude", "WGS 84", _weight, 1e-6),
-    ("Energy bookkeeping of a launch", "conservation of energy", _launch, 1e-2),
+# name, source, unit, digits shown, calculation, allowed share of error
+BENCHMARKS: list[tuple[str, str, str, int, Callable[[], tuple[float, ...]], float]] = [
+    ("Rocket equation, 300 s, mass ratio e", "Sutton and Biblarz, closed form", "m/s", 3, _rocket, 1e-9),
+    ("Transfer between two circular orbits, 191 to 35,781 km", "Vallado, example 6-1", "m/s", 1, _hohmann, 1e-3),
+    ("Path between two places in 76 minutes, speed at departure", "Vallado, example 7-5", "m/s", 1, _lambert, 1e-3),
+    ("Motion along an orbit, distance after 40 minutes", "Vallado, example 2-4", "m", 0, _kepler, 1e-4),
+    ("Air density at 11,019 m", "U.S. Standard Atmosphere 1976, table I", "kg/m³", 6, _air, 1e-3),
+    ("Gravity at 45° latitude", "WGS 84", "m/s²", 6, _weight, 1e-6),
+    ("Energy bookkeeping of a launch from the Moon", "conservation of energy; compares Cortexa with itself", "m/s", 1, _launch, 1e-2),
 ]
 
 
 def run() -> list[dict[str, Any]]:
     out = []
-    for name, source, f, tolerance in BENCHMARKS:
-        got, want = f()
-        error = abs(got - want) / abs(want)
-        out.append({"name": name, "source": source, "got": got, "expected": want, "error": error,
+    for name, source, unit, digits, f, tolerance in BENCHMARKS:
+        got, want, *known = f()
+        error = known[0] if known else abs(got - want) / abs(want)
+        out.append({"name": name, "source": source, "unit": unit, "digits": digits, "got": got, "expected": want, "error": error,
                     "tolerance": tolerance, "ok": bool(error <= tolerance)})
     return out

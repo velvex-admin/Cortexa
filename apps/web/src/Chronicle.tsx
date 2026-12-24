@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { attempt, goSite, refresh, world } from "./actions";
 import { type Event, get, post, query } from "./api";
+import { local } from "./format";
 import { game, useGame } from "./store";
 import { Ask, Button, Empty } from "./ui";
 
@@ -34,7 +35,7 @@ export function Chronicle() {
   const { data = [] } = useQuery({ queryKey: ["chronicle", all ? null : project], queryFn: () => get<Event[]>(`/chronicle?${query({ project_id: all ? null : project })}`) });
   const days = new Map<string, Event[]>();
   for (const e of data) {
-    const d = new Date(e.at).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const d = new Date(e.at).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
     days.set(d, [...(days.get(d) ?? []), e]);
   }
   const open = (e: Event): void => {
@@ -55,7 +56,7 @@ export function Chronicle() {
           <h3>{d}</h3>
           {list.map((e) => (
             <button type="button" key={e.id} className={`event ${e.kind.replace(".", "-")} ${e.first ? "first" : ""}`} onClick={() => open(e)}>
-              <time>{new Date(e.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</time>
+              <time title={local(e.at)}>{new Date(e.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC</time>
               <span>{e.first ? <b>{e.first.replace(/\b(earth|moon|mars|phobos|deimos)\b/, (x) => world(x)?.name ?? x)}</b> : null}{words(e)}</span>
             </button>
           ))}

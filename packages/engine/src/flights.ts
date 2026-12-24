@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { Model, pose } from "./builds";
 import { Globe } from "./globe";
 import { locate } from "./geo";
-import { Q4, V3, add, basis, clamp, conj, cross, dot, len, lerp, mix, mul, normal3, rotate, smooth, sub, unit } from "./math";
+import { Q4, V3, add, basis, between, clamp, conj, cross, dot, finer, len, lerp, mix, mul, normal3, rotate, smooth, sub, unit } from "./math";
 import * as S from "./shaders";
 import { Track } from "./sky";
 
@@ -46,7 +46,10 @@ export interface FlightNow {
   height: number;
   /** What the owner reads: metres above the pad while climbing, above the world's reference level in orbit. */
   shown: number;
+  /** Relative to the stars, metres per second. */
   speed: number;
+  /** Relative to the air (or to the ground where there is none); known only while the engines burn. */
+  air: number | null;
   downrange: number;
   stage: number;
   g: number;
@@ -66,6 +69,8 @@ interface Piece {
   nose?: V3;
 }
 
+/** A plane that cuts nothing: with two planes on every part, one drawing program serves them all. */
+export const UNCUT = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e12);
 const PUFFS = 260;
 const PAD = 150;
 
@@ -92,7 +97,7 @@ export class FlightPlayer {
   private jets: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] = [];
   /** In the world's own axes. */
   local: V3;
-  now: FlightNow = { t: 0, phase: "waiting", height: 0, shown: 0, speed: 0, downrange: 0, stage: 0, g: 0 };
+  now: FlightNow = { t: 0, phase: "waiting", height: 0, shown: 0, speed: 0, air: null, downrange: 0, stage: 0, g: 0 };
 
   constructor(
     readonly show: FlightShow,
@@ -102,14 +107,14 @@ export class FlightPlayer {
   ) {
     const f = show.file;
     this.local = f.path_fixed[0]!;
-    this.climb = new Track(f.path_fixed.flat(), 0xffb35c, -1);
+    this.climb = new Track(finer(f.path_fixed, 3).flat(), 0xffb35c, -1);
     this.group.add(this.climb.line);
     if (f.coast) {
-      this.coast = new Track(f.coast.flat(), 0x8fc7ff, -1);
+      this.coast = new Track(finer(f.coast, 6).flat(), 0x8fc7ff, -1);
       this.group.add(this.coast.line);
     }
     if (f.orbit_path) {
-      this.ring = new Track(f.orbit_path.flat(), 0x7ce0c0, 0, true);
+      this.ring = new Track(finer(f.orbit_path, 6, true).flat(), 0x7ce0c0, 0, true);
       this.group.add(this.ring.line);
     }
     // the flame: a box in which the drawing step follows every line of sight through the fire
@@ -147,6 +152,20 @@ export class FlightPlayer {
   }
 
   private dust: THREE.Color;
+  private made: THREE.Material[] = [];
+
+  /** Everything that will ever be seen of this flight, shown at once: for preparing it, not for looking at. */
+  rehearse(on: boolean): void {
+    this.group.traverse((o) => {
+      if (on) {
+        o.userData.was = o.visible;
+        o.visible = true;
+      } else if ("was" in o.userData) {
+        o.visible = o.userData.was as boolean;
+        delete o.userData.was;
+      }
+    });
+  }
 
   wear(m: Model, copy: (m: THREE.Material) => THREE.Material): void {
     // one set of materials for each piece that can go its own way, because each is cut out of the whole by its own planes
@@ -156,14 +175,14 @@ export class FlightPlayer {
       g.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;
         if (!keep((o.geometry as THREE.BufferGeometry).userData.belongs ?? "")) return void gone.push(o);
-        o.material = copy(o.material as THREE.Material);
+        this.made.push((o.material = copy(o.material as THREE.Material)));
         (o.material as THREE.Material).clippingPlanes = planes;
         (o.material as THREE.Material).side = THREE.DoubleSide;
       });
       gone.forEach((o) => o.removeFromParent());
       return g;
     };
-    this.body = part([this.cut], () => true);
+    this.body = part([this.cut, UNCUT], () => true);
     this.size = m.box.getSize(new THREE.Vector3());
     this.rocket.add(this.body);
     const f = this.show.file;
@@ -171,6 +190,7 @@ export class FlightPlayer {
     const top = m.box.max.y;
     const add = (o: Omit<Piece, "group" | "planes" | "spin"> & { local: THREE.Plane[]; keep: (b: string) => boolean }): void => {
       const planes = o.local.map((p) => p.clone());
+      while (planes.length < 2) planes.push(UNCUT);
       const group = new THREE.Group();
       group.matrixAutoUpdate = false;
       group.add(part(planes, o.keep));
@@ -259,7 +279,7 @@ export class FlightPlayer {
         .multiply(new THREE.Matrix4().makeTranslation(0, -p.middle, 0));
       p.group.matrix.multiply(own);
       p.group.updateMatrixWorld(true);
-      p.planes.forEach((w, i) => w.copy(p.local[i]!).applyMatrix4(p.group.matrixWorld));
+      p.local.forEach((w, i) => p.planes[i]!.copy(w).applyMatrix4(p.group.matrixWorld));
     }
   }
 
@@ -304,7 +324,7 @@ export class FlightPlayer {
     const i = Math.min(loop ? n - 1 : n - 2, Math.floor(x));
     const a = points[i]!;
     const b = points[(i + 1) % n]!;
-    return { at: mix(a, b, x - i), dir: unit(sub(b, a)), step: len(sub(b, a)) };
+    return { at: between(points, i, x - i, loop), dir: unit(sub(b, a)), step: len(sub(b, a)) };
   }
 
   /** Where it is at a moment, known before anything is drawn, so that the camera beside it does not trail behind. */
@@ -319,6 +339,16 @@ export class FlightPlayer {
     } else if (f.coast && f.coast_seconds && u < f.coast_seconds) this.local = still(this.sample(f.coast, u / f.coast_seconds).at);
     else if (f.orbit_path && f.orbit_seconds) this.local = still(this.sample(f.orbit_path, (u - (f.coast_seconds ?? 0)) / f.orbit_seconds, true).at);
     else if (f.coast?.length) this.local = still(f.coast.at(-1)!);
+  }
+
+  /** Where the way leads: latitude, longitude and height, from the pad on. */
+  places(): [number, number, number][] {
+    const f = this.show.file;
+    const every = Math.max(1, Math.floor(f.path_fixed.length / 160));
+    return f.path_fixed.filter((_, i) => i % every === 0).map((p, i) => {
+      const n = unit(p);
+      return [Math.asin(n[2]) * 57.29578, Math.atan2(n[1], n[0]) * 57.29578, f.series.height[i * every]!];
+    });
   }
 
   /** The two known moments round this one, and how far it lies between them. */
@@ -353,7 +383,8 @@ export class FlightPlayer {
       n.phase = t < 0 ? "waiting" : "climbing";
       n.height = lerp(s.height[i]!, s.height[j]!, k);
       n.shown = Math.max(0, n.height - s.height[0]!);
-      n.speed = t < 0 ? 0 : lerp(s.air_speed[i]!, s.air_speed[j]!, k);
+      n.speed = lerp(s.speed[i]!, s.speed[j]!, k);
+      n.air = t < 0 ? 0 : lerp(s.air_speed[i]!, s.air_speed[j]!, k);
       n.g = t < 0 ? 1 : lerp(s.g[i]!, s.g[j]!, k);
       n.stage = s.stage[i]!;
       head = (i + k) / (ts.length - 1);
@@ -366,6 +397,7 @@ export class FlightPlayer {
       burning = t > -2.2 && (t < 0 || (lost > 0 && s.stage[i] === s.stage[j])) ? smooth(-2.2, -0.4, t) : 0;
     } else {
       head = 1;
+      n.air = null;
       const u = t - this.end;
       if (f.coast && f.coast_seconds && u < f.coast_seconds) {
         const p = this.sample(f.coast, u / f.coast_seconds);
@@ -578,6 +610,8 @@ export class FlightPlayer {
     this.plume.material.dispose();
     this.lamp.dispose();
     this.jets.forEach((j) => j.material.dispose());
+    this.made.forEach((m) => m.dispose());
+    this.made = [];
     this.puffs.geometry.dispose();
     this.puffs.material.dispose();
     this.group.removeFromParent();

@@ -25,6 +25,8 @@ run acceptance  py tests/backend/test_acceptance.py
 run designs     py tests/backend/test_designs.py
 run api         py tests/backend/test_api.py
 run drive       py tests/backend/test_drive.py
+run upkeep      py tests/backend/test_upkeep.py tests/backend/test_memory.py
+run industry    py tests/backend/test_industry.py
 bad=0
 for i in "${!names[@]}"; do
   if wait "${pids[$i]}" && grep -q ' skipped' "$out/${names[$i]}"; then

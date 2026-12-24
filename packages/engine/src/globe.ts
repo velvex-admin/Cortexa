@@ -93,11 +93,19 @@ export class Node {
     return null;
   }
 
-  private nearest(kind: "color" | "night"): { map: THREE.Texture; from: Node } | null {
+  /** `most`: how many pictures may still go to the graphics chip now; beyond that the nearest one already there will do. */
+  private nearest(kind: "color" | "night", most: { maps: number }): { map: THREE.Texture; from: Node } | null {
     let n: Node | null = this;
     while (n) {
       const t: Slot<THREE.Texture> = n[kind];
-      if (t && t !== "none") return { map: t, from: n };
+      if (t && t !== "none") {
+        if (t.userData.there) return { map: t, from: n };
+        if (most.maps > 0) {
+          most.maps--;
+          t.userData.there = true;
+          return { map: t, from: n };
+        }
+      }
       n = n.parent;
     }
     return null;
@@ -156,8 +164,10 @@ export class Node {
     return best;
   }
 
+  private fresh = true;
+
   /** Build (or rebuild, once finer heights are known) the mesh and point its material at the best pictures. */
-  prepare(): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> {
+  prepare(work: Work = { maps: 1e9, until: Number.POSITIVE_INFINITY }): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> {
     const h = this.heights();
     if (!this.mesh) {
       const m = this.globe.material();
@@ -168,7 +178,8 @@ export class Node {
       m.uniforms.uBox!.value.set((this.box.west + 180) / 360, (90 - this.box.north) / 180, this.box.wide / 360, this.box.tall / 180);
     }
     const u = this.mesh.material.uniforms;
-    if (h !== this.built) {
+    if (h !== this.built && (this.fresh || performance.now() < work.until)) {
+      this.fresh = false;
       this.built = h;
       const old = this.mesh.geometry;
       this.mesh.geometry = this.globe.shapeOf(this, h);
@@ -185,7 +196,7 @@ export class Node {
         u.uSlopeAt!.value.set(f.x * k + 0.5 / POSTS, f.y * k + 0.5 / POSTS, f.w * k, f.h * k);
       }
     }
-    const c = this.nearest("color");
+    const c = this.nearest("color", work);
     if (c && u.uColor!.value !== c.map) {
       u.uColor!.value = c.map;
       const f = this.within(c.from.box);
@@ -193,7 +204,7 @@ export class Node {
       u.uPix!.value = (Math.PI * this.globe.shape.a) / 2 ** Math.max(c.from.z, this.globe.surface.color) / 256;
       u.uFine!.value = this.globe.id === "earth" && c.from.photo >= 0 ? 1 : 0;
     }
-    const n = this.nearest("night");
+    const n = this.nearest("night", work);
     if (n && u.uNight!.value !== n.map) {
       u.uNight!.value = n.map;
       u.uHasNight!.value = 1;
@@ -263,11 +274,19 @@ function flat(color: number): THREE.DataTexture {
   return t;
 }
 
+/** What one picture may do besides drawing, so that a moving view does not stumble when much arrives at once. */
+interface Work {
+  maps: number;
+  until: number; // ms
+}
+
 export interface Lens {
   eye: V3; // camera in the world's own axes, metres
   planes: { n: V3; d: number }[]; // frustum in the same axes; inside when n·p + d > 0
   focal: number; // pixels
   detail: number; // a tile is cut when it would show larger than this many pixels
+  rush?: number; // metres per second over the ground while flying along: what would be gone at once is not fetched
+  brisk?: boolean; // something moves: spread the work over several pictures
 }
 
 export class Globe {
@@ -647,7 +666,8 @@ export class Globe {
       const size = ((n.box.tall * Math.PI) / 180) * this.shape.a * Math.sqrt((n.box.wide / n.box.tall) * Math.cos((n.box.north - n.box.tall / 2) * RAD));
       const far = Math.max(above, len(sub(n.centre, l.eye)) - n.radius);
       const pixels = (size / far) * l.focal;
-      if (pixels > l.detail && (n.z < this.deepest || (n.z < 17 && n.photo >= 0 && n.color !== null && n.color !== "none" && n.finest() > n.z))) {
+      const gone = !!l.rush && size < l.rush * 2.4 && !n.children?.every((c) => c.ready);
+      if (pixels > l.detail && !gone && (n.z < this.deepest || (n.z < 17 && n.photo >= 0 && n.color !== null && n.color !== "none" && n.finest() > n.z))) {
         if (!n.children) {
           n.children = kids(n.z, n.x, n.y).map(([z, x, y]) => new Node(this, z, x, y, n));
           this.count += n.children.length;
@@ -666,8 +686,9 @@ export class Globe {
     for (const r of this.roots) if (this.visible(r, l, horizon)) visit(r);
     const keep = new Set(next);
     for (const n of this.shown) if (!keep.has(n)) n.mesh?.removeFromParent();
+    const work: Work = l.brisk ? { maps: 8, until: performance.now() + 5 } : { maps: 1e9, until: Number.POSITIVE_INFINITY };
     for (const n of next) {
-      const m = n.prepare();
+      const m = n.prepare(work);
       if (m.parent !== this.group) this.group.add(m);
     }
     this.shown = next;

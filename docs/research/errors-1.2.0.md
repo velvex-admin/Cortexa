@@ -142,3 +142,24 @@ Examination of 24 December 2026. The state of each is kept here; the stage that 
 | G6 | Major | Game rules are written into scientific records | Failure chances are "a rule of this game". | Remove or separate them. | decision D-73 |
 | G7 | Minor | 13 of 197 tests fail when run together | They pass when run in groups, which is how I ran them. | Isolate the position service. | tests/backend |
 | G8 | Major | Promised in the blueprint, not built | Magnetic field, radiation, upper air, local horizon, detailed gravity, Vesta and Ceres, sea floor, standard stress tests, export for research. | Build or strike out, each by decision. | docs/blueprint |
+
+## State on 24 December 2026, version 2.0
+
+| Group | Corrected | Gone with the reset | Open |
+|---|---|---|---|
+| A Flights and journeys | A25 in part (frozen date) | A10 | The others: Stage 4, by replacement |
+| B Missions and design | none | none | Stages 3 and 5 |
+| C Places | C1, C2, C4 to C7, C9, C10, C12, C14, C16 | C3, C8, C11, C13 | C15: Stage 4 |
+| D Lag and picture | D1 to D4, D6 to D8, D10 to D15; D5 in part | none | D5: large pieces are still unpacked on the main thread, but only a few milliseconds of it for each picture. D9: needs a drive |
+| E Interface | E1 to E4, E7 to E14 | none | E5 and E6: Stage 4, with the new flight core |
+| F Data safety | F1 to F5, F8 to F11; F6 in part | none | F6: live map services offer no fingerprint; each piece is fingerprinted when it is stored. F7: far fewer questions since the date stands still, not measured again |
+| G Evidence | G4 for the summits; G7 (all 226 tests pass together in one process, 230 s); G5 in part (light, temperature, air pressure and dust are compared with outside data; solar power, climate of the Earth and flights are not); G8 in part (horizon, radiation at one place on each world, sea floor) | G6 | G1, G2, G3 and the rest of G5 and G8: Stages 3, 4 and 8. |
+
+How the corrections were measured (without a graphics chip, on the test computer):
+
+| Error | Before | Now |
+|---|---|---|
+| D2 maps along a flight | asked for when already below | up to 1,200 pieces asked for before the clock starts |
+| D3 drawing programs made during lift-off | 27 | 0 |
+| D8 memory of the server after 670 batches of maps | 9,400 MB | 588 MB at most, 484 MB afterwards |
+| D12 a 200 km orbit | 195 to 199 km | within 10 m |

@@ -268,5 +268,6 @@ export class Bench {
     this.watcher.disconnect();
     this.controls.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss(); // a browser keeps sixteen of these; the seventeenth would take the world's away
   }
 }

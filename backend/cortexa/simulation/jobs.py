@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import logging
 import os
 import signal
 import sys
@@ -28,6 +29,7 @@ from cortexa.registry.db import Database
 
 LOG_LIMIT = 8 * 1024 * 1024  # a worker that floods its output is stopped here
 GRACE = 3.0
+log = logging.getLogger(__name__)
 ACTIVE = ("queued", "starting", "running")
 
 Finish = Callable[[str, str, dict[str, Any] | None, Path], None]
@@ -74,12 +76,19 @@ class Supervisor:
         self.kinds[name] = kind
 
     def recover(self) -> list[str]:
-        """After a crash: anything marked as running has gone. Say so; retry nothing."""
+        """After a crash: anything marked as running has gone. File it as a lost attempt; retry nothing."""
         with self.db.begin() as tx:
             rows = tx.rows("job", state=list(ACTIVE))
             for r in rows:
                 tx.update("job", r["id"], state="lost", finished_at=now_iso(),
                           message="Cortexa stopped while this was running.")
+        for r in rows:
+            folder = self.runs / r["id"]
+            if (kind := self.kinds.get(r["kind"])) and (folder / "job.json").exists():
+                try:
+                    self._finish(kind, r["id"], "lost", None, folder)
+                except Exception:  # a record that cannot be written must not keep Cortexa from starting
+                    log.exception("The lost job %s could not be filed", r["id"])
         return [r["id"] for r in rows]
 
     @property

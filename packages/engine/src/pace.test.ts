@@ -46,3 +46,14 @@ describe("things in orbit", () => {
     expect(len([a[0] - b[0], a[1] - b[1], a[2] - b[2]])).toBeLessThan(1);
   });
 });
+
+describe("a picture that is watched, not moved by hand", () => {
+  it("is not taken for slow because it waits on purpose", () => {
+    const p = new Pace(1);
+    for (let i = 0; i < 200; i++) p.feed(32, 31 - 16.7);
+    expect(p.level).toBeLessThanOrEqual(1);
+    const q = new Pace(1);
+    for (let i = 0; i < 40; i++) q.feed(70, 31 - 16.7);
+    expect(q.level).toBeGreaterThan(1);
+  });
+});

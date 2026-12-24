@@ -354,10 +354,10 @@ void main(){
     direct = mix(direct, vec3(dot(direct, vec3(0.45, 0.4, 0.15))), 0.38); // the lit haze around a low Sun softens its red
     direct *= ramp(-0.02, 0.03, level);
     float cloud = 0.0;
-    if (uHasClouds > 0.5) {
+    if (uHasClouds > 0.0) {
       vec2 shift = vec2(dot(uSun, east), -dot(uSun, north)) / max(0.25, level) * 7.0e3 / 6.371e6;
       vec2 at = vec2(uBox.x + vGrid.x * uBox.z, uBox.y + vGrid.y * uBox.w);
-      cloud = textureLod(uClouds, at + shift * vec2(0.1592, 0.3183), 1.0).r;
+      cloud = textureLod(uClouds, at + shift * vec2(0.1592, 0.3183), 1.0).r * uHasClouds;
     }
     vec3 soft = uSkyLight * ramp(-0.16, 0.35, level) * (1.0 - 0.35 * cloud);
     light = direct * mu0 * (uPart.z > 0.5 ? 1.0 : shadow) * (1.0 - 0.72 * cloud) * 1.12 * uPart.x
@@ -385,7 +385,7 @@ void main(){
     vec3 lamp = texture(uNight, uNightAt.xy + vGrid * uNightAt.zw).rgb;
     lamp = max(lamp - vec3(0.045, 0.05, 0.10), 0.0);
     // one pixel of that map is half a kilometre: close up it would paint whole fields with light
-    outc += lamp * vec3(1.35, 1.05, 0.72) * mix(0.10, 1.9, ramp(4.0e3, 1.2e5, far)) * ramp(0.06, -0.14, level);
+    outc += lamp * vec3(1.35, 1.05, 0.72) * 1.9 * ramp(4.0e3, 1.2e5, far) * ramp(0.06, -0.14, level);
   }
   gl_FragColor = vec4(outc, 1.0);
 }
@@ -466,6 +466,7 @@ vec4 heap(vec3 dir, float t1, float shift, vec3 sun, vec3 soft, float mu, out fl
   if (b <= a) return vec4(0.0);
   // among the clouds and just above them the nearest ones open up, or a low flight would show nothing but white
   float near_ = ramp(0.7, 1.4, r - uRadius) * ramp(16.0, 9.0, r - uRadius);
+  shift = 0.5 + (shift - 0.5) * min(1.0, uDeep / 14.0); // few steps, little scatter: soft edges instead of dots
   float go = (b - a) / uDeep, clear = 1.0, seen = 0.0, sum = 0.0; vec3 light = vec3(0.0);
   float g = 0.55, ahead = 0.55 + 0.45 * (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * mu, 1.5) * 0.35;
   for (float i = 0.0; i < uDeep; i += 1.0) {
@@ -473,7 +474,8 @@ vec4 heap(vec3 dir, float t1, float shift, vec3 sun, vec3 soft, float mu, out fl
     vec3 p = uEyeKm + dir * t; float pr = length(p); vec3 n = p / pr;
     float lat = asin(clamp(n.z, -1.0, 1.0)), lon = atan(n.y, n.x), h = clamp((pr - uRadius - FLOOR) / (ROOF - FLOOR), 0.0, 1.0);
     vec2 q = vec2(lon * cos(lat), lat) * 6371.0;
-    float lod = clamp(log2(t * uPixel * 28.0) , 0.0, 5.0);
+    // where the steps are long the shape is averaged over the step, or the clouds fall apart into dots
+    float lod = clamp(log2(max(t * uPixel, go * 0.14) * 28.0), 0.0, 5.0);
     float c = textureLod(uClouds, vec2(lon * 0.159155 + 0.5, 0.5 - lat * 0.31831), 0.0).r;
     c = clamp(c * 1.2 + (textureLod(uNoise, q / 47.0, 0.0).r - 0.5) * 0.7 * ramp(0.0, 0.25, c), 0.0, 1.0);
     c *= near_ > 0.0 ? mix(1.0, ramp(2.5, 17.0, t), near_) : 1.0;
@@ -485,7 +487,7 @@ vec4 heap(vec3 dir, float t1, float shift, vec3 sun, vec3 soft, float mu, out fl
     vec2 way = vec2(dot(uSun, east), dot(uSun, north)) / up;
     float reach = 0.55, tau = 2.2 * (d * 0.3 + puff(q + way * min(reach, 0.6) * 0.6, min(1.0, h + reach / (ROOF - FLOOR)), c, lod + 0.5) * (1.0 - h) * 1.7);
     float lit = 0.62 * exp(-tau) + 0.38 * exp(-tau * 0.22);
-    float gone = 1.0 - exp(-d * 3.4 * go);
+    float gone = 1.0 - exp(-d * 3.4 * min(go, 2.5));
     light += clear * gone * (sun * lit * ahead * 1.25 + soft * mix(0.55, 1.15, h));
     seen += clear * gone * t; sum += clear * gone;
     clear *= 1.0 - gone;
@@ -514,7 +516,10 @@ void main(){
   if (solid.y > 0.0 && solid.x > 0.0) t1 = min(t1, solid.x);
 
   float tc = -1.0;
-  if (uHasClouds > 0.5) {
+  float eyeUp = length(uEyeKm) - uRadius;
+  // whoever comes down to look at a place sees through the clouds beneath; those overhead stay
+  float veil = mix(1.0, uHasClouds, ramp(uCloudKm - 2.0, uCloudKm + 1.0, eyeUp));
+  if (uHasClouds > 0.0) {
     vec2 c = ball(uEyeKm, dir, uRadius + uCloudKm);
     if (c.y > 0.0) tc = c.x > 0.0 ? c.x : c.y;
     // from afar the depth picture is off by kilometres; only from close by may a mountain stand above the clouds
@@ -523,14 +528,13 @@ void main(){
   }
   float shift = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))) + uSeed);
   // from the ground up to some tens of kilometres the clouds have depth; from farther away the measured map is enough
-  float eyeUp = length(uEyeKm) - uRadius;
-  float deep = uHasClouds > 0.5 && uDeep > 0.5 ? ramp(90.0, 45.0, eyeUp) : 0.0;
+  float deep = uHasClouds > 0.0 && veil > 0.01 && uDeep > 0.5 ? ramp(90.0, 45.0, eyeUp) : 0.0;
   vec4 stack = vec4(0.0);
   if (deep > 0.0) {
     vec3 here = normalize(uEyeKm); float level = dot(here, uSun);
     float at;
     stack = heap(dir, t1, shift, toSun(here * (uRadius + 3.0), uRadius + 3.0) * ramp(-0.06, 0.1, level), vec3(0.13, 0.19, 0.29) * 1.5 * ramp(-0.12, 0.3, level), dot(normalize(dir), uSun), at);
-    stack.a *= deep;
+    stack.a *= deep * veil;
     if (deep > 0.99) tc = at; else if (tc < 0.0) tc = at;
     if (tc > t1) tc = -1.0;
   }
@@ -551,7 +555,7 @@ void main(){
       vec3 pn = p / r;
       float face = abs(dot(pn, normalize(dir)));
       float lod = clamp(log2(tc * uPixel / 9.8 / sqrt(max(face, 0.03))), 0.0, 8.0);
-      float c = cover(p, lod, tc);
+      float c = cover(p, lod, tc) * veil;
       c = 1.0 - pow(1.0 - min(c, 0.985), 0.55 + 0.45 / max(0.25, face));
       float level = dot(pn, uSun);
       vec3 sun = toSun(p, r) * ramp(-0.06, 0.1, level);

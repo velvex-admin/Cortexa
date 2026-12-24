@@ -23,7 +23,7 @@ export function SettingsDialog() {
   );
 }
 
-export const DISPLAY = { orbits: true, labels: true, clouds: true, detail: true, enlarge: true, autoQuality: true, refine: true };
+export const DISPLAY = { orbits: true, labels: true, clouds: true, detail: true, enlarge: true, autoQuality: true, refine: true, nightside: true, industry: true };
 export type DisplayKey = keyof typeof DISPLAY;
 
 function Display() {
@@ -36,6 +36,7 @@ function Display() {
   const names: Record<DisplayKey, [string, string]> = {
     orbits: ["Paths of the worlds", "The lines they travel along"], labels: ["Names", "Of worlds, places and structures"], clouds: ["Clouds on Earth", "From that day's satellite pictures"], detail: ["Fine ground when close", "Drawn, because no picture is that sharp"],
     enlarge: ["Larger worlds from afar", "At true size they would be specks"], autoQuality: ["Keep it smooth", "Draws a little softer when the computer is busy"], refine: ["Refine still pictures", "When you stop moving, light and edges settle over a few seconds"],
+    industry: ["Places of the industry", "Launch sites, landing sites, test facilities"], nightside: ["Lighten the night side", "While something in flight is followed; in reality it is black there"],
   };
   return (
     <>
@@ -57,6 +58,8 @@ interface StorageInfo { parts: { id: string; name: string; bytes: number; cap?: 
 function Storage() {
   const { data, refetch } = useQuery({ queryKey: ["storage"], queryFn: () => get<StorageInfo>("/storage"), staleTime: 0 });
   const { data: state } = useAppState();
+  const { data: old } = useQuery({ queryKey: ["old"], queryFn: () => get<{ name: string; count: number; bytes: number }[]>("/storage/old"), staleTime: 0 });
+  const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState("");
   const [drill, setDrill] = useState<{ ok: boolean; reason?: string; events?: number; files?: number } | null>(null);
   const cap = data?.parts.find((p) => p.id === "cache");
@@ -69,6 +72,13 @@ function Storage() {
       <p className="muted">{bytes(total)} altogether, {bytes(data.disk_free)} still free.</p>
       <Slider label="Room for close-up pictures" unit="GB" min={0.25} max={8} step={0.25} value={(cap?.cap ?? 0) / 1024 ** 3} onChange={() => {}} onDone={(v) => void attempt(async () => { await put("/storage/cache", { gigabytes: v }); await refetch(); })} />
       <div className="actions"><Button onClick={() => void attempt(async () => { await remove("/storage/cache"); await refetch(); })}>Empty the close-up pictures</Button></div>
+      {old?.length ? <>
+        <h3>No longer used</h3>
+        <dl className="bars">{old.map((o) => <div key={o.name}><dt>{o.name}</dt><dd>{bytes(o.bytes)}</dd></div>)}</dl>
+        <p className="muted">Nothing here is read by this version. It stays until you clear it.</p>
+        {sure ? null : <div className="actions"><Button onClick={() => setSure(true)}>Clear these files</Button></div>}
+        {sure ? <div className="askunit"><p>Clear {old.reduce((a, o) => a + o.count, 0)} files, {bytes(old.reduce((a, o) => a + o.bytes, 0))}? They cannot be brought back.</p><p className="muted">Your designs, sites, results and the latest safety copies are not among them.</p><div className="actions"><Button kind="danger" onClick={() => { setSure(false); void attempt(async () => { const r = await remove<{ bytes: number }>("/storage/old"); game().say(`${bytes(r.bytes)} freed.`, "good"); await refresh("storage", "old"); }); }}>Clear them</Button><Button kind="quiet" onClick={() => setSure(false)}>Cancel</Button></div></div> : null}
+      </> : null}
       <h3>Safety copies</h3>
       <p className="muted">Everything you make is copied each time Cortexa closes. {state?.last_backup ? `Last copy asked for: ${moment(state.last_backup.at)}.` : ""} These copies are on the same disk; keep one on a portable drive as well.</p>
       <div className="actions">
@@ -148,17 +158,26 @@ function Sources() {
   );
 }
 
+/** Small shares are told with two meaningful digits; nothing is rounded down to a perfect zero. */
+const percent = (v: number): string => (v === 0 ? "none" : v < 1e-7 ? "under 0.00001 %" : `${(v * 100).toLocaleString("en-GB", { maximumSignificantDigits: 2 })} %`);
+
 function Checks() {
   const { data } = useAppState();
   const engine = useGame((s) => s.engine);
   const [report, setReport] = useState<Record<string, unknown> | null>(null);
   const [busy, setBusy] = useState(false);
   const v = data?.verification;
+  const [files, setFiles] = useState<{ checked: number; damaged: string[]; at: string } | null>(null);
+  const [reading, setReading] = useState(false);
   return (
     <>
       <h3>Flight calculations</h3>
-      <p className="muted">Before its results are trusted, the calculator must reproduce worked examples with known answers.</p>
-      <table className="checks"><tbody>{v?.flight_results?.map((c: Check) => <tr key={c.name}><th>{c.name}<small>{c.source}</small></th><td>{num(c.got, 3)}</td><td className={c.ok ? "good" : "bad"}>{c.ok ? "Matches" : `Should be ${num(c.expected, 3)}`}</td></tr>)}</tbody></table>
+      <p className="muted">Before its results are trusted, the calculator must reproduce worked examples with known answers. This proves that the formulas are written correctly. It does not prove that a real flight would go the same way.</p>
+      <div className="scroll"><table className="checks"><thead><tr><th>Case and source</th><td>Calculated</td><td>Published</td><td>Difference</td><td>Allowed</td><td>Result</td></tr></thead><tbody>{v?.flight_results?.map((c: Check) => <tr key={c.name}><th>{c.name}<small>{c.source}</small></th><td>{num(c.got, c.digits)} {c.unit}</td><td>{num(c.expected, c.digits)} {c.unit}</td><td>{percent(c.error)}</td><td>{percent(c.tolerance)}</td><td className={c.ok ? "good" : "bad"}>{c.ok ? "Passed" : "Failed"}</td></tr>)}</tbody></table></div>
+      <h3>Data files</h3>
+      <p className="muted">Reads every map, height and position file again and compares it with the fingerprint taken when it was installed. A damaged file is set aside and fetched again.</p>
+      <div className="actions"><Button busy={reading} onClick={() => { setReading(true); void attempt(async () => setFiles(await post("/storage/examine"))).then(() => setReading(false)); }}>Examine the files</Button></div>
+      {files ? <p className={files.damaged.length ? "bad" : "good"}>{files.damaged.length ? `Damaged and being fetched again: ${files.damaged.join(", ")}` : `All ${files.checked} files are as they were installed.`}</p> : null}
       <h3>This computer's graphics</h3>
       <p className="muted">Measures how smoothly the present view is drawn. It takes four seconds.</p>
       <div className="actions"><Button busy={busy} onClick={() => { setBusy(true); void attempt(async () => setReport(await post("/diagnostics", { report: await engine!.examine() }))).then(() => setBusy(false)); }}>Measure</Button></div>

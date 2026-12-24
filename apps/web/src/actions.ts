@@ -60,6 +60,18 @@ export function visit(body: string, lat: number, lon: number, range: number, til
   void game().engine?.view.go({ body, lat, lon, range, tilt });
 }
 
+/** An entry of the register, shown in the card. */
+export function showEntry(id: string): void {
+  game().set({ selection: { type: "industry", id }, siteId: null });
+}
+
+/** Go to a place of the real industry. How near depends on what is to be seen there. */
+export function visitPlace(e: { id: string; body?: string; lat?: number; lon?: number; type: string | null }): void {
+  if (!e.body || e.lat === undefined || e.lon === undefined) return;
+  const range = { pad: 2600, candidate: 60e3, launch_site: 16e3, ground_station: 3200, test_facility: 2600, works: 2600, control: 2600, field_site: 30e3 }[e.type ?? ""] ?? 9000;
+  visit(e.body, e.lat, e.lon, range, 50);
+}
+
 export function goSite(id: string, range = 700): void {
   const s = sites().find((x) => x.id === id);
   if (!s) return;
@@ -262,11 +274,14 @@ export async function playFlight(id: string): Promise<void> {
       stages: (v.properties.facts.stages ?? []).map((s) => ({ top: s.separates_at_m ?? 0, boosters: s.drops ? (s.each ?? 0) : 0, ring: s.ring_m ?? 0, wide: s.wide_m ?? 0 })),
       core: v.properties.facts.core_m, noseFrom: v.properties.facts.nose_from_m,
     };
-    set({ flight: { show, test: t }, trip: null, selection: null, open: false });
+    set({ flight: { show, test: t, ready: false }, trip: null, selection: null, open: false });
     engine.setJourneys([]);
     engine.clock.leave(show.liftoff - 9);
-    setClock(1, true);
+    setClock(1, false); // the clock starts once everything to be seen on the way has been prepared
     await engine.showFlight(show);
+    if (game().flight?.test.id !== id) return;
+    set({ flight: { show, test: t, ready: true } });
+    setClock(1, true);
     if (AIRS[show.body] === undefined) say("There is no air here: no smoke, no sound, just dust.");
   });
 }

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import { Globe, Node } from "./globe";
 import { far } from "./litter";
-import { len, sub } from "./math";
+import { type V3, finer, len, sub } from "./math";
 import { LOOKS } from "./skins";
 import { SOILS, soilOf } from "./soils";
 import { TileLoader } from "./tiles";
@@ -38,5 +38,19 @@ describe("ground", () => {
     (top as unknown as { rise: () => void }).rise();
     expect(child.radius).toBeGreaterThan(10000);
     expect(len(sub(child.centre, before))).toBeGreaterThan(9000);
+  });
+});
+
+describe("paths", () => {
+  it("are round between their points: an orbit keeps its height within ten metres", () => {
+    const r = 6578e3;
+    const n = 90;
+    const ring = Array.from({ length: n }, (_, i): V3 => [r * Math.cos((i / n) * 2 * Math.PI), r * Math.sin((i / n) * 2 * Math.PI), 0]);
+    for (const p of finer(ring, 7, true)) expect(Math.abs(len(p) - r)).toBeLessThan(10);
+    const open = ring.slice(0, 30);
+    const fine = finer(open, 5);
+    expect(fine.length).toBe(29 * 5 + 1);
+    for (const p of fine) expect(Math.abs(len(p) - r)).toBeLessThan(60); // at its ends the way before and after is not known
+    expect(Math.abs(len([(ring[0]![0] + ring[1]![0]) / 2, (ring[0]![1] + ring[1]![1]) / 2, 0]) - r)).toBeGreaterThan(3900); // the straight line
   });
 });

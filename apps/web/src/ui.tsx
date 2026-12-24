@@ -1,7 +1,7 @@
 /** Small pieces used everywhere. */
 
 import { X } from "lucide-react";
-import { type ButtonHTMLAttributes, type ReactNode, useEffect, useRef, useState } from "react";
+import { Component, type ButtonHTMLAttributes, type ReactNode, useEffect, useRef, useState } from "react";
 
 export function Button({ kind = "plain", small, busy, children, className = "", ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: "plain" | "main" | "quiet" | "danger"; small?: boolean; busy?: boolean }) {
   return (
@@ -21,7 +21,7 @@ export function IconButton({ label, children, on, ...rest }: ButtonHTMLAttribute
 }
 
 export function Label({ kind }: { kind: string }) {
-  const why = { Real: "Measured by instruments or read from a map", Calculated: "Worked out from real figures", Illustrative: "Drawn to look right, not measured" }[kind] ?? "";
+  const why = { Real: "Measured by instruments or read from a map", Calculated: "Worked out from real figures", Illustrative: "Drawn to look right, not measured", Entered: "Typed in by you; nothing has checked it" }[kind] ?? "";
   return (
     <span className={`label label-${kind.toLowerCase()}`} title={why}>
       {kind}
@@ -111,7 +111,26 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   );
 }
 
-export function Row({ name, children, label }: { name: string; children: ReactNode; label?: string }) {
+/** Keeps a fault in one panel from taking the whole page with it. */
+export class Guard extends Component<{ name: string; children: ReactNode }, { fault: string | null }> {
+  override state = { fault: null as string | null };
+  static getDerivedStateFromError(e: unknown): { fault: string } {
+    return { fault: e instanceof Error ? e.message : String(e) };
+  }
+  override render(): ReactNode {
+    if (this.state.fault === null) return this.props.children;
+    return (
+      <div className="fault" role="alert">
+        <b>{this.props.name} could not be shown</b>
+        <p>This is a fault in Cortexa. Nothing of yours is lost, and the rest goes on.</p>
+        <small>{this.state.fault}</small>
+        <Button small onClick={() => this.setState({ fault: null })}>Try again</Button>
+      </div>
+    );
+  }
+}
+
+export function Row({ name, children, label }: { name: ReactNode; children: ReactNode; label?: string }) {
   return (
     <div className="row">
       <dt>{name}</dt>

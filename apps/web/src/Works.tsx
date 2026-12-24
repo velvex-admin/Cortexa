@@ -8,6 +8,7 @@ import { attempt, beginPlacing, refresh } from "./actions";
 import { type Recipe, type Test, type Version, get, post, remove, shape } from "./api";
 import { mass, num, span, speed } from "./format";
 import { game, useGame } from "./store";
+import { Term } from "./terms";
 import { Button, IconButton, Label, Rename, Slider } from "./ui";
 import { useHoldings } from "./worlds";
 
@@ -249,8 +250,8 @@ function Yard({ kit, reload, first, name: named, number }: { kit: Kit; reload: (
             <h3>What it can carry</h3>
             <Reach f={f} cargo={spec.payload_kg} />
             <dl className="mini">
-              <div><dt>Push at lift-off</dt><dd className={f.thrust_to_weight < 1.03 ? "bad" : ""}>{num(f.thrust_to_weight, 2)} × its weight</dd></div>
-              <div><dt>Speed in empty space</dt><dd>{speed(f.speed_ms)}</dd></div>
+              <div><dt><Term id="twr" /></dt><dd className={f.thrust_to_weight < 1.03 ? "bad" : ""}>{num(f.thrust_to_weight, 2)} × its weight</dd></div>
+              <div><dt><Term id="dv" /></dt><dd>{speed(f.speed_ms)}</dd></div>
             </dl>
             {f.hints.map((h) => <p className="hint" key={h}>{h}</p>)}
             <h3>Does it hold?</h3>
@@ -263,10 +264,10 @@ function Yard({ kit, reload, first, name: named, number }: { kit: Kit; reload: (
           <>
             <h3>{engine.name}</h3>
             <dl className="mini">
-              <div><dt>Push at sea level</dt><dd className={stand.works_at_sea ? "" : "bad"}>{stand.works_at_sea ? push(stand.thrust_sea_n) : "only for space"}</dd></div>
-              <div><dt>Push in space</dt><dd>{push(stand.thrust_vac_n)}</dd></div>
-              <div><dt title="For how long one kilogram of propellant can hold up the weight of one kilogram. More is better.">Fuel economy</dt><dd>{num(stand.isp_vac_s)} s{stand.works_at_sea ? `, ${num(stand.isp_sea_s)} s at sea level` : ""}</dd></div>
-              <div><dt>Weighs</dt><dd>{mass(stand.mass_kg)}</dd></div>
+              <div><dt><Term id="thrust">Thrust at sea level</Term></dt><dd className={stand.works_at_sea ? "" : "bad"}>{stand.works_at_sea ? push(stand.thrust_sea_n) : "only for space"}</dd></div>
+              <div><dt><Term id="thrust">Thrust in vacuum</Term></dt><dd>{push(stand.thrust_vac_n)}</dd></div>
+              <div><dt><Term id="isp" /></dt><dd>{num(stand.isp_vac_s)} s in vacuum{stand.works_at_sea ? `, ${num(stand.isp_sea_s)} s at sea level` : ""}</dd></div>
+              <div><dt><Term id="mass" /></dt><dd>{mass(stand.mass_kg)}</dd></div>
               <div><dt>Bell</dt><dd>{num(stand.exit_m, 2)} m wide, {num(stand.length_m, 1)} m long</dd></div>
             </dl>
             <Button kind="main" className="wide" disabled={!!burning} onClick={() => void burn(engine)}><Flame size={16} />{burning ? "Burning" : "Burn it for 3 minutes"}</Button>
