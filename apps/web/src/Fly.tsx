@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Play, Plus, RotateCw, Trash2 } from "lucide-react";
 import type { FlightFile } from "@cortexa/engine";
 import { useEffect, useMemo, useState } from "react";
 import { attempt, playFlight, refresh, runTest, visit } from "./actions";
-import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, get, post } from "./api";
+import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, get, post } from "./api";
 import { Chart, ticks } from "./charts";
 import { distance, hour, mass, moment, num, place, span } from "./format";
 import { type Launch, game, useGame } from "./store";
@@ -142,6 +142,19 @@ function Parts({ parts, onChange, crafts, designs }: { parts: CraftPart[]; onCha
   );
 }
 
+/** What a shorter or a longer way to the Moon or Mars asks for. */
+function Ways({ world, days }: { world: string; days: number }) {
+  const { data: w } = useQuery({ queryKey: ["ways", world], queryFn: () => get<WaysTo>(`/flights/ways/${world}`), staleTime: Number.POSITIVE_INFINITY });
+  if (!w) return null;
+  const i = w.days.reduce((b, d, k) => (Math.abs(d - days) < Math.abs(w.days[b]! - days) ? k : b), 0);
+  return (
+    <>
+      <Chart title="Change of speed by length of the way" unit="km/s" x={w.days} now={days} courses={[{ name: "To leave", y: w.leave.map((v) => v / 1000) }, { name: "To brake", y: w.brake.map((v) => v / 1000) }]} along={(v) => `${num(v, 1)} days`} times={{ at: ticks(w.days[0]!, w.days.at(-1)!, 6), text: (v) => num(v), name: "days" }} />
+      <p className="muted">Leaving an orbit {num(w.from_km)} km up; braking into one {num(w.into_km)} km up, unless the air does it. It arrives with {num(w.arrive[i]! / 1000, 2)} km/s {w.arrive_at}. The least fuel for leaving: {num(w.least)} days.{world === "mars" ? " Near 240 days the way goes exactly half round the Sun and would have to leave the plane of the planets steeply; such ways are not flown." : ""} <Label kind="Calculated" /></p>
+    </>
+  );
+}
+
 /** The steps after lift-off, each with its choices. */
 function Steps({ steps, onChange, shelf, names, others }: { steps: PlanStep[]; onChange: (s: PlanStep[]) => void; shelf: Shelf; names: string[]; others: string[] }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -176,6 +189,7 @@ function Steps({ steps, onChange, shelf, names, others }: { steps: PlanStep[]; o
                   {fields.includes("to") ? <label className="field">To<select value={String(s.to ?? "")} onChange={(e) => put(i, { to: e.target.value })}><option value="">An orbit of its own</option>{waits.map((n) => <option key={n} value={n}>{n}</option>)}</select></label> : null}
                   {fields.includes("keep") ? <label className="field">What stays is called<input value={String(s.keep ?? "")} maxLength={60} onChange={(e) => put(i, { keep: e.target.value })} /></label> : null}
                   {fields.filter((f) => FIELD[f]).map((f) => <Num key={f} label={FIELD[f]!.name} unit={FIELD[f]!.unit} value={s[f] as number | null} hint="usual" onChange={(v) => put(i, { [f]: v })} />)}
+                  {s.do === "leave" ? <Ways world={String(s.world ?? "moon")} days={s.days ? +s.days : s.world === "mars" ? 300 : 3} /> : null}
                   {fields.includes("site") ? <PlaceField label="Place" worlds={[s.do === "leave" ? String(s.world ?? "moon") : s.do === "home" ? "earth" : world(i)]} value={(s.site as PlaceRef | null) ?? null} empty={s.do === "leave" ? "None: only the orbit counts" : world(i) === "earth" || s.do === "home" ? "Where the return comes down, at sea" : "Choose"} onChange={(site) => put(i, { site })} /> : null}
                   {fields.includes("straight") ? <label className="tick"><input type="checkbox" checked={!!s.straight} onChange={(e) => put(i, { straight: e.target.checked })} />Aim straight into the air, without an orbit</label> : null}
                   {fields.includes("land") ? <label className="tick"><input type="checkbox" checked={s.land !== false} onChange={(e) => put(i, { land: e.target.checked })} />Enter the air and land</label> : null}
@@ -439,6 +453,9 @@ export function FlightResult({ t }: { t: Test }) {
         {t.lock.vehicle?.version_id ? <Button kind="quiet" busy={busy === "new"} onClick={() => void again({ newest: true }, "new")}>With the newest version</Button> : null}
         {t.verdict === "holds" ? <Button kind="quiet" title="A flight set aside was only a trial: what it left does not count, and what it used is there again" onClick={() => void attempt(async () => { await post(`/tests/${t.id}/aside`, { aside: !off }); await refresh("tests", "fleet"); })}>{off ? "Let it count again" : "Set it aside as a trial"}</Button> : null}
       </div>
+      {f?.stretches.length ? (
+        <p className="muted">For other programs: <a href={`/api/tests/${t.id}/export/table`} download>the whole way as a table (CSV)</a> or <a href={`/api/tests/${t.id}/export/orbit`} download title="CCSDS Orbit Ephemeris Message, version 2.0">as an orbit file (OEM)</a>, the format professional flight programs read.</p>
+      ) : null}
       {off ? <p className="hint">This flight is set aside. What it left behind does not count.</p> : null}
     </>
   );

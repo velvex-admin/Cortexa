@@ -1,6 +1,6 @@
 """From map coordinates to places in space. The engine has the same functions in geo.ts.
 
-Map latitude means what each world's maps mean by it: geodetic on Earth, planetocentric elsewhere (D-60).
+Map latitude means what each world's maps mean by it: geodetic on Earth, planetocentric elsewhere (D-61).
 """
 
 from __future__ import annotations

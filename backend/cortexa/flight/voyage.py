@@ -16,7 +16,7 @@ import numpy as np
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError
 from cortexa.flight import coast, orbits, space
-from cortexa.flight.ascent import SHAPE, SPIN, Climb, Goal, Pad, climb
+from cortexa.flight.ascent import MOST_Q, SHAPE, SPIN, Climb, Goal, Pad, climb, gentle
 from cortexa.flight.coast import RADIUS, Leg
 from cortexa.flight.craft import BACK, Part, entry, rockets
 from cortexa.flight.gravity import field as field_of
@@ -272,10 +272,15 @@ class Pilot:
         load = sum(p.mass for p in craft) if craft else rocket.payload
         rocket = replace(rocket, payload=load)
         self.out.rocket = rocket
-        c = climb(rocket, pad, goal, again=again)
+        c = gentle(rocket, pad, goal, again=again)
         self.out.climb = c
         if c.note:
             self.out.notes.append(c.note)
+        if c.peak_q > 1.02 * MOST_Q:
+            self.out.notes.append(f"The air presses with up to {c.peak_q / 1000:.0f} kPa. NASA's design office keeps new rockets below 38 kPa (800 pounds per square foot); this one would have to be built stronger. "
+                                  "Whether it withstands the pressure is not calculated.")
+        if c.peak_g > 5.05:
+            self.out.notes.append(f"The load rises to {c.peak_g:.1f} times the weight on Earth, because the engines cannot run slowly enough for so little mass. NASA's design office plans with 5 at most; rocket and cargo would have to be built for more.")
         if c.fitted:
             rocket = self.out.rocket = c.fitted
         if c.state is None or not c.ok:
@@ -501,7 +506,7 @@ class Pilot:
 
     def _shell(self, world: str) -> Part:
         want = "cone" if world == "mars" else "capsule"
-        p = next((p for p in self.stack if p.shell == want), None)
+        p = next((p for p in reversed(self.stack) if p.shell == want), None)
         if p is None:
             raise CortexaError(f"Nothing on board can enter the air of {NAMES[world]}: a part with a {'blunt cone' if want == 'cone' else 'capsule'} is needed.")
         return p
@@ -902,8 +907,8 @@ class Pilot:
         push = np.array([x[6] for x in rows]) if len(rows[0]) > 6 else None
         radius = float(np.linalg.norm(site.place))
         self.out.stretches.append({
-            "world": self.world, "frame": "fixed", "kind": "descent", "name": what, "t": [round(start + x[0] - self.out.lift_off, 2) for x in rows] + [round(start + seconds - self.out.lift_off, 2)],
-            "path": [*np.round(place, 1).tolist(), np.round(site.place, 1).tolist()], "speed": [*np.round(np.linalg.norm(v, axis=1), 2).tolist(), round(float(o["speed"][0]), 2)],
+            "world": self.world, "frame": "fixed", "kind": "descent", "name": what, "t": [round(start + x[0] - self.out.lift_off, 4) for x in rows] + [round(start + seconds - self.out.lift_off, 4)],
+            "path": [*np.round(place, 1).tolist(), np.round(site.place, 1).tolist()], "v": [*np.round(v, 3).tolist(), (-float(o["speed"][0]) * site.place / radius).round(3).tolist()], "speed": [*np.round(np.linalg.norm(v, axis=1), 2).tolist(), round(float(o["speed"][0]), 2)],
             "height": [*np.round(np.linalg.norm(place, axis=1) - radius, 1).tolist(), 0.0], "push": [round(x[4], 3) for x in rows] + [0.0], "pitch": [round(x[5], 1) for x in rows] + [0.0],
             "g": [round(x[7] / G0, 3) for x in rows] + [round(rows[-1][7] / G0, 3)],
             "nose": None if push is None else [*np.round(push, 4).tolist(), np.round(push[-1], 4).tolist()], "mass": round(self.mass, 1)})
@@ -981,7 +986,7 @@ class Pilot:
         keep = np.unique(np.append(np.arange(0, len(rows), every), len(rows) - 1))
         path = np.array(fall.path)[keep]
         x = rows[keep]
-        self.out.stretches.append({"world": self.world, "frame": "fixed", "kind": "entry", "name": name, "t": np.round(x[:, 0] + t - self.out.lift_off, 2).tolist(), "path": np.round(path, 1).tolist(),
+        self.out.stretches.append({"world": self.world, "frame": "fixed", "kind": "entry", "name": name, "t": np.round(x[:, 0] + t - self.out.lift_off, 4).tolist(), "path": np.round(path, 1).tolist(),
                                    "speed": np.round(x[:, 2], 1).tolist(), "height": np.round(x[:, 1], 1).tolist(), "g": np.round(x[:, 4], 3).tolist(), "q": np.round(x[:, 5], 0).tolist(), "mach": np.round(x[:, 6], 2).tolist(),
                                    "heat": np.round(x[:, 7], 0).tolist(), "mass": round(self.mass, 1)})
 
@@ -1103,6 +1108,8 @@ class Pilot:
         def fixed(r: np.ndarray) -> np.ndarray:
             return np.stack([r[:, 0] * np.cos(angle) - r[:, 1] * np.sin(angle), r[:, 0] * np.sin(angle) + r[:, 1] * np.cos(angle), r[:, 2]], 1)
 
+        spin = SPIN[world]
+        over = fixed(s["v"] - np.stack([-spin * s["r"][:, 1], spin * s["r"][:, 0], 0 * s["t"]], 1))
         self.climbed = (len(self.out.stretches), len(self.out.events), len(self.out.ledger))
         for p in parts[:-1]:
             self.pay(p, what, p.speed(self.mass - sum(q.mass for q in self.stack[:self.stack.index(p) + 1])), p.left, p.left / p.engine.flow, self.t)
@@ -1110,7 +1117,7 @@ class Pilot:
         burnt = self.mass - c.mass
         self.pay(last, what, last.isp * G0 * math.log(self.mass / c.mass), burnt, burnt / last.engine.flow, self.t)
         self.note("burn", f"{what}: the engine burns for {_time(c.end)}.", self.t, seconds=round(c.end, 1), speed=round(c.losses["ideal"], 1), part=last.name)
-        self.out.stretches.append({"world": world, "frame": "fixed", "kind": "ascent", "name": what, "t": np.round(s["t"] + self.t - self.out.lift_off, 2).tolist(), "path": np.round(fixed(s["r"]), 1).tolist(),
+        self.out.stretches.append({"world": world, "frame": "fixed", "kind": "ascent", "name": what, "t": np.round(s["t"] + self.t - self.out.lift_off, 4).tolist(), "path": np.round(fixed(s["r"]), 1).tolist(), "v": np.round(over, 3).tolist(),
                                    "speed": np.round(s["speed"], 1).tolist(), "height": np.round(s["height"], 1).tolist(), "g": np.round(s["g"], 3).tolist(), "nose": np.round(fixed(s["nose"]), 4).tolist(),
                                    "push": (s["thrust"] > 0).astype(int).tolist(), "mass": round(self.mass, 1)})
         self.ground = None

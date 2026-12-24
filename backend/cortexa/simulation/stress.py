@@ -49,6 +49,8 @@ class StressTests:
             raise CortexaError("Choose a material from the list.")
         if not (0.05 <= radius <= 10 and radius <= length <= 60 and 0.0005 <= wall <= radius * 0.5 and 1e3 <= pressure <= 1e8):
             raise CortexaError("Those sizes are outside what this test can do.")
+        if length < 2 * radius * (1 - 1e-6):
+            raise CortexaError(f"The two round ends alone are {2 * radius:g} m long, so the tank cannot be shorter. At exactly that length it is a ball.")
         if radius / wall > 400:
             raise CortexaError("A wall that thin compared with the tank would need another method. Make it thicker.")
         with self.db.begin() as tx:

@@ -74,6 +74,7 @@ function Craft({ id }: { id: string }) {
         {o ? <Row name="Orbit" label="Calculated">{distance(o.low_m)} by {distance(o.high_m)}</Row> : null}
         {o ? <Row name={<Term id="inclination" />}>{num(o.inclination_deg, 1)}°</Row> : null}
         {o ? <Row name="Once around">{span(o.period_s)}</Row> : null}
+        {c.stays ? <Row name={<Term id="stays_up" />} label="Calculated">{c.stays.least ? "more than " : ""}{span(c.stays.days * 86400)}</Row> : null}
         {c.ground ? <Row name="Place" label="Calculated">{place(c.ground.lat, c.ground.lon)}</Row> : null}
         <Row name={<Term id="mass" />}>{mass(c.mass_kg)}</Row>
         {c.parts.map((p) => <Row key={p.name} name={p.name}>{p.propellant_kg ? `${mass(p.propellant_kg)} of propellant left` : mass(p.dry_kg ?? 0)}</Row>)}

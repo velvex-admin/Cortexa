@@ -190,7 +190,7 @@ export function FlightBar() {
   const ready = !!flight?.ready;
   const stretch = now?.stretch ?? 0;
   const begun = f?.stretches[stretch]?.t[0] ?? 0;
-  const long = !!now && now.lasts > 10800 && ["coast", "wait"].includes(now.phase) && now.t > begun + 45;
+  const long = !!now && now.lasts > 10800 && ["coast", "wait"].includes(now.phase) && now.t > begun + 45 && !now.busy;
   // by itself the camera stays beside the craft, and stands back on the long ways between
   useEffect(() => {
     if (!engine || !ready || watch !== "auto") return;

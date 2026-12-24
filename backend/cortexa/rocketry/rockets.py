@@ -1,7 +1,7 @@
 """A whole rocket from the owner's choices: sizes, masses, thrust and what it can lift (D-72).
 
-Tanks are sized by the volume of the propellant. Their mass is the thin-walled pressure vessel plus what carries the load
-of the propellant above, fitted to real stages; it can be a quarter off. No aerodynamics and no bending are worked out here.
+Tanks are sized by the volume of the propellant. The empty mass is a fit to 24 real stages of the register: propellant, surface of the
+tanks, what stands on top, and insulation for hydrogen. No aerodynamics and no bending are worked out here.
 """
 
 from __future__ import annotations
@@ -73,6 +73,13 @@ def _tank(prop: float, density: float, r: float) -> tuple[float, float]:
     return v, max(0.35 * r, (v - ends) / (math.pi * r * r)) + 1.4 * r
 
 
+def _body(prop: float, fuel: engines.Fuel, bar: float, volume: float, r: float, above: float) -> float:
+    """What a stage weighs without its engines: a fit to 24 real stages of the register with published masses, from the Saturn V to
+    Firefly Alpha. Half of them are met within a tenth, the worst are 46 percent too light and 63 percent too heavy. Tanks that must
+    hold more than 3 bar need thicker walls on top."""
+    return 0.0371 * prop + 16.9 * 2 * volume / r + 0.0033 * above + fuel.insulation * volume + 2 * max(bar - 3, 0) * 1e5 * volume * 2700 * 1.4 / 420e6
+
+
 def work_out(spec: dict[str, Any]) -> dict[str, Any]:
     """Everything that follows from a specification. `problems` stop it from being saved, `hints` do not."""
     r = float(spec["diameter"]) / 2
@@ -110,11 +117,10 @@ def work_out(spec: dict[str, Any]) -> dict[str, Any]:
         v, length = _tank(prop, fuel.density, r)
         # without a pump the tanks themselves must hold more than the pressure of the engine
         bar = max(feed.tank, e["pressure_bar"] * 1.35 if e["feed"] == "none" else 0)
-        wall = 2 * bar * 1e5 * v * 2700 * 1.4 / 420e6
         push = n * max(e["thrust_vac_n"], 1)
-        frame = 0.003 * push / G0 + 0.0035 * above + 60 * 2 * math.pi * r * 0.5
-        shell = (wall + 0.028 * prop + fuel.insulation * v) * strong
-        dry = shell + frame * strong + n * e["mass_kg"]
+        dry = _body(prop, fuel, bar, v, r, above) * strong + n * e["mass_kg"]
+        if e["unproven"] and e["unproven"] not in hints:
+            hints.append(e["unproven"])
         skirt = 0.55 * r
         rings = arrange(n, e["exit_m"] / 2, r * (1.12 if i == 0 else 0.97))
         if rings is None:
@@ -194,7 +200,7 @@ def _boosters(spec: dict[str, Any], core: dict[str, Any], strong: float, problem
         fuel, feed = FUELS[e["fuel"]], FEEDS[e["feed"]]
         v, length = _tank(prop, fuel.density, r)
         bar = max(feed.tank, e["pressure_bar"] * 1.35 if e["feed"] == "none" else 0)
-        shell = (2 * bar * 1e5 * v * 2700 * 1.4 / 420e6 + 0.028 * prop + fuel.insulation * v + 0.003 * m * e["thrust_vac_n"] / G0 + 180 * r) * strong
+        shell = _body(prop, fuel, bar, v, r, 0.0) * strong
         rings = arrange(m, e["exit_m"] / 2, r * 1.12)
         if rings is None:
             problems.append("The engines of the boosters do not fit under them.")

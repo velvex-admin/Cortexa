@@ -33,3 +33,15 @@ def test_verdicts(tmp_path, wall, outcome):
     r = run(tmp_path, shape="tank", radius_m=1.8, length_m=8, wall_m=wall, pressure_pa=6e5)
     assert r["outcome"] == outcome and r["converged"]
     assert abs(r["headline"]["stress"] / r["headline"]["expected"] - 1) < 0.01
+
+
+def test_a_ball_is_compared_with_the_formula_for_a_ball(tmp_path):
+    """Error A26: it was compared with a cylinder, whose wall carries twice as much."""
+    r = run(tmp_path, shape="tank", radius_m=1.8, length_m=3.6, wall_m=0.0105, pressure_pa=6e5)
+    h = r["headline"]
+    assert abs(h["stress"] / h["expected"] - 1) < 0.01 and abs(h["expected"] / (6e5 * 1.8 / (2 * 0.0105)) - 1) < 0.03
+
+
+def test_a_short_tank_has_no_formula_and_says_so(tmp_path):
+    r = run(tmp_path, shape="tank", radius_m=1.8, length_m=4.0, wall_m=0.01, pressure_pa=6e5)
+    assert r["converged"] and "expected" not in r["headline"]

@@ -14,8 +14,8 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.cases import Case
-from cortexa.flight import coast
-from cortexa.flight.ascent import SHAPE, SPIN, Goal, Pad, Problem, climb, refine, tell
+from cortexa.flight import coast, decay
+from cortexa.flight.ascent import SPIN, Goal, Pad, Problem, climb, refine, tell
 from cortexa.flight.gravity import field
 from cortexa.flight.landing import Chute, Drop, Gate, Rockets, Shell, brake, layers, look, settle, sides, steer
 from cortexa.flight.sky import Sky
@@ -197,8 +197,6 @@ M20_AREOID = -2569.91  # height of the landing place above the zero surface of t
 
 def perseverance() -> list[Case]:
     big, lat, lon = 3391936.53, math.radians(18.44462715), 77.45088572
-    p = big * np.array([math.cos(lat) * math.cos(math.radians(lon)), math.cos(lat) * math.sin(math.radians(lon)), math.sin(lat)])
-    a, b = SHAPE["mars"]
     site = Pad("mars", math.degrees(lat), lon, big - float(np.linalg.norm(Pad("mars", math.degrees(lat), lon, 0.0).place)))
     off = site.height - M20_AREOID
     # the last state found from the ground before entry, carried on to 540.14 s after the reference moment
@@ -255,9 +253,27 @@ def need(air: Any) -> Any:
     return air
 
 
+# -- how long the upper air leaves things in orbit ------------------------------------------------------------------------------------------
+
+STARSHINE = "Gunter's Space Page, Starshine; activity of the Sun from NASA OMNI"
+# kg, m, lowest and highest km, days in orbit, then month by month from the release on: flux of the Sun at 10.7 cm, geomagnetic index
+BALLS: dict[str, tuple[float, float, float, float, int, list[tuple[float, float]]]] = {
+    "Starshine 1": (39, 0.48, 375, 393, 258, [(175, 7), (171, 10), (175, 15), (137, 19), (164, 19), (187, 14), (165, 10), (153, 13), (169, 15), (206, 9)]),  # 5 June 1999 to 18 February 2000
+    "Starshine 2": (39, 0.48, 360, 391, 131, [(228, 9), (220, 8), (200, 10), (178, 10), (191, 17), (182, 12)]),  # 16 December 2001 to 26 April 2002
+    "Starshine 3": (91, 0.94, 467, 474, 478, [(208, 16), (228, 9), (220, 8), (200, 10), (178, 10), (191, 17), (182, 12), (153, 7), (179, 11), (188, 14), (178, 13), (166, 25), (165, 17), (152, 13), (139, 13), (121, 17), (131, 21)]),  # 30 September 2001 to 21 January 2003
+}
+
+
+def balls() -> list[Case]:
+    """Three polished balls, set free in low orbits and never moved again. Their shape leaves no doubt about the surface that met the air."""
+    note = "The upper air is known only roughly. In these cases real craft stay up longer than calculated, by up to half."
+    return [Case(f"ball-{name[-1]}", name, "Days until it fell into the air", real, decay.lifetime(low * 1e3, high * 1e3, kg / (math.pi * d * d / 4), sun), "days", 0.35 * real, STARSHINE, note)
+            for name, (kg, d, low, high, real, sun) in BALLS.items()]
+
+
 PARTS: tuple[tuple[str, Callable[..., list[Case]]], ...] = (
     ("Artemis II round the Moon", artemis), ("Apollo 11 from the Moon", lunar_ascent), ("Apollo 11 to the Moon", lunar_descent),
-    ("Apollo 11 back to the Earth", homecoming), ("Saturn V to orbit", saturn), ("Perseverance to Mars", perseverance))
+    ("Apollo 11 back to the Earth", homecoming), ("Saturn V to orbit", saturn), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls))
 
 
 def cases(astro: Astronomy | None, tick: Callable[[float, str], None] = lambda _a, _b: None) -> list[Case]:

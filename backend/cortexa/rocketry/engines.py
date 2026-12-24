@@ -3,7 +3,8 @@
 Ideal rocket theory with one gas per fuel: the hot gas is given by its temperature, its molar mass and its ratio of
 heats, and flows through a throat into a nozzle. Losses are one factor per way of feeding the engine. Checked against
 published figures of twelve real engines (tests/backend/test_rocketry.py); thrust per kilogram of fuel agrees within 4%.
-The mass is a fit to real engines and can be a third off.
+The mass is the mean of 25 real engines of the register: nine in ten weigh between half and double of it. Fuel and feed make
+no difference that shows through the scatter. The lightest ever flown, Merlin 1D and Raptor 3, weigh half of the mean.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from cortexa.core.jsonio import digest
 G0 = 9.80665
 SEA = 101325.0
 GAS = 8314.46
+MOST = 8.0e6  # N from one chamber
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,14 +31,14 @@ class Fuel:
     density: float  # kg/m3 of both liquids together, in the proportion they are burnt
     share: float  # of the propellant's volume that is oxidiser
     insulation: float  # kg per m3 of tank: hydrogen has to be kept very cold
-    weight: float  # kg of engine per kN
+    proven: float  # bar: the highest pressure of an engine with this fuel in the register
 
 
 FUELS: dict[str, Fuel] = {
-    "kerosene": Fuel("Kerosene and oxygen", 3670, 22.5, 1.20, 1030, 0.64, 0, 0.42),
-    "methane": Fuel("Methane and oxygen", 3600, 20.8, 1.19, 830, 0.73, 0.4, 0.55),
-    "hydrogen": Fuel("Hydrogen and oxygen", 3500, 12.5, 1.20, 360, 0.27, 6, 1.05),
-    "storable": Fuel("Storable propellants", 3370, 22.4, 1.21, 1190, 0.55, 0, 0.5),
+    "kerosene": Fuel("Kerosene and oxygen", 3670, 22.5, 1.20, 1030, 0.64, 0, 267),
+    "methane": Fuel("Methane and oxygen", 3600, 20.8, 1.19, 830, 0.73, 0.4, 350),
+    "hydrogen": Fuel("Hydrogen and oxygen", 3500, 12.5, 1.20, 360, 0.27, 13.5, 206),
+    "storable": Fuel("Storable propellants", 3370, 22.4, 1.21, 1190, 0.55, 0, 71),
 }
 
 
@@ -45,14 +47,13 @@ class Feed:
     name: str
     highest: float  # bar
     keeps: float  # share of the ideal exhaust speed that is left
-    weight: float
     tank: float  # pressure in the tanks, bar
 
 
 FEEDS: dict[str, Feed] = {
-    "none": Feed("No pump", 25, 0.94, 1.15, 0),
-    "simple": Feed("Simple pump", 130, 0.945, 0.95, 3),
-    "strong": Feed("High-pressure pump", 330, 0.975, 1.25, 4),
+    "none": Feed("No pump", 25, 0.94, 0),
+    "simple": Feed("Simple pump", 130, 0.945, 3),
+    "strong": Feed("High-pressure pump", 330, 0.975, 4),
 }
 
 
@@ -104,12 +105,15 @@ def figures(e: dict[str, Any]) -> dict[str, Any]:
     # air presses the jet off the wall once its own pressure has fallen too far below that of the air
     holds = pe * pc > 0.14 * SEA
     sea = thrust - SEA * out_area
-    mass = 40 + fuel.weight * feed.weight * thrust / 1000 + 12 * out_area
+    if thrust > MOST:
+        raise CortexaError(f"One chamber with {thrust / 1e6:.1f} MN is beyond anything ever built: the strongest, the F-1 of the Saturn V, reached 7.8 MN. In larger chambers the flame shakes itself apart, and that is not calculated here. Use several engines.")
+    mass = 1414 * (thrust / 1e6) ** 0.837 * (e["nozzle"] / 40) ** 0.288
     return {
         **e, "key": key(e), "thrust_vac_n": thrust, "thrust_sea_n": max(0.0, sea), "works_at_sea": bool(holds and sea > 0.3 * thrust),
         "isp_vac_s": thrust / flow / G0, "isp_sea_s": max(0.0, sea) / flow / G0, "flow_kg_s": flow, "mass_kg": mass,
         "exit_m": 2 * math.sqrt(out_area / math.pi), "exit_bar": pe * e["pressure_bar"],
         # a bell is about four fifths as long as a 15° cone of the same opening
+        "unproven": f"No engine with this fuel in the register works at more than {fuel.proven:.0f} bar. Whether the chamber can be cooled at {e['pressure_bar']:.0f} bar is not calculated." if e["pressure_bar"] > 1.02 * fuel.proven else "",
         "length_m": 0.8 * (math.sqrt(e["nozzle"]) - 1) * e["throat_m"] / 2 / math.tan(math.radians(15)) + 1.6 * e["throat_m"] + 0.25,
     }
 

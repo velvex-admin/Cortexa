@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 
 from cortexa.core.errors import CortexaError, NotFound
-from cortexa.flight import orbits
+from cortexa.flight import decay, orbits
 from cortexa.flight.ascent import SPIN
 from cortexa.flight.sky import gm
 from cortexa.registry import projects
@@ -59,6 +59,8 @@ class Fleet:
                     else:
                         o = c["orbit"]
                         row |= {"orbit": {k: o[k] for k in ("low_m", "high_m", "inclination_deg", "period_s")}, "path": self.ring(id, c)}
+                        if c["world"] == "earth" and o["low_m"] < 1000e3:
+                            row["stays"] = decay.stays(o, c["parts"])
                     out.append(row)
                     if len(out) >= MOST:
                         return out

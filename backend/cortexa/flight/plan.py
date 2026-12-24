@@ -14,7 +14,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.flight import orbits
+from cortexa.flight import decay, orbits
 from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad
 from cortexa.flight.craft import Part
 from cortexa.flight.gravity import field
@@ -348,6 +348,9 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
         out["climb"] = _climb(p, o)
         out["stretches"] = [out["climb"].pop("stretch"), *o.stretches]
         out["events"] = sorted([*_climb_events(c.events, any(x.get("tower_kg") for x in plan.get("craft") or [])), *o.events], key=lambda e: e["t"])
+    if c is not None and c.throttled and c.series:
+        a, b, share = c.throttled
+        out["events"] = sorted([*out["events"], {"t": round(a, 1), "kind": "throttle", "what": f"The engines run at {share * 100:.0f} percent until T+{b:.0f} s: the air presses hardest here."}], key=lambda e: e["t"])
     out["left"] = {k: _keep(x) for k, x in p.left().items()} if o.ok or o.stretches else {}
     out["others"] = [_other(x, o.lift_off) for x in o.others]
     out["parts"] = [{**q.as_dict(), "left_kg": round(q.left, 1), "from_rocket": q.from_rocket} for q in p.stack]
@@ -434,8 +437,9 @@ def _climb(p: Pilot, o: Voyage) -> dict[str, Any]:
     off = {e["kind"]: e["t"] for e in c.events}
     peak = int(s["q"].argmax())
     path = fixed(s["r"], angle)
+    over = fixed(s["v"] - np.stack([-spin * s["r"][:, 1], spin * s["r"][:, 0], 0 * t], 1), angle)  # over the turning ground, as the path is told
     shape = {
-        "world": pad.world, "frame": "fixed", "kind": "climb", "name": "Climb", "t": np.round(t, 2).tolist(), "path": np.round(path, 1).tolist(), "speed": np.round(s["speed"], 1).tolist(),
+        "world": pad.world, "frame": "fixed", "kind": "climb", "name": "Climb", "t": np.round(t, 4).tolist(), "path": np.round(path, 1).tolist(), "v": np.round(over, 3).tolist(), "speed": np.round(s["speed"], 1).tolist(),
         "air_speed": np.round(s["air_speed"], 1).tolist(), "height": np.round(s["height"], 1).tolist(), "q": np.round(s["q"], 0).tolist(), "g": np.round(s["g"], 3).tolist(),
         "pitch": np.round(s["pitch"], 2).tolist(), "nose": np.round(fixed(s["nose"], angle), 4).tolist(), "push": np.round(s["thrust"] / max(float(s["thrust"].max()), 1.0), 3).tolist(),
         "mass": np.round(s["mass"], 0).tolist(), "stage": stage.tolist()}
@@ -505,5 +509,6 @@ def summary(f: dict[str, Any], plan: dict[str, Any]) -> tuple[str, str]:
         return "within_limits", f"Lands on {name(left['world'])} at {abs(g['latitude']):.3f}° {'north' if g['latitude'] >= 0 else 'south'}, {abs(g['longitude']):.3f}° {'east' if g['longitude'] >= 0 else 'west'}."
     if left and left.get("orbit"):
         o = left["orbit"]
-        return "within_limits", f"In orbit around {name(left['world'])}, {o['low_m'] / 1000:,.0f} × {o['high_m'] / 1000:,.0f} km, inclined {o['inclination_deg']:.1f}°."
+        up = f" The thin air there leaves it up for {decay.words(decay.stays(o, left['parts']))}." if left["world"] == "earth" and o["low_m"] < 1000e3 else ""
+        return "within_limits", f"In orbit around {name(left['world'])}, {o['low_m'] / 1000:,.0f} × {o['high_m'] / 1000:,.0f} km, inclined {o['inclination_deg']:.1f}°.{up}"
     return "within_limits", "The flight is complete."

@@ -143,17 +143,17 @@ Examination of 24 December 2026. The state of each is kept here; the stage that 
 | G7 | Minor | 13 of 197 tests fail when run together | They pass when run in groups, which is how I ran them. | Isolate the position service. | tests/backend |
 | G8 | Major | Promised in the blueprint, not built | Magnetic field, radiation, upper air, local horizon, detailed gravity, Vesta and Ceres, sea floor, standard stress tests, export for research. | Build or strike out, each by decision. | docs/blueprint |
 
-## State on 24 December 2026, version 2.0
+## State on 24 December 2026, version 2.1
 
 | Group | Corrected | Gone with the reset | Open |
 |---|---|---|---|
-| A Flights and journeys | A25 in part (frozen date) | A10 | The others: Stage 4, by replacement |
+| A Flights and journeys | A1 to A9, A11, A13 to A16, A19, A20, A22, A23, A25, A26; A17 (such a flight is refused with the reason); A21 for the orbits, the Moon and Mars, but payloads of rockets with few published figures are too high; A24 for both directions | A10, A12, A18 | A24: corridors of the launch sites and turns during the climb, with Stage 5. Wind during the climb |
 | B Missions and design | none | none | Stages 3 and 5 |
-| C Places | C1, C2, C4 to C7, C9, C10, C12, C14, C16 | C3, C8, C11, C13 | C15: Stage 4 |
+| C Places | C1, C2, C4 to C7, C9, C10, C12, C14 to C16 (C15 for flights; the weight at a place still follows from height and latitude alone) | C3, C8, C11, C13 | none |
 | D Lag and picture | D1 to D4, D6 to D8, D10 to D15; D5 in part | none | D5: large pieces are still unpacked on the main thread, but only a few milliseconds of it for each picture. D9: needs a drive |
-| E Interface | E1 to E4, E7 to E14 | none | E5 and E6: Stage 4, with the new flight core |
+| E Interface | E1 to E14. E5: the planets stand still (D-79), so the diagram shows the length of the way and not the date of departure | none | none |
 | F Data safety | F1 to F5, F8 to F11; F6 in part | none | F6: live map services offer no fingerprint; each piece is fingerprinted when it is stored. F7: far fewer questions since the date stands still, not measured again |
-| G Evidence | G4 for the summits; G7 (all 226 tests pass together in one process, 230 s); G5 in part (light, temperature, air pressure and dust are compared with outside data; solar power, climate of the Earth and flights are not); G8 in part (horizon, radiation at one place on each world, sea floor) | G6 | G1, G2, G3 and the rest of G5 and G8: Stages 3, 4 and 8. |
+| G Evidence | G4 for the summits; G7 (all 226 tests pass together in one process, 230 s); G5 in part (light, temperature, air pressure, dust and flights are compared with outside data; solar power and the climate of the Earth are not); G8 in part (horizon, radiation at one place on each world, sea floor) | G6 | G1, G2, G3 and the rest of G5 and G8: Stages 3, 4 and 8. |
 
 How the corrections were measured (without a graphics chip, on the test computer):
 

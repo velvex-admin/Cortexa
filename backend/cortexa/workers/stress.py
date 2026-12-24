@@ -123,9 +123,18 @@ def solve(job: Job, i: dict[str, Any], level: int, through: int, stretch: int) -
             "peak": float(np.nanmax(vm))}
 
 
-def by_hand(i: dict[str, Any]) -> dict[str, float]:
-    """Lamé's exact stresses at the inside of a long thick cylinder."""
+def ball(i: dict[str, Any]) -> bool:
+    return i["shape"] == "tank" and i["length_m"] <= 2.0001 * i["radius_m"]
+
+
+def by_hand(i: dict[str, Any]) -> dict[str, float] | None:
+    """Lamé's exact stresses at the inside: of a hollow ball, or of a long thick cylinder. A short cylinder has no such formula."""
     a, b, p = i["radius_m"], i["radius_m"] + i["wall_m"], i["pressure_pa"]
+    if ball(i):
+        k = p * a**3 / (b**3 - a**3)
+        return {"hoop": k * (1 + b**3 / a**3 / 2), "mises": k * 1.5 * b**3 / a**3}
+    if i["shape"] == "tank" and i["length_m"] <= 2 * a + 8 * math.sqrt(b * i["wall_m"]):
+        return None
     k = p * a * a / (b * b - a * a)
     hoop, radial = k * (1 + b * b / a / a), k * (1 - b * b / a / a)
     axial = 2 * i["poisson"] * k if i["shape"] == "lame" else k
@@ -151,16 +160,17 @@ def work(job: Job) -> dict[str, Any]:
     settled = levels[-1]["change"] is not None and levels[-1]["change"] < ENOUGH
     hand = by_hand(i)
     middle = {"hoop": float(last["hoop"][0, 0]), "mises": float(last["vm"][0, 0])}
-    off = middle["hoop"] / hand["hoop"] - 1
+    off = middle["hoop"] / hand["hoop"] - 1 if hand else 0.0
     version = subprocess.run([os.environ["CCX"], "-v"], capture_output=True, text=True).stdout.strip().removeprefix("This is ").strip()
     common = {"solver": f"CalculiX ({version})", "mesh": {"levels": len(levels), **levels[-1]}, "levels": levels}
     if i["shape"] == "lame":
+        assert hand
         return {**common, "converged": settled, "check": {
             "name": "Thick cylinder under pressure", "source": "Lamé, exact", "got": middle["hoop"], "expected": hand["hoop"], "error": abs(off),
             "tolerance": 0.01, "ok": settled and abs(off) < 0.01}}
     if not settled:
         raise Refused("not_converged", "Finer and finer divisions kept giving different answers, so there is no result.", **common)
-    if i["length_m"] > 2 * a + 8 * math.sqrt((a + t) * t) and abs(off) > 0.03:
+    if abs(off) > 0.03:
         raise Refused("unvalidated_approximation", f"The middle of the wall disagrees with the hand calculation by {abs(off) * 100:.0f}%.", **common)
     allowed = i["yield"] / i["safety_factor"]
     holds = last["peak"] <= allowed
@@ -175,13 +185,13 @@ def work(job: Job) -> dict[str, Any]:
     where = int(np.nanargmax(np.nanmax(last["vm"], axis=1)))
     straight = max(0.0, i["length_m"] / 2 - a)
     z = float(last["grid"][where, 0, 1])
-    spot = "in the round ends" if z > straight + 0.3 * a else "where the round ends begin" if z > straight - 2.5 * math.sqrt(a * t) and straight > 0 else "along the straight wall"
+    spot = "at the inside of the ball" if straight <= 0 else "in the round ends" if z > straight + 0.3 * a else "where the round ends begin" if z > straight - 2.5 * math.sqrt(a * t) and straight > 0 else "along the straight wall"
     return {
         **common, "converged": True, "outcome": "within_limits" if holds else "exceeds_limit",
         "summary": (f"Holds, with {reached:.1f} times the strength it needs" if holds else
                     f"Would burst or bend for good: it reaches {last['peak'] / 1e6:,.0f} MPa, {spot}, and only {allowed / 1e6:,.0f} MPa is allowed"
                     if last["peak"] > i["yield"] else f"Too close to the limit: only {reached:.2f} times the strength it needs, and you asked for {i['safety_factor']:g}"),
-        "headline": {"peak_stress": last["peak"], "allowed": allowed, "safety": reached, "stress": middle["mises"], "expected": hand["mises"], "growth": grow},
+        "headline": {"peak_stress": last["peak"], "allowed": allowed, "safety": reached, "stress": middle["mises"], **({"expected": hand["mises"]} if hand else {}), "growth": grow},
     }
 
 

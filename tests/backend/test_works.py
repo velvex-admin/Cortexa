@@ -15,7 +15,11 @@ def test_from_an_idea_to_something_in_orbit(client):
     spec = kit["start"]
     f = ok(client.post("/api/works/figures", json={"spec": spec}))
     reach = {r["id"]: r for r in f["reach"]["rows"]}
-    assert 15e3 < reach["orbit"]["kg"] < 30e3 and reach["moon"]["kg"] > reach["mars"]["kg"] > 0 and len(reach) == 3
+    assert 15e3 < reach["orbit"]["kg"] < 25e3 and len(reach) == 3
+    assert reach["moon"]["kg"] < 2500 and reach["mars"]["kg"] == 0  # two kerosene stages of ordinary weight do not carry much that far
+    third = {"engine": next(e for e in kit["engines"] if e["id"] == "hydrogen-space"), "count": 1, "propellant_kg": 16000}
+    far = {r["id"]: r for r in ok(client.post("/api/works/figures", json={"spec": {**spec, "stages": [*spec["stages"], third]}}))["reach"]["rows"]}
+    assert far["moon"]["kg"] > far["mars"]["kg"] > 1000
     # an engine of one's own, on the stand
     mine = {**spec["stages"][0]["engine"], "pressure_bar": 120, "name": "Loud one"}
     kept = ok(client.post("/api/works/engines", json={"engine": mine}))

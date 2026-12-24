@@ -99,7 +99,7 @@ export interface TestRow { id: string; project_id: string; kind: "flight" | "lau
 export interface Test extends Omit<TestRow, "summary" | "headline"> { setup: Record<string, any>; execution: Record<string, any>; metrics: Record<string, any>; assessment: { summary: string; assumptions: string[]; limits: string[]; warnings: string[]; uncertainty: string; review: string }; files: Record<string, string> }
 export interface PartShape { name: string; url: string; look: string }
 export interface OrbitFigures { low_m: number; high_m: number; inclination_deg: number; period_s: number }
-export interface FleetRow { id: string; flight: string; title: string; name: string; project_id: string; body: string; parts: CraftPart[]; mass_kg: number; ground?: { lat: number; lon: number; height: number }; orbit?: OrbitFigures; path?: [number, number, number][]; shapes: PartShape[] }
+export interface FleetRow { id: string; flight: string; title: string; name: string; project_id: string; body: string; parts: CraftPart[]; mass_kg: number; ground?: { lat: number; lon: number; height: number }; orbit?: OrbitFigures; stays?: { days: number; least: boolean; known: boolean }; path?: [number, number, number][]; shapes: PartShape[] }
 export interface StationRow { id: string; entry: string; name: string; body: string; orbit: OrbitFigures; path: [number, number, number][]; shapes: PartShape[] }
 
 // -- putting a flight together
@@ -108,6 +108,7 @@ export interface CraftPart {
   dry_kg?: number | null; propellant_kg?: number | null; thrust_n?: number | null; isp_s?: number | null; diameter_m?: number | null;
 }
 export interface PlaceRef { site?: string; place?: string; pad?: string; world?: string; latitude?: number; longitude?: number; name?: string }
+export interface WaysTo { world: string; from_km: number; into_km: number; days: number[]; leave: number[]; brake: number[]; arrive: number[]; least: number; arrive_at: string }
 export interface PlanStep { do: string; parts?: string[]; [k: string]: unknown }
 export interface PlanSpec {
   name?: string; rocket?: { register?: string; version?: string; fault?: { stage: number; share: number } }; pad?: PlaceRef; fairing?: boolean; payload_kg?: number; craft?: CraftPart[]; orbit?: Record<string, number>;

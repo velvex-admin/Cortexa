@@ -847,12 +847,12 @@ void main(){
     float y = -p.y, r = length(p.xz);
     if (y < 0.0) continue;
     float splash = uGround < 1.0 ? ramp(0.16, 0.0, uGround - y) : 0.0; // against the ground it spreads
-    float wide = mix(mix(0.34, 0.60, pow(y, 0.6)), mix(0.22, 0.98, sqrt(y)), uThin) + splash * 0.42;
+    float wide = mix(mix(0.34, 0.60, pow(y, 0.6)), mix(0.20, 0.98, pow(y, 0.72)), uThin) + splash * 0.42;
     float turn = atan(p.z, p.x) * 0.31831;
     float n = texture(uNoise, vec2(turn + r * 0.3, y * uSize.y / uSize.x * 0.055 - uTime * 1.9)).r * 0.65 + texture(uNoise, vec2(turn * 3.0 - r, y * uSize.y / uSize.x * 0.16 - uTime * 3.7)).r * 0.35;
     float edge = r / wide + (n - 0.5) * mix(0.35, 1.25, y) * (1.0 - uThin * 0.7);
     float body = ramp(1.0, 0.25, edge), core = ramp(0.55, 0.0, edge);
-    float fade = pow(max(0.0, 1.0 - y), mix(1.1, 1.9, uThin));
+    float fade = pow(max(0.0, 1.0 - y), mix(1.1, 1.6, uThin));
     float beads = 1.0 + 1.3 * (1.0 - uThin) * pow(0.5 + 0.5 * cos(y * uSize.y / uSize.x * 2.6), 4.0) * ramp(0.4, 0.05, y) * core;
     sum += (outer * body * 0.9 + inner * core * 3.2 * beads * ramp(1.0, 0.15, y)) * fade * thick;
   }

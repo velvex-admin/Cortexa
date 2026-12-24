@@ -103,6 +103,11 @@ class Astronomy:
         self._require()
         return self.run(spice.et2utc, et, "ISOC", 3) + "Z"
 
+    def tdb(self, et: float) -> str:
+        """The same moment in the time of the planets (TDB), for programs that read orbit files."""
+        whole = self.run(spice.timout, et, "YYYY-MM-DDTHR:MN:SC.######::TDB", 40)
+        return str(whole)
+
     # -- which body, how ---------------------------------------------------------
     @staticmethod
     def body(id: str) -> Body:

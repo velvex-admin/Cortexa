@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+import json
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, Field
 
 from cortexa.api.services import Services
+from cortexa.astro import frozen
+from cortexa.core.errors import CortexaError
+from cortexa.experiments import records
+from cortexa.flight import ways
 from cortexa.geometry.industry_shape import dressed
 from cortexa.registry import projects
+from cortexa.simulation import export as flight_export
 from cortexa.simulation import stations
 from cortexa.simulation.profiles import draft
 from cortexa.simulation.shelf import shelf
@@ -126,3 +132,21 @@ def fleet_change(r: Request, id: str, b: Craft) -> dict[str, bool]:
     if b.retired is not None:
         f.retire(id, back=not b.retired)
     return {"ok": True}
+
+
+@router.get("/flights/ways/{world}")
+def ways_to(r: Request, world: str) -> dict[str, Any]:
+    """What a shorter or a longer journey costs."""
+    astro = S(r).astro
+    return ways.ways(astro, world, astro.et(frozen.ARRANGEMENT))
+
+
+@router.get("/tests/{id}/export/{kind}")
+def test_export(r: Request, id: str, kind: str) -> Response:
+    s = S(r)
+    with s.db.begin() as tx:
+        t = records.get(tx, id)
+    if t["kind"] != "flight" or "flight.json" not in t["files"]:
+        raise CortexaError("Only a calculated flight can be exported this way.")
+    name_, text, media = flight_export.write(s.astro, kind, id, t["title"], json.loads(s.store.read(t["files"]["flight.json"])), t["created_at"])
+    return Response(text, media_type=media, headers={"content-disposition": f'attachment; filename="{name_}"'})

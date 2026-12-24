@@ -26,6 +26,7 @@ from cortexa.flight.gravity import field as gravity
 from cortexa.flight.vehicle import G0, Piece, Timetable, Vehicle, timetable
 
 MOST_TRIES = 70  # paths looked at from one start before it is given up
+MOST_Q = 800 * 47.880  # Pa: 800 pounds per square foot, the ground rule of NASA's Advanced Concepts Office for new rockets (NTRS 20120001574)
 HEATING = 1135.0  # W/m²: below this flow of energy fairings are let go (user's guides of Ariane and Falcon)
 LOWEST = {"earth": 140e3, "mars": 80e3, "moon": 15e3}  # no orbit is entered lower than this
 SPIN = {"earth": 7.292115e-5, "mars": 7.088218e-5, "moon": 2.6617e-6}
@@ -83,6 +84,7 @@ class Climb:
     after: float = 0.0  # mass after it
     table: Timetable | None = None
     peak_q: float = 0.0
+    throttled: tuple[float, float, float] | None = None  # from, to, share of the thrust: while the air presses hardest
     peak_g: float = 0.0
     inclination: float = 0.0
     rounds: int = 0
@@ -326,8 +328,8 @@ class Problem:
                     found = np.where(new, now + dt, found)
                     at_found = np.where(new, np.stack([d, dot(v, r) / d, np.sqrt(dot(v, v))]), at_found)
             t = b
-        if log is not None:
-            log.append((t.copy(), r.copy(), v.copy(), self._slope(t, r, v, xs, self._now(t, piece), mid, True)))
+            if log is not None:  # the end of a piece is written down too: there the thrust jumps
+                log.append((t.copy(), r.copy(), v.copy(), self._slope(t, r, v, xs, self._now(t, piece), mid, True)))
         m = np.interp(t, self.table.at, self.table.mass)
         return {"r": r, "v": v, "t": t, "m": m, "low": low, "found": found, "at": at_found, "q": peak_q}
 
@@ -588,6 +590,42 @@ def climb(rocket: Vehicle, pad: Pad, goal: Goal, *, again: bool = True, start: n
     return tell(p, x, used, full)
 
 
+def gentle(rocket: Vehicle, pad: Pad, goal: Goal, *, again: bool = True, limit: float = MOST_Q) -> Climb:
+    """The climb, with less thrust while the air presses hardest, as liquid rockets do it. A solid motor cannot be throttled."""
+    c = climb(rocket, pad, goal, again=again)
+    if not len(c.series) or c.peak_q <= 1.02 * limit or c.fitted or not atmosphere.top(pad.world):
+        return c
+    line = next((s for s in rocket.stages if s.role != "booster"), None)
+    if line is None or line.solid or line.throttle >= 0.99:
+        return c
+    q, t = c.series["q"], c.series["t"]
+    near = np.flatnonzero(q > 0.55 * c.peak_q)
+    window = float(t[near[0]]), float(t[near[-1]])
+    best, last = c, c
+    tried = [(1.0, c.peak_q)]
+    share = max(line.throttle, 1 - 0.6 * (1 - limit / c.peak_q))
+    for _ in range(5):
+        d = climb(rocket, pad, goal, again=again, start=last.x, bucket=(*window, share))
+        if not len(d.series) or c.ok and not d.ok:
+            break
+        d.throttled = (*window, share)
+        last = d
+        tried.append((share, d.peak_q))
+        if d.peak_q <= 1.02 * limit or best is c or best.peak_q > 1.02 * limit and d.peak_q < best.peak_q:
+            best = d  # gentle enough, or at least gentler than before
+        if 0.94 * limit <= d.peak_q <= 1.02 * limit or share <= line.throttle + 1e-6 and d.peak_q > limit:
+            break
+        over, under = [x for x in tried if x[1] > limit], [x for x in tried if x[1] <= limit]
+        (s0, q0) = min(over)  # the least share that is still too much, and the greatest that is not
+        if under:
+            (s1, q1) = max(under)
+            share = s1 + (0.98 * limit - q1) * (s0 - s1) / max(q0 - q1, 1.0)
+        else:
+            share = s0 - max(0.05, 1.3 * (1 - 0.98 * limit / q0))
+        share = max(line.throttle, share)
+    return best
+
+
 def tell(p: Problem, x: np.ndarray, used: int, full: bool = True) -> Climb:
     """Flies the chosen path once more with fine steps and writes everything down."""
     log: list[Any] = []
@@ -620,10 +658,12 @@ def tell(p: Problem, x: np.ndarray, used: int, full: bool = True) -> Climb:
     up = rs / np.sqrt((rs * rs).sum(1))[:, None]
     w2 = np.sqrt((w * w).sum(1))
     felt = np.sqrt(((push[:, None] * tilt + drag) ** 2).sum(1)) / G0
+    c.peak_q, c.peak_g = float(q.max()), float(felt.max())
     c.series = {"t": t, "r": rs, "v": vs, "height": height, "air_speed": w2, "speed": speed, "q": q, "g": felt, "mass": mass, "thrust": thrust,
                 "nose": tilt, "pitch": np.degrees(np.arcsin(np.clip((tilt * up).sum(1), -1, 1))), "drag": np.sqrt((drag * drag).sum(1)) * mass,
                 "path": np.degrees(np.arcsin(np.clip((up * along).sum(1), -1, 1)))}
-    c.peak_q, c.peak_g = float(q.max()), float(felt.max())
+    once = np.append(np.diff(t) > 1e-9, True)  # for the picture each moment counts once
+    c.series = {k: x[once] for k, x in c.series.items()}
     return c
 
 

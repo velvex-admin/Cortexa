@@ -7,12 +7,14 @@ import math
 import pytest
 
 from cortexa.core import geo
-from cortexa.flight.ascent import SHAPE, Goal, Pad, climb
+from cortexa.flight import decay
+from cortexa.flight.ascent import MOST_Q, SHAPE, Goal, Pad, climb, gentle
 from cortexa.flight.landing import spot
 from cortexa.flight.plan import rocket
 from cortexa.flight.vehicle import G0, timetable
 from cortexa.geometry import recipe
 from cortexa.geometry.designs import Designs
+from cortexa.industry.register import register
 from cortexa.rocketry import rockets
 from cortexa.simulation import verify
 
@@ -46,6 +48,33 @@ def test_too_much_cargo_falls_short_and_far_too_much_does_not_rise():
     short, heavy = launch("earth", 28.6, 30000), launch("earth", 28.6, 900000)
     assert not short.ok and short.kind == "short" and "kg" in short.why
     assert not heavy.ok and heavy.kind == "lift"
+
+
+def test_a_liquid_rocket_slows_its_engines_when_the_air_presses_too_hard():
+    """Falcon Heavy at full thrust would meet 61 kPa; the ground rule for new rockets is 38 kPa."""
+    e = register().get("falcon-heavy")
+    v = rocket({"entry": e}, 40000, fairing=True)
+    pad, goal = Pad("earth", 28.6, -80.6, 3.0), Goal(300e3)
+    free, held = climb(v, pad, goal), gentle(v, pad, goal)
+    assert free.peak_q > 50e3 and held.peak_q <= 1.02 * MOST_Q
+    assert held.throttled and 0.2 <= held.throttled[2] < 0.7 and held.ok
+
+
+def test_the_losses_of_a_climb_add_up():
+    c = launch("earth", 28.6, 5000)
+    spent = sum(c.losses[k] for k in ("gravity", "drag", "steering", "pressure", "ground"))
+    assert c.losses["ideal"] - spent == pytest.approx(c.losses["speed"], abs=12)
+
+
+def test_the_air_brings_low_orbits_down():
+    days = [decay.lifetime(h * 1e3, h * 1e3, 100) for h in (170, 200, 300, 400, 500)]
+    assert days[0] == 0 and days[1] < 1 and 10 < days[2] < 30 and 100 < days[3] < 400 and days[4] > 1000
+    # the printed example of the source: 300 km, 100 kg, effective surface 1 m², quiet Sun: 46 days
+    assert decay.lifetime(300e3, 300e3, 200, [(70, 0)]) == pytest.approx(46, abs=4)
+    # a stretched orbit loses its height at the highest point first and lives longer than the round one at its lowest
+    assert decay.lifetime(300e3, 900e3, 100) > 5 * days[2]
+    up = decay.stays({"low_m": 700e3, "high_m": 700e3}, [{"dry_kg": 500, "diameter_m": 2}])
+    assert up["least"] and decay.words(up).startswith("more than")
 
 
 @pytest.mark.parametrize(("world", "lat", "lon"), [("earth", 28.6, -80.6), ("mars", 18.38, 77.58), ("mars", -60, 10), ("moon", -85, 31)])

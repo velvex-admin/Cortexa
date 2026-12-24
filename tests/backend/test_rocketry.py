@@ -10,8 +10,10 @@ from cortexa.astro import frozen
 from cortexa.core.errors import CortexaError
 from cortexa.flight import plan
 from cortexa.geometry import recipe, rocket_shape
+from cortexa.industry.register import register
 from cortexa.rocketry import engines, rockets
 from cortexa.simulation import trials
+
 # published figures: chamber pressure (bar), nozzle, seconds in vacuum and at sea level
 REAL = [
     ("Merlin 1D", "kerosene", "simple", 97, 16, 311, 282), ("Merlin Vacuum", "kerosene", "simple", 97, 165, 348, None), ("F-1", "kerosene", "simple", 70, 16, 304, 263),
@@ -37,15 +39,54 @@ def test_a_nozzle_for_space_does_not_work_at_sea_level():
         engines.clean({"fuel": "kerosene", "feed": "none", "pressure_bar": 90, "throat_m": 0.2, "nozzle": 16})
 
 
+# engines of the register whose fuel, feed and nozzle are known: id, fuel, feed, nozzle
+ENGINES = [("merlin-1d", "kerosene", "simple", 16), ("f-1", "kerosene", "simple", 16), ("rd-191", "kerosene", "strong", 37), ("yf-100", "kerosene", "strong", 35), ("raptor-3", "methane", "strong", 34),
+           ("rs-25", "hydrogen", "strong", 69), ("j-2", "hydrogen", "simple", 27.5), ("vinci", "hydrogen", "simple", 240), ("le-9", "hydrogen", "simple", 37), ("ce-20", "hydrogen", "simple", 100),
+           ("vulcain-2-1", "hydrogen", "simple", 60), ("yf-20b", "storable", "simple", 12.7), ("rd-0124", "kerosene", "strong", 82), ("rl10c", "hydrogen", "simple", 155)]
+
+
+def test_engines_weigh_between_half_and_double_of_the_mean():
+    """The scatter of real engines is that wide; the mean must lie in its middle, not at its edge (A19)."""
+    off = []
+    for id, fuel, feed, nozzle in ENGINES:
+        f = register().get(id)["figures"]
+        want, bar = f["thrust_vac_n"]["value"], min((f.get("chamber_bar") or {}).get("value") or 60, engines.FEEDS[feed].highest)
+        low, high = 0.02, 1.2
+        for _ in range(40):  # the throat that gives the published thrust
+            mid = (low + high) / 2
+            try:
+                more = engines.figures({"fuel": fuel, "feed": feed, "pressure_bar": bar, "throat_m": mid, "nozzle": nozzle})["thrust_vac_n"] > want
+            except CortexaError:
+                more = True
+            low, high = (low, mid) if more else (mid, high)
+        off.append(np.log(engines.figures({"fuel": fuel, "feed": feed, "pressure_bar": bar, "throat_m": low, "nozzle": nozzle})["mass_kg"] / f["mass_kg"]["value"]))
+    assert np.abs(off).max() < np.log(2.2) and abs(np.mean(off)) < 0.15
+
+
 def test_stages_weigh_about_what_real_ones_do():
-    ready = {e["id"]: e for e in engines.READY}
-    f = rockets.work_out(rockets.start())  # much like a Falcon 9 thrown away: 25.6 t with legs, 3.9 t
-    assert 16e3 < f["stages"][0]["dry_kg"] < 26e3 and 3.2e3 < f["stages"][1]["dry_kg"] < 5.2e3 and 60 < f["height_m"] < 75
-    j2 = {"fuel": "hydrogen", "feed": "simple", "pressure_bar": 52.6, "throat_m": 0.375, "nozzle": 27.5}
-    moon = rockets.start() | {"diameter": 10, "nose": 6.6, "nose_length": 12, "payload_kg": 45e3, "stages": [
-        {"engine": ready["kerosene-giant"], "count": 5, "propellant_kg": 2.16e6}, {"engine": j2, "count": 5, "propellant_kg": 443e3}, {"engine": j2, "count": 1, "propellant_kg": 107e3}]}
-    f = rockets.work_out(moon)  # a Saturn V: 131 t, 36 t, 11 t
-    assert [s["dry_kg"] for s in f["stages"]] == [pytest.approx(131e3, rel=0.25), pytest.approx(36e3, rel=0.25), pytest.approx(11e3, rel=0.25)]
+    """Published empty masses of real stages, with their own engines taken out and put back (A19)."""
+    fuels = {"rd-180": "kerosene", "f-1": "kerosene", "j-2": "hydrogen", "rs-25": "hydrogen", "vinci": "hydrogen", "vulcain-2-1": "hydrogen", "ce-20": "hydrogen", "rd-191": "kerosene", "yf-20b": "storable", "rl10b-2": "hydrogen"}
+    off = {}
+    for id in ("atlas-v-n22", "saturn-v", "sls-block-1", "ariane-62", "angara-a5", "long-march-2f", "lvm3"):
+        e = register().get(id)
+        above = 0.0
+        for s in reversed(e["stages"]):
+            f = {k: v["value"] for k, v in s["figures"].items()}
+            if s["engine"] in fuels and s["figures"]["dry_mass_kg"]["basis"] in ("published", "measured"):
+                fuel, r = engines.FUELS[fuels[s["engine"]]], f["diameter_m"] / 2
+                body = rockets._body(f["propellant_kg"], fuel, 3, f["propellant_kg"] / fuel.density / 0.96, r, 0.0 if s["role"] == "booster" else above)
+                off[f"{id} {s['name']}"] = (body + s["engines"] * register().get(s["engine"])["figures"]["mass_kg"]["value"]) / f["dry_mass_kg"] - 1
+            above += f["dry_mass_kg"] + f["propellant_kg"]
+    assert len(off) >= 12 and max(map(abs, off.values())) < 0.45, off
+    assert abs(np.mean(list(off.values()))) < 0.12
+
+
+def test_what_was_never_built_is_said():
+    with pytest.raises(CortexaError, match="F-1"):
+        engines.figures({"fuel": "methane", "feed": "strong", "pressure_bar": 330, "throat_m": 1.0, "nozzle": 34})
+    s = rockets.start()
+    s["stages"][0]["engine"] = {"fuel": "hydrogen", "feed": "strong", "pressure_bar": 320, "throat_m": 0.2, "nozzle": 60}
+    assert any("cooled" in h for h in rockets.work_out(s)["hints"])
 
 
 def test_circles_fit_without_touching():

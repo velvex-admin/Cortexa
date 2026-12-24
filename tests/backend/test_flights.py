@@ -117,13 +117,17 @@ def test_what_the_picture_needs_is_in_the_record(world):
     burns = [x for x in f["stretches"] if x["kind"] == "burn"]
     assert burns and all(min(b["g"]) > 0.01 for b in burns)
     for x in f["stretches"]:
-        if x["frame"] != "stars":
+        if "v" not in x:
             continue
         t, p, v = (np.array(x[k], float) for k in ("t", "path", "v"))
         assert len(t) == len(p) == len(v) and (np.diff(t) > 0).all()
         # leave out every point in turn and draw the curve from its neighbours: it must pass where the point was
         w, u = t[2:] - t[:-2], ((t[1:-1] - t[:-2]) / (t[2:] - t[:-2]))[:, None]
         drawn = (2 * u**3 - 3 * u**2 + 1) * p[:-2] + (u**3 - 2 * u**2 + u) * w[:, None] * v[:-2] + (3 * u**2 - 2 * u**3) * p[2:] + (u**3 - u**2) * w[:, None] * v[2:]
+        if x["kind"] == "climb":  # its push jumps where a stage goes; everywhere else the curve is as good
+            miss = np.linalg.norm(drawn - p[1:-1], axis=1)
+            assert np.median(miss) < 0.5 and miss.max() < 60, (np.median(miss), miss.max())
+            continue
         r = np.linalg.norm(p, axis=1)
         wave = (np.linalg.norm(v, axis=1) / r).max()
         allowed = 3 * (w * wave) ** 4 / 384 * r.max() + 3.0  # what a curve of this kind misses by itself on a round orbit

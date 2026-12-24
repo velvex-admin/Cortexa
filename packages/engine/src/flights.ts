@@ -74,6 +74,8 @@ export interface FlightNow {
   /** Which piece of the way this is, and how long it lasts, seconds. */
   stretch: number;
   lasts: number;
+  /** Something is seen now that asks for the camera beside the craft, even in the middle of a long way. */
+  busy: boolean;
   /** What flies now: the rocket, or the parts of the craft that are left. */
   craft: string;
 }
@@ -157,7 +159,7 @@ export class FlightPlayer {
     const first = f.stretches[0]!;
     this.world = first.world;
     this.end = Math.max(...f.stretches.map((s) => s.t.at(-1)!));
-    this.now = { t: 0, phase: "waiting", name: "", world: this.world, height: 0, shown: 0, speed: 0, air: null, downrange: 0, stage: 0, g: null, stretch: 0, lasts: 0, craft: show.name };
+    this.now = { t: 0, phase: "waiting", name: "", world: this.world, height: 0, shown: 0, speed: 0, air: null, downrange: 0, stage: 0, g: null, stretch: 0, lasts: 0, busy: false, craft: show.name };
     this.local = this.focus = first.path[0]!;
     this.dust = new THREE.Color(tint(first.world));
     for (const s of f.stretches) {
@@ -541,6 +543,7 @@ export class FlightPlayer {
       n.phase = "orbit";
       n.stretch = f.stretches.length;
       n.lasts = Infinity;
+      n.busy = false;
       n.name = "In orbit";
       n.speed = len(sub(b, a)) / (f.orbit.period_s / f.orbit.path.length);
       n.g = 0;
@@ -550,6 +553,7 @@ export class FlightPlayer {
       const s = this.stretchAt(t);
       n.stretch = f.stretches.indexOf(s);
       n.lasts = s.t.at(-1)! - s.t[0]!;
+      n.busy = f.events.some((e) => e.kind === "docked" && t > e.t - 20 && t < e.t + 40);
       const u = clamp(t, s.t[0]!, s.t.at(-1)!);
       const got = s.kind === "wait" ? { ...this.round(s, u), i: 0, k: 0 } : FlightPlayer.along(s, u);
       ({ at, dir } = got);
@@ -636,6 +640,8 @@ export class FlightPlayer {
     if (t >= this.end) return f.ok && f.orbit ? 60 : 1;
     if (t < 14) return 1;
     const s = this.stretchAt(t);
+    const dock = f.events.find((e) => e.kind === "docked" && e.t + 40 > t);
+    if (dock && t > dock.t - 15) return 3;
     if (["coast", "wait", "ground"].includes(s.kind) && t - s.t[0]! < 45 && f.events.some((e) => ["docked", "landed", "split", "drop", "joined"].includes(e.kind) && Math.abs(e.t - s.t[0]!) < 2)) return 3;
     const T = s.t.at(-1)! - s.t[0]!;
     const [from, to] = [s.t[0]!, s.t.at(-1)!];
@@ -651,8 +657,10 @@ export class FlightPlayer {
     } else if (s.kind === "ground") r = clamp(T / 5, 1, 1e6);
     else r = clamp(T / 9, 1, 3e6);
     // it slows down towards the next piece, so that its beginning is not jumped over
-    return clamp((to - t) / Math.max(0.3, 3 * frame), 1, r);
+    const till = dock && dock.t - 15 < to ? dock.t - 15 : to;
+    return clamp((till - t) / Math.max(0.3, 3 * frame), 1, r);
   }
+
 
   /** From where the whole of the present way is seen: straight above its plane. */
   outlook(turn: (world: string) => Q4): { body: string; lat: number; lon: number; range: number } {
@@ -836,7 +844,7 @@ export class FlightPlayer {
     // a small thruster makes a small flame: its push is known from the acceleration
     const weak = s.kind === "burn" && n.g ? clamp(Math.sqrt(n.g / 0.15), 0.15, 1) : 1;
     const w = (this.width = Math.max(0.35, reach * weak));
-    const wide = w * lerp(1.7, 7, thin);
+    const wide = w * lerp(1.7, 5.2, thin);
     const long = w * lerp(17, 26, thin) * (0.96 + 0.04 * Math.sin(time * 31));
     const upright = dot(this.axis, normal3(this.local));
     const overGround = s.height && ["climb", "descent", "ascent"].includes(s.kind) ? Math.max(0, n.height - (s.kind === "climb" ? start.height![0]! : 0)) + low : Infinity;
