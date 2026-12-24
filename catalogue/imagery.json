@@ -680,6 +680,30 @@
    "retrieved": "2026-12-23"
   },
   {
+   "id": "io-fine",
+   "kind": "imagery",
+   "body": "io",
+   "role": "color",
+   "levels": [
+    4,
+    4
+   ],
+   "title": "Io colour mosaic, 1000 m",
+   "product_type": "synthetic or false colour",
+   "attribution": "NASA/JPL/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/io_simp_cyl.map",
+    "layers": "SSI_VGR_color"
+   },
+   "resolution_m": 1000,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-24",
+   "detail_over": 3
+  },
+  {
    "id": "europa-galileo",
    "kind": "imagery",
    "body": "europa",
@@ -728,6 +752,1071 @@
    "detail_over": 3
   },
   {
+   "id": "europa-close",
+   "kind": "imagery",
+   "body": "europa",
+   "role": "color",
+   "levels": [
+    6,
+    12
+   ],
+   "title": "Close-ups of Europa by Galileo, 6 to 242 m",
+   "product_type": "processed composite",
+   "attribution": "NASA/JPL/University of Arizona/USGS; Europa Trek",
+   "source": {
+    "type": "pieces",
+    "url": "https://trek.nasa.gov/tiles/Europa/EQ/{name}/1.0.0/default/default028mm/{z}/{y}/{x}.png",
+    "pieces": [
+     {
+      "name": "E6ESCRATER01_GalileoSSI_Equi",
+      "m": 242,
+      "box": [
+       -26.722,
+       84.3588,
+       -22.7243,
+       94.646
+      ],
+      "level": 6
+     },
+     {
+      "name": "17ESREGMAP03_GalileoSSI_Equi",
+      "m": 234,
+      "box": [
+       -65.0861,
+       -95.1999,
+       -52.5362,
+       -73.4845
+      ],
+      "level": 6
+     },
+     {
+      "name": "25ESMOTTER01_GalileoSSI_Equi",
+      "m": 234,
+      "box": [
+       -2.3193,
+       22.7436,
+       6.5627,
+       37.3207
+      ],
+      "level": 6
+     },
+     {
+      "name": "15ESREGMAP02_GalileoSSI_Equi",
+      "m": 229,
+      "box": [
+       -2.8498,
+       -140.3385,
+       76.8346,
+       -70.456
+      ],
+      "level": 6
+     },
+     {
+      "name": "15ESREGMAP01_GalileoSSI_Equi",
+      "m": 228,
+      "box": [
+       18.3464,
+       124.2661,
+       60.9733,
+       148.0194
+      ],
+      "level": 6
+     },
+     {
+      "name": "25ESDARKBP01_GalileoSSI_Equi",
+      "m": 219,
+      "box": [
+       39.3203,
+       1.0366,
+       46.9818,
+       11.6968
+      ],
+      "level": 6
+     },
+     {
+      "name": "11ESREGMAP01_GalileoSSI_Equi",
+      "m": 218,
+      "box": [
+       -21.6071,
+       114.5946,
+       9.3471,
+       129.2474
+      ],
+      "level": 6
+     },
+     {
+      "name": "17ESREGMAP02_GalileoSSI_Equi",
+      "m": 215,
+      "box": [
+       -64.5684,
+       -114.0977,
+       0.6314,
+       -68.6449
+      ],
+      "level": 6
+     },
+     {
+      "name": "GLL_SSI_Mosaic_214mpp_Castalia_Macula",
+      "m": 214,
+      "box": [
+       -2.8655,
+       134.6065,
+       -0.7229,
+       137.1792
+      ],
+      "level": 6
+     },
+     {
+      "name": "15ESPHOTOM01_GalileoSSI_Equi",
+      "m": 211,
+      "box": [
+       25.4135,
+       -170.8137,
+       32.8028,
+       -154.7569
+      ],
+      "level": 6
+     },
+     {
+      "name": "17ESNERTRM01_GalileoSSI_Equi",
+      "m": 210,
+      "box": [
+       -48.2425,
+       128.5505,
+       6.4293,
+       143.5136
+      ],
+      "level": 6
+     },
+     {
+      "name": "19ESREGMAP01_GalileoSSI_Equi_1",
+      "m": 201,
+      "box": [
+       12.6911,
+       120.0271,
+       21.1543,
+       128.7412
+      ],
+      "level": 7
+     },
+     {
+      "name": "19ESREGMAP01_GalileoSSI_Equi_2",
+      "m": 201,
+      "box": [
+       11.909,
+       132.9838,
+       20.4386,
+       142.4505
+      ],
+      "level": 7
+     },
+     {
+      "name": "19ESNORLAT01_GalileoSSI_Equi",
+      "m": 200,
+      "box": [
+       49.4547,
+       129.8038,
+       73.9765,
+       155.1919
+      ],
+      "level": 7
+     },
+     {
+      "name": "12ESFRTPLT01_GalileoSSI_Equi",
+      "m": 181,
+      "box": [
+       -49.4474,
+       59.8897,
+       -41.235,
+       70.2881
+      ],
+      "level": 7
+     },
+     {
+      "name": "E6ESDRKLIN01_GalileoSSI_Equi",
+      "m": 179,
+      "box": [
+       5.1516,
+       79.5564,
+       19.4106,
+       95.5632
+      ],
+      "level": 7
+     },
+     {
+      "name": "17ESAGENOR02_GalileoSSI_Equi",
+      "m": 178,
+      "box": [
+       -41.8453,
+       166.0167,
+       -34.6838,
+       177.0596
+      ],
+      "level": 7
+     },
+     {
+      "name": "14ESTYREHR01_GalileoSSI_Equi",
+      "m": 169,
+      "box": [
+       25.4731,
+       -153.9314,
+       43.8799,
+       -133.378
+      ],
+      "level": 7
+     },
+     {
+      "name": "17ESWEDGES01_GalileoSSI_Equi",
+      "m": 169,
+      "box": [
+       -17.2467,
+       159.5024,
+       -11.229,
+       166.2336
+      ],
+      "level": 7
+     },
+     {
+      "name": "12ESDKLNCL01_GalileoSSI_Equi",
+      "m": 166,
+      "box": [
+       6.8128,
+       84.2187,
+       17.3854,
+       101.3177
+      ],
+      "level": 7
+     },
+     {
+      "name": "19ESNORPLN01_GalileoSSI_Equi",
+      "m": 165,
+      "box": [
+       56.8028,
+       137.2738,
+       63.4534,
+       147.9583
+      ],
+      "level": 7
+     },
+     {
+      "name": "12ESPWYCOL01_GalileoSSI_Equi",
+      "m": 124,
+      "box": [
+       -27.5165,
+       85.3651,
+       -23.2468,
+       92.7665
+      ],
+      "level": 7
+     },
+     {
+      "name": "E4ESDRKMAT01_GalileoSSI_Equi",
+      "m": 120,
+      "box": [
+       -18.6733,
+       19.425,
+       -14.5721,
+       31.147
+      ],
+      "level": 7
+     },
+     {
+      "name": "15ESCILIXS01_GalileoSSI_Equi",
+      "m": 109,
+      "box": [
+       0.4121,
+       175.9267,
+       3.7212,
+       179.6319
+      ],
+      "level": 7
+     },
+     {
+      "name": "26ESTERMIN01_GalileoSSI_Equi_1",
+      "m": 104,
+      "box": [
+       6.6505,
+       30.1491,
+       10.9913,
+       46.134
+      ],
+      "level": 7
+     },
+     {
+      "name": "19ESCOLOR_01_GalileoSSI_Equi",
+      "m": 103,
+      "box": [
+       -2.9152,
+       133.7804,
+       -0.552,
+       137.5955
+      ],
+      "level": 8
+     },
+     {
+      "name": "19ESCOLOR_02_GalileoSSI_Equi",
+      "m": 91,
+      "box": [
+       13.3054,
+       133.65,
+       15.1794,
+       137.211
+      ],
+      "level": 8
+     },
+     {
+      "name": "19ESCOLOR_03_GalileoSSI_Equi",
+      "m": 85,
+      "box": [
+       19.6266,
+       141.1431,
+       21.2335,
+       147.0685
+      ],
+      "level": 8
+     },
+     {
+      "name": "14ESCRATER01_GalileoSSI_Equi",
+      "m": 79,
+      "box": [
+       2.552,
+       118.9457,
+       3.9933,
+       121.1932
+      ],
+      "level": 8
+     },
+     {
+      "name": "GLL_SSI_Mosaic_79mpp_Manannan",
+      "m": 79,
+      "box": [
+       2.8954,
+       119.2194,
+       3.5923,
+       120.5318
+      ],
+      "level": 8
+     },
+     {
+      "name": "19ESPLUMES01_GalileoSSI_Equi",
+      "m": 70,
+      "box": [
+       -0.1619,
+       132.0067,
+       16.6924,
+       149.0512
+      ],
+      "level": 8
+     },
+     {
+      "name": "14ESTRPBND01_GalileoSSI_Equi",
+      "m": 67,
+      "box": [
+       19.6294,
+       142.2464,
+       21.8258,
+       148.5993
+      ],
+      "level": 8
+     },
+     {
+      "name": "19ESRHADAM01_GalileoSSI_Equi",
+      "m": 63,
+      "box": [
+       32.4701,
+       130.2912,
+       37.8332,
+       140.6705
+      ],
+      "level": 8
+     },
+     {
+      "name": "GLL_SSI_Mosaic_56mpp_Castalia_Macula",
+      "m": 56,
+      "box": [
+       -2.0872,
+       133.5729,
+       -1.093,
+       134.7757
+      ],
+      "level": 8
+     },
+     {
+      "name": "14ESDRKSPT02_GalileoSSI_Equi",
+      "m": 56,
+      "box": [
+       -2.2716,
+       133.4051,
+       -0.9703,
+       135.1196
+      ],
+      "level": 8
+     },
+     {
+      "name": "E6ESCRATER02_GalileoSSI_Equi",
+      "m": 56,
+      "box": [
+       -26.7182,
+       84.6826,
+       -25.754,
+       90.0706
+      ],
+      "level": 8
+     },
+     {
+      "name": "17ESDISSTR01_GalileoSSI_Equi",
+      "m": 55,
+      "box": [
+       -30.5314,
+       140.163,
+       -26.8306,
+       143.7891
+      ],
+      "level": 8
+     },
+     {
+      "name": "GLL_SSI_Mosaic_55mpp_Pwyll",
+      "m": 55,
+      "box": [
+       -26.655,
+       88.2738,
+       -25.8209,
+       89.1951
+      ],
+      "level": 8
+     },
+     {
+      "name": "E6ESBRTPLN01_GalileoSSI_Equi",
+      "m": 53,
+      "box": [
+       8.4263,
+       82.9015,
+       10.3058,
+       90.0651
+      ],
+      "level": 8
+     },
+     {
+      "name": "12ESWEDGE_03_GalileoSSI_Equi",
+      "m": 48,
+      "box": [
+       -18.3534,
+       158.674,
+       -15.2258,
+       165.9495
+      ],
+      "level": 9
+     },
+     {
+      "name": "17ESAGENOR03_GalileoSSI_Equi_2",
+      "m": 46,
+      "box": [
+       -41.4878,
+       168.465,
+       -39.4919,
+       174.6977
+      ],
+      "level": 9
+     },
+     {
+      "name": "17ESAGENOR03_GalileoSSI_Equi_1",
+      "m": 46,
+      "box": [
+       -45.1775,
+       134.5473,
+       -42.0349,
+       149.1623
+      ],
+      "level": 9
+     },
+     {
+      "name": "26ESTERMIN01_GalileoSSI_Equi_2",
+      "m": 44,
+      "box": [
+       -17.8706,
+       25.0177,
+       -16.2005,
+       31.0295
+      ],
+      "level": 9
+     },
+     {
+      "name": "17ESTHRACE01_GalileoSSI_Equi",
+      "m": 44,
+      "box": [
+       -49.2541,
+       -174.9702,
+       -46.1141,
+       -169.3994
+      ],
+      "level": 9
+     },
+     {
+      "name": "17ESLIBLIN01_GalileoSSI_Equi",
+      "m": 42,
+      "box": [
+       -53.5386,
+       -179.2862,
+       -50.8343,
+       -175.9898
+      ],
+      "level": 9
+     },
+     {
+      "name": "14ESVLOFOT01_GalileoSSI_Equi",
+      "m": 35,
+      "box": [
+       23.7512,
+       130.7437,
+       24.3384,
+       131.4517
+      ],
+      "level": 9
+     },
+     {
+      "name": "GLL_SSI_Mosaic_35mpp_Tyre",
+      "m": 35,
+      "box": [
+       30.4578,
+       -143.6375,
+       31.4904,
+       -140.5765
+      ],
+      "level": 9
+     },
+     {
+      "name": "E4ESMACSTR02_GalileoSSI_Equi",
+      "m": 34,
+      "box": [
+       4.5019,
+       33.761,
+       6.3641,
+       35.7467
+      ],
+      "level": 9
+     },
+     {
+      "name": "15ESRELIEF02_GalileoSSI_Equi",
+      "m": 33,
+      "box": [
+       30.3093,
+       -144.9371,
+       31.5886,
+       -140.003
+      ],
+      "level": 9
+     },
+     {
+      "name": "11ESMORPHY01_GalileoSSI_Equi",
+      "m": 32,
+      "box": [
+       33.4307,
+       -88.1623,
+       37.8569,
+       -85.094
+      ],
+      "level": 9
+     },
+     {
+      "name": "15ESRELIEF01_GalileoSSI_Equi",
+      "m": 27,
+      "box": [
+       30.1845,
+       -143.6555,
+       31.6821,
+       -140.5483
+      ],
+      "level": 9
+     },
+     {
+      "name": "E4ESDRKMAT02_GalileoSSI_Equi",
+      "m": 25,
+      "box": [
+       4.6428,
+       32.6161,
+       6.068,
+       34.1872
+      ],
+      "level": 10
+     },
+     {
+      "name": "12ESWEDGE_02_GalileoSSI_Equi",
+      "m": 25,
+      "box": [
+       -18.1601,
+       161.85,
+       -12.8528,
+       166.1725
+      ],
+      "level": 10
+     },
+     {
+      "name": "E6ESBRTPLN02_GalileoSSI_Equi",
+      "m": 20,
+      "box": [
+       13.7527,
+       85.6147,
+       16.0008,
+       86.9582
+      ],
+      "level": 10
+     },
+     {
+      "name": "14ESCRATER02_GalileoSSI_Equi",
+      "m": 20,
+      "box": [
+       2.8589,
+       118.6192,
+       3.7194,
+       122.0662
+      ],
+      "level": 10
+     },
+     {
+      "name": "14ESDRKSPT01_GalileoSSI_Equi",
+      "m": 19,
+      "box": [
+       -2.5967,
+       133.2845,
+       0.1806,
+       135.9705
+      ],
+      "level": 10
+     },
+     {
+      "name": "12ESWEDGE_01_GalileoSSI_Equi",
+      "m": 12,
+      "box": [
+       -17.1865,
+       160.958,
+       -16.6337,
+       164.1139
+      ],
+      "level": 11
+     },
+     {
+      "name": "12ESMOTTLE02_GalileoSSI_Equi",
+      "m": 12,
+      "box": [
+       -13.1307,
+       124.678,
+       -12.7453,
+       129.2849
+      ],
+      "level": 11
+     },
+     {
+      "name": "26ESTERMIN01_GalileoSSI_Equi_3",
+      "m": 10,
+      "box": [
+       -33.8298,
+       32.6572,
+       -33.3335,
+       33.3752
+      ],
+      "level": 11
+     },
+     {
+      "name": "12ESCHAOS_01_GalileoSSI_Equi",
+      "m": 9,
+      "box": [
+       8.5275,
+       85.3908,
+       9.1404,
+       86.8861
+      ],
+      "level": 11
+     },
+     {
+      "name": "12ESMOTTLE01_GalileoSSI_Equi",
+      "m": 6,
+      "box": [
+       -13.199,
+       124.2639,
+       -12.8968,
+       125.106
+      ],
+      "level": 12
+     }
+    ]
+   },
+   "areas": [
+    [
+     -26.722,
+     84.3588,
+     -22.7243,
+     94.646
+    ],
+    [
+     -65.0861,
+     -95.1999,
+     -52.5362,
+     -73.4845
+    ],
+    [
+     -2.3193,
+     22.7436,
+     6.5627,
+     37.3207
+    ],
+    [
+     -2.8498,
+     -140.3385,
+     76.8346,
+     -70.456
+    ],
+    [
+     18.3464,
+     124.2661,
+     60.9733,
+     148.0194
+    ],
+    [
+     39.3203,
+     1.0366,
+     46.9818,
+     11.6968
+    ],
+    [
+     -21.6071,
+     114.5946,
+     9.3471,
+     129.2474
+    ],
+    [
+     -64.5684,
+     -114.0977,
+     0.6314,
+     -68.6449
+    ],
+    [
+     -2.8655,
+     134.6065,
+     -0.7229,
+     137.1792
+    ],
+    [
+     25.4135,
+     -170.8137,
+     32.8028,
+     -154.7569
+    ],
+    [
+     -48.2425,
+     128.5505,
+     6.4293,
+     143.5136
+    ],
+    [
+     12.6911,
+     120.0271,
+     21.1543,
+     128.7412
+    ],
+    [
+     11.909,
+     132.9838,
+     20.4386,
+     142.4505
+    ],
+    [
+     49.4547,
+     129.8038,
+     73.9765,
+     155.1919
+    ],
+    [
+     -49.4474,
+     59.8897,
+     -41.235,
+     70.2881
+    ],
+    [
+     5.1516,
+     79.5564,
+     19.4106,
+     95.5632
+    ],
+    [
+     -41.8453,
+     166.0167,
+     -34.6838,
+     177.0596
+    ],
+    [
+     25.4731,
+     -153.9314,
+     43.8799,
+     -133.378
+    ],
+    [
+     -17.2467,
+     159.5024,
+     -11.229,
+     166.2336
+    ],
+    [
+     6.8128,
+     84.2187,
+     17.3854,
+     101.3177
+    ],
+    [
+     56.8028,
+     137.2738,
+     63.4534,
+     147.9583
+    ],
+    [
+     -27.5165,
+     85.3651,
+     -23.2468,
+     92.7665
+    ],
+    [
+     -18.6733,
+     19.425,
+     -14.5721,
+     31.147
+    ],
+    [
+     0.4121,
+     175.9267,
+     3.7212,
+     179.6319
+    ],
+    [
+     6.6505,
+     30.1491,
+     10.9913,
+     46.134
+    ],
+    [
+     -2.9152,
+     133.7804,
+     -0.552,
+     137.5955
+    ],
+    [
+     13.3054,
+     133.65,
+     15.1794,
+     137.211
+    ],
+    [
+     19.6266,
+     141.1431,
+     21.2335,
+     147.0685
+    ],
+    [
+     2.552,
+     118.9457,
+     3.9933,
+     121.1932
+    ],
+    [
+     2.8954,
+     119.2194,
+     3.5923,
+     120.5318
+    ],
+    [
+     -0.1619,
+     132.0067,
+     16.6924,
+     149.0512
+    ],
+    [
+     19.6294,
+     142.2464,
+     21.8258,
+     148.5993
+    ],
+    [
+     32.4701,
+     130.2912,
+     37.8332,
+     140.6705
+    ],
+    [
+     -2.0872,
+     133.5729,
+     -1.093,
+     134.7757
+    ],
+    [
+     -2.2716,
+     133.4051,
+     -0.9703,
+     135.1196
+    ],
+    [
+     -26.7182,
+     84.6826,
+     -25.754,
+     90.0706
+    ],
+    [
+     -30.5314,
+     140.163,
+     -26.8306,
+     143.7891
+    ],
+    [
+     -26.655,
+     88.2738,
+     -25.8209,
+     89.1951
+    ],
+    [
+     8.4263,
+     82.9015,
+     10.3058,
+     90.0651
+    ],
+    [
+     -18.3534,
+     158.674,
+     -15.2258,
+     165.9495
+    ],
+    [
+     -41.4878,
+     168.465,
+     -39.4919,
+     174.6977
+    ],
+    [
+     -45.1775,
+     134.5473,
+     -42.0349,
+     149.1623
+    ],
+    [
+     -17.8706,
+     25.0177,
+     -16.2005,
+     31.0295
+    ],
+    [
+     -49.2541,
+     -174.9702,
+     -46.1141,
+     -169.3994
+    ],
+    [
+     -53.5386,
+     -179.2862,
+     -50.8343,
+     -175.9898
+    ],
+    [
+     23.7512,
+     130.7437,
+     24.3384,
+     131.4517
+    ],
+    [
+     30.4578,
+     -143.6375,
+     31.4904,
+     -140.5765
+    ],
+    [
+     4.5019,
+     33.761,
+     6.3641,
+     35.7467
+    ],
+    [
+     30.3093,
+     -144.9371,
+     31.5886,
+     -140.003
+    ],
+    [
+     33.4307,
+     -88.1623,
+     37.8569,
+     -85.094
+    ],
+    [
+     30.1845,
+     -143.6555,
+     31.6821,
+     -140.5483
+    ],
+    [
+     4.6428,
+     32.6161,
+     6.068,
+     34.1872
+    ],
+    [
+     -18.1601,
+     161.85,
+     -12.8528,
+     166.1725
+    ],
+    [
+     13.7527,
+     85.6147,
+     16.0008,
+     86.9582
+    ],
+    [
+     2.8589,
+     118.6192,
+     3.7194,
+     122.0662
+    ],
+    [
+     -2.5967,
+     133.2845,
+     0.1806,
+     135.9705
+    ],
+    [
+     -17.1865,
+     160.958,
+     -16.6337,
+     164.1139
+    ],
+    [
+     -13.1307,
+     124.678,
+     -12.7453,
+     129.2849
+    ],
+    [
+     -33.8298,
+     32.6572,
+     -33.3335,
+     33.3752
+    ],
+    [
+     8.5275,
+     85.3908,
+     9.1404,
+     86.8861
+    ],
+    [
+     -13.199,
+     124.2639,
+     -12.8968,
+     125.106
+    ]
+   ],
+   "resolution_m": 6,
+   "publisher": "NASA Solar System Treks",
+   "licence": "No terms stated by the service; NASA data",
+   "landing": "https://trek.nasa.gov/europa/",
+   "retrieved": "2026-12-24",
+   "period": "1996 to 1999",
+   "notes": "61 strips. Galileo passed close to only a small part of Europa; between the strips the global map is all there is."
+  },
+  {
    "id": "ganymede-galileo",
    "kind": "imagery",
    "body": "ganymede",
@@ -753,6 +1842,29 @@
    "retrieved": "2026-12-23"
   },
   {
+   "id": "ganymede-fine",
+   "kind": "imagery",
+   "body": "ganymede",
+   "role": "color",
+   "levels": [
+    4,
+    6
+   ],
+   "title": "Ganymede mosaic, 359 m",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/USGS/DLR; Ganymede Trek",
+   "source": {
+    "type": "xyz",
+    "url": "https://trek.nasa.gov/tiles/Ganymede/EQ/Ganymede_global_equi_000_359m/1.0.0/default/default028mm/{z}/{y}/{x}.png"
+   },
+   "resolution_m": 359,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "No terms stated by the service; NASA data",
+   "landing": "https://trek.nasa.gov/ganymede/",
+   "retrieved": "2026-12-24",
+   "detail_over": 3
+  },
+  {
    "id": "callisto-galileo",
    "kind": "imagery",
    "body": "callisto",
@@ -776,6 +1888,30 @@
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
    "retrieved": "2026-12-23"
+  },
+  {
+   "id": "callisto-fine",
+   "kind": "imagery",
+   "body": "callisto",
+   "role": "color",
+   "levels": [
+    4,
+    5
+   ],
+   "title": "Callisto mosaic, 1000 m",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/jupiter/callisto_simp_cyl.map",
+    "layers": "GALILEO_VOYAGER"
+   },
+   "resolution_m": 1000,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-24",
+   "detail_over": 3
   },
   {
    "id": "saturn-cassini",
@@ -903,6 +2039,30 @@
    "retrieved": "2026-12-23"
   },
   {
+   "id": "tethys-fine",
+   "kind": "imagery",
+   "body": "tethys",
+   "role": "color",
+   "levels": [
+    4,
+    4
+   ],
+   "title": "Tethys mosaic, 293 m",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/Space Science Institute/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/tethys_simp_cyl.map",
+    "layers": "CASSINI"
+   },
+   "resolution_m": 293,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-24",
+   "detail_over": 3
+  },
+  {
    "id": "dione-cassini",
    "kind": "imagery",
    "body": "dione",
@@ -928,6 +2088,30 @@
    "retrieved": "2026-12-23"
   },
   {
+   "id": "dione-fine",
+   "kind": "imagery",
+   "body": "dione",
+   "role": "color",
+   "levels": [
+    4,
+    5
+   ],
+   "title": "Dione mosaic, 154 m",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/Space Science Institute/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/dione_simp_cyl.map",
+    "layers": "CASSINI_VOYAGER"
+   },
+   "resolution_m": 154,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-24",
+   "detail_over": 3
+  },
+  {
    "id": "rhea-cassini",
    "kind": "imagery",
    "body": "rhea",
@@ -951,6 +2135,30 @@
    "licence": "US public domain; cite the authors",
    "landing": "https://astrogeology.usgs.gov/search",
    "retrieved": "2026-12-23"
+  },
+  {
+   "id": "rhea-fine",
+   "kind": "imagery",
+   "body": "rhea",
+   "role": "color",
+   "levels": [
+    4,
+    4
+   ],
+   "title": "Rhea mosaic, 417 m",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JPL/Space Science Institute/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/saturn/rhea_simp_cyl.map",
+    "layers": "CASSINI_VOYAGER"
+   },
+   "resolution_m": 417,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-24",
+   "detail_over": 3
   },
   {
    "id": "titan-cassini",
@@ -1081,6 +2289,32 @@
    "notes": "Built from filters beyond human vision. Most of the northern half was never photographed."
   },
   {
+   "id": "triton-fine",
+   "kind": "imagery",
+   "body": "triton",
+   "role": "color",
+   "levels": [
+    4,
+    5
+   ],
+   "title": "Triton colour mosaic, 600 m",
+   "product_type": "synthetic or false colour",
+   "attribution": "NASA/JPL/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/neptune/triton_simp_cyl.map",
+    "layers": "TRITON_VOYAGER2"
+   },
+   "resolution_m": 600,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-24",
+   "period": "August 1989",
+   "notes": "Built from filters beyond human vision. Most of the northern half was never photographed.",
+   "detail_over": 3
+  },
+  {
    "id": "pluto-newhorizons",
    "kind": "imagery",
    "body": "pluto",
@@ -1108,6 +2342,32 @@
    "notes": "One side was seen well, the other from far away, and the far south not at all."
   },
   {
+   "id": "pluto-fine",
+   "kind": "imagery",
+   "body": "pluto",
+   "role": "color",
+   "levels": [
+    4,
+    6
+   ],
+   "title": "Pluto mosaic, 300 m",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JHU APL/SwRI/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/pluto/pluto_simp_cyl.map",
+    "layers": "NEWHORIZONS_PLUTO_MOSAIC"
+   },
+   "resolution_m": 300,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-24",
+   "period": "July 2015",
+   "notes": "One side was seen well, the other from far away, and the far south not at all.",
+   "detail_over": 3
+  },
+  {
    "id": "charon-newhorizons",
    "kind": "imagery",
    "body": "charon",
@@ -1133,6 +2393,32 @@
    "retrieved": "2026-12-23",
    "period": "July 2015",
    "notes": "One side was seen well; the far south was not seen at all."
+  },
+  {
+   "id": "charon-fine",
+   "kind": "imagery",
+   "body": "charon",
+   "role": "color",
+   "levels": [
+    4,
+    5
+   ],
+   "title": "Charon mosaic, 300 m",
+   "product_type": "measured mosaic",
+   "attribution": "NASA/JHU APL/SwRI/USGS",
+   "source": {
+    "type": "wms",
+    "url": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/pluto/charon_simp_cyl.map",
+    "layers": "NEWHORIZONS_CHARON_MOSAIC"
+   },
+   "resolution_m": 300,
+   "publisher": "USGS Astrogeology Science Center",
+   "licence": "US public domain; cite the authors",
+   "landing": "https://astrogeology.usgs.gov/search",
+   "retrieved": "2026-12-24",
+   "period": "July 2015",
+   "notes": "One side was seen well; the far south was not seen at all.",
+   "detail_over": 3
   }
  ]
 }

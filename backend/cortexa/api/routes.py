@@ -368,13 +368,15 @@ async def many_tiles(r: Request, body: str, want: str) -> StreamingResponse:
     """Several tiles in one answer, each sent as soon as it is ready.
 
     A browser opens only six connections to one address, too few for a landscape. `want` is a list like
-    `h.5.3.7,c.5.3.7`. Each frame: index (u16), status (u8: 0 none finer, 1 data, 2 unavailable), length (u32), bytes.
+    `h.5.3.7,c.5.3.7`. Each frame: index (u16), status (u8: 0 none finer, 1 data, 2 unavailable,
+    16 and more: data from a photograph taken from an aircraft, 16 + its place in the list of layers), length (u32), bytes.
     """
     if body not in BODIES:
         raise NotFound("There is no such world.")
     s = S(r)
     roles = {"c": "color", "n": "night"}
     items = want.split(",")[:48]
+    near = {e["id"]: i for i, e in enumerate(s.maps.layers(body)) if "areas" in e}
 
     def one(i: int, item: str) -> bytes:
         try:
@@ -382,6 +384,8 @@ async def many_tiles(r: Request, body: str, want: str) -> StreamingResponse:
             z, x, y = (int(v) for v in zxy)
             got = s.heights.tile(body, z, x, y) if role == "h" else s.maps.tile(body, roles[role], z, x, y)
             status, data = (1, got[0]) if got and got[0] else (0, b"")
+            if status and role == "c" and got[1] in near:
+                status = 16 + near[got[1]]
         except Exception:  # one bad tile must not end the others
             status, data = 2, b""
         return struct.pack("<HBI", i, status, len(data)) + data

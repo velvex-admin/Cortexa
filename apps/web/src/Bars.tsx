@@ -217,7 +217,7 @@ export function Where() {
   if (!s || !engine) return null;
   const w = world(s.body);
   const layers = w?.surface.color?.layers ?? [];
-  const layer = layers.find((l) => s.pictureLevel >= l.levels[0] && s.pictureLevel <= l.levels[1]) ?? layers[0];
+  const layer = layers[s.picturePhoto] ?? layers.find((l) => !l.areas && s.pictureLevel >= l.levels[0] && s.pictureLevel <= l.levels[1]) ?? layers[0];
   const perPixel = w && s.pictureLevel >= 0 ? (Math.PI * w.radii[0]) / 2 ** s.pictureLevel / 256 : 0;
   return (
     <div className="where">

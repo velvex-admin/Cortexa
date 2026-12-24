@@ -2,7 +2,7 @@ import type { World } from "@cortexa/engine";
 import { useQuery } from "@tanstack/react-query";
 import { type AppState, type Design, type HangarItem, type Holdings, type MissionRow, type StructureRow, type TestRow, get, query } from "./api";
 
-export interface Layer { id: string; title: string; attribution: string; licence: string; landing: string; period: string | null; notes: string | null; resolution_m: number; levels: [number, number]; product_type: string; publisher: string; retrieved: string; class: string; ready: boolean }
+export interface Layer { id: string; title: string; attribution: string; licence: string; landing: string; period: string | null; notes: string | null; resolution_m: number; levels: [number, number]; areas: number[][] | null; product_type: string; publisher: string; retrieved: string; class: string; ready: boolean }
 export interface WorldInfo extends World {
   atmosphere: string;
   moons: string[];

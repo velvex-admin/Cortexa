@@ -67,11 +67,18 @@ class Maps:
         for role in ("color", "night", "clouds"):
             if ls := self.layers(body, role):
                 out[role] = {"max_level": max(e["levels"][1] for e in ls if "areas" not in e),
-                             "near": [{"box": a, "level": e["levels"][1]} for e in ls for a in e.get("areas", [])], "layers": [
+                             "near": [a for e in ls for a in self._areas(e)], "layers": [
                     {k: e.get(k) for k in ("id", "title", "attribution", "licence", "landing", "period", "notes",
-                                           "resolution_m", "levels", "product_type", "publisher", "retrieved")}
+                                           "resolution_m", "levels", "areas", "product_type", "publisher", "retrieved")}
                     | {"class": catalogue.PRODUCT_TYPES[e["product_type"]], "ready": self._ready(e)} for e in ls]}
         return out
+
+    @staticmethod
+    def _areas(e: dict[str, Any]) -> list[dict[str, Any]]:
+        """Where a layer has something, as south, west, north, east, and down to which level."""
+        if pieces := e["source"].get("pieces"):
+            return [{"box": p["box"], "level": p["level"]} for p in pieces]
+        return [{"box": a, "level": e["levels"][1]} for a in e.get("areas", [])]
 
     def pack(self, id: str) -> TilePack:
         if id not in self._packs:
@@ -121,8 +128,17 @@ class Maps:
 
     def _source(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
         """One tile exactly as the provider cuts it (plain halving, no reduction)."""
+        s = e["source"]
         try:
-            return open_image(self.remote.get(e["source"]["url"].format(z=z, x=x, y=y)).content)
+            if s["type"] == "wms":
+                f = 180 / 2**z
+                im = open_image(self.remote.get(f"{s['url']}&SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS={s['layers']}&STYLES=&SRS=EPSG:4326"
+                                                f"&BBOX={-180 + x * f},{90 - (y + 1) * f},{-180 + (x + 1) * f},{90 - y * f}"
+                                                f"&WIDTH={PX}&HEIGHT={PX}&FORMAT=image/png&TRANSPARENT=TRUE", seconds=25).content).convert("RGBA")
+                a = np.asarray(im).copy()
+                a[(a[..., :3].max(-1) < 3) | (a[..., :3].min(-1) > 253), 3] = 0
+                return Image.fromarray(a)
+            return open_image(self.remote.get(s["url"].format(z=z, x=x, y=y)).content)
         except Missing:
             return None
 
@@ -226,9 +242,44 @@ class Maps:
         box = self._crop(z, x, y, base, ax, ay)
         return np.dstack([np.asarray(Image.fromarray(got[..., c]).resize((PX, PX), Image.Resampling.BICUBIC, box=box)) for c in range(3)])
 
+    # -- strips photographed in passing --------------------------------------------------
+    def _strips(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
+        """What the close-ups add at this level to the picture of the level above.
+
+        Each strip was taken in other light. Only the unevenness that the coarser level cannot show is taken from it
+        (the strip divided by its own coarser version), so colour and brightness stay those of the global map.
+        """
+        here = [p for p in e["source"]["pieces"] if p["level"] >= z and tiling.meets(z, x, y, p["box"])]
+        gain = None
+        for p in here:  # coarse to fine: where strips overlap, the sharper one counts
+            one = {**e, "source": {"type": "xyz", "url": e["source"]["url"].replace("{name}", p["name"])}, "levels": [0, p["level"]]}
+            im = self._window(one, z, x, y)
+            if im is None:
+                continue
+            up = self._up(z, x, y, 1)
+            parent = self._window(one, z - 1, *up)
+            if parent is None:
+                continue
+            a = np.asarray(im.convert("RGBA").resize((PX, PX)), "f4")
+            box = self._crop(z, x, y, z - 1, *up)
+            b = np.asarray(parent.convert("RGBA").resize((PX, PX)).resize((PX, PX), Image.Resampling.BICUBIC, box=box), "f4")
+            seen = (a[..., 3] > 250) & (b[..., 3] > 250) & (a[..., :3].max(-1) > 2)
+            if not seen.any():
+                continue
+            ratio = np.clip((a[..., :3].mean(-1) + 6) / (np.maximum(b[..., :3].mean(-1), 0) + 6), 0.5, 2.0)
+            gain = np.where(seen, ratio, 1.0 if gain is None else gain)
+        if gain is None:
+            return None
+        under = self._under(e["body"], z, x, y, z - 1)
+        if under is None:
+            return None
+        return Image.fromarray(np.clip(np.asarray(under, "f4") * gain[..., None], 0, 255).astype("u1"))
+
     def _fine(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
         if e["source"]["type"] == "mercator":
             return self._aerial(e, z, x, y)
+        if e["source"]["type"] == "pieces":
+            return self._strips(e, z, x, y)
         im = self._window(e, z, x, y)
         if im is None:
             return None

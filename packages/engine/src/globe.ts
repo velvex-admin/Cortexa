@@ -45,6 +45,8 @@ export class Node {
   radius = 0;
   used = 0;
   retry = 0;
+  /** Which layer the picture came from when it was taken from an aircraft, else -1. */
+  photo = -1;
   /** A tiny copy of the picture, kept where colours can be read back. */
   tone: Uint8ClampedArray | null = null;
   drawn = false;
@@ -118,6 +120,7 @@ export class Node {
       }
       loader.ask(id, role, this.z, this.x, this.y, priority, (g: Got) => {
         if (g.status === "data") {
+          if (slot === "color") this.photo = g.layer;
           this.unpacking.add(slot); // it is here but not yet a picture: do not ask for it again meanwhile
           void Promise.resolve(take(g.bytes)).catch(() => (this[slot] = "none")).finally(() => {
             this.unpacking.delete(slot);
@@ -145,7 +148,7 @@ export class Node {
   /** The finest level of pictures to be expected here. */
   finest(): number {
     const { surface } = this.globe;
-    if (this.z < 13) return surface.color;
+    if (this.z < Math.min(13, surface.color)) return surface.color;
     const { north, west, tall, wide } = this.box;
     let best = surface.color;
     for (const { box: [s, w, n, e], level } of surface.near) if (level > best && north > s && north - tall < n && west < e && west + wide > w) best = level;
@@ -186,7 +189,7 @@ export class Node {
       u.uColor!.value = c.map;
       const f = this.within(c.from.box);
       u.uColorAt!.value.set(f.x, f.y, f.w, f.h);
-      u.uFine!.value = c.from.z >= 14 && c.from.finest() > this.globe.surface.color ? 1 : 0;
+      u.uFine!.value = this.globe.id === "earth" && c.from.photo >= 0 ? 1 : 0;
     }
     const n = this.nearest("night");
     if (n && u.uNight!.value !== n.map) {
@@ -600,6 +603,11 @@ export class Globe {
     return this.find(lat, lon, (n) => n.color !== null && n.color !== "none")?.node.z ?? -1;
   }
 
+  /** The layer of a photograph taken from close by, else -1. */
+  photoAt(lat: number, lon: number): number {
+    return this.find(lat, lon, (n) => n.color !== null && n.color !== "none")?.node.photo ?? -1;
+  }
+
   // -- choosing what to draw ----------------------------------------------------------------
 
   private visible(n: Node, l: Lens, horizon: number): boolean {
@@ -632,7 +640,7 @@ export class Globe {
       const size = ((n.box.tall * Math.PI) / 180) * this.shape.a;
       const far = Math.max(above, len(sub(n.centre, l.eye)) - n.radius);
       const pixels = (size / far) * l.focal;
-      if (pixels > l.detail && (n.z < this.deepest || (n.z < 17 && n.color !== null && n.color !== "none" && n.finest() > n.z))) {
+      if (pixels > l.detail && (n.z < this.deepest || (n.z < 17 && n.photo >= 0 && n.color !== null && n.color !== "none" && n.finest() > n.z))) {
         if (!n.children) {
           n.children = kids(n.z, n.x, n.y).map(([z, x, y]) => new Node(this, z, x, y, n));
           this.count += n.children.length;

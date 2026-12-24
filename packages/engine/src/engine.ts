@@ -91,6 +91,8 @@ export interface Status {
   tiles: number;
   loading: number;
   pictureLevel: number;
+  /** Place in the list of layers when the picture was taken from an aircraft, else -1. */
+  picturePhoto: number;
   sharp: boolean;
   drawnDetail: boolean;
   enlarged: boolean;
@@ -1365,7 +1367,7 @@ export class Engine {
     this.status = {
       fps: 1000 / this.smoothFrame, time: this.clock.now, waiting, body: t.body, lat: t.lat, lon: t.lon, ground: g?.heightAt(t.lat, t.lon) ?? 0,
       range: v.pose.range, above: v.above, heading: ((v.pose.heading % 360) + 360) % 360, tilt: v.pose.tilt, tiles: g?.shown.length ?? 0, loading: (g && !g.settled ? this.loader.busy + 1 : 0) + this.skins.busy + (this.soils.get(t.body) === "asked" ? 1 : 0),
-      pictureLevel: level, sharp: !!g?.settled && this.loader.busy === 0, drawnDetail: (g?.shared.uDetail!.value ?? 0) > 0.05 && v.pose.range < 3000, enlarged: this.enlargedNow,
+      pictureLevel: level, picturePhoto: g?.photoAt(t.lat, t.lon) ?? -1, sharp: !!g?.settled && this.loader.busy === 0, drawnDetail: (g?.shared.uDetail!.value ?? 0) > 0.05 && v.pose.range < 3000, enlarged: this.enlargedNow,
       sunHeight: c ? Math.asin(clamp(dot(rotate(this.turnOf(t.body), normal(t.lat, t.lon)), unit(mul(c, -1))), -1, 1)) * DEG : 0, walking: v.walk !== null,
       flight: this.player ? { ...this.player.now } : null, following: v.follow !== null,
       missing: !this.window || t.body === "sun" ? null : { ok: null, no_data: "The position of this world is not known for this date.", too_fast: `Time runs too fast to show ${this.worlds.get(t.body)?.name ?? "it"}. Slow it down.` }[this.window.status(t.body)],

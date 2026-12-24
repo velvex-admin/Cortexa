@@ -1,7 +1,7 @@
 /** Fetches many tiles over few connections, nearest first, and forgets what is no longer wanted. */
 
 export type Role = "c" | "h" | "n";
-export type Got = { status: "data"; bytes: ArrayBuffer } | { status: "none" } | { status: "failed" };
+export type Got = { status: "data"; bytes: ArrayBuffer; layer: number } | { status: "none" } | { status: "failed" };
 
 interface Wanted {
   body: string;
@@ -95,7 +95,7 @@ export class TileLoader {
           if (joined.length - at - 7 < size) break;
           const status = view.getUint8(at + 2);
           const i = view.getUint16(at, true);
-          finish(i, status === 1 ? { status: "data", bytes: joined.buffer.slice(at + 7, at + 7 + size) } : { status: status === 0 ? "none" : "failed" });
+          finish(i, status === 1 || status >= 16 ? { status: "data", layer: status >= 16 ? status - 16 : -1, bytes: joined.buffer.slice(at + 7, at + 7 + size) } : { status: status === 0 ? "none" : "failed" });
           at += 7 + size;
         }
         kept = joined.slice(at);
