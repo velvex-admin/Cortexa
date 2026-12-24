@@ -1,5 +1,6 @@
 /** Everything along the edges: search, projects, time, and the controls that appear while placing or flying. */
 
+import type { FlightShow } from "@cortexa/engine";
 import { useQuery } from "@tanstack/react-query";
 import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Footprints, Home, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, Sunrise, Sunset, X, ZoomIn, ZoomOut } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -164,6 +165,14 @@ export function PlacingBar() {
 
 const PHASE = { waiting: "On the pad", climbing: "Climbing", coasting: "Coasting up", orbit: "In orbit", down: "Back down" };
 
+/** What has happened so far on this flight: the last thing, in a few words. */
+function lately(show: FlightShow, t: number): string {
+  const f = show.file, first = show.stages?.[0]?.boosters ? 1 : 0;
+  const all: [number, string][] = (f.dropped ?? []).map((d) => [d.t0, d.part === "nose" ? "Nose open" : first && d.part === 0 ? "Boosters away" : `Stage ${d.part + 1 - first} away`]);
+  if (f.mishap) all.push([f.mishap.t, { engine_out: "An engine stopped", explosion: "It exploded", breakup: "It broke up" }[f.mishap.kind]]);
+  return all.filter(([at]) => at <= t).sort((a, b) => b[0] - a[0])[0]?.[1] ?? "";
+}
+
 export function FlightBar() {
   const flight = useGame((s) => s.flight);
   const now = useGame((s) => s.status?.flight);
@@ -175,11 +184,12 @@ export function FlightBar() {
   const climb = f.series.t.at(-1)!;
   const end = climb + (f.coast_seconds ?? 0) + (f.orbit_seconds ? f.orbit_seconds * 0.6 : 0);
   const t = now?.t ?? 0;
-  const stage = now && f.series.stage.length ? now.stage + 1 : 1;
+  const stage = now && f.series.stage.length ? Math.max(1, now.stage + (flight.show.stages?.[0]?.boosters ? 0 : 1)) : 1;
+  const news = now ? lately(flight.show, t) : "";
   return (
     <div className="flight">
       <div className="flight-head">
-        <div><b>{flight.show.name}</b><small>{flight.test.lock.site.name} · {now ? PHASE[now.phase] : ""}</small></div>
+        <div><b>{flight.show.name}</b><small>{flight.test.lock.site.name} · {now ? PHASE[now.phase] : ""}</small>{news ? <small className="news" role="status">{news}</small> : null}</div>
         <dl>
           <div><dt>Height</dt><dd>{distance(now?.shown ?? 0)}</dd></div>
           <div><dt>Speed</dt><dd>{speed(now?.speed ?? 0)}</dd></div>

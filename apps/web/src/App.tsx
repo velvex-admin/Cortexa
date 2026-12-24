@@ -232,7 +232,8 @@ export function App() {
 function Renewal() {
   const { data, refetch } = useQuery({ queryKey: ["renewal"], queryFn: () => get<{ structures: number }>("/renewal"), staleTime: Infinity });
   const [state, setState] = useState<"ask" | "busy" | "later">("ask");
-  if (!data?.structures || state === "later") return null;
+  const covered = useGame((s) => !!s.selection || !!s.flight); // it would lie on top of the card or the view
+  if (!data?.structures || state === "later" || (covered && state === "ask")) return null;
   const go = async (): Promise<void> => {
     setState("busy");
     const r = await attempt(() => post<{ structures: number }>("/renewal"));

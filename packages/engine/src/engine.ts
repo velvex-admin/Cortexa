@@ -1223,7 +1223,10 @@ export class Engine {
     const c = this.fleet.get(id);
     if (!c) return;
     this.fleet.chosen = id;
-    this.ride(c.body, () => Fleet.fixed(c, this.clock.now, this.turnOf(c.body)), () => clamp(this.fleet.size(id) * 2.4, 14, 400));
+    // how far away to stop depends on how large it is, which its shape tells
+    void this.fleet.load(id).then(() => {
+      if (this.fleet.chosen === id) this.ride(c.body, () => Fleet.fixed(c, this.clock.now, this.turnOf(c.body)), () => clamp(this.fleet.size(id) * 1.7, 14, 600));
+    });
   }
 
   private paintFlight(focus: string, focusAt: V3, eye: V3, time: number, marks: Mark[], project: (p: V3) => { x: number; y: number } | null): void {

@@ -17,7 +17,7 @@ export interface Craft {
   url: string;
 }
 
-interface Known { craft: Craft; ring: Track; root: THREE.Group; model: Model | null; asked: boolean }
+interface Known { craft: Craft; ring: Track; root: THREE.Group; model: Model | null; asked: Promise<void> | null }
 
 export class Fleet {
   private all = new Map<string, Known>();
@@ -43,13 +43,25 @@ export class Fleet {
       const root = new THREE.Group();
       root.matrixAutoUpdate = false;
       root.visible = false;
-      this.all.set(c.id, { craft: c, ring: new Track(c.path.flat(), 0x7ce0c0, 0, true), root, model: null, asked: false });
+      this.all.set(c.id, { craft: c, ring: new Track(c.path.flat(), 0x7ce0c0, 0, true), root, model: null, asked: null });
     }
     this.wake();
   }
 
   get(id: string): Craft | null {
     return this.all.get(id)?.craft ?? null;
+  }
+
+  /** Fetch its shape, unless it is here or on the way. */
+  async load(id: string): Promise<void> {
+    const k = this.all.get(id);
+    if (!k || k.model) return;
+    k.asked ??= this.models.get(k.craft.url).then((m) => {
+      k.model = m;
+      k.root.add(m.scene.clone(true));
+      this.wake();
+    }).catch(() => void (k.asked = null));
+    await k.asked;
   }
 
   /** How large it is, once its shape is here. */
@@ -91,14 +103,7 @@ export class Fleet {
       const size = this.size(c.id);
       const wide = (size / d) * focal;
       if (wide > 2.5) {
-        if (!k.model && !k.asked) {
-          k.asked = true;
-          void this.models.get(c.url).then((m) => {
-            k.model = m;
-            k.root.add(m.scene.clone(true));
-            this.wake();
-          }).catch(() => (k.asked = false));
-        }
+        if (!k.model) void this.load(c.id);
         if (k.model) {
           if (k.root.parent !== this.scene) this.scene.add(k.root);
           k.root.visible = this.near = true;

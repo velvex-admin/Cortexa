@@ -43,7 +43,7 @@ Version 1.1.0 runs on the owner's Chromebook. The owner called it a great upgrad
 - Flight and journey formulas reproduce 7 textbook examples. Stress: Lamé's cylinder within 0.6 %.
 - Acceptance list (blueprint 21.3): A6 was judged by eye on screenshots, not by automatic comparison. A20 needs the owner. The rest have automated tests.
 
-- Update from 1.1.0 to 1.2.0: see below (measured on an installed copy).
+- Version 1.2.0, on an installed copy: the update from 1.1.0 took 11 seconds here with the building blocks already fetched, self-test 7 of 7, all eight parts of the play test passed, 21 standing structures were renewed in about 40 seconds. A fresh installation into an empty home folder took 3.5 minutes, self-test 7 of 7.
 - Update from 1.0.0 to 1.1.0 on an installed copy: 55 seconds here, self-test 7 of 7, all 20 standing structures renewed in place in about two minutes.
 - Version 1.1.0 found one more old fault while testing: after a direct jump to a very high place, such as the summit of Olympus Mons, the ground was not drawn. Corrected and tested.
 
