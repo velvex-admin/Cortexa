@@ -5,6 +5,7 @@ import { AIRS, Air, GAINS, ICE, TINTS, VEILS, sunlight } from "./air";
 import { BANK, Model, Models, Site, Standing, Structure, ghost, thin } from "./builds";
 import { Clock, Ephemeris, Window, unpack } from "./ephemeris";
 import { CINEMA, FAR, Finish, NEAR, QUALITIES, Quality } from "./finish";
+import { Craft, Fleet } from "./fleet";
 import { FlightNow, FlightPlayer, FlightShow } from "./flights";
 import { Shape, between, eastNorthUp, locate, normal, offset, place } from "./geo";
 import { Globe, Lens, Surface } from "./globe";
@@ -53,6 +54,7 @@ export interface Tap {
   site?: string;
   place?: number;
   world?: string;
+  craft?: string;
   ground?: { body: string; lat: number; lon: number; height: number };
 }
 
@@ -134,7 +136,7 @@ export class Engine {
   private finish: Finish;
   private quality: Quality;
   private sky: Sky;
-  private dots = new Dots(48);
+  private dots = new Dots(140);
   private ring: Ring | null = null;
   private labels: Labels;
   private noise = makeNoise();
@@ -152,6 +154,7 @@ export class Engine {
   private fill = new THREE.HemisphereLight(0x88aaff, 0x554433, 0.2);
   private placing: { state: Placing; ghost: Standing; model: Model; material: THREE.MeshBasicMaterial; width: number; maxSlope: number; hide: string | null } | null = null;
   private player: FlightPlayer | null = null;
+  private fleet!: Fleet;
   private journeys: { show: JourneyShow; track: Track }[] = [];
   private names: { key: string; list: Place[]; at: number } = { key: "", list: [], at: 0 };
   private pin: { body: string; lat: number; lon: number } | null = null;
@@ -201,6 +204,7 @@ export class Engine {
     this.skins.onArrive = wake;
     this.skins.size = SKIN[this.quality.id];
     this.models = new Models(this.skins);
+    this.fleet = new Fleet(this.scene, this.models, wake);
     void this.skins.dress(BANK);
     this.litter = new Litter(this.skins);
     this.litter.amount = LITTER[this.quality.id];
@@ -596,6 +600,7 @@ export class Engine {
     this.sky.show(clamp((1 - day) * (1 - bright), 0, 1), px);
     this.paintSun(sunAt, sunDir, seen, focal, dpr, time, air && inside > 0.02 ? sunlight(mul(air.tau, inside) as V3, sunHere) : null);
     this.paintOrbits(eye, focus, wide, project);
+    this.paintFleet(focus, focusAt, eye, focal, marks, project, seen);
     this.paintBuilds(focus, focusAt, eye, target, sunHere, inside, air, marks, project, focal);
     this.paintFlight(focus, focusAt, eye, time, marks, project);
     this.paintAir(nearestAir, px, focal);
@@ -1006,7 +1011,7 @@ export class Engine {
       if (p.ghost.root.parent !== this.scene) this.scene.add(p.ghost.root);
       any = true;
     }
-    if (this.player || this.litter.group.visible) any = true; // loose stones need light too
+    if (this.player || this.fleet.near || this.litter.group.visible) any = true; // loose stones need light too
 
     // sunlight and skylight for built things
     const up = rotate(q, normal(target.lat, target.lon));
@@ -1189,6 +1194,36 @@ export class Engine {
       this.hadOne = true;
     }
     return true;
+  }
+
+  private paintFleet(focus: string, focusAt: V3, eye: V3, focal: number, marks: Mark[], project: (p: V3) => { x: number; y: number } | null, seen: { id: string; at: V3; r: number }[]): void {
+    const w = this.worlds.get(focus)!;
+    const flown = this.player?.show.id;
+    this.fleet.paint(this.clock.now, focus, focusAt, eye, this.view.pose.range, w.radii[0], focal, this.settings.labels && !this.view.walk, marks, project,
+      (p, size) => this.dots.add(p, 0x9ff0d4, size * this.renderer.getPixelRatio(), 2.2),
+      (p) => {
+        const d = len(p);
+        const dir = unit(p);
+        return seen.some((s) => { const along = dot(s.at, dir); return along > 0 && along < d && len(sub(s.at, mul(dir, along))) < s.r; });
+      }, flown);
+    this.dots.end();
+  }
+
+  setFleet(list: Craft[]): void {
+    this.fleet.set(list);
+  }
+
+  chooseCraft(id: string | null): void {
+    this.fleet.chosen = id;
+    this.wake();
+  }
+
+  /** Travel to something in orbit and stay beside it. */
+  visitCraft(id: string): void {
+    const c = this.fleet.get(id);
+    if (!c) return;
+    this.fleet.chosen = id;
+    this.ride(c.body, () => Fleet.fixed(c, this.clock.now, this.turnOf(c.body)), () => clamp(this.fleet.size(id) * 2.4, 14, 400));
   }
 
   private paintFlight(focus: string, focusAt: V3, eye: V3, time: number, marks: Mark[], project: (p: V3) => { x: number; y: number } | null): void {
@@ -1418,6 +1453,7 @@ export class Engine {
     if (kind === "world" || kind === "moon") this.onTap({ world: key });
     else if (kind === "site") this.onTap({ site: key });
     else if (kind === "structure") this.onTap({ structure: key });
+    else if (id.startsWith("fleet:")) this.onTap({ craft: key });
     else if (kind === "place" && id !== "pin") this.onTap({ place: Number(key) });
   }
 
@@ -1548,14 +1584,19 @@ export class Engine {
   followFlight(range?: number): void {
     const p = this.player;
     if (!p) return;
+    this.ride(p.show.body, () => p.local, () => range ?? clamp(p.height * 4.2, 60, 900), p.height * 0.5, () => this.player === p);
+  }
+
+  /** Go beside something that moves, and move with it. */
+  private ride(body: string, where: () => V3, near: () => number, middle = 0, still: () => boolean = () => true): void {
     const v = this.view;
-    const s = this.shapes.get(p.show.body)!;
+    const s = this.shapes.get(body)!;
     const at = (): { lat: number; lon: number; height: number } => {
-      const l = p.local;
+      const l = where();
       const n = len(l);
       const lat = s.id === "earth" ? locateLat(s, l) : Math.asin(l[2] / n) * DEG;
       const lon = Math.atan2(l[1], l[0]) * DEG;
-      return { lat, lon, height: heightOf(s, l) + p.height * 0.5 };
+      return { lat, lon, height: heightOf(s, l) + middle };
     };
     const go = (): void => {
       v.follow = at;
@@ -1563,8 +1604,8 @@ export class Engine {
       this.wake();
     };
     const q = at();
-    const want = range ?? clamp(p.height * 4.2, 60, 900);
-    if (v.pose.body !== p.show.body || v.pose.range > 5e4) void v.go({ body: p.show.body, lat: q.lat, lon: q.lon, range: want, tilt: 78, heading: v.pose.heading, lift: q.height }).then((ok) => { if (ok && this.player === p) go(); });
+    const want = near();
+    if (v.pose.body !== body || v.pose.range > 5e4) void v.go({ body, lat: q.lat, lon: q.lon, range: want, tilt: 78, heading: v.pose.heading, lift: q.height }).then((ok) => { if (ok && still()) go(); });
     else {
       v.pose = { ...v.pose, tilt: Math.max(v.pose.tilt, 72) };
       v.zoom(want / v.pose.range);

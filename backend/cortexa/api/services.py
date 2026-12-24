@@ -42,9 +42,12 @@ from cortexa.registry import backup, projects
 from cortexa.registry.db import Database
 from cortexa.registry.store import BlobStore
 from cortexa.simulation import verify
+from cortexa.simulation.fleet import Fleet
 from cortexa.simulation.flights import Flights
 from cortexa.simulation.jobs import Supervisor
+from cortexa.simulation.reach import Reach
 from cortexa.simulation.stress import StressTests
+from cortexa.simulation.trials import Trials
 
 TICK = float(os.environ.get("CORTEXA_TICK", 30))  # seconds between looks at what can be given back
 SHAPES_IDLE = 240.0
@@ -77,6 +80,8 @@ class Services:
         self.jobs.recover()
         self.flights = Flights(self.db, self.store, self.jobs, self.astro, self.environment, d)
         self.stress = StressTests(self.db, self.store, self.jobs)
+        self.fleet = Fleet(self.db, self.store)
+        self.trials, self.reach = Trials(self.db, self.store), Reach(self.astro)
         self.setup = Setup(self)
         self.drives = Drives(self)
         self.notice: str | None = config.get("closing_problem")  # told to the owner once, at the next start

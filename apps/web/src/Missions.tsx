@@ -7,7 +7,7 @@ import { attempt, cache, goSite, refresh } from "./actions";
 import { type Mission, type MissionNode, get, post, put } from "./api";
 import { game, useGame } from "./store";
 import { Ask, Button, Empty, IconButton, Rename } from "./ui";
-import { useDesigns, useHangar, useHoldings, useMissions } from "./worlds";
+import { useDesigns, useFrontier, useHangar, useHoldings, useMissions } from "./worlds";
 
 export const STATUS: Record<string, string> = { satisfied: "Works", violated: "Does not work", stale: "Out of date", incomplete: "Something missing", assumed: "Taken on trust" };
 const LINKS: Record<string, string> = { launches_from: "launches from", transports: "carries", delivers_to: "goes to", powers: "powers", supports: "supports", needs: "needs" };
@@ -16,6 +16,7 @@ export function Missions() {
   const project = useGame((s) => s.project);
   const { data = [] } = useMissions(project);
   const [naming, setNaming] = useState(false);
+  const { data: feats = [] } = useFrontier();
   return (
     <>
       <h2>Missions</h2>
@@ -27,6 +28,15 @@ export function Missions() {
         </button>
       ))}</div> : <Empty title="No missions yet"><p>Join a rocket, a place to launch from and a place to go.</p></Empty>}
       <div className="actions"><Button kind={data.length ? "plain" : "main"} onClick={() => setNaming(true)}>New mission</Button></div>
+      {feats.length ? (
+        <>
+          <h3>Not done yet</h3>
+          <p className="muted">{feats.filter((f) => f.done).length} of {feats.length} done. Nothing here is locked; most of it needs a better rocket.</p>
+          <ul className="feats">{[...feats.filter((f) => !f.done), ...feats.filter((f) => f.done)].map((f) => (
+            <li key={f.key} className={f.done ? "done" : ""}><button type="button" onClick={() => (f.done ? game().set({ mode: "test", open: true, testId: f.test_id }) : f.go === "works" ? game().set({ works: {} }) : game().set({ mode: "test", open: true, testId: null }))}><b>{f.name}</b><small>{f.done ? "Done" : f.so_far || f.how}</small></button></li>
+          ))}</ul>
+        </>
+      ) : null}
       {naming ? <Ask title="New mission" action="Create" onClose={() => setNaming(false)} onDone={async (name) => {
         const m = await attempt(() => post<Mission>("/missions", { project_id: project, name }));
         if (m) { await refresh("missions"); game().set({ missionId: m.id }); }

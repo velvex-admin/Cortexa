@@ -261,7 +261,7 @@ export async function runTest(path: string, body: unknown): Promise<string | nul
   return (await attempt(async () => {
     const { job_id } = await post<{ job_id: string }>(path, body);
     const j = await finished(job_id);
-    await refresh("tests", "missions", "mission", "chronicle", "holdings");
+    await refresh("tests", "missions", "mission", "chronicle", "holdings", "fleet", "frontier");
     if (!j.experiment_id) throw new Error(j.message ?? "It did not finish.");
     game().set({ testId: j.experiment_id });
     return j.experiment_id;
@@ -281,7 +281,8 @@ export async function playFlight(id: string): Promise<void> {
     const v = await get<{ display: string; properties: Properties; name: string }>(`/versions/${version}`);
     const show: FlightShow = {
       id, name: t.lock.vehicle.name, body: t.lock.site.body, liftoff: t.setup.et, url: `/api/files/${v.display}`, file: f,
-      stages: (v.properties.facts.stages ?? []).map((s) => s.separates_at_m ?? 0),
+      stages: (v.properties.facts.stages ?? []).map((s) => ({ top: s.separates_at_m ?? 0, boosters: s.drops ? (s.each ?? 0) : 0, ring: s.ring_m ?? 0, wide: s.wide_m ?? 0 })),
+      core: v.properties.facts.core_m, noseFrom: v.properties.facts.nose_from_m,
     };
     set({ flight: { show, test: t }, selection: null, open: false });
     engine.clock.set(show.liftoff - 9);

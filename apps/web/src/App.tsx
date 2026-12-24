@@ -9,6 +9,7 @@ import { MissionBoard, Missions } from "./Missions";
 import { SelectionCard } from "./Selection";
 import { DISPLAY, type DisplayKey, SettingsDialog, Setup } from "./SettingsPages";
 import { Tests } from "./Tests";
+import { Works } from "./Works";
 import { Workshop } from "./Workshop";
 import { CompareSites } from "./CompareSites";
 import { useQuery } from "@tanstack/react-query";
@@ -17,7 +18,7 @@ import type { AppState, Job } from "./api";
 import { get, post, put } from "./api";
 import { type Mode, game, useGame } from "./store";
 import { Button } from "./ui";
-import { useAppState, useHoldings, useStructures, useWorlds } from "./worlds";
+import { useAppState, useFleet, useHoldings, useStructures, useWorlds } from "./worlds";
 
 const MODES: { id: Mode; name: string; icon: typeof Compass }[] = [
   { id: "explore", name: "Explore", icon: Compass }, { id: "build", name: "Build", icon: Hammer }, { id: "missions", name: "Missions", icon: Route }, { id: "test", name: "Test", icon: FlaskConical }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
@@ -26,7 +27,10 @@ const MODES: { id: Mode; name: string; icon: typeof Compass }[] = [
 function tapped(t: Tap): void {
   const { engine, set, flight } = game();
   if (flight) return;
-  if (t.structure) {
+  if (t.craft) {
+    engine?.chooseCraft(t.craft);
+    set({ selection: { type: "craft", id: t.craft } });
+  } else if (t.structure) {
     const s = structures().find((x) => x.id === t.structure);
     if (s) set({ selection: { type: "structure", id: s.id }, siteId: s.site_id });
   } else if (t.site) goSite(t.site);
@@ -50,8 +54,9 @@ export function App() {
   const { data: worlds } = useWorlds();
   const { data: held } = useHoldings();
   const { data: built } = useStructures();
+  const { data: fleet } = useFleet();
   const engine = useGame((s) => s.engine);
-  const { mode, open, photo, flight, making, missionId, workshop } = useGame();
+  const { mode, open, photo, flight, making, missionId, workshop, works } = useGame();
   const [bare, setBare] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const playable = state?.setup.playable;
@@ -113,13 +118,16 @@ export function App() {
     if (engine && worlds) engine.setWorlds(worlds); // the list grows while the first download goes on
   }, [engine, worlds]);
   useEffect(() => {
-    if (engine) engine.covered = !!workshop; // the workshop hides the world: do not draw it meanwhile
-  }, [engine, workshop]);
+    if (engine) engine.covered = !!workshop || !!works; // the workshop hides the world: do not draw it meanwhile
+  }, [engine, workshop, works]);
 
   useEffect(() => {
     if (!engine || !held) return;
     engine.setSites(held.places.map((s) => ({ id: s.id, name: s.name, body: s.body, lat: s.latitude, lon: s.longitude })));
   }, [engine, held]);
+  useEffect(() => {
+    engine?.setFleet((fleet ?? []).map((c) => ({ id: c.id, name: c.name, body: c.body, since: c.since_et, period: c.period_s, path: c.path, url: `/api/fleet/${c.cargo_version_id ? c.id : "plain"}/model` })));
+  }, [engine, fleet]);
   useEffect(() => {
     if (!engine || !built) return;
     engine.setStructures(built.map((s) => ({ id: s.id, siteId: s.site_id, name: s.name, url: `/api/files/${s.display}`, east: s.east, north: s.north, heading: s.heading, lift: s.lift })));
@@ -163,7 +171,7 @@ export function App() {
     const k = (e: KeyboardEvent): void => {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
       const g = game();
-      if (g.workshop || g.settings) return;
+      if (g.workshop || g.works || g.settings) return;
       if (e.key === "Escape") {
         if (g.photo) g.set({ photo: false });
         else if (g.making) cancelPlacing();
@@ -213,6 +221,7 @@ export function App() {
       <PhotoBar />
       <Toasts />
       {workshop ? <Workshop key={workshop} /> : null}
+      {works ? <Works /> : null}
       <SettingsDialog />
       {welcome ? <Welcome onDone={() => { setWelcome(false); void attempt(() => cachePut()); }} /> : null}
     </main>

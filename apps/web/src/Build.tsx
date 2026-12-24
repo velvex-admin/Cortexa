@@ -1,4 +1,4 @@
-import { FileUp, Pencil, Plus } from "lucide-react";
+import { FileUp, Pencil, Plus, Rocket } from "lucide-react";
 import { useRef, useState } from "react";
 import { attempt, beginPlacing, goSite, refresh, sites as allSites } from "./actions";
 import { type Design, type HangarItem, Refused, post, query, send } from "./api";
@@ -7,7 +7,7 @@ import { game, useGame } from "./store";
 import { Ask, Button, Empty, Slider } from "./ui";
 import { useDesigns, useHangar, useHoldings } from "./worlds";
 
-const GROUPS = ["Launch", "Live", "Power", "Work", "Fly"];
+const GROUPS = ["Launch", "Live", "Power", "Work", "Fly", "Orbit"];
 
 export function Build() {
   const project = useGame((s) => s.project);
@@ -31,6 +31,7 @@ export function Build() {
       {!sites.length ? <p className="hint">Claim a place first: go to any world with ground, come close and click it.</p> : null}
       {picked ? <Item item={picked} onBack={() => setPicked(null)} onDesign={(sizes) => setNaming({ start: picked.key, sizes, name: `My ${picked.name.toLowerCase()}` })} /> : (
         <>
+          <button type="button" className="gate" onClick={() => game().set({ works: {} })}><Rocket size={22} /><span><b>Rocket works</b><small>Design engines and rockets, try them out, fly them</small></span></button>
           <h3>The Hangar</h3>
           <p className="muted">Ready to put down anywhere.</p>
           {GROUPS.map((g) => (
@@ -59,7 +60,8 @@ export function Build() {
 function DesignRow({ d }: { d: Design }) {
   return (
     <div className="design">
-      <button type="button" className="link" onClick={() => game().set({ workshop: d.id })}><Pencil size={14} />{d.name}<small>{d.latest ? `version ${d.latest.number}${d.draft ? ", with unsaved changes" : ""}` : "not saved yet"}</small></button>
+      <button type="button" className="link" onClick={() => game().set(d.latest?.properties.facts.own_works ? { works: { id: d.id } } : { workshop: d.id })}><Pencil size={14} />{d.name}<small>{d.latest ? `version ${d.latest.number}${d.draft ? ", with unsaved changes" : ""}` : "not saved yet"}</small></button>
+      {d.latest?.properties.facts.own_works ? <Button small onClick={() => game().set({ mode: "test", testId: null, launch: { version: d.latest!.id, siteId: useGame.getState().siteId ?? undefined } })}>Launch</Button> : null}
       {d.latest ? <Button small onClick={() => void beginPlacing({ name: d.name, versionId: d.latest!.id })}>Place</Button> : null}
     </div>
   );
@@ -84,9 +86,9 @@ function Item({ item, onBack, onDesign }: { item: HangarItem; onBack: () => void
       <p className="muted">
         {[f.mass_kg && `${mass(f.mass_kg)} at the standard size`, f.people && `room for ${num(f.people)}`, f.makes_kw && `${num(f.makes_kw)} kW`, f.max_slope_deg && !f.space_only && `stands on slopes up to ${f.max_slope_deg}°`].filter(Boolean).join(" · ")}
       </p>
-      {f.space_only ? <p className="hint">Made for space: use it for journeys, under Test.</p> : null}
+      {f.space_only ? <p className="hint">{f.stages ? "Made for space: use it for journeys, under Test." : "Made for orbit: load it as cargo when you launch."}</p> : null}
       <div className="actions">
-        {!f.space_only ? <Button kind="main" busy={busy} disabled={!allSites().length} onClick={() => void place()}>Place it</Button> : null}
+        {!f.space_only ? <Button kind="main" busy={busy} disabled={!allSites().length} onClick={() => void place()}>Place it</Button> : !f.stages ? <Button kind="main" onClick={() => game().set({ mode: "test", testId: null, launch: { cargo: `hangar:${item.key}` } })}>Launch it into orbit</Button> : null}
         <Button onClick={() => onDesign(sizes)}><Pencil size={15} />Change its shape</Button>
       </div>
     </section>

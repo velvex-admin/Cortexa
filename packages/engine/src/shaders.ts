@@ -57,13 +57,17 @@ varying vec2 vGrid;
 varying vec3 vP;
 varying vec3 vUp;
 varying vec3 vRel;
+#ifdef FACED
 varying vec3 vAt; // from the middle of the tile: small numbers survive the way to the pixel unharmed
+#endif
 uniform vec3 uAnchor;
 
 void main(){
   vGrid = grid;
   vP = uCentre + position;
+  #ifdef FACED
   vAt = position;
+  #endif
   vUp = vP * uAxes * 1e13;
   vec4 worldPosition = modelMatrix * vec4(position, 1.0);
   vRel = worldPosition.xyz - uAnchor;
@@ -88,8 +92,10 @@ varying vec2 vGrid;
 varying vec3 vP;
 varying vec3 vUp;
 varying vec3 vRel;
+#ifdef FACED
 varying vec3 vAt;
 uniform vec3 uCentre;
+#endif
 ${SHADE}
 uniform vec3 uEye;            // camera, in the world's axes
 uniform sampler2D uColor; uniform vec4 uColorAt;
@@ -153,6 +159,7 @@ vec3 pit(vec2 q, float size, float many){
   lean -= 0.30 * ramp(0.92, 1.06, r) * ramp(1.6, 1.06, r);
   return vec3(o / max(length(o), 1e-4) * lean * worn, ramp(1.0, 0.4, r) * worn);
 }
+#ifdef FACED // only worlds without measured heights pay for what is drawn on them
 float toss(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 /** One family of cracks with raised double rims, as on Europa: circles cut into the globe by parallel planes. Slope in xyz, stain in w. */
 vec4 rims(vec3 d, vec3 e, float size, float seed, float many, float sway){
@@ -188,6 +195,7 @@ vec3 holes(float lat, float lon, float size, float many, float seed){
   lean -= 0.30 * ramp(0.92, 1.06, r) * ramp(1.6, 1.06, r);
   return vec3(o / max(length(o), 1e-4) * lean * worn, ramp(1.0, 0.4, r) * worn);
 }
+#endif
 float ggx(float nh, float rough){ float a = rough * rough; float d = nh * nh * (a * a - 1.0) + 1.0; return a * a / (3.14159 * d * d); }
 
 void main(){
@@ -209,8 +217,9 @@ void main(){
     water = max((water - 0.43) / 0.57, min(1.0, water / 0.43) * blue);
   }
 
-  float tone = 0.0;
   vec2 firm = slope; // measured, not drawn
+  #ifdef FACED
+  float tone = 0.0;
   float foot = far * uGrain.x; // metres one pixel of the screen covers here
   if (uFace.w > 0.0 && foot < uPix * 6.0) { // brighter usually means higher or turned to the Sun: enough to let the low Sun find something to hold on to
     vec2 at = uColorAt.xy + vGrid * uColorAt.zw; float t = 1.0 / 256.0, m = bright(color);
@@ -255,6 +264,7 @@ void main(){
     vec3 c = mix(uDark, uPale, ramp(uTinge.x, uTinge.y, m));
     color = mix(color * (1.0 + tone), m * c / bright(c), uTinge.z);
   } else color *= 1.0 + tone;
+  #endif
 
   // close to the ground no photograph is sharp enough: a drawn grain takes over (illustrative)
   float near = uDetail * (1.0 - ramp(900.0, 5200.0, length(vRel)));
@@ -265,7 +275,9 @@ void main(){
     // ragged instead of blurred edges between the picture's own pixels
     vec2 stray = (c.gb * 2.0 + b.gb * 1.6) * near * (1.0 - uFine) / 256.0;
     vec3 loose = texture(uColor, uColorAt.xy + vGrid * uColorAt.zw + stray).rgb;
-    if (uFace.z <= 0.0) color = mix(color, loose, 0.8 * near);
+    #ifndef FACED
+    color = mix(color, loose, 0.8 * near);
+    #endif
     if (uHasSoil < 0.5) {
       color *= 1.0 + a.r * 0.8 * f1 + b.r * 0.75 * f2 + c.r * 0.5 * near;
       slope += (a.gb * 0.9 * f1 + b.gb * 0.6 * f2 + c.gb * 0.3 * near) * (uKind < 0.5 || uKind > 2.5 ? 0.38 : 1.0);

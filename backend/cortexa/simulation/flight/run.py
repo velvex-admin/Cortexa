@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
@@ -41,8 +42,11 @@ def fly(inputs: dict[str, Any], progress: Progress) -> dict[str, Any]:
     if altitude < low:
         raise CortexaError(f"The lowest orbit that lasts here is about {low / 1000:.0f} km up.")
     pad = Pad(b["id"], gm, r0, centric, ground, site["elevation"])
+    parts = inputs["vehicle"]["stages"]
+    mishap = inputs.get("mishap")
+    flown, note = _hurt(rocket, parts, mishap) if mishap and mishap["kind"] == "engine_out" else (rocket, None)
     # heights are counted from the reference surface under the pad
-    f = ascent.launch(rocket, pad, altitude=altitude, inclination=inputs.get("inclination_deg"), level_out=low,
+    f = ascent.launch(flown, pad, altitude=altitude, inclination=inputs.get("inclination_deg"), level_out=low,
                       progress=progress)
     out: dict[str, Any] = {
         "reached": f.reached, "impossible": f.impossible, "altitude_m": altitude,
@@ -52,6 +56,12 @@ def fly(inputs: dict[str, Any], progress: Progress) -> dict[str, Any]:
     }
     if f.impossible:
         return out
+    if mishap and mishap["kind"] != "engine_out":
+        note = _end(f, flown, parts, mishap, pad, gm, altitude)
+        out["reached"] = False
+    if note:
+        out["mishap"] = note
+    f.samples["stage"] = [flown.stages[int(i)].part for i in f.samples["stage"]]
     out |= {"gave_up": f.gave_up, "margin": f.margin, "propellant_left": f.left_over, "max_q": f.max_q, "max_g": f.max_g, "losses": f.losses,
             "duration": f.duration, "steering": f.steering}
     ref = r0 - site["elevation"]
@@ -65,6 +75,55 @@ def fly(inputs: dict[str, Any], progress: Progress) -> dict[str, Any]:
                               for u, v, w in zip(s["up"], s["along"], s["across"], strict=True)]
     out |= _paths(f, inputs, here, centric, ref)
     return out
+
+
+# -- when something goes wrong (D-73) ----------------------------------------------------------------------------------
+
+def _hurt(rocket: Rocket, parts: list[dict[str, Any]], mishap: dict[str, Any]) -> tuple[Rocket, dict[str, Any]]:
+    """The same rocket, one of whose stages loses an engine part of the way through its burn."""
+    i = int(mishap["stage"])
+    s, n = rocket.stages[i], max(1, int(parts[i].get("engines", 1)))
+    burnt = s.propellant * float(mishap["share"])
+    before = replace(s, propellant=burnt, dry=0.0, pause=0.0)
+    if n == 1:  # nothing left to push: the rest of the propellant is dead weight, and goes with the stage
+        stages = [replace(s, propellant=burnt, dry=s.dry + s.propellant - burnt)]
+    else:
+        left = (n - 1) / n
+        stages = [before, replace(s, propellant=s.propellant - burnt, thrust_vac=s.thrust_vac * left, thrust_sea=s.thrust_sea * left)]
+    t = sum(x.burn + x.pause for x in rocket.stages[:i]) + s.burn * float(mishap["share"])
+    whole = replace(rocket, stages=(*rocket.stages[:i], *stages, *rocket.stages[i + 1:]))
+    return whole, {"kind": "engine_out", "t": t, "stage": i, "left": n - 1}
+
+
+def _end(f: ascent.Flight, rocket: Rocket, parts: list[dict[str, Any]], mishap: dict[str, Any], pad: Pad, gm: float, altitude: float) -> dict[str, Any]:
+    """The flight as planned, but only up to the moment at which the rocket is lost."""
+    s, i = f.samples, int(mishap["stage"])
+    if mishap["kind"] == "breakup":  # where the air pushes hardest, or without air where the engines do
+        load = s["q"] if max(s["q"]) > 100 else s["g"]
+        t = s["t"][int(np.argmax(load))]
+    else:
+        t = sum(x.burn + x.pause for x in rocket.stages[:i]) + rocket.stages[i].burn * float(mishap["share"])
+    t = min(max(t, 1.0), s["t"][-1])
+    n = max(2, sum(x <= t for x in s["t"]))
+    for k in ("t", "height", "track", "up", "along", "across", "air_speed", "mass", "q", "g", "pitch", "stage"):
+        s[k] = s[k][:n]
+    r = s["height"][-1] + pad.radius - pad.height
+    vh = math.hypot(s["along"][-1], s["across"][-1])
+    s["final"] = [r, s["up"][-1], vh, s["track"][-1]]
+    f.first_orbit = f.orbit = ascent.elements_in_plane(gm, r, s["up"][-1], vh, f.orbit.inclination if f.orbit else 0.0)
+    target = pad.radius - pad.height + altitude
+    f.reached, f.gave_up, f.duration = False, False, s["t"][-1]
+    f.margin = -max(1.0, orbits.circular_speed(gm, target) - vh)
+    return {"kind": mishap["kind"], "t": s["t"][-1], "stage": int(s["stage"][-1]), "left": 0}
+
+
+def _nose_off(f: ascent.Flight, body: str) -> float | None:
+    """When the air has become so thin that the nose cone is no longer needed: less heating than strong sunlight."""
+    s = f.samples
+    for t, h, v in zip(s["t"], s["height"], s["air_speed"], strict=True):
+        if t > 20 and 0.5 * ascent.atmosphere.air(body, h).density * v**3 < 1135:
+            return t
+    return None
 
 
 def _paths(f: ascent.Flight, inputs: dict[str, Any], here: np.ndarray, centric: float, ref: float) -> dict[str, Any]:
@@ -85,6 +144,8 @@ def _paths(f: ascent.Flight, inputs: dict[str, Any], here: np.ndarray, centric: 
     fixed = np.stack([space[:, 0] * np.cos(angle) - space[:, 1] * np.sin(angle),
                       space[:, 0] * np.sin(angle) + space[:, 1] * np.cos(angle), space[:, 2]], -1)
     out: dict[str, Any] = {"path_fixed": np.round(fixed, 1).tolist(), "path_inertial": np.round(space @ turn.T, 1).tolist()}
+    out["nose_off_s"] = _nose_off(f, inputs["body"]["id"]) if inputs["vehicle"].get("nose_from_m") else None
+    out["dropped"] = _dropped(f, inputs, u0, d0, ref, out["nose_off_s"])
     final_r, vr, vh, theta = f.samples["final"]
     out_dir = math.cos(theta) * u0 + math.sin(theta) * d0
     fwd = -math.sin(theta) * u0 + math.cos(theta) * d0
@@ -110,6 +171,58 @@ def _paths(f: ascent.Flight, inputs: dict[str, Any], here: np.ndarray, centric: 
         under = np.linalg.norm(fall, axis=1) < ref
         stop = int(np.argmax(under)) if under.any() else len(fall)
         out |= {"coast": np.round(fall[:stop + 1], 1).tolist(), "coast_seconds": float(times[min(stop, 399)]), "falls_back": bool(under.any())}
+    return out
+
+
+def _dropped(f: ascent.Flight, inputs: dict[str, Any], u0: np.ndarray, d0: np.ndarray, ref: float, nose_off: float | None) -> list[dict[str, Any]]:
+    """Where each spent stage goes once it is let go: a tumbling body with drag, until it comes down."""
+    parts, s = inputs["vehicle"]["stages"], f.samples
+    body, spin = inputs["body"], inputs["body"]["spin_rate"]
+    air = ascent._Air(body["id"])
+    ground = inputs["site"]["elevation"]
+    out = []
+    wide = inputs["vehicle"]["diameter_m"]
+    for i in range(1, len(s["t"])):
+        nose = nose_off is not None and s["t"][i - 1] < nose_off <= s["t"][i]
+        if s["stage"][i] == s["stage"][i - 1] and not nose:
+            continue
+        k: int | str = "nose" if nose else int(s["stage"][i - 1])
+        if nose:
+            area, mass = wide * wide * 1.6, 14.0 * 6 * wide * wide  # a light shell
+        else:
+            p = parts[int(k)]
+            many = p.get("each", 1)
+            area = 1.1 * wide**2 * 2.0 / max(1, many) ** 0.5  # falls sideways as often as not
+            mass = max(p["dry_kg"] / many, 1.0)
+        r, th, vr = s["height"][i] + ref, s["track"][i], s["up"][i]
+        vh = math.hypot(s["along"][i], s["across"][i])
+        t0, t, times, points = s["t"][i], 0.0, [], []
+        with_air = abs(spin) * math.cos(math.radians(inputs["site"]["latitude"]))
+        landed = False
+        while t < 1500:
+            angle = -spin * (t0 + t)
+            q = (math.cos(th) * u0 + math.sin(th) * d0) * r
+            points.append([q[0] * math.cos(angle) - q[1] * math.sin(angle), q[0] * math.sin(angle) + q[1] * math.cos(angle), q[2]])
+            times.append(t)
+            if landed:
+                break
+            far = min(4.0, 1.0 + t / 60)  # seconds until the next point
+            steps = max(2, math.ceil(far / 0.5))
+            for _ in range(steps):
+                dt = far / steps
+                rho = float(air.at(np.array([r - ref]))[0][0])
+                wh = vh - with_air * r * (s["along"][i] / vh if vh > 1 else 1.0)
+                v = math.hypot(vr, wh)
+                b = min(0.5 * rho * v * area / mass, 0.9 / dt)
+                vr += (-body["gm"] / r**2 + vh * vh / r - b * vr) * dt
+                vh += (-vr * vh / r - b * wh) * dt
+                r += vr * dt
+                th += vh / r * dt
+                t += dt
+                if r - ref <= ground:
+                    r, landed = ref + ground, True
+                    break
+        out.append({"part": k, "t0": t0, "t": np.round(times, 2).tolist(), "path_fixed": np.round(points, 1).tolist(), "lands": landed})
     return out
 
 

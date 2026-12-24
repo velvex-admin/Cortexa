@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, build, fly, plan, workshop, settings, limits.
+ * Parts can run side by side against one server: explore, build, fly, plan, workshop, works, settings, limits.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -164,6 +164,60 @@ const parts = {
     say("branched it into a separate design");
     await p.getByLabel("Close the workshop").click();
     await p.locator(".design").filter({ hasText: `Tower ${mark}` }).first().waitFor();
+  },
+  async works({ p, say }) {
+    await p.locator(".rail button").nth(1).click();
+    await p.locator(".gate").click();
+    await p.locator(".works .reach li").first().waitFor({ timeout: 20000 });
+    const orbit = () => p.locator(".works .reach li em").first().innerText();
+    const plain = await orbit();
+    await p.getByRole("button", { name: "Solid", exact: true }).click();
+    await p.waitForFunction((was) => document.querySelector(".works .reach li em").textContent !== was, plain, { timeout: 15000 });
+    assert.ok(parseFloat(await orbit()) > parseFloat(plain), "boosters lift more");
+    say(`boosters lift ${await orbit()} instead of ${plain}`);
+    await p.getByRole("button", { name: "Another stage on top" }).click();
+    await p.locator("section[aria-label='Stage 3']").waitFor();
+    await p.getByRole("button", { name: "Take stage 3 away" }).click();
+    // an engine of one's own, tried on the stand
+    await p.getByRole("tab", { name: "Engines" }).click();
+    await p.getByLabel("Name").fill(`Try ${mark}`);
+    await p.getByRole("button", { name: "Keep as a new engine" }).click();
+    await p.locator(".shelf li").filter({ hasText: `Try ${mark}` }).waitFor({ timeout: 15000 });
+    await p.getByRole("button", { name: /Burn it/ }).click();
+    await p.locator(".burning").waitFor({ timeout: 25000 });
+    await p.locator(".works [role=status]").waitFor({ timeout: 30000 });
+    say(`burnt it: ${await p.locator(".works [role=status]").innerText()}`);
+    await p.getByRole("tab", { name: "Rocket" }).click();
+    await p.locator(".works .rename button").click();
+    await p.locator(".works .rename-field").fill(`Rocket ${mark}`);
+    await p.keyboard.press("Enter");
+    await p.getByRole("button", { name: "Save a version" }).click();
+    await p.locator(".works header .muted").filter({ hasText: "Version 1" }).waitFor({ timeout: 40000 });
+    say("saved it");
+    // fly it with something that stays up there
+    await p.getByRole("button", { name: "Launch it" }).click();
+    await p.locator(".panel h2").filter({ hasText: "Launch" }).waitFor({ timeout: 15000 });
+    await p.locator(".panel label.field").filter({ hasText: /^From/ }).locator("select").selectOption({ label: "Cape Canaveral, Earth" });
+    await p.locator(".panel label.field").filter({ hasText: /^Cargo/ }).locator("select").selectOption({ index: 1 });
+    await p.getByText("Things can go wrong").click();
+    await p.getByRole("button", { name: "Launch", exact: true }).click();
+    await p.locator(".flight").waitFor({ timeout: 60000 });
+    await p.waitForFunction(() => cortexa.engine.player?.ready, null, { timeout: 30000 });
+    const parts = await p.evaluate(() => { const f = cortexa.game().flight.show.file; return f.dropped.map((d) => d.part); });
+    assert.deepEqual(parts, [0, 1, "nose"]);
+    await p.evaluate(() => { const g = cortexa.game(); cortexa.engine.clock.set(g.flight.show.liftoff + g.flight.show.file.dropped[0].t0 + 4); cortexa.engine.wake(4); });
+    await p.waitForFunction(() => cortexa.engine.player.pieces.filter((x) => x.group.visible).length === 2, null, { timeout: 10000 });
+    say("the boosters fell away");
+    await p.evaluate(() => { const g = cortexa.game(); const f = g.flight.show.file; cortexa.engine.clock.set(g.flight.show.liftoff + f.series.t.at(-1) + f.coast_seconds + 300); });
+    await p.getByLabel("Leave the flight").click();
+    await p.locator(".rail button").first().click();
+    await p.locator(".list .link").filter({ hasText: "Satellite" }).first().click();
+    await p.locator(".card .over").filter({ hasText: "In orbit around Earth" }).waitFor({ timeout: 15000 });
+    await p.waitForFunction(() => cortexa.engine.fleet.near && cortexa.engine.probe.status.following, null, { timeout: 30000 });
+    say("flew beside the satellite");
+    await p.locator(".rail button").nth(2).click();
+    await p.locator(".feats li.done").filter({ hasText: "Orbit with a rocket of your own" }).waitFor({ timeout: 15000 });
+    say("and it counts as done");
   },
   async settings({ p, say }) {
     await p.getByLabel("Settings").click();

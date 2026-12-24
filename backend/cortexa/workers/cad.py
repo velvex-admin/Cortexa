@@ -123,12 +123,17 @@ def _weight(mesh: tuple[np.ndarray, ...]) -> float:
     return float(np.sqrt(area / 4))
 
 
-def _groups(parts: list[tuple[str, str, Any]], size: float) -> dict[str, Any]:
+COMES_OFF = ("booster_", "nose_", "cargo_")  # parts of a rocket that leave it on the way
+
+
+def _groups(parts: list[tuple[str, str, Any]], size: float) -> dict[Any, Any]:
+    """Shapes of one look together, except that what comes off in flight is kept apart."""
     tolerance = max(0.002, min(0.05, size / 1500))
-    by: dict[str, list[Any]] = {}
+    by: dict[Any, list[Any]] = {}
     known: dict[int, Any] = {}
-    for _, look, s in parts:
-        by.setdefault(look, []).append(_mesh(s, tolerance, known))
+    for id, look, s in parts:
+        apart = next((c[:-1] for c in COMES_OFF if id.startswith(c)), None)
+        by.setdefault((look, apart) if apart else look, []).append(_mesh(s, tolerance, known))
     out = {}
     for look, ms in by.items():
         ms = sorted(((_weight(m), m) for m in ms), key=lambda x: -x[0])

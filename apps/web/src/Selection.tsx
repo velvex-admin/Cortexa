@@ -4,11 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Eye, Footprints, GitCompareArrows, Hammer, MapPin, Move, Rocket, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { attempt, beginPlacing, claim, demolish, goSite, refresh, release, rename, startBuilding, travel, visit, walk } from "./actions";
-import { type Fitness, type NamedPlace, type Report, type StructureRow, get, post, query } from "./api";
-import { distance, mass, num, place, span } from "./format";
+import { type Fitness, type NamedPlace, type Report, type StructureRow, get, patch, post, query } from "./api";
+import { distance, mass, num, place, span, speed, toDate } from "./format";
 import { type Selection as Sel, game, useGame } from "./store";
 import { Ask, Button, IconButton, Label, Rename, Row } from "./ui";
-import { SWATCH, type WorldInfo, useHoldings, useStructures, useWorlds } from "./worlds";
+import { SWATCH, type WorldInfo, useFleet, useHoldings, useStructures, useWorlds } from "./worlds";
 
 export function SelectionCard() {
   const selection = useGame((s) => s.selection);
@@ -47,7 +47,41 @@ function Body({ selection, ...tabs }: { selection: Sel } & TabProps) {
     case "place": return <Place place={selection.place} {...tabs} />;
     case "site": return <Site id={selection.id} {...tabs} />;
     case "structure": return <Structure id={selection.id} {...tabs} />;
+    case "craft": return <Craft id={selection.id} />;
   }
+}
+
+/** Something of the owner's that circles a world. */
+function Craft({ id }: { id: string }) {
+  const { data = [] } = useFleet();
+  const { data: worlds = [] } = useWorlds();
+  const c = data.find((x) => x.id === id);
+  const engine = useGame((s) => s.engine);
+  useEffect(() => () => engine?.chooseCraft(null), [engine, id]);
+  if (!c) return null;
+  const world = worlds.find((w) => w.id === c.body);
+  const change = (body: object): Promise<unknown> => attempt(async () => { await patch(`/fleet/${id}`, body); await refresh("fleet"); });
+  return (
+    <>
+      <p className="over">In orbit around {world?.name}</p>
+      <Rename value={c.name} onSave={(name) => void change({ name })} />
+      <dl>
+        <Row name="Height" label="Calculated">{distance(c.altitude_m)}</Row>
+        <Row name="Once around" label="Calculated">{span(c.period_s)}</Row>
+        <Row name="Speed" label="Calculated">{speed((2 * Math.PI * ((world?.radii[0] ?? 0) + c.altitude_m)) / c.period_s)}</Row>
+        {c.inclination_deg !== null ? <Row name="Tilt of the orbit">{num(c.inclination_deg, 1)}°</Row> : null}
+        <Row name="Weighs">{mass(c.payload_kg)}</Row>
+        <Row name="Up since">{toDate(c.since_et).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</Row>
+        <Row name="Brought by">{c.vehicle}, from {c.from}</Row>
+      </dl>
+      <div className="actions">
+        <Button kind="main" onClick={() => engine?.visitCraft(id)}>Fly beside it</Button>
+        <Button onClick={() => game().set({ mode: "test", open: true, testId: id })}>See its launch</Button>
+        <Button kind="quiet" onClick={() => void change({ retired: true }).then(() => { game().set({ selection: null }); game().say(`${c.name} is out of orbit. The record of its launch stays.`, "plain", { label: "Undo", run: () => void change({ retired: false }) }); })}>Take it out of orbit</Button>
+      </div>
+      <p className="muted">Its path is that of the launch, repeated. Small drifts over weeks and the last traces of air are left out.</p>
+    </>
+  );
 }
 
 function World({ id, tab, setTab }: { id: string } & TabProps) {

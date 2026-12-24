@@ -1,10 +1,10 @@
 # Cortexa: state of the project
 
-Updated 23 December 2026. Version 1.1.0.
+Updated 24 December 2026. Version 1.2.0.
 
 ## In one paragraph
 
-Version 1 is built and passes its tests in the development container, including a complete installation into an empty home folder, an update, and a deliberately broken update that rolled itself back. Version 1.0.0 runs on the owner's Chromebook and its look was praised. **Version 1.1.0, which draws far more, has not yet run there,** so its speed on that graphics chip is unproven, as is a real USB drive.
+Version 1.1.0 runs on the owner's Chromebook. The owner called it a great upgrade, reported lag while looking around at Pad 39A, found Europa unrealistic, and asked for more realism and more features. **Version 1.2.0 answers that:** movement is drawn far more lightly, close pictures of Earth and the moons are sharper, icy worlds have relief and colour, and there is a rocket works with trials, failures and a fleet in orbit. **It has not yet run on the Chromebook,** so the cure for the lag is measured only in software drawing.
 
 ## What is in it
 
@@ -13,11 +13,12 @@ Version 1 is built and passes its tests in the development container, including 
 | 0 Foundations | Done. Installer, launcher, update with rollback, self-test, safety copies with a proof, portable drive |
 | A The solar system | Done. Sun, 8 planets, Pluto and 21 moons at their real positions from 2000 to 2050; real star map; eclipses, ring shadows; time control; photo mode |
 | B Real places | Done. pictures of Earth and the Moon to about 10 m per pixel, Mars to about 5 m, Venus by radar to 75 m; real heights for Earth and the Moon to about 30 m and for Mars to about 460 m; daily clouds; city lights; 25,376 official names; conditions at any spot. Air is drawn on Earth, Mars, Venus, Titan and Pluto, which is more than planned |
-| C Build | Done. Claiming, site reports, comparison; 15 ready-made structures; workshop with exact sizes, join and cut, repeats; versions, labels, branching, comparison; import of STEP, GLB, STL; export |
+| C Build | Done. Claiming, site reports, comparison; 18 ready-made structures; workshop with exact sizes, join and cut, repeats; versions, labels, branching, comparison; import of STEP, GLB, STL; export |
 | D Fly | Done. Launch from any site; journeys between worlds; missions as a board of linked cards; every attempt recorded and comparable |
 | E Push it | Done. Pressure-tank stress test (CalculiX); quality adapts itself to the machine; Chronicle with firsts |
 
 | R Realism (1.1.0) | Done. Scanned materials; all 15 structures rebuilt in detail, with an offer to renew standing ones; near ground with stones, plants, roads and craters; pictures that refine themselves when still; clouds with depth; fire and smoke; cinematic camera (D-67 to D-69) |
+| W Works (1.2.0) | Done. Smooth movement; aerial photographs of six countries; full maps of the moons and Galileo's close-ups of Europa; drawn relief and colour for sixteen worlds; rocket works with own engines, stages and boosters; trials and failures; reach; falling stages; own things in orbit; feats not done yet (D-70 to D-76) |
 
 ## Gates
 
@@ -42,23 +43,27 @@ Version 1 is built and passes its tests in the development container, including 
 - Flight and journey formulas reproduce 7 textbook examples. Stress: Lamé's cylinder within 0.6 %.
 - Acceptance list (blueprint 21.3): A6 was judged by eye on screenshots, not by automatic comparison. A20 needs the owner. The rest have automated tests.
 
+- Update from 1.1.0 to 1.2.0: see below (measured on an installed copy).
 - Update from 1.0.0 to 1.1.0 on an installed copy: 55 seconds here, self-test 7 of 7, all 20 standing structures renewed in place in about two minutes.
 - Version 1.1.0 found one more old fault while testing: after a direct jump to a very high place, such as the summit of Olympus Mons, the ground was not drawn. Corrected and tested.
 
 ## Known limits, stated plainly
 
 - **Close ground, stones, plants, roads, small craters, cloud shapes, fire and smoke are drawn,** not surveyed. The satellite picture, the heights and where the clouds are remain real.
-- **From a few hundred metres up, Earth's picture is still 10 m per pixel** and looks soft in the middle distance. Only finer pictures could change that.
-- **Version 1.1.0 needs more graphics power.** Drawn without a graphics chip, a moving picture near the ground takes 2 to 2.6 times as long as in 1.0.0 on "Balanced" and 1.6 times on "Light"; from orbit 1.2 times. Cortexa then drops extras and sharpness while moving, and there is a "Light" setting.
+- **Earth from a few hundred metres up** is sharp (0.6 to 2.4 m per pixel) in Switzerland, the Netherlands, Spain, France, Japan and the United States. Elsewhere the picture is still 10 m per pixel and looks soft; Vandenberg is one such gap.
+- **Speed on the Chromebook is not known.** Drawn without a graphics chip, a moving picture at Pad 39A takes a little over half the time of 1.1.0 at the first light level and a sixth at the lowest. A resting picture is as expensive as before.
 
 - **Rockets and structures are generic.** Their figures are realistic, but they are nobody's real product.
-- **Launch calculation is simplified:** one point flying a gravity turn through standard air, no wind, no engine failures, no structural loads in flight. It is good for comparing places and loads, not for real engineering.
+- **Launch calculation is simplified:** one point flying a gravity turn through standard air, no wind, no structural loads in flight. How often engines and tanks fail is a rule of the game.
+- **The rocket works estimate masses within about a quarter** and know nothing of bending, heating or landing. "Out of reach" means in one launch without refuelling and without help from other planets.
+- **Things in orbit repeat one orbit for ever.** Their orbits do not turn or sink, and they cannot dock, move or fall.
+- **The edges of Galileo's strips on Europa are visible.** Between them only the 500 m map exists; what is finer there is drawn.
 - **Titan:** no path to orbit is found from its surface, because its thick air needs a longer powered climb than Cortexa can plan. It answers "no path was found" and does not blame the rocket.
 - **Journeys** use the two-body method with real planet positions. Arrival is a burn into orbit; landing is not simulated.
 - **The stress test covers one shape only:** a cylinder with round ends under pressure.
 - **Weather is a long-term average,** not today's. Clouds are real pictures, one to three days old.
 - **Fine ground at walking height is drawn,** and labelled so. Settings can switch it off.
-- **Worlds with maps but no height data** (most moons, Mercury, Venus, Pluto) are smooth.
+- **Worlds with maps but no height data** (most moons, Mercury, Venus, Pluto) have flat ground. Their ridges and craters are light and shade, not hills to climb.
 - **Detail needs the internet** the first time a place is visited; afterwards it is kept. NASA's server for lunar and Martian heights is slow: the finest ground there can take a minute to arrive.
 - **The edge of the sea** follows survey data. Off some coasts small patches of water look dull instead of shining.
 - **Time runs from 2000 to 2050.** It stops there and says so.
@@ -66,10 +71,11 @@ Version 1 is built and passes its tests in the development container, including 
 
 ## For the owner to decide
 
-These decisions were taken while the owner was away and are marked "pending" in `docs/DECISIONS.md`: D-53, D-54, D-55, D-57, D-58, D-59 to D-66 (D-67 to D-69 follow from the owner's request for realism). All are reversible.
+These decisions were taken while the owner was away and are marked "pending" in `docs/DECISIONS.md`: D-53, D-54, D-55, D-57, D-58, D-59 to D-66 (D-67 to D-76 follow from the owner's requests). All are reversible.
 
 ## Next
 
-1. The owner installs it (gates G1, G5, G6) and reports how fast and how good it looks.
-2. Adjust quality levels to the measured speed.
+1. The owner installs 1.2.0, looks around at Pad 39A, and sends the report from Settings, Checks. It names the place, the light level and the sharpness reached.
+2. Adjust the light levels to the measured speed.
 3. Whatever the owner finds dull, confusing or missing.
+4. The large drive is not needed for any of this. When it comes: finer heights and pictures kept locally.

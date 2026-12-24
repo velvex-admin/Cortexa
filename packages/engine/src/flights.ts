@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { Model, pose } from "./builds";
 import { Globe } from "./globe";
 import { locate } from "./geo";
-import { Q4, V3, basis, clamp, conj, cross, dot, len, lerp, mix, mul, normal3, rotate, smooth, sub, unit } from "./math";
+import { Q4, V3, add, basis, clamp, conj, cross, dot, len, lerp, mix, mul, normal3, rotate, smooth, sub, unit } from "./math";
 import * as S from "./shaders";
 import { Track } from "./sky";
 
@@ -17,7 +17,14 @@ export interface FlightFile {
   orbit_path?: V3[];
   orbit_seconds?: number;
   falls_back?: boolean;
+  /** What was let go on the way: which part, when, and where it went. */
+  dropped?: { part: number | "nose"; t0: number; t: number[]; path_fixed: V3[]; lands: boolean }[];
+  nose_off_s?: number | null;
+  mishap?: { kind: "engine_out" | "explosion" | "breakup"; t: number; stage: number; left: number } | null;
 }
+
+/** One stage as the picture needs it: how far up the rocket it reaches, and what comes off with it. */
+export interface StageShow { top: number; boosters: number; ring: number; wide: number }
 
 export interface FlightShow {
   id: string;
@@ -27,8 +34,10 @@ export interface FlightShow {
   liftoff: number;
   url: string;
   file: FlightFile;
-  /** Heights (metres up the rocket) below which each spent stage has gone. */
-  stages?: number[];
+  stages?: StageShow[];
+  /** Width of the body without its boosters, and where the nose begins (metres). */
+  core?: number;
+  noseFrom?: number;
 }
 
 export interface FlightNow {
@@ -41,6 +50,20 @@ export interface FlightNow {
   downrange: number;
   stage: number;
   g: number;
+}
+
+/** Something that has left the rocket. */
+interface Piece {
+  group: THREE.Group;
+  drop: NonNullable<FlightFile["dropped"]>[number] | null;
+  /** Its middle, metres up the rocket; which way it is pushed off (rocket's own axes). */
+  middle: number;
+  away: [number, number];
+  /** What cuts it out of the whole, in the rocket's axes and in the picture's. */
+  local: THREE.Plane[];
+  planes: THREE.Plane[];
+  spin: number[];
+  nose?: V3;
 }
 
 const PUFFS = 260;
@@ -64,6 +87,9 @@ export class FlightPlayer {
   private size = new THREE.Vector3(4, 40, 4);
   private cut = new THREE.Plane();
   private ready = false;
+  private body: THREE.Group | null = null;
+  private pieces: Piece[] = [];
+  private jets: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] = [];
   /** In the world's own axes. */
   local: V3;
   now: FlightNow = { t: 0, phase: "waiting", height: 0, shown: 0, speed: 0, downrange: 0, stage: 0, g: 0 };
@@ -123,22 +149,145 @@ export class FlightPlayer {
   private dust: THREE.Color;
 
   wear(m: Model, copy: (m: THREE.Material) => THREE.Material): void {
-    const body = m.scene.clone(true);
-    body.traverse((o) => {
-      if (o instanceof THREE.Mesh) {
+    // one set of materials for each piece that can go its own way, because each is cut out of the whole by its own planes
+    const part = (planes: THREE.Plane[], keep: (belongs: string) => boolean): THREE.Group => {
+      const g = m.scene.clone(true);
+      const gone: THREE.Object3D[] = [];
+      g.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        if (!keep((o.geometry as THREE.BufferGeometry).userData.belongs ?? "")) return void gone.push(o);
         o.material = copy(o.material as THREE.Material);
-        (o.material as THREE.Material).clippingPlanes = [this.cut];
+        (o.material as THREE.Material).clippingPlanes = planes;
         (o.material as THREE.Material).side = THREE.DoubleSide;
-      }
-    });
+      });
+      gone.forEach((o) => o.removeFromParent());
+      return g;
+    };
+    this.body = part([this.cut], () => true);
     this.size = m.box.getSize(new THREE.Vector3());
-    this.rocket.add(body);
+    this.rocket.add(this.body);
+    const f = this.show.file;
+    const stages = this.show.stages ?? [];
+    const top = m.box.max.y;
+    const add = (o: Omit<Piece, "group" | "planes" | "spin"> & { local: THREE.Plane[]; keep: (b: string) => boolean }): void => {
+      const planes = o.local.map((p) => p.clone());
+      const group = new THREE.Group();
+      group.matrixAutoUpdate = false;
+      group.add(part(planes, o.keep));
+      group.visible = false;
+      this.group.add(group);
+      this.pieces.push({ ...o, group, planes, spin: [0.11 + 0.05 * this.pieces.length, 0.6 + this.pieces.length] });
+    };
+    const over = (y: number): THREE.Plane => new THREE.Plane(new THREE.Vector3(0, 1, 0), -y);
+    const under = (y: number): THREE.Plane => new THREE.Plane(new THREE.Vector3(0, -1, 0), y);
+    const nose = (b: string): boolean => b === "nose";
+    for (const d of f.dropped ?? []) {
+      if (d.part === "nose") {
+        for (const s of [1, -1]) add({ drop: d, middle: (top + (this.show.noseFrom ?? top * 0.8)) / 2, away: [s, 0], local: [new THREE.Plane(new THREE.Vector3(s, 0, 0), 0)], keep: nose });
+        continue;
+      }
+      const s = stages[d.part];
+      if (s?.boosters) {
+        for (let i = 0; i < s.boosters; i++) {
+          // a slice of the circle for each booster
+          const a = (i / s.boosters) * Math.PI * 2;
+          const h = Math.PI / s.boosters;
+          const side = (x: number, sign: number): THREE.Plane => new THREE.Plane(new THREE.Vector3(-Math.sin(x) * sign, 0, -Math.cos(x) * sign), 0);
+          add({ drop: d, middle: s.top * 0.4 || top * 0.3, away: [Math.cos(a), -Math.sin(a)], local: s.boosters === 2 ? [new THREE.Plane(new THREE.Vector3(Math.cos(a), 0, -Math.sin(a)), 0)] : [side(a - h, 1), side(a + h, -1)], keep: (b) => b === "booster" });
+        }
+        continue;
+      }
+      const low = d.part > 0 ? (stages[d.part - 1]?.top ?? 0) : 0;
+      const high = s?.top ?? 0;
+      if (high > low) add({ drop: d, middle: (low + high) / 2, away: [0, 0], local: [over(low), under(high)], keep: (b) => !b });
+    }
+    // a rocket that is lost comes apart along the way it would have fallen
+    if (f.mishap && f.mishap.kind !== "engine_out" && f.coast) {
+      const gone = Math.max(0, stages[(f.series.stage.at(-1) ?? 0) - 1]?.top ?? 0);
+      for (let i = 0; i < 4; i++) {
+        const y = [gone + ((top - gone) * i) / 4, gone + ((top - gone) * (i + 1)) / 4] as const;
+        add({ drop: null, middle: (y[0] + y[1]) / 2, away: [Math.cos(i * 2.4), Math.sin(i * 2.4)], local: [over(y[0]), under(y[1])], keep: () => true });
+      }
+    }
+    // a flame of its own for each booster
+    const first = stages[0];
+    if (first?.boosters && first.boosters <= 4)
+      for (let i = 0; i < first.boosters; i++) {
+        const j = new THREE.Mesh(this.plume.geometry, this.plume.material.clone());
+        j.material.uniforms.uNoise = this.plume.material.uniforms.uNoise!;
+        j.frustumCulled = false;
+        j.renderOrder = 40;
+        const a = (i / first.boosters) * Math.PI * 2;
+        j.position.set(Math.cos(a) * first.ring, 0.2, -Math.sin(a) * first.ring);
+        this.rocket.add(j);
+        this.jets.push(j);
+      }
     this.ready = true;
+  }
+
+  /** What has come off and what is falling apart. */
+  private shed(t: number, turnQ: Q4, turn: THREE.Matrix4, centre: V3): void {
+    const f = this.show.file;
+    for (const p of this.pieces) {
+      let at: V3;
+      let age: number;
+      if (p.drop) {
+        age = t - p.drop.t0;
+        const last = p.drop.t.at(-1)!;
+        p.group.visible = age >= 0 && age < last + (p.drop.lands ? 20 : 0);
+        if (!p.group.visible) continue;
+        const ts = p.drop.t;
+        let i = 0;
+        while (i < ts.length - 2 && ts[i + 1]! <= age) i++;
+        const k = clamp((age - ts[i]!) / Math.max(1e-6, ts[i + 1]! - ts[i]!), 0, 1);
+        at = mix(p.drop.path_fixed[i]!, p.drop.path_fixed[i + 1]!, k);
+      } else {
+        age = t - this.end;
+        p.group.visible = age >= 0 && age < (f.coast_seconds ?? 0);
+        if (!p.group.visible) continue;
+        at = rotate(conj(turnQ), this.sample(f.coast!, age / f.coast_seconds!).at);
+      }
+      // it leaves the way the rocket stood at that moment, then slowly turns over
+      p.nose ??= this.noseAt(p.drop ? p.drop.t0 : this.end);
+      const nose = p.nose;
+      const right = unit(cross(Math.abs(nose[2]) > 0.95 ? [1, 0, 0] : [0, 0, 1], nose));
+      pose(p.group, turn, centre, at, basis(right, nose, cross(right, nose)));
+      const slip = Math.min(age * (p.drop ? 1.6 : 7), 400) + (p.drop ? 0 : 1.5);
+      const roll = smooth(0.4, 6, age) * age * p.spin[0]! * (p.drop ? 0.55 : 2.2);
+      const own = new THREE.Matrix4().makeTranslation(p.away[0] * slip, p.middle - (p.drop && !p.away[0] && !p.away[1] ? Math.min(age * 2.2, 60) : 0), p.away[1] * slip)
+        .multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(roll, 0, roll * p.spin[1]!)))
+        .multiply(new THREE.Matrix4().makeTranslation(0, -p.middle, 0));
+      p.group.matrix.multiply(own);
+      p.group.updateMatrixWorld(true);
+      p.planes.forEach((w, i) => w.copy(p.local[i]!).applyMatrix4(p.group.matrixWorld));
+    }
+  }
+
+  private noseAt(t: number): V3 {
+    const s = this.show.file.series;
+    const f = this.show.file.path_fixed;
+    let i = Math.max(0, s.t.findIndex((x) => x >= t));
+    if (s.t.at(-1)! < t) i = s.t.length - 1;
+    const j = Math.max(0, i - 1);
+    const up = normal3(f[i]!);
+    const dir = unit(sub(f[i]!, f[j === i ? i : j]!));
+    const flat = sub(dir, mul(up, dot(dir, up)));
+    const along = len(flat) > 1e-6 ? unit(flat) : up;
+    const p = (s.pitch[i]! * Math.PI) / 180;
+    return unit([up[0] * Math.sin(p) + along[0] * Math.cos(p), up[1] * Math.sin(p) + along[1] * Math.cos(p), up[2] * Math.sin(p) + along[2] * Math.cos(p)]);
   }
 
   /** Half the width of the rocket, as the flame sees it. */
   get width(): number {
-    return Math.max(1, (this.size.x + this.size.z) / 4);
+    return Math.max(1, this.wide());
+  }
+
+  /** Half the width of what is flying now. */
+  private wide(): number {
+    const core = this.show.core;
+    const s = this.show.stages?.[this.now.stage];
+    if (!core) return (this.size.x + this.size.z) / 4;
+    return s?.boosters && !this.jets.length ? s.ring + s.wide / 2 : core / 2;
   }
 
   get height(): number {
@@ -232,12 +381,19 @@ export class FlightPlayer {
     const right = unit(cross(Math.abs(nose[2]) > 0.95 ? [1, 0, 0] : [0, 0, 1], nose));
     pose(this.rocket, turn, centre, this.local, basis(right, nose, cross(right, nose)));
     this.rocket.updateMatrixWorld(true);
-    this.rocket.visible = this.ready && !(n.phase === "down" && f.falls_back);
-    const gone = n.stage > 0 ? (this.show.stages?.[n.stage - 1] ?? 0) : 0;
+    const lost = !!f.mishap && f.mishap.kind !== "engine_out" && t >= this.end;
+    this.rocket.visible = this.ready && !lost && !(n.phase === "down" && f.falls_back);
+    const gone = n.stage > 0 ? (this.show.stages?.[n.stage - 1]?.top ?? 0) : 0;
+    this.body?.traverse((o) => {
+      const b = o instanceof THREE.Mesh ? (o.geometry as THREE.BufferGeometry).userData.belongs : null;
+      if (b === "booster") o.visible = !(this.show.stages?.[0]?.boosters && n.stage > 0);
+      if (b === "nose") o.visible = f.nose_off_s === undefined || f.nose_off_s === null || t < f.nose_off_s;
+    });
+    if (this.ready) this.shed(t, turnQ, turn, centre);
     this.cut.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, gone > 0 ? gone : -9999, 0)).applyMatrix4(this.rocket.matrixWorld);
     const airless = this.airless;
     const thin = airless ? 1 : smooth(4e3, 60e3, n.height);
-    const w = Math.max(1, (this.size.x + this.size.z) / 4);
+    const w = Math.max(1, this.wide());
     const wide = w * lerp(1.7, 7, thin);
     const long = w * lerp(17, 26, thin) * (0.96 + 0.04 * Math.sin(time * 31));
     this.plume.position.y = gone + 0.2;
@@ -256,8 +412,42 @@ export class FlightPlayer {
       this.plume.updateMatrixWorld(true);
       u.uEyeAt!.value.set(0, 0, 0).applyMatrix4(this.back.copy(this.plume.matrixWorld).invert());
     }
+    this.jets.forEach((j, i) => {
+      const s = this.show.stages![0]!;
+      j.visible = this.plume.visible && n.stage === 0;
+      if (!j.visible) return;
+      const k = Math.max(0.6, s.wide / 2);
+      const wide2 = k * lerp(1.7, 7, thin);
+      const long2 = k * lerp(19, 28, thin);
+      j.scale.set(wide2, long2, wide2);
+      j.updateMatrixWorld(true);
+      const v = j.material.uniforms;
+      for (const name of ["uTime", "uShow", "uThin"] as const) v[name]!.value = u[name]!.value;
+      v.uSeed!.value = seed + i * 0.37;
+      v.uSize!.value.set(wide2, long2);
+      v.uGround!.value = t < this.end && upright > 0.5 ? Math.max(0.02, (above + 0.6) / long2 / upright) : 9;
+      v.uEyeAt!.value.set(0, 0, 0).applyMatrix4(this.back.copy(j.matrixWorld).invert());
+    });
+    // a rocket that is torn apart: a ball of fire that burns out within seconds
+    const burst = lost ? Math.exp(-(t - this.end) * 0.8) * smooth(0, 0.12, t - this.end) : 0;
+    if (burst > 0.01) {
+      const big = w * (16 + 26 * (1 - burst));
+      this.rocket.visible = true;
+      if (this.body) this.body.visible = false;
+      this.plume.visible = true;
+      this.plume.position.y = big * 0.6 + this.size.y * 0.3;
+      this.plume.scale.set(big, big * 1.2, big);
+      this.plume.updateMatrixWorld(true);
+      u.uShow!.value = burst * 2.4;
+      u.uThin!.value = 0.12;
+      u.uSize!.value.set(big, big * 1.2);
+      u.uGround!.value = 9;
+      u.uEyeAt!.value.set(0, 0, 0).applyMatrix4(this.back.copy(this.plume.matrixWorld).invert());
+      burning = burst * 9;
+    } else if (this.body) this.body.visible = true;
     this.blaze = burning * (1 - 0.6 * thin) * (0.93 + 0.07 * Math.sin(time * 47) * Math.sin(time * 19));
     this.blazeAt = sub(this.local, mul(nose, Math.min(long * 0.22, above * 0.7) - gone));
+    if (lost) this.blazeAt = f.path_fixed.at(-1)!;
     this.lamp.position.y = gone - Math.min(long * 0.2, above * 0.6) - 0.5;
     this.lamp.intensity = this.blaze * w * w * 900;
     // paths
@@ -285,9 +475,16 @@ export class FlightPlayer {
     m.setPosition(o.x + centre[0], o.y + centre[1], o.z + centre[2]);
     this.puffs.matrix.copy(m);
     this.puffs.matrixWorldNeedsUpdate = true;
-    this.puffs.visible = t > -3 && t < 300;
+    const lost = f.mishap && f.mishap.kind !== "engine_out" ? t - this.end : -1;
+    this.puffs.visible = (t > -3 && t < 300) || (lost >= 0 && lost < 16);
     if (!this.puffs.visible) return;
-    const pad = this.airless ? PUFFS : PAD;
+    const pad = this.airless && lost < 0 ? PUFFS : PAD;
+    // the hot gas flies on with the wreck at first, then the air holds it back
+    const last = f.path_fixed.at(-1)!;
+    const drift = this.airless ? 1 : (1 - Math.exp(-0.12 * lost)) / Math.max(1e-3, 0.12 * lost);
+    const burst = lost >= 0 ? add(sub(last, start), mul(add(sub(this.local, last), mul(this.noseAt(this.end), this.size.y * 0.42)), drift)) : null;
+    const body = Math.max(w, this.size.y * 0.075);
+    if (burst) this.blazeAt = add(burst, start);
     for (let i = 0; i < PUFFS; i++) {
       let p: V3 = [0, 0, 0];
       let size = 0;
@@ -304,6 +501,15 @@ export class FlightPlayer {
           size = w * (this.airless ? 1.5 + age * 1.6 : 2.6 + 7 * (1 - Math.exp(-age * 0.4)) + age * 0.18);
           show = this.airless ? 0.35 * smooth(0, 0.4, age) * smooth(5, 1, age) : 0.78 * smooth(0, 0.7, age) * smooth(52, 16, age);
         }
+      } else if (burst) {
+        // the cloud of a rocket that burst: thrown out at once, then hanging in the air
+        const a = at(i) * Math.PI * 2;
+        const z = at(i + 300) * 2 - 1;
+        const far = body * (1.5 + 13 * (1 - Math.exp(-lost * 1.5)) + (this.airless ? lost * 9 : 0)) * (0.25 + 0.75 * at(i + 600));
+        const flat = Math.sqrt(1 - z * z);
+        p = add(burst, [e[0] * Math.cos(a) * flat * far + n[0] * Math.sin(a) * flat * far + up[0] * z * far, e[1] * Math.cos(a) * flat * far + n[1] * Math.sin(a) * flat * far + up[1] * z * far, e[2] * Math.cos(a) * flat * far + n[2] * Math.sin(a) * flat * far + up[2] * z * far]);
+        size = body * (1.6 + 4.5 * (1 - Math.exp(-lost * 1.1)) + lost * 0.25);
+        show = 0.9 * smooth(0, 0.12, lost) * smooth(this.airless ? 3 : 15, this.airless ? 0.3 : 4, lost);
       } else {
         const k = (i - pad) / (PUFFS - pad);
         const born = 0.5 + k * 48;
@@ -355,6 +561,7 @@ export class FlightPlayer {
     this.plume.geometry.dispose();
     this.plume.material.dispose();
     this.lamp.dispose();
+    this.jets.forEach((j) => j.material.dispose());
     this.puffs.geometry.dispose();
     this.puffs.material.dispose();
     this.group.removeFromParent();

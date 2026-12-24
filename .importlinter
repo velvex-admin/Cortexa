@@ -12,7 +12,7 @@ layers =
     cortexa.api
     cortexa.seeds
     cortexa.missions | cortexa.simulation | cortexa.geometry
-    cortexa.experiments | cortexa.environment
+    cortexa.experiments | cortexa.environment | cortexa.rocketry
     cortexa.astro | cortexa.registry
     cortexa.data
     cortexa.core

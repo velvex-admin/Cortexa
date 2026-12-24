@@ -14,6 +14,7 @@ from cortexa.experiments import records
 from cortexa.registry import assets, projects
 from cortexa.registry.db import Database, Tx
 from cortexa.registry.store import BlobStore
+from cortexa.simulation import trials
 from cortexa.simulation.flight.ascent import Rocket
 from cortexa.simulation.flight.run import low_orbit
 from cortexa.simulation.jobs import Kind, Supervisor, python_worker
@@ -24,7 +25,7 @@ LAUNCH_ASSUMPTIONS = [
     "Drag follows a generic curve for slender rockets.",
     "Engines run at full power until a stage is empty.",
 ]
-LAUNCH_LIMITS = ["Steering errors, structure, heating and engine failures are not considered.",
+LAUNCH_LIMITS = ["Steering errors and heating are not considered. Engines and tanks can fail only in rockets from your own works, and how often is a rule of this game.",
                  "Results are for play and comparison, not for real launches."]
 JOURNEY_ASSUMPTIONS = [
     "Both ends are low circular orbits; launch and landing are separate.",
@@ -57,12 +58,19 @@ class Flights:
     # -- launches -----------------------------------------------------------------
     def launch(self, *, site_id: str, version_id: str, et: float, payload_kg: float | None = None,
                altitude_m: float | None = None, inclination_deg: float | None = None, parent_id: str | None = None,
-               mission_id: str | None = None) -> str:
+               mission_id: str | None = None, luck: bool | None = None, cargo_version_id: str | None = None) -> str:
         with self.db.begin() as tx:
             site = tx.need("site", site_id)
             v = tx.need("asset_version", version_id)
             facts = v["properties"].get("facts", {})
             lock = {"vehicle": version_lock(tx, version_id)}
+            # only what the owner has made in the rocket works can fail; ready-made rockets count as proven
+            luck = bool(facts.get("own_works")) if luck is None else luck and bool(facts.get("own_works"))
+            mishap = trials.draw(tx, facts) if luck and facts.get("stages") else None
+            if cargo_version_id:
+                lock["cargo"] = version_lock(tx, cargo_version_id)
+                aboard = tx.need("asset_version", cargo_version_id)["properties"].get("facts", {}).get("mass_kg")
+                payload_kg = float(aboard) if aboard else payload_kg
         if not facts.get("stages"):
             raise CortexaError("That design has no engine figures, so it cannot fly.")
         Rocket.from_facts(facts, payload_kg)  # checks the figures are all there
@@ -75,13 +83,14 @@ class Flights:
         }
         setup = {"et": et, "utc": self.astro.utc(et),
                  "payload_kg": facts["payload_kg"] if payload_kg is None else payload_kg,
-                 "altitude_m": altitude_m or low_orbit(body, c["equatorial_radius"])[1], "inclination_deg": inclination_deg}
+                 "altitude_m": altitude_m or low_orbit(body, c["equatorial_radius"])[1], "inclination_deg": inclination_deg,
+                 "luck": luck, "mishap": mishap}
         inputs = {
             "kind": "launch", "body": {"id": body, **c}, "vehicle": facts, "rotation": self.astro.rotation(body, et).tolist(),
             "site": {"latitude": site["latitude"], "longitude": site["longitude"], "elevation": site["elevation"] or 0.0},
-            "payload_kg": setup["payload_kg"], "altitude_m": setup["altitude_m"], "inclination_deg": inclination_deg,
+            "payload_kg": setup["payload_kg"], "altitude_m": setup["altitude_m"], "inclination_deg": inclination_deg, "mishap": mishap,
             "record": {"lock": lock, "setup": setup, "parent_id": parent_id, "mission_id": mission_id,
-                       "body_name": self.astro.body(body).name},
+                       "body_name": self.astro.body(body).name, "facts": {k: facts.get(k) for k in ("own_works", "body_key", "breaks", "stages")}},
         }
         return self.jobs.submit("launch", f"{lock['vehicle']['name']} from {site['name']}", inputs, project_id=site["project_id"])
 
@@ -151,11 +160,14 @@ class Flights:
             summary = (f"Reaches a {km:.0f} km orbit with {f['margin']:,.0f} m/s to spare" if f["reached"]
                        else "No path was found, although the rocket still had propellant. That is a limit of this calculation, not of the rocket"
                        if f.get("gave_up") else f"Falls short of orbit by about {-f['margin']:,.0f} m/s")
+            if m := f.get("mishap"):
+                summary = _tell(m, rec["setup"]["mishap"]["why"], rec["facts"]["stages"], f["reached"], summary)
         body = rec["lock"]["site"]["body"]
         early = (f.get("steering") or {}).get("first_stage_burnt")
         notes = [f"The first stage was let go with {(1 - early) * 100:.0f}% of its propellant unused; burning it all would have thrown the rocket too high."] if early else []
         return records.create(
-            tx, **common, warnings=notes, metrics={"headline": head, "orbit": f.get("orbit"), "steering": f.get("steering")},
+            tx, **common, warnings=notes, metrics={"headline": head, "orbit": f.get("orbit"), "steering": f.get("steering"), "mishap": f.get("mishap"),
+                                                   **({"learned": trials.learned(rec["facts"], rec["setup"].get("mishap"))} if rec["facts"].get("own_works") and not f["impossible"] else {})},
             outcome="within_limits" if f["reached"] else "not_converged" if f.get("gave_up") else "exceeds_limit", summary=summary,
             files=self._attach(tx, "flight.json", f),
             event=("flight.flown", {"body": body, "body_name": rec["body_name"], "site": rec["lock"]["site"]["name"],
@@ -193,12 +205,24 @@ class Flights:
             return self.launch(site_id=overrides.get("site_id") or e["site_id"], version_id=version, et=overrides.get("et") or s["et"],
                                payload_kg=overrides.get("payload_kg", s["payload_kg"]), altitude_m=overrides.get("altitude_m", s["altitude_m"]),
                                inclination_deg=overrides.get("inclination_deg", s["inclination_deg"]), parent_id=experiment_id,
-                               mission_id=e["mission_id"])
+                               mission_id=e["mission_id"], luck=s.get("luck"), cargo_version_id=(e["lock"].get("cargo") or {}).get("version_id"))
         if e["kind"] == "journey":
             return self.journey(project_id=e["project_id"], origin=s["origin"], target=s["target"],
                                 earliest_et=overrides.get("et") or s["earliest_et"], version_id=version,
                                 payload_kg=(s["ship"] or {}).get("payload_kg"), parent_id=experiment_id, mission_id=e["mission_id"])
         raise CortexaError("This kind of test is repeated from its own page.")
+
+
+def _tell(m: dict[str, Any], why: str, stages: list[dict[str, Any]], reached: bool, otherwise: str) -> str:
+    """What happened, in one breath."""
+    name = stages[m["stage"]].get("name", "The rocket")
+    at = f"{m['t']:.0f} s after lift-off"
+    if m["kind"] == "breakup":
+        return f"Lost {at}, where the push was hardest. {why}"
+    if m["kind"] == "explosion":
+        return f"Lost {at}. {name}: {why[0].lower()}{why[1:]}"
+    rest = "no engine was left" if not m["left"] else "one engine was left" if m["left"] == 1 else f"{m['left']} engines carried on"
+    return f"{name} lost an engine {at} ({why[0].lower()}{why[1:]}); {rest}. {otherwise}"
 
 
 def day(iso: str) -> str:

@@ -125,6 +125,20 @@ class Designs:
                 assets.save_draft(tx, a["id"], {**r, "derived_from": derived}, None)
         return a
 
+    def put(self, *, project_id: str, asset_id: str | None, name: str, kind: str, recipe: dict[str, Any], message: str = "") -> dict[str, Any]:
+        """Save a finished recipe as a new design, or as the next version of one."""
+        built = self.build(recipe)
+        with self.db.begin() as tx:
+            if asset_id:
+                last = assets.latest(tx, tx.need("asset", asset_id)["id"])
+                if name.strip():
+                    tx.update("asset", asset_id, name=name.strip())
+            else:
+                asset_id = assets.create(tx, name=name.strip() or "My rocket", kind=kind, origin="owner", project_id=project_id, source="the rocket works")["id"]
+                last = None
+            v = self._commit(tx, asset_id, recipe, built, parent_id=last["id"] if last else None, message=message)
+            return tx.need("asset_version", v["id"])
+
     def save_version(self, asset_id: str, message: str = "") -> dict[str, Any]:
         with self.db.begin() as tx:
             d = tx.get("asset_draft", asset_id)

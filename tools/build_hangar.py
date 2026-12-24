@@ -783,10 +783,113 @@ def space_tug() -> list[F]:
     ]
 
 
+def _sized(*v: float) -> tuple[Any, ...]:
+    """Lengths that grow with the size slider."""
+    return tuple(f"{round(x, 4)}*size" if x else 0 for x in v)
+
+
+def satellite() -> list[F]:
+    q = _sized
+    wing = [
+        *(s("box", q(1.9, 2.3, 0.05, 0), q(0, side * (2.55 + 2.42 * k), 2.55), "solar") for side in (-1, 1) for k in range(3)),
+        *(s("box", q(1.96, 0.06, 0.09, 0), q(0, side * (1.36 + 2.42 * k), 2.53), "brushed") for side in (-1, 1) for k in range(4)),
+        *(s("cylinder", q(0.05, 1.2), q(0, side * 0.9 if side > 0 else side * 0.9 - 1.2, 2.55), "brushed", (-90, 0, 0)) for side in (-1, 1)),
+    ]
+    return [
+        s("box", q(1.9, 1.8, 2.5, 0.05), q(0, 0, 1.3), "foil"),
+        *wing,
+        s("box", q(0.06, 1.5, 2.1, 0), q(0.98, 0, 1.5), "white"),
+        s("box", q(0.06, 1.5, 2.1, 0), q(-0.98, 0, 1.5), "silver"),
+        s("cylinder", q(0.55, 0.35), q(0, 0, 0.98), "brushed"),
+        s("bell", q(0.3, 0.09, 0.62), q(0, 0, 0.36), "dark"),
+        s("cylinder", q(0.08, 0.45), q(0.35, 0, 3.8), "brushed"),
+        s("dish", q(0.95, 0.28), q(0.35, 0, 4.2), "white"),
+        s("cylinder", q(0.02, 0.62), q(0.35, 0, 4.25), "steel"),
+        s("cylinder", q(0.07, 0.1), q(0.35, 0, 4.85), "gold"),
+        s("dish", q(0.45, 0.14), q(1.25, -0.5, 2.6), "white", (0, 90, 0)),
+        s("cylinder", q(0.03, 0.3), q(0.95, -0.5, 2.6), "steel", (0, 90, 0)),
+        s("cylinder", q(0.14, 0.42), q(-0.55, 0.5, 3.8), "black"),
+        s("cylinder", q(0.12, 0.36), q(-0.55, 0.1, 3.8), "black", (0, 20, 0)),
+        s("cylinder", q(0.02, 1.9), q(-0.6, -0.6, 3.8), "steel"),
+        s("cylinder", q(0.02, 1.4), q(-0.75, -0.7, 3.8), "steel", (15, -20, 0)),
+        *(s("bell", q(0.07, 0.025, 0.14), q(0.9 * x, 0.85 * y, 1.18), "dark") for x in (-1, 1) for y in (-1, 1)),
+        s("box", q(0.5, 0.4, 0.3, 0.03), q(0.2, 0.93, 1.6), "dark"),
+        s("box", q(0.35, 0.3, 0.5, 0.03), q(-0.5, 0.93, 2.9), "quilt"),
+        s("box", q(0.4, 0.3, 0.7, 0.03), q(0.4, -0.93, 1.7), "quilt"),
+    ]
+
+
+def space_telescope() -> list[F]:
+    q = _sized
+    return [
+        s("cylinder", q(2.15, 3.6), q(0, 0, 0.4), "silver"),
+        s("cylinder", q(1.55, 7.2), q(0, 0, 4.0), "silver"),
+        s("cone", q(2.15, 1.55, 0.6), q(0, 0, 4.0), "quilt"),
+        s("cylinder", q(1.4, 0.05), q(0, 0, 11.18), "black"),
+        s("torus", q(1.52, 0.06), q(0, 0, 11.1), "brushed"),
+        s("cylinder", q(1.55, 0.08), q(-2.28, 0, 12.55), "foil", (0, 62, 0)),
+        s("box", q(0.3, 0.6, 0.2, 0), q(-1.6, 0, 11.1), "steel"),
+        *(s("torus", q(1.545, 0.03), q(0, 0, 4.9 + 1.0 * k), "brushed") for k in range(6)),
+        *(s("torus", q(2.14, 0.035), q(0, 0, 0.9 + 0.75 * k), "brushed") for k in range(4)),
+        s("box", q(0.24, 1.0, 2.0, 0.04), q(2.1, 0, 1.0), "quilt", rep=ring(8)),
+        *(s("cylinder", q(0.07, 2.2), q(0, 1.4 if side > 0 else -3.6, 6.6), "brushed", (-90, 0, 0)) for side in (-1, 1)),
+        *(s("box", q(2.4, 2.45, 0.05, 0), q(x, side * 4.9, 6.6), "solar") for side in (-1, 1) for x in (-2.5, 0, 2.5)),
+        *(s("box", q(7.4, 0.08, 0.1, 0), q(0, side * y, 6.58), "brushed") for side in (-1, 1) for y in (3.64, 6.16)),
+        *(s("cylinder", q(0.05, 3.2), q(side * 1.5, 0, 5.2), "brushed", (0, side * 60, 0)) for side in (-1, 1)),
+        *(s("dish", q(0.65, 0.18), q(side * 4.3, 0, 6.8), "white", (0, side * 20, 0)) for side in (-1, 1)),
+        s("box", q(0.05, 1.6, 0.05, 0), q(1.6, 0, 8.0), "yellow", rep=row(5, 0, 0, "0.55*size")),
+        s("cylinder", q(0.5, 0.4), q(0, 0, 0), "dark"),
+        s("cylinder", q(0.3, 0.9), q(1.55, 1.55, 3.4), "black", (0, 0, 45)),
+        s("cylinder", q(0.3, 0.9), q(-1.55, 1.55, 3.4), "black"),
+    ]
+
+
+def space_station() -> list[F]:
+    q = _sized
+    z = 11.0
+    along = (0, 90, 0)
+
+    def room(x: float, long: float, r: float, y: float = 0.0, up: float = 0.0, look: str = "white") -> list[F]:
+        return [s("cylinder", q(r, long), q(x, y, z + up), look, along),
+                s("cone", q(r, r * 0.55, r * 0.5), q(x + long, y, z + up), "quilt", along),
+                s("cone", q(r, r * 0.55, r * 0.5), q(x, y, z + up), "quilt", (0, -90, 0)),
+                *(s("torus", q(r, 0.05), q(x + long * k / 5, y, z + up), "brushed", along) for k in range(1, 5)),
+                s("box", q(long * 0.9, 0.16, 0.12, 0), q(x + long * 0.5, y, z + up + r), "yellow"),
+                s("box", q(long * 0.8, 0.5, 0.1, 0), q(x + long * 0.5, y + r * 0.72, z + up + r * 0.66), "grey")]
+
+    wings: list[F] = []
+    for side in (-1, 1):
+        for y in (14.0, 25.0):
+            for x in (-1, 1):
+                wings += [s("box", q(15.0, 4.2, 0.06, 0), q(x * 10.4, side * y, z + 4.2), "solar"),
+                          s("box", q(15.4, 0.14, 0.14, 0), q(x * 10.4, side * y, z + 4.24), "brushed"),
+                          s("box", q(0.2, 4.4, 0.16, 0), q(x * 17.9, side * y, z + 4.18), "brushed"),
+                          s("box", q(0.2, 4.4, 0.16, 0), q(x * 2.9, side * y, z + 4.18), "brushed")]
+            wings.append(s("cylinder", q(0.5, 1.6), q(0, side * y, z + 3.4), "brushed"))
+        wings += [s("box", q(0.1, 3.0, 8.4, 0), q(-2.4, side * 6.6, z - 5.6), "white"),
+                  s("box", q(0.14, 3.1, 0.14, 0), q(-2.4, side * 6.6, z - 4.2 + 0.0), "grey", rep=row(4, 0, 0, "2.0*size"))]
+    return [
+        *room(-11.5, 9.5, 2.1), *room(1.2, 8.5, 2.2), s("sphere", q(2.0,), q(-0.3, 0, z - 2.0), "white"),
+        *room(-10.0, 7.0, 1.9, 0, -4.6, "silver"), s("cylinder", q(1.0, 2.8), q(-3.2, 0, z - 4.6), "quilt"),
+        s("cylinder", q(1.1, 1.8), q(10.4, 0, z), "brushed", along), s("torus", q(1.05, 0.14), q(12.2, 0, z), "dark", along),
+        s("cylinder", q(1.0, 1.4), q(-13.9, 0, z), "brushed", along), s("torus", q(0.95, 0.14), q(-14.0, 0, z), "dark", along),
+        s("dome", q(1.25,), q(4.2, 0, z - 2.1), "glass", (180, 0, 0)), s("cylinder", q(1.35, 0.4), q(4.2, 0, z - 2.5), "brushed"),
+        s("cylinder", q(0.32, 0.06), q(5.6, 0, z + 2.18), "light"),
+        s("truss", q(2.2, 2.2, 58, 2.9, 0.11), q(0, 29, z + 3.4), "steel", (90, 0, 0)),
+        s("cylinder", q(0.7, 1.4), q(-0.3, 0, z + 1.7), "brushed"),
+        *wings,
+        s("cylinder", q(0.06, 2.4), q(-1.6, 3.0, z + 4.4), "steel"), s("dish", q(1.1, 0.3), q(-1.6, 3.0, z + 6.7), "white", (20, 15, 0)),
+        s("cylinder", q(0.16, 6.2), q(6.5, 1.6, z + 2.1), "white", (-35, 25, 0)), s("cylinder", q(0.14, 5.4), q(9.0, 4.9, z + 6.7), "white", (-120, 10, 0)),
+        s("sphere", q(0.3,), q(9.0, 4.9, z + 6.5), "grey"),
+        *(s("cylinder", q(0.55, 1.9), q(-6.5 + 3.4 * k, -2.3, z + 1.1), "foil", along) for k in range(2)),
+    ]
+
+
 ALL = {
     "launch-pad": launch_pad, "launch-tower": launch_tower, "two-stage-rocket": rocket, "landing-pad": landing_pad, "tank-farm": tank_farm,
     "hangar-building": hangar_building, "control-centre": control_centre, "antenna-dish": antenna_dish, "rover": rover, "solar-field": solar_field,
     "reactor": reactor, "habitat": habitat, "dome": dome, "cargo-lander": cargo_lander, "space-tug": space_tug,
+    "satellite": satellite, "space-telescope": space_telescope, "space-station": space_station,
 }
 
 

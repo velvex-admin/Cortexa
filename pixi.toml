@@ -4,7 +4,7 @@
 
 [workspace]
 name = "cortexa"
-version = "1.1.0"
+version = "1.2.0"
 description = "A private sandbox game set in the real solar system"
 channels = ["conda-forge"]
 platforms = ["linux-64"]

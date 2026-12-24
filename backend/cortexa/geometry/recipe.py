@@ -256,7 +256,8 @@ def script(recipe: dict[str, Any]) -> str:
         "", "parts = []  # (feature, look, solid)",
     ]
     for f in resolve(recipe):
-        ctor = _CTOR[f["type"]].format(**f["size"])
+        straight = f["type"] == "cone" and abs(f["size"]["radius"] - f["size"]["top_radius"]) < 1e-5  # the kernel refuses a cone that is none
+        ctor = _CTOR["cylinder" if straight else f["type"]].format(**f["size"])
         lines.append(f"shape = {ctor}")
         lines.append(f"copies = place(shape, {f['at']!r}, {f['turn']!r}, {f['repeat']!r})")
         if f["op"] == "add":

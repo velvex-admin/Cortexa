@@ -1,6 +1,6 @@
 /** One world's surface: a quadtree of tiles that refines where the camera looks (D-54). */
 
-import { tinged } from "./soils";
+import { FACES, TINGES, tinged } from "./soils";
 import * as THREE from "three";
 import { Shape, locate, normal, place } from "./geo";
 import { V3, clamp, len, sub } from "./math";
@@ -278,6 +278,8 @@ export class Globe {
   private frame = 0;
   private grids = new Map<number, { index: THREE.BufferAttribute; grid: THREE.BufferAttribute }>();
   readonly deepest: number;
+  /** Has it a drawn face, because nobody has measured its heights? */
+  readonly faced: boolean;
   shown: Node[] = [];
   /** Finest picture level drawn near the middle of the view, and whether it still sharpens. */
   settled = true;
@@ -295,6 +297,7 @@ export class Globe {
   ) {
     this.group.matrixAutoUpdate = false;
     const deepest = Math.ceil(Math.log2((Math.PI * shape.a) / 1400));
+    this.faced = surface.height < 0 && (id in FACES || id in TINGES);
     this.deepest = clamp(Math.max(surface.height + 1, deepest), 0, 17);
     this.shared = {
       uAxes: { value: new THREE.Vector3(1 / shape.a ** 2, 1 / shape.a ** 2, 1 / shape.b ** 2) },
@@ -349,6 +352,7 @@ export class Globe {
     const m = new THREE.ShaderMaterial({
       vertexShader: GROUND_VERT,
       fragmentShader: GROUND_FRAG,
+      defines: this.faced ? { FACED: "" } : {},
       lights: true,
       uniforms: {
         ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),

@@ -10,7 +10,8 @@ export type Selection =
   | { type: "ground"; body: string; lat: number; lon: number; height: number }
   | { type: "place"; place: NamedPlace }
   | { type: "site"; id: string }
-  | { type: "structure"; id: string };
+  | { type: "structure"; id: string }
+  | { type: "craft"; id: string };
 
 export interface Making {
   /** What is being placed: a Hangar item, a version of a design, or something already standing. */
@@ -37,10 +38,11 @@ interface Game {
   testId: string | null;
   missionId: string | null;
   workshop: string | null;
+  works: { id?: string } | null; // the rocket works, with the design that is open in it
   settings: string | null; // which page of the settings is open
   photo: boolean;
   compareSites: string[];
-  launch: { siteId?: string; version?: string; hangar?: string } | null;
+  launch: { siteId?: string; version?: string; hangar?: string; cargo?: string } | null;
   clock: { playing: boolean; rate: number };
   clouds: { day: string; exact: boolean } | null;
   toasts: Toast[];
@@ -53,7 +55,7 @@ let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
   engine: null, status: null, mode: "explore", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, missionId: null,
-  workshop: null, settings: null, photo: false, compareSites: [], launch: null, clock: { playing: true, rate: 1 }, clouds: null, toasts: [],
+  workshop: null, works: null, settings: null, photo: false, compareSites: [], launch: null, clock: { playing: true, rate: 1 }, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {
     const id = next++;

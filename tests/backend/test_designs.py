@@ -112,6 +112,6 @@ def test_every_shape_is_sound_and_counted_right(kind):
 
 def test_the_hangar_stays_within_the_limits():
     items = list((Path(__file__).resolve().parents[2] / "hangar").glob("*.json"))
-    assert len(items) == 15
+    assert len(items) == 18
     for f in items:
         assert recipe.resolve(json.loads(f.read_text())["recipe"])

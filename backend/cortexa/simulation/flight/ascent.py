@@ -28,6 +28,7 @@ import numpy as np
 from cortexa.environment import atmosphere
 from cortexa.simulation.flight.orbits import G0, Elements, circular_speed, rocket_equation
 
+
 SEPARATION = 3.0  # seconds without thrust between stages
 
 
@@ -38,6 +39,8 @@ class Stage:
     thrust_vac: float
     isp_vac: float
     thrust_sea: float = 0.0  # zero: same as in vacuum (an engine made for space)
+    pause: float = SEPARATION  # seconds without thrust after it
+    part: int = 0  # which stage of the real rocket this is: one stage can burn in several ways, one after the other
 
     @property
     def flow(self) -> float:
@@ -101,8 +104,8 @@ class Rocket:
     @staticmethod
     def from_facts(f: dict[str, Any], payload: float | None = None) -> Rocket:
         return Rocket(
-            tuple(Stage(s["dry_kg"], s["propellant_kg"], s["thrust_vac_n"], s["isp_vac_s"], s.get("thrust_sea_n") or 0.0)
-                  for s in f["stages"]),
+            tuple(Stage(s["dry_kg"], s["propellant_kg"], s["thrust_vac_n"], s["isp_vac_s"], s.get("thrust_sea_n") or 0.0,
+                        s.get("pause_s", SEPARATION), i) for i, s in enumerate(f["stages"])),
             f["payload_kg"] if payload is None else payload, f["diameter_m"], f.get("drag_factor", 1.0))
 
 
@@ -256,8 +259,8 @@ def _fly(rocket: Rocket, pad: Pad, air: _Air, target_r: float, azimuth: float, p
     phases: list[tuple[float, float, float, float]] = []
     for i, st in enumerate(rocket.stages):
         phases.append((st.burn, st.flow, st.thrust_vac, st.exit_area))
-        if i < last_index:
-            phases.append((SEPARATION, 0.0, 0.0, 0.0))
+        if i < last_index and st.pause:
+            phases.append((st.pause, 0.0, 0.0, 0.0))
     stage = 0
     for length, flow, thrust, exit_area in phases:
         steps = max(1, round(length / dt))

@@ -73,8 +73,8 @@ export interface SiteRow { id: string; project_id: string; name: string; body: s
 export interface Holdings { sites: number; structures: number; flights: number; worlds: Record<string, { sites: number; structures: number }>; places: SiteRow[] }
 export interface Facts {
   mass_kg?: number; mass_from?: string; payload_kg?: number; people?: number; living_volume_m3?: number; footprint_m?: [number, number]; height_m?: number;
-  panel_area_m2?: number; makes_kw?: number; max_slope_deg?: number; space_only?: number; capacity_kg?: number; diameter_m?: number;
-  stages?: { dry_kg: number; propellant_kg: number; thrust_vac_n: number; thrust_sea_n?: number; isp_vac_s: number; separates_at_m?: number }[];
+  own_works?: number; core_m?: number; nose_from_m?: number; panel_area_m2?: number; makes_kw?: number; max_slope_deg?: number; space_only?: number; capacity_kg?: number; diameter_m?: number;
+  stages?: { dry_kg: number; propellant_kg: number; thrust_vac_n: number; thrust_sea_n?: number; isp_vac_s: number; separates_at_m?: number; name?: string; drops?: string; each?: number; ring_m?: number; wide_m?: number; engines?: number }[];
   [k: string]: unknown;
 }
 export interface Properties { size_m: [number, number, number]; volume_m3?: number; triangles?: number; facts: Facts; sizes?: Record<string, number>; warnings?: string[]; note?: string }
@@ -92,8 +92,10 @@ export interface Design { id: string; project_id: string | null; name: string; k
 export interface Feature { id: string; type: string; op: "add" | "cut"; size: Record<string, number | string>; at: (number | string)[]; turn: (number | string)[]; look: string; repeat: Repeat | null }
 export interface Repeat { kind: "row" | "ring" | "grid"; count: number | string; step?: (number | string)[]; angle?: number | string; count2?: number | string; step2?: (number | string)[] }
 export interface Recipe { schema_version: number; parameters: Record<string, Parameter>; features: Feature[]; facts?: Record<string, unknown>; density_kg_m3?: number; [k: string]: unknown }
-export interface TestRow { id: string; project_id: string; kind: "launch" | "journey" | "stress"; title: string; site_id: string | null; outcome: string; verdict: "holds" | "fails" | "no_answer"; fidelity: string; evidence: string; parent_id: string | null; created_at: string; summary: string; headline: Record<string, number>; lock: Record<string, any> }
+export interface TestRow { id: string; project_id: string; kind: "launch" | "journey" | "stress" | "trial"; title: string; site_id: string | null; outcome: string; verdict: "holds" | "fails" | "no_answer"; fidelity: string; evidence: string; parent_id: string | null; created_at: string; summary: string; headline: Record<string, number>; lock: Record<string, any> }
 export interface Test extends Omit<TestRow, "summary" | "headline"> { setup: Record<string, any>; execution: Record<string, any>; metrics: Record<string, any>; assessment: { summary: string; assumptions: string[]; limits: string[]; warnings: string[]; uncertainty: string; review: string }; files: Record<string, string> }
+export interface FleetRow { id: string; name: string; project_id: string; body: string; vehicle: string; from: string; payload_kg: number; since_et: number; launched_et: number; period_s: number; path: [number, number, number][]; altitude_m: number; inclination_deg: number | null; cargo_version_id: string | null }
+export interface Feat { key: string; name: string; how: string; done: boolean; at: string | null; test_id: string | null; so_far: string; go: "works" | "test" }
 export interface Job { id: string; kind: string; title: string; state: string; progress: number; message: string | null; experiment_id: string | null }
 export interface MissionRow { id: string; project_id: string; name: string; goal: string; counts: Record<string, number>; updated_at: string }
 export interface MissionNode { id: string; kind: string; name: string; site_id: string | null; version_id: string | null; x: number; y: number }

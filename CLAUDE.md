@@ -18,7 +18,8 @@
 |---|---|
 | `backend/cortexa/api` | Server, routes, setup, drives |
 | `backend/cortexa/{astro,data,environment}` | Positions, maps and heights, conditions at a place |
-| `backend/cortexa/{simulation,workers}` | Flights, journeys, stress tests; workers are separate processes |
+| `backend/cortexa/{simulation,workers}` | Flights, journeys, stress tests, trials, reach, fleet; workers are separate processes |
+| `backend/cortexa/rocketry` | Engines and rockets worked out from the owner's choices |
 | `backend/cortexa/{registry,geometry,missions,experiments}` | Projects, designs, versions, plans, records |
 | `packages/engine/src` | The 3D engine |
 | `apps/web/src` | The interface |

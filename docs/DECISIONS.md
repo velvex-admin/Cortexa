@@ -73,3 +73,10 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-67](decisions/D-67.md) | Scanned materials for structures and near ground | requested |
 | [D-68](decisions/D-68.md) | Detailed structures, and renewal of those already standing | requested |
 | [D-69](decisions/D-69.md) | Light that settles, clouds with depth, and the cinematic camera | requested |
+| [D-70](decisions/D-70.md) | Smooth movement comes first | requested |
+| [D-71](decisions/D-71.md) | Sharper real pictures: aerial photographs and the full maps of the moons | requested |
+| [D-72](decisions/D-72.md) | The rocket works | requested |
+| [D-73](decisions/D-73.md) | Trials, evidence and failures | requested |
+| [D-74](decisions/D-74.md) | Reach, and what has not been done yet | requested |
+| [D-75](decisions/D-75.md) | What is put into orbit stays there | requested |
+| [D-76](decisions/D-76.md) | Worlds without measured heights are drawn in their own manner | requested |

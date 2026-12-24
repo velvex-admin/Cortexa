@@ -906,6 +906,9 @@ class Launch(BaseModel):
     altitude_m: float | None = Field(None, gt=0, le=5e6)
     inclination_deg: float | None = Field(None, ge=0, le=180)
     mission_id: str | None = None
+    luck: bool | None = None  # may engines fail? unset: only those of the owner's own rockets
+    cargo_version_id: str | None = None
+    cargo_hangar_key: str | None = None
 
 
 def _vehicle(s: Services, key: str | None, sizes: dict[str, float], version_id: str | None) -> str | None:
@@ -918,8 +921,9 @@ def launch(r: Request, b: Launch) -> dict[str, str]:
     version = _vehicle(s, b.hangar_key, b.sizes, b.version_id)
     if not version:
         raise CortexaError("Choose a rocket.")
+    cargo = _vehicle(s, b.cargo_hangar_key, {}, b.cargo_version_id)
     return {"job_id": s.flights.launch(site_id=b.site_id, version_id=version, et=b.et, payload_kg=b.payload_kg, altitude_m=b.altitude_m,
-                                       inclination_deg=b.inclination_deg, mission_id=b.mission_id)}
+                                       inclination_deg=b.inclination_deg, mission_id=b.mission_id, luck=b.luck, cargo_version_id=cargo)}
 
 
 class Journey(BaseModel):

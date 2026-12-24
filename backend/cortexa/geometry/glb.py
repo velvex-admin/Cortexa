@@ -62,9 +62,9 @@ def _material(look: str) -> dict[str, Any]:
     return m
 
 
-def write(groups: dict[str, tuple[np.ndarray, ...]], *, z_up: bool = True,
+def write(groups: dict[Any, tuple[np.ndarray, ...]], *, z_up: bool = True,
           extras: dict[str, Any] | None = None) -> bytes:
-    """`groups`: look -> (positions n×3, normals n×3, triangles m×3, place on the unrolled surface in metres n×2, steps of detail)."""
+    """`groups`: look, or look and the part it belongs to -> (positions n×3, normals n×3, triangles m×3, place on the unrolled surface in metres n×2, steps of detail)."""
     doc: dict[str, Any] = {
         "asset": {"version": "2.0", "generator": "Cortexa"}, "scene": 0, "scenes": [{"nodes": [0]}],
         "nodes": [{"mesh": 0}], "meshes": [{"primitives": []}], "materials": [], "accessors": [],
@@ -81,9 +81,10 @@ def write(groups: dict[str, tuple[np.ndarray, ...]], *, z_up: bool = True,
         blob.extend(data.tobytes())
         return len(doc["bufferViews"]) - 1
 
-    for look, (pos, nor, tri, *more) in groups.items():
+    for key, (pos, nor, tri, *more) in groups.items():
         if len(tri) == 0:
             continue
+        look, belongs = key if isinstance(key, tuple) else (key, None)
         if z_up:
             pos = pos[:, [0, 2, 1]] * (1, 1, -1)
             nor = nor[:, [0, 2, 1]] * (1, 1, -1)
@@ -100,6 +101,8 @@ def write(groups: dict[str, tuple[np.ndarray, ...]], *, z_up: bool = True,
         places, more_facts = {}, {}
         if len(more) > 1 and more[1]:  # parts come largest first: [weight in metres, how many corners are at least that heavy]
             more_facts = {"extras": {"steps": more[1]}}
+        if belongs:
+            more_facts = {"extras": {**more_facts.get("extras", {}), "belongs": belongs}}
         if more:
             uv = more[0].astype("<f4")
             a.append({"bufferView": view(uv, 34962), "componentType": 5126, "count": len(uv), "type": "VEC2"})

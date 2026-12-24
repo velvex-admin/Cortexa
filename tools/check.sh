@@ -15,6 +15,8 @@ run interface   web
 run registry    py tests/backend/test_registry.py tests/backend/test_storage.py tests/backend/test_twins.py tests/backend/test_remote.py tests/backend/test_missions.py
 run jobs        py tests/backend/test_jobs.py
 run flight      py tests/backend/test_flight.py tests/backend/test_stress.py
+run works       py tests/backend/test_works.py tests/backend/test_pictures.py
+run rockets     py tests/backend/test_rocketry.py
 run sky         py tests/backend/test_sky.py
 run acceptance  py tests/backend/test_acceptance.py
 run designs     py tests/backend/test_designs.py

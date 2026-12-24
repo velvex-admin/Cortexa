@@ -141,7 +141,6 @@ export class Dots {
 
   add(at: V3, color: number, size: number, strength: number): void {
     if (this.n >= this.most) return;
-    if (!at.every(Number.isFinite)) console.log("NAN", color.toString(16), JSON.stringify(at));
     const c = new THREE.Color(color);
     this.place.set(at, this.n * 3);
     this.tint.set([c.r * strength, c.g * strength, c.b * strength], this.n * 3);

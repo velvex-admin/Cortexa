@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Globe2, Play, RotateCw } from "lucide-react";
+import { Globe2, Play, Rocket, RotateCw } from "lucide-react";
 import { Bench, type TankSkin } from "@cortexa/engine";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { attempt, playFlight, refresh, runTest, showJourney } from "./actions";
@@ -31,6 +31,7 @@ export function Tests() {
       <div className="starts">
         <button type="button" onClick={() => setMaking("launch")}><b>Launch</b><small>From the ground to orbit</small></button>
         <button type="button" onClick={() => setMaking("journey")}><b>Journey</b><small>From world to world</small></button>
+        <button type="button" onClick={() => game().set({ works: {} })}><b>Rocket works</b><small>Design, try out, fly</small></button>
         <button type="button" onClick={() => setMaking("stress")}><b>Pressure tank</b><small>Will it burst?</small></button>
       </div>
       {busy.map((j) => <div className="job" key={j.id}><span className="spin" /><div>{j.title}<small>{j.message}</small></div><Button small kind="quiet" onClick={() => void attempt(() => fetch(`/api/jobs/${j.id}`, { method: "DELETE" }))}>Stop</Button></div>)}
@@ -61,14 +62,24 @@ function When({ et, onChange }: { et: number; onChange: (v: number) => void }) {
 }
 
 /** Everything with engines: from the Hangar, from the owner's designs, and what already stands somewhere. */
-function useShips(space: boolean): { value: string; name: string; payload: number }[] {
+function useShips(space: boolean): { value: string; name: string; payload: number; own?: boolean }[] {
   const project = useGame((s) => s.project);
   const { data: hangar = [] } = useHangar();
   const { data: designs = [] } = useDesigns(project);
   return useMemo(() => [
     ...hangar.filter((h) => h.facts.stages && (space || !h.facts.space_only)).map((h) => ({ value: `hangar:${h.key}`, name: h.name, payload: h.facts.payload_kg ?? 0 })),
-    ...designs.filter((d) => d.latest?.properties.facts.stages).map((d) => ({ value: `version:${d.latest!.id}`, name: `${d.name} (yours, version ${d.latest!.number})`, payload: d.latest!.properties.facts.payload_kg ?? 0 })),
+    ...designs.filter((d) => d.latest?.properties.facts.stages).map((d) => ({ value: `version:${d.latest!.id}`, name: `${d.name} (yours, version ${d.latest!.number})`, payload: d.latest!.properties.facts.payload_kg ?? 0, own: !!d.latest!.properties.facts.own_works })),
   ], [hangar, designs, space]);
+}
+/** Things worth leaving in orbit: what is made for it, and the owner's own designs without engines. */
+function useLoads(): { value: string; name: string; kg: number }[] {
+  const project = useGame((s) => s.project);
+  const { data: hangar = [] } = useHangar();
+  const { data: designs = [] } = useDesigns(project);
+  return useMemo(() => [
+    ...hangar.filter((h) => h.group === "Orbit" || h.key === "space-tug").map((h) => ({ value: `hangar:${h.key}`, name: h.name, kg: h.facts.mass_kg ?? 0 })),
+    ...designs.filter((d) => d.latest && !d.latest.properties.facts.own_works && d.latest.properties.facts.mass_kg).map((d) => ({ value: `version:${d.latest!.id}`, name: `${d.name} (yours)`, kg: d.latest!.properties.facts.mass_kg! })),
+  ], [hangar, designs]);
 }
 const vehicle = (v: string): object => (v.startsWith("hangar:") ? { hangar_key: v.slice(7) } : { version_id: v.slice(8) });
 
@@ -82,17 +93,22 @@ function LaunchForm({ onBack }: { onBack: () => void }) {
   const [siteId, setSite] = useState(preset?.siteId ?? useGame.getState().siteId ?? "");
   const [ship, setShip] = useState(preset?.version ? `version:${preset.version}` : "hangar:two-stage-rocket");
   const [cargo, setCargo] = useState<number | null>(null);
+  const [load, setLoad] = useState(preset?.cargo ?? "");
+  const [luck, setLuck] = useState(true);
+  const loads = useLoads();
   const [orbit, setOrbit] = useState<number | null>(null);
   const [tilt, setTilt] = useState<number | null>(null);
   const [et, setEt] = useState(() => game().engine?.clock.now ?? toEt(new Date()));
   const [busy, setBusy] = useState(false);
   const site = all.find((s) => s.id === siteId) ?? all.find((s) => s.project_id === project);
   const w = worlds.find((x) => x.id === site?.body);
-  const standard = ships.find((s) => s.value === ship)?.payload ?? 10000;
+  const chosen = ships.find((s) => s.value === ship);
+  const standard = chosen?.payload ?? 10000;
+  const aboard = loads.find((l) => l.value === load);
   const usual = w ? (w.id === "earth" ? 200 : w.id === "mars" || w.id === "venus" ? 250 : w.id === "titan" ? 1000 : Math.round(Math.min(60, (w.radii[0] * 0.08) / 1000))) : 200;
   const go = async (): Promise<void> => {
     setBusy(true);
-    const id = await runTest("/flights/launch", { site_id: site!.id, ...vehicle(ship), et, payload_kg: cargo === null ? null : cargo * 1000, altitude_m: orbit === null ? null : orbit * 1000, inclination_deg: tilt });
+    const id = await runTest("/flights/launch", { site_id: site!.id, ...vehicle(ship), ...(aboard ? (load.startsWith("hangar:") ? { cargo_hangar_key: load.slice(7) } : { cargo_version_id: load.slice(8) }) : {}), luck, et, payload_kg: cargo === null ? null : cargo * 1000, altitude_m: orbit === null ? null : orbit * 1000, inclination_deg: tilt });
     setBusy(false);
     if (id) { game().set({ launch: null }); await playFlight(id); }
   };
@@ -102,11 +118,13 @@ function LaunchForm({ onBack }: { onBack: () => void }) {
       <h2>Launch</h2>
       <label className="field">From<select value={site?.id ?? ""} onChange={(e) => setSite(e.target.value)}>{all.map((s) => <option key={s.id} value={s.id}>{s.name}, {worlds.find((x) => x.id === s.body)?.name}</option>)}</select></label>
       <label className="field">Rocket<select value={ship} onChange={(e) => (setShip(e.target.value), setCargo(null))}>{preset?.version && !ships.some((s) => s.value === ship) ? <option value={ship}>The one standing there</option> : null}{ships.map((s) => <option key={s.value} value={s.value}>{s.name}</option>)}</select></label>
-      <Slider label="Cargo" unit="t" value={cargo ?? standard / 1000} min={0} max={Math.max(20, Math.ceil(standard / 250))} step={0.5} onChange={setCargo} />
+      <label className="field">Cargo<select value={aboard ? load : ""} onChange={(e) => setLoad(e.target.value)}><option value="">Just a weight</option>{loads.map((l) => <option key={l.value} value={l.value}>{l.name}, {mass(l.kg)}</option>)}</select></label>
+      {aboard ? <p className="muted">It stays in orbit and you can visit it. {aboard.kg > standard * 1.02 ? `This rocket was made for ${mass(standard)}: it will be hard.` : ""}</p> : <Slider label="Weight" unit="t" value={cargo ?? standard / 1000} min={0} max={Math.max(20, Math.ceil(standard / 250))} step={0.5} onChange={setCargo} />}
       <Slider label="Orbit height" unit="km" value={orbit ?? usual} min={Math.max(1, Math.round(usual * 0.6))} max={usual * 8} step={usual > 50 ? 10 : 1} onChange={setOrbit} />
       <Slider label="Tilt of the orbit" unit="°" value={tilt ?? Math.ceil(Math.abs(site?.latitude ?? 0))} min={Math.ceil(Math.abs(site?.latitude ?? 0))} max={180 - Math.ceil(Math.abs(site?.latitude ?? 0))} step={1} onChange={setTilt} />
       <p className="muted">{Math.abs(site?.latitude ?? 0) > 2 ? "The lowest tilt takes most advantage of the world's spin." : ""}</p>
       <When et={et} onChange={setEt} />
+      {chosen?.own ? <label className="switch"><input type="checkbox" checked={luck} onChange={(e) => setLuck(e.target.checked)} /><span>Things can go wrong<small>Engines and tanks you have not tried enough may fail</small></span></label> : null}
       <div className="actions"><Button kind="main" busy={busy} disabled={!site} onClick={() => void go()}>{busy ? "Working out the flight" : "Launch"}</Button></div>
       {busy ? <p className="muted">This takes a few seconds: many climbs are tried to find one that works.</p> : null}
     </>
@@ -184,6 +202,7 @@ const NAMES: Record<string, [string, (v: number) => string]> = {
   propellant_left: ["Propellant left", mass], loss_gravity: ["Lost to gravity", speed], loss_drag: ["Lost to the air", speed], loss_steering: ["Lost to steering", speed], loss_pressure: ["Lost to air pressure", speed],
   first_burn: ["Leaving takes", speed], second_burn: ["Arriving takes", speed], total: ["Altogether", speed], flight_s: ["The trip takes", span], ship_speed: ["The ship can do", speed],
   peak_stress: ["Highest stress", (v) => `${num(v / 1e6)} MPa`], stress: ["Stress in the wall", (v) => `${num(v / 1e6)} MPa`], allowed: ["Allowed", (v) => `${num(v / 1e6)} MPa`], safety: ["Safety factor reached", (v) => `${num(v, 2)} ×`],
+  burnt_s: ["Burnt for", (v) => `${num(v)} s`], thrust: ["Push", (v) => `${num(v / 1e3)} kN`], isp: ["Fuel economy", (v) => `${num(v)} s`], risk_before: ["Chance of failing, before", (v) => `${num(v * 100, 2)}%`], risk: ["Chance of failing, now", (v) => `${num(v * 100, 2)}%`], load_reached: ["Load carried", (v) => `${num(v * 100)}%`],
   expected: ["By hand calculation", (v) => `${num(v / 1e6)} MPa`], growth: ["Tank widens by", (v) => `${num(v * 1000, 2)} mm`],
 };
 const say = (k: string, v: number): string => NAMES[k]?.[1](v) ?? num(v, 3);
@@ -204,11 +223,12 @@ function Result({ id }: { id: string }) {
     if (next) game().set({ testId: next });
   };
   const orbit = t.metrics.orbit as { periapsis_m: number; apoapsis_m: number | null; inclination_deg: number; period_s: number | null } | null;
+  const trial = t.kind === "trial";
   const main = t.kind === "launch" ? ["margin", "boost", "max_q", "max_g", "duration", "payload_kg", "liftoff_mass"] : Object.keys(h);
   return (
     <>
       <button type="button" className="back" onClick={() => game().set({ testId: null })}>← Test</button>
-      <p className="over">{t.kind === "launch" ? "Launch" : t.kind === "journey" ? "Journey" : "Stress test"} · {moment(t.created_at)}</p>
+      <p className="over">{t.kind === "launch" ? "Launch" : t.kind === "journey" ? "Journey" : trial ? "Trial" : "Stress test"} · {moment(t.created_at)}</p>
       <h2>{t.title}</h2>
       <p className={`outcome ${t.verdict}`}><Verdict t={t} />{t.assessment.summary}</p>
       {t.kind === "launch" && f?.series ? (
@@ -227,7 +247,8 @@ function Result({ id }: { id: string }) {
         {t.kind === "journey" ? <Row name="Leave">{moment(t.metrics.depart_utc)}</Row> : null}
         {t.kind === "journey" ? <Row name="Arrive">{moment(t.metrics.arrive_utc)}</Row> : null}
       </dl>
-      {t.kind !== "stress" ? (
+      {trial ? <div className="actions"><Button onClick={() => game().set({ testId: null, works: {} })}><Rocket size={15} />To the rocket works</Button></div> : null}
+      {t.kind !== "stress" && !trial ? (
         <div className="actions">
           <Button busy={busy === "same"} onClick={() => void again({}, "same")}><RotateCw size={15} />Do it again</Button>
           {t.lock.vehicle ? <Button kind="quiet" busy={busy === "new"} onClick={() => void again({ newest: true }, "new")}>Again with the newest version</Button> : null}
@@ -241,7 +262,7 @@ function Result({ id }: { id: string }) {
         <h4>Left out</h4>
         <ul>{t.assessment.limits.map((a) => <li key={a}>{a}</li>)}</ul>
         {t.lock.vehicle ? <p>Flown with {t.lock.vehicle.name}, version {t.lock.vehicle.number}{t.lock.site ? `, from ${t.lock.site.name} on ${worlds.find((w) => w.id === t.lock.site.body)?.name}` : ""}.</p> : null}
-        <p><Label kind="Calculated" /> Method grade {t.fidelity}, checked against known answers: {t.evidence === "E1" ? "yes" : "no"}. How far off it may be is not known.</p>
+        <p><Label kind={trial ? "Illustrative" : "Calculated"} /> Method grade {t.fidelity}, checked against known answers: {t.evidence === "E1" ? "yes" : "no"}. How far off it may be is not known.</p>
       </details>
     </>
   );

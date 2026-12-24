@@ -4,7 +4,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Models } from "./builds";
+import { smooth } from "./math";
 import { makeNoise } from "./noise";
+import * as S from "./shaders";
 import { Skins } from "./skins";
 
 export interface TankSkin { r: number[][]; z: number[][]; mises: number[][]; allowed: number; yield: number }
@@ -21,6 +23,10 @@ export class Bench {
   private floor: THREE.Mesh;
   private grid: THREE.GridHelper | null = null;
   private raf = 0;
+  private noise = makeNoise();
+  private jet: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
+  private lamp = new THREE.PointLight(0xffa050, 0, 0, 2);
+  private burn: { from: number; look: number; stop: number | null; seconds: number; at: number; wide: number; thin: boolean; tick: (s: number, over: boolean) => void; done: () => void } | null = null;
   private dirty = true;
   private framed = false;
   private watcher: ResizeObserver;
@@ -31,7 +37,7 @@ export class Bench {
     private canvas: HTMLCanvasElement,
     clear: number | null = 0x0d1219,
   ) {
-    const skins = new Skins("/api", makeNoise());
+    const skins = new Skins("/api", this.noise);
     skins.dust.value.w = 0; // the workshop is clean
     skins.onArrive = () => (this.dirty = true);
     this.models = new Models(skins);
@@ -73,6 +79,7 @@ export class Bench {
       this.raf = requestAnimationFrame(loop);
       this.controls.update();
       skins.upload(this.renderer);
+      this.blaze();
       if (!this.dirty) return;
       this.dirty = false;
       this.renderer.render(this.scene, this.camera);
@@ -119,6 +126,63 @@ export class Bench {
     if (this.grid) this.grid.position.y = this.floor.position.y + 0.004;
     if (!this.framed) this.frame();
     this.dirty = true;
+  }
+
+  /**
+   * An engine burning in its stand: `seconds` of it are shown in a few. `stop`: when it fails, if it does.
+   * `at`: height of the nozzle's end; `wide`: its width, in metres.
+   */
+  fire(o: { seconds: number; stop: number | null; at: number; wide: number; thin: boolean; tick: (s: number, over: boolean) => void }): Promise<void> {
+    if (!this.jet) {
+      this.jet = new THREE.Mesh(new THREE.BoxGeometry(2, 1, 2).translate(0, -0.5, 0), new THREE.ShaderMaterial({
+        vertexShader: S.PLUME_VERT, fragmentShader: S.PLUME_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uShow: { value: 0 }, uThin: { value: 0 }, uNoise: { value: this.noise }, uSeed: { value: 0 }, uGround: { value: 9 }, uEyeAt: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector2(1, 1) } },
+      }));
+      this.jet.frustumCulled = false;
+      this.scene.add(this.jet, this.lamp);
+    }
+    return new Promise((done) => {
+      this.burn?.done();
+      this.burn = { ...o, from: performance.now(), look: 7000, done };
+    });
+  }
+
+  private blaze(): void {
+    const b = this.burn;
+    const j = this.jet;
+    if (!b || !j) return;
+    const t = (performance.now() - b.from) / b.look;
+    const end = b.stop === null ? 1 : b.stop / b.seconds;
+    const on = smooth(0, 0.05, t) * (t < end ? 1 : b.stop === null ? smooth(end + 0.04, end, t) : 0);
+    const bang = b.stop !== null && t >= end ? Math.exp(-(t - end) * 9) * smooth(end, end + 0.02, t) : 0;
+    const w = b.wide * (b.thin ? 2.2 : 1.05) * (1 + bang * 5);
+    const long = b.wide * (b.thin ? 7 : 8.5) * (1 + bang);
+    j.position.set(0, b.at + (bang > 0 ? long * 0.4 : 0), 0);
+    j.scale.set(w, long, w);
+    const u = j.material.uniforms;
+    u.uTime!.value = performance.now() / 1000;
+    u.uShow!.value = on + bang * 7;
+    u.uThin!.value = b.thin ? 0.8 : 0;
+    u.uSize!.value.set(w, long);
+    u.uGround!.value = (b.at + (bang > 0 ? long * 0.4 : 0)) / long;
+    j.visible = on + bang > 0.003;
+    j.updateMatrixWorld(true);
+    u.uEyeAt!.value.copy(this.camera.position).applyMatrix4(new THREE.Matrix4().copy(j.matrixWorld).invert());
+    this.lamp.position.set(0, b.at - b.wide, b.wide);
+    this.lamp.intensity = (on * (0.9 + 0.1 * Math.sin(performance.now() / 17)) + bang * 14) * b.wide * b.wide * 260;
+    this.dirty = true;
+    b.tick(Math.min(t, end) * b.seconds, t >= end);
+    if (t > (b.stop === null ? 1.06 : end + 0.45)) {
+      j.visible = false;
+      this.lamp.intensity = 0;
+      this.burn = null;
+      b.done();
+    }
+  }
+
+  /** Look at the next thing from its own distance again. */
+  fresh(): void {
+    this.framed = false;
   }
 
   /** A tank from the stress test, three quarters round so that the inside of the wall shows. */
@@ -198,6 +262,8 @@ export class Bench {
   }
 
   close(): void {
+    this.burn?.done();
+    this.burn = null;
     cancelAnimationFrame(this.raf);
     this.watcher.disconnect();
     this.controls.dispose();
