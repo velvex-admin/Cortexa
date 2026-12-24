@@ -26,6 +26,7 @@ run designs     py tests/backend/test_designs.py
 run api         py tests/backend/test_api.py
 run drive       py tests/backend/test_drive.py
 run upkeep      py tests/backend/test_upkeep.py tests/backend/test_memory.py
+run proving     py tests/backend/test_proving.py tests/backend/test_proving_reference.py
 run industry    py tests/backend/test_industry.py
 bad=0
 for i in "${!names[@]}"; do

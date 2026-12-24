@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, fly, journey, plan, workshop, works, settings, limits.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, fly, journey, plan, workshop, works, settings, limits.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -302,6 +302,80 @@ const parts = {
     await p.keyboard.press("Escape");
     await p.locator(".term-card").waitFor({ state: "detached" });
     say("opened the meaning of a term");
+  },
+  /** An invention from the first idea to a refused step, a failed test, a better version and a comparison with real suits. */
+  async proving({ p, say }) {
+    const set = async (name, value) => { await p.getByLabel(name, { exact: true }).fill(String(value)); };
+    const group = (name) => p.locator(".groups .link").filter({ hasText: name }).click();
+    const quiet = () => p.waitForFunction(() => document.querySelector(".answer")?.getAttribute("aria-busy") === "false", null, { timeout: 40000 });
+    const settled = async () => { await p.waitForTimeout(700); await quiet(); };
+    const step = (name) => p.locator(".path button").filter({ hasText: name }).click();
+    const run = async (say) => { await p.getByRole("button", { name: say }).click(); await p.locator(".proof h3").waitFor({ timeout: 60000 }); };
+    await p.locator(".rail button").filter({ hasText: "Proving" }).click();
+    await p.getByRole("button", { name: "New invention" }).click();
+    await p.locator("dialog input").fill(`Suit ${mark}`);
+    await p.locator("dialog textarea").fill("A suit for a working day at Jezero.");
+    await p.getByRole("button", { name: "Begin", exact: true }).click();
+    await p.locator(".answer .checklist li").first().waitFor({ timeout: 40000 });
+    assert.ok((await p.locator(".answer .chart").count()) === 2);
+    assert.ok((await p.locator(".answer .note").filter({ hasText: "breaking strength" }).count()) === 1);
+    say("an idea is calculated at once, and says what is not known");
+    await p.getByRole("button", { name: "Worst cases" }).click();
+    await p.locator(".answer .chip").nth(1).waitFor({ timeout: 40000 });
+    await quiet();
+    await p.locator(".answer .outcome.bad").filter({ hasText: "cold" }).waitFor();
+    if (shots) await p.screenshot({ path: `${shots}/proving-design.png` });
+    say("foil fails in the cold air of Mars, with the reason");
+    await group("Oxygen");
+    await set("Oxygen carried", 99);
+    await p.locator(".prow .bad").waitFor();
+    await set("Oxygen carried", 1.1);
+    await group("Pressure garment");
+    await set("Breaking strength of the pressure fabric", 1750);
+    await settled();
+    assert.equal(await p.locator(".groups .warn").count(), 0);
+    say("values are entered; an impossible one is refused");
+    await p.getByLabel("Remark for the version").fill("Foil");
+    await p.getByRole("button", { name: "Save version 1" }).click();
+    await p.locator(".path .next").filter({ hasText: "Concept review" }).waitFor();
+    await step("At the place itself");
+    await p.locator(".form .note").filter({ hasText: "cannot be skipped" }).waitFor();
+    assert.equal(await p.getByRole("button", { name: "Run the test" }).count(), 0);
+    say("a step cannot be skipped");
+    // the better suit
+    await p.getByRole("tab", { name: "Design" }).click();
+    await group("Insulation and cover");
+    await p.getByLabel("Insulation", { exact: true }).selectOption("fibre");
+    await set("Thickness of the insulation", 10);
+    await group("Cooling and heating");
+    await set("Heater", 100);
+    await settled();
+    await p.locator(".answer .outcome").first().waitFor();
+    await p.getByRole("button", { name: "Save version 2" }).click();
+    await p.locator(".path .next").filter({ hasText: "Concept review" }).waitFor();
+    await run("Hold the review");
+    await step("Key numbers calculated");
+    await run("Run the test");
+    await p.locator(".proof .checklist .ok").first().waitFor();
+    await step("Requirements review");
+    await run("Hold the review");
+    await step("Parts in the laboratory");
+    await run("Run the test");
+    if (shots) await p.screenshot({ path: `${shots}/proving-path.png` });
+    assert.equal(await p.locator(".path .done").count(), 6);
+    say("a new version starts from the beginning and climbs four levels");
+    await p.getByRole("tab", { name: "Beside real suits" }).click();
+    await p.locator(".beside tbody tr").first().waitFor({ timeout: 40000 });
+    assert.equal(await p.locator(".beside thead th").count(), 5);
+    if (shots) await p.screenshot({ path: `${shots}/proving-beside.png` });
+    say("it stands beside three real suits");
+    await p.getByRole("tab", { name: "How far to trust it" }).click();
+    assert.ok((await p.locator(".alone tbody tr").count()) >= 10 && (await p.locator(".alone tbody .bad").count()) === 0);
+    await p.getByLabel("Close the proving ground").click();
+    await p.locator(".panel .mission").filter({ hasText: `Suit ${mark}` }).filter({ hasText: "Readiness 4" }).waitFor();
+    await p.locator(".rail button").filter({ hasText: "Chronicle" }).click();
+    await p.locator(".event").filter({ hasText: "saved as version 2" }).first().waitFor();
+    say("the list and the chronicle know of it");
   },
   async settings({ p, say }) {
     await p.getByLabel("Settings").click();

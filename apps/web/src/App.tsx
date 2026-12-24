@@ -1,5 +1,5 @@
 import { Engine, type Pose, type Tap } from "@cortexa/engine";
-import { BookOpen, Compass, Factory, FlaskConical, Hammer, Route } from "lucide-react";
+import { BookOpen, Compass, Factory, FlaskConical, Hammer, Lightbulb, Route } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FlightBar, PhotoBar, PlacingBar, TimeBar, Toasts, TopBar, WalkBar, Where } from "./Bars";
 import { Build } from "./Build";
@@ -7,6 +7,7 @@ import { Chronicle } from "./Chronicle";
 import { Explore } from "./Explore";
 import { CompareEntries, Industry } from "./Industry";
 import { MissionBoard, Missions } from "./Missions";
+import { Inventions, Proving } from "./Proving";
 import { SelectionCard } from "./Selection";
 import { DISPLAY, type DisplayKey, SettingsDialog, Setup } from "./SettingsPages";
 import { Tests } from "./Tests";
@@ -22,7 +23,7 @@ import { Button, Guard } from "./ui";
 import { useAppState, useFleet, useHoldings, useIndustry, useStanding, useStructures, useWorlds } from "./worlds";
 
 const MODES: { id: Mode; name: string; icon: typeof Compass }[] = [
-  { id: "explore", name: "Explore", icon: Compass }, { id: "industry", name: "Industry", icon: Factory }, { id: "build", name: "Build", icon: Hammer }, { id: "missions", name: "Missions", icon: Route }, { id: "test", name: "Test", icon: FlaskConical }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
+  { id: "explore", name: "Explore", icon: Compass }, { id: "industry", name: "Industry", icon: Factory }, { id: "build", name: "Build", icon: Hammer }, { id: "missions", name: "Missions", icon: Route }, { id: "test", name: "Test", icon: FlaskConical }, { id: "proving", name: "Proving", icon: Lightbulb }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
 ];
 
 function tapped(t: Tap): void {
@@ -62,7 +63,7 @@ export function App() {
   const engine = useGame((s) => s.engine);
   const [life, setLife] = useState(0); // a new canvas for a new engine, after the computer took the drawing context away
   const resume = useRef<Pose | null>(null);
-  const { mode, open, photo, flight, trip, making, missionId, workshop, works } = useGame();
+  const { mode, open, photo, flight, trip, making, missionId, workshop, works, proving } = useGame();
   const [bare, setBare] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const playable = state?.setup.playable;
@@ -132,8 +133,8 @@ export function App() {
     if (engine && worlds) engine.setWorlds(worlds); // the list grows while the first download goes on
   }, [engine, worlds]);
   useEffect(() => {
-    if (engine) engine.covered = !!workshop || !!works; // the workshop hides the world: do not draw it meanwhile
-  }, [engine, workshop, works]);
+    if (engine) engine.covered = !!workshop || !!works || !!proving; // the workshop hides the world: do not draw it meanwhile
+  }, [engine, workshop, works, proving]);
 
   useEffect(() => {
     if (!engine || !held) return;
@@ -190,7 +191,7 @@ export function App() {
     const k = (e: KeyboardEvent): void => {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
       const g = game();
-      if (g.workshop || g.works || g.settings) return;
+      if (g.workshop || g.works || g.proving || g.settings) return;
       if (e.key === "Escape") {
         if (g.photo) g.set({ photo: false });
         else if (g.making) cancelPlacing();
@@ -204,7 +205,7 @@ export function App() {
       else if (e.key === "[" && g.making) g.engine?.adjustPlacing({ heading: ((g.placing?.heading ?? 0) + 345) % 360 });
       else if (e.key === "]" && g.making) g.engine?.adjustPlacing({ heading: ((g.placing?.heading ?? 0) + 15) % 360 });
       else if (e.key === "Enter" && g.making && g.placing && !e.repeat && (e.target as HTMLElement).tagName !== "BUTTON") void confirmPlacing();
-      else if (/^[1-5]$/.test(e.key)) g.set({ mode: MODES[+e.key - 1]!.id, open: true });
+      else if (/^[1-7]$/.test(e.key)) g.set({ mode: MODES[+e.key - 1]!.id, open: true });
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
@@ -224,7 +225,7 @@ export function App() {
           <nav className="rail" aria-label="What to do">
             {MODES.map((m) => <button type="button" key={m.id} aria-current={mode === m.id && open} onClick={() => game().set(mode === m.id ? { open: !open } : { mode: m.id, open: true })}><m.icon size={20} /><span>{m.name}</span></button>)}
           </nav>
-          {open && !flight && !missionId && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "missions" ? <Missions /> : mode === "test" ? <Tests /> : <Chronicle />}</Guard></aside> : null}
+          {open && !flight && !missionId && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "missions" ? <Missions /> : mode === "test" ? <Tests /> : mode === "proving" ? <Inventions /> : <Chronicle />}</Guard></aside> : null}
           <Guard name="This card"><SelectionCard /></Guard>
           {flight ? <FlightBar /> : <TimeBar />}
           <Where />
@@ -241,6 +242,7 @@ export function App() {
       <Toasts />
       {workshop ? <Guard name="The workshop"><Workshop key={workshop} /></Guard> : null}
       {works ? <Guard name="The rocket works"><Works /></Guard> : null}
+      {proving ? <Guard name="The proving ground"><Proving /></Guard> : null}
       <Guard name="The settings"><SettingsDialog /></Guard>
       {welcome ? <Welcome onDone={() => { setWelcome(false); void attempt(() => cachePut()); }} /> : null}
     </main>

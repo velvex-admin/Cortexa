@@ -18,7 +18,8 @@ export function Tests() {
   const [chosen, setChosen] = useState<string[]>([]);
   const [comparing, setComparing] = useState(false);
   const project = useGame((s) => s.project);
-  const { data: rows = [] } = useTests(project);
+  const { data: every = [] } = useTests(project);
+  const rows = every.filter((t) => (t.kind as string) !== "proving" && (t.kind as string) !== "review"); // these belong to the proving ground
   const { data: jobs = [] } = useQuery<Job[]>({ queryKey: ["jobs"], queryFn: () => get<Job[]>("/jobs") });
   const busy = jobs.filter((j) => j.state === "queued" || j.state === "running");
   if (testId) return <Result id={testId} />;

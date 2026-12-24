@@ -43,6 +43,7 @@ CHRONICLE_KINDS = (
     "project.created", "site.claimed", "site.released", "structure.installed", "structure.removed",
     "structure.updated", "asset.created", "asset.imported", "version.saved", "flight.flown",
     "transfer.planned", "stress.tested", "mission.created", "note.written",
+    "invention.created", "invention.version", "invention.tested", "invention.reviewed",
 )
 
 

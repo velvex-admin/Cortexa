@@ -1403,7 +1403,7 @@ export class Engine {
       const n = normal(lat, lon);
       const p = place(s, lat, lon, (g?.heightAt(lat, lon) ?? 0) + lift);
       const away = sub(p, v.local);
-      if (dot(away, n) > 0 && v.pose.range > 3000) return null; // over the horizon
+      if (dot(away, n) > 0 && (v.pose.range > 3000 || len(away) > 40e3)) return null; // over the horizon; a near place may stand higher than the eye
       const w = project(add(rotate(q, p), at));
       if (!w || w.x < -60 || w.y < -20 || w.x > v.width + 60 || w.y > v.height + 60) return null;
       return { ...w, d: len(away) };

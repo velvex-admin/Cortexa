@@ -37,6 +37,8 @@ from cortexa.data.remote import Remote
 from cortexa.data.tilecache import DEFAULT_CAP, TileCache
 from cortexa.environment.climate import Climate
 from cortexa.environment.provider import Environment
+from cortexa.industry.register import register
+from cortexa.proving.trials import Trials as Proving
 from cortexa.geometry.client import GeometryClient
 from cortexa.geometry.designs import Designs
 from cortexa.registry import backup, projects
@@ -81,6 +83,7 @@ class Services:
         self.jobs = Supervisor(self.db, self.paths.runs, self.bus)
         self.flights = Flights(self.db, self.store, self.jobs, self.astro, self.environment, d)
         self.stress = StressTests(self.db, self.store, self.jobs)
+        self.proving = Proving(self.environment, {k: e for k, e in register().entries.items() if e.get("type") == "test_facility"})
         self.jobs.recover()  # only now: what was cut off is filed as an attempt that was lost
         self.fleet = Fleet(self.db, self.store)
         self.trials, self.reach = Trials(self.db, self.store), Reach(self.astro)

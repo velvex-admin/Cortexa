@@ -23,6 +23,9 @@ function words(e: Event): string {
     case "transfer.planned": return `Journey planned from ${p.origin_name} to ${p.target_name}. ${p.summary}`;
     case "stress.tested": return `${p.title} tested. ${p.summary}`;
     case "mission.created": return `Mission planned: ${p.name}`;
+    case "invention.created": return `New invention begun: ${p.name}`;
+    case "invention.version": return `${p.name} saved as version ${p.number}`;
+    case "invention.tested": case "invention.reviewed": return `${p.title}. ${p.summary}`;
     case "note.written": return p.text as string;
     default: return p.name ? `${p.name}: ${e.kind.replace(".", " ")}` : e.kind.replace(".", " ");
   }
@@ -41,6 +44,8 @@ export function Chronicle() {
   const open = (e: Event): void => {
     if (e.subject_type === "site") goSite(e.subject_id!);
     else if (e.payload.site_id && e.subject_type === "installation") goSite(e.payload.site_id);
+    else if (e.subject_type === "invention") game().set({ proving: e.subject_id });
+    else if (e.kind.startsWith("invention.")) game().set({ mode: "proving", open: true });
     else if (e.subject_type === "experiment") game().set({ mode: "test", testId: e.subject_id });
     else if (e.subject_type === "mission") game().set({ mode: "missions", missionId: e.subject_id });
     else if (e.subject_type === "asset") game().set({ workshop: e.subject_id });
