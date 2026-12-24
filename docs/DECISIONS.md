@@ -91,3 +91,4 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-85](decisions/D-85.md) | Derived data: small tables made from large public archives | requested |
 | [D-86](decisions/D-86.md) | Version 2 runs on the present Chromebook | yes |
 | [D-87](decisions/D-87.md) | Programmes: the real order of steps, assessment of flights, and programmes of the owner's own | requested |
+| [D-88](decisions/D-88.md) | Six kinds of invention, and the wheel, power, habitat, plant and relay calculations | requested |

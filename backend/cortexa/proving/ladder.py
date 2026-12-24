@@ -9,7 +9,7 @@ from typing import Any
 
 from cortexa.core.errors import CortexaError
 from cortexa.industry.register import register
-from cortexa.proving.kinds import Kind
+from cortexa.proving.form import Kind
 from cortexa.proving.trials import BY_ID, STEPS
 
 REVIEWS = {
@@ -24,7 +24,6 @@ REVIEWS = {
 PATH: tuple[str, ...] = ("described", "complete", "review-mcr", "numbers", "review-srr", "laboratory", "conditions", "facility", "review-pdr", "place", "review-cdr",
                          "review-trr", "sequence", "review-sar", "mission")
 THIN = 0.10  # a margin below a tenth is named as an action
-THINNEST = {"oxygen": 0.20}  # the calculation gives a ninth less than Apollo used (reference.py)
 HERITAGE = 5
 
 
@@ -90,9 +89,9 @@ def must_be_next(kind: Kind, version: dict[str, Any], records: list[dict[str, An
     raise CortexaError(f"This step cannot be taken yet. First: {before['name'].lower()}." + (f" {before['why']}" if before["why"] else ""), next=s["next"])
 
 
-def review(kind: Kind, version: dict[str, Any], records: list[dict[str, Any]], id: str) -> dict[str, Any]:
-    """The answer of a review: ready, ready with actions, or not ready, each point with its reason."""
-    values = version["choices"]["values"]
+def review(j: Any, version: dict[str, Any], records: list[dict[str, Any]], id: str) -> dict[str, Any]:
+    """The answer of a review: ready, ready with actions, or not ready, each point with its reason. `j`: the kind, one of `judges.JUDGES`."""
+    values, kind, thinnest = version["choices"]["values"], j.KIND, getattr(j, "THINNEST", {})
     points: list[dict[str, Any]] = []
 
     def point(ok: bool, text: str, rule: str = "", action: bool = False) -> None:
@@ -109,7 +108,7 @@ def review(kind: Kind, version: dict[str, Any], records: list[dict[str, Any]], i
         thin: dict[str, float] = {}
         for case in r["metrics"]["cases"]:
             for c in case["checks"]:
-                if c["margin"] is not None and c["margin"] < THINNEST.get(c["id"], THIN):
+                if c["margin"] is not None and c["margin"] < thinnest.get(c["id"], THIN):
                     thin[c["name"]] = min(c["margin"], thin.get(c["name"], 9))
         for name, m in thin.items():
             point(False, f"{name}: only {m * 100:.0f} % to spare. Real programmes keep more in reserve.", "", True)
@@ -122,9 +121,7 @@ def review(kind: Kind, version: dict[str, Any], records: list[dict[str, Any]], i
         if guessed:
             point(False, "These values are estimates and need a source: " + ", ".join(guessed) + ".", "", True)
     elif id == "review-srr":
-        point(values.get("lat") is not None and values.get("hours") is not None, f"It must work at {values.get('place') or 'a named place'} for {values['hours']:g} hours, for a person of {values['wearer']:g} kg.")
-        point(values["hours"] >= 7 or values["body"] == "earth", "The working day is at least the 7 hours that NASA expects on a surface." if values["hours"] >= 7 else
-              f"NASA expects about 7 hours of work outside; this invention is asked for {values['hours']:g}.", "suit-water", True)
+        point(values.get("lat") is not None, f"It must work at {values.get('place') or 'a named place'} {j.asks(values)}.")
         margins(tested("numbers"))
     elif id == "review-pdr":
         for s in ("laboratory", "conditions", "facility"):
@@ -136,8 +133,7 @@ def review(kind: Kind, version: dict[str, Any], records: list[dict[str, Any]], i
                 point(False, f"{p['name']} stands at readiness {p['trl']} in reality. Below 6 a back-up must be named.", "trl-6-by-pdr", True)
         margins(_holds(records, "conditions"))
     elif id == "review-cdr":
-        long = _holds(records, "facility")
-        point(long is not None and values["hours"] >= 4, "The invention ran for at least four hours in a test facility." if values["hours"] >= 4 else "The test in the facility was shorter than the four hours that NASA asks for.", "suit-reviews")
+        tested("facility")
         margins(tested("place"))
     elif id == "review-trr":
         for s in ("facility", "place"):
@@ -147,9 +143,10 @@ def review(kind: Kind, version: dict[str, Any], records: list[dict[str, Any]], i
     elif id == "review-sar":
         margins(tested("sequence"))
         point(False, "Random vibration, sound and shock of the launch have not been calculated for this kind of invention.", "vibration-random", True)
-        point(False, "Decompression sickness must be shown by 47 trials with people. No calculation can replace them.", "suit-dcs", True)
     else:
         raise CortexaError("There is no such review.")
+    for ok, text, rule, action in j.points(id, values):
+        point(ok, text, rule, action)
     answer = "not ready" if any(p["state"] == "open" for p in points) else "ready with actions" if any(p["state"] == "action" for p in points) else "ready"
     return {"answer": answer, "points": points}
 

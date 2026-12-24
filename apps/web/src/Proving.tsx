@@ -16,16 +16,18 @@ type Values = Record<string, Value>;
 interface Origin { basis: string; source: string; entry?: string }
 interface Option { id: string; name: string; about: string; part: string }
 interface Field { id: string; group: string; name: string; unit: string; low: number | null; high: number | null; options: Option[]; start: Value; basis: string; source: string; about: string; only: [string, string[]] | null; optional: boolean }
-interface Kind { id: string; name: string; about: string; models: string[]; groups: { id: string; name: string; about: string }[]; fields: Field[] }
+interface Kind { id: string; name: string; article: string; about: string; models: { id: string; name: string }[]; limits: string[]; trust: Trusted[]; groups: { id: string; name: string; about: string }[]; fields: Field[] }
 interface Trusted { id: string; subject: string; name: string; real: number; calculated: number; allowed: number; unit: string; source: string; note: string; agrees: boolean }
-interface About { kinds: Kind[]; steps: { level: number; id: string; name: string; about: string; real: string }[]; models: { id: string; name: string }[]; trust: Trusted[]; limits: string[] }
+interface About { kinds: Kind[]; steps: { level: number; id: string; name: string; about: string; real: string }[] }
 interface VersionBrief { id: string; number: number; message: string; created_at: string; level: number; next: string | null }
 interface Brief { id: string; kind: string; kind_name: string; name: string; purpose: string; state: "active" | "archived"; versions: VersionBrief[] }
 interface Part { field: string; name: string; entry: string | null; entry_name: string | null; trl: number | null }
 interface Full extends Brief { draft: { values: Values; origins: Record<string, Origin>; model: string }; missing: string[]; parts: Part[]; unsaved: boolean }
 interface Check_ { id: string; name: string; passes: boolean | null; text: string; margin: number | null; hours: number | null }
-interface Course { unit: string; courses: { name: string; y: number[] }[] }
-interface Case { name: string; note: string; outcome: string; summary: string; hours: number; checks: Check_[]; conditions: Record<string, number[] | number>; series?: { hours: number[]; heat: Course; outside: Course }; figures: Record<string, number> }
+interface Drawn { title: string; unit: string; free?: boolean; courses: { name: string; y: number[] }[] }
+// records of version 2.0 to 2.2 hold the two charts of a suit by name
+interface Series { hours: number[]; charts?: Drawn[]; heat?: Omit<Drawn, "title">; outside?: Omit<Drawn, "title"> }
+interface Case { name: string; note: string; outcome: string; summary: string; hours: number; checks: Check_[]; conditions: Record<string, number[] | number>; series?: Series; figures: Record<string, number> }
 interface Tried { outcome: string; summary: string; cases: Case[]; left_out?: string[] }
 interface Item { id: string; kind: "test" | "review"; level: number | null; name: string; about: string; done: boolean; why: string; runs: boolean; last: { id: string; verdict: string; summary: string; at: string; answer?: string } | null }
 interface VersionFull { id: string; number: number; name: string; purpose: string; choices: { values: Values; origins: Record<string, Origin> }; standing: { level: number; next: string | null; weakest: number | null; parts: Part[]; items: Item[] } }
@@ -55,7 +57,7 @@ export function Inventions() {
           const v = i.versions[0];
           return <button type="button" className="mission" key={i.id} onClick={() => game().set({ proving: i.id })}><b>{i.name}</b><small>{i.kind_name}{v ? ` · version ${v.number}` : " · no version saved"}</small><Steps level={v?.level ?? 0} /></button>;
         })}</div>
-      ) : <Empty title="No invention yet"><p>Begin with a suit for Mars or the Moon. You may start from a real suit and change it.</p></Empty>}
+      ) : <Empty title="No invention yet"><p>Begin with a suit, a rover, a habitat, a power station, an oxygen plant or a relay satellite. You may start from a real one and change it.</p></Empty>}
       {list?.some((i) => i.state === "archived") ? <label className="switch"><input type="checkbox" checked={old} onChange={(e) => setOld(e.target.checked)} /><span>Show those put away</span></label> : null}
       {making && about && project ? <Beginning about={about} project={project} onClose={() => setMaking(false)} /> : null}
     </>
@@ -67,7 +69,8 @@ function Steps({ level }: { level: number }) {
 }
 
 function Beginning({ about, project, onClose }: { about: About; project: string; onClose: () => void }) {
-  const kind = about.kinds[0]!;
+  const [which, setWhich] = useState(about.kinds[0]!.id);
+  const kind = about.kinds.find((k) => k.id === which)!;
   const [name, setName] = useState("");
   const [purpose, setPurpose] = useState("");
   const [model, setModel] = useState("");
@@ -83,10 +86,11 @@ function Beginning({ about, project, onClose }: { about: About; project: string;
   };
   return (
     <Dialog title="New invention" onClose={onClose} foot={<><Button kind="quiet" onClick={onClose}>Cancel</Button><Button kind="main" busy={busy} disabled={!name.trim()} onClick={() => void go()}>Begin</Button></>}>
-      <p className="muted">{kind.name}. {kind.about} Other kinds, such as rovers and habitats, follow in a later stage.</p>
+      <label className="field">Kind<select aria-label="Kind" value={which} onChange={(e) => { setWhich(e.target.value); setModel(""); }}>{about.kinds.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></label>
+      <p className="muted">{kind.about}</p>
       <label className="field">Name<input autoFocus value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
       <label className="field">What is it for, and what is new about it?<textarea rows={4} value={purpose} onChange={(e) => setPurpose(e.target.value)} /></label>
-      <label className="field">Begin from<select value={model} onChange={(e) => setModel(e.target.value)}><option value="">Usual values, each with its source</option>{about.models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+      {kind.models.length ? <label className="field">Begin from<select value={model} onChange={(e) => setModel(e.target.value)}><option value="">Usual values, each with its source</option>{kind.models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label> : <p className="muted">It begins with usual values, each with its source. No real one is published well enough to begin from.</p>}
     </Dialog>
   );
 }
@@ -135,7 +139,7 @@ function Yard({ about, first }: { about: About; first: Full }) {
         <Rename value={inv.name} onSave={(name) => void change({ name })} />
         <Steps level={shown?.level ?? 0} />
         <nav className="tabs" role="tablist">
-          {([["design", "Design"], ["path", "Tests and reviews"], ["beside", "Beside real suits"], ["trust", "How far to trust it"]] as [Tab, string][]).map(([t, n]) => <button type="button" role="tab" key={t} aria-selected={tab === t} onClick={() => setTab(t)}>{n}</button>)}
+          {([["design", "Design"], ["path", "Tests and reviews"], ["beside", "Beside the real ones"], ["trust", "How far to trust it"]] as [Tab, string][]).filter(([t]) => t !== "beside" || kind.models.length).map(([t, n]) => <button type="button" role="tab" key={t} aria-selected={tab === t} onClick={() => setTab(t)}>{n}</button>)}
         </nav>
         <span className="gap" />
         {tab === "path" || tab === "beside" ? (inv.versions.length ? <select aria-label="Version" value={version ?? ""} onChange={(e) => setVersion(e.target.value)}>{inv.versions.map((v) => <option key={v.id} value={v.id}>Version {v.number}{v.message ? `: ${v.message}` : ""}</option>)}</select> : null) : null}
@@ -143,10 +147,10 @@ function Yard({ about, first }: { about: About; first: Full }) {
         <IconButton label="Close the proving ground" onClick={close}><X size={19} /></IconButton>
       </header>
       {tab === "design" ? <Design kind={kind} inv={inv} onInv={setInv} onPurpose={(purpose) => void change({ purpose })} onState={(state) => void change({ state }).then(() => state === "archived" && close())} />
-        : tab === "trust" ? <Trust about={about} />
+        : tab === "trust" ? <Trust kind={kind} />
         : !version ? <div className="alone"><Empty title="No version yet"><p>Tests and reviews belong to a saved version, so that nobody can change the design under its evidence. Save the first version under Design.</p><Button kind="main" onClick={() => setTab("design")}>Back to the design</Button></Empty></div>
         : tab === "path" ? <Path key={version} version={version} onChange={() => void get<Full>(`/proving/inventions/${inv.id}`).then(setInv)} onDesign={() => setTab("design")} />
-        : <BesideReal key={version} version={version} />}
+        : <BesideReal key={version} version={version} suit={kind.id === "suit"} />}
     </div>
   );
 }
@@ -179,7 +183,7 @@ function Design({ kind, inv, onInv, onPurpose, onState }: { kind: Kind; inv: Ful
       const plain = JSON.stringify(v);
       if (sent.current && sent.current !== plain) onInv(await put<Full>(`/proving/inventions/${inv.id}`, { values: v }));
       sent.current = plain;
-      const r = await post<Tried>("/proving/try", { values: v, case: w });
+      const r = await post<Tried>("/proving/try", { kind: kind.id, values: v, case: w });
       if (mine === turn.current) { setTried(r); setProblem(""); }
     } catch (e) {
       if (mine === turn.current) setProblem(e instanceof Error ? e.message : String(e));
@@ -283,11 +287,16 @@ function Answer({ r }: { r: Tried }) {
 const between = (v: number[] | number | undefined, unit: string): string => (Array.isArray(v) ? `${num(v[0]!)}${Math.round(v[0]!) === Math.round(v[1]!) ? "" : ` to ${num(v[1]!)}`} ${unit}` : "");
 
 function Conditions({ c }: { c: Case["conditions"] }) {
+  if (c.earth) return <p className="muted">The Earth is {Number(c.earth) > 1e6 ? `${num(Number(c.earth) / 1e6)} million` : num(Number(c.earth))} km away. Sunlight {num(Number(c.sunlight))} W/m².</p>;
   return <p className="muted">Ground {between(c.ground, "°C")}{c.air ? `, air ${between(c.air, "°C")}, wind ${between(c.wind, "m/s")}, pressure ${between(c.pressure, "Pa")}` : ", no air"}, Sun {between(c.sun, "° high")}.</p>;
 }
 
 function CaseView({ c }: { c: Case }) {
-  const x = c.series?.hours;
+  const s = c.series;
+  const long = (s?.hours.at(-1) ?? 0) > 96;
+  const x = s?.hours.map((h) => (long ? h / 24 : h));
+  const charts: Drawn[] = s?.charts ?? [...(s?.heat ? [{ title: "Heat", ...s.heat }] : []), ...(s?.outside ? [{ title: "Temperatures outside", free: true, ...s.outside }] : [])];
+  const after = (v: number): string => (long ? `after ${num(v, 1)} days` : `after ${hour(v)}`);
   return (
     <>
       <Conditions c={c.conditions} />
@@ -298,12 +307,7 @@ function CaseView({ c }: { c: Case }) {
           <div><b>{k.name}</b>{k.margin !== null ? <em>{k.margin >= 5 ? "ample" : `${k.margin >= 0 ? "+" : "−"}${num(Math.abs(k.margin) * 100)} %`}</em> : null}<small>{k.text}</small></div>
         </li>
       ))}</ul>
-      {x && c.series ? (
-        <>
-          <Chart title="Heat" unit={c.series.heat.unit} x={x} courses={c.series.heat.courses} along={(h) => `after ${hour(h)}`} times={{ at: ticks(0, x.at(-1) ?? 1, 6), text: (v) => num(v, 1), name: "hours" }} />
-          <Chart title="Temperatures outside" unit={c.series.outside.unit} x={x} courses={c.series.outside.courses} zero={false} along={(h) => `after ${hour(h)}`} times={{ at: ticks(0, x.at(-1) ?? 1, 6), text: (v) => num(v, 1), name: "hours" }} />
-        </>
-      ) : null}
+      {x?.length ? charts.map((d) => <Chart key={d.title} title={d.title} unit={d.unit} x={x} courses={d.courses} zero={!d.free} along={after} times={{ at: ticks(0, x.at(-1) ?? 1, 6), text: (v) => num(v, 1), name: long ? "days" : "hours" }} />) : null}
     </>
   );
 }
@@ -385,7 +389,7 @@ function Proof({ e }: { e: Evidence }) {
 
 // -- beside real suits, and trust -------------------------------------------------------------------------------------------------------------
 
-function BesideReal({ version }: { version: string }) {
+function BesideReal({ version, suit }: { version: string; suit: boolean }) {
   const { data, error } = useQuery({ queryKey: ["beside", version], queryFn: () => get<Beside>(`/proving/versions/${version}/compare`), staleTime: Infinity, retry: false });
   if (error) return <div className="alone"><p className="note bad">{error.message}</p></div>;
   if (!data) return <div className="alone"><span className="spin" /></div>;
@@ -393,7 +397,7 @@ function BesideReal({ version }: { version: string }) {
   const name = (id: string): string => data.rows.flatMap((r) => r.checks).find((c) => c.id === id)?.name ?? id;
   return (
     <div className="alone wide">
-      <h2>The same day in {data.place}</h2>
+      <h2>The same task in {data.place}</h2>
       <Conditions c={data.conditions} />
       <div className="scroll">
         <table className="beside">
@@ -401,17 +405,18 @@ function BesideReal({ version }: { version: string }) {
           <tbody>
             <tr><th>Answer</th>{data.rows.map((r) => <td key={r.id} className={r.outcome === "within_limits" ? "good" : "bad"}>{r.summary}</td>)}</tr>
             {ids.map((id) => <tr key={id}><th>{name(id)}</th>{data.rows.map((r) => { const c = r.checks.find((x) => x.id === id); return <td key={r.id} className={c ? (c.passes ? "" : "bad") : "muted"}>{c ? c.text : r.left.includes(id) ? (r.own ? "Not given" : "Not published") : "Does not apply"}</td>; })}</tr>)}
-            <tr><th>Mass</th>{data.rows.map((r) => <td key={r.id}>{num(r.figures.mass ?? 0)} kg</td>)}</tr>
-            <tr><th>Left out or taken as on Apollo</th>{data.rows.map((r) => <td key={r.id} className="muted">{r.own ? "" : r.said.join("; ")}</td>)}</tr>
+            {data.rows.some((r) => r.figures.mass) ? <tr><th>Mass</th>{data.rows.map((r) => <td key={r.id}>{r.figures.mass ? `${num(r.figures.mass)} kg` : ""}</td>)}</tr> : null}
+            <tr><th>Left out or assumed</th>{data.rows.map((r) => <td key={r.id} className="muted">{r.own ? "" : r.said.join("; ")}</td>)}</tr>
           </tbody>
         </table>
       </div>
-      <p className="muted">The real suits were made for a vacuum. That they fail on Mars agrees with NASA's own findings of 2026. They are calculated here from published figures, with the wearer, the work and the place of your invention.</p>
+      <p className="muted">{suit ? "The real suits were made for a vacuum. That they fail on Mars agrees with NASA's own findings of 2026. They are calculated here from published figures, with the wearer, the work and the place of your invention."
+        : "The real ones are calculated here from published figures, with the task and the place of your invention. They were built for other tasks. That one of them fails here says nothing against it."}</p>
     </div>
   );
 }
 
-function Trust({ about }: { about: About }) {
+function Trust({ kind }: { kind: Kind }) {
   return (
     <div className="alone wide">
       <h2>How far to trust the calculations</h2>
@@ -419,11 +424,11 @@ function Trust({ about }: { about: About }) {
       <div className="scroll">
         <table>
           <thead><tr><th>Case</th><th>Published</th><th>Calculated</th><th>Allowed difference</th><th>Source</th></tr></thead>
-          <tbody>{about.trust.map((t) => <tr key={t.id}><th>{t.name}<small>{t.note}</small></th><td>{num(t.real, 2)} {t.unit}</td><td className={t.agrees ? "good" : "bad"}>{num(t.calculated, 2)} {t.unit}</td><td>{num(t.allowed, 2)} {t.unit}</td><td className="muted">{t.source}</td></tr>)}</tbody>
+          <tbody>{kind.trust.map((t) => <tr key={t.id}><th>{t.name}<small>{t.note}</small></th><td>{num(t.real, 2)} {t.unit}</td><td className={t.agrees ? "good" : "bad"}>{num(t.calculated, 2)} {t.unit}</td><td>{num(t.allowed, 2)} {t.unit}</td><td className="muted">{t.source}</td></tr>)}</tbody>
         </table>
       </div>
       <h3>Limits</h3>
-      <ul className="plainlist">{about.limits.map((t) => <li key={t}>{t}</li>)}</ul>
+      <ul className="plainlist">{kind.limits.map((t) => <li key={t}>{t}</li>)}</ul>
     </div>
   );
 }

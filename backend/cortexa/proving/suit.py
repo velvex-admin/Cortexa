@@ -5,17 +5,18 @@ Every law used here is first shown to reproduce a published case (`reference.py`
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
 
 from cortexa.proving import physics as ph
-from cortexa.proving.kinds import SUIT
+from cortexa.proving import reference
 from cortexa.proving.shell import Skin, pass_through
+from cortexa.proving.suit_form import SUIT as KIND
 from cortexa.proving.surroundings import Course
+from cortexa.proving.verdict import MINUTE, Check, Day, amount, lacking, words
 
-MINUTE = 60.0
+METHOD = "Working day, minute by minute"
 INSIDE = 294.3  # K, inner wall (ICES-2026-158)
 FACTOR, PROOF = 4.0, 1.2  # soft structures that carry life (NASA-STD-5001B)
 STORED = (-1900.0, 3000.0)  # J per kilogram of the wearer (NASA-STD-3001 volume 2)
@@ -47,40 +48,6 @@ ASSUMPTIONS = [
 ]
 
 
-def amount(x: float) -> str:
-    return f"{x:,.0f}" if x >= 100 else f"{x:.2f}"
-
-
-@dataclass(frozen=True, slots=True)
-class Check:
-    id: str
-    name: str
-    passes: bool | None  # None: cannot be answered
-    text: str
-    margin: float | None = None  # 0.1 means a tenth more than needed
-    hours: float | None = None
-    rule: str = ""  # entry of the rule book
-
-
-@dataclass(frozen=True, slots=True)
-class Day:
-    checks: list[Check]
-    outcome: str
-    summary: str
-    hours: float  # until the first thing runs out
-    first: str
-    series: dict[str, Any] = field(default_factory=dict)
-    figures: dict[str, Any] = field(default_factory=dict)
-
-    @property
-    def holds(self) -> bool:
-        return self.outcome == "within_limits"
-
-    def as_dict(self) -> dict[str, Any]:
-        return {"checks": [{k: getattr(c, k) for k in ("id", "name", "passes", "text", "margin", "hours", "rule")} for c in self.checks],
-                "outcome": self.outcome, "summary": self.summary, "hours": self.hours, "first": self.first, "series": self.series, "figures": self.figures}
-
-
 def insulation(v: dict[str, Any]) -> dict[str, float]:
     if v["insulation"] != "own":
         return INSULATIONS[v["insulation"]]
@@ -101,21 +68,13 @@ def workload(v: dict[str, Any], t: np.ndarray) -> np.ndarray:
     return np.where((t / 3600) % 1 >= 0.75, HARD, 293.0)  # 352 W on average
 
 
-def words(hours: float) -> str:
-    if hours >= 48:
-        return "more than two days"
-    h, m = int(hours), int(round(hours % 1 * 60))
-    h, m = (h + 1, 0) if m == 60 else (h, m)
-    return f"{h} h {m:02d} min" if h else f"{m} min"
-
-
 def day(v: dict[str, Any], course: Course, *, dusty: bool = False, harder: float = 1.0, leave: tuple[str, ...] = ()) -> Day:
     """Runs until everything that can run out has run out, at most twice the planned time and at least a day.
 
     `harder`: multiplies the work of the wearer, for tests with a margin. `leave`: checks that this test does not make."""
-    lacking = SUIT.missing(v)
-    if lacking:
-        return Day([], "insufficient_data", "Not enough is known: " + "; ".join(f.name.lower() for f in lacking) + ".", 0.0, "")
+    empty = KIND.missing(v)
+    if empty:
+        return lacking(empty)
     goal = v["hours"]
     end = max(24.0, 2 * goal)
     t = np.arange(0, end * 3600 + 1, MINUTE)
@@ -263,11 +222,94 @@ def day(v: dict[str, Any], course: Course, *, dusty: bool = False, harder: float
 
     series = {
         "hours": [round(float(x) / 3600, 3) for x in t[cut]],
-        "heat": {"unit": "W", "courses": [{"name": "Body", "y": line(work)}, {"name": "Through the wall", "y": line(through.heat)}, {"name": "Carried off", "y": line(by_plate + by_water)}]},
-        "outside": {"unit": "°C", "courses": [{"name": "Sunlit side", "y": line(through.lit - 273.15)}, {"name": "Shaded side", "y": line(through.shade - 273.15)},
-                                                *([{"name": "Air", "y": line(c.air - 273.15)}] if c.gas else []), {"name": "Ground", "y": line(c.ground - 273.15)}]},
+        "charts": [{"title": "Heat", "unit": "W", "courses": [{"name": "Body", "y": line(work)}, {"name": "Through the wall", "y": line(through.heat)}, {"name": "Carried off", "y": line(by_plate + by_water)}]},
+                   {"title": "Temperatures outside", "unit": "°C", "free": True, "courses": [{"name": "Sunlit side", "y": line(through.lit - 273.15)}, {"name": "Shaded side", "y": line(through.shade - 273.15)},
+                                                *([{"name": "Air", "y": line(c.air - 273.15)}] if c.gas else []), {"name": "Ground", "y": line(c.ground - 273.15)}]}],
     }
     figures = {"wall": round(float(through.heat[plan].mean()), 1), "oxygen": round(float(used[plan][-1]), 3), "co2": round(float(taken[plan][-1]), 3),
                "water": round(float(np.sum(by_water[plan]) * MINUTE / ph.evaporation(273.15)), 3), "power": round(float(np.sum((steady_power + warmed)[plan]) * MINUTE / 3600), 1),
                "mass": mass, "most_mass": round(most, 1), "factor": round(have, 2), "dose": round(course.dose * goal / 24, 3), "work": round(float(work[plan].mean()), 0)}
     return Day(checks, outcome, summary, float(min(lasting, end)), first, series, figures)
+
+
+# -- how it is tried -------------------------------------------------------------------------------------------------
+cases = reference.cases
+THINNEST = {"oxygen": 0.20}  # the calculation gives a ninth less than Apollo used (reference.py)
+# a value that may stay open while the owner designs: the checks that then drop out, a stand-in, and what is said
+OPEN = {"strength": ("strength", 1.0, "Strength of the wall: the breaking strength of the fabric is not given.")}
+
+
+def hours(v: dict[str, Any]) -> float:
+    return float(v["hours"])
+
+
+def wide(v: dict[str, Any]) -> float:
+    return 2.0
+
+
+def awake(v: dict[str, Any]) -> float | None:
+    """Hours of the day in which it is outside; None: day and night."""
+    return None if v["night"] == "yes" else float(v["hours"])
+
+
+def held(v: dict[str, Any], step: str) -> tuple[str, ...]:
+    """Checks that conditions held steady cannot answer."""
+    return ()
+
+
+def raised(v: dict[str, Any]) -> dict[str, Any]:
+    """The article of the acceptance test: under proof pressure, whose wall is judged against the same factor."""
+    more = {k: v[k] * PROOF for k in ("pressure", "strength", "strength_trunk") if v.get(k)}
+    return v | more
+
+
+def in_storm(v: dict[str, Any]) -> dict[str, Any] | None:
+    """What it is asked for while dust covers the whole of Mars; None: it is not built for that."""
+    return v
+
+
+def asks(v: dict[str, Any]) -> str:
+    return f"for {v['hours']:g} hours, for a person of {v['wearer']:g} kg"
+
+
+def points(review: str, v: dict[str, Any]) -> list[tuple[bool, str, str, bool]]:
+    """What a review asks of a suit beyond what it asks of everything: met, text, rule, and whether it may be settled later."""
+    if review == "review-srr":
+        enough = v["hours"] >= 7
+        return [(enough, "The working day is at least the 7 hours that NASA expects on a surface." if enough else f"NASA expects about 7 hours of work outside; this suit is asked for {v['hours']:g}.", "suit-water", True)]
+    if review == "review-cdr":
+        enough = v["hours"] >= 4
+        return [(enough, "It ran for at least four hours in a test facility." if enough else "The test in the facility was shorter than the four hours that NASA asks for.", "suit-reviews", False)]
+    if review == "review-sar":
+        return [(False, "Decompression sickness must be shown by 47 trials with people. No calculation can replace them.", "suit-dcs", True)]
+    return []
+
+
+# -- real suits in these terms: what the register says in words, as choices; masses are the sub-totals named in its notes -----------------
+WORDS: dict[str, dict[str, Any]] = {
+    "a7lb": {"insulation": "foil", "scrubber": "lioh", "cooler": "sublimator", "garment_kg": 35.4, "pack_kg": 60.8, "maker": "none", "radiator": 0.0, "heater": 0.0},
+    "emu": {"insulation": "foil", "scrubber": "metox", "cooler": "sublimator", "garment_kg": 65.2, "pack_kg": 89.2, "maker": "none", "radiator": 0.0, "heater": 0.0},
+    "xemu": {"insulation": "foil", "scrubber": "swing", "cooler": "membrane", "garment_kg": 75.8, "pack_kg": 101.6, "maker": "none", "radiator": 0.0, "heater": 0.0},
+}
+
+
+def beside(values: dict[str, Any], unknown: list[str], own: dict[str, Any], figures: dict[str, float]) -> tuple[dict[str, Any], tuple[str, ...], list[str]]:
+    """A real suit doing the day of the owner's: its values, the checks that cannot be made, and why."""
+    leave, said = ["strength", "reserve"], ["strength of its fabric", "use of its emergency oxygen"]
+    if "co2_capacity" in unknown and values["scrubber"] in ("lioh", "metox"):
+        leave.append("co2")
+        said.append("how much carbon dioxide it takes up")
+        values["co2_capacity"] = 99.0
+    if "electronics" in unknown:
+        values["electronics"] = 48.0
+        said.append("its power, taken as on Apollo")
+    if "leak" in unknown:
+        values["leak"] = 9.8
+        said.append("its leak, taken as on Apollo")
+    for f, check in (("water", "water"), ("cooling_w", "heat")):
+        if f in unknown:
+            values[f] = KIND.get(f).high
+            leave.append(check)
+            said.append({"water": "the mass of its cooling water", "heat": "its greatest cooling"}[check])
+    values["strength"] = 1.0
+    return values, tuple(leave), said

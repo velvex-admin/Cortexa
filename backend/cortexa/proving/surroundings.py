@@ -70,7 +70,7 @@ def on_mars(env: Environment, lat: float, lon: float, *, ls: float, storm: bool 
     return Course("Mars", (hours - start) * 3600 * martian.SOL / 86400, "co2", f(s.pressure), f(s.air), blow, f(s.ground), f(s.sky), beam,
                   np.clip(f(s.light) - straight, 0, None), sun, s.albedo, gravity, martian.RADIATION["dose_equivalent_msv_day"],
                   ("Averages over about 300 km; hills and craters make their own wind.",),
-                  {"ls": ls, "dust": s.dust, "pressure": float(s.pressure.mean()), "coldest": float(s.air.min()), "warmest": float(s.air.max()), "start": start})
+                  {"ls": ls, "dust": s.dust, "pressure": float(s.pressure.mean()), "coldest": float(s.air.min()), "warmest": float(s.air.max()), "start": start, "storm": storm})
 
 
 def on_moon(env: Environment, lat: float, lon: float, et: float, *, horizon: Any, gravity: float) -> Course:

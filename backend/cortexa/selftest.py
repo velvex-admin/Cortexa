@@ -89,10 +89,10 @@ def run() -> int:
         return "ready"
 
     def proving() -> str:
-        from cortexa.proving import reference
+        from cortexa.proving.judges import JUDGES, trust
 
-        found = reference.cases()
-        wrong = [c.name for c in found if not c.as_dict()["agrees"]]
+        found = [c for id in JUDGES for c in trust(id)]
+        wrong = [c["name"] for c in found if not c["agrees"]]
         assert not wrong, "not reproduced: " + "; ".join(wrong)
         return f"{len(found)} published cases are reproduced"
 

@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, fly, journey, programmes, plan, workshop, works, settings, limits.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, fly, journey, programmes, plan, workshop, works, settings, limits.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -378,6 +378,42 @@ const parts = {
     await p.locator(".term-card").waitFor({ state: "detached" });
     say("opened the meaning of a term");
   },
+  /** The other five kinds of invention: each is calculated, tested once and shown beside real ones. */
+  async kinds({ p, say }) {
+    const kinds = { rover: ["Rover", "opportunity", 2], habitat: ["Habitat", "", 2], power: ["Station", "krusty", 2], plant: ["Plant", "moxie", 2], relay: ["Relay", "tgo", 1] };
+    await p.locator(".rail button").filter({ hasText: "Proving" }).click();
+    for (const [id, [name, model, charts]] of Object.entries(kinds)) {
+      await p.getByRole("button", { name: "New invention" }).click();
+      await p.getByLabel("Kind", { exact: true }).selectOption(id);
+      await p.locator("dialog input").fill(`${name} ${mark}`);
+      await p.locator("dialog textarea").fill("Shows that this kind of invention is calculated and tested like the others.");
+      assert.equal(await p.getByLabel("Begin from").count(), model ? 1 : 0);
+      if (model) assert.ok(await p.locator(`dialog option[value="${model}"]`).count());
+      await p.getByRole("button", { name: "Begin", exact: true }).click();
+      await p.locator(".answer .checklist li").first().waitFor({ timeout: 40000 });
+      assert.ok((await p.locator(".answer .chart").count()) >= charts, `${id}: ${await p.locator(".answer .chart").count()} charts`);
+      if (shots) await p.screenshot({ path: `${shots}/kind-${id}.png` });
+      await p.getByRole("button", { name: "Save version 1" }).click();
+      await p.locator(".path .next").filter({ hasText: "Concept review" }).waitFor();
+      await p.getByRole("button", { name: "Hold the review" }).click();
+      await p.locator(".proof h3").waitFor({ timeout: 60000 });
+      await p.locator(".path button").filter({ hasText: "Key numbers calculated" }).click();
+      await p.getByRole("button", { name: "Run the test" }).click();
+      await p.locator(".proof .checklist .ok").first().waitFor({ timeout: 60000 });
+      const beside = p.getByRole("tab", { name: "Beside the real ones" });
+      assert.equal(await beside.count(), model ? 1 : 0);
+      if (model) {
+        await beside.click();
+        await p.locator(".beside tbody tr").first().waitFor({ timeout: 40000 });
+        if (shots) await p.screenshot({ path: `${shots}/kind-${id}-beside.png` });
+      }
+      await p.getByRole("tab", { name: "How far to trust it" }).click();
+      assert.ok((await p.locator(".alone tbody tr").count()) >= 3 && (await p.locator(".alone tbody .bad").count()) === 0);
+      await p.getByLabel("Close the proving ground").click();
+      await p.locator(".panel .mission").filter({ hasText: `${name} ${mark}` }).filter({ hasText: "Readiness 3" }).waitFor();
+      say(`${name.toLowerCase()}: calculated, tested and compared`);
+    }
+  },
   /** An invention from the first idea to a refused step, a failed test, a better version and a comparison with real suits. */
   async proving({ p, say }) {
     const set = async (name, value) => { await p.getByLabel(name, { exact: true }).fill(String(value)); };
@@ -389,6 +425,7 @@ const parts = {
     await p.locator(".rail button").filter({ hasText: "Proving" }).click();
     await p.getByRole("button", { name: "New invention" }).click();
     await p.locator("dialog input").fill(`Suit ${mark}`);
+    await p.getByLabel("Kind", { exact: true }).selectOption("suit");
     await p.locator("dialog textarea").fill("A suit for a working day at Jezero.");
     await p.getByRole("button", { name: "Begin", exact: true }).click();
     await p.locator(".answer .checklist li").first().waitFor({ timeout: 40000 });
@@ -439,7 +476,7 @@ const parts = {
     if (shots) await p.screenshot({ path: `${shots}/proving-path.png` });
     assert.equal(await p.locator(".path .done").count(), 6);
     say("a new version starts from the beginning and climbs four levels");
-    await p.getByRole("tab", { name: "Beside real suits" }).click();
+    await p.getByRole("tab", { name: "Beside the real ones" }).click();
     await p.locator(".beside tbody tr").first().waitFor({ timeout: 40000 });
     assert.equal(await p.locator(".beside thead th").count(), 5);
     if (shots) await p.screenshot({ path: `${shots}/proving-beside.png` });

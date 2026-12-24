@@ -1,91 +1,8 @@
-"""What an invention of each kind is described by. A new kind of invention is a new list here and one module that judges it;
-the database, the ladder and the screen stay as they are."""
+"""What a suit is described by."""
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
-from typing import Any
-
-from cortexa.core.errors import CortexaError
-
-LBF_IN = 1.7512684  # N/cm in one pound-force per inch
-
-
-@dataclass(frozen=True, slots=True)
-class Option:
-    id: str
-    name: str
-    about: str = ""
-    part: str = ""  # the entry of the register it stands for: its readiness counts
-
-
-@dataclass(frozen=True, slots=True)
-class Field:
-    id: str
-    group: str
-    name: str
-    unit: str = ""
-    low: float | None = None
-    high: float | None = None
-    options: tuple[Option, ...] = ()
-    start: Any = None  # what a new invention begins with
-    basis: str = ""  # where that comes from: published, measured, estimate
-    source: str = ""
-    about: str = ""
-    only: tuple[str, tuple[str, ...]] | None = None  # shown and needed only when another field has one of these values
-    optional: bool = False
-    register: str = ""  # the figure of a real suit in the register that this field takes over
-    scale: float = 1.0  # register value times this gives the field's unit
-
-
-@dataclass(frozen=True, slots=True)
-class Kind:
-    id: str
-    name: str
-    about: str
-    groups: tuple[tuple[str, str, str], ...]  # id, name, what it is
-    fields: tuple[Field, ...]
-    models: tuple[str, ...] = field(default_factory=tuple)  # real hardware it can start from and is compared with
-
-    def get(self, id: str) -> Field:
-        return next(f for f in self.fields if f.id == id)
-
-    def shown(self, values: dict[str, Any]) -> list[Field]:
-        return [f for f in self.fields if f.only is None or values.get(f.only[0]) in f.only[1]]
-
-    def begin(self) -> dict[str, Any]:
-        return {f.id: f.start for f in self.fields if f.start is not None}
-
-    def missing(self, values: dict[str, Any]) -> list[Field]:
-        return [f for f in self.shown(values) if not f.optional and values.get(f.id) in (None, "")]
-
-    def clean(self, values: dict[str, Any]) -> dict[str, Any]:
-        """Only known fields, each within what it can be."""
-        out: dict[str, Any] = {}
-        for f in self.fields:
-            v = values.get(f.id)
-            if v is None or v == "":
-                continue
-            if f.options:
-                if v not in {o.id for o in f.options}:
-                    raise CortexaError(f"“{v}” is not a choice for {f.name.lower()}.")
-            elif f.unit != "text":
-                try:
-                    v = float(v)
-                except (TypeError, ValueError):
-                    raise CortexaError(f"{f.name}: a number is needed.") from None
-                if v != v or (f.low is not None and v < f.low) or (f.high is not None and v > f.high):
-                    raise CortexaError(f"{f.name} must lie between {f.low:g} and {f.high:g} {f.unit}.".replace("  ", " "))
-            else:
-                v = str(v).strip()[:2000]
-            out[f.id] = v
-        return out
-
-    def as_dict(self) -> dict[str, Any]:
-        return {"id": self.id, "name": self.name, "about": self.about, "models": list(self.models),
-                "groups": [{"id": g, "name": n, "about": a} for g, n, a in self.groups],
-                "fields": [{k: v for k, v in asdict(f).items() if k not in ("register", "scale")} for f in self.fields]}
-
+from cortexa.proving.form import PLACE, Field, Kind, Option
 
 STUDY, BASIS_127, GEMINI, FABRICS = ("NASA Mars suit pack study, ICES-2026-158", "NASA Mars suit mass study, ICES-2026-127", "NASA CR-216, table 2-8 (1965)",
                                      "NASA fabric tests, ICES-2026-164")
@@ -103,10 +20,7 @@ SUIT = Kind(
      ("power", "Power", "Battery and electronics."),
      ("load", "Load", "What the wearer carries.")),
     (
-        Field("body", "aim", "World", options=(Option("mars", "Mars"), Option("moon", "Moon")), start="mars"),
-        Field("place", "aim", "Place", unit="text", start="Jezero"),
-        Field("lat", "aim", "Latitude", "°", -90, 90, start=18.4446, basis="published", source="Landing place of Perseverance"),
-        Field("lon", "aim", "Longitude", "°", -180, 180, start=77.4508, basis="published", source="Landing place of Perseverance"),
+        *PLACE,
         Field("begins", "aim", "Work begins at", "o'clock", 0, 23.99, start=8.0, about="Local time on Mars. On the Moon the day lasts four weeks, and the tests use the height of the Sun instead.",
               only=("body", ("mars",))),
         Field("night", "aim", "Must it work at night?", options=(Option("no", "No, by day only"), Option("yes", "Yes, by night as well")), start="no",
@@ -185,12 +99,5 @@ SUIT = Kind(
         Field("tools_kg", "load", "Tools and samples carried", "kg", 0, 100, start=23.0, basis="published", source=f"50 lb, {BASIS_127}"),
     ),
     ("a7lb", "emu", "xemu"),
+    aim=("body", "place", "lat", "lon", "begins", "night", "hours", "wearer", "uptake", "work", "work_w", "return_min", "tools_kg"),
 )
-
-KINDS: dict[str, Kind] = {"suit": SUIT}
-
-
-def kind(id: str) -> Kind:
-    if id not in KINDS:
-        raise CortexaError(f"There is no kind of invention called “{id}” yet.")
-    return KINDS[id]
