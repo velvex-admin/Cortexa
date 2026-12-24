@@ -10,7 +10,7 @@ from cortexa.core.ids import new_id, now_iso
 from cortexa.registry import events
 from cortexa.registry.db import Tx
 
-# outcome class -> (verdict, what the game says when there is nothing more specific)
+# outcome class -> (verdict, what is said when there is nothing more specific)
 OUTCOMES: dict[str, tuple[str, str]] = {
     "within_limits": ("holds", "Holds under these assumptions"),
     "exceeds_limit": ("fails", "Fails under these assumptions"),

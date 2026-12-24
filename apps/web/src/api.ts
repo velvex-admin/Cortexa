@@ -82,8 +82,9 @@ export interface StructureRow {
   id: string; site_id: string; version_id: string; name: string; east: number; north: number; heading: number; lift: number; slope: number | null; asset_name: string; asset_id: string;
   kind: string; hangar_key: string | null; origin: string; number: number; latest_number: number; display: string; properties: Properties; installed_at: string;
 }
-export interface Quantity { key: string; name: string; value: unknown; unit: string; source: string; text: string; uncertainty: string; valid_for: string; conditions: string; status: string; class: string; label: "Real" | "Calculated" | "Illustrative" }
-export interface Report { body: string; location: { latitude: number; longitude: number; elevation: number }; time: string; quantities: Quantity[]; near: { id: number; name: string; kind: string; distance_deg: number } | null }
+export interface Quantity { key: string; name: string; value: unknown; unit: string; source: string; text: string; uncertainty: string; valid_for: string; conditions: string; status: string; class: string; label: "Real" | "Calculated" | "Illustrative"; series: Series | null }
+export interface Series { hours?: number[]; now?: number; unit?: string; courses?: { name: string; y: number[] }[]; rise?: number[]; sun?: [number, number][]; earth?: [number, number][] }
+export interface Report { body: string; location: { latitude: number; longitude: number; elevation: number; horizon?: "coarse" | "fine" }; time: string; quantities: Quantity[]; near: { id: number; name: string; kind: string; distance_deg: number } | null }
 export interface Fitness { level: "good" | "warn" | "bad" | "info"; text: string; label: string }
 export interface Parameter { label: string; value: number; unit: string; min: number; max: number; step: number }
 export interface HangarItem { key: string; name: string; kind: string; group: string; parameters: Record<string, Parameter>; facts: Facts }
@@ -95,7 +96,6 @@ export interface Recipe { schema_version: number; parameters: Record<string, Par
 export interface TestRow { id: string; project_id: string; kind: "launch" | "journey" | "stress" | "trial"; title: string; site_id: string | null; outcome: string; verdict: "holds" | "fails" | "no_answer"; fidelity: string; evidence: string; parent_id: string | null; created_at: string; summary: string; headline: Record<string, number>; lock: Record<string, any> }
 export interface Test extends Omit<TestRow, "summary" | "headline"> { setup: Record<string, any>; execution: Record<string, any>; metrics: Record<string, any>; assessment: { summary: string; assumptions: string[]; limits: string[]; warnings: string[]; uncertainty: string; review: string }; files: Record<string, string> }
 export interface FleetRow { id: string; name: string; project_id: string; body: string; vehicle: string; from: string; payload_kg: number; since_et: number; launched_et: number; period_s: number; path: [number, number, number][]; altitude_m: number; inclination_deg: number | null; cargo_version_id: string | null }
-export interface Feat { key: string; name: string; how: string; done: boolean; at: string | null; test_id: string | null; so_far: string; go: "works" | "test" }
 export interface Job { id: string; kind: string; title: string; state: string; progress: number; message: string | null; experiment_id: string | null }
 export interface MissionRow { id: string; project_id: string; name: string; goal: string; counts: Record<string, number>; updated_at: string }
 export interface MissionNode { id: string; kind: string; name: string; site_id: string | null; version_id: string | null; x: number; y: number }
@@ -105,4 +105,3 @@ export interface Event { id: string; at: string; kind: string; project_id: strin
 export interface Found { type: "world" | "site" | "design" | "project" | "place"; id: string | number; name: string; kind: string; body?: string; lat?: number; lon?: number; size_km?: number | null; region?: string; project_id?: string }
 export interface NamedPlace { id: number; body: string; name: string; kind: string; lat: number; lon: number; size_km: number | null; origin: string; region: string; link: string; source?: { title: string; attribution: string; licence: string; landing: string } }
 export interface Source { id: string; title: string; publisher: string; attribution: string; licence: string; landing: string; product_type?: string; kind: string; notes?: string; retrieved?: string; body?: string; installed?: { bytes?: number; sha256?: string; retrieved_at?: string } | null }
-export interface Eclipse { et: number; utc: string; kind: "total" | "annular" | "partial"; latitude?: number; longitude?: number; width_m?: number }

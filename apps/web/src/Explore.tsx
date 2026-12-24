@@ -17,16 +17,16 @@ export function Explore() {
   const fleet = up.filter((c) => c.project_id === project);
   const [open, setOpen] = useState<string | null>(null);
   const { data: sights = [] } = useQuery({ queryKey: ["sights", here], queryFn: () => get<NamedPlace[]>(`/sights${here && here !== "sun" ? `?body=${here}` : ""}`), enabled: !!here });
-  const main = worlds.filter((w) => w.class !== "moon");
+  const main = ["earth", "moon", "mars"].map((id) => worlds.find((w) => w.id === id)).filter((w) => !!w);
   const mine = held?.places.filter((s) => s.project_id === project) ?? [];
   const count = (id: string): number => held?.worlds[id]?.sites ?? 0;
   return (
     <>
-      <h2>Your solar system</h2>
+      <h2>Earth, Moon and Mars</h2>
       <p className="muted">{held ? `${held.sites} ${held.sites === 1 ? "site" : "sites"}, ${held.structures} structures, ${held.flights} ${held.flights === 1 ? "flight" : "flights"}` : ""}</p>
       <ul className="worlds">
         {main.map((w) => {
-          const moons = worlds.filter((m) => m.parent === w.id && w.id !== "sun");
+          const moons = worlds.filter((m) => m.parent === w.id && m.id !== "moon");
           const inside = open === w.id || moons.some((m) => m.id === here);
           return (
             <li key={w.id}>
@@ -50,7 +50,7 @@ export function Explore() {
         : <Empty title="No sites yet"><p>Go to a world, come close and click the ground to claim it.</p></Empty>}
       {sights.length ? (
         <>
-          <h3>{here && here !== "sun" ? `Worth seeing on ${worlds.find((w) => w.id === here)?.name}` : "Worth seeing"}</h3>
+          <h3>{here && here !== "sun" ? `Worth seeing on ${here === "moon" ? "the Moon" : worlds.find((w) => w.id === here)?.name}` : "Worth seeing"}</h3>
           <div className="list">{sights.map((p) => <button type="button" key={p.id} className="link" onClick={() => void goPlace(p.id)}>{p.name}<small>{p.origin || p.kind}</small></button>)}</div>
         </>
       ) : null}

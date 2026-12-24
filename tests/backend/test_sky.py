@@ -12,8 +12,11 @@ pytestmark = needs_data
 
 
 def test_every_world_is_near_its_orbit_through_all_fifty_years(shared):
-    """Caught damaged Pluto and Saturn files once; keep it."""
+    """Caught damaged files once; keep it."""
     from cortexa.astro.bodies import BODIES
+    from cortexa.core.worlds import WORLDS
+
+    assert tuple(BODIES) == WORLDS
 
     a = shared.astro
     for b in BODIES.values():
@@ -23,12 +26,6 @@ def test_every_world_is_near_its_orbit_through_all_fifty_years(shared):
         for t in np.linspace(max(lo, 0) + 100, min(hi, 1.577e9) - 100, 240):
             r = float(np.linalg.norm(a.state(b.id, t, b.parent)[:3]))
             assert 0.4 * b.orbit < r < 1.7 * b.orbit, (b.id, a.utc(t))
-
-
-def test_total_eclipse_of_april_2024(shared):
-    e = min(shared.astro.eclipses(shared.astro.et("2024-01-01"), 400), key=lambda e: abs(e["et"] - shared.astro.et("2024-04-08T18:17:00")))
-    assert abs(e["et"] - shared.astro.et("2024-04-08T18:17:16")) < 120
-    assert abs(e["latitude"] - 25.3) < 0.4 and abs(e["longitude"] + 104.1) < 0.6
 
 
 def test_june_solstice_sun_overhead_at_the_tropic(shared):
@@ -104,7 +101,7 @@ def test_a_window_may_reach_past_the_last_known_day(shared):
     lo, hi = a.limits()
     raw = a.window(hi - 86400 * 200, hi + 86400 * 4000, None)
     head, _ = _unpack(raw)
-    assert head["end"] <= hi and {b["id"]: b["status"] for b in head["bodies"]}["pluto"] == "ok"
+    assert head["end"] <= hi and {b["id"]: b["status"] for b in head["bodies"]}["mars"] == "ok"
     assert a.utc(lo) < "2000-01-05" and a.utc(hi) > "2049-12"
 
 
@@ -113,7 +110,7 @@ def test_planets_are_drawn_while_a_month_passes_every_second(shared):
     t = a.et("2030-01-01")
     head, _ = _unpack(a.window(t, t + 2.6e6 * 40, None))
     status = {b["id"]: b["status"] for b in head["bodies"]}
-    assert all(status[b] == "ok" for b in ("mercury", "venus", "earth", "mars", "jupiter", "saturn", "pluto"))
+    assert all(status[b] == "ok" for b in ("earth", "mars"))
     assert status["phobos"] == "too_fast"  # goes round three times a day
 
 

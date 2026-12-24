@@ -1,4 +1,4 @@
-/** The rocket works: engines, stages, boosters; trials before trust; and how far the result reaches. */
+/** The rocket works: engines, stages and boosters, tested on a stand, and how far the result reaches. */
 
 import { Bench } from "@cortexa/engine";
 import { useQuery } from "@tanstack/react-query";
@@ -12,22 +12,21 @@ import { Button, IconButton, Label, Rename, Slider } from "./ui";
 import { useHoldings } from "./worlds";
 
 interface EngineSpec { fuel: string; feed: string; pressure_bar: number; throat_m: number; nozzle: number; name: string; id?: string | null }
-interface EngineFigures extends EngineSpec { key: string; thrust_vac_n: number; thrust_sea_n: number; isp_vac_s: number; isp_sea_s: number; mass_kg: number; exit_m: number; length_m: number; works_at_sea: boolean; untried: number; good: number; bad: number; risk: number; ready?: boolean }
+interface EngineFigures extends EngineSpec { key: string; thrust_vac_n: number; thrust_sea_n: number; isp_vac_s: number; isp_sea_s: number; mass_kg: number; exit_m: number; length_m: number; works_at_sea: boolean; ready?: boolean }
 interface Spec {
   diameter: number; nose: number; nose_length: number; payload_kg: number; metal: string; margin: number; coat: string;
   stages: { engine: EngineSpec; count: number; propellant_kg: number }[];
   boosters: { kind: "solid" | "liquid"; count: number; propellant_kg: number; diameter: number; engine: EngineSpec | null; engines: number } | null;
 }
-interface Chance { what: "engine" | "body"; where: string; name: string; key: string; count: number; risk: number; good: number; bad: number; ready: boolean; engine?: EngineSpec }
 interface Figures {
   height_m: number; liftoff_kg: number; speed_ms: number; thrust_to_weight: number; problems: string[]; hints: string[];
   stages: { dry_kg: number; propellant_kg: number; tank_m: number; thrust_vac_n: number; push?: number }[];
-  chances: { rows: Chance[]; flight: number }; reach: { lifts: boolean; rows: { id: string; name: string; kg: number; stay_kg: number | null; days: number }[] };
+  strength: { designed: number; needed: number; proof: number; holds: boolean; source: string };
+  reach: { lifts: boolean; rows: { id: string; name: string; kg: number; stay_kg: number | null; days: number }[] };
 }
 interface Kit { start: Spec; engines: EngineFigures[]; fuels: Record<string, { name: string; density: number }>; feeds: Record<string, { name: string; highest: number }>; metals: Record<string, string>; coats: string[] }
 
 const PAINT: Record<string, string> = { white: "#dfe2e4", orange: "#e8651f", black: "#17181b", silver: "#c9ccd0", grey: "#7c8087", red: "#b0231c", blue: "#24479c", green: "#33683b", yellow: "#e0b01c" };
-const one = (p: number): string => (p < 0.0005 ? "hardly ever" : p >= 0.2 ? `${num(p * 100)} in 100` : `1 in ${num(1 / p)}`);
 const push = (n: number): string => (n >= 1e6 ? `${num(n / 1e6, 2)} MN` : `${num(n / 1e3)} kN`);
 const bare = (e: EngineSpec): EngineSpec => ({ fuel: e.fuel, feed: e.feed, pressure_bar: e.pressure_bar, throat_m: e.throat_m, nozzle: e.nozzle, name: e.name, id: e.id ?? null });
 /** Sliders for amounts that go from hundreds of kilograms to thousands of tonnes. */
@@ -139,7 +138,7 @@ function Yard({ kit, reload, first, name: named, number }: { kit: Kit; reload: (
       await bench.current?.show(model.model);
       const low = Math.max(3.6, 3.1 * fig.exit_m);
       setBurning({ at: 0, of: 180, over: false });
-      await bench.current?.fire({ seconds: 180, stop: t.metrics.failed_at as number | null, at: low, wide: fig.exit_m, thin: !fig.works_at_sea, tick: (at, over) => setBurning({ at, of: 180, over }) });
+      await bench.current?.fire({ seconds: 180, stop: null, at: low, wide: fig.exit_m, thin: !fig.works_at_sea, tick: (at, over) => setBurning({ at, of: 180, over }) });
       setBurning(null);
       setNews({ good: t.verdict === "holds", text: t.assessment.summary });
       setStand(await post<EngineFigures>("/works/engine", e));
@@ -219,7 +218,7 @@ function Yard({ kit, reload, first, name: named, number }: { kit: Kit; reload: (
         ) : (
           <>
             <ul className="shelf">{shelf.map((e) => (
-              <li key={e.id} className={engine.id === e.id ? "on" : ""}><button type="button" disabled={!!burning} onClick={() => { setNews(null); setEngine(bare(e)); }}><b>{e.name}</b><small>{push(e.works_at_sea ? e.thrust_sea_n : e.thrust_vac_n)} · {e.ready ? "well tried" : `fails ${one(e.risk)}`}</small></button></li>
+              <li key={e.id} className={engine.id === e.id ? "on" : ""}><button type="button" disabled={!!burning} onClick={() => { setNews(null); setEngine(bare(e)); }}><b>{e.name}</b><small>{push(e.works_at_sea ? e.thrust_sea_n : e.thrust_vac_n)} · {e.ready ? "ready-made example" : "yours"}</small></button></li>
             ))}</ul>
             <section className="stage" aria-label="This engine">
               <label className="field">Name<input value={engine.name} maxLength={60} onChange={(e) => setEngine({ ...engine, name: e.target.value })} /></label>
@@ -254,14 +253,10 @@ function Yard({ kit, reload, first, name: named, number }: { kit: Kit; reload: (
               <div><dt>Speed in empty space</dt><dd>{speed(f.speed_ms)}</dd></div>
             </dl>
             {f.hints.map((h) => <p className="hint" key={h}>{h}</p>)}
-            <h3>Will it hold?</h3>
-            <p className="chance"><b>{num(Math.min(99.9, f.chances.flight * 100), f.chances.flight > 0.95 ? 1 : 0)}%</b> of flights come through <Label kind="Illustrative" /></p>
-            <ul className="risks">{f.chances.rows.map((c) => (
-              <li key={`${c.where}${c.key}`}>
-                <div><b>{c.what === "body" ? c.name : `${c.count > 1 ? `${c.count} × ` : ""}${c.name}`}</b><small>{c.what === "body" ? `gives way ${one(c.risk)}` : c.ready ? `${c.where}: well tried` : `${c.where}: one fails ${one(c.risk)}`}{c.good + c.bad ? ` · ${num(c.good)} good, ${num(c.bad)} failed` : ""}</small></div>
-                {c.what === "body" ? <Button small busy={busy === "body"} onClick={() => void squeeze()}>Load it</Button> : <Button small disabled={!!burning} onClick={() => void burn(c.engine!)}><Flame size={13} />Burn</Button>}
-              </li>
-            ))}</ul>
+            <h3>Does it hold?</h3>
+            <p className="chance"><b>{num(f.strength.designed, 2)} ×</b> the highest flight load <Label kind="Calculated" /></p>
+            <p className={f.strength.holds ? "muted" : "hint"}>{f.strength.holds ? "Enough" : "Not enough"}: {f.strength.source} asks for {num(f.strength.needed, 2)} × without breaking and {num(f.strength.proof, 2)} × in the proof test.</p>
+            <div className="actions"><Button small busy={busy === "body"} onClick={() => void squeeze()}>Load the body</Button><Button small disabled={!!burning} onClick={() => void burn(spec.stages[0]!.engine)}><Flame size={13} />Burn the first engine</Button></div>
           </>
         ) : null}
         {tab === "engines" && stand ? (
@@ -273,8 +268,6 @@ function Yard({ kit, reload, first, name: named, number }: { kit: Kit; reload: (
               <div><dt title="For how long one kilogram of propellant can hold up the weight of one kilogram. More is better.">Fuel economy</dt><dd>{num(stand.isp_vac_s)} s{stand.works_at_sea ? `, ${num(stand.isp_sea_s)} s at sea level` : ""}</dd></div>
               <div><dt>Weighs</dt><dd>{mass(stand.mass_kg)}</dd></div>
               <div><dt>Bell</dt><dd>{num(stand.exit_m, 2)} m wide, {num(stand.length_m, 1)} m long</dd></div>
-              <div><dt>Fails</dt><dd>{one(stand.risk)} <Label kind="Illustrative" /></dd></div>
-              <div><dt>On the stand and in flight</dt><dd>{num(stand.good)} good, {num(stand.bad)} failed</dd></div>
             </dl>
             <Button kind="main" className="wide" disabled={!!burning} onClick={() => void burn(engine)}><Flame size={16} />{burning ? "Burning" : "Burn it for 3 minutes"}</Button>
           </>

@@ -11,7 +11,8 @@ from __future__ import annotations
 import math
 from functools import lru_cache
 
-NARROW = 0.71
+EDITION = 2  # changes when tiles are cut differently: what was kept or prepared before is then made anew
+NARROW = 0.70  # below cos 45°: at 0.71 every tile was cut twice as wide as it is tall, and half the sharpness was lost
 
 
 @lru_cache(maxsize=65536)

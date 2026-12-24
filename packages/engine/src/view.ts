@@ -31,7 +31,8 @@ export interface Stage {
   centre(body: string): V3 | null;
   turn(body: string): Q4;
   ground(body: string, lat: number, lon: number): number;
-  parent(body: string): string | null;
+  /** Let the clock of another world take over before the camera crosses to it. */
+  face(body: string): Promise<void>;
 }
 
 const NEAREST = 4;
@@ -69,6 +70,7 @@ export class View {
   private frozen: Q4 | null = null; // when far away the view no longer turns with the world
   private move: Move | null = null;
   private wish = 0; // range being zoomed to
+  private trips = 0; // counts the orders to travel, so that an old one is not carried out late
   private spin = { x: 0, y: 0 };
   private keys = new Set<string>();
   private hold: { x: number; y: number; mode: "pan" | "tilt" | "look" } | null = null;
@@ -139,6 +141,7 @@ export class View {
 
   /** Fly somewhere. Resolves to false when the owner stopped it or went elsewhere: what was to follow must then not happen. */
   go(to: Partial<Pose> & { body?: string }, seconds?: number): Promise<boolean> {
+    this.trips++;
     this.walk = null;
     this.follow = null;
     this.spin = { x: 0, y: 0 };
@@ -154,7 +157,8 @@ export class View {
       if (from && next) {
         const near = this.stage.shape(this.pose.body).a;
         const lifted = this.pose.range < near * 2.5 && this.above < near * 2;
-        const cross = (): Promise<boolean> => this.cross(end, seconds);
+        const mine = ++this.trips;
+        const cross = (): Promise<boolean> => this.stage.face(body).then(() => (mine === this.trips ? this.cross(end, seconds) : false));
         if (lifted) return this.along({ ...this.pose, range: near * 4, tilt: 0, lift: 0 }, 1.5).then((ok) => (ok ? cross() : false));
         return cross();
       }
@@ -212,6 +216,7 @@ export class View {
 
   /** Put the camera somewhere at once (opening a saved world). */
   put(p: Pose): void {
+    this.trips++;
     this.move?.done(false);
     this.move = null;
     this.follow = null;
@@ -232,6 +237,7 @@ export class View {
   }
 
   stop(): void {
+    this.trips++;
     if (!this.move) return;
     const m = this.move;
     this.move = null;

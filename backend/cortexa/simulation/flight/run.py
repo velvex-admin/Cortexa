@@ -18,7 +18,7 @@ from cortexa.simulation.flight.ascent import Pad, Rocket
 Progress = Callable[[float, str], None]
 DAY = 86400.0
 # lowest height at which a rocket may level out, and a sensible low orbit (metres)
-LOW = {"earth": (110e3, 200e3), "mars": (90e3, 250e3), "venus": (150e3, 250e3), "titan": (700e3, 1000e3)}
+LOW = {"earth": (110e3, 200e3), "mars": (90e3, 250e3)}
 
 
 def low_orbit(body: str, radius: float) -> tuple[float, float]:
@@ -44,7 +44,7 @@ def fly(inputs: dict[str, Any], progress: Progress) -> dict[str, Any]:
     pad = Pad(b["id"], gm, r0, centric, ground, site["elevation"])
     parts = inputs["vehicle"]["stages"]
     mishap = inputs.get("mishap")
-    flown, note = _hurt(rocket, parts, mishap) if mishap and mishap["kind"] == "engine_out" else (rocket, None)
+    flown, note = _hurt(rocket, parts, mishap) if mishap else (rocket, None)
     # heights are counted from the reference surface under the pad
     f = ascent.launch(flown, pad, altitude=altitude, inclination=inputs.get("inclination_deg"), level_out=low,
                       progress=progress)
@@ -56,9 +56,6 @@ def fly(inputs: dict[str, Any], progress: Progress) -> dict[str, Any]:
     }
     if f.impossible:
         return out
-    if mishap and mishap["kind"] != "engine_out":
-        note = _end(f, flown, parts, mishap, pad, gm, altitude)
-        out["reached"] = False
     if note:
         out["mishap"] = note
     f.samples["stage"] = [flown.stages[int(i)].part for i in f.samples["stage"]]
@@ -77,7 +74,7 @@ def fly(inputs: dict[str, Any], progress: Progress) -> dict[str, Any]:
     return out
 
 
-# -- when something goes wrong (D-73) ----------------------------------------------------------------------------------
+# -- a failure chosen for the test (D-81) ----------------------------------------------------------------------------------
 
 def _hurt(rocket: Rocket, parts: list[dict[str, Any]], mishap: dict[str, Any]) -> tuple[Rocket, dict[str, Any]]:
     """The same rocket, one of whose stages loses an engine part of the way through its burn."""
@@ -93,28 +90,6 @@ def _hurt(rocket: Rocket, parts: list[dict[str, Any]], mishap: dict[str, Any]) -
     t = sum(x.burn + x.pause for x in rocket.stages[:i]) + s.burn * float(mishap["share"])
     whole = replace(rocket, stages=(*rocket.stages[:i], *stages, *rocket.stages[i + 1:]))
     return whole, {"kind": "engine_out", "t": t, "stage": i, "left": n - 1}
-
-
-def _end(f: ascent.Flight, rocket: Rocket, parts: list[dict[str, Any]], mishap: dict[str, Any], pad: Pad, gm: float, altitude: float) -> dict[str, Any]:
-    """The flight as planned, but only up to the moment at which the rocket is lost."""
-    s, i = f.samples, int(mishap["stage"])
-    if mishap["kind"] == "breakup":  # where the air pushes hardest, or without air where the engines do
-        load = s["q"] if max(s["q"]) > 100 else s["g"]
-        t = s["t"][int(np.argmax(load))]
-    else:
-        t = sum(x.burn + x.pause for x in rocket.stages[:i]) + rocket.stages[i].burn * float(mishap["share"])
-    t = min(max(t, 1.0), s["t"][-1])
-    n = max(2, sum(x <= t for x in s["t"]))
-    for k in ("t", "height", "track", "up", "along", "across", "air_speed", "mass", "q", "g", "pitch", "stage"):
-        s[k] = s[k][:n]
-    r = s["height"][-1] + pad.radius - pad.height
-    vh = math.hypot(s["along"][-1], s["across"][-1])
-    s["final"] = [r, s["up"][-1], vh, s["track"][-1]]
-    f.first_orbit = f.orbit = ascent.elements_in_plane(gm, r, s["up"][-1], vh, f.orbit.inclination if f.orbit else 0.0)
-    target = pad.radius - pad.height + altitude
-    f.reached, f.gave_up, f.duration = False, False, s["t"][-1]
-    f.margin = -max(1.0, orbits.circular_speed(gm, target) - vh)
-    return {"kind": mishap["kind"], "t": s["t"][-1], "stage": int(s["stage"][-1]), "left": 0}
 
 
 def _nose_off(f: ascent.Flight, body: str) -> float | None:
@@ -267,17 +242,12 @@ def _between(inputs: dict[str, Any], astro: Astronomy, progress: Progress) -> di
     span = float(inputs.get("span_s") or min(synodic * 1.05, 6 * 365.25 * DAY))
     half = math.pi * math.sqrt(((a.orbit + b.orbit) / 2) ** 3 / gm)
     nd, nt = 180, 110
-    # the slow way to the outer planets would arrive after the positions run out: look only as far as they reach
-    known = min(astro.known_until(a.id), astro.known_until(b.id)) - DAY
-    span = min(span, known - start - half * 0.45)
-    if span <= 0:
-        raise NoData("The positions of these worlds are not known that far ahead.")
     leave = start + np.linspace(0, span, nd)
     fly_for = half * np.linspace(0.45, 1.75, nt)
     progress(0.05, "Reading the positions of both worlds")
     try:
         pa = np.array([astro.state(a.id, float(t), centre) for t in leave])
-        grid = np.linspace(leave[0] + fly_for[0], min(leave[-1] + fly_for[-1], known), 500)
+        grid = np.linspace(leave[0] + fly_for[0], leave[-1] + fly_for[-1], 500)
         from scipy.interpolate import CubicHermiteSpline
 
         states = np.array([astro.state(b.id, float(t), centre) for t in grid])
@@ -285,8 +255,7 @@ def _between(inputs: dict[str, Any], astro: Astronomy, progress: Progress) -> di
     except NoData as e:
         raise NoData("The positions of these worlds are not known that far ahead.") from e
     arrive = leave[:, None] + fly_for[None, :]
-    too_late = arrive > known
-    pb, vb = spline(np.minimum(arrive, known)), spline(np.minimum(arrive, known), 1)
+    pb, vb = spline(arrive), spline(arrive, 1)
     progress(0.3, "Trying departure dates")
     r1 = np.repeat(pa[:, None, :3], nt, 1).reshape(-1, 3)
     va = np.repeat(pa[:, None, 3:], nt, 1).reshape(-1, 3)
@@ -296,7 +265,6 @@ def _between(inputs: dict[str, Any], astro: Astronomy, progress: Progress) -> di
     first = orbits.burn_from_parking(ca["gm"], ra, out_speed)
     second = orbits.burn_from_parking(cb["gm"], rb, in_speed)
     total = np.where(np.isfinite(first + second), first + second, np.inf).reshape(nd, nt)
-    total[too_late] = np.inf
     if not np.isfinite(total).any():
         raise CortexaError("No path was found in that span of time.")
     i, j = np.unravel_index(int(np.argmin(total)), total.shape)
@@ -307,7 +275,6 @@ def _between(inputs: dict[str, Any], astro: Astronomy, progress: Progress) -> di
         dd = np.clip(t0 + np.linspace(-1, 1, 9) * sd, start, None)
         ff = np.maximum(tf + np.linspace(-1, 1, 9) * st, half * 0.2)
         for d in dd:
-            ff = np.minimum(ff, known - d)
             sa = astro.state(a.id, float(d), centre)
             sb = np.array([astro.state(b.id, float(d + x), centre) for x in ff])
             w1, w2 = orbits.lambert(gm, np.repeat(sa[None, :3], 9, 0), sb[:, :3], ff)
@@ -346,7 +313,7 @@ def _to_moon(inputs: dict[str, Any], astro: Astronomy, progress: Progress) -> di
     straight = math.pi * math.sqrt(((rp + moon.orbit) / 2) ** 3 / gm)
     v_park = orbits.circular_speed(gm, rp)
     best = None
-    span = min(moon.period, 40 * DAY)
+    span = min(moon.period, float(inputs.get("span_s") or 40 * DAY))
     for k, leave in enumerate(start + np.linspace(0, span, 60)):
         progress(k / 60, "Trying departure times")
         for share in np.linspace(0.62, 1.0, 14):

@@ -1,4 +1,4 @@
-/** Stars, Milky Way, Sun, rings, distant worlds and the paths they follow. */
+/** Stars, Milky Way, Sun, distant worlds and the paths they follow. */
 
 import * as THREE from "three";
 import { TINTS } from "./air";
@@ -76,39 +76,6 @@ export class Sky {
     this.stars.uniforms.uShow!.value = amount;
     this.stars.uniforms.uSize!.value = pixel;
     this.milky.uniforms.uShow!.value = amount;
-  }
-}
-
-const RING_IN = 74.0e6;
-const RING_OUT = 141.0e6;
-
-export class Ring {
-  readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
-  readonly span = new THREE.Vector4(RING_IN, RING_OUT, 1, 1);
-  texture: THREE.DataTexture;
-
-  constructor(base: string, shape: { a: number; b: number }, onLoad: () => void) {
-    this.texture = new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat);
-    this.texture.needsUpdate = true;
-    const g = new THREE.RingGeometry(RING_IN, RING_OUT, 256, 1);
-    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      vertexShader: S.RING_VERT, fragmentShader: S.RING_FRAG, transparent: true, side: THREE.DoubleSide, depthWrite: false,
-      uniforms: { uRing: { value: this.texture }, uRingSpan: { value: this.span }, uSun: { value: new THREE.Vector3() }, uEye: { value: new THREE.Vector3() }, uA: { value: shape.a }, uFlat: { value: shape.a / shape.b } },
-    }));
-    this.mesh.matrixAutoUpdate = false;
-    this.mesh.frustumCulled = false;
-    void fetch(`${base}/saturn-rings.bin`)
-      .then((r) => r.arrayBuffer())
-      .then((b) => {
-        const t = new THREE.DataTexture(new Uint8Array(b), b.byteLength, 1, THREE.RedFormat);
-        t.minFilter = THREE.LinearMipmapLinearFilter;
-        t.magFilter = THREE.LinearFilter;
-        t.generateMipmaps = true;
-        t.needsUpdate = true;
-        this.texture = t;
-        this.mesh.material.uniforms.uRing!.value = t;
-        onLoad();
-      });
   }
 }
 

@@ -1,0 +1,184 @@
+"""Is the register sound? Every figure with a source, every link to something that exists (D-80).
+
+Usage: python tools/check_register.py [file.json ...]   without names: the whole folder, links included.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+FOLDER = Path(__file__).resolve().parents[1] / "register"
+KINDS = {"organisation", "rocket", "engine", "ship", "lander", "rover", "suit", "station", "power", "spacecraft", "place", "technology", "programme"}
+STATUS = {"operating", "flown", "tested", "development", "planned", "paused", "cancelled", "ended"}
+BASIS = {"published", "measured", "estimate", "not_published"}
+PLACES = {"launch_site", "ground_station", "test_facility", "field_site", "works", "control", "landing", "impact", "candidate"}
+BODIES = {"earth", "moon", "mars", "phobos", "deimos", "sun"}
+WHERE = {"laboratory", "chamber", "earth_field", "orbit", "moon", "mars", "deep_space"}
+TESTS = {"vacuum", "thermal", "solar", "vibration", "acoustic", "shock", "gravity", "pool", "mars_air", "dust", "radiation", "arcjet", "drop", "field"}
+PROPELLANTS = {"lox/rp1", "lox/lh2", "lox/ch4", "nto/udmh", "nto/mmh", "solid", "monopropellant", "other"}
+
+VOCABULARY: dict[str, tuple[str, ...]] = {
+    "rocket": ("height_m", "diameter_m", "liftoff_mass_kg", "liftoff_thrust_n", "payload_leo_kg", "payload_leo_reused_kg", "payload_sso_kg", "payload_gto_kg",
+               "payload_moon_kg", "payload_mars_kg", "fairing_diameter_m", "fairing_length_m", "fairing_mass_kg", "flights", "successes", "flights_2026"),
+    "stage": ("propellant_kg", "dry_mass_kg", "thrust_sl_n", "thrust_vac_n", "isp_sl_s", "isp_vac_s", "burn_s", "diameter_m", "length_m"),
+    "engine": ("thrust_sl_n", "thrust_vac_n", "isp_sl_s", "isp_vac_s", "chamber_bar", "mass_kg", "throttle_min_pct", "expansion_ratio", "mixture_ratio", "exit_diameter_m"),
+    "ship": ("mass_kg", "dry_mass_kg", "propellant_kg", "delta_v_ms", "crew", "endurance_days", "docked_days", "habitable_m3", "pressurised_m3", "diameter_m",
+             "length_m", "main_thrust_n", "isp_s", "cabin_pressure_pa", "cargo_up_kg", "cargo_down_kg", "power_w", "flights"),
+    "lander": ("mass_kg", "dry_mass_kg", "propellant_kg", "payload_down_kg", "payload_up_kg", "crew", "main_thrust_n", "engines", "isp_s", "height_m", "width_m",
+               "surface_days", "power_w", "pressurised_m3", "landing_accuracy_m"),
+    "rover": ("mass_kg", "payload_kg", "crew", "wheels", "wheel_diameter_m", "wheel_width_m", "wheel_load_limit_n", "length_m", "width_m", "height_m", "clearance_m",
+              "wheelbase_m", "track_m", "top_speed_ms", "range_km", "driven_km", "power_w", "battery_wh", "panel_m2", "max_slope_deg", "life_days", "rotor_diameter_m"),
+    "suit": ("mass_kg", "pressure_pa", "eva_hours", "oxygen_kg", "co2_capacity_kg", "cooling_water_kg", "cooling_w", "power_w", "battery_wh", "metabolic_w", "life_years",
+             "umbilical_m", "prebreathe_h", "leak_kg_h"),
+    "station": ("mass_kg", "pressurised_m3", "habitable_m3", "crew", "power_w", "pressure_pa", "length_m", "diameter_m", "design_years", "water_recovery_pct"),
+    "power": ("electric_w", "thermal_w", "mass_kg", "life_years", "battery_wh", "area_m2", "loss_pct_year"),
+    "spacecraft": ("mass_kg", "dry_mass_kg", "power_w", "antenna_m", "relay_mbit_s", "relay_mbit_day", "propellant_left_kg", "delta_v_ms"),
+    "place": ("elevation_m",),
+    "limits": ("diameter_m", "height_m", "length_m", "width_m", "depth_m", "pressure_min_pa", "temperature_min_c", "temperature_max_c", "sun_w_m2", "wind_max_ms",
+               "acoustic_db", "force_n", "mass_max_kg", "area_m2", "beam_mev"),
+    "technology": ("output_kg_h", "output_total_kg", "purity_pct", "efficiency_pct", "mass_kg", "power_w", "temperature_c", "pressure_pa", "life_h", "conversion_pct",
+                   "rate_mbit_s", "range_km", "electric_w", "energy_kwh_kg"),
+    "organisation": ("people", "founded", "budget_usd"),
+    "programme": (),
+}
+SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+
+def figure(where: str, name: str, f: Any, sources: set[str], allowed: tuple[str, ...] | None, out: list[str]) -> None:
+    if allowed is not None and name not in allowed:
+        out.append(f"{where}: figure “{name}” is not in the vocabulary; use `more`")
+    if not isinstance(f, dict) or f.get("basis") not in BASIS:
+        out.append(f"{where}: {name} has no basis")
+        return
+    if f["basis"] == "not_published":
+        if f.get("value") is not None:
+            out.append(f"{where}: {name} is “not published” but has a value")
+        return
+    if f.get("value") is None:
+        out.append(f"{where}: {name} has no value")
+    if allowed is not None and not isinstance(f.get("value"), (int, float)):
+        out.append(f"{where}: {name} is not a number")
+    if f.get("source") not in sources:
+        out.append(f"{where}: {name} has no known source ({f.get('source')})")
+    if f["basis"] == "estimate" and not f.get("note"):
+        out.append(f"{where}: {name} is an estimate without a note on how it was made")
+
+
+def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
+    out: list[str] = []
+    data = {f: json.loads(f.read_text()) for f in files}
+    sources: set[str] = set()
+    for f, d in data.items():
+        for k, s in d.get("sources", {}).items():
+            if not SLUG.match(k):
+                out.append(f"{f.name}: source id “{k}” is not plain")
+            if not (str(s.get("url", "")).startswith("http") and s.get("title") and s.get("publisher") and re.match(r"^\d{4}-\d\d-\d\d$", str(s.get("read", "")))):
+                out.append(f"{f.name}: source {k} lacks title, publisher, url or read (a date)")
+            sources.add(k)
+    ids: dict[str, str] = {}
+    entries = [(f, e) for f, d in data.items() for e in d.get("entries", [])]
+    counts: dict[str, int] = {}
+    for f, e in entries:
+        w = f"{f.name} {e.get('id')}"
+        if not SLUG.match(str(e.get("id", ""))):
+            out.append(f"{w}: the id is not plain")
+        if e["id"] in ids:
+            out.append(f"{w}: the id is also used in {ids[e['id']]}")
+        ids[e["id"]] = f.name
+        k = e.get("kind")
+        if k not in KINDS:
+            out.append(f"{w}: unknown kind {k}")
+            continue
+        counts[k] = counts.get(k, 0) + 1
+        if e.get("tier") not in ("A", "B"):
+            out.append(f"{w}: tier must be A or B")
+        for need in ("name", "summary", "country"):
+            if not e.get(need):
+                out.append(f"{w}: no {need}")
+        if k not in ("place", "organisation") or e.get("status"):
+            if e.get("status") not in STATUS:
+                out.append(f"{w}: status “{e.get('status')}”")
+        if not e.get("sources") or any(s not in sources for s in e["sources"]):
+            out.append(f"{w}: the text needs known sources ({[s for s in e.get('sources', []) if s not in sources]})")
+        if k in ("technology", "suit", "engine", "rocket", "lander", "ship", "rover", "power") and not (isinstance(e.get("trl"), int) and 1 <= e["trl"] <= 9 and e.get("trl_note")):
+            out.append(f"{w}: trl (1 to 9) and trl_note are needed")
+        for n, v in e.get("figures", {}).items():
+            figure(w, n, v, sources, VOCABULARY[k], out)
+        for m in e.get("more", []):
+            figure(w, m.get("label", "more"), m, sources, None, out)
+        if e.get("tier") == "A" and k in ("rocket", "engine", "ship", "lander", "rover", "suit", "station", "power"):
+            for n in REQUIRED.get(k, ()):
+                if n not in e.get("figures", {}):
+                    out.append(f"{w}: {n} is missing (say not_published if it is)")
+        if k == "rocket":
+            if e.get("tier") == "A" and not e.get("stages"):
+                out.append(f"{w}: no stages")
+            for s in e.get("stages", []):
+                sw = f"{w}/{s.get('name')}"
+                if s.get("role") not in ("booster", "core", "stage", "kick") or s.get("propellants") not in PROPELLANTS or not isinstance(s.get("count"), int):
+                    out.append(f"{sw}: role, propellants or count")
+                for n, v in s.get("figures", {}).items():
+                    figure(sw, n, v, sources, VOCABULARY["stage"], out)
+                if e.get("tier") == "A":
+                    for n in ("propellant_kg", "dry_mass_kg", "thrust_vac_n", "isp_vac_s"):
+                        if n not in s.get("figures", {}):
+                            out.append(f"{sw}: {n} is missing (say not_published if it is)")
+        if k == "place":
+            if e.get("type") not in PLACES or e.get("body") not in BODIES:
+                out.append(f"{w}: type or body")
+            if not (isinstance(e.get("lat"), (int, float)) and -90 <= e["lat"] <= 90 and isinstance(e.get("lon"), (int, float)) and -180 <= e["lon"] <= 180):
+                out.append(f"{w}: lat/lon")
+            for n, v in e.get("limits", {}).items():
+                figure(w, n, v, sources, VOCABULARY["limits"], out)
+            if set(e.get("tests", [])) - TESTS:
+                out.append(f"{w}: unknown tests {set(e['tests']) - TESTS}")
+        if k in ("spacecraft", "station") and (o := e.get("orbit")) and "text" not in o:
+            if o.get("body") not in BODIES or o.get("basis") not in BASIS or (o.get("source") not in sources):
+                out.append(f"{w}: orbit needs body, basis and source, or text")
+        if k == "technology":
+            if not e.get("evidence") or not e.get("unproven") or not e.get("next") or not e.get("field"):
+                out.append(f"{w}: field, evidence, unproven and next are needed")
+            for v in e.get("evidence", []):
+                if v.get("where") not in WHERE or v.get("source") not in sources or not v.get("result"):
+                    out.append(f"{w}: evidence of {v.get('date')} needs where, result and source")
+        if k == "programme":
+            steps = {s.get("id") for s in e.get("steps", [])}
+            if not steps:
+                out.append(f"{w}: no steps")
+            for s in e.get("steps", []):
+                if s.get("state") not in ("done", "next", "planned") or s.get("source") not in sources or not s.get("name") or not s.get("date") or not s.get("proves"):
+                    out.append(f"{w}/{s.get('id')}: state, source, name, date and proves are needed")
+                if set(s.get("needs", [])) - steps:
+                    out.append(f"{w}/{s.get('id')}: needs unknown steps {set(s['needs']) - steps}")
+    if links:
+        for f, e in entries:
+            w = f"{f.name} {e['id']}"
+            wanted = list(e.get("links", [])) + ([e["owner"]] if e.get("owner") else []) + [s["engine"] for s in e.get("stages", []) if s.get("engine")]
+            wanted += [r for p in e.get("pads", []) for r in p.get("rockets", [])] + [u for s in e.get("steps", []) for u in s.get("uses", [])]
+            out += [f"{w}: points to “{x}”, which is not in the register" for x in dict.fromkeys(wanted) if x not in ids]
+    return out, counts
+
+
+REQUIRED = {
+    "rocket": ("height_m", "diameter_m", "liftoff_mass_kg", "liftoff_thrust_n", "payload_leo_kg", "flights", "successes"),
+    "engine": ("thrust_vac_n", "isp_vac_s", "chamber_bar", "mass_kg"),
+    "ship": ("mass_kg", "crew", "delta_v_ms", "habitable_m3", "diameter_m"),
+    "lander": ("mass_kg", "dry_mass_kg", "payload_down_kg", "main_thrust_n", "isp_s", "height_m"),
+    "rover": ("mass_kg", "wheels", "wheel_diameter_m", "wheel_width_m", "length_m", "width_m", "height_m", "top_speed_ms", "power_w"),
+    "suit": ("mass_kg", "pressure_pa", "eva_hours"),
+    "station": ("mass_kg", "pressurised_m3", "crew", "power_w"),
+    "power": ("electric_w", "mass_kg"),
+}
+
+if __name__ == "__main__":
+    names = [Path(a) for a in sys.argv[1:]]
+    found, n = check(names or sorted(FOLDER.glob("*.json")), links=not names)
+    for line in found:
+        print(line)
+    print(f"{sum(n.values())} entries: " + ", ".join(f"{v} {k}" for k, v in sorted(n.items())))
+    print("The register is sound." if not found else f"{len(found)} faults.")
+    sys.exit(1 if found else 0)

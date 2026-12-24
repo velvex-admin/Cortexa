@@ -80,3 +80,13 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-74](decisions/D-74.md) | Reach, and what has not been done yet | requested |
 | [D-75](decisions/D-75.md) | What is put into orbit stays there | requested |
 | [D-76](decisions/D-76.md) | Worlds without measured heights are drawn in their own manner | requested |
+| [D-77](decisions/D-77.md) | Purpose: a private copy of the space industry of December 2026, and a proving ground for inventions | yes |
+| [D-78](decisions/D-78.md) | Worlds: the Sun, Earth, the Moon, Mars, Phobos and Deimos | yes |
+| [D-79](decisions/D-79.md) | The date stands still on 31 December 2026 | yes |
+| [D-80](decisions/D-80.md) | The register: real hardware with public figures | yes |
+| [D-81](decisions/D-81.md) | Readiness, evidence and gates; nothing by chance | yes |
+| [D-82](decisions/D-82.md) | Models of the surroundings that can be tested against measurements | requested |
+| [D-83](decisions/D-83.md) | Flight core: one vehicle from lift-off to the end | requested |
+| [D-84](decisions/D-84.md) | Proving calculations and the real cases they must reproduce | requested |
+| [D-85](decisions/D-85.md) | Derived data: small tables made from large public archives | requested |
+| [D-86](decisions/D-86.md) | Version 2 runs on the present Chromebook | yes |

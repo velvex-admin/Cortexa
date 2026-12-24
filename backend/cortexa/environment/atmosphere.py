@@ -1,4 +1,4 @@
-"""Air on the worlds that have any. Each model says what it is and how far to trust it."""
+"""Air on Earth and Mars. Each model says what it is and how far to trust it."""
 
 from __future__ import annotations
 
@@ -65,49 +65,11 @@ def mars(z: float) -> Air:
     return Air(p, p / (192.1 * t), t, math.sqrt(1.29 * 192.1 * t))
 
 
-def _table(rows: tuple[tuple[float, float, float], ...], gas: float, gamma: float, z: float) -> Air:
-    """Rows of height (m), temperature (K), pressure (Pa); pressure blended on a log scale."""
-    if z > rows[-1][0]:
-        (a, _, pa), (b, t, pb) = rows[-2:]
-        p = math.exp(math.log(pb) + (z - b) * math.log(pb / pa) / (b - a))
-        return VACUUM if p < 1e-9 else Air(p, p / (gas * t), t, math.sqrt(gamma * gas * t))
-    z = max(z, rows[0][0])
-    for (a, ta, pa), (b, tb, pb) in zip(rows, rows[1:], strict=False):
-        if z <= b:
-            f = (z - a) / (b - a)
-            t, p = ta + f * (tb - ta), math.exp(math.log(pa) + f * math.log(pb / pa))
-            return Air(p, p / (gas * t), t, math.sqrt(gamma * gas * t))
-    raise AssertionError
-
-
-# Venus International Reference Atmosphere (Kliore et al. 1985), rounded
-_VENUS = (
-    (0, 735.3, 9.21e6), (10e3, 658.2, 4.74e6), (20e3, 580.7, 2.25e6), (30e3, 496.9, 9.85e5), (40e3, 417.6, 3.50e5),
-    (50e3, 350.5, 1.07e5), (60e3, 262.8, 2.36e4), (70e3, 229.8, 3.69e3), (80e3, 197.1, 4.76e2), (90e3, 169.4, 3.74e1),
-    (100e3, 175.4, 2.66),
-)
-# Titan, Huygens entry measurements (Fulchignoni et al. 2005), rounded
-_TITAN = (
-    (0, 93.65, 1.467e5), (10e3, 83.0, 9.0e4), (20e3, 76.0, 5.2e4), (40e3, 70.5, 1.45e4), (60e3, 90.0, 4.6e3),
-    (100e3, 145.0, 1.0e3), (200e3, 180.0, 6.0e1), (300e3, 185.0, 5.0),
-)
-
-
-def venus(z: float) -> Air:
-    return _table(_VENUS, 191.4, 1.2, z)
-
-
-def titan(z: float) -> Air:
-    return _table(_TITAN, 290.0, 1.4, z)
-
-
-MODELS = {"earth": earth, "mars": mars, "venus": venus, "titan": titan}
+MODELS = {"earth": earth, "mars": mars}
 
 ABOUT: dict[str, tuple[Class, str]] = {
     "earth": ("calculated", "U.S. Standard Atmosphere 1976: an average day, not today's weather"),
     "mars": ("approximated", "NASA Glenn Research Center simple Mars atmosphere fit: no seasons, dust or weather"),
-    "venus": ("interpolated", "Venus International Reference Atmosphere (1985), rounded table"),
-    "titan": ("interpolated", "Huygens probe descent profile (2005), rounded table"),
 }
 
 
@@ -118,4 +80,4 @@ def air(body: str, z: float) -> Air:
 
 def top(body: str) -> float:
     """Height above which this air no longer matters to a flight."""
-    return {"earth": 150e3, "mars": 125e3, "venus": 220e3, "titan": 900e3}.get(body, 0.0)
+    return {"earth": 150e3, "mars": 125e3}.get(body, 0.0)

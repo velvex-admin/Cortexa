@@ -127,7 +127,7 @@ function bush(seed: number): THREE.BufferGeometry {
 }
 
 /** How stony a world is. */
-const STONES: Record<string, number> = { earth: 0.3, mars: 1.25, venus: 1.5, titan: 0.9, moon: 0.85 };
+const STONES: Record<string, number> = { earth: 0.3, mars: 1.25, moon: 0.85 };
 
 export class Litter {
   readonly group = new THREE.Group();

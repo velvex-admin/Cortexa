@@ -4,13 +4,13 @@
 
 [workspace]
 name = "cortexa"
-version = "1.2.0"
-description = "A private sandbox game set in the real solar system"
+version = "2.0.0"
+description = "A private, faithful copy of the space industry of 31 December 2026, and a proving ground"
 channels = ["conda-forge"]
 platforms = ["linux-64"]
 requires-pixi = ">=0.60"
 
-# --- core: everything the game needs to run -------------------------------
+# --- core: everything Cortexa needs to run -------------------------------
 [feature.core.dependencies]
 python = "3.13.*"
 sqlite = ">=3.51.3"
@@ -29,7 +29,6 @@ pillow = "==13.0.0"
 spiceypy = "==8.4.0"
 build123d = "==0.15.0"
 nanocct = "==8.0.2.2"
-jplephem = "==2.24"
 
 [feature.core.activation.env]
 PYTHONPATH = "$PIXI_PROJECT_ROOT/backend"

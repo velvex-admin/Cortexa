@@ -1,4 +1,4 @@
-"""Everything the running game is made of, created once and handed to the routes."""
+"""Everything the running program is made of, created once and handed to the routes."""
 
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ class Services:
         self.maps, self.heights = Maps(d, self.cache, self.remote), Heights(d, self.cache, self.remote)
         self.names, self.cover, self.skins = Names(d), Cover(d), Skins(d)
         self.climate = Climate(d, self.remote)
-        self.environment = Environment(self.astro, self.heights, self.cover, self.climate)
+        self.environment = Environment(self.astro, self.heights, self.cover, self.climate, self.paths.horizons)
         self.kernel = GeometryClient(self.paths.logs)
         self.designs = Designs(self.db, self.store, self.kernel)
         self.jobs = Supervisor(self.db, self.paths.runs, self.bus)
@@ -126,7 +126,8 @@ class Services:
         threading.Thread(target=self._after_start, daemon=True).start()
         self._watch = loop.create_task(self.look_after())
         if os.environ.get("CORTEXA_SEEDS", "1") == "1":
-            seeds.plant_later(self)
+            with self.db.begin() as tx:
+                seeds.begin(tx)
 
     async def look_after(self) -> None:
         """Keep this computer free for other things: return memory that is not needed, and leave when nobody is here."""
@@ -152,8 +153,6 @@ class Services:
             known = projects.get_setting(tx, "verification", {})
         if known.get("program") != __version__:
             self.verify_flight()
-        if self.astro.ready:
-            self._refresh_earth_orientation()
 
     def verify_flight(self) -> dict[str, Any]:
         results = verify.run()
@@ -164,24 +163,6 @@ class Services:
             v |= {"flight": all(r["ok"] for r in results), "flight_results": results, "at": now_iso()}
             projects.set_setting(tx, "verification", v)
         return v
-
-    def _refresh_earth_orientation(self) -> None:
-        """NAIF renews this small file twice a week; fetch it again when it is a month old."""
-        from cortexa.data import downloads
-
-        entry = catalogue.entry("naif-earth-now")
-        f = kernels.folder(self.paths.datasets) / entry["file"]
-        try:
-            age = datetime.now().timestamp() - f.stat().st_mtime
-            if age < 30 * 86400 or not self.remote.enabled:
-                return
-            fresh = f.with_suffix(".new")
-            sha = downloads.fetch(entry["url"], fresh, attempts=1)
-            fresh.replace(f)
-            catalogue.note_installed(self.paths.datasets, entry["id"], file=entry["file"], sha256=sha, retrieved_at=now_iso())
-            self.astro.reload()
-        except (OSError, CortexaError):
-            pass  # the older file still works for the dates it covers
 
     def restart(self) -> None:
         self.wants_restart = True

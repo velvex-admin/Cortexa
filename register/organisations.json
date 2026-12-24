@@ -1,0 +1,3507 @@
+{
+ "sources": {
+  "axiom-cdr": {
+   "title": "Axiom Space Completes NASA’s Critical Design Review for Next-Generation Spacesuit",
+   "publisher": "Axiom Space",
+   "url": "https://www.axiomspace.com/release/axiom-space-completes-nasas-critical-design-review-for-next-generation-spacesuit",
+   "read": "2026-12-24"
+  },
+  "cospar-policy": {
+   "title": "COSPAR Policy on Planetary Protection, 2026 version (Space Research Today no. 224, January 2026)",
+   "publisher": "COSPAR",
+   "url": "https://cosparhq.cnes.fr/assets/uploads/2026/01/SRT_224_Editorial_PPP-Nov-2025.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-blue-moon-vacuum": {
+   "title": "Blue Origin Moon Lander Completes Testing at NASA Vacuum Chamber",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/missions/artemis/blue-origin-moon-lander-completes-testing-at-nasa-vacuum-chamber/",
+   "read": "2026-12-24"
+  },
+  "nasa-oig-suits-2026": {
+   "title": "IG-26-006, NASA's Acquisition of Next-Generation Spacesuit Services",
+   "publisher": "NASA Office of Inspector General",
+   "url": "https://oig.nasa.gov/wp-content/uploads/2026/04/final-report-ig-26-006-nasas-acquisition-of-next-generation-spacesuit-services.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-skyfall": {
+   "title": "SkyFall",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/mission/skyfall/",
+   "read": "2026-12-24"
+  },
+  "org-aerojet": {
+   "title": "Aerojet Rocketdyne",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Aerojet_Rocketdyne",
+   "read": "2026-12-24"
+  },
+  "org-aerovironment": {
+   "title": "AeroVironment",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/AeroVironment",
+   "read": "2026-12-24"
+  },
+  "org-airbus-defence": {
+   "title": "Airbus Defence and Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Airbus_Defence_and_Space",
+   "read": "2026-12-24"
+  },
+  "org-arianegroup": {
+   "title": "ArianeGroup",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/ArianeGroup",
+   "read": "2026-12-24"
+  },
+  "org-arianespace": {
+   "title": "Arianespace",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Arianespace",
+   "read": "2026-12-24"
+  },
+  "org-asi": {
+   "title": "Italian Space Agency",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Italian_Space_Agency",
+   "read": "2026-12-24"
+  },
+  "org-astrolab-award": {
+   "title": "NASA Selects Astrolab to Provide Lunar Rover for Artemis Astronauts’ Return to the Moon",
+   "publisher": "Astrolab",
+   "url": "https://www.astrolab.space/2026/05/26/nasa-selects-astrolab-to-provide-lunar-rover-for-artemis-astronauts-return-to-the-moon/",
+   "read": "2026-12-24"
+  },
+  "org-avio": {
+   "title": "Avio",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Avio",
+   "read": "2026-12-24"
+  },
+  "org-axiom-space": {
+   "title": "Axiom Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Axiom_Space",
+   "read": "2026-12-24"
+  },
+  "org-blue-origin": {
+   "title": "Blue Origin",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Blue_Origin",
+   "read": "2026-12-24"
+  },
+  "org-boeing": {
+   "title": "Boeing Defense, Space & Security",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Boeing_Defense,_Space_%26_Security",
+   "read": "2026-12-24"
+  },
+  "org-calt": {
+   "title": "China Academy of Launch Vehicle Technology",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/China_Academy_of_Launch_Vehicle_Technology",
+   "read": "2026-12-24"
+  },
+  "org-cas-space": {
+   "title": "CAS Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/CAS_Space",
+   "read": "2026-12-24"
+  },
+  "org-casc": {
+   "title": "China Aerospace Science and Technology Corporation",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/China_Aerospace_Science_and_Technology_Corporation",
+   "read": "2026-12-24"
+  },
+  "org-cast": {
+   "title": "China Academy of Space Technology",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/China_Academy_of_Space_Technology",
+   "read": "2026-12-24"
+  },
+  "org-cmsa": {
+   "title": "China Manned Space Agency",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/China_Manned_Space_Agency",
+   "read": "2026-12-24"
+  },
+  "org-cnes": {
+   "title": "CNES",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/CNES",
+   "read": "2026-12-24"
+  },
+  "org-cnsa": {
+   "title": "China National Space Administration",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/China_National_Space_Administration",
+   "read": "2026-12-24"
+  },
+  "org-collins-aerospace": {
+   "title": "Collins Aerospace",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Collins_Aerospace",
+   "read": "2026-12-24"
+  },
+  "org-cospar": {
+   "title": "Committee on Space Research",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Committee_on_Space_Research",
+   "read": "2026-12-24"
+  },
+  "org-csa": {
+   "title": "Canadian Space Agency",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Canadian_Space_Agency",
+   "read": "2026-12-24"
+  },
+  "org-deep-blue": {
+   "title": "Deep Blue Aerospace",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Deep_Blue_Aerospace",
+   "read": "2026-12-24"
+  },
+  "org-dlr": {
+   "title": "German Aerospace Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/German_Aerospace_Center",
+   "read": "2026-12-24"
+  },
+  "org-draper": {
+   "title": "Draper Laboratory",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Draper_Laboratory",
+   "read": "2026-12-24"
+  },
+  "org-energia": {
+   "title": "Energia (corporation)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Energia_(corporation)",
+   "read": "2026-12-24"
+  },
+  "org-esa": {
+   "title": "European Space Agency",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/European_Space_Agency",
+   "read": "2026-12-24"
+  },
+  "org-firefly": {
+   "title": "Firefly Aerospace",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Firefly_Aerospace",
+   "read": "2026-12-24"
+  },
+  "org-galactic-energy": {
+   "title": "Galactic Energy",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Galactic_Energy",
+   "read": "2026-12-24"
+  },
+  "org-hindustan": {
+   "title": "Hindustan Aeronautics Limited",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hindustan_Aeronautics_Limited",
+   "read": "2026-12-24"
+  },
+  "org-honeybee": {
+   "title": "Honeybee Robotics",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Honeybee_Robotics",
+   "read": "2026-12-24"
+  },
+  "org-ihi": {
+   "title": "IHI Corporation",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/IHI_Corporation",
+   "read": "2026-12-24"
+  },
+  "org-ilc-dover": {
+   "title": "ILC Dover",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/ILC_Dover",
+   "read": "2026-12-24"
+  },
+  "org-impulse-space": {
+   "title": "Impulse Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Impulse_Space",
+   "read": "2026-12-24"
+  },
+  "org-interlune": {
+   "title": "Interlune (home page)",
+   "publisher": "Interlune",
+   "url": "https://www.interlune.space/",
+   "read": "2026-12-24"
+  },
+  "org-interlune-geekwire": {
+   "title": "Interlune brings in fresh funding to support moon mining mission – GeekWire",
+   "publisher": "GeekWire",
+   "url": "https://www.geekwire.com/2026/interlune-funding-moon-mining-safe/",
+   "read": "2026-12-24"
+  },
+  "org-intuitive-machines": {
+   "title": "Intuitive Machines",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Intuitive_Machines",
+   "read": "2026-12-24"
+  },
+  "org-isar-aerospace": {
+   "title": "Isar Aerospace",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Isar_Aerospace",
+   "read": "2026-12-24"
+  },
+  "org-ispace-china": {
+   "title": "i-Space (Chinese company)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/I-Space_(Chinese_company)",
+   "read": "2026-12-24"
+  },
+  "org-ispace-japan": {
+   "title": "ispace Inc.",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ispace_(Japanese_company)",
+   "read": "2026-12-24"
+  },
+  "org-isro": {
+   "title": "ISRO",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/ISRO",
+   "read": "2026-12-24"
+  },
+  "org-jaxa": {
+   "title": "JAXA",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/JAXA",
+   "read": "2026-12-24"
+  },
+  "org-jhu-apl": {
+   "title": "Johns Hopkins University Applied Physics Laboratory",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Applied_Physics_Laboratory",
+   "read": "2026-12-24"
+  },
+  "org-jpl": {
+   "title": "Jet Propulsion Laboratory",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Jet_Propulsion_Laboratory",
+   "read": "2026-12-24"
+  },
+  "org-kari": {
+   "title": "Korea Aerospace Research Institute",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Korea_Aerospace_Research_Institute",
+   "read": "2026-12-24"
+  },
+  "org-kasa": {
+   "title": "Korea AeroSpace Administration",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Korea_AeroSpace_Administration",
+   "read": "2026-12-24"
+  },
+  "org-khrunichev": {
+   "title": "Khrunichev State Research and Production Space Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Khrunichev_State_Research_and_Production_Space_Center",
+   "read": "2026-12-24"
+  },
+  "org-l3harris": {
+   "title": "L3Harris",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/L3Harris",
+   "read": "2026-12-24"
+  },
+  "org-landspace": {
+   "title": "LandSpace",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/LandSpace",
+   "read": "2026-12-24"
+  },
+  "org-lavochkin": {
+   "title": "Lavochkin",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lavochkin",
+   "read": "2026-12-24"
+  },
+  "org-lg-chem": {
+   "title": "LG Chem",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/LG_Chem",
+   "read": "2026-12-24"
+  },
+  "org-lockheed-martin": {
+   "title": "Lockheed Martin Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lockheed_Martin_Space",
+   "read": "2026-12-24"
+  },
+  "org-lunar-outpost": {
+   "title": "Lunar Outpost (company)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lunar_Outpost_(company)",
+   "read": "2026-12-24"
+  },
+  "org-maiaspace-about": {
+   "title": "About us",
+   "publisher": "MaiaSpace",
+   "url": "https://www.maia-space.com/about-us/",
+   "read": "2026-12-24"
+  },
+  "org-mda-space": {
+   "title": "MDA Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/MDA_Space",
+   "read": "2026-12-24"
+  },
+  "org-mitsubishi-heavy": {
+   "title": "Mitsubishi Heavy Industries",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mitsubishi_Heavy_Industries",
+   "read": "2026-12-24"
+  },
+  "org-molicel": {
+   "title": "Molicel",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Molicel",
+   "read": "2026-12-24"
+  },
+  "org-nasa": {
+   "title": "NASA",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/NASA",
+   "read": "2026-12-24"
+  },
+  "org-northrop-grumman": {
+   "title": "Northrop Grumman",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Northrop_Grumman",
+   "read": "2026-12-24"
+  },
+  "org-ohb": {
+   "title": "OHB SE",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/OHB_SE",
+   "read": "2026-12-24"
+  },
+  "org-orbit-fab": {
+   "title": "Orbit Fab (home page)",
+   "publisher": "Orbit Fab",
+   "url": "https://www.orbitfab.com/",
+   "read": "2026-12-24"
+  },
+  "org-orbit-fab-about": {
+   "title": "About Us",
+   "publisher": "Orbit Fab",
+   "url": "https://www.orbitfab.com/about/",
+   "read": "2026-12-24"
+  },
+  "org-orienspace": {
+   "title": "Orienspace",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Orienspace",
+   "read": "2026-12-24"
+  },
+  "org-pld-space": {
+   "title": "PLD Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/PLD_Space",
+   "read": "2026-12-24"
+  },
+  "org-redwire": {
+   "title": "Redwire",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Redwire",
+   "read": "2026-12-24"
+  },
+  "org-relativity": {
+   "title": "Relativity Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Relativity_Space",
+   "read": "2026-12-24"
+  },
+  "org-rfa": {
+   "title": "Rocket Factory Augsburg",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rocket_Factory_Augsburg",
+   "read": "2026-12-24"
+  },
+  "org-rocket-lab": {
+   "title": "Rocket Lab",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rocket_Lab",
+   "read": "2026-12-24"
+  },
+  "org-rocketdyne": {
+   "title": "Rocketdyne",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rocketdyne",
+   "read": "2026-12-24"
+  },
+  "org-roscosmos": {
+   "title": "Roscosmos",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Roscosmos",
+   "read": "2026-12-24"
+  },
+  "org-sierra-space": {
+   "title": "Sierra Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Sierra_Space",
+   "read": "2026-12-24"
+  },
+  "org-skyroot": {
+   "title": "Skyroot Aerospace",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Skyroot_Aerospace",
+   "read": "2026-12-24"
+  },
+  "org-sony": {
+   "title": "Sony",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Sony",
+   "read": "2026-12-24"
+  },
+  "org-space-pioneer": {
+   "title": "Space Pioneer",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Space_Pioneer",
+   "read": "2026-12-24"
+  },
+  "org-spacex": {
+   "title": "SpaceX",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX",
+   "read": "2026-12-24"
+  },
+  "org-ssc": {
+   "title": "SSC Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Swedish_Space_Corporation",
+   "read": "2026-12-24"
+  },
+  "org-stoke-space": {
+   "title": "Stoke Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Stoke_Space",
+   "read": "2026-12-24"
+  },
+  "org-suparco": {
+   "title": "SUPARCO",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Space_%26_Upper_Atmosphere_Research_Commission",
+   "read": "2026-12-24"
+  },
+  "org-thales-alenia": {
+   "title": "Thales Alenia Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Thales_Alenia_Space",
+   "read": "2026-12-24"
+  },
+  "org-the-exploration-company": {
+   "title": "The Exploration Company",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Exploration_Company",
+   "read": "2026-12-24"
+  },
+  "org-toyota": {
+   "title": "Toyota",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Toyota",
+   "read": "2026-12-24"
+  },
+  "org-uae-space-agency": {
+   "title": "United Arab Emirates Space Agency",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/UAE_Space_Agency",
+   "read": "2026-12-24"
+  },
+  "org-ula": {
+   "title": "United Launch Alliance",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/United_Launch_Alliance",
+   "read": "2026-12-24"
+  },
+  "org-vast": {
+   "title": "Vast (company)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vast_(company)",
+   "read": "2026-12-24"
+  },
+  "org-zeno-power": {
+   "title": "Zeno Power (home page)",
+   "publisher": "Zeno Power",
+   "url": "https://www.zenopower.com/",
+   "read": "2026-12-24"
+  },
+  "wiki-2026-spaceflight": {
+   "title": "2026 in spaceflight",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2026_in_spaceflight",
+   "read": "2026-12-24"
+  },
+  "wiki-antares": {
+   "title": "Antares (rocket)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Antares_(rocket)",
+   "read": "2026-12-24"
+  },
+  "wiki-ariane-6": {
+   "title": "Ariane 6",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ariane_6",
+   "read": "2026-12-24"
+  },
+  "wiki-artemis-iii": {
+   "title": "Artemis III",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Artemis_III",
+   "read": "2026-12-24"
+  },
+  "wiki-astrobotic": {
+   "title": "Astrobotic Technology",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Astrobotic_Technology",
+   "read": "2026-12-24"
+  },
+  "wiki-astrolab-company": {
+   "title": "Astrolab",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Astrolab",
+   "read": "2026-12-24"
+  },
+  "wiki-axiom-station": {
+   "title": "Axiom Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Axiom_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-change-7": {
+   "title": "Chang'e 7",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chang%27e_7",
+   "read": "2026-12-24"
+  },
+  "wiki-cld": {
+   "title": "Commercial LEO Destinations program",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Commercial_LEO_Destinations_program",
+   "read": "2026-12-24"
+  },
+  "wiki-clps": {
+   "title": "Commercial Lunar Payload Services",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Commercial_Lunar_Payload_Services",
+   "read": "2026-12-24"
+  },
+  "wiki-cygnus": {
+   "title": "Cygnus (spacecraft)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cygnus_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-dragonfly": {
+   "title": "Dragonfly (Titan space probe)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Dragonfly_(Titan_space_probe)",
+   "read": "2026-12-24"
+  },
+  "wiki-dream-chaser": {
+   "title": "Dream Chaser",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Dream_Chaser",
+   "read": "2026-12-24"
+  },
+  "wiki-eclipse": {
+   "title": "Eclipse (rocket)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Eclipse_(rocket)",
+   "read": "2026-12-24"
+  },
+  "wiki-gaganyaan": {
+   "title": "Gaganyaan",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gaganyaan",
+   "read": "2026-12-24"
+  },
+  "wiki-gravity-1": {
+   "title": "Gravity-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gravity-1",
+   "read": "2026-12-24"
+  },
+  "wiki-h3": {
+   "title": "H3 (rocket)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/H3_(rocket)",
+   "read": "2026-12-24"
+  },
+  "wiki-haven-1": {
+   "title": "Haven-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Haven-1",
+   "read": "2026-12-24"
+  },
+  "wiki-hyperbola-3": {
+   "title": "i-Space (Chinese company)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hyperbola-3",
+   "read": "2026-12-24"
+  },
+  "wiki-lanyue": {
+   "title": "Lanyue",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lanyue",
+   "read": "2026-12-24"
+  },
+  "wiki-long-march-10": {
+   "title": "Long March 10",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Long_March_10",
+   "read": "2026-12-24"
+  },
+  "wiki-long-march-10b": {
+   "title": "Long March 10B",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Long_March_10B",
+   "read": "2026-12-24"
+  },
+  "wiki-lunar-cruiser": {
+   "title": "Lunar Cruiser",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lunar_Cruiser",
+   "read": "2026-12-24"
+  },
+  "wiki-lunar-terrain-vehicle": {
+   "title": "Lunar Terrain Vehicle",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lunar_Terrain_Vehicle",
+   "read": "2026-12-24"
+  },
+  "wiki-maia": {
+   "title": "Maia (rocket)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Maia_(rocket)",
+   "read": "2026-12-24"
+  },
+  "wiki-mengzhou": {
+   "title": "Mengzhou (spacecraft)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mengzhou_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-miura-5": {
+   "title": "Miura 5",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Miura_5",
+   "read": "2026-12-24"
+  },
+  "wiki-nebula-1": {
+   "title": "Nebula-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Nebula-1",
+   "read": "2026-12-24"
+  },
+  "wiki-neutron": {
+   "title": "Rocket Lab Neutron",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rocket_Lab_Neutron",
+   "read": "2026-12-24"
+  },
+  "wiki-ng-launches": {
+   "title": "List of New Glenn launches",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_New_Glenn_launches",
+   "read": "2026-12-24"
+  },
+  "wiki-nyx": {
+   "title": "Nyx (spacecraft)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Nyx_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-orion": {
+   "title": "Orion (spacecraft)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Orion_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-rfa-one": {
+   "title": "RFA One",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/RFA_One",
+   "read": "2026-12-24"
+  },
+  "wiki-rosalind": {
+   "title": "Rosalind Franklin (rover)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rosalind_Franklin_(rover)",
+   "read": "2026-12-24"
+  },
+  "wiki-sls": {
+   "title": "Space Launch System",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Space_Launch_System",
+   "read": "2026-12-24"
+  },
+  "wiki-starlab": {
+   "title": "Starlab (space station)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Starlab_(space_station)",
+   "read": "2026-12-24"
+  },
+  "wiki-starliner": {
+   "title": "Boeing Starliner",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Boeing_Starliner",
+   "read": "2026-12-24"
+  },
+  "wiki-starship-launches": {
+   "title": "List of Starship launches",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_Starship_launches",
+   "read": "2026-12-24"
+  },
+  "wiki-stoke-nova": {
+   "title": "Stoke Space Nova",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Stoke_Space_Nova",
+   "read": "2026-12-24"
+  },
+  "wiki-terran-r": {
+   "title": "Terran R",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Terran_R",
+   "read": "2026-12-24"
+  },
+  "wiki-tianlong-3": {
+   "title": "Tianlong-3",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tianlong-3",
+   "read": "2026-12-24"
+  },
+  "wiki-tianwen-2": {
+   "title": "Tianwen-2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tianwen-2",
+   "read": "2026-12-24"
+  },
+  "wiki-vega-c": {
+   "title": "Vega C",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vega_C",
+   "read": "2026-12-24"
+  },
+  "wiki-voyager": {
+   "title": "Voyager Technologies",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Voyager_Technologies",
+   "read": "2026-12-24"
+  },
+  "wiki-vulcan": {
+   "title": "Vulcan Centaur",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vulcan_Centaur",
+   "read": "2026-12-24"
+  },
+  "org-energomash": {
+   "title": "NPO Energomash",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/NPO_Energomash",
+   "read": "2026-12-24"
+  },
+  "org-space-one": {
+   "title": "Space One",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Space_One",
+   "read": "2026-12-24"
+  },
+  "org-space-one-kairos": {
+   "title": "Space One KAIROS",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Space_One_KAIROS",
+   "read": "2026-12-24"
+  },
+  "org-advanced-space": {
+   "title": "Advanced Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Advanced_Space",
+   "read": "2026-12-24"
+  },
+  "org-cas": {
+   "title": "Chinese Academy of Sciences",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chinese_Academy_of_Sciences",
+   "read": "2026-12-24"
+  }
+ },
+ "entries": [
+  {
+   "id": "nasa",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "NASA",
+   "type": "agency",
+   "country": "United States",
+   "role": "Space agency of the United States; runs Artemis and the American share of the International Space Station",
+   "summary": "The National Aeronautics and Space Administration, the civil space and aeronautics agency of the United States. It sets the requirements, buys rockets, landers and suits from companies, trains the crews and certifies crewed systems.",
+   "now": "It sent four people around the Moon in April 2026 (Artemis II) and is preparing Artemis III, a docking test in Earth orbit planned for 2027. Its budget for 2026 is 24.4 billion dollars. The administrator is Jared Isaacman.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1958,
+     "basis": "published",
+     "source": "org-nasa"
+    },
+    "people": {
+     "value": 21000,
+     "basis": "published",
+     "source": "org-nasa",
+     "note": "Civil servants, 2026"
+    },
+    "budget_usd": {
+     "value": 24400000000.0,
+     "basis": "published",
+     "source": "org-nasa",
+     "note": "2026"
+    }
+   },
+   "links": [
+    "artemis",
+    "moon-base",
+    "clps",
+    "commercial-crew",
+    "commercial-stations"
+   ],
+   "sources": [
+    "org-nasa",
+    "wiki-artemis-iii"
+   ]
+  },
+  {
+   "id": "esa",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "European Space Agency",
+   "type": "agency",
+   "country": "Europe",
+   "role": "Joint space agency of 23 European states",
+   "summary": "The common space agency of 23 European states, with its seat in Paris. It builds the service module that gives the Orion spacecraft its power, air, water and main engine, and pays for the development of Ariane 6 and Vega C.",
+   "now": "Its 2026 budget is about 8.3 billion euros. On 15 December 2026 its member states voted to develop a European crewed spacecraft by 2036. Its rover Rosalind Franklin is planned to leave for Mars in October 2028.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1975,
+     "basis": "published",
+     "source": "org-esa"
+    },
+    "people": {
+     "value": 3000,
+     "basis": "published",
+     "source": "org-esa",
+     "note": "2025"
+    },
+    "budget_usd": {
+     "value": 9320000000.0,
+     "basis": "published",
+     "source": "org-esa",
+     "note": "2026; the page gives 8.26 billion euros"
+    }
+   },
+   "links": [
+    "mars-2028"
+   ],
+   "sources": [
+    "org-esa",
+    "wiki-rosalind"
+   ]
+  },
+  {
+   "id": "cnsa",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "China National Space Administration",
+   "type": "agency",
+   "country": "China",
+   "role": "Civil space administration of China; runs the lunar and planetary probes",
+   "summary": "The national space administration of China, a bureau under the Ministry of Industry and Information Technology. It is responsible for civil programmes and international cooperation, among them the Chang’e lunar probes and the Tianwen planetary probes. Crewed flight belongs to another body, the China Manned Space Agency.",
+   "now": "Tianwen-2 has been at the asteroid Kamoʻoalewa since July 2026 and collected its first samples there on 5 December 2026. The lunar lander Chang’e 7 is waiting for a launch planned for early 2027.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1993,
+     "basis": "published",
+     "source": "org-cnsa"
+    },
+    "budget_usd": {
+     "value": 18150000000.0,
+     "basis": "published",
+     "source": "org-cnsa",
+     "note": "2023; estimate quoted by the page"
+    }
+   },
+   "links": [
+    "change-programme",
+    "ilrs",
+    "china-mars"
+   ],
+   "sources": [
+    "org-cnsa",
+    "wiki-tianwen-2",
+    "wiki-change-7"
+   ]
+  },
+  {
+   "id": "cmsa",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "China Manned Space Agency",
+   "type": "agency",
+   "country": "China",
+   "role": "Runs China’s crewed flights: Shenzhou, the Tiangong station and the crewed Moon landing",
+   "summary": "The office that manages the crewed programme of China, under the Equipment Development Department of the Central Military Commission. It plans the flights of Shenzhou and Tianzhou to the Tiangong station and the crewed landing on the Moon before 2030.",
+   "now": "Two crewed flights went to Tiangong in 2026: Shenzhou 23 on 24 May and Shenzhou 24 on 25 November, with the first Pakistani astronaut. The new spacecraft Mengzhou passed an escape test in flight on 11 February 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1993,
+     "basis": "published",
+     "source": "org-cmsa"
+    }
+   },
+   "links": [
+    "china-crewed-moon"
+   ],
+   "sources": [
+    "org-cmsa",
+    "wiki-mengzhou",
+    "wiki-lanyue",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "jaxa",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "JAXA",
+   "type": "agency",
+   "country": "Japan",
+   "role": "Space agency of Japan",
+   "summary": "The Japan Aerospace Exploration Agency, formed in 2003 from three institutions. It runs the H3 rocket, the Kibo laboratory on the International Space Station and probes such as Hayabusa2. With Toyota it is developing a pressurised rover for the Moon.",
+   "now": "Its probe MMX left for the moons of Mars in October 2026. The H3 returned to flight on 12 June 2026 and flew three times in the year.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2003,
+     "basis": "published",
+     "source": "org-jaxa"
+    }
+   },
+   "links": [
+    "mars-2028"
+   ],
+   "sources": [
+    "org-jaxa",
+    "wiki-h3",
+    "wiki-lunar-cruiser",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "isro",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Indian Space Research Organisation",
+   "type": "agency",
+   "country": "India",
+   "role": "Space agency of India",
+   "summary": "The space agency of India, with its seat in Bengaluru. It builds its own rockets (PSLV, GSLV, LVM3), satellites and Moon probes, and is preparing Gaganyaan, the first Indian spacecraft for a crew.",
+   "now": "India launched four rockets into orbit in 2026 up to 24 December, one of which failed. The first uncrewed orbital flight of Gaganyaan has not yet taken place.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1969,
+     "basis": "published",
+     "source": "org-isro"
+    },
+    "people": {
+     "value": 14637,
+     "basis": "published",
+     "source": "org-isro",
+     "note": "1 March 2026"
+    },
+    "budget_usd": {
+     "value": 1500000000.0,
+     "basis": "published",
+     "source": "org-isro",
+     "note": "Financial year 2026–27"
+    }
+   },
+   "links": [
+    "gaganyaan-programme"
+   ],
+   "sources": [
+    "org-isro",
+    "wiki-gaganyaan",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "roscosmos",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Roscosmos",
+   "type": "agency",
+   "country": "Russia",
+   "role": "State corporation for the space programme of Russia",
+   "summary": "The state corporation that runs the Russian space programme and owns most of its factories. It flies the Soyuz crew ships and Progress cargo ships to the International Space Station.",
+   "now": "Russia launched 18 rockets into orbit in 2026 up to 24 December, all successful, among them the first Soyuz-5. Soyuz MS-29 took a crew to the station on 14 July 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1992,
+     "basis": "published",
+     "source": "org-roscosmos"
+    },
+    "people": {
+     "value": 170500,
+     "basis": "published",
+     "source": "org-roscosmos",
+     "note": "2020"
+    },
+    "budget_usd": {
+     "value": 4850000000.0,
+     "basis": "published",
+     "source": "org-roscosmos",
+     "note": "2023; the page gives 413 billion roubles"
+    }
+   },
+   "sources": [
+    "org-roscosmos",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "csa",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Canadian Space Agency",
+   "type": "agency",
+   "country": "Canada",
+   "role": "Space agency of Canada; supplies the robotic arms of the space station",
+   "summary": "The space agency of Canada. Its contribution to the International Space Station is the robotic arm system, and in return its astronauts fly on American missions.",
+   "now": "Jeremy Hansen flew around the Moon on Artemis II in April 2026, the first Canadian to do so. Joshua Kutryk launched to the station with Crew-13 on 1 October 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1989,
+     "basis": "published",
+     "source": "org-csa",
+     "note": "The box of the page says 1 March 1989; its text says established by an act of 1990"
+    },
+    "people": {
+     "value": 948,
+     "basis": "published",
+     "source": "org-csa"
+    }
+   },
+   "links": [
+    "mda-space"
+   ],
+   "sources": [
+    "org-csa"
+   ]
+  },
+  {
+   "id": "kasa",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Korea AeroSpace Administration",
+   "type": "agency",
+   "country": "South Korea",
+   "role": "Space and aeronautics agency of South Korea",
+   "summary": "The South Korean government agency for space and aeronautics, set up on 27 May 2024. It oversees the research institute KARI.",
+   "now": "It is preparing the rocket KSLV-III, planned to fly first in 2030, and a lunar lander planned for 2032.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2024,
+     "basis": "published",
+     "source": "org-kasa"
+    },
+    "budget_usd": {
+     "value": 749000000.0,
+     "basis": "published",
+     "source": "org-kasa",
+     "note": "Financial year 2026"
+    }
+   },
+   "links": [
+    "kari"
+   ],
+   "sources": [
+    "org-kasa"
+   ]
+  },
+  {
+   "id": "kari",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Korea Aerospace Research Institute",
+   "type": "institute",
+   "country": "South Korea",
+   "role": "Research institute that developed the Nuri rocket and the Danuri lunar orbiter",
+   "summary": "The aerospace research institute of South Korea, in Daejeon. It developed the Nuri rocket and works under the Korea AeroSpace Administration.",
+   "now": "One Nuri rocket was launched in 2026, successfully. With KASA it has begun work on a lunar lander meant for 2032.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1989,
+     "basis": "published",
+     "source": "org-kari"
+    },
+    "budget_usd": {
+     "value": 553100000.0,
+     "basis": "published",
+     "source": "org-kari",
+     "note": "Financial year 2021"
+    }
+   },
+   "links": [
+    "kasa"
+   ],
+   "sources": [
+    "org-kari",
+    "org-kasa",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "uae-space-agency",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "United Arab Emirates Space Agency",
+   "type": "agency",
+   "country": "United Arab Emirates",
+   "role": "Space agency of the United Arab Emirates",
+   "summary": "The space agency of the United Arab Emirates, with its seat in Abu Dhabi. The Hope probe, launched on 19 July 2020, was built under the national programme by the Mohammed bin Rashid Space Centre in Dubai.",
+   "now": "It regulates and promotes the space sector of the country.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2014,
+     "basis": "published",
+     "source": "org-uae-space-agency"
+    }
+   },
+   "sources": [
+    "org-uae-space-agency"
+   ]
+  },
+  {
+   "id": "asi",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Italian Space Agency",
+   "type": "agency",
+   "country": "Italy",
+   "role": "Space agency of Italy",
+   "summary": "The space agency of Italy, which funds and coordinates Italian work in space and represents the country at ESA.",
+   "now": "The page read gives no particular step for December 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1988,
+     "basis": "published",
+     "source": "org-asi"
+    },
+    "people": {
+     "value": 200,
+     "basis": "published",
+     "source": "org-asi"
+    },
+    "budget_usd": {
+     "value": 2100000000.0,
+     "basis": "published",
+     "source": "org-asi",
+     "note": "2020"
+    }
+   },
+   "sources": [
+    "org-asi"
+   ]
+  },
+  {
+   "id": "dlr",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "German Aerospace Center (DLR)",
+   "type": "institute",
+   "country": "Germany",
+   "role": "Research centre for aeronautics and space, and space agency of Germany",
+   "summary": "The German research centre for aeronautics and space, with its seat in Cologne and 30 locations. A part of it acts as the space agency of Germany.",
+   "now": "It takes part in Japan’s mission MMX, launched in October 2026 to bring samples from the Martian moon Phobos.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1969,
+     "basis": "published",
+     "source": "org-dlr",
+     "note": "1969 as DFVLR; the roots go back to 1907 and the present name is from 1997"
+    },
+    "people": {
+     "value": 11786,
+     "basis": "published",
+     "source": "org-dlr",
+     "note": "2024"
+    }
+   },
+   "sources": [
+    "org-dlr"
+   ]
+  },
+  {
+   "id": "cnes",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "CNES",
+   "type": "agency",
+   "country": "France",
+   "role": "Space agency of France; manages the launch site in French Guiana",
+   "summary": "The National Centre for Space Studies, the space agency of France. It operates from Toulouse and from the Guiana Space Centre at Kourou, where Ariane 6 and Vega C are launched.",
+   "now": "Five Ariane 6 and two Vega C rockets were launched from Kourou in 2026 up to 24 December.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1961,
+     "basis": "published",
+     "source": "org-cnes"
+    }
+   },
+   "sources": [
+    "org-cnes",
+    "org-arianespace",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "suparco",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "SUPARCO",
+   "type": "agency",
+   "country": "Pakistan",
+   "role": "Space agency of Pakistan",
+   "summary": "The Space and Upper Atmosphere Research Commission, the space agency of Pakistan. Its satellites are launched by China.",
+   "now": "Muhammad Zeeshan Ali flew to Tiangong on Shenzhou 24 in November 2026, the first Pakistani astronaut to reach orbit.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1961,
+     "basis": "published",
+     "source": "org-suparco"
+    },
+    "budget_usd": {
+     "value": 19380000.0,
+     "basis": "published",
+     "source": "org-suparco",
+     "note": "Financial year 2025–26"
+    }
+   },
+   "links": [
+    "cmsa"
+   ],
+   "sources": [
+    "org-suparco",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "cospar",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "COSPAR",
+   "type": "institute",
+   "country": "International",
+   "role": "Scientific committee that issues the rules of planetary protection",
+   "summary": "The Committee on Space Research, an international scientific organisation with its seat in Paris. Its policy on planetary protection says how clean a craft must be before it may land on the Moon or Mars. It is not a law, but the agencies follow it.",
+   "now": "The version of 2026 of its policy is in force. It was approved on 7 November 2025 and published in January 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1958,
+     "basis": "published",
+     "source": "org-cospar"
+    }
+   },
+   "sources": [
+    "org-cospar",
+    "cospar-policy"
+   ]
+  },
+  {
+   "id": "jpl",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Jet Propulsion Laboratory",
+   "type": "institute",
+   "country": "United States",
+   "role": "NASA laboratory, managed by Caltech, that builds and runs the Mars rovers",
+   "summary": "A laboratory owned by NASA and managed by the California Institute of Technology. It built and operates Curiosity, Perseverance and the Mars Reconnaissance Orbiter.",
+   "now": "It operates both rovers on Mars. In May 2026 NASA announced that the contract to run the laboratory will be opened to competition; the present one lasts until September 2028.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1936,
+     "basis": "published",
+     "source": "org-jpl"
+    },
+    "people": {
+     "value": 4500,
+     "basis": "published",
+     "source": "org-jpl",
+     "note": "The box of the page; its text says about 5,000"
+    }
+   },
+   "links": [
+    "nasa",
+    "mars-2028"
+   ],
+   "sources": [
+    "org-jpl"
+   ]
+  },
+  {
+   "id": "jhu-apl",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Johns Hopkins Applied Physics Laboratory",
+   "type": "institute",
+   "country": "United States",
+   "role": "University laboratory that builds planetary spacecraft for NASA",
+   "summary": "A laboratory of Johns Hopkins University. It built the Parker Solar Probe and DART, the craft that struck an asteroid on purpose.",
+   "now": "It is building Dragonfly, a rotorcraft for Titan, the largest moon of Saturn, planned for launch in July 2028.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1942,
+     "basis": "published",
+     "source": "org-jhu-apl"
+    },
+    "people": {
+     "value": 8800,
+     "basis": "published",
+     "source": "org-jhu-apl",
+     "note": "2025"
+    }
+   },
+   "sources": [
+    "org-jhu-apl",
+    "wiki-dragonfly"
+   ]
+  },
+  {
+   "id": "spacex",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "SpaceX",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds and flies Falcon 9, Dragon and Starship",
+   "summary": "Space Exploration Technologies builds the Falcon 9 and Falcon Heavy rockets, the Dragon spacecraft that takes crews to the space station, and Starship, the largest rocket yet flown. A version of Starship is to land crews on the Moon for NASA. Its shares are traded on the stock exchange.",
+   "now": "Falcon rockets flew 134 times in 2026 up to 24 December, without a failure. Starship made its sixteenth flight on 22 December 2026, when both parts were caught by the tower for the first time. Not yet done: passing propellant between two ships, and a landing on the Moon.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2002,
+     "basis": "published",
+     "source": "org-spacex"
+    },
+    "people": {
+     "value": 22621,
+     "basis": "published",
+     "source": "org-spacex",
+     "note": "2026"
+    }
+   },
+   "links": [
+    "starship-development",
+    "commercial-crew",
+    "artemis"
+   ],
+   "sources": [
+    "org-spacex",
+    "wiki-starship-launches",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "blue-origin",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Blue Origin",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds the New Glenn rocket, the BE-4 and BE-7 engines and the Blue Moon landers",
+   "summary": "A private company owned by Jeff Bezos. It builds the reusable New Glenn rocket, the BE-4 engine, which also powers the Vulcan rocket, and the Blue Moon landers: Mark 1 for cargo and Mark 2 for crews.",
+   "now": "New Glenn failed on 19 April 2026, and another one exploded on its pad on 28 May. The next flight is planned for January 2027, and the first Blue Moon Mark 1 is waiting for it. In November 2026 the company gave up its part in the Orbital Reef space station.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2000,
+     "basis": "published",
+     "source": "org-blue-origin"
+    },
+    "people": {
+     "value": 11000,
+     "basis": "published",
+     "source": "org-blue-origin",
+     "note": "2023"
+    }
+   },
+   "links": [
+    "blue-moon-development",
+    "artemis",
+    "honeybee"
+   ],
+   "sources": [
+    "org-blue-origin",
+    "wiki-ng-launches",
+    "wiki-cld",
+    "nasa-blue-moon-vacuum"
+   ]
+  },
+  {
+   "id": "boeing",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Boeing Defense, Space & Security",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds the core stage of SLS and the Starliner spacecraft",
+   "summary": "The division of Boeing for defence and space. It builds the core stage of the SLS rocket and the Starliner spacecraft, and owns half of United Launch Alliance.",
+   "now": "Starliner is not certified. After the faults of its first crewed flight in 2024 it must fly once more without a crew; that flight, Starliner-1, is planned for no earlier than 19 January 2027.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1939,
+     "basis": "published",
+     "source": "org-boeing"
+    },
+    "people": {
+     "value": 18656,
+     "basis": "published",
+     "source": "org-boeing",
+     "note": "2026"
+    }
+   },
+   "links": [
+    "commercial-crew",
+    "ula"
+   ],
+   "sources": [
+    "org-boeing",
+    "wiki-starliner",
+    "wiki-sls"
+   ]
+  },
+  {
+   "id": "lockheed-martin",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Lockheed Martin Space",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds the Orion spacecraft and many of NASA’s planetary probes",
+   "summary": "The space division of Lockheed Martin, with its seat in Littleton, Colorado. NASA chose it on 31 August 2006 as the main contractor for Orion, the spacecraft that carries the Artemis crews.",
+   "now": "Three more Orion spacecraft for flight are being built. The last one flew around the Moon in April 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1953,
+     "basis": "published",
+     "source": "org-lockheed-martin",
+     "note": "Late 1953, as the Lockheed Missile Systems Division"
+    },
+    "people": {
+     "value": 20000,
+     "basis": "published",
+     "source": "org-lockheed-martin",
+     "note": "About, according to the page"
+    }
+   },
+   "links": [
+    "artemis",
+    "ula"
+   ],
+   "sources": [
+    "org-lockheed-martin",
+    "wiki-orion"
+   ]
+  },
+  {
+   "id": "northrop-grumman",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Northrop Grumman",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds the solid boosters of SLS and the Cygnus cargo spacecraft",
+   "summary": "A large defence and space company, formed in 1994. It builds the solid boosters of the SLS rocket and the cargo spacecraft Cygnus. It built the James Webb Space Telescope.",
+   "now": "The cargo ship Cygnus NG-25 was launched to the space station on 29 November 2026 on a Falcon 9, because the company’s new rocket Antares 330 is not yet ready.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1994,
+     "basis": "published",
+     "source": "org-northrop-grumman"
+    },
+    "people": {
+     "value": 95000,
+     "basis": "published",
+     "source": "org-northrop-grumman",
+     "note": "About, 2025"
+    }
+   },
+   "links": [
+    "artemis",
+    "firefly"
+   ],
+   "sources": [
+    "org-northrop-grumman",
+    "wiki-cygnus",
+    "wiki-antares"
+   ]
+  },
+  {
+   "id": "ula",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "United Launch Alliance",
+   "type": "company",
+   "country": "United States",
+   "role": "Launches the Vulcan and Atlas V rockets",
+   "summary": "A joint company of Lockheed Martin and Boeing. It launches the Vulcan Centaur and the last of the Atlas V rockets.",
+   "now": "Vulcan failed on 15 November 2026 and lost its 40 satellites; according to a first review by the company the first stage did not get enough fuel. NASA announced on 28 September 2026 that it will pay for certifying a version of Vulcan to carry crews.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2006,
+     "basis": "published",
+     "source": "org-ula"
+    },
+    "people": {
+     "value": 2700,
+     "basis": "published",
+     "source": "org-ula",
+     "note": "2024"
+    }
+   },
+   "links": [
+    "boeing",
+    "lockheed-martin"
+   ],
+   "sources": [
+    "org-ula",
+    "wiki-vulcan"
+   ]
+  },
+  {
+   "id": "rocket-lab",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Rocket Lab",
+   "type": "company",
+   "country": "United States and New Zealand",
+   "role": "Launches the small Electron rocket; developing the larger Neutron",
+   "summary": "Founded in New Zealand by Peter Beck, now with its seat in California. Its Electron is the small rocket flown most often in the world. The company also builds spacecraft.",
+   "now": "Electron had passed 100 flights by November 2026, 21 of them successful flights to orbit in 2026 so far. The first flight of Neutron is expected in 2027; in October 2026 small voids were found in the carbon-fibre dome of a tank.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2006,
+     "basis": "published",
+     "source": "org-rocket-lab"
+    },
+    "people": {
+     "value": 2600,
+     "basis": "published",
+     "source": "org-rocket-lab",
+     "note": "May 2025"
+    }
+   },
+   "sources": [
+    "org-rocket-lab",
+    "wiki-neutron",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "firefly",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Firefly Aerospace",
+   "type": "company",
+   "country": "United States",
+   "role": "Launches the Alpha rocket and builds the Blue Ghost lunar lander",
+   "summary": "A company in Texas. Its lander Blue Ghost 1 landed on the Moon on 2 March 2025, the first fully successful landing in NASA’s programme of commercial deliveries. It also builds the small rocket Alpha and is developing Eclipse with Northrop Grumman.",
+   "now": "The second Blue Ghost, for the far side of the Moon, is planned for early 2027. Alpha flew once in 2026, successfully. Eclipse is not expected before 2029.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2017,
+     "basis": "published",
+     "source": "org-firefly",
+     "note": "2017 in its present form; its predecessor Firefly Space Systems began in January 2014"
+    },
+    "people": {
+     "value": 750,
+     "basis": "published",
+     "source": "org-firefly",
+     "note": "2025"
+    }
+   },
+   "links": [
+    "clps",
+    "moon-base",
+    "northrop-grumman"
+   ],
+   "sources": [
+    "org-firefly",
+    "wiki-clps",
+    "wiki-eclipse",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "intuitive-machines",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Intuitive Machines",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds the Nova-C lunar lander",
+   "summary": "A company in Houston that lands cargo on the Moon for NASA. Its first lander, Odysseus, reached the surface in February 2024 but fell on its side; the second, Athena, did the same in March 2025.",
+   "now": "Its third flight, IM-3, is planned for early 2027. In November 2025 it announced the purchase of the satellite builder Lanteris.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2013,
+     "basis": "published",
+     "source": "org-intuitive-machines"
+    },
+    "people": {
+     "value": 400,
+     "basis": "published",
+     "source": "org-intuitive-machines",
+     "note": "2024"
+    }
+   },
+   "links": [
+    "clps",
+    "moon-base"
+   ],
+   "sources": [
+    "org-intuitive-machines",
+    "wiki-clps"
+   ]
+  },
+  {
+   "id": "astrobotic",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Astrobotic",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds the Griffin lunar lander",
+   "summary": "A company in Pittsburgh that builds landers and rovers for the Moon. Its first lander, Peregrine, was launched on 8 January 2024 and could not attempt a landing.",
+   "now": "It has belonged to Voyager Technologies since June 2026. The first flight of its large lander Griffin is planned for January 2027.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2007,
+     "basis": "published",
+     "source": "wiki-astrobotic"
+    },
+    "people": {
+     "value": 130,
+     "basis": "published",
+     "source": "wiki-astrobotic",
+     "note": "2023"
+    }
+   },
+   "links": [
+    "clps",
+    "moon-base",
+    "voyager-technologies"
+   ],
+   "sources": [
+    "wiki-astrobotic",
+    "wiki-voyager",
+    "wiki-clps"
+   ]
+  },
+  {
+   "id": "voyager-technologies",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Voyager Technologies",
+   "type": "company",
+   "country": "United States",
+   "role": "Owner of Astrobotic and main partner in the Starlab station",
+   "summary": "A company in Denver that has bought a number of space firms, among them Nanoracks and, on 2 June 2026, Astrobotic. It is developing the Starlab space station with Airbus.",
+   "now": "Starlab passed its commercial critical design review with NASA in February 2026 and is planned for launch no earlier than 2029.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2019,
+     "basis": "published",
+     "source": "wiki-voyager"
+    }
+   },
+   "links": [
+    "astrobotic",
+    "starlab-space",
+    "commercial-stations"
+   ],
+   "sources": [
+    "wiki-voyager",
+    "wiki-starlab"
+   ]
+  },
+  {
+   "id": "starlab-space",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Starlab Space",
+   "type": "company",
+   "country": "United States and Europe",
+   "role": "Joint company developing the Starlab space station",
+   "summary": "A joint company of Voyager Technologies and Airbus. Starlab is a space station of two modules, one for living and work, 8 metres wide, and one for power and propulsion. Both are to be launched together on one Starship.",
+   "now": "The design passed its commercial critical design review in February 2026. Launch is planned for no earlier than 2029.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "links": [
+    "voyager-technologies",
+    "airbus-defence",
+    "commercial-stations"
+   ],
+   "sources": [
+    "wiki-starlab"
+   ]
+  },
+  {
+   "id": "axiom-space",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Axiom Space",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds the AxEMU moonwalking suit and a private space station",
+   "summary": "A company in Houston. It makes the AxEMU, the suit in which the Artemis crews are to walk on the Moon, sends private crews to the International Space Station, and is building modules for its own station.",
+   "now": "The critical design review of the suit was closed on 13 November 2026, and the first complete suit for qualification is being put together. The first module of its station, which supplies power and cooling, is planned for 2028.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2016,
+     "basis": "published",
+     "source": "org-axiom-space"
+    },
+    "people": {
+     "value": 790,
+     "basis": "published",
+     "source": "org-axiom-space",
+     "note": "2023"
+    }
+   },
+   "links": [
+    "axemu-development",
+    "commercial-stations",
+    "artemis"
+   ],
+   "sources": [
+    "org-axiom-space",
+    "axiom-cdr",
+    "wiki-axiom-station"
+   ]
+  },
+  {
+   "id": "astrolab",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Astrolab",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds lunar rovers: FLIP, FLEX and the crewed CLV-1",
+   "summary": "Venturi Astrolab, a company in Hawthorne, California, founded by Jaret Matthews. It builds rovers for the Moon.",
+   "now": "On 26 May 2026 NASA chose its CLV-1 as one of two open rovers for crews. Its small rover FLIP finished testing in October 2026 and is to fly on the lander Griffin.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2020,
+     "basis": "published",
+     "source": "wiki-astrolab-company",
+     "note": "January 2020"
+    }
+   },
+   "links": [
+    "moon-base",
+    "artemis"
+   ],
+   "sources": [
+    "wiki-astrolab-company",
+    "org-astrolab-award"
+   ]
+  },
+  {
+   "id": "lunar-outpost",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Lunar Outpost",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds the MAPP rovers and the crewed rover Pegasus",
+   "summary": "A company in Golden, Colorado, that builds rovers for the Moon. Its rover MAPP reached the lunar south polar region in March 2025, but could not leave the lander, which had come to rest on its side.",
+   "now": "On 26 May 2026 NASA chose its Pegasus, developed with General Motors, Goodyear and Leidos, as one of two open rovers for crews. Its next small rover is to fly on IM-3.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2017,
+     "basis": "published",
+     "source": "org-lunar-outpost"
+    },
+    "people": {
+     "value": 200,
+     "basis": "published",
+     "source": "org-lunar-outpost",
+     "note": "2024"
+    }
+   },
+   "links": [
+    "moon-base",
+    "artemis"
+   ],
+   "sources": [
+    "org-lunar-outpost",
+    "wiki-lunar-terrain-vehicle"
+   ]
+  },
+  {
+   "id": "vast",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Vast",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds the Haven-1 space station",
+   "summary": "A private company in Long Beach, founded by Jed McCaleb. It is building Haven-1, a small space station of a single module, and planning the larger Haven-2.",
+   "now": "Haven-1 is being completed and is planned for launch on a Falcon 9 in the first quarter of 2027. NASA chose the company on 12 February 2026 for a private crewed flight to the International Space Station, planned for late 2027.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2021,
+     "basis": "published",
+     "source": "org-vast"
+    },
+    "people": {
+     "value": 606,
+     "basis": "published",
+     "source": "org-vast",
+     "note": "October 2024, or more"
+    }
+   },
+   "links": [
+    "commercial-stations"
+   ],
+   "sources": [
+    "org-vast",
+    "wiki-haven-1"
+   ]
+  },
+  {
+   "id": "relativity",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Relativity Space",
+   "type": "company",
+   "country": "United States",
+   "role": "Developing the Terran R rocket",
+   "summary": "A company in Long Beach that builds rockets partly by 3D printing. Its chief executive is Eric Schmidt.",
+   "now": "Terran R has not flown; the first flight is expected in 2027. In June 2026 the company announced a Mars orbiter for 2028.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2015,
+     "basis": "published",
+     "source": "org-relativity"
+    },
+    "people": {
+     "value": 2000,
+     "basis": "published",
+     "source": "org-relativity",
+     "note": "2026"
+    }
+   },
+   "sources": [
+    "org-relativity",
+    "wiki-terran-r"
+   ]
+  },
+  {
+   "id": "stoke-space",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Stoke Space",
+   "type": "company",
+   "country": "United States",
+   "role": "Developing Nova, a rocket of which both stages return",
+   "summary": "A company in Kent, Washington. Its rocket Nova is designed so that both stages land and fly again.",
+   "now": "The first flight is planned for 2027. In September 2026 the company raised one billion dollars and announced a larger version for 2029.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2020,
+     "basis": "published",
+     "source": "org-stoke-space"
+    },
+    "people": {
+     "value": 125,
+     "basis": "published",
+     "source": "org-stoke-space",
+     "note": "Or more"
+    }
+   },
+   "sources": [
+    "org-stoke-space",
+    "wiki-stoke-nova"
+   ]
+  },
+  {
+   "id": "sierra-space",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Sierra Space",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds the Dream Chaser spaceplane and inflatable habitats",
+   "summary": "A company in Colorado. It builds Dream Chaser, an uncrewed cargo craft that lands on a runway, and LIFE, a habitat with walls of woven fabric that is inflated in space.",
+   "now": "Dream Chaser has not flown. Its first flight, planned for late 2027 at the earliest, will no longer go to the space station.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2021,
+     "basis": "published",
+     "source": "org-sierra-space"
+    },
+    "people": {
+     "value": 2000,
+     "basis": "published",
+     "source": "org-sierra-space",
+     "note": "About"
+    }
+   },
+   "links": [
+    "ilc-dover"
+   ],
+   "sources": [
+    "org-sierra-space",
+    "wiki-dream-chaser"
+   ]
+  },
+  {
+   "id": "ilc-dover",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "ILC Dover",
+   "type": "company",
+   "country": "United States",
+   "role": "Maker of the soft parts of American spacesuits",
+   "summary": "A company in Delaware that works with high-performance fabrics. It made the Apollo suits worn on the Moon and the pressure garment of the suits used on the space station. It also made the airbags on which Mars Pathfinder landed.",
+   "now": "It has belonged to Ingersoll Rand since 2024. With Sierra Space it works on inflatable habitats.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1947,
+     "basis": "published",
+     "source": "org-ilc-dover"
+    }
+   },
+   "links": [
+    "sierra-space",
+    "collins-aerospace"
+   ],
+   "sources": [
+    "org-ilc-dover",
+    "org-sierra-space"
+   ]
+  },
+  {
+   "id": "collins-aerospace",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Collins Aerospace",
+   "type": "company",
+   "country": "United States",
+   "role": "Developed the suit used for American spacewalks on the space station",
+   "summary": "A large aviation company belonging to RTX. It developed the Extravehicular Mobility Unit, the American spacewalk suit, together with ILC Dover.",
+   "now": "In June 2024 it agreed with NASA to give up its work on a new generation of suits. American spacewalks on the space station are still made in the old ones.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2018,
+     "basis": "published",
+     "source": "org-collins-aerospace"
+    },
+    "people": {
+     "value": 80000,
+     "basis": "published",
+     "source": "org-collins-aerospace",
+     "note": "2023, or more"
+    }
+   },
+   "links": [
+    "ilc-dover"
+   ],
+   "sources": [
+    "org-collins-aerospace",
+    "org-ilc-dover",
+    "nasa-oig-suits-2026"
+   ]
+  },
+  {
+   "id": "honeybee",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Honeybee Robotics",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds drills, samplers and small mechanisms for the Moon and Mars",
+   "summary": "A company in Colorado that makes drills, sampling devices and robots for other worlds. It belongs to Blue Origin.",
+   "now": "It is a member of Blue Origin’s team for the Blue Moon crew lander. It delivered a sampling system for Phobos to the Japanese space agency in 2023.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1983,
+     "basis": "published",
+     "source": "org-honeybee"
+    },
+    "people": {
+     "value": 284,
+     "basis": "published",
+     "source": "org-honeybee",
+     "note": "2023"
+    }
+   },
+   "links": [
+    "blue-origin"
+   ],
+   "sources": [
+    "org-honeybee"
+   ]
+  },
+  {
+   "id": "l3harris",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "L3Harris Technologies",
+   "type": "company",
+   "country": "United States",
+   "role": "Defence company; keeps the RS-25 engine of SLS",
+   "summary": "A defence and electronics company in Florida. It bought Aerojet Rocketdyne in July 2023.",
+   "now": "In January 2026 it agreed to sell most of the space engine business, including the RL10, which now carries the old name Rocketdyne. The RS-25 engine of SLS was not part of the sale.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2019,
+     "basis": "published",
+     "source": "org-l3harris"
+    },
+    "people": {
+     "value": 47000,
+     "basis": "published",
+     "source": "org-l3harris",
+     "note": "2025"
+    }
+   },
+   "links": [
+    "rocketdyne",
+    "aerojet"
+   ],
+   "sources": [
+    "org-l3harris"
+   ]
+  },
+  {
+   "id": "rocketdyne",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Rocketdyne",
+   "type": "company",
+   "country": "United States",
+   "role": "Rocket engines: the F-1 of Saturn V, now the RL10",
+   "summary": "The company that built the F-1 engines of Saturn V. It was part of other companies for most of its history.",
+   "now": "It became an independent company again in 2026, after L3Harris agreed in January to sell the majority to AE Industrial Partners. The RL10 upper-stage engine belongs to it.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1955,
+     "basis": "published",
+     "source": "org-rocketdyne"
+    }
+   },
+   "links": [
+    "l3harris",
+    "aerojet"
+   ],
+   "sources": [
+    "org-rocketdyne",
+    "org-aerojet",
+    "org-l3harris"
+   ]
+  },
+  {
+   "id": "aerojet",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Aerojet Rocketdyne",
+   "type": "company",
+   "country": "United States",
+   "role": "Former engine company, divided in 2026",
+   "summary": "A maker of liquid and solid rocket engines, formed in 2013 from Aerojet and Rocketdyne. It belonged to L3Harris from July 2023.",
+   "now": "It no longer exists under this name. In January 2026 it was divided into Rocketdyne and the missile business of L3Harris.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1915,
+     "basis": "published",
+     "source": "org-aerojet",
+     "note": "The date the page gives for the oldest predecessor; Aerojet Rocketdyne itself was formed in 2013"
+    }
+   },
+   "links": [
+    "rocketdyne",
+    "l3harris"
+   ],
+   "sources": [
+    "org-aerojet"
+   ]
+  },
+  {
+   "id": "impulse-space",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Impulse Space",
+   "type": "company",
+   "country": "United States",
+   "role": "Builds space tugs that move satellites between orbits",
+   "summary": "A company founded by Tom Mueller, who led the design of the Merlin engine at SpaceX. Its small tug Mira has flown; the larger Helios is a stage that takes satellites from low orbit to a high one.",
+   "now": "The first commercial flight of Helios is planned for 2027.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2021,
+     "basis": "published",
+     "source": "org-impulse-space"
+    }
+   },
+   "sources": [
+    "org-impulse-space"
+   ]
+  },
+  {
+   "id": "orbit-fab",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Orbit Fab",
+   "type": "company",
+   "country": "United States",
+   "role": "Develops refuelling of satellites in orbit",
+   "summary": "A company that makes RAFTI, a filling port with which satellites can be refuelled in orbit. It delivered water to the space station and launched a small fuel depot.",
+   "now": "The company’s own page still announces its first deliveries of fuel to satellites for 2025. No page read says that one has taken place.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2018,
+     "basis": "published",
+     "source": "org-orbit-fab-about"
+    }
+   },
+   "sources": [
+    "org-orbit-fab-about",
+    "org-orbit-fab"
+   ]
+  },
+  {
+   "id": "interlune",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Interlune",
+   "type": "company",
+   "country": "United States",
+   "role": "Plans to extract helium-3 from lunar soil",
+   "summary": "A company in Seattle, founded by former leaders of Blue Origin and the Apollo 17 astronaut Harrison Schmitt. It develops machines to dig lunar soil and extract helium-3, a rare gas used in cooling and in neutron detectors.",
+   "now": "Nothing has been extracted on the Moon. Its camera for finding helium-3 is to travel on the rover FLIP. The company reports more than 500 million dollars in binding orders.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2020,
+     "basis": "published",
+     "source": "org-interlune-geekwire"
+    }
+   },
+   "links": [
+    "astrolab"
+   ],
+   "sources": [
+    "org-interlune-geekwire",
+    "org-interlune",
+    "wiki-astrolab-company"
+   ]
+  },
+  {
+   "id": "zeno-power",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Zeno Power",
+   "type": "company",
+   "country": "United States",
+   "role": "Develops small nuclear generators driven by the heat of decaying material",
+   "summary": "A company that builds radioisotope generators: a radioactive material gives off heat as it decays, and a machine turns the heat into electricity. One of them is meant to power NASA missions on the surface of the Moon and uses americium-241.",
+   "now": "A prototype heated by electricity instead of the radioactive material gave more than 20 watts in a two-week test at sea. The company names 2027 for the first delivery.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "links": [
+    "lunar-reactor"
+   ],
+   "sources": [
+    "org-zeno-power"
+   ]
+  },
+  {
+   "id": "redwire",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Redwire",
+   "type": "company",
+   "country": "United States",
+   "role": "Makes the roll-out solar arrays used on the space station",
+   "summary": "A company formed in 2020 from several smaller ones. One of them, Deployable Space Systems, developed the solar array that unrolls like a carpet and is used on the International Space Station.",
+   "now": "It makes solar arrays, cameras and other parts for spacecraft, and since 2025 also drones.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2020,
+     "basis": "published",
+     "source": "org-redwire"
+    },
+    "people": {
+     "value": 750,
+     "basis": "published",
+     "source": "org-redwire",
+     "note": "2024"
+    }
+   },
+   "sources": [
+    "org-redwire"
+   ]
+  },
+  {
+   "id": "draper",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Draper",
+   "type": "institute",
+   "country": "United States",
+   "role": "Laboratory for guidance and navigation; built the Apollo computer",
+   "summary": "An independent laboratory in Cambridge, Massachusetts, that came out of the Massachusetts Institute of Technology. It designed the guidance computer of Apollo.",
+   "now": "NASA’s order for a landing on the far side of the Moon with ispace was cancelled in July 2026. The laboratory is a member of the Blue Moon team.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1932,
+     "basis": "published",
+     "source": "org-draper",
+     "note": "1932 at MIT; an independent company since 1973"
+    },
+    "people": {
+     "value": 2000,
+     "basis": "published",
+     "source": "org-draper"
+    }
+   },
+   "links": [
+    "ispace-japan",
+    "blue-origin"
+   ],
+   "sources": [
+    "org-draper",
+    "wiki-clps",
+    "org-honeybee"
+   ]
+  },
+  {
+   "id": "aerovironment",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "AeroVironment",
+   "type": "company",
+   "country": "United States",
+   "role": "Maker of small aircraft; builds helicopters for Mars with NASA",
+   "summary": "A maker of small uncrewed aircraft. It worked with the Jet Propulsion Laboratory on Ingenuity, the first aircraft to fly on Mars.",
+   "now": "With the Jet Propulsion Laboratory it is designing and building the SkyFall helicopters for Mars.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1971,
+     "basis": "published",
+     "source": "org-aerovironment"
+    },
+    "people": {
+     "value": 4400,
+     "basis": "published",
+     "source": "org-aerovironment",
+     "note": "2026"
+    }
+   },
+   "links": [
+    "jpl",
+    "mars-2028"
+   ],
+   "sources": [
+    "org-aerovironment",
+    "nasa-skyfall"
+   ]
+  },
+  {
+   "id": "casc",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "China Aerospace Science and Technology Corporation",
+   "type": "company",
+   "country": "China",
+   "role": "State company that builds the Long March rockets and China’s spacecraft",
+   "summary": "The main state contractor of the Chinese space programme. Its academies build the Long March rockets, the Shenzhou and Mengzhou spacecraft and the lunar and planetary probes.",
+   "now": "Long March rockets flew 63 times in 2026 up to 24 December, with two failures. On 10 July 2026 the first stage of the first Long March 10B was caught in a net on a platform at sea.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1999,
+     "basis": "published",
+     "source": "org-casc"
+    },
+    "people": {
+     "value": 174000,
+     "basis": "published",
+     "source": "org-casc",
+     "note": "2014"
+    }
+   },
+   "links": [
+    "calt",
+    "cast",
+    "china-crewed-moon"
+   ],
+   "sources": [
+    "org-casc",
+    "wiki-long-march-10b",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "calt",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "China Academy of Launch Vehicle Technology",
+   "type": "institute",
+   "country": "China",
+   "role": "Designs and builds the large Long March rockets",
+   "summary": "The institute in Beijing that develops the Long March rockets, among them the Long March 10 for the crewed Moon landing. It belongs to CASC.",
+   "now": "The Long March 10B, the smaller cargo version, reached orbit on its first flight in July 2026. Of the large Long March 10 only a first stage has flown, in a low test on 11 February 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1957,
+     "basis": "published",
+     "source": "org-calt"
+    },
+    "people": {
+     "value": 33000,
+     "basis": "published",
+     "source": "org-calt",
+     "note": "May 2020"
+    }
+   },
+   "links": [
+    "casc",
+    "china-crewed-moon"
+   ],
+   "sources": [
+    "org-calt",
+    "wiki-long-march-10",
+    "wiki-long-march-10b",
+    "wiki-mengzhou"
+   ]
+  },
+  {
+   "id": "cast",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "China Academy of Space Technology",
+   "type": "institute",
+   "country": "China",
+   "role": "Builds China’s spacecraft, crew ships and lunar landers",
+   "summary": "The institute in Beijing that builds most Chinese spacecraft. It belongs to CASC.",
+   "now": "It is testing the crew spacecraft Mengzhou and the crewed lander Lanyue.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1968,
+     "basis": "published",
+     "source": "org-cast"
+    },
+    "people": {
+     "value": 10000,
+     "basis": "published",
+     "source": "org-cast",
+     "note": "Or more"
+    }
+   },
+   "links": [
+    "casc",
+    "china-crewed-moon"
+   ],
+   "sources": [
+    "org-cast",
+    "wiki-mengzhou",
+    "wiki-lanyue"
+   ]
+  },
+  {
+   "id": "landspace",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "LandSpace",
+   "type": "company",
+   "country": "China",
+   "role": "Private company; flies Zhuque-2 and the reusable Zhuque-3",
+   "summary": "A private company in Beijing. Its Zhuque-2 was the first rocket burning methane to reach orbit, in July 2023.",
+   "now": "On 18 August 2026 the first stage of its Zhuque-3 landed on its legs after a launch to orbit, the first such landing in China. A fire after the landing made one leg fail and the stage tipped over.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2015,
+     "basis": "published",
+     "source": "org-landspace"
+    }
+   },
+   "sources": [
+    "org-landspace"
+   ]
+  },
+  {
+   "id": "cas-space",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "CAS Space",
+   "type": "company",
+   "country": "China",
+   "role": "Launches the Kinetica rockets",
+   "summary": "A company in Guangzhou, mostly owned by the Chinese Academy of Sciences. Its Kinetica 1 burns solid propellant; the larger Kinetica 2 burns liquid propellant.",
+   "now": "Kinetica rockets flew nine times in 2026 up to 24 December, all successfully, among them the first two flights of Kinetica 2.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2018,
+     "basis": "published",
+     "source": "org-cas-space"
+    }
+   },
+   "sources": [
+    "org-cas-space",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "space-pioneer",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Space Pioneer",
+   "type": "company",
+   "country": "China",
+   "role": "Developing the reusable Tianlong-3 rocket",
+   "summary": "A private company in Beijing that develops rockets and engines burning liquid propellant.",
+   "now": "The first Tianlong-3 failed shortly after launch on 3 April 2026. A second flight is not recorded on the pages read.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2019,
+     "basis": "published",
+     "source": "org-space-pioneer"
+    }
+   },
+   "sources": [
+    "org-space-pioneer",
+    "wiki-tianlong-3",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "galactic-energy",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Galactic Energy",
+   "type": "company",
+   "country": "China",
+   "role": "Launches the small Ceres rockets and the larger Pallas-1",
+   "summary": "A private company in Beijing. Its small rocket Ceres-1 burns solid propellant.",
+   "now": "Pallas-1, its first rocket with liquid propellant, reached orbit on its first flight on 1 September 2026. Ceres-2 succeeded on 6 November 2026, after a first flight that failed.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2018,
+     "basis": "published",
+     "source": "org-galactic-energy"
+    }
+   },
+   "sources": [
+    "org-galactic-energy",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "ispace-china",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "i-Space (Interstellar Glory)",
+   "type": "company",
+   "country": "China",
+   "role": "Developing the reusable Hyperbola-3 rocket",
+   "summary": "A private company in Beijing. In July 2019 it became the first private Chinese company to reach orbit, with the small Hyperbola-1. It has no connection with the Japanese ispace.",
+   "now": "It is preparing the methane rocket Hyperbola-3, whose first flight is now planned for 2027.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2016,
+     "basis": "published",
+     "source": "org-ispace-china"
+    }
+   },
+   "sources": [
+    "org-ispace-china",
+    "wiki-hyperbola-3"
+   ]
+  },
+  {
+   "id": "orienspace",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Orienspace",
+   "type": "company",
+   "country": "China",
+   "role": "Launches the Gravity-1 rocket from a ship",
+   "summary": "A private company in Shandong. Its Gravity-1 is made of seven solid rocket motors and is launched from a barge at sea.",
+   "now": "Gravity-1 flew twice in 2026, on 22 July and 15 September, both times successfully. The larger Gravity-2 is being developed.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2020,
+     "basis": "published",
+     "source": "org-orienspace"
+    }
+   },
+   "sources": [
+    "org-orienspace",
+    "wiki-gravity-1"
+   ]
+  },
+  {
+   "id": "deep-blue",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Deep Blue Aerospace",
+   "type": "company",
+   "country": "China",
+   "role": "Developing the reusable Nebula-1 rocket",
+   "summary": "A private company in Jiangsu that develops small rockets whose first stage lands.",
+   "now": "According to the pages read, Nebula-1 has not yet flown.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2016,
+     "basis": "published",
+     "source": "org-deep-blue"
+    }
+   },
+   "sources": [
+    "org-deep-blue",
+    "wiki-nebula-1"
+   ]
+  },
+  {
+   "id": "arianegroup",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "ArianeGroup",
+   "type": "company",
+   "country": "France and Germany",
+   "role": "Builds the Ariane 6 rocket and its engines",
+   "summary": "A joint company of Airbus and Safran. It builds Ariane 6 with its engines Vulcain 2.1 and Vinci.",
+   "now": "Ariane 6 has flown ten times, five of them in 2026. The version with four boosters, Ariane 64, flew for the first time on 12 February 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2015,
+     "basis": "published",
+     "source": "org-arianegroup"
+    },
+    "people": {
+     "value": 8000,
+     "basis": "published",
+     "source": "org-arianegroup",
+     "note": "2023"
+    }
+   },
+   "links": [
+    "arianespace",
+    "maiaspace"
+   ],
+   "sources": [
+    "org-arianegroup",
+    "wiki-ariane-6",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "arianespace",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Arianespace",
+   "type": "company",
+   "country": "France",
+   "role": "Sells and conducts the launches of Ariane 6",
+   "summary": "The first commercial launch company in the world, founded in 1980. It belongs to ArianeGroup and sells and conducts the launches of Ariane 6.",
+   "now": "Five Ariane 6 rockets flew in 2026 up to 24 December, all successfully. The last was on 24 November.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1980,
+     "basis": "published",
+     "source": "org-arianespace"
+    },
+    "people": {
+     "value": 220,
+     "basis": "published",
+     "source": "org-arianespace",
+     "note": "2023"
+    }
+   },
+   "links": [
+    "arianegroup"
+   ],
+   "sources": [
+    "org-arianespace",
+    "wiki-ariane-6",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "avio",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Avio",
+   "type": "company",
+   "country": "Italy",
+   "role": "Builds the Vega C rocket and large solid motors",
+   "summary": "A company near Rome that builds the Vega C rocket and solid rocket motors, and supplies parts for Ariane.",
+   "now": "Vega C flew twice in 2026 up to 24 December, on 19 May and 15 September, both times successfully.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2003,
+     "basis": "published",
+     "source": "org-avio"
+    },
+    "people": {
+     "value": 1216,
+     "basis": "published",
+     "source": "org-avio",
+     "note": "June 2023"
+    }
+   },
+   "sources": [
+    "org-avio",
+    "wiki-vega-c",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "isar-aerospace",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Isar Aerospace",
+   "type": "company",
+   "country": "Germany",
+   "role": "Launches the small Spectrum rocket from Norway",
+   "summary": "A private company near Munich. Its two-stage rocket Spectrum can carry up to 1,000 kilograms to low orbit.",
+   "now": "The second Spectrum reached orbit from Andøya in Norway on 5 September 2026 and released its satellites, the first successful orbital launch from Northern Europe.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2018,
+     "basis": "published",
+     "source": "org-isar-aerospace"
+    },
+    "people": {
+     "value": 400,
+     "basis": "published",
+     "source": "org-isar-aerospace",
+     "note": "2024, or more"
+    }
+   },
+   "sources": [
+    "org-isar-aerospace"
+   ]
+  },
+  {
+   "id": "rfa",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Rocket Factory Augsburg",
+   "type": "company",
+   "country": "Germany",
+   "role": "Developing the small RFA One rocket",
+   "summary": "A private company in Augsburg, founded out of the space company OHB. It is to launch its rocket from Scotland.",
+   "now": "RFA One has not flown. On 9 November 2026 the company announced that the first launch has moved to 2027.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2018,
+     "basis": "published",
+     "source": "org-rfa"
+    },
+    "people": {
+     "value": 200,
+     "basis": "published",
+     "source": "org-rfa",
+     "note": "2023"
+    }
+   },
+   "links": [
+    "ohb"
+   ],
+   "sources": [
+    "org-rfa",
+    "wiki-rfa-one"
+   ]
+  },
+  {
+   "id": "maiaspace",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "MaiaSpace",
+   "type": "company",
+   "country": "France",
+   "role": "Developing the small reusable Maia rocket",
+   "summary": "A daughter company of ArianeGroup that is developing Maia, a small rocket whose first stage returns.",
+   "now": "The first flight is planned for the second half of 2027.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2022,
+     "basis": "published",
+     "source": "org-maiaspace-about"
+    }
+   },
+   "links": [
+    "arianegroup"
+   ],
+   "sources": [
+    "org-maiaspace-about",
+    "wiki-maia"
+   ]
+  },
+  {
+   "id": "pld-space",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "PLD Space",
+   "type": "company",
+   "country": "Spain",
+   "role": "Developing the small Miura 5 rocket",
+   "summary": "A private company in Elche. Its small test rocket Miura 1 led to Miura 5, which is meant to carry satellites to orbit.",
+   "now": "ESA gave it a contract of 158.9 million euros for launch services in August 2026. The first flight of Miura 5 has been moved to the first half of 2027.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2011,
+     "basis": "published",
+     "source": "org-pld-space"
+    },
+    "people": {
+     "value": 400,
+     "basis": "published",
+     "source": "org-pld-space",
+     "note": "October 2025, or more"
+    }
+   },
+   "sources": [
+    "org-pld-space",
+    "wiki-miura-5"
+   ]
+  },
+  {
+   "id": "the-exploration-company",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "The Exploration Company",
+   "type": "company",
+   "country": "Germany and France",
+   "role": "Developing the Nyx cargo capsule",
+   "summary": "A company with seats near Munich and Bordeaux. It is developing Nyx, a capsule that takes cargo to space stations and brings it back.",
+   "now": "On 10 September 2026 ESA gave it a contract of 760 million euros for up to three cargo flights. The first flight is planned for 2028. In November 2026 it announced that it is also developing a version for crews.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2021,
+     "basis": "published",
+     "source": "org-the-exploration-company"
+    },
+    "people": {
+     "value": 400,
+     "basis": "published",
+     "source": "org-the-exploration-company",
+     "note": "2026"
+    }
+   },
+   "sources": [
+    "org-the-exploration-company",
+    "wiki-nyx"
+   ]
+  },
+  {
+   "id": "thales-alenia",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Thales Alenia Space",
+   "type": "company",
+   "country": "France and Italy",
+   "role": "Builds pressurised modules for space stations, and satellites",
+   "summary": "A joint company of Thales and Leonardo. It built a large part of the pressurised rooms of the International Space Station, among them Harmony, Tranquility and the Cupola.",
+   "now": "It is to be merged with the space business of Airbus and Telespazio into one company, expected to start in 2027 if the authorities agree.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2007,
+     "basis": "published",
+     "source": "org-thales-alenia"
+    },
+    "people": {
+     "value": 8500,
+     "basis": "published",
+     "source": "org-thales-alenia",
+     "note": "2022"
+    }
+   },
+   "links": [
+    "airbus-defence"
+   ],
+   "sources": [
+    "org-thales-alenia",
+    "org-airbus-defence"
+   ]
+  },
+  {
+   "id": "airbus-defence",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Airbus Defence and Space",
+   "type": "company",
+   "country": "Europe",
+   "role": "Builds the service module of Orion and the rover Rosalind Franklin",
+   "summary": "The military and space division of Airbus. It builds the European Service Module that drives and supplies Orion, and built the Mars rover Rosalind Franklin.",
+   "now": "It is a partner in the Starlab station. Its space business is to be merged with that of Thales and Leonardo in 2027 if the authorities agree.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2014,
+     "basis": "published",
+     "source": "org-airbus-defence"
+    },
+    "people": {
+     "value": 36244,
+     "basis": "published",
+     "source": "org-airbus-defence",
+     "note": "2025, the whole division"
+    }
+   },
+   "links": [
+    "thales-alenia",
+    "starlab-space",
+    "artemis"
+   ],
+   "sources": [
+    "org-airbus-defence",
+    "wiki-orion",
+    "wiki-rosalind",
+    "wiki-starlab"
+   ]
+  },
+  {
+   "id": "ohb",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "OHB",
+   "type": "company",
+   "country": "Germany",
+   "role": "Builds satellites and parts of rockets",
+   "summary": "A space company in Bremen that builds satellites for navigation, science and Earth observation.",
+   "now": "The page read gives no particular step for December 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1981,
+     "basis": "published",
+     "source": "org-ohb"
+    },
+    "people": {
+     "value": 3589,
+     "basis": "published",
+     "source": "org-ohb",
+     "note": "2025"
+    }
+   },
+   "links": [
+    "rfa"
+   ],
+   "sources": [
+    "org-ohb"
+   ]
+  },
+  {
+   "id": "ssc",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Swedish Space Corporation",
+   "type": "company",
+   "country": "Sweden",
+   "role": "Runs the Esrange launch site in northern Sweden and a network of ground stations",
+   "summary": "A state-owned company that launches research rockets and balloons from Esrange near Kiruna and tracks satellites with antennas around the world.",
+   "now": "Esrange opened a pad for launches to orbit in 2023. No launch to orbit has been recorded there on the pages read.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1972,
+     "basis": "published",
+     "source": "org-ssc"
+    },
+    "people": {
+     "value": 713,
+     "basis": "published",
+     "source": "org-ssc",
+     "note": "2024"
+    }
+   },
+   "sources": [
+    "org-ssc"
+   ]
+  },
+  {
+   "id": "mitsubishi-heavy",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Mitsubishi Heavy Industries",
+   "type": "company",
+   "country": "Japan",
+   "role": "Builds the H3 rocket and its engines",
+   "summary": "A large engineering company. It builds the H3 rocket for JAXA and carries out its launches.",
+   "now": "H3 returned to flight on 12 June 2026 after a failure and flew three times in the year, the last time with the Mars probe MMX.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1884,
+     "basis": "published",
+     "source": "org-mitsubishi-heavy"
+    },
+    "people": {
+     "value": 78793,
+     "basis": "published",
+     "source": "org-mitsubishi-heavy",
+     "note": "2026, the whole company"
+    }
+   },
+   "links": [
+    "jaxa"
+   ],
+   "sources": [
+    "org-mitsubishi-heavy",
+    "wiki-h3",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "ihi",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "IHI",
+   "type": "company",
+   "country": "Japan",
+   "role": "Engineering company with a rocket branch",
+   "summary": "A heavy engineering company in Tokyo. Among its products are space launch vehicles; its daughter IHI Aerospace was formed in 2000 from the space branch of Nissan.",
+   "now": "The page read gives no particular step for December 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1853,
+     "basis": "published",
+     "source": "org-ihi"
+    },
+    "people": {
+     "value": 26618,
+     "basis": "published",
+     "source": "org-ihi",
+     "note": "2013"
+    }
+   },
+   "links": [
+    "jaxa"
+   ],
+   "sources": [
+    "org-ihi"
+   ]
+  },
+  {
+   "id": "toyota",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "Toyota",
+   "type": "company",
+   "country": "Japan",
+   "role": "Developing the pressurised Moon rover Lunar Cruiser with JAXA",
+   "summary": "The car maker. With JAXA it is developing a rover with a pressurised cabin, in which a crew is to live and travel on the Moon for up to 30 to 45 days.",
+   "now": "It showed a new design of the rover on 4 December 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1937,
+     "basis": "published",
+     "source": "org-toyota"
+    }
+   },
+   "links": [
+    "jaxa",
+    "artemis"
+   ],
+   "sources": [
+    "org-toyota",
+    "wiki-lunar-cruiser"
+   ]
+  },
+  {
+   "id": "ispace-japan",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "ispace",
+   "type": "company",
+   "country": "Japan",
+   "role": "Builds small lunar landers and rovers",
+   "summary": "A company in Tokyo that builds lunar landers. Its first two attempts to land, in April 2023 and June 2025, both failed.",
+   "now": "On 27 March 2026 it reorganised its plans around a new lander, ULTRA, to be launched in 2028. NASA’s order for a landing on the far side, together with Draper, was cancelled in July 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2010,
+     "basis": "published",
+     "source": "org-ispace-japan"
+    },
+    "people": {
+     "value": 200,
+     "basis": "published",
+     "source": "org-ispace-japan",
+     "note": "August 2022"
+    }
+   },
+   "links": [
+    "draper"
+   ],
+   "sources": [
+    "org-ispace-japan",
+    "wiki-clps"
+   ]
+  },
+  {
+   "id": "skyroot",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Skyroot Aerospace",
+   "type": "company",
+   "country": "India",
+   "role": "Launches the small Vikram-1 rocket",
+   "summary": "A private company in Hyderabad founded by two former ISRO engineers.",
+   "now": "Its Vikram-1 reached orbit on its first flight on 18 July 2026, the first private rocket from India to do so.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2018,
+     "basis": "published",
+     "source": "org-skyroot"
+    },
+    "people": {
+     "value": 1000,
+     "basis": "published",
+     "source": "org-skyroot",
+     "note": "2026, or more"
+    }
+   },
+   "sources": [
+    "org-skyroot"
+   ]
+  },
+  {
+   "id": "hindustan",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Hindustan Aeronautics",
+   "type": "company",
+   "country": "India",
+   "role": "Makes tanks and stages for Indian rockets",
+   "summary": "The state aircraft company of India. It makes tanks and structures for the rockets PSLV, GSLV and LVM3.",
+   "now": "In 2025 ISRO passed on to it the complete technology of the small rocket SSLV, which it is to build and sell.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1940,
+     "basis": "published",
+     "source": "org-hindustan"
+    },
+    "people": {
+     "value": 24457,
+     "basis": "published",
+     "source": "org-hindustan",
+     "note": "March 2023"
+    }
+   },
+   "links": [
+    "isro"
+   ],
+   "sources": [
+    "org-hindustan"
+   ]
+  },
+  {
+   "id": "mda-space",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "MDA Space",
+   "type": "company",
+   "country": "Canada",
+   "role": "Builds the robotic arms of the space station",
+   "summary": "A company in Ontario. It completed Canadarm2, the arm that assembles and services the International Space Station, and was chosen in 2020 to develop Canadarm3 for a station near the Moon.",
+   "now": "It completed the purchase of the American satellite maker Blue Canyon Technologies on 27 November 2026 and launched its two CHORUS radar satellites on 4 December 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1969,
+     "basis": "published",
+     "source": "org-mda-space"
+    },
+    "people": {
+     "value": 4000,
+     "basis": "published",
+     "source": "org-mda-space",
+     "note": "2025, or more"
+    }
+   },
+   "links": [
+    "csa"
+   ],
+   "sources": [
+    "org-mda-space"
+   ]
+  },
+  {
+   "id": "energia",
+   "kind": "organisation",
+   "tier": "A",
+   "name": "RSC Energia",
+   "type": "company",
+   "country": "Russia",
+   "role": "Builds the Soyuz and Progress spacecraft",
+   "summary": "The Russian company, begun in 1946 under Sergei Korolev, that launched the first satellite and the first human into space. It builds the Soyuz crew ships, the Progress cargo ships and modules for the space station.",
+   "now": "Its ships continue to serve the International Space Station. In August 2025 its director wrote to the staff about heavy debts and the danger of collapse.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1946,
+     "basis": "published",
+     "source": "org-energia"
+    },
+    "people": {
+     "value": 7791,
+     "basis": "published",
+     "source": "org-energia",
+     "note": "2017"
+    }
+   },
+   "links": [
+    "roscosmos"
+   ],
+   "sources": [
+    "org-energia"
+   ]
+  },
+  {
+   "id": "khrunichev",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Khrunichev Center",
+   "type": "company",
+   "country": "Russia",
+   "role": "Builds the Proton and Angara rockets",
+   "summary": "The Moscow factory that builds the Proton rocket and built Russian modules of Mir and the International Space Station.",
+   "now": "Proton flew once in 2026 up to 24 December, and Angara twice, all successfully.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1916,
+     "basis": "published",
+     "source": "org-khrunichev"
+    }
+   },
+   "links": [
+    "roscosmos"
+   ],
+   "sources": [
+    "org-khrunichev",
+    "wiki-2026-spaceflight"
+   ]
+  },
+  {
+   "id": "lavochkin",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "NPO Lavochkin",
+   "type": "company",
+   "country": "Russia",
+   "role": "Builds Russian probes and the Fregat upper stage",
+   "summary": "The Russian company, begun as an aircraft design office, that worked on the Luna probes and the Lunokhod rovers and builds the Fregat upper stage.",
+   "now": "It belongs to Roscosmos. The page read gives no particular step for December 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1937,
+     "basis": "published",
+     "source": "org-lavochkin"
+    },
+    "people": {
+     "value": 5000,
+     "basis": "published",
+     "source": "org-lavochkin"
+    }
+   },
+   "links": [
+    "roscosmos"
+   ],
+   "sources": [
+    "org-lavochkin"
+   ]
+  },
+  {
+   "id": "sony",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Sony",
+   "type": "company",
+   "country": "Japan",
+   "role": "Electronics company",
+   "summary": "The Japanese electronics group. It is in the register because equipment described there uses one of its former battery cells.",
+   "now": "It is not a space company. It sold its battery business to Murata in 2017.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1946,
+     "basis": "published",
+     "source": "org-sony"
+    }
+   },
+   "sources": [
+    "org-sony"
+   ]
+  },
+  {
+   "id": "lg-chem",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "LG Chem",
+   "type": "company",
+   "country": "South Korea",
+   "role": "Chemical company; its daughter LG Energy Solution makes battery cells",
+   "summary": "The largest chemical company of South Korea. It is in the register because equipment described there uses one of its battery cells.",
+   "now": "It is not a space company.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1947,
+     "basis": "published",
+     "source": "org-lg-chem",
+     "note": "As Lucky Co.; the box of the page also gives 2009"
+    },
+    "people": {
+     "value": 20000,
+     "basis": "published",
+     "source": "org-lg-chem",
+     "note": "2022, or more"
+    }
+   },
+   "sources": [
+    "org-lg-chem"
+   ]
+  },
+  {
+   "id": "molicel",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "E-One Moli Energy (Molicel)",
+   "type": "company",
+   "country": "Taiwan",
+   "role": "Maker of lithium-ion battery cells",
+   "summary": "A Taiwanese maker of lithium-ion cells for tools, cars and aircraft. It is in the register because equipment described there uses one of its cells.",
+   "now": "It is not a space company.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1998,
+     "basis": "published",
+     "source": "org-molicel"
+    }
+   },
+   "sources": [
+    "org-molicel"
+   ]
+  },
+  {
+   "id": "energomash",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "NPO Energomash",
+   "type": "company",
+   "country": "Russia",
+   "role": "Builds large liquid-propellant rocket engines",
+   "summary": "The engine works at Khimki near Moscow, founded in 1946 as design bureau OKB-456 under Valentin Glushko. It belongs to Roscosmos.",
+   "now": "It makes the RD-191 for the Angara rocket. Russia ended the sale of its RD-180 to the United States on 2 March 2022.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1946,
+     "basis": "published",
+     "source": "org-energomash"
+    },
+    "people": {
+     "value": 5500,
+     "basis": "published",
+     "source": "org-energomash",
+     "note": "2009; nothing newer was found"
+    }
+   },
+   "links": [
+    "rd-180",
+    "rd-171mv",
+    "rd-191"
+   ],
+   "sources": [
+    "org-energomash"
+   ]
+  },
+  {
+   "id": "space-one",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Space One",
+   "type": "company",
+   "country": "Japan",
+   "role": "Builds and launches the small solid rocket KAIROS",
+   "summary": "A Japanese company owned by Canon Electronics, IHI Aerospace, Shimizu, the Development Bank of Japan and others. It launches from its own Spaceport Kii at Kushimoto.",
+   "now": "All three launches failed: 13 March 2024, 18 December 2024 and 5 March 2026.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2018,
+     "basis": "published",
+     "source": "org-space-one",
+     "note": "Registered in July 2017, set up by its investors in July 2018"
+    }
+   },
+   "links": [
+    "kairos"
+   ],
+   "sources": [
+    "org-space-one",
+    "org-space-one-kairos"
+   ]
+  },
+  {
+   "id": "advanced-space",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Advanced Space",
+   "type": "company",
+   "country": "United States",
+   "role": "Plans flight paths near the Moon and runs CAPSTONE",
+   "summary": "A company in Westminster, Colorado, that designed and manages CAPSTONE, the first commercial mission to orbit the Moon.",
+   "now": "CAPSTONE has been operating near the Moon since 2022.",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 2011,
+     "basis": "published",
+     "source": "org-advanced-space",
+     "note": "As Geryon Space Technologies; renamed in 2013"
+    }
+   },
+   "links": [
+    "capstone"
+   ],
+   "sources": [
+    "org-advanced-space"
+   ]
+  },
+  {
+   "id": "cas",
+   "kind": "organisation",
+   "tier": "B",
+   "name": "Chinese Academy of Sciences",
+   "type": "institute",
+   "country": "China",
+   "role": "National academy; its institutes build science spacecraft and experiments",
+   "summary": "China's national academy for the natural sciences, with its seat in Beijing.",
+   "now": "About 71,300 full-time employees (2023).",
+   "confirmed": "2026-12",
+   "figures": {
+    "founded": {
+     "value": 1949,
+     "basis": "published",
+     "source": "org-cas"
+    },
+    "people": {
+     "value": 71300,
+     "basis": "published",
+     "source": "org-cas",
+     "note": "2023"
+    }
+   },
+   "links": [],
+   "sources": [
+    "org-cas"
+   ]
+  }
+ ]
+}

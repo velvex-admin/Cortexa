@@ -1,4 +1,4 @@
-"""The rocket works: engines, rockets, trials and how far they reach (D-72 to D-74)."""
+"""The rocket works: engines, rockets, trials and how far they reach (D-72, D-81)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,8 @@ from pydantic import BaseModel, Field
 
 from cortexa.core.errors import CortexaError
 from cortexa.geometry import rocket_shape
-from cortexa.missions import frontier
 from cortexa.rocketry import engines, rockets
-from cortexa.simulation import trials
+from cortexa.simulation.trials import PROOF, ULTIMATE
 
 router = APIRouter()
 
@@ -79,18 +78,14 @@ class Whole(BaseModel):
 def figures(r: Request, b: Whole) -> dict[str, Any]:
     s, spec = r.app.state.services, b.spec.plain()
     f = rockets.work_out(spec)
-    with s.db.begin() as tx:
-        known = trials.chances(tx, spec, f)
-    return {**f, "chances": known, "reach": s.reach.of(f["phases"], f["thrust_to_weight"])}
+    margin = float(spec["margin"])
+    strength = {"designed": margin, "needed": ULTIMATE, "proof": PROOF, "holds": margin >= ULTIMATE, "source": "NASA-STD-5001B"}
+    return {**f, "strength": strength, "reach": s.reach.of(f["phases"], f["thrust_to_weight"])}
 
 
 @router.post("/works/engine")
-def engine(r: Request, b: Engine) -> dict[str, Any]:
-    s, f = r.app.state.services, engines.figures(b.model_dump())
-    with s.db.begin() as tx:
-        seen = trials.history(tx)
-    h = seen.get(f["key"], {"good": 0, "bad": 0})
-    return {**f, "good": h["good"], "bad": h["bad"], "risk": trials.engine_risk(seen, f)}
+def engine(b: Engine) -> dict[str, Any]:
+    return engines.figures(b.model_dump())
 
 
 class Keep(BaseModel):
@@ -110,8 +105,7 @@ def engine_drop(r: Request, id: str) -> dict[str, bool]:
 
 
 def _recipe(spec: dict[str, Any]) -> dict[str, Any]:
-    f = rockets.work_out(spec)
-    return rocket_shape.recipe(spec, f, trials.body_key(f, spec))
+    return rocket_shape.recipe(spec, rockets.work_out(spec))
 
 
 @router.post("/works/shape")
@@ -167,7 +161,7 @@ def squeeze(r: Request, b: Squeeze) -> dict[str, Any]:
     return r.app.state.services.trials.squeeze(project_id=b.project_id, name=b.name, spec=b.spec.plain())
 
 
-# -- what is up there, and what is still to be done --------------------------------------------------------------------
+# -- what is up there --------------------------------------------------------------------
 
 @router.get("/fleet")
 def fleet(r: Request, project_id: str | None = None) -> list[dict[str, Any]]:
@@ -199,9 +193,3 @@ def fleet_change(r: Request, id: str, b: Craft) -> dict[str, bool]:
     if b.retired is not None:
         f.retire(id, back=not b.retired)
     return {"ok": True}
-
-
-@router.get("/frontier")
-def frontier_list(r: Request, project_id: str | None = None) -> list[dict[str, Any]]:
-    with r.app.state.services.db.begin() as tx:
-        return frontier.listing(tx, project_id)

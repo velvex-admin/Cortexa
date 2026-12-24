@@ -130,3 +130,40 @@ def test_older_structures_are_renewed_where_they_stand(client, monkeypatch):
     assert ok(client.get("/api/renewal"))["structures"] == 0
     now = [x for x in ok(client.get("/api/structures")) if x["site_id"] == s["id"]]
     assert [(x["east"], x["north"], x["heading"]) for x in now] == [(7, -3, 40)] and now[0]["version_id"] != pad["version_id"]
+
+
+def test_the_standing_day_as_the_window_asks_for_it(client):
+    held = ok(client.get("/api/standing"))
+    assert held["date"] == "2026-12-31" and set(held["lengths"]) == {"earth", "moon", "mars"}
+    for body in ("moon", "mars"):
+        c = ok(client.get("/api/clock", params={"body": body, "lon": 23.4, "hour": 6}))
+        assert 0 <= c["elapsed"] < held["lengths"][body] and c["et"] == pytest.approx(held["epoch"] + c["elapsed"])
+        assert ok(client.get("/api/clock", params={"body": body, "lon": 23.4, "et": c["et"]}))["hour"] == pytest.approx(6, abs=0.02)
+    assert client.get("/api/clock", params={"body": "earth", "lon": 0, "hour": 6}).status_code >= 400
+    for asked in ({"body": "venus"}, {"body": "earth", "lat": 91}, {"body": "earth", "lon": 1e9}):
+        assert client.get("/api/report", params={"lat": 0, "lon": 0, **asked}).status_code in (400, 404, 409, 422), asked
+
+
+def test_conditions_on_earth_are_those_of_noon_or_midnight_of_the_date(client):
+    """Cape Canaveral, 31 December: the Sun stands 90 - 28.6 - 23.1 = 38.3 degrees high at noon."""
+    place = {"body": "earth", "lat": 28.6083, "lon": -80.6041}
+    noon, night = (ok(client.get("/api/report", params={**place, "night": n})) for n in (False, True))
+    assert noon["time"].startswith("2026-12-31T17:2") and night["time"].startswith("2027-01-01T05:2")
+    height = next(q for q in noon["quantities"] if q["key"] == "sun_height")
+    assert height["value"] == pytest.approx(38.3, abs=0.3)
+
+
+def test_the_new_world_puts_the_old_one_away_and_loses_nothing(db):
+    from cortexa import seeds
+    from cortexa.registry import projects, sites
+
+    with db.begin() as tx:
+        old = projects.create(tx, "Two launch bases")
+        s = sites.claim(tx, project_id=old["id"], name="Cape", body="earth", body_name="Earth", latitude=28, longitude=-80, elevation=0, frame="x")
+        away = sites.claim(tx, project_id=old["id"], name="Ice", body="europa", body_name="Europa", latitude=0, longitude=0, elevation=0, frame="x")
+        assert seeds.begin(tx) and not seeds.begin(tx)
+        assert tx.need("project", old["id"])["status"] == "archived" and sites.held(tx) == []
+        assert tx.need("site", s["id"])["state"] == tx.need("site", away["id"])["state"] == "held"
+        projects.change(tx, old["id"], status="active")
+        assert [x["name"] for x in sites.held(tx)] == ["Cape"]  # a place on a world that is gone stays hidden
+        assert sites.holdings(tx)["worlds"] == {"earth": {"sites": 1, "structures": 0}}

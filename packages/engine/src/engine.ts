@@ -1,9 +1,9 @@
-/** The picture of the solar system: everything the interface asks for goes through this class. */
+/** The picture of the three worlds: everything the interface asks for goes through this class. */
 
 import * as THREE from "three";
-import { AIRS, Air, GAINS, ICE, TINTS, VEILS, sunlight } from "./air";
+import { AIRS, Air, GAINS, LIGHTS, TINTS, sunlight } from "./air";
 import { BANK, Model, Models, Site, Standing, Structure, ghost, thin } from "./builds";
-import { Clock, Ephemeris, Window, unpack } from "./ephemeris";
+import { Ephemeris, Window, unpack } from "./ephemeris";
 import { CINEMA, FAR, Finish, NEAR, QUALITIES, Quality } from "./finish";
 import { Craft, Fleet } from "./fleet";
 import { FlightNow, FlightPlayer, FlightShow } from "./flights";
@@ -13,11 +13,12 @@ import { Pace, STEPS } from "./pace";
 import { Skins } from "./skins";
 import { Surround } from "./surround";
 import { Anchor, Litter, Road, Yard } from "./litter";
-import { FACES, SoilMaps, TINGES, soilOf, stack } from "./soils";
+import { FACES, SoilMaps, soilOf, stack } from "./soils";
 import { LabelKind, Labels, Mark } from "./labels";
 import { DEG, Q4, V3, add, clamp, conj, cross, dot, len, lerp, mul, rotate, smooth, sub, unit } from "./math";
 import { makeNoise } from "./noise";
-import { Dots, OrbitPath, Ring, Sky, Track, orbitTrack } from "./sky";
+import { Dots, OrbitPath, Sky, Track, orbitTrack } from "./sky";
+import { Clock, Held, daylight, towards } from "./standing";
 import { TileLoader } from "./tiles";
 import { Pose, View } from "./view";
 
@@ -99,6 +100,10 @@ export interface Status {
   drawnDetail: boolean;
   enlarged: boolean;
   sunHeight: number;
+  /** Local solar time at the place looked at, 0 to 24. */
+  hour: number;
+  night: boolean; // the night button on Earth
+  free: boolean; // a flight or journey is shown on its own, continuing time
   walking: boolean;
   flight: FlightNow | null;
   following: boolean;
@@ -110,14 +115,13 @@ export interface Options {
   labels: HTMLElement;
   api: string; // where the back end answers, e.g. "/api"
   sky: string; // where the star files are
+  held: Held; // the day that stands still
   quality?: Quality["id"];
   /** Where the pace settled the last time. */
   pace?: number;
 }
 
 type Cloud = { day: string; exact: boolean; texture: THREE.Texture };
-
-const J2000_UNIX = 946727930.816; // TDB second 0 in Unix time, with the leap seconds in force since 2017
 
 interface Pass { n: number; show: boolean; now: number; sharp: number; part: "all" | "sun" | "sky"; jitter: [number, number]; disc: [number, number]; patch: [number, number]; lens: [number, number]; seed: number }
 const LITTER = { low: 0.3, medium: 1, high: 2 };
@@ -137,7 +141,6 @@ export class Engine {
   private quality: Quality;
   private sky: Sky;
   private dots = new Dots(140);
-  private ring: Ring | null = null;
   private labels: Labels;
   private noise = makeNoise();
   private worlds = new Map<string, World>();
@@ -177,8 +180,6 @@ export class Engine {
   onPlacing: (p: Placing) => void = () => {};
   onClouds: (c: { day: string; exact: boolean } | null) => void = () => {};
   onProblem: (message: string) => void = () => {};
-  /** The clock ran into the first or last date for which positions are known, and was stopped there. */
-  onEdge: () => void = () => {};
   /** Set while another full-screen view covers this one. */
   covered = false;
 
@@ -220,7 +221,8 @@ export class Engine {
     this.loader.onArrive = () => {
       if (!this.globes.get(this.view.pose.body)?.settled) this.wake();
     };
-    this.clock = new Clock(Date.now() / 1000 - J2000_UNIX);
+    this.clock = new Clock(o.held);
+    this.et = this.clock.now;
     this.ephemeris = new Ephemeris(async (a, b) => {
       const r = await fetch(`${o.api}/ephemeris?start=${a}&end=${b}`);
       if (!r.ok) throw new Error(((await r.json()) as { message?: string }).message ?? "The positions could not be read.");
@@ -237,7 +239,7 @@ export class Engine {
         centre: (b) => this.centre(b),
         turn: (b) => this.turnOf(b),
         ground: (b, lat, lon) => this.globes.get(b)?.heightAt(lat, lon) ?? 0,
-        parent: (b) => this.worlds.get(b)?.parent ?? null,
+        face: (b) => this.face(b),
       },
       canvas,
       o.labels,
@@ -360,27 +362,12 @@ export class Engine {
       g = new Globe(id, this.shapes.get(id)!, s, this.loader, TINTS[id] ?? 0x888888, this.quality.quads, this.noise);
       const u = g.shared;
       const air = AIRS[id];
-      u.uKind!.value = air && id !== "pluto" ? 1 : !w.solid ? 2 : ICE.has(id) ? 3 : 0;
+      u.uKind!.value = air ? 1 : 0;
       if (air) {
         u.uTau!.value.set(...air.tau);
         u.uSkyLight!.value.set(...air.sky);
       }
       u.uGain!.value = GAINS[id] ?? 1;
-      const c = TINGES[id];
-      if (c) {
-        const linear = (x: number): number => x ** 2.2;
-        u.uDark!.value.set(...c.dark.map(linear));
-        u.uPale!.value.set(...c.pale.map(linear));
-        u.uTinge!.value.set(c.from, c.to, c.share);
-      }
-      if (id === "saturn") {
-        this.ring ??= new Ring(this.o.sky, g.shape, () => {
-          u.uRing!.value = this.ring!.texture;
-          this.wake();
-        });
-        u.uRing!.value = this.ring.texture;
-        u.uRingSpan!.value.copy(this.ring.span);
-      }
       this.globes.set(id, g);
       this.scene.add(g.group);
     }
@@ -412,15 +399,10 @@ export class Engine {
   private tick(): void {
     const now = performance.now();
     this.fit();
+    if (!this.clock.free && this.clock.of(this.view.pose.body) !== this.clock.world) this.clock.face(this.view.pose.body);
     this.et = this.clock.now;
     const [first, last] = this.ephemeris.limits;
-    if (this.et < first || this.et > last) {
-      this.et = clamp(this.et, first + 1, last - 1);
-      this.clock.set(this.et);
-      this.clock.change(1, false);
-      this.dirty = Math.max(this.dirty, 5);
-      this.onEdge();
-    }
+    this.et = clamp(this.et, first + 1, last - 1);
     const rate = this.clock.playing ? this.clock.rate : 0;
     const w = this.ephemeris.at(this.et, rate || 1e-3);
     const waiting = !w;
@@ -428,7 +410,7 @@ export class Engine {
     if (this.window && !w) this.et = clamp(this.et, this.window.start, this.window.end); // hold still until the next piece arrives
     // At its real pace nothing in the sky moves visibly from one frame to the next, so the picture then rests:
     // twice a second, or often enough for waves when the sea is near. That keeps the computer cool.
-    const busy = this.view.moving || this.dirty > 0 || this.placing !== null || (this.player !== null && this.clock.playing) || (this.clock.playing && Math.abs(this.clock.rate) > 1);
+    const busy = this.view.moving || this.dirty > 0 || this.placing !== null || this.dusk !== (this.dark ? 1 : 0) || (this.player !== null && this.clock.playing) || (this.clock.playing && Math.abs(this.clock.rate) > 1);
     if (this.posing) return;
     this.skins.upload(this.renderer);
     if (busy) {
@@ -472,6 +454,8 @@ export class Engine {
       }
     }
     this.lastFrame = now;
+    this.steady = this.clock.steady;
+    this.player?.move(this.et, this.turnOf(this.player.show.body)); // first the rocket, then the camera beside it
     this.view.step();
     this.paint(now);
     this.loader.pump();
@@ -504,12 +488,80 @@ export class Engine {
     this.finish.extras = step.extras;
   }
 
+  // -- the Sun ---------------------------------------------------------------------------------------------
+
+  /** Continuing time in this frame: what is in orbit goes by it. */
+  private steady = 0;
+  private dark = false;
+  private dusk = 0; // 0 day, 1 night, in between while the button takes effect
+  private duskAt = 0;
+
+  /** On Earth it is always day until this is asked for. */
+  set night(on: boolean) {
+    this.dark = on;
+    this.duskAt = performance.now();
+    this.wake(4);
+  }
+
+  get night(): boolean {
+    return this.dark;
+  }
+
+  /** How far the picture's own daylight holds: wholly near Earth, not at all beyond a good way to the Moon. */
+  private own(eye: V3): number {
+    return 1 - smooth(20, 50, len(eye) / this.shapes.get("earth")!.a);
+  }
+
+  /** The camera, seen from a world's centre. */
+  private eyeFrom(id: string): V3 {
+    if (id === this.view.pose.body) return this.view.at;
+    const a = this.centre(this.view.pose.body) ?? [0, 0, 0];
+    return sub(add(a, this.view.at), this.centre(id) ?? [0, 0, 0]);
+  }
+
+  /** Which way the Sun shines from on a world: the one answer everything drawn agrees on. */
+  private sunOf(id: string): V3 {
+    const c = this.centre(id) ?? this.lastGood.get(id)?.p;
+    if (!c || id === "sun") return this.view.at[0] ? unit(mul(this.view.at, -1)) : [1, 0, 0];
+    const real = unit(mul(c, -1));
+    if (id !== "earth") return real;
+    const eye = this.eyeFrom("earth");
+    const share = this.own(eye);
+    if (share <= 0) return real;
+    const q = this.turnOf("earth");
+    const drawn = rotate(q, daylight(rotate(conj(q), eye), this.shapes.get("earth")!.a, this.dusk));
+    return share >= 1 ? drawn : towards(real, drawn, share);
+  }
+
+  /** Which way the Sun stands for the camera. */
+  private sunHereOf(eye: V3): V3 {
+    return this.shapes.has("earth") && this.own(this.eyeFrom("earth")) > 0 ? this.sunOf("earth") : unit(mul(eye, -1));
+  }
+
+  /** The clock of another world takes over, with its positions already here. */
+  private async face(id: string): Promise<void> {
+    if (this.clock.free || this.clock.of(id) === this.clock.world) return;
+    await this.ephemeris.ready(this.clock.at(id));
+    if (this.clock.free) return;
+    this.clock.face(id);
+    this.et = this.clock.now;
+    this.window = this.ephemeris.at(this.et, 1e-3) ?? this.window;
+  }
+
   private paint(now: number): void {
     const v = this.view;
     const focus = v.pose.body;
     const focusAt = this.centre(focus) ?? this.lastGood.get(focus)?.p;
     if (!focusAt) return;
     const eye = add(focusAt, v.at); // relative to the Sun
+    if (!this.pass && this.dusk !== (this.dark ? 1 : 0)) {
+      const step = (now - this.duskAt) / 1800;
+      this.duskAt = now;
+      this.dusk = clamp(this.dusk + clamp(step, 0, 0.06) * (this.dark ? 1 : -1), 0, 1);
+      this.wake(2);
+    }
+    const sunDir = this.sunHereOf(eye);
+    const sunAt = mul(sunDir, len(eye));
     const cam = this.camera;
     cam.fov = v.fov * DEG;
     cam.updateProjectionMatrix();
@@ -550,11 +602,11 @@ export class Engine {
     for (const w of this.worlds.values()) {
       const p = this.centre(w.id);
       if (!p) continue;
-      const at = sub(p, eye);
+      const at = w.id === "sun" ? sunAt : sub(p, eye);
       const d = len(at);
       const r = w.radii[0];
       const px = (r / d) * focal;
-      const least = w.class === "star" ? 13 : w.class === "giant" ? 15 : w.class === "moon" ? 0 : w.class === "dwarf" ? 6 : 9;
+      const least = w.class === "star" ? 13 : w.class === "moon" ? 0 : 9;
       const scale = Math.max(1, (least * wide) / px);
       if (scale > 1.02) this.enlargedNow = true;
       seen.push({ id: w.id, at, r: r * scale, d, scale });
@@ -574,30 +626,29 @@ export class Engine {
     for (const [w, at, share, d] of named) this.labelWorld(marks, w, at, share, d, project, seen); // once it is known what stands in front
     this.dots.end();
 
-    const sunAt = mul(eye, -1);
-    const sunDir = unit(sunAt);
     for (const [id, g] of this.globes) if (!faces.has(id)) g.hide();
     this.litter.group.visible = false;
     for (const id of faces) this.paintGlobe(id, seen.find((s) => s.id === id)!, focal, dpr, time, rests);
-    if (this.ring && !faces.has("saturn")) this.ring.mesh.removeFromParent();
 
     // daylight where the camera is
     const target = v.target();
     const turn = this.turnOf(focus);
     const upHere = rotate(turn, normal(target.lat, target.lon));
-    const sunHere = dot(upHere, unit(mul(focusAt, -1)));
+    const sunHere = focus === "sun" ? 1 : dot(upHere, this.sunOf(focus));
     const focusWorld = this.worlds.get(focus)!;
     const close = focus === "sun" ? 0 : 1 - smooth(0.12, 1.4, v.pose.range / focusWorld.radii[0]);
     const air: Air | undefined = AIRS[focus];
     const inside = air && focusWorld.solid ? Math.exp(-Math.max(0, v.above) / 1000 / air.gasKm / 1.4) : 0;
-    const dark = Math.max(smooth(0.06, -0.2, sunHere), 1 - smooth(0.05, 0.4, this.eclipsed));
+    const dark = smooth(0.06, -0.2, sunHere);
     const wish = lerp(1, air ? lerp(1, 2.7, dark) : lerp(1, 1.7, dark), close);
     this.daylight = sunHere + 0.12;
     this.exposure = this.pass ? this.exposure : lerp(this.exposure, wish, 0.12);
     if (!this.pass && Math.abs(this.exposure - wish) > 0.01) this.wake(2); // eyes still adapting
-    const day = inside * smooth(-0.22, 0.03, sunHere) * smooth(0.02, 0.5, this.eclipsed);
+    const day = inside * smooth(-0.22, 0.03, sunHere);
     const bright = close * (1 - dark) * 0.55; // eyes used to a sunlit ground see few stars
-    this.sky.show(clamp((1 - day) * (1 - bright), 0, 1), px);
+    const starry = clamp((1 - day) * (1 - bright), 0, 1);
+    this.sky.show(starry, px);
+    this.paintLights(focus, eye, starry, px, seen, marks, project);
     this.paintSun(sunAt, sunDir, seen, focal, dpr, time, air && inside > 0.02 ? sunlight(mul(air.tau, inside) as V3, sunHere) : null);
     this.paintOrbits(eye, focus, wide, project);
     this.paintFleet(focus, focusAt, eye, focal, marks, project, seen);
@@ -609,6 +660,21 @@ export class Engine {
     this.renderer.info.reset();
     this.finish.air.uniforms.uSeed!.value = this.pass?.seed ?? 0;
     this.finish.draw(this.scene, cam, nearestAir !== null, this.exposure, 1, focal * dpr, rests, this.pass && { n: this.pass.n, show: this.pass.show });
+  }
+
+  /** The other planets: points of light at their true places (D-78). */
+  private paintLights(focus: string, eye: V3, starry: number, px: number, seen: { at: V3; r: number; d: number }[], marks: Mark[], project: (p: V3) => { x: number; y: number } | null): void {
+    for (const l of this.o.held.lights) {
+      const at = sub(l.position, eye);
+      const bright = l.magnitude[focus] ?? l.magnitude.earth ?? 6;
+      const show = starry * clamp(0.3 + (3 - bright) * 0.28, 0, 2.2);
+      const dir = unit(at);
+      if (show < 0.03 || seen.some((s) => { const along = dot(s.at, dir); return along > 0 && len(sub(s.at, mul(dir, along))) < s.r; })) continue;
+      this.dots.add(mul(dir, 5e11), LIGHTS[l.name] ?? 0xffffff, clamp(2.2 + (2 - bright) * 0.55, 2, 6) * px, show);
+      const p = this.settings.labels && !this.view.walk && starry > 0.6 && bright < 6 ? project(at) : null;
+      if (p && p.x > 0 && p.y > 0 && p.x < this.view.width && p.y < this.view.height) marks.push({ id: `light:${l.name}`, kind: "place", text: l.name, x: p.x + 6, y: p.y, weight: 3 });
+    }
+    this.dots.end();
   }
 
   private labelWorld(marks: Mark[], w: World, at: V3, share: number, d: number, project: (p: V3) => { x: number; y: number } | null, seen: { id: string; at: V3; r: number }[]): void {
@@ -631,7 +697,7 @@ export class Engine {
     }
     const p = project(at);
     if (!p || p.x < -40 || p.y < -20 || p.x > this.view.width + 40 || p.y > this.view.height + 20) return;
-    marks.push({ id: `world:${w.id}`, kind: w.class === "moon" ? "moon" : "world", text: w.name, x: p.x + Math.max(5, share) + 5, y: p.y, weight: w.class === "moon" ? 40 + share : 90 + (w.class === "giant" ? 5 : 0) - (w.class === "dwarf" ? 20 : 0) });
+    marks.push({ id: `world:${w.id}`, kind: w.class === "moon" ? "moon" : "world", text: w.name, x: p.x + Math.max(5, share) + 5, y: p.y, weight: w.class === "moon" ? 40 + share : 90 });
   }
 
   private lens(id: string, at: V3, scale: number, focal: number, dpr: number): { lens: Lens; turn: THREE.Matrix4; q: Q4 } {
@@ -654,9 +720,10 @@ export class Engine {
     g.stand(turn, s.at, s.scale);
     const u = g.shared;
     const centre = this.centre(id)!;
-    const toSun = mul(centre, -1);
-    const dist = len(toSun);
-    const sun = rotate(conj(q), mul(toSun, 1 / dist));
+    const dist = len(centre);
+    const towardsSun = this.sunOf(id);
+    const toSun = mul(towardsSun, dist);
+    const sun = rotate(conj(q), towardsSun);
     u.uSun!.value.set(...sun);
     u.uSunAngle!.value = 695700e3 / dist;
     u.uEye!.value.set(...lens.eye);
@@ -670,7 +737,7 @@ export class Engine {
     const w = this.worlds.get(id)!;
     const family = [...this.worlds.values()].filter((o) => o.id !== id && o.class !== "star" && (o.parent === id || o.id === w.parent || (w.parent !== "sun" && o.parent === w.parent)));
     let n = 0;
-    if (s.scale < 1.01)
+    if (s.scale < 1.01 && !(id === "earth" && this.own(this.eyeFrom("earth")) > 0))
       for (const o of family) {
         if (n >= 4) break;
         const p = this.centre(o.id);
@@ -682,8 +749,6 @@ export class Engine {
         (u.uBlock!.value as THREE.Vector4[])[n++]!.set(...rotate(conj(q), rel), o.radii[0]);
       }
     u.uBlocks!.value = n;
-    const veil = VEILS[id];
-    if (veil) u.uVeil!.value.set(...veil, smooth(1.0, 2.6, len(lens.eye) / g.shape.a - 1));
     if (id === "moon") u.uBlockTint!.value.set(0.075, 0.021, 0.01);
     if (id === "earth") {
       u.uHasClouds!.value = this.cloud && this.settings.clouds ? 1 : 0;
@@ -722,14 +787,6 @@ export class Engine {
       u.uDetail!.value = this.settings.detail && v.above < 6000 ? 1 - smooth(1500, 6000, v.above) : 0;
     } else u.uDetail!.value = 0;
     g.trim(id === v.pose.body ? this.quality.tiles : 60);
-    if (id === "saturn" && this.ring) {
-      const m = this.ring.mesh;
-      if (m.parent !== this.scene) this.scene.add(m);
-      m.matrix.copy(turn).scale(new THREE.Vector3(s.scale, s.scale, s.scale)).setPosition(...s.at);
-      m.matrixWorldNeedsUpdate = true;
-      m.material.uniforms.uSun!.value.set(...sun);
-      m.material.uniforms.uEye!.value.set(...lens.eye);
-    }
   }
 
   private litter: Litter;
@@ -779,7 +836,7 @@ export class Engine {
     const s = this.soils.get(id);
     if (!s) {
       this.soils.set(id, "asked");
-      const soil = soilOf(id, ICE.has(id));
+      const soil = soilOf(id);
       void stack(this.skins, soil.layers, { low: 512, medium: 1024, high: 1024 }[this.quality.id], { low: 1, medium: 4, high: 8 }[this.quality.id]).then((m) => {
         this.soils.set(id, m);
         this.wake(4);
@@ -787,7 +844,7 @@ export class Engine {
       return;
     }
     if (s === "asked" || u.uSoil!.value === s.map) return;
-    const soil = soilOf(id, ICE.has(id));
+    const soil = soilOf(id);
     u.uSoil!.value = s.map;
     u.uSoilSize!.value = (s.map.image as { width: number }).width;
     u.uSoilMean!.value = s.mean;
@@ -874,8 +931,6 @@ export class Engine {
     }
     return this.hillsHide;
   }
-
-  private eclipsed = 1;
 
   private paintOrbits(eye: V3, focus: string, wide: number, project: (p: V3) => { x: number; y: number } | null): void {
     const v = this.view;
@@ -1015,7 +1070,7 @@ export class Engine {
 
     // sunlight and skylight for built things
     const up = rotate(q, normal(target.lat, target.lon));
-    const sun = unit(mul(focusAt, -1));
+    const sun = this.sunOf(focus);
     const tint: V3 = air && inside > 0 ? sunlight(air.tau, sunHere) : [1, 1, 1];
     const lit = smooth(-0.02, 0.03, sunHere);
     const part = this.pass?.part ?? "all";
@@ -1199,7 +1254,7 @@ export class Engine {
   private paintFleet(focus: string, focusAt: V3, eye: V3, focal: number, marks: Mark[], project: (p: V3) => { x: number; y: number } | null, seen: { id: string; at: V3; r: number }[]): void {
     const w = this.worlds.get(focus)!;
     const flown = this.player?.show.id;
-    this.fleet.paint(this.clock.now, focus, focusAt, eye, this.view.pose.range, w.radii[0], focal, this.settings.labels && !this.view.walk, marks, project,
+    this.fleet.paint(this.steady, focus, focusAt, eye, this.view.pose.range, w.radii[0], focal, this.settings.labels && !this.view.walk, marks, project,
       (p, size) => this.dots.add(p, 0x9ff0d4, size * this.renderer.getPixelRatio(), 2.2),
       (p) => {
         const d = len(p);
@@ -1225,7 +1280,7 @@ export class Engine {
     this.fleet.chosen = id;
     // how far away to stop depends on how large it is, which its shape tells
     void this.fleet.load(id).then(() => {
-      if (this.fleet.chosen === id) this.ride(c.body, () => Fleet.fixed(c, this.clock.now, this.turnOf(c.body)), () => clamp(this.fleet.size(id) * 1.7, 14, 600));
+      if (this.fleet.chosen === id) this.ride(c.body, () => Fleet.fixed(c, this.steady, this.turnOf(c.body)), () => clamp(this.fleet.size(id) * 1.7, 14, 600));
     });
   }
 
@@ -1239,7 +1294,7 @@ export class Engine {
     const q = this.turnOf(body);
     const at = sub(c, eye);
     const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...q));
-    p.update(this.clock.now, g, q, turn, at, unit(mul(c, -1)), time, this.pass?.seed ?? 0);
+    p.update(this.et, g, q, turn, at, this.sunOf(body), time, this.pass?.seed ?? 0);
     g.shared.uFire!.value.set(...p.blazeAt, p.blaze * p.width ** 2 * 260);
     if (p.group.parent !== this.scene) this.scene.add(p.group);
     const where = add(rotate(q, p.local), at);
@@ -1265,8 +1320,7 @@ export class Engine {
     const y = rotate(back, rotate(v.turn, [0, 1, 0]));
     const z = rotate(back, rotate(v.turn, [0, 0, 1]));
     u.uView!.value.set(x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]);
-    const centre = this.centre(a.id)!;
-    const sun = rotate(back, unit(mul(centre, -1)));
+    const sun = rotate(back, this.sunOf(a.id));
     u.uSun!.value.set(...unit([sun[0], sun[1], sun[2] * flat]));
     u.uRadius!.value = s.a / 1e3;
     u.uTop!.value = air.topKm * lerp(1, 1.8, smooth(1.5, 5, len(e) / s.a));
@@ -1283,21 +1337,7 @@ export class Engine {
     u.uHasClouds!.value = cloudy ? 1 : 0;
     u.uClouds!.value = this.cloud?.texture ?? null;
     u.uDeep!.value = this.full || this.pass || this.finish.extras ? this.quality.clouds : Math.min(4, this.quality.clouds);
-    // a total eclipse overhead darkens the whole sky
-    let open = 1;
-    if (a.id === "earth") {
-      const m = this.centre("moon");
-      if (m) {
-        const from = sub(m, add(centre, mul(a.at, 0)));
-        const here = this.view.pose.body === "earth" ? add(from, mul(rotate(q, place(s, v.target().lat, v.target().lon)), -1)) : from;
-        const l = len(here);
-        const apart = Math.asin(Math.min(1, len(cross(mul(here, 1 / l), unit(mul(centre, -1))))));
-        const moon = 1737.4e3 / l;
-        if (dot(here, centre) < 0 && v.above < 60e3) open = 1 - 0.955 * smooth(moon + 0.00465, Math.abs(moon - 0.00465), apart) * Math.min(1, (moon / 0.00465) ** 2);
-      }
-    }
-    this.eclipsed = open;
-    u.uOpen!.value.set(open, open, open * 1.05);
+    u.uOpen!.value.set(1, 1, 1.05);
   }
 
   // -- names ---------------------------------------------------------------------------------------------------------
@@ -1369,12 +1409,10 @@ export class Engine {
       .catch(() => {});
   }
 
-  /** The day's real clouds, asked for only when time runs slowly enough to see one day. */
+  /** Earth's clouds are one real satellite picture, that of the standing date once it exists, else the newest. */
   private clouds(): void {
-    if (!this.settings.clouds || !this.worlds.has("earth") || this.view.pose.body === "sun") return;
-    const e = this.view.pose.body === "earth" || this.view.pose.body === "moon";
-    if (!e || Math.abs(this.clock.playing ? this.clock.rate : 0) > 4000) return;
-    const day = new Date((this.et + J2000_UNIX) * 1000).toISOString().slice(0, 10);
+    if (!this.settings.clouds || !this.worlds.has("earth") || !["earth", "moon"].includes(this.view.pose.body)) return;
+    const day = this.o.held.date;
     if (day === this.cloudAsked) return;
     this.cloudAsked = day;
     void fetch(`${this.o.api}/clouds?day=${day}`)
@@ -1414,12 +1452,12 @@ export class Engine {
     const c = this.centre(t.body);
     const level = g?.pictureAt(t.lat, t.lon) ?? -1;
     this.status = {
-      fps: 1000 / this.smoothFrame, time: this.clock.now, waiting, body: t.body, lat: t.lat, lon: t.lon, ground: g?.heightAt(t.lat, t.lon) ?? 0,
+      fps: 1000 / this.smoothFrame, time: this.et, waiting, body: t.body, lat: t.lat, lon: t.lon, ground: g?.heightAt(t.lat, t.lon) ?? 0,
       range: v.pose.range, above: v.above, heading: ((v.pose.heading % 360) + 360) % 360, tilt: v.pose.tilt, tiles: g?.shown.length ?? 0, loading: (g && !g.settled ? this.loader.busy + 1 : 0) + this.skins.busy + (this.soils.get(t.body) === "asked" ? 1 : 0),
       pictureLevel: level, picturePhoto: g?.photoAt(t.lat, t.lon) ?? -1, sharp: !!g?.settled && this.loader.busy === 0, drawnDetail: (g?.shared.uDetail!.value ?? 0) > 0.05 && v.pose.range < 3000, enlarged: this.enlargedNow,
-      sunHeight: c ? Math.asin(clamp(dot(rotate(this.turnOf(t.body), normal(t.lat, t.lon)), unit(mul(c, -1))), -1, 1)) * DEG : 0, walking: v.walk !== null,
+      sunHeight: c && t.body !== "sun" ? this.sunFrom(t.body, t.lat, t.lon).height : 0, hour: c && t.body !== "sun" ? (((12 + (t.lon - this.sunlit(t.body).lon) / 15) % 24) + 24) % 24 : 12, night: this.dark, free: this.clock.free, walking: v.walk !== null,
       flight: this.player ? { ...this.player.now } : null, following: v.follow !== null,
-      missing: !this.window || t.body === "sun" ? null : { ok: null, no_data: "The position of this world is not known for this date.", too_fast: `Time runs too fast to show ${this.worlds.get(t.body)?.name ?? "it"}. Slow it down.` }[this.window.status(t.body)],
+      missing: !this.window || t.body === "sun" ? null : { ok: null, no_data: "The position of this world is not known for this moment.", too_fast: `Time runs too fast to show ${this.worlds.get(t.body)?.name ?? "it"}. Slow it down.` }[this.window.status(t.body)],
     };
     this.onStatus(this.status);
   }
@@ -1457,7 +1495,7 @@ export class Engine {
     else if (kind === "site") this.onTap({ site: key });
     else if (kind === "structure") this.onTap({ structure: key });
     else if (id.startsWith("fleet:")) this.onTap({ craft: key });
-    else if (kind === "place" && id !== "pin") this.onTap({ place: Number(key) });
+    else if (kind === "place" && id.startsWith("place:")) this.onTap({ place: Number(key) });
   }
 
   private under(x: number, y: number): Tap {
@@ -1479,7 +1517,7 @@ export class Engine {
       for (const w of this.worlds.values()) {
         const p = this.centre(w.id);
         if (!p) continue;
-        const at = sub(p, eye);
+        const at = w.id === "sun" ? mul(this.sunHereOf(eye), len(eye)) : sub(p, eye);
         const d = len(at);
         if (dot(at, dir) <= 0) continue;
         const px = len(cross(unit(at), dir)) * focal;
@@ -1574,7 +1612,7 @@ export class Engine {
       this.wake();
       return;
     }
-    const airless = !AIRS[f.body] || f.body === "pluto";
+    const airless = !AIRS[f.body];
     const p = new FlightPlayer(f, airless, this.noise, TINTS[f.body] ?? 0x888888);
     this.player = p;
     const m = await this.models.get(f.url);
@@ -1766,7 +1804,7 @@ export class Engine {
   sunlit(id: string): { lat: number; lon: number } {
     const c = this.centre(id);
     if (!c) return { lat: 0, lon: 0 };
-    const s = rotate(conj(this.turnOf(id)), unit(mul(c, -1)));
+    const s = rotate(conj(this.turnOf(id)), this.sunOf(id));
     return { lat: Math.asin(clamp(s[2], -1, 1)) * DEG, lon: Math.atan2(s[1], s[0]) * DEG };
   }
 
@@ -1778,9 +1816,8 @@ export class Engine {
 
   /** Which way to look to see the Sun from the ground: compass heading and height above the horizon. */
   sunFrom(body: string, lat: number, lon: number): { heading: number; height: number } {
-    const c = this.centre(body);
-    if (!c) return { heading: 0, height: 0 };
-    const s = rotate(conj(this.turnOf(body)), unit(mul(c, -1)));
+    if (!this.centre(body)) return { heading: 0, height: 0 };
+    const s = rotate(conj(this.turnOf(body)), this.sunOf(body));
     const { e, n, u } = eastNorthUp(lat, lon);
     return { heading: Math.atan2(dot(s, e), dot(s, n)) * DEG, height: Math.asin(clamp(dot(s, u), -1, 1)) * DEG };
   }

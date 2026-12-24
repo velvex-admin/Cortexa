@@ -14,6 +14,7 @@ import io
 import math
 import struct
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -109,10 +110,12 @@ class Heights:
             if count != s["rows"] * s["cols"]:
                 raise Unavailable("The terrain file arrived incomplete.")
             grid = np.frombuffer(body, ">f4", count, 8).reshape(s["rows"], s["cols"])[::-1]  # south first in the file
+        elif s["type"] == "polar":
+            grid = np.frombuffer(data, s["dtype"]).reshape(s["size"], s["size"])  # kept in the steps of the file
         else:
             grid = np.frombuffer(data, s["dtype"]).reshape(s["rows"], s["cols"]) * s["scale"]
             grid = np.roll(grid, s["cols"] // 2, axis=1)  # 0–360° becomes −180–180°
-        write_whole(out, lambda f: np.save(f, grid.astype("<f4")))
+        write_whole(out, lambda f: np.save(f, grid if s["type"] == "polar" else grid.astype("<f4")))
         raw.unlink()
         catalogue.note_installed(self.folder.parent, entry["id"], file=f"terrain/{out.name}", sha256=sha,
                                  bytes=out.stat().st_size)
@@ -250,14 +253,19 @@ class Heights:
         rows = list(range(r0, r1 + 1, k))
         if len(rows) < 2:
             rows = [r0, min(r0 + 1, s["size"] - 1)]
-        size = np.dtype(s["dtype"]).itemsize
-        spans = [((r * s["size"] + c0) * size, (c1 - c0 + 1) * size) for r in rows]
-        block = np.stack([np.frombuffer(b, s["dtype"]) for b in self.remote.ranges(s["url"], spans)]).astype("f4")
+        if entry.get("local"):
+            block = np.asarray(self._grid(entry)[rows, c0:c1 + 1]).astype("f4")
+        else:
+            size = np.dtype(s["dtype"]).itemsize
+            spans = [((r * s["size"] + c0) * size, (c1 - c0 + 1) * size) for r in rows]
+            block = np.stack([np.frombuffer(b, s["dtype"]) for b in self.remote.ranges(s["url"], spans)]).astype("f4")
         return bilinear(block, (row - r0) / k, col - c0, wrap=False) * s["scale"]
 
     def _sample(self, entry: dict[str, Any], lat: np.ndarray, lon: np.ndarray, step: float) -> np.ndarray:
         """Heights on the grid spanned by the axes `lat` and `lon`."""
         kind = entry["source"]["type"]
+        if kind == "polar" and entry.get("local"):
+            return self._polar(entry, lat, lon, step)
         if entry.get("local"):
             gla, glo = np.meshgrid(lat, lon, indexing="ij")
             return self._sample_local(entry, gla, glo, step)
@@ -314,9 +322,21 @@ class Heights:
         near = sea[r, c] & (~land[r, c] | (h > -0.7))
         return near & wet, near & ~wet & (h < 6)
 
+    def sea_floor(self, lat: float, lon: float) -> tuple[float, float, dict[str, Any]] | None:
+        """Height of the bed of the sea (negative), the width of ground it is averaged over, and the source; None on land."""
+        entry = catalogue.entry("earth-terrarium")
+        try:
+            at = np.array([[lat]]), np.array([[lon]])
+            h, wide = float(self._terrarium(entry, *at, 180 / 2**9 / (N - 1))[0, 0]), 600.0
+        except (Unavailable, Missing):
+            entry, wide = catalogue.entry("earth-etopo"), 11000.0
+            h = float(self._sample_local(entry, np.array([[lat]]), np.array([[lon]]), 0.1)[0, 0])
+        return (h, wide, entry) if h < 0 else None
+
     # -- tiles ----------------------------------------------------------------------------
-    def tile(self, body: str, z: int, x: int, y: int) -> tuple[bytes, str] | None:
-        """Encoded tile and the catalogue entry it came from; None where no finer data exists."""
+    def tile(self, body: str, z: int, x: int, y: int, here: bool = False) -> tuple[bytes, str] | None:
+        """Encoded tile and the catalogue entry it came from; None where no finer data exists.
+        With `here` only what lies on this computer already is used, and nothing is asked of a server."""
         if not tiling.exists(z, x, y) or z > self.max_level(body):
             return None
         north, west, tall, wide = tiling.box(z, x, y)
@@ -325,6 +345,10 @@ class Heights:
         for entry in choices:
             if entry["levels"][1] < z and not (entry["id"] == "earth-etopo" and z <= 8):
                 break  # only a coarser source is left: let the engine keep what it has
+            if here and not entry.get("local"):
+                if hit := self.cache.get(self._name(entry), z, x, y):
+                    return hit[0], entry["id"]
+                continue
             try:
                 return self._tile_from(entry, z, x, y), entry["id"]
             except Missing:
@@ -335,9 +359,12 @@ class Heights:
             raise problem
         return None
 
-    def _tile_from(self, entry: dict[str, Any], z: int, x: int, y: int) -> bytes:
+    def _name(self, entry: dict[str, Any]) -> str:
         kind = ("-tide" if self._outline.exists() else "-rough") if entry["body"] == "earth" else ""
-        name = f"ground{kind}:{entry['id']}"  # tiles kept from before the sea was level are left behind
+        return f"ground{kind}:{entry['id']}"  # tiles kept from before the sea was level are left behind
+
+    def _tile_from(self, entry: dict[str, Any], z: int, x: int, y: int) -> bytes:
+        name = self._name(entry)
         if hit := self.cache.get(name, z, x, y):
             return hit[0]
         strip = 1
@@ -384,41 +411,71 @@ class Heights:
 
     # -- heights at a spot -------------------------------------------------------------------
     def patch(self, body: str, lat: float, lon: float, span_m: float, radius: float, n: int = 9) -> dict[str, Any]:
-        """Heights on a small square around a spot, from the finest tiles that exist there."""
+        """Heights on a small square around a spot, from the finest tiles that exist there: rows from north to south,
+        columns from west to east, at equal distances on the ground. So it is right at the poles too, where degrees are not."""
         if not self.sources(body):
             raise NoData("There is no terrain map of this world.")
-        degree = math.radians(1) * radius
-        half_lat = span_m / 2 / degree
-        half_lon = min(170.0, half_lat / max(0.0005, math.cos(math.radians(lat))))
-        lats = np.clip(lat + np.linspace(half_lat, -half_lat, n), -90, 90)
-        lons = lon + np.linspace(-half_lon, half_lon, n)
+        away = np.linspace(-span_m / 2, span_m / 2, n)
+        east, north = np.meshgrid(away, -away)
+        la, lo = math.radians(lat), math.radians(lon)
+        up = np.array([math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)])
+        e = np.array([-math.sin(lo), math.cos(lo), 0.0])
+        p = up * radius + east[..., None] * e + north[..., None] * np.cross(up, e)
+        lats, lons = np.degrees(np.arctan2(p[..., 2], np.hypot(p[..., 0], p[..., 1]))), np.degrees(np.arctan2(p[..., 1], p[..., 0]))
         problem: Exception | None = None
         for z in range(self.max_level(body), -1, -1):
             try:
                 h, source = self._from_tiles(body, z, lats, lons)
-            except Unavailable as e:
-                problem = e
+            except Unavailable as x:
+                problem = x
                 continue
             if h is not None:
                 return {"lat": lats, "lon": lons, "height": h, "source": source,
-                        "spacing_m": 180 / 2**z / (N - 1) * degree}
+                        "spacing_m": 180 / 2**z / (N - 1) * math.radians(1) * radius}
         raise problem or NoData("There is no terrain here.")
 
+    def scattered(self, body: str, lat: np.ndarray, lon: np.ndarray, z: int, here: bool = False) -> np.ndarray:
+        """Heights at any points, from tiles of one level; NaN where this level has none."""
+        out = np.full(lat.shape, np.nan)
+        rows = np.clip(((90 - lat) / 180 * 2**z).astype(int), 0, 2**z - 1)
+        cols = np.empty_like(rows)
+        for y in np.unique(rows):
+            i, n = rows == y, tiling.columns(z, int(y))
+            cols[i] = np.minimum(n - 1, ((lon[i] + 180) % 360 / 360 * n).astype(int))
+        wanted = sorted(set(zip(rows.tolist(), cols.tolist(), strict=True)))
+
+        def one(key: tuple[int, int]) -> tuple[tuple[int, int], np.ndarray | None]:
+            try:
+                t = self.tile(body, z, key[1], key[0], here)
+            except Unavailable:
+                t = None
+            return key, None if t is None else self.decode(t[0])
+
+        if here or len(wanted) < 3:
+            tiles = map(one, wanted)
+        else:
+            with ThreadPoolExecutor(6) as pool:
+                tiles = list(pool.map(one, wanted))
+        for (y, x), h in tiles:
+            if h is None:
+                continue
+            i = (rows == y) & (cols == x)
+            north, west, tall, wide = tiling.box(z, x, y)
+            out[i] = bilinear(h, (north - lat[i]) / tall * (N - 1) + 1, ((lon[i] - west) % 360) / wide * (N - 1) + 1, wrap=False)
+        return out
+
     def _from_tiles(self, body: str, z: int, lats: np.ndarray, lons: np.ndarray) -> tuple[np.ndarray | None, str]:
-        out = np.empty((len(lats), len(lons)))
-        source = ""
+        out, source = np.empty(lats.shape), ""
         tiles: dict[tuple[int, int], np.ndarray] = {}
-        for i, la in enumerate(lats):
-            for j, lo in enumerate(lons):
-                x, y = tiling.at(z, la, lo)
-                if (x, y) not in tiles:
-                    t = self.tile(body, z, x, y)
-                    if t is None:
-                        return None, ""
-                    source = t[1]
-                    tiles[x, y] = self.decode(t[0])
-                north, west, tall, wide = tiling.box(z, x, y)
-                r = (north - la) / tall * (N - 1) + 1
-                c = ((lo - west) % 360) / wide * (N - 1) + 1
-                out[i, j] = bilinear(tiles[x, y], np.array(r), np.array(c), wrap=False)
+        for i in np.ndindex(lats.shape):
+            la, lo = float(lats[i]), float(lons[i])
+            x, y = tiling.at(z, la, lo)
+            if (x, y) not in tiles:
+                t = self.tile(body, z, x, y)
+                if t is None:
+                    return None, ""
+                source = t[1]
+                tiles[x, y] = self.decode(t[0])
+            north, west, tall, wide = tiling.box(z, x, y)
+            out[i] = bilinear(tiles[x, y], np.array((north - la) / tall * (N - 1) + 1), np.array(((lo - west) % 360) / wide * (N - 1) + 1), wrap=False)
         return out, source

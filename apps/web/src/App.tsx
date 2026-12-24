@@ -13,12 +13,12 @@ import { Works } from "./Works";
 import { Workshop } from "./Workshop";
 import { CompareSites } from "./CompareSites";
 import { useQuery } from "@tanstack/react-query";
-import { attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, visitInDaylight, jobNews, leaveFlight, refresh, reloadWhenReady, saveState, setClock, structures, travel } from "./actions";
+import { attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, home, HOME, jobNews, leaveFlight, refresh, reloadWhenReady, saveState, setClock, structures, travel } from "./actions";
 import type { AppState, Job } from "./api";
 import { get, post, put } from "./api";
 import { type Mode, game, useGame } from "./store";
 import { Button } from "./ui";
-import { useAppState, useFleet, useHoldings, useStructures, useWorlds } from "./worlds";
+import { useAppState, useFleet, useHoldings, useStanding, useStructures, useWorlds } from "./worlds";
 
 const MODES: { id: Mode; name: string; icon: typeof Compass }[] = [
   { id: "explore", name: "Explore", icon: Compass }, { id: "build", name: "Build", icon: Hammer }, { id: "missions", name: "Missions", icon: Route }, { id: "test", name: "Test", icon: FlaskConical }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
@@ -52,22 +52,23 @@ export function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const labels = useRef<HTMLDivElement>(null);
   const { data: worlds } = useWorlds();
+  const { data: standing } = useStanding();
   const { data: held } = useHoldings();
   const { data: built } = useStructures();
   const { data: fleet } = useFleet();
   const engine = useGame((s) => s.engine);
-  const { mode, open, photo, flight, making, missionId, workshop, works } = useGame();
+  const { mode, open, photo, flight, trip, making, missionId, workshop, works } = useGame();
   const [bare, setBare] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const playable = state?.setup.playable;
 
   // the engine lives as long as the page
   useEffect(() => {
-    if (!playable || !worlds || game().engine || !canvas.current || !labels.current) return;
+    if (!playable || !worlds || !standing || game().engine || !canvas.current || !labels.current) return;
     const saved = state.preferences;
     let e: Engine;
     try {
-      e = new Engine({ canvas: canvas.current, labels: labels.current, api: "/api", sky: "/sky", quality: (saved.quality as "medium") ?? "medium", pace: typeof saved.pace === "number" ? saved.pace : undefined });
+      e = new Engine({ canvas: canvas.current, labels: labels.current, api: "/api", sky: "/sky", held: standing, quality: (saved.quality as "medium") ?? "medium", pace: typeof saved.pace === "number" ? saved.pace : undefined });
     } catch {
       game().say("This browser could not start 3D graphics. Close other heavy tabs and open Cortexa again.", "bad");
       return;
@@ -97,11 +98,7 @@ export function App() {
       }).catch(() => begin(e));
     } else begin(e);
     if (!saved.welcomed) setWelcome(true);
-    e.onEdge = () => {
-      game().set({ clock: { rate: 1, playing: false } });
-      game().say("The positions of the worlds are known from 2000 to 2050. Time has stopped at the end of that.", "bad");
-    };
-  }, [playable, worlds]);
+  }, [playable, worlds, standing]);
 
   // the view is kept every 20 seconds and on leaving
   useEffect(() => {
@@ -177,7 +174,7 @@ export function App() {
         else if (g.making) cancelPlacing();
         else if (g.missionId) g.set({ missionId: null });
         else if (g.engine?.view.walk) g.engine.view.endWalk();
-        else if (g.flight) leaveFlight();
+        else if (g.flight || g.trip) leaveFlight();
         else { g.set({ selection: null }); g.engine?.setPin(null); }
         setBare(false);
       } else if (e.key === "p") setClock(g.clock.rate, !g.clock.playing);
@@ -196,7 +193,7 @@ export function App() {
   if (!playable) return <main className="full"><Setup s={state.setup} /><Toasts /></main>;
   const chrome = !photo && !bare;
   return (
-    <main className={`app ${mode} ${chrome ? "" : "bare"} ${making ? "is-placing" : ""} ${flight ? "is-flying" : ""}`}>
+    <main className={`app ${mode} ${chrome ? "" : "bare"} ${making ? "is-placing" : ""} ${flight ? "is-flying" : trip ? "is-travelling" : ""}`}>
       <canvas ref={canvas} className="space" tabIndex={-1} />
       <div ref={labels} className="labels" />
       {chrome ? (
@@ -255,33 +252,29 @@ async function cachePut(): Promise<void> {
   await put("/preferences", { preferences: { welcomed: true } });
 }
 
-/** The opening move: from far outside, in over the planets. */
+/** The opening view: Earth in daylight. */
 function begin(e: Engine): void {
   const go = (): void => {
     if (!e.ephemeris.current) {
       setTimeout(go, 60);
       return;
     }
-    const far = e.against("sun", 250, -62);
-    e.view.put({ body: "sun", ...far, range: 6.5e12, heading: 0, tilt: 0, lift: 0 });
-    void e.view.go({ body: "sun", ...e.against("sun", 289, -50), range: 8.6e11 }, 6);
+    e.view.put({ body: "earth", ...HOME, range: 4.6e7, heading: 0, tilt: 0, lift: 0 });
+    home();
   };
   go();
 }
 
 function Welcome({ onDone }: { onDone: () => void }) {
-  const { data: held } = useHoldings();
-  const cape = held?.places.find((s) => s.name === "Cape Canaveral");
-  const moon = held?.places.find((s) => s.body === "moon");
   const go = (work: () => void): void => { onDone(); work(); };
   return (
     <div className="welcome">
-      <h1>All of this is yours</h1>
-      <p>Every world here is where it really is at this moment. Go anywhere, claim the ground, build on it and fly from it.</p>
+      <h1>The space industry on 31 December 2026</h1>
+      <p>Three real worlds. The date stands still: the industry stays as it is on this day until you move it forward. Mars is always within reach.</p>
       <div>
-        {cape ? <button type="button" onClick={() => go(() => void visitInDaylight(cape.id, 420))}><b>See the first launch base</b><small>Florida, with a rocket on the pad</small></button> : null}
-        {moon ? <button type="button" onClick={() => go(() => goSite(moon.id, 380))}><b>Visit the Moon foothold</b><small>A ridge near the south pole</small></button> : null}
-        <button type="button" onClick={() => go(() => travel("saturn"))}><b>Go to Saturn</b><small>Because you can</small></button>
+        <button type="button" onClick={() => go(() => travel("earth"))}><b>Earth</b><small>Always in daylight; a button makes it night</small></button>
+        <button type="button" onClick={() => go(() => travel("moon"))}><b>The Moon</b><small>One day lasts 29.5 Earth days</small></button>
+        <button type="button" onClick={() => go(() => travel("mars"))}><b>Mars</b><small>One day lasts 24 hours and 40 minutes</small></button>
       </div>
       <Button kind="quiet" onClick={onDone}>Look around on my own</Button>
     </div>

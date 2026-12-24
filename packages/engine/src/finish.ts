@@ -22,13 +22,13 @@ export interface Quality {
 }
 
 export const QUALITIES: Record<Quality["id"], Quality> = {
-  low: { id: "low", samples: 0, steps: 7, glow: 3, detail: 520, quads: 24, tiles: 260, shadow: 1024, clouds: 0, crease: false, passes: 20, pixels: 1 },
-  medium: { id: "medium", samples: 2, steps: 10, glow: 5, detail: 410, quads: 32, tiles: 380, shadow: 2048, clouds: 9, crease: true, passes: 48, pixels: 1.25 },
-  high: { id: "high", samples: 4, steps: 18, glow: 6, detail: 300, quads: 64, tiles: 620, shadow: 4096, clouds: 18, crease: true, passes: 80, pixels: 2 },
+  low: { id: "low", samples: 0, steps: 7, glow: 3, detail: 640, quads: 24, tiles: 260, shadow: 1024, clouds: 0, crease: false, passes: 20, pixels: 1 },
+  medium: { id: "medium", samples: 2, steps: 10, glow: 5, detail: 510, quads: 32, tiles: 380, shadow: 2048, clouds: 9, crease: true, passes: 48, pixels: 1.25 },
+  high: { id: "high", samples: 4, steps: 18, glow: 6, detail: 370, quads: 64, tiles: 620, shadow: 4096, clouds: 18, crease: true, passes: 80, pixels: 2 },
 };
 
 /** The most careful pictures, for the cinematic camera only. */
-export const CINEMA: Omit<Quality, "id"> = { samples: 0, steps: 30, glow: 6, detail: 230, quads: 64, tiles: 800, shadow: 4096, clouds: 28, crease: false, passes: 200, pixels: 3 };
+export const CINEMA: Omit<Quality, "id"> = { samples: 0, steps: 30, glow: 6, detail: 250, quads: 64, tiles: 800, shadow: 4096, clouds: 28, crease: false, passes: 200, pixels: 3 };
 
 interface Buffers {
   main: THREE.WebGLRenderTarget;

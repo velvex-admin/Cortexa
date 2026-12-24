@@ -6,6 +6,7 @@ from typing import Any
 
 from cortexa.core.errors import Conflict, CortexaError
 from cortexa.core.ids import new_id, now_iso
+from cortexa.core.worlds import WORLDS
 from cortexa.registry import assets, events
 from cortexa.registry.db import Tx
 
@@ -90,6 +91,12 @@ def move(tx: Tx, id: str, *, east: float, north: float, heading: float, slope: f
     return tx.need("installation", id)
 
 
+def held(tx: Tx) -> list[dict[str, Any]]:
+    """The owner's sites on the worlds there are, without those of projects that are put away."""
+    away = {p["id"] for p in tx.rows("project", status="archived")}
+    return [s for s in tx.rows("site", order="claimed_at", state="held") if s["body"] in WORLDS and s["project_id"] not in away]
+
+
 def standing(tx: Tx, site_id: str | None = None) -> list[dict[str, Any]]:
     """Structures now standing, each with its design's figures and display file."""
     rows = tx.sql(
@@ -102,6 +109,8 @@ def standing(tx: Tx, site_id: str | None = None) -> list[dict[str, Any]]:
            ORDER BY i.installed_at""",
         site=site_id,
     )
+    here = {s["id"] for s in held(tx)}
+    rows = [r for r in rows if r["site_id"] in here]
     known: dict[str, int] = {}
     for r in rows:
         if r["origin"] == "hangar":
@@ -113,17 +122,14 @@ def standing(tx: Tx, site_id: str | None = None) -> list[dict[str, Any]]:
 
 def holdings(tx: Tx) -> dict[str, Any]:
     """Derived, never stored: everything the owner has, counted per world."""
+    places = held(tx)
+    on = {s["id"]: s["body"] for s in places}
     per: dict[str, dict[str, int]] = {}
-    sites = tx.rows("site", order="claimed_at", state="held")
-    for s in sites:
+    for s in places:
         per.setdefault(s["body"], {"sites": 0, "structures": 0})["sites"] += 1
-    for r in tx.sql(
-        """SELECT s.body, count(*) AS n FROM installation i JOIN site s ON s.id=i.site_id
-           WHERE i.state='standing' AND s.state='held' GROUP BY s.body"""
-    ):
-        per[r["body"]]["structures"] = r["n"]
-    flights = tx.sql("SELECT count(*) AS n FROM experiment WHERE kind='launch'")[0]["n"]
-    return {
-        "sites": len(sites), "structures": sum(p["structures"] for p in per.values()), "flights": flights,
-        "worlds": per,
-    }
+    for r in tx.rows("installation", state="standing"):
+        if r["site_id"] in on:
+            per[on[r["site_id"]]]["structures"] += 1
+    flights = tx.sql("""SELECT count(*) AS n FROM experiment e JOIN project p ON p.id=e.project_id
+                        WHERE e.kind='launch' AND p.status!='archived'""")[0]["n"]
+    return {"sites": len(places), "structures": sum(p["structures"] for p in per.values()), "flights": flights, "worlds": per, "places": places}

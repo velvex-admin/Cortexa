@@ -7,6 +7,8 @@ import threading
 import time
 from pathlib import Path
 
+from cortexa.data.tiling import EDITION
+
 DEFAULT_CAP = 2 * 1024**3
 
 
@@ -34,6 +36,10 @@ class TileCache:
             "CREATE TABLE IF NOT EXISTS tile (layer TEXT, z INTEGER, x INTEGER, y INTEGER, data BLOB, "
             "media TEXT, size INTEGER, used REAL, PRIMARY KEY (layer, z, x, y))")
         c.execute("CREATE INDEX IF NOT EXISTS tile_used ON tile(used)")
+        if c.execute("PRAGMA user_version").fetchone()[0] != EDITION:  # cut by an earlier rule: they would be drawn in the wrong place
+            c.execute("DELETE FROM tile")
+            c.execute("VACUUM")
+            c.execute(f"PRAGMA user_version={EDITION}")
         self._total = c.execute("SELECT coalesce(sum(size),0) FROM tile").fetchone()[0]
         return c
 

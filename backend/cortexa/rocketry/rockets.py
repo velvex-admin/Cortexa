@@ -13,12 +13,12 @@ from cortexa.core.errors import CortexaError
 from cortexa.rocketry import engines
 from cortexa.rocketry.engines import FEEDS, FUELS, G0
 
-# relative mass of a tank wall, how forgiving it is (chance of breaking), and what it looks like
+# relative mass of a tank wall, and the alloy it stands for
 METALS: dict[str, dict[str, Any]] = {
-    "aluminium": {"name": "Aluminium", "mass": 1.0, "risk": 1.0, "alloy": "al-2219"},
-    "aluminium-lithium": {"name": "Aluminium-lithium", "mass": 0.86, "risk": 1.3, "alloy": "al-2219"},
-    "steel": {"name": "Stainless steel", "mass": 1.22, "risk": 0.45, "alloy": "ss-304l"},
-    "carbon": {"name": "Carbon fibre", "mass": 0.68, "risk": 2.2, "alloy": None},
+    "aluminium": {"name": "Aluminium", "mass": 1.0, "alloy": "al-2219"},
+    "aluminium-lithium": {"name": "Aluminium-lithium", "mass": 0.86, "alloy": "al-2219"},
+    "steel": {"name": "Stainless steel", "mass": 1.22, "alloy": "ss-304l"},
+    "carbon": {"name": "Carbon fibre", "mass": 0.68, "alloy": None},
 }
 COATS = ("white", "orange", "black", "silver", "grey", "red", "blue", "green", "yellow")
 SOLID = {"isp_vac_s": 272.0, "isp_sea_s": 244.0, "density": 1750.0, "case": 0.115, "burn_s": 115.0}
@@ -165,7 +165,7 @@ def work_out(spec: dict[str, Any]) -> dict[str, Any]:
     return {
         "height_m": height, "diameter_m": 2 * r, "nose_m": 2 * nose, "liftoff_kg": lift, "fairing_kg": fairing, "payload_kg": payload,
         "speed_ms": sum(speeds), "speeds_ms": speeds, "thrust_to_weight": ground, "stages": stages, "boosters": boosters, "phases": phases,
-        "flare_m": flare, "problems": problems, "hints": hints, "breaks": breaks(margin, metal["risk"]), "metal": spec.get("metal"),
+        "flare_m": flare, "problems": problems, "hints": hints, "margin": margin, "metal": spec.get("metal"),
     }
 
 
@@ -237,18 +237,13 @@ def _phases(stages: list[dict[str, Any]], boosters: dict[str, Any] | None, probl
 
 def brief(e: dict[str, Any]) -> dict[str, Any]:
     """What a flight needs to know about an engine: which it is and how far it is driven."""
-    return {k: e[k] for k in ("key", "name", "fuel", "feed", "pressure_bar", "untried")}
-
-
-def breaks(margin: float, risk: float) -> float:
-    """Chance that the body gives way on a flight before anything has been tested: a rule of the game (illustrative)."""
-    return min(0.6, 0.35 * risk * math.exp(-11 * (margin - 1.05)))
+    return {k: e[k] for k in ("key", "name", "fuel", "feed", "pressure_bar")}
 
 
 def facts(spec: dict[str, Any], f: dict[str, Any]) -> dict[str, Any]:
     """What the rest of Cortexa needs to place it and fly it."""
     return {
         "mass_kg": f["liftoff_kg"], "core_m": f["diameter_m"], "payload_kg": f["payload_kg"], "diameter_m": max(f["diameter_m"], 0.8 * f["nose_m"]), "max_slope_deg": 2, "drag_factor": 1.1 + (0.35 if f["boosters"] else 0.0),
-        "stages": f["phases"], "breaks": f["breaks"], "metal": f["metal"], "own_works": 1,
+        "stages": f["phases"], "strength": f["margin"], "metal": f["metal"], "own_works": 1,
         "nose_from_m": f["height_m"] - 2.1 * f["nose_m"] / 2 - float(spec["nose_length"]) - f["flare_m"],
     }

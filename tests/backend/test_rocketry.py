@@ -1,8 +1,6 @@
-"""Engines and rockets against real ones, and flights on which something goes wrong."""
+"""Engines and rockets against real ones, and flights with a failure chosen for the test."""
 
 from __future__ import annotations
-
-import copy
 
 import numpy as np
 import pytest
@@ -79,10 +77,10 @@ def test_boosters_burn_together_with_the_stage_between_them():
 @pytest.mark.parametrize("spec", [rockets.start(), boosted(), boosted("liquid", 4)], ids=["plain", "solid", "liquid"])
 def test_every_rocket_has_a_shape_that_matches_its_figures(spec):
     f = rockets.work_out(spec)
-    r = rocket_shape.recipe(spec, f, "k")
+    r = rocket_shape.recipe(spec, f)
     parts = recipe.resolve(r)
     facts = recipe.facts(r)
-    assert facts["body_key"] == "k" and facts["stages"][0]["name"] in ("Stage 1", "Boosters") and facts["own_works"]
+    assert facts["stages"][0]["name"] in ("Stage 1", "Boosters") and facts["own_works"]
     tops = [p["at"][2] + p["size"].get("height", 0) for p in parts]
     assert max(tops) == pytest.approx(f["height_m"], abs=0.3)
     assert any(p["id"].startswith("nose_") for p in parts) and any(p["id"].startswith("cargo_") for p in parts)
@@ -115,32 +113,12 @@ def test_one_engine_of_nine_can_be_spared_and_the_only_one_cannot():
     assert not alone["reached"] and alone["mishap"]["left"] == 0
 
 
-def test_a_rocket_that_breaks_up_ends_there():
-    o = fly(rockets.start(), {"kind": "breakup", "stage": 0, "share": 0.0})
-    assert not o["reached"] and o["falls_back"] and o["series"]["t"][-1] == pytest.approx(o["mishap"]["t"], abs=0.01)
-    assert 40 < o["mishap"]["t"] < 100 and o["max_q"] == pytest.approx(max(o["series"]["q"]), rel=0.05)
-
-
-def test_trying_things_makes_them_safer_and_only_that_thing():
-    e = engines.figures({"fuel": "methane", "feed": "strong", "pressure_bar": 320, "throat_m": 0.2, "nozzle": 30})
-    new = trials.engine_risk({}, e)
-    assert new > 0.15
-    assert trials.engine_risk({e["key"]: {"good": 5, "bad": 0}}, e) < new and trials.engine_risk({e["key"]: {"good": 0, "bad": 2}}, e) < new / 3
-    other = engines.figures({**copy.copy(e), "pressure_bar": 310})
-    assert trials.engine_risk({e["key"]: {"good": 9, "bad": 9}}, other) == other["untried"]
-    ready = engines.figures(engines.READY[0])
-    assert trials.engine_risk({}, ready) < 0.002
-
-
-def test_luck_strikes_as_often_as_it_says(db, monkeypatch):
-    import random
-
-    monkeypatch.setattr(trials, "LUCK", random.Random(5))
-    spec = rockets.start() | {"margin": 1.05, "metal": "carbon"}
-    f = rockets.work_out(spec)
-    facts = rockets.facts(spec, f) | {"body_key": trials.body_key(f, spec)}
-    with db.begin() as tx:
-        hits = [trials.draw(tx, facts) for _ in range(400)]
-    broke = sum(1 for h in hits if h and h["kind"] == "breakup") / 400
-    assert broke == pytest.approx(f["breaks"], abs=0.08)
-    assert trials.learned(facts, None)[facts["body_key"]] == [1.0, 0.0]
+def test_the_same_trial_always_gives_the_same_answer_and_names_its_limit(db, store, project):
+    """D-81: nothing is left to chance, and what fails says which published limit it broke."""
+    t = trials.Trials(db, store)
+    e = {"fuel": "methane", "feed": "strong", "pressure_bar": 320, "throat_m": 0.2, "nozzle": 30}
+    burns = [t.burn(project_id=project["id"], name="A", spec=e, seconds=100) for _ in range(3)]
+    assert {b["verdict"] for b in burns} == {"holds"} and len({b["metrics"]["headline"]["thrust"] for b in burns}) == 1
+    thin, strong = (t.squeeze(project_id=project["id"], name="B", spec=rockets.start() | {"margin": m}) for m in (1.2, 1.4))
+    assert thin["verdict"] != "holds" and "NASA-STD-5001B" in thin["assessment"]["summary"]
+    assert strong["verdict"] == "holds"

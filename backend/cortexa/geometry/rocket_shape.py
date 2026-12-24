@@ -63,7 +63,7 @@ def _said(v: Any) -> Any:
     return [_said(x) for x in v] if isinstance(v, list) else f"'{v}" if isinstance(v, str) else v
 
 
-def recipe(spec: dict[str, Any], f: dict[str, Any], body_key: str) -> dict[str, Any]:
+def recipe(spec: dict[str, Any], f: dict[str, Any]) -> dict[str, Any]:
     p = _Pen()
     r, coat = f["diameter_m"] / 2, spec.get("coat", "white")
     coat = coat if coat in rockets.COATS else "white"
@@ -130,7 +130,7 @@ def recipe(spec: dict[str, Any], f: dict[str, Any], body_key: str) -> dict[str, 
         p.put("booster_", "nose", coat, (x, 0, zero + skirt + b["tank_m"]), {"kind": "ring", "count": n}, radius=rb, top_radius=rb * 0.08, height=rb * 2.6)
         for at in (zero + skirt + 0.08 * b["tank_m"], min(zero + skirt + 0.9 * b["tank_m"], stages[0]["top_m"] * 0.97)):
             p.put("booster_", "box", "steel", (r + rb * 0.03, 0, at), {"kind": "ring", "count": n}, length=rb * 0.3, width=rb * 0.5, height=rb * 0.24, edge=0)
-    return {"schema_version": 1, "parameters": {}, "features": p.features, "facts": _said({**rockets.facts(spec, f), "body_key": body_key}), "works": spec}
+    return {"schema_version": 1, "parameters": {}, "features": p.features, "facts": _said(rockets.facts(spec, f)), "works": spec}
 
 
 def stand(e: dict[str, Any]) -> dict[str, Any]:

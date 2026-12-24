@@ -1,0 +1,49 @@
+{
+ "entries": [
+  {
+   "id": "earth-summits",
+   "kind": "summits",
+   "title": "Surveyed heights of high summits",
+   "publisher": "Wikidata",
+   "landing": "https://www.wikidata.org/",
+   "licence": "CC0",
+   "attribution": "Wikidata contributors",
+   "product_type": "measured data",
+   "retrieved": "2026-12-24",
+   "notes": "Shown at the summit itself, where maps made by radar are too low (up to 139 m at the ten summits compared).",
+   "summits": [
+    ["Mount Everest", 27.98806, 86.925, 8848.86],
+    ["K2", 35.88111, 76.51333, 8611.0],
+    ["Kanchenjunga", 27.703, 88.14735, 8586.0],
+    ["Lhotse", 27.96167, 86.93333, 8516.0],
+    ["Makalu", 27.88917, 87.08861, 8485.0],
+    ["Cho Oyu", 28.09417, 86.66083, 8188.0],
+    ["Dhaulagiri", 28.69667, 83.49, 8167.0],
+    ["Manaslu", 28.55, 84.55972, 8163.0],
+    ["Nanga Parbat", 35.23917, 74.59, 8126.0],
+    ["Annapurna I", 28.5958, 83.82, 8091.0],
+    ["Gasherbrum I", 35.72444, 76.69639, 8080.0],
+    ["Broad Peak", 35.81056, 76.56806, 8051.0],
+    ["Gasherbrum II", 35.7575, 76.65278, 8034.0],
+    ["Shishapangma", 28.35222, 85.77972, 8027.0],
+    ["Gyachung Kang", 28.09806, 86.74222, 7952.0],
+    ["Gasherbrum III", 35.75944, 76.64194, 7946.0],
+    ["Annapurna II", 28.53495, 84.12219, 7937.0],
+    ["Gasherbrum IV", 35.75917, 76.61583, 7932.0],
+    ["Kangbachen", 27.7166, 88.1105, 7902.0],
+    ["Himalchuli", 28.43611, 84.63944, 7893.0],
+    ["Distaghil Sar", 36.32583, 75.18833, 7885.0],
+    ["Ngadi Chuli", 28.50333, 84.56861, 7871.0],
+    ["Nuptse", 27.96639, 86.89, 7861.0],
+    ["Khunyang Chhish", 36.20528, 75.20778, 7852.0],
+    ["Aconcagua", -32.65306, -70.01167, 6962.0],
+    ["Denali", 63.0691, -151.00626, 6190.0],
+    ["Mount Kilimanjaro", -3.06667, 37.35917, 5895.0],
+    ["Mount Elbrus", 43.35254, 42.43787, 5642.0],
+    ["Mont Blanc", 45.83278, 6.865, 4805.59],
+    ["Matterhorn", 45.97639, 7.65861, 4477.54],
+    ["Mount Fuji", 35.36056, 138.7275, 3777.24]
+   ]
+  }
+ ]
+}

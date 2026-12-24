@@ -1,4 +1,4 @@
-"""How far a rocket gets: the largest cargo it could take to each world (D-74).
+"""How far a rocket gets: the largest cargo it could take to low orbit, the Moon and Mars.
 
 An estimate from the rocket equation, typical losses on the way up and the cheapest ordinary transfer between round
 orbits. Real positions make single journeys dearer or cheaper; "Launch" and "Journey" work those out properly.
@@ -14,7 +14,7 @@ from cortexa.simulation.flight import orbits
 from cortexa.simulation.flight.run import low_orbit
 
 G0 = 9.80665
-FROM_EARTH = ("moon", "venus", "mars", "mercury", "jupiter", "europa", "saturn", "titan", "enceladus", "uranus", "neptune", "pluto")
+FROM_EARTH = ("moon", "mars")
 SPARE = 1.02
 
 
@@ -58,14 +58,9 @@ class Reach:
             one, two, time = orbits.hohmann(gm, r0, b.orbit)
             stay = float(orbits.burn_from_parking(c(target)["gm"], low, two))
             return {"id": target, "name": b.name, "leave": one, "stay": stay, "days": time / 86400}
-        planet = b if b.parent == "sun" else self.astro.body(b.parent or "")
-        one, two, time = orbits.hohmann(c("sun")["gm"], self.astro.body("earth").orbit, planet.orbit)
-        leave = float(orbits.burn_from_parking(gm, r0, abs(one)))
-        fast = abs(two)
-        if planet.id != target:  # fall towards the planet as far as the moon's path, then match the moon
-            pg = c(planet.id)["gm"]
-            fast = abs(math.sqrt(fast**2 + 2 * pg / b.orbit) - math.sqrt(pg / b.orbit))
-        return {"id": target, "name": b.name, "leave": leave, "stay": float(orbits.burn_from_parking(c(target)["gm"], low, fast)), "days": time / 86400}
+        one, two, time = orbits.hohmann(c("sun")["gm"], self.astro.body("earth").orbit, b.orbit)
+        return {"id": target, "name": b.name, "leave": float(orbits.burn_from_parking(gm, r0, abs(one))),
+                "stay": float(orbits.burn_from_parking(c(target)["gm"], low, abs(two))), "days": time / 86400}
 
     def of(self, phases: list[dict[str, Any]], push: float) -> dict[str, Any]:
         """`push`: thrust against weight on Earth's ground, with the cargo it was designed for."""

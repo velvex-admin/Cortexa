@@ -2,7 +2,7 @@
 
 import { RAD } from "./math";
 
-const NARROW = 0.71;
+const NARROW = 0.7;
 const memo = new Map<number, number>();
 
 /** How many times a tile's longitude halving was skipped on the way down to it. */

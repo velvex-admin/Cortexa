@@ -2,7 +2,6 @@
 
 const UNIX = 946727930.816;
 export const toDate = (et: number): Date => new Date((et + UNIX) * 1000);
-export const toEt = (d: Date): number => d.getTime() / 1000 - UNIX;
 
 export const num = (v: number, digits = 0): string => v.toLocaleString("en-GB", { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 
@@ -38,7 +37,15 @@ export const day = (iso: string): string => new Date(iso).toLocaleDateString("en
 export const moment = (iso: string): string => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 export const bytes = (b: number): string => (b >= 1e9 ? `${num(b / 1e9, 1)} GB` : b >= 1e6 ? `${num(b / 1e6)} MB` : `${num(b / 1e3)} KB`);
 
+/** 13.75 as 13:45. */
+export function hour(h: number): string {
+  const m = Math.round((((h % 24) + 24) % 24) * 60) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
 export const RATES: { rate: number; label: string }[] = [
   { rate: 1, label: "Real time" }, { rate: 10, label: "10 seconds a second" }, { rate: 60, label: "1 minute a second" }, { rate: 600, label: "10 minutes a second" },
-  { rate: 3600, label: "1 hour a second" }, { rate: 21600, label: "6 hours a second" }, { rate: 86400, label: "1 day a second" }, { rate: 604800, label: "1 week a second" }, { rate: 2592000, label: "1 month a second" },
+  { rate: 3600, label: "1 hour a second" }, { rate: 21600, label: "6 hours a second" }, { rate: 86400, label: "1 day a second" }, { rate: 604800, label: "1 week a second" },
 ];
+/** The fastest speed that still lets the eye follow a day of each world. */
+export const FASTEST: Record<string, number> = { earth: 3600, mars: 3600, moon: 86400 };

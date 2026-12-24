@@ -47,7 +47,7 @@ export function Chronicle() {
   return (
     <>
       <h2>Chronicle</h2>
-      <p className="muted">The story of your solar system. It writes itself and cannot be rewritten.</p>
+      <p className="muted">Everything done here, in order. It is written by itself and cannot be changed afterwards.</p>
       <div className="seg"><button type="button" aria-pressed={!all} onClick={() => setAll(false)}>This project</button><button type="button" aria-pressed={all} onClick={() => setAll(true)}>Everything</button></div>
       <div className="actions"><Button onClick={() => setWriting(true)}>Write a note</Button></div>
       {[...days].map(([d, list]) => (
@@ -56,7 +56,7 @@ export function Chronicle() {
           {list.map((e) => (
             <button type="button" key={e.id} className={`event ${e.kind.replace(".", "-")} ${e.first ? "first" : ""}`} onClick={() => open(e)}>
               <time>{new Date(e.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</time>
-              <span>{e.first ? <b>{e.first.replace(/\b(mercury|venus|earth|moon|mars|pluto)\b/, (x) => world(x)?.name ?? x)}</b> : null}{words(e)}</span>
+              <span>{e.first ? <b>{e.first.replace(/\b(earth|moon|mars|phobos|deimos)\b/, (x) => world(x)?.name ?? x)}</b> : null}{words(e)}</span>
             </button>
           ))}
         </section>

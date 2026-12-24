@@ -13,7 +13,7 @@ const known = new Set(catalogue.entries.map((e) => e.id.replace("skin-", "")));
 describe("scanned materials", () => {
   it("named by the engine are all in the catalogue", () => {
     for (const use of Object.values(LOOKS)) expect(known).toContain(use.skin);
-    for (const s of [...Object.values(SOILS), soilOf("moon", false), soilOf("europa", true)]) for (const name of s.layers) expect(known).toContain(name);
+    for (const s of [...Object.values(SOILS), soilOf("moon")]) for (const name of s.layers) expect(known).toContain(name);
   });
 });
 

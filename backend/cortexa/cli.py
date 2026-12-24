@@ -132,7 +132,7 @@ def back_up() -> int:
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(prog="cortexa", description="Your solar system.")
+    p = argparse.ArgumentParser(prog="cortexa", description="Earth, the Moon and Mars on 31 December 2026.")
     p.add_argument("command", nargs="?", default="start",
                    choices=("start", "serve", "url", "stop", "install-data", "backup", "selftest", "version"))
     a = p.parse_args()

@@ -1,0 +1,3432 @@
+{
+ "sources": {
+  "iau-rimae-bode": {
+   "title": "Rimae Bode",
+   "publisher": "IAU Gazetteer of Planetary Nomenclature (USGS)",
+   "url": "https://planetarynames.wr.usgs.gov/SearchResults?Target=16_Moon&Feature%20Name=Rimae%20Bode",
+   "read": "2026-12-24"
+  },
+  "jpl-perseverance-record": {
+   "title": "NASA's Perseverance Sets Off-World Record for Total Distance Driven",
+   "publisher": "NASA JPL",
+   "url": "https://www.jpl.nasa.gov/news/nasas-perseverance-sets-off-world-record-for-total-distance-driven/",
+   "read": "2026-12-24"
+  },
+  "lpsc-2021-golombek": {
+   "title": "SpaceX Starship Landing Sites on Mars (abstract 2420, LPSC 2021)",
+   "publisher": "Lunar and Planetary Institute; Golombek and others",
+   "url": "https://www.hou.usra.edu/meetings/lpsc2021/pdf/2420.pdf",
+   "read": "2026-12-24"
+  },
+  "lunar-lookout": {
+   "title": "lunar-lookout, digitised Artemis regions",
+   "publisher": "GitHub (manitkalr1)",
+   "url": "https://github.com/manitkalr1/lunar-lookout",
+   "read": "2026-12-24"
+  },
+  "nasa-curiosity-5104": {
+   "title": "Curiosity Blog, Sols 5104-5110",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/blog/curiosity-blog-sols-5104-5110-imaging-sedimentological-features-at-valle-grande/",
+   "read": "2026-12-24"
+  },
+  "nasa-perseverance-dec2026": {
+   "title": "NASA's Perseverance Returns to Normal Radio Operations",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/blogs/mars/2026/12/11/nasas-perseverance-returns-to-normal-radio-operations/",
+   "read": "2026-12-24"
+  },
+  "nasa-regions-2024": {
+   "title": "NASA Provides Update on Artemis III Moon Landing Regions",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/news-release/nasa-provides-update-on-artemis-iii-moon-landing-regions/",
+   "read": "2026-12-24"
+  },
+  "nasa-svs-regions": {
+   "title": "Artemis III Landing Region Candidates",
+   "publisher": "NASA Scientific Visualization Studio",
+   "url": "https://science.nasa.gov/svs/artemis-iii-landing-region-candidates/",
+   "read": "2026-12-24"
+  },
+  "ps-change-4": {
+   "title": "Chang'e-4",
+   "publisher": "The Planetary Society",
+   "url": "https://www.planetary.org/space-missions/change-4",
+   "read": "2026-12-24"
+  },
+  "ps-f9-crater": {
+   "title": "LRO images of SpaceX Falcon 9 impact crater on the Moon",
+   "publisher": "The Planetary Society",
+   "url": "https://www.planetary.org/space-images/lro-images-of-spacex-falcon-9-impact-crater-on-the-moon",
+   "read": "2026-12-24"
+  },
+  "register-rimae-bode": {
+   "title": "China browses lunar landing spots",
+   "publisher": "The Register",
+   "url": "https://www.theregister.com/offbeat/2026/03/09/china-browses-lunar-landing-spots-in-race-to-land-on-moon/5221259",
+   "read": "2026-12-24"
+  },
+  "space-rimae-bode": {
+   "title": "China's first astronaut Moon landing mission: Rimae Bode",
+   "publisher": "Space.com",
+   "url": "https://www.space.com/astronomy/moon/china-first-astronaut-moon-landing-mission-rimae-bode",
+   "read": "2026-12-24"
+  },
+  "usgs-artemis-grids": {
+   "title": "Navigation grids for the Artemis candidate landing regions",
+   "publisher": "US Geological Survey",
+   "url": "https://doi.org/10.5066/P1MEQ6UK",
+   "read": "2026-12-24"
+  },
+  "wiki-apollo-11": {
+   "title": "Apollo 11",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Apollo_11",
+   "read": "2026-12-24"
+  },
+  "wiki-apollo-12": {
+   "title": "Apollo 12",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Apollo_12",
+   "read": "2026-12-24"
+  },
+  "wiki-apollo-14": {
+   "title": "Apollo 14",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Apollo_14",
+   "read": "2026-12-24"
+  },
+  "wiki-apollo-15": {
+   "title": "Apollo 15",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Apollo_15",
+   "read": "2026-12-24"
+  },
+  "wiki-apollo-16": {
+   "title": "Apollo 16",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Apollo_16",
+   "read": "2026-12-24"
+  },
+  "wiki-apollo-17": {
+   "title": "Apollo 17",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Apollo_17",
+   "read": "2026-12-24"
+  },
+  "wiki-arcadia-planitia": {
+   "title": "Arcadia Planitia",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Arcadia_Planitia",
+   "read": "2026-12-24"
+  },
+  "wiki-artemis-program": {
+   "title": "Artemis program",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Artemis_program",
+   "read": "2026-12-24"
+  },
+  "wiki-beagle-2": {
+   "title": "Beagle 2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Beagle_2",
+   "read": "2026-12-24"
+  },
+  "wiki-beresheet": {
+   "title": "Beresheet",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Beresheet",
+   "read": "2026-12-24"
+  },
+  "wiki-blue-ghost-mission-1": {
+   "title": "Blue Ghost Mission 1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Blue_Ghost_Mission_1",
+   "read": "2026-12-24"
+  },
+  "wiki-chandrayaan-2": {
+   "title": "Chandrayaan-2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chandrayaan-2",
+   "read": "2026-12-24"
+  },
+  "wiki-chandrayaan-3": {
+   "title": "Chandrayaan-3",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chandrayaan-3",
+   "read": "2026-12-24"
+  },
+  "wiki-change-1": {
+   "title": "Chang'e 1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chang'e_1",
+   "read": "2026-12-24"
+  },
+  "wiki-change-3": {
+   "title": "Chang'e 3",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chang'e_3",
+   "read": "2026-12-24"
+  },
+  "wiki-change-4": {
+   "title": "Chang'e 4",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chang'e_4",
+   "read": "2026-12-24"
+  },
+  "wiki-change-5": {
+   "title": "Chang'e 5",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chang'e_5",
+   "read": "2026-12-24"
+  },
+  "wiki-change-6": {
+   "title": "Chang'e 6",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chang'e_6",
+   "read": "2026-12-24"
+  },
+  "wiki-change-7": {
+   "title": "Chang'e 7",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chang'e_7",
+   "read": "2026-12-24"
+  },
+  "wiki-change-8": {
+   "title": "Chang'e 8",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chang'e_8",
+   "read": "2026-12-24"
+  },
+  "wiki-curiosity-rover": {
+   "title": "Curiosity (rover)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Curiosity_(rover)",
+   "read": "2026-12-24"
+  },
+  "wiki-deuteronilus-mensae": {
+   "title": "Deuteronilus Mensae",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Deuteronilus_Mensae",
+   "read": "2026-12-24"
+  },
+  "wiki-erebus-montes": {
+   "title": "Erebus Montes",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Erebus_Montes",
+   "read": "2026-12-24"
+  },
+  "wiki-grail": {
+   "title": "GRAIL",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/GRAIL",
+   "read": "2026-12-24"
+  },
+  "wiki-hakuto-r-mission-1": {
+   "title": "Hakuto-R Mission 1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hakuto-R_Mission_1",
+   "read": "2026-12-24"
+  },
+  "wiki-hakuto-r-mission-2": {
+   "title": "Hakuto-R Mission 2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hakuto-R_Mission_2",
+   "read": "2026-12-24"
+  },
+  "wiki-im-1": {
+   "title": "IM-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/IM-1",
+   "read": "2026-12-24"
+  },
+  "wiki-im-2": {
+   "title": "IM-2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/IM-2",
+   "read": "2026-12-24"
+  },
+  "wiki-insight": {
+   "title": "InSight",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/InSight",
+   "read": "2026-12-24"
+  },
+  "wiki-jezero-crater": {
+   "title": "Jezero (crater)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Jezero_(crater)",
+   "read": "2026-12-24"
+  },
+  "wiki-ladee": {
+   "title": "LADEE",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/LADEE",
+   "read": "2026-12-24"
+  },
+  "wiki-lcross": {
+   "title": "LCROSS",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/LCROSS",
+   "read": "2026-12-24"
+  },
+  "wiki-list-of-artificial-objects-on-mars": {
+   "title": "List of artificial objects on Mars",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_artificial_objects_on_Mars",
+   "read": "2026-12-24"
+  },
+  "wiki-list-of-artificial-objects-on-the-moon": {
+   "title": "List of artificial objects on the Moon",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_artificial_objects_on_the_Moon",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-13": {
+   "title": "Luna 13",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_13",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-15": {
+   "title": "Luna 15",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_15",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-16": {
+   "title": "Luna 16",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_16",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-17": {
+   "title": "Luna 17",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_17",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-18": {
+   "title": "Luna 18",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_18",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-2": {
+   "title": "Luna 2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_2",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-20": {
+   "title": "Luna 20",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_20",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-21": {
+   "title": "Luna 21",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_21",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-23": {
+   "title": "Luna 23",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_23",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-24": {
+   "title": "Luna 24",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_24",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-25": {
+   "title": "Luna 25",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_25",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-5": {
+   "title": "Luna 5",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_5",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-7": {
+   "title": "Luna 7",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_7",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-8": {
+   "title": "Luna 8",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_8",
+   "read": "2026-12-24"
+  },
+  "wiki-luna-9": {
+   "title": "Luna 9",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Luna_9",
+   "read": "2026-12-24"
+  },
+  "wiki-lunar-prospector": {
+   "title": "Lunar Prospector",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lunar_Prospector",
+   "read": "2026-12-24"
+  },
+  "wiki-lunokhod-2": {
+   "title": "Lunokhod 2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lunokhod_2",
+   "read": "2026-12-24"
+  },
+  "wiki-mars-2": {
+   "title": "Mars 2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mars_2",
+   "read": "2026-12-24"
+  },
+  "wiki-mars-3": {
+   "title": "Mars 3",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mars_3",
+   "read": "2026-12-24"
+  },
+  "wiki-mars-6": {
+   "title": "Mars 6",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mars_6",
+   "read": "2026-12-24"
+  },
+  "wiki-mars-pathfinder": {
+   "title": "Mars Pathfinder",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mars_Pathfinder",
+   "read": "2026-12-24"
+  },
+  "wiki-mars-polar-lander": {
+   "title": "Mars Polar Lander",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mars_Polar_Lander",
+   "read": "2026-12-24"
+  },
+  "wiki-mons-mouton": {
+   "title": "Mons Mouton",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mons_Mouton",
+   "read": "2026-12-24"
+  },
+  "wiki-moon-impact-probe": {
+   "title": "Moon Impact Probe",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Moon_Impact_Probe",
+   "read": "2026-12-24"
+  },
+  "wiki-opportunity-rover": {
+   "title": "Opportunity (rover)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Opportunity_(rover)",
+   "read": "2026-12-24"
+  },
+  "wiki-oxia-planum": {
+   "title": "Oxia Planum",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Oxia_Planum",
+   "read": "2026-12-24"
+  },
+  "wiki-perseverance-rover": {
+   "title": "Perseverance (rover)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Perseverance_(rover)",
+   "read": "2026-12-24"
+  },
+  "wiki-phlegra-montes": {
+   "title": "Phlegra Montes",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Phlegra_Montes",
+   "read": "2026-12-24"
+  },
+  "wiki-phoenix-spacecraft": {
+   "title": "Phoenix (spacecraft)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Phoenix_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-ranger-4": {
+   "title": "Ranger 4",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ranger_4",
+   "read": "2026-12-24"
+  },
+  "wiki-ranger-6": {
+   "title": "Ranger 6",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ranger_6",
+   "read": "2026-12-24"
+  },
+  "wiki-ranger-7": {
+   "title": "Ranger 7",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ranger_7",
+   "read": "2026-12-24"
+  },
+  "wiki-ranger-8": {
+   "title": "Ranger 8",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ranger_8",
+   "read": "2026-12-24"
+  },
+  "wiki-ranger-9": {
+   "title": "Ranger 9",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ranger_9",
+   "read": "2026-12-24"
+  },
+  "wiki-rosalind-franklin-rover": {
+   "title": "Rosalind Franklin (rover)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rosalind_Franklin_(rover)",
+   "read": "2026-12-24"
+  },
+  "wiki-schiaparelli-edm": {
+   "title": "Schiaparelli EDM",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Schiaparelli_EDM",
+   "read": "2026-12-24"
+  },
+  "wiki-selene": {
+   "title": "SELENE",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SELENE",
+   "read": "2026-12-24"
+  },
+  "wiki-smart-1": {
+   "title": "SMART-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SMART-1",
+   "read": "2026-12-24"
+  },
+  "wiki-smart-lander-for-investigating-moon": {
+   "title": "Smart Lander for Investigating Moon",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Smart_Lander_for_Investigating_Moon",
+   "read": "2026-12-24"
+  },
+  "wiki-spirit-rover": {
+   "title": "Spirit (rover)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Spirit_(rover)",
+   "read": "2026-12-24"
+  },
+  "wiki-surveyor-1": {
+   "title": "Surveyor 1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Surveyor_1",
+   "read": "2026-12-24"
+  },
+  "wiki-surveyor-2": {
+   "title": "Surveyor 2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Surveyor_2",
+   "read": "2026-12-24"
+  },
+  "wiki-surveyor-3": {
+   "title": "Surveyor 3",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Surveyor_3",
+   "read": "2026-12-24"
+  },
+  "wiki-surveyor-4": {
+   "title": "Surveyor 4",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Surveyor_4",
+   "read": "2026-12-24"
+  },
+  "wiki-surveyor-5": {
+   "title": "Surveyor 5",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Surveyor_5",
+   "read": "2026-12-24"
+  },
+  "wiki-surveyor-6": {
+   "title": "Surveyor 6",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Surveyor_6",
+   "read": "2026-12-24"
+  },
+  "wiki-surveyor-7": {
+   "title": "Surveyor 7",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Surveyor_7",
+   "read": "2026-12-24"
+  },
+  "wiki-tianwen-1": {
+   "title": "Tianwen-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tianwen-1",
+   "read": "2026-12-24"
+  },
+  "wiki-utopia-planitia": {
+   "title": "Utopia Planitia",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Utopia_Planitia",
+   "read": "2026-12-24"
+  },
+  "wiki-viking-1": {
+   "title": "Viking 1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Viking_1",
+   "read": "2026-12-24"
+  },
+  "wiki-viking-2": {
+   "title": "Viking 2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Viking_2",
+   "read": "2026-12-24"
+  },
+  "wiki-yutu-2": {
+   "title": "Yutu-2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Yutu-2",
+   "read": "2026-12-24"
+  },
+  "wiki-zhurong-rover": {
+   "title": "Zhurong (rover)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Zhurong_(rover)",
+   "read": "2026-12-24"
+  }
+ },
+ "entries": [
+  {
+   "id": "apollo-11-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Apollo 11 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 0.6741,
+   "lon": 23.473,
+   "type": "landing",
+   "status": "ended",
+   "summary": "Landing place of Apollo 11, the first people on the Moon, in the Sea of Tranquility.",
+   "now": "The lower half of the lander and the tools are still there.",
+   "confirmed": "2026-12",
+   "date": "20 July 1969",
+   "mission": "Apollo 11",
+   "outcome": "success",
+   "sources": [
+    "wiki-apollo-11",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "apollo",
+    "apollo-lm"
+   ]
+  },
+  {
+   "id": "apollo-12-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Apollo 12 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -3.01239,
+   "lon": -23.42157,
+   "type": "landing",
+   "status": "ended",
+   "summary": "Landing place of Apollo 12, a landing within walking distance of the older probe Surveyor 3, in the Ocean of Storms.",
+   "now": "The lower half of the lander and the tools are still there.",
+   "confirmed": "2026-12",
+   "date": "19 November 1969",
+   "mission": "Apollo 12",
+   "outcome": "success",
+   "sources": [
+    "wiki-apollo-12",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "apollo",
+    "apollo-lm"
+   ]
+  },
+  {
+   "id": "apollo-14-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Apollo 14 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -3.6453,
+   "lon": -17.47136,
+   "type": "landing",
+   "status": "ended",
+   "summary": "Landing place of Apollo 14, the landing that carried out what Apollo 13 could not, in the Fra Mauro hills.",
+   "now": "The lower half of the lander and the tools are still there.",
+   "confirmed": "2026-12",
+   "date": "5 February 1971",
+   "mission": "Apollo 14",
+   "outcome": "success",
+   "sources": [
+    "wiki-apollo-14",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "apollo",
+    "apollo-lm"
+   ]
+  },
+  {
+   "id": "apollo-15-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Apollo 15 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 26.1322,
+   "lon": 3.6339,
+   "type": "landing",
+   "status": "ended",
+   "summary": "Landing place of Apollo 15, the first landing with a car, at the Hadley Rille below the Apennine mountains.",
+   "now": "The lower half of the lander and the tools are still there. The Moon car is there too.",
+   "confirmed": "2026-12",
+   "date": "30 July 1971",
+   "mission": "Apollo 15",
+   "outcome": "success",
+   "sources": [
+    "wiki-apollo-15",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "apollo",
+    "apollo-lm",
+    "apollo-lrv"
+   ]
+  },
+  {
+   "id": "apollo-16-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Apollo 16 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -8.97301,
+   "lon": 15.50019,
+   "type": "landing",
+   "status": "ended",
+   "summary": "Landing place of Apollo 16, the only crewed landing in the bright highlands, in the Descartes Highlands.",
+   "now": "The lower half of the lander and the tools are still there. The Moon car is there too.",
+   "confirmed": "2026-12",
+   "date": "21 April 1972",
+   "mission": "Apollo 16",
+   "outcome": "success",
+   "sources": [
+    "wiki-apollo-16",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "apollo",
+    "apollo-lm",
+    "apollo-lrv"
+   ]
+  },
+  {
+   "id": "apollo-17-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Apollo 17 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 20.1908,
+   "lon": 30.7717,
+   "type": "landing",
+   "status": "ended",
+   "summary": "Landing place of Apollo 17, the last people on the Moon so far, in the valley of Taurus-Littrow.",
+   "now": "The lower half of the lander and the tools are still there. The Moon car is there too.",
+   "confirmed": "2026-12",
+   "date": "11 December 1972",
+   "mission": "Apollo 17",
+   "outcome": "success",
+   "sources": [
+    "wiki-apollo-17",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "apollo",
+    "apollo-lm",
+    "apollo-lrv"
+   ]
+  },
+  {
+   "id": "luna-9-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Luna 9 landing site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 7.08,
+   "lon": -64.37,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The first soft landing on another world. The small Soviet capsule sent the first pictures from the surface of the Moon.",
+   "now": "It sent signals until 6 February 1966. The exact spot was never certain: a study of January 2026 proposes 7.03° N, 64.33° W, about 2 km away.",
+   "confirmed": "2026-12",
+   "date": "3 February 1966",
+   "mission": "Luna 9",
+   "outcome": "success",
+   "sources": [
+    "wiki-luna-9",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "surveyor-1-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Surveyor 1 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -2.474,
+   "lon": -43.339,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The first soft landing on the Moon by the United States, made to learn whether the ground would carry a crewed lander.",
+   "now": "Silent since 7 January 1967.",
+   "confirmed": "2026-12",
+   "date": "2 June 1966",
+   "mission": "Surveyor 1",
+   "outcome": "success",
+   "sources": [
+    "wiki-surveyor-1",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "luna-13-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Luna 13 landing site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 18.87,
+   "lon": -62.05,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The second Soviet soft landing. It pressed a rod into the ground to measure how firm it is.",
+   "now": "Silent since 28 December 1966.",
+   "confirmed": "2026-12",
+   "date": "24 December 1966",
+   "mission": "Luna 13",
+   "outcome": "success",
+   "sources": [
+    "wiki-luna-13",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "surveyor-3-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Surveyor 3 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -3.01612,
+   "lon": -23.41791,
+   "type": "landing",
+   "status": "ended",
+   "summary": "An American probe that dug small trenches. The crew of Apollo 12 walked over to it in 1969 and brought parts of it home.",
+   "now": "Silent since 3 May 1967.",
+   "confirmed": "2026-12",
+   "date": "20 April 1967",
+   "mission": "Surveyor 3",
+   "outcome": "success",
+   "sources": [
+    "wiki-surveyor-3",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "surveyor-5-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Surveyor 5 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 1.461,
+   "lon": 23.195,
+   "type": "landing",
+   "status": "ended",
+   "summary": "An American probe that measured what the soil of the Sea of Tranquility is made of, near the later landing place of Apollo 11.",
+   "now": "Silent since 17 December 1967. The page of the mission gives 1.41° N, 23.18° E; the list of objects on the Moon is newer and is used here.",
+   "confirmed": "2026-12",
+   "date": "11 September 1967",
+   "mission": "Surveyor 5",
+   "outcome": "success",
+   "sources": [
+    "wiki-surveyor-5",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "surveyor-6-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Surveyor 6 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 0.4743,
+   "lon": -1.4275,
+   "type": "landing",
+   "status": "ended",
+   "summary": "An American probe that fired its engines again a week after landing and moved 2.5 m to the side: the first take-off from the Moon.",
+   "now": "Silent since 14 December 1967.",
+   "confirmed": "2026-12",
+   "date": "10 November 1967",
+   "mission": "Surveyor 6",
+   "outcome": "success",
+   "sources": [
+    "wiki-surveyor-6",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "surveyor-7-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Surveyor 7 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -40.981,
+   "lon": -11.51277,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The last Surveyor, sent to the rough ground beside the crater Tycho, far south of the others.",
+   "now": "Silent since 21 February 1968.",
+   "confirmed": "2026-12",
+   "date": "10 January 1968",
+   "mission": "Surveyor 7",
+   "outcome": "success",
+   "sources": [
+    "wiki-surveyor-7",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "luna-16-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Luna 16 landing site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": -0.5137,
+   "lon": 56.3638,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The first robot to bring soil from the Moon to Earth.",
+   "now": "The lower half is still there. The list of objects on the Moon gives the older position 0.68° S, 56.3° E.",
+   "confirmed": "2026-12",
+   "date": "20 September 1970",
+   "mission": "Luna 16",
+   "outcome": "success",
+   "sources": [
+    "wiki-luna-16",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "luna-17-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Luna 17 and Lunokhod 1 landing site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 38.28,
+   "lon": -35.0,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The lander that brought Lunokhod 1, the first rover on another world.",
+   "now": "The rover fell silent on 14 September 1971.",
+   "confirmed": "2026-12",
+   "date": "17 November 1970",
+   "mission": "Luna 17",
+   "outcome": "success",
+   "sources": [
+    "wiki-luna-17",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "luna-20-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Luna 20 landing site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 3.7863,
+   "lon": 56.6242,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The second Soviet robot to bring soil from the Moon to Earth.",
+   "now": "The lower half is still there. The list of objects on the Moon gives the older position 3.57° N, 56.5° E.",
+   "confirmed": "2026-12",
+   "date": "21 February 1972",
+   "mission": "Luna 20",
+   "outcome": "success",
+   "sources": [
+    "wiki-luna-20",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "luna-21-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Luna 21 and Lunokhod 2 landing site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 25.85,
+   "lon": 30.45,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The lander that brought Lunokhod 2, which drove 39 km over the Moon.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "15 January 1973",
+   "mission": "Luna 21",
+   "outcome": "success",
+   "sources": [
+    "wiki-luna-21",
+    "wiki-lunokhod-2",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "luna-23-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Luna 23 landing site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 12.6669,
+   "lon": 62.1511,
+   "type": "landing",
+   "status": "ended",
+   "summary": "A Soviet lander sent to bring soil home. It was damaged when it landed and could not drill.",
+   "now": "Silent since 9 November 1974.",
+   "confirmed": "2026-12",
+   "date": "6 November 1974",
+   "mission": "Luna 23",
+   "outcome": "partial success: damaged in landing, no soil returned",
+   "sources": [
+    "wiki-luna-23",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "luna-24-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Luna 24 landing site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 12.7145,
+   "lon": 62.2097,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The last Soviet lander. It drilled into the ground and brought soil to Earth.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "18 August 1976",
+   "mission": "Luna 24",
+   "outcome": "success",
+   "sources": [
+    "wiki-luna-24",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "change-5-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Chang'e 5 landing site",
+   "owner": "cnsa",
+   "country": "CN",
+   "body": "moon",
+   "lat": 43.0576,
+   "lon": -51.9161,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The first Chinese robot to bring soil from the Moon to Earth.",
+   "now": "The lower half is still there.",
+   "confirmed": "2026-12",
+   "date": "1 December 2020",
+   "mission": "Chang'e 5",
+   "outcome": "success",
+   "sources": [
+    "wiki-change-5",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "change-programme"
+   ]
+  },
+  {
+   "id": "chandrayaan-3-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Chandrayaan-3 landing site",
+   "owner": "isro",
+   "country": "IN",
+   "body": "moon",
+   "lat": -69.373,
+   "lon": 32.319,
+   "type": "landing",
+   "status": "ended",
+   "summary": "India's first landing on the Moon, closer to the south pole than any before it. The rover Pragyan drove about 100 m.",
+   "now": "Lander and rover did not wake after their first lunar night.",
+   "confirmed": "2026-12",
+   "date": "23 August 2023",
+   "mission": "Chandrayaan-3",
+   "outcome": "success",
+   "sources": [
+    "wiki-chandrayaan-3",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "chandrayaan-3",
+    "pragyan"
+   ]
+  },
+  {
+   "id": "slim-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "SLIM landing site",
+   "owner": "jaxa",
+   "country": "JP",
+   "body": "moon",
+   "lat": -13.316,
+   "lon": 25.251,
+   "type": "landing",
+   "status": "ended",
+   "summary": "Japan's first landing on the Moon, made to show that a craft can choose its spot within 100 m.",
+   "now": "Silent since the end of April 2024.",
+   "confirmed": "2026-12",
+   "date": "19 January 2024",
+   "mission": "SLIM",
+   "outcome": "success, but it came to rest on its nose",
+   "sources": [
+    "wiki-smart-lander-for-investigating-moon",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "slim"
+   ]
+  },
+  {
+   "id": "im-1-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "IM-1 Odysseus landing site",
+   "owner": "intuitive-machines",
+   "country": "US",
+   "body": "moon",
+   "lat": -80.13,
+   "lon": 1.44,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The first landing by a private company. The lander tipped over to an angle of about 30 degrees, but its instruments worked and it sent data for a week.",
+   "now": "Silent since 29 February 2024. The list of objects on the Moon prints 84.9° S, 12.9° E; the page of the mission is used here.",
+   "confirmed": "2026-12",
+   "date": "22 February 2024",
+   "mission": "IM-1",
+   "outcome": "partial success: it tipped over",
+   "sources": [
+    "wiki-im-1",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "nova-c",
+    "clps"
+   ]
+  },
+  {
+   "id": "change-6-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Chang'e 6 landing site",
+   "owner": "cnsa",
+   "country": "CN",
+   "body": "moon",
+   "lat": -41.6385,
+   "lon": -153.9852,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The only place on the far side of the Moon from which soil has been brought to Earth.",
+   "now": "The lower half is still there.",
+   "confirmed": "2026-12",
+   "date": "1 June 2024",
+   "mission": "Chang'e 6",
+   "outcome": "success",
+   "sources": [
+    "wiki-change-6",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "change-6",
+    "queqiao-2"
+   ]
+  },
+  {
+   "id": "blue-ghost-m1-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Blue Ghost Mission 1 landing site",
+   "owner": "firefly",
+   "country": "US",
+   "body": "moon",
+   "lat": 18.5623,
+   "lon": 61.8103,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The first fully successful landing by a private company. It worked through one lunar day in the Sea of Crises.",
+   "now": "It stopped as planned after sunset, on 16 March 2025.",
+   "confirmed": "2026-12",
+   "date": "2 March 2025",
+   "mission": "Blue Ghost M1",
+   "outcome": "success",
+   "sources": [
+    "wiki-blue-ghost-mission-1",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "blue-ghost",
+    "clps"
+   ]
+  },
+  {
+   "id": "im-2-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "IM-2 Athena landing site",
+   "owner": "intuitive-machines",
+   "country": "US",
+   "body": "moon",
+   "lat": -84.7906,
+   "lon": 29.1957,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The landing nearest to the south pole so far, on the mountain Mons Mouton. The lander came to rest on its side.",
+   "now": "Silent since 7 March 2025.",
+   "confirmed": "2026-12",
+   "date": "6 March 2025",
+   "mission": "IM-2",
+   "outcome": "failure: it fell on its side",
+   "sources": [
+    "wiki-im-2",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "nova-c",
+    "clps",
+    "mons-mouton-region"
+   ]
+  },
+  {
+   "id": "change-3-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Chang'e 3 landing site",
+   "owner": "cnsa",
+   "country": "CN",
+   "body": "moon",
+   "lat": 44.1214,
+   "lon": -19.5116,
+   "type": "landing",
+   "status": "operating",
+   "summary": "China's first landing on the Moon. It brought the rover Yutu, which stopped moving after a few weeks.",
+   "now": "The lander still answered in checks of 2018, 2020 and 2025. No page confirming it in 2026 was found. The rover has been silent since March 2015.",
+   "confirmed": "2026-12",
+   "date": "14 December 2013",
+   "mission": "Chang'e 3",
+   "outcome": "success",
+   "sources": [
+    "wiki-change-3",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "change-programme"
+   ]
+  },
+  {
+   "id": "change-4-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Chang'e 4 and Yutu-2 landing site",
+   "owner": "cnsa",
+   "country": "CN",
+   "body": "moon",
+   "lat": -45.4561,
+   "lon": 177.5885,
+   "type": "landing",
+   "status": "operating",
+   "summary": "The first landing on the far side of the Moon. Earth never rises here, so all contact goes through a relay craft.",
+   "now": "The lander is still described as working. The rover Yutu-2 has hardly moved since March 2024; sources differ on whether it still works.",
+   "confirmed": "2026-12",
+   "date": "3 January 2019",
+   "mission": "Chang'e 4",
+   "outcome": "success",
+   "sources": [
+    "wiki-change-4",
+    "wiki-yutu-2",
+    "ps-change-4",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "yutu-2",
+    "queqiao-1",
+    "queqiao-2"
+   ],
+   "more": [
+    {
+     "label": "Distance driven by Yutu-2",
+     "value": 1613,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-yutu-2",
+     "note": "To September 2024"
+    }
+   ]
+  },
+  {
+   "id": "luna-2-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Luna 2 impact site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 29.1,
+   "lon": 0.0,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The first object made by people to reach another world.",
+   "now": "A dead relic. The position is only known to within a degree or so.",
+   "confirmed": "2026-12",
+   "date": "13 September 1959",
+   "mission": "Luna 2",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-luna-2",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "ranger-7-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Ranger 7 impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -10.634,
+   "lon": -20.6771,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The first American probe to send close pictures of the Moon, up to the moment it struck.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "31 July 1964",
+   "mission": "Ranger 7",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-ranger-7",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "chandrayaan-2-vikram-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Vikram (Chandrayaan-2) crash site",
+   "owner": "isro",
+   "country": "IN",
+   "body": "moon",
+   "lat": -70.881,
+   "lon": 22.784,
+   "type": "impact",
+   "status": "ended",
+   "summary": "India's first attempt to land. The lander Vikram struck the ground too fast.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "6 September 2019",
+   "mission": "Chandrayaan-2",
+   "outcome": "failure: crashed",
+   "sources": [
+    "wiki-chandrayaan-2",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "chandrayaan-2-orbiter"
+   ]
+  },
+  {
+   "id": "beresheet-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Beresheet crash site",
+   "country": "IL",
+   "body": "moon",
+   "lat": 32.5956,
+   "lon": 19.3496,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The first private attempt to land on the Moon, from Israel. The engine stopped during the descent.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "11 April 2019",
+   "mission": "Beresheet",
+   "outcome": "failure: crashed",
+   "sources": [
+    "wiki-beresheet",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "hakuto-r-m1-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Hakuto-R Mission 1 crash site",
+   "owner": "ispace-japan",
+   "country": "JP",
+   "body": "moon",
+   "lat": 47.581,
+   "lon": 44.094,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The first attempt of the Japanese company ispace. The lander misjudged its height and fell.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "25 April 2023",
+   "mission": "Hakuto-R Mission 1",
+   "outcome": "failure: crashed",
+   "sources": [
+    "wiki-hakuto-r-mission-1",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "hakuto-r"
+   ]
+  },
+  {
+   "id": "luna-25-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Luna 25 crash site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": -57.865,
+   "lon": 61.36,
+   "type": "impact",
+   "status": "ended",
+   "summary": "Russia's first Moon craft since 1976. An engine burn went wrong and it struck the surface.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "19 August 2023",
+   "mission": "Luna 25",
+   "outcome": "failure: crashed",
+   "sources": [
+    "wiki-luna-25",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "hakuto-r-m2-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Resilience (Hakuto-R Mission 2) crash site",
+   "owner": "ispace-japan",
+   "country": "JP",
+   "body": "moon",
+   "lat": 60.4445,
+   "lon": -4.588,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The second attempt of the Japanese company ispace, in the Sea of Cold.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "5 June 2025",
+   "mission": "Hakuto-R Mission 2",
+   "outcome": "failure: crashed",
+   "sources": [
+    "wiki-hakuto-r-mission-2",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "hakuto-r"
+   ]
+  },
+  {
+   "id": "lcross-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "LCROSS impact sites in Cabeus",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -84.678,
+   "lon": -48.6926,
+   "type": "impact",
+   "status": "ended",
+   "summary": "An empty rocket stage was thrown into a crater that never sees the Sun. The cloud it raised contained water.",
+   "now": "The position is that of the rocket stage. The small craft behind it struck six minutes later at 84.729° S, 49.36° W.",
+   "confirmed": "2026-12",
+   "date": "9 October 2009",
+   "mission": "LCROSS",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-lcross",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "falcon-9-stage-2026-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Falcon 9 upper stage impact site",
+   "owner": "spacex",
+   "country": "US",
+   "body": "moon",
+   "lat": 19.4759,
+   "lon": -93.2862,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The upper stage of a Falcon 9 launched in January 2025 drifted until it struck the Moon.",
+   "now": "LRO has photographed the fresh crater.",
+   "confirmed": "2026-12",
+   "date": "5 August 2026",
+   "mission": "Falcon 9 upper stage (2025-010D)",
+   "outcome": "unplanned impact",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon",
+    "ps-f9-crater"
+   ],
+   "links": [
+    "falcon-9",
+    "lro"
+   ],
+   "more": [
+    {
+     "label": "Width of the crater",
+     "value": 18,
+     "unit": "m",
+     "basis": "published",
+     "source": "ps-f9-crater",
+     "note": "About 60 ft; less than 3 m deep"
+    }
+   ]
+  },
+  {
+   "id": "ranger-4-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Ranger 4 impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -15.5,
+   "lon": -130.7,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The first American object on the Moon and the first of all on its far side.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "26 April 1962",
+   "mission": "Ranger 4",
+   "outcome": "failure: struck the far side while silent",
+   "sources": [
+    "wiki-ranger-4",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "ranger-6-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Ranger 6 impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 9.358,
+   "lon": 21.48,
+   "type": "impact",
+   "status": "ended",
+   "summary": "An American probe that struck where it should, but sent no pictures.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "2 February 1964",
+   "mission": "Ranger 6",
+   "outcome": "failure: the cameras did not work",
+   "sources": [
+    "wiki-ranger-6",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "ranger-8-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Ranger 8 impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 2.6377,
+   "lon": 24.7881,
+   "type": "impact",
+   "status": "ended",
+   "summary": "An American probe that photographed the Sea of Tranquility before striking it.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "20 February 1965",
+   "mission": "Ranger 8",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-ranger-8",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "ranger-9-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Ranger 9 impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -12.828,
+   "lon": -2.387,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The last Ranger, sent into the crater Alphonsus.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "24 March 1965",
+   "mission": "Ranger 9",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-ranger-9",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "luna-5-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Luna 5 crash site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 8,
+   "lon": -23,
+   "type": "impact",
+   "status": "ended",
+   "summary": "An early Soviet attempt at a soft landing.",
+   "now": "The position is known only roughly.",
+   "confirmed": "2026-12",
+   "date": "12 May 1965",
+   "mission": "Luna 5",
+   "outcome": "failure: crashed",
+   "sources": [
+    "wiki-luna-5",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "luna-7-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Luna 7 crash site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 9.8,
+   "lon": -47.8,
+   "type": "impact",
+   "status": "ended",
+   "summary": "An early Soviet attempt at a soft landing.",
+   "now": "The position is known only roughly.",
+   "confirmed": "2026-12",
+   "date": "7 October 1965",
+   "mission": "Luna 7",
+   "outcome": "failure: crashed",
+   "sources": [
+    "wiki-luna-7",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "luna-8-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Luna 8 crash site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 9.1,
+   "lon": -63.3,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The last Soviet attempt before Luna 9 succeeded.",
+   "now": "The position is known only roughly.",
+   "confirmed": "2026-12",
+   "date": "6 December 1965",
+   "mission": "Luna 8",
+   "outcome": "failure: crashed",
+   "sources": [
+    "wiki-luna-8",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "surveyor-2-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Surveyor 2 crash site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -4.0,
+   "lon": -11.0,
+   "type": "impact",
+   "status": "ended",
+   "summary": "An American lander that began to tumble on the way.",
+   "now": "The position is uncertain: the page of the mission gives 4.0° S, 11.0° W, the list of objects on the Moon 5.5° N, 12° W.",
+   "confirmed": "2026-12",
+   "date": "23 September 1966",
+   "mission": "Surveyor 2",
+   "outcome": "failure: crashed",
+   "sources": [
+    "wiki-surveyor-2",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "surveyor-4-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Surveyor 4 crash site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 0.45,
+   "lon": -1.39,
+   "type": "impact",
+   "status": "ended",
+   "summary": "An American lander that fell silent two and a half minutes before it should have touched down.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "17 July 1967",
+   "mission": "Surveyor 4",
+   "outcome": "failure: contact lost just before landing",
+   "sources": [
+    "wiki-surveyor-4",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "luna-15-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Luna 15 crash site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 17,
+   "lon": 60,
+   "type": "impact",
+   "status": "ended",
+   "summary": "A Soviet robot that was to bring soil home. It crashed while the crew of Apollo 11 was on the Moon.",
+   "now": "The position is known only roughly.",
+   "confirmed": "2026-12",
+   "date": "21 July 1969",
+   "mission": "Luna 15",
+   "outcome": "failure: crashed",
+   "sources": [
+    "wiki-luna-15",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "luna-18-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Luna 18 crash site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "moon",
+   "lat": 3.57,
+   "lon": 56.5,
+   "type": "impact",
+   "status": "ended",
+   "summary": "A Soviet robot that was to bring soil home.",
+   "now": "The position is known only roughly.",
+   "confirmed": "2026-12",
+   "date": "11 September 1971",
+   "mission": "Luna 18",
+   "outcome": "failure: contact lost at landing",
+   "sources": [
+    "wiki-luna-18",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "lunar-prospector-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Lunar Prospector impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -87.7,
+   "lon": 42.35,
+   "type": "impact",
+   "status": "ended",
+   "summary": "An American orbiter that found signs of ice at the poles. It was crashed near the south pole.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "31 July 1999",
+   "mission": "Lunar Prospector",
+   "outcome": "impact at the end of the mission",
+   "sources": [
+    "wiki-lunar-prospector",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "smart-1-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "SMART-1 impact site",
+   "owner": "esa",
+   "country": "ESA",
+   "body": "moon",
+   "lat": -34.262,
+   "lon": -46.193,
+   "type": "impact",
+   "status": "ended",
+   "summary": "Europe's first craft at the Moon. It had travelled there on an electric engine.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "3 September 2006",
+   "mission": "SMART-1",
+   "outcome": "impact at the end of the mission",
+   "sources": [
+    "wiki-smart-1",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "moon-impact-probe-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Moon Impact Probe site",
+   "owner": "isro",
+   "country": "IN",
+   "body": "moon",
+   "lat": -89.76,
+   "lon": -39.4,
+   "type": "impact",
+   "status": "ended",
+   "summary": "India's first object on the Moon, dropped from the orbiter Chandrayaan-1 near the south pole.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "14 November 2008",
+   "mission": "Chandrayaan-1",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-moon-impact-probe",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "change-1-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Chang'e 1 impact site",
+   "owner": "cnsa",
+   "country": "CN",
+   "body": "moon",
+   "lat": -1.5,
+   "lon": 52.36,
+   "type": "impact",
+   "status": "ended",
+   "summary": "China's first Moon orbiter.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "1 March 2009",
+   "mission": "Chang'e 1",
+   "outcome": "impact at the end of the mission",
+   "sources": [
+    "wiki-change-1",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "kaguya-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Kaguya (SELENE) impact site",
+   "owner": "jaxa",
+   "country": "JP",
+   "body": "moon",
+   "lat": -65.5,
+   "lon": 80.4,
+   "type": "impact",
+   "status": "ended",
+   "summary": "A large Japanese orbiter that mapped the Moon.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "10 June 2009",
+   "mission": "Kaguya",
+   "outcome": "impact at the end of the mission",
+   "sources": [
+    "wiki-selene",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "grail-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "GRAIL impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 75.62,
+   "lon": -26.63,
+   "type": "impact",
+   "status": "ended",
+   "summary": "Two American craft that measured the pull of the Moon together and were crashed into a mountain.",
+   "now": "The page of the mission gives the longitudes as 33° E, which looks like a printing error for 333° E; the list of objects on the Moon is used here.",
+   "confirmed": "2026-12",
+   "date": "17 December 2012",
+   "mission": "GRAIL",
+   "outcome": "impact at the end of the mission",
+   "sources": [
+    "wiki-grail",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "ladee-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "LADEE impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 10.8,
+   "lon": -91.6,
+   "type": "impact",
+   "status": "ended",
+   "summary": "An American orbiter that studied the very thin gas and dust around the Moon.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "18 April 2014",
+   "mission": "LADEE",
+   "outcome": "impact at the end of the mission",
+   "sources": [
+    "wiki-ladee",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "longjiang-2-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Longjiang-2 impact site",
+   "owner": "cnsa",
+   "country": "CN",
+   "body": "moon",
+   "lat": 16.6956,
+   "lon": 159.517,
+   "type": "impact",
+   "status": "ended",
+   "summary": "A small Chinese satellite that had come along with the relay craft Queqiao.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "31 July 2019",
+   "mission": "Longjiang-2",
+   "outcome": "impact at the end of the mission",
+   "sources": [
+    "wiki-change-4",
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "queqiao-1"
+   ]
+  },
+  {
+   "id": "hiten-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Hiten impact site",
+   "owner": "jaxa",
+   "country": "JP",
+   "body": "moon",
+   "lat": -34.3,
+   "lon": 55.6,
+   "type": "impact",
+   "status": "ended",
+   "summary": "Japan's first craft at the Moon.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "1993",
+   "mission": "Hiten",
+   "outcome": "impact at the end of the mission",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "okina-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Okina impact site",
+   "owner": "jaxa",
+   "country": "JP",
+   "body": "moon",
+   "lat": 28.213,
+   "lon": -159.033,
+   "type": "impact",
+   "status": "ended",
+   "summary": "A small relay satellite of the orbiter Kaguya, on the far side.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "2009",
+   "mission": "Kaguya",
+   "outcome": "impact at the end of the mission",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "change-5-t1-stage-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Chang'e 5-T1 rocket stage impact site",
+   "country": "CN",
+   "body": "moon",
+   "lat": 5.226,
+   "lon": -125.514,
+   "type": "impact",
+   "status": "ended",
+   "summary": "A Chinese rocket stage that drifted for years and struck the far side.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "2022",
+   "mission": "Chang'e 5-T1 third stage",
+   "outcome": "unplanned impact",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ]
+  },
+  {
+   "id": "apollo-13-stage-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Apollo 13 rocket stage impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -2.75,
+   "lon": -27.86,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The empty third stage of the Saturn V was steered into the Moon. The shock was a test for the seismometers left by earlier crews.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "1970",
+   "mission": "Apollo 13 S-IVB",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "saturn-v",
+    "apollo"
+   ],
+   "more": [
+    {
+     "label": "Mass",
+     "value": 13454,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-list-of-artificial-objects-on-the-moon"
+    }
+   ]
+  },
+  {
+   "id": "apollo-14-stage-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Apollo 14 rocket stage impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -8.09,
+   "lon": -26.02,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The empty third stage of the Saturn V was steered into the Moon. The shock was a test for the seismometers left by earlier crews.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "1971",
+   "mission": "Apollo 14 S-IVB",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "saturn-v",
+    "apollo"
+   ],
+   "more": [
+    {
+     "label": "Mass",
+     "value": 14016,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-list-of-artificial-objects-on-the-moon"
+    }
+   ]
+  },
+  {
+   "id": "apollo-15-stage-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Apollo 15 rocket stage impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -1.51,
+   "lon": -11.81,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The empty third stage of the Saturn V was steered into the Moon. The shock was a test for the seismometers left by earlier crews.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "1971",
+   "mission": "Apollo 15 S-IVB",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "saturn-v",
+    "apollo"
+   ],
+   "more": [
+    {
+     "label": "Mass",
+     "value": 14036,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-list-of-artificial-objects-on-the-moon"
+    }
+   ]
+  },
+  {
+   "id": "apollo-16-stage-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Apollo 16 rocket stage impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 1.921,
+   "lon": -24.623,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The empty third stage of the Saturn V was steered into the Moon. The shock was a test for the seismometers left by earlier crews.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "1972",
+   "mission": "Apollo 16 S-IVB",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "saturn-v",
+    "apollo"
+   ],
+   "more": [
+    {
+     "label": "Mass",
+     "value": 14002,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-list-of-artificial-objects-on-the-moon"
+    }
+   ]
+  },
+  {
+   "id": "apollo-17-stage-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Apollo 17 rocket stage impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -4.21,
+   "lon": -12.31,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The empty third stage of the Saturn V was steered into the Moon. The shock was a test for the seismometers left by earlier crews.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "1972",
+   "mission": "Apollo 17 S-IVB",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "saturn-v",
+    "apollo"
+   ],
+   "more": [
+    {
+     "label": "Mass",
+     "value": 13960,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-list-of-artificial-objects-on-the-moon"
+    }
+   ]
+  },
+  {
+   "id": "apollo-12-ascent-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Apollo 12 ascent stage impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -3.94,
+   "lon": -21.2,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The upper half of the lander Intrepid fell here after it had brought the crew back to their ship.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "1969",
+   "mission": "Apollo 12, Intrepid",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "apollo-lm"
+   ]
+  },
+  {
+   "id": "apollo-14-ascent-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Apollo 14 ascent stage impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -3.42,
+   "lon": -19.67,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The upper half of the lander Antares fell here after it had brought the crew back to their ship.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "1971",
+   "mission": "Apollo 14, Antares",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "apollo-lm"
+   ]
+  },
+  {
+   "id": "apollo-15-ascent-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Apollo 15 ascent stage impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 26.36,
+   "lon": 0.25,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The upper half of the lander Falcon fell here after it had brought the crew back to their ship.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "1971",
+   "mission": "Apollo 15, Falcon",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "apollo-lm"
+   ]
+  },
+  {
+   "id": "apollo-17-ascent-site",
+   "kind": "place",
+   "tier": "B",
+   "name": "Apollo 17 ascent stage impact site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": 19.96,
+   "lon": 30.5,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The upper half of the lander Challenger fell here after it had brought the crew back to their ship.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "1972",
+   "mission": "Apollo 17, Challenger",
+   "outcome": "impact, as planned",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-the-moon"
+   ],
+   "links": [
+    "apollo-lm"
+   ]
+  },
+  {
+   "id": "peak-near-cabeus-b",
+   "kind": "place",
+   "tier": "A",
+   "name": "Peak near Cabeus B (Artemis candidate region)",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -83.6378,
+   "lon": -68.7418,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "A peak near the crater Cabeus, in whose shadowed floor LCROSS found water. One of the nine regions near the south pole from which NASA will choose the first Artemis landing place.",
+   "now": "Not chosen yet. The first landing is now planned for Artemis IV in early 2028; Artemis III has become a test in Earth orbit.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-regions-2024",
+    "nasa-svs-regions",
+    "usgs-artemis-grids",
+    "wiki-artemis-program"
+   ],
+   "links": [
+    "artemis",
+    "moon-base"
+   ],
+   "more": [
+    {
+     "label": "How the position was found",
+     "value": "middle of a map sheet 20 km wide",
+     "unit": "",
+     "basis": "estimate",
+     "source": "usgs-artemis-grids",
+     "note": "NASA names the regions but gives no co-ordinates on the pages that were read. This is the middle of the navigation grid the US Geological Survey made for the region."
+    }
+   ]
+  },
+  {
+   "id": "haworth-region",
+   "kind": "place",
+   "tier": "A",
+   "name": "Haworth (Artemis candidate region)",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -86.7644,
+   "lon": -22.7667,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "High ground beside the crater Haworth, whose floor never sees the Sun. One of the nine regions near the south pole from which NASA will choose the first Artemis landing place.",
+   "now": "Not chosen yet. The first landing is now planned for Artemis IV in early 2028; Artemis III has become a test in Earth orbit.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-regions-2024",
+    "nasa-svs-regions",
+    "usgs-artemis-grids",
+    "wiki-artemis-program"
+   ],
+   "links": [
+    "artemis",
+    "moon-base"
+   ],
+   "more": [
+    {
+     "label": "How the position was found",
+     "value": "middle of a map sheet 29.7 km wide",
+     "unit": "",
+     "basis": "estimate",
+     "source": "usgs-artemis-grids",
+     "note": "NASA names the regions but gives no co-ordinates on the pages that were read. This is the middle of the navigation grid the US Geological Survey made for the region."
+    }
+   ]
+  },
+  {
+   "id": "malapert-massif",
+   "kind": "place",
+   "tier": "A",
+   "name": "Malapert Massif (Artemis candidate region)",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -85.9938,
+   "lon": -0.2372,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "A high ridge from whose peak both the Earth and the crater Shackleton at the pole can be seen. One of the nine regions near the south pole from which NASA will choose the first Artemis landing place.",
+   "now": "Not chosen yet. The first landing is now planned for Artemis IV in early 2028; Artemis III has become a test in Earth orbit.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-regions-2024",
+    "nasa-svs-regions",
+    "usgs-artemis-grids",
+    "wiki-artemis-program"
+   ],
+   "links": [
+    "artemis",
+    "moon-base"
+   ],
+   "more": [
+    {
+     "label": "How the position was found",
+     "value": "middle of a map sheet 21 km wide",
+     "unit": "",
+     "basis": "estimate",
+     "source": "usgs-artemis-grids",
+     "note": "NASA names the regions but gives no co-ordinates on the pages that were read. This is the middle of the navigation grid the US Geological Survey made for the region."
+    }
+   ]
+  },
+  {
+   "id": "mons-mouton-plateau",
+   "kind": "place",
+   "tier": "A",
+   "name": "Mons Mouton Plateau (Artemis candidate region)",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -84.279,
+   "lon": 29.918,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "The flat top of the mountain Mons Mouton. One of the nine regions near the south pole from which NASA will choose the first Artemis landing place.",
+   "now": "Not chosen yet. The first landing is now planned for Artemis IV in early 2028; Artemis III has become a test in Earth orbit.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-regions-2024",
+    "nasa-svs-regions",
+    "lunar-lookout",
+    "wiki-artemis-program"
+   ],
+   "links": [
+    "artemis",
+    "moon-base"
+   ],
+   "more": [
+    {
+     "label": "How the position was found",
+     "value": "a point digitised by others",
+     "unit": "",
+     "basis": "estimate",
+     "source": "lunar-lookout",
+     "note": "NASA gives no co-ordinates on the pages that were read, and the survey's grid could not be opened. The point comes from a public project that traced NASA's map; for other regions it agrees with the grids to within about 4 km."
+    }
+   ]
+  },
+  {
+   "id": "mons-mouton-region",
+   "kind": "place",
+   "tier": "A",
+   "name": "Mons Mouton (Artemis candidate region)",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -85.4257,
+   "lon": 31.7544,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "The slopes of the broad mountain Mons Mouton. The lander Athena (IM-2) fell over close by. One of the nine regions near the south pole from which NASA will choose the first Artemis landing place.",
+   "now": "Not chosen yet. The first landing is now planned for Artemis IV in early 2028; Artemis III has become a test in Earth orbit.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-regions-2024",
+    "nasa-svs-regions",
+    "usgs-artemis-grids",
+    "wiki-artemis-program"
+   ],
+   "links": [
+    "artemis",
+    "moon-base"
+   ],
+   "more": [
+    {
+     "label": "How the position was found",
+     "value": "middle of a map sheet 16 km wide",
+     "unit": "",
+     "basis": "estimate",
+     "source": "usgs-artemis-grids",
+     "note": "NASA names the regions but gives no co-ordinates on the pages that were read. This is the middle of the navigation grid the US Geological Survey made for the region."
+    }
+   ]
+  },
+  {
+   "id": "nobile-rim-1",
+   "kind": "place",
+   "tier": "A",
+   "name": "Nobile Rim 1 (Artemis candidate region)",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -85.4364,
+   "lon": 37.3528,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "Part of the rim of the crater Nobile. One of the nine regions near the south pole from which NASA will choose the first Artemis landing place.",
+   "now": "Not chosen yet. The first landing is now planned for Artemis IV in early 2028; Artemis III has become a test in Earth orbit.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-regions-2024",
+    "nasa-svs-regions",
+    "usgs-artemis-grids",
+    "wiki-artemis-program"
+   ],
+   "links": [
+    "artemis",
+    "moon-base"
+   ],
+   "more": [
+    {
+     "label": "How the position was found",
+     "value": "middle of a map sheet 20 km wide",
+     "unit": "",
+     "basis": "estimate",
+     "source": "usgs-artemis-grids",
+     "note": "NASA names the regions but gives no co-ordinates on the pages that were read. This is the middle of the navigation grid the US Geological Survey made for the region."
+    }
+   ]
+  },
+  {
+   "id": "nobile-rim-2",
+   "kind": "place",
+   "tier": "A",
+   "name": "Nobile Rim 2 (Artemis candidate region)",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -83.9548,
+   "lon": 58.8288,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "Another part of the rim of the crater Nobile. One of the nine regions near the south pole from which NASA will choose the first Artemis landing place.",
+   "now": "Not chosen yet. The first landing is now planned for Artemis IV in early 2028; Artemis III has become a test in Earth orbit.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-regions-2024",
+    "nasa-svs-regions",
+    "usgs-artemis-grids",
+    "wiki-artemis-program"
+   ],
+   "links": [
+    "artemis",
+    "moon-base"
+   ],
+   "more": [
+    {
+     "label": "How the position was found",
+     "value": "middle of a map sheet 20 km wide",
+     "unit": "",
+     "basis": "estimate",
+     "source": "usgs-artemis-grids",
+     "note": "NASA names the regions but gives no co-ordinates on the pages that were read. This is the middle of the navigation grid the US Geological Survey made for the region."
+    }
+   ]
+  },
+  {
+   "id": "de-gerlache-rim-2",
+   "kind": "place",
+   "tier": "A",
+   "name": "de Gerlache Rim 2 (Artemis candidate region)",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -88.2297,
+   "lon": -64.5874,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "The rim of the crater de Gerlache, very close to the south pole. One of the nine regions near the south pole from which NASA will choose the first Artemis landing place.",
+   "now": "Not chosen yet. The first landing is now planned for Artemis IV in early 2028; Artemis III has become a test in Earth orbit.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-regions-2024",
+    "nasa-svs-regions",
+    "usgs-artemis-grids",
+    "wiki-artemis-program"
+   ],
+   "links": [
+    "artemis",
+    "moon-base"
+   ],
+   "more": [
+    {
+     "label": "How the position was found",
+     "value": "middle of a map sheet 20 km wide",
+     "unit": "",
+     "basis": "estimate",
+     "source": "usgs-artemis-grids",
+     "note": "NASA names the regions but gives no co-ordinates on the pages that were read. This is the middle of the navigation grid the US Geological Survey made for the region."
+    }
+   ]
+  },
+  {
+   "id": "slater-plain",
+   "kind": "place",
+   "tier": "A",
+   "name": "Slater Plain (Artemis candidate region)",
+   "owner": "nasa",
+   "country": "US",
+   "body": "moon",
+   "lat": -87.1632,
+   "lon": 125.5299,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "A plain near the crater Slater, on the side of the pole turned away from Earth. One of the nine regions near the south pole from which NASA will choose the first Artemis landing place.",
+   "now": "Not chosen yet. The first landing is now planned for Artemis IV in early 2028; Artemis III has become a test in Earth orbit.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-regions-2024",
+    "nasa-svs-regions",
+    "usgs-artemis-grids",
+    "wiki-artemis-program"
+   ],
+   "links": [
+    "artemis",
+    "moon-base"
+   ],
+   "more": [
+    {
+     "label": "How the position was found",
+     "value": "middle of a map sheet 20 km wide",
+     "unit": "",
+     "basis": "estimate",
+     "source": "usgs-artemis-grids",
+     "note": "NASA names the regions but gives no co-ordinates on the pages that were read. This is the middle of the navigation grid the US Geological Survey made for the region."
+    }
+   ]
+  },
+  {
+   "id": "change-7-target",
+   "kind": "place",
+   "tier": "A",
+   "name": "Chang'e 7 landing target",
+   "owner": "cnsa",
+   "country": "CN",
+   "body": "moon",
+   "lat": -88.8,
+   "lon": 123.4,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "A sunlit peak beside the crater Shackleton, almost at the south pole. China wants to look for ice in the shadows near it.",
+   "now": "The launch has moved to 2027.",
+   "confirmed": "2026-12",
+   "mission": "Chang'e 7",
+   "sources": [
+    "wiki-change-7"
+   ],
+   "links": [
+    "change-7",
+    "change-programme"
+   ],
+   "more": [
+    {
+     "label": "Accuracy",
+     "value": "rounded to a tenth of a degree, about 3 km",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-change-7"
+    }
+   ]
+  },
+  {
+   "id": "change-8-target",
+   "kind": "place",
+   "tier": "A",
+   "name": "Chang'e 8 landing target",
+   "owner": "cnsa",
+   "country": "CN",
+   "body": "moon",
+   "lat": -84.6,
+   "lon": 31.0,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "A plateau near the mountain Mons Mouton (Leibnitz Beta), where China wants to test building with lunar soil.",
+   "now": "Reported in April 2025 as the favoured area. The launch is planned for 2028 or 2029.",
+   "confirmed": "2026-12",
+   "mission": "Chang'e 8",
+   "sources": [
+    "wiki-change-8",
+    "wiki-mons-mouton"
+   ],
+   "links": [
+    "change-programme",
+    "ilrs"
+   ],
+   "more": [
+    {
+     "label": "Accuracy",
+     "value": "centre of a mountain about 100 km wide",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-mons-mouton",
+     "note": "No page gives a narrower target."
+    }
+   ]
+  },
+  {
+   "id": "rimae-bode",
+   "kind": "place",
+   "tier": "A",
+   "name": "Rimae Bode (proposed Chinese crewed landing area)",
+   "owner": "cmsa",
+   "country": "CN",
+   "body": "moon",
+   "lat": 9.54,
+   "lon": -3.22,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "Old volcanic channels and dark ash near the middle of the side facing Earth. Chinese scientists proposed it in March 2026 for the first Chinese crewed landing.",
+   "now": "A proposal with four possible spots, not an official choice.",
+   "confirmed": "2026-12",
+   "sources": [
+    "iau-rimae-bode",
+    "register-rimae-bode",
+    "space-rimae-bode"
+   ],
+   "links": [
+    "china-crewed-moon",
+    "lanyue"
+   ],
+   "more": [
+    {
+     "label": "Position",
+     "value": "centre of the whole system of channels, 233 km long",
+     "unit": "",
+     "basis": "published",
+     "source": "iau-rimae-bode",
+     "note": "The co-ordinates of the four proposed spots were not found on an open page."
+    }
+   ]
+  },
+  {
+   "id": "viking-1-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Viking 1 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "mars",
+   "lat": 22.697,
+   "lon": -48.222,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The first lander to work on Mars for a long time: more than six years.",
+   "now": "Silent since 11 November 1982.",
+   "confirmed": "2026-12",
+   "date": "20 July 1976",
+   "mission": "Viking 1",
+   "outcome": "success",
+   "sources": [
+    "wiki-viking-1",
+    "wiki-list-of-artificial-objects-on-mars"
+   ],
+   "links": [
+    "viking"
+   ]
+  },
+  {
+   "id": "viking-2-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Viking 2 landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "mars",
+   "lat": 48.269,
+   "lon": 134.01,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The twin of Viking 1, further north, where it saw frost in winter.",
+   "now": "Silent since April 1980.",
+   "confirmed": "2026-12",
+   "date": "3 September 1976",
+   "mission": "Viking 2",
+   "outcome": "success",
+   "sources": [
+    "wiki-viking-2",
+    "wiki-list-of-artificial-objects-on-mars"
+   ],
+   "links": [
+    "viking"
+   ]
+  },
+  {
+   "id": "mars-pathfinder-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Mars Pathfinder landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "mars",
+   "lat": 19.097222,
+   "lon": -33.253889,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The lander that rolled to a stop inside airbags and released Sojourner, the first rover on Mars.",
+   "now": "Silent since 27 September 1997. The list of objects on Mars prints 19.33° N, 33.55° W; the page of the mission is used here.",
+   "confirmed": "2026-12",
+   "date": "4 July 1997",
+   "mission": "Mars Pathfinder",
+   "outcome": "success",
+   "sources": [
+    "wiki-mars-pathfinder",
+    "wiki-list-of-artificial-objects-on-mars"
+   ],
+   "links": [
+    "sojourner"
+   ]
+  },
+  {
+   "id": "spirit-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Spirit landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "mars",
+   "lat": -14.5684,
+   "lon": 175.472636,
+   "type": "landing",
+   "status": "ended",
+   "summary": "Landing place of the rover Spirit in the crater Gusev. It was built for 90 days and worked for six years.",
+   "now": "Silent since 22 March 2010.",
+   "confirmed": "2026-12",
+   "date": "4 January 2004",
+   "mission": "Mars Exploration Rover A",
+   "outcome": "success",
+   "sources": [
+    "wiki-spirit-rover",
+    "wiki-list-of-artificial-objects-on-mars"
+   ]
+  },
+  {
+   "id": "opportunity-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Opportunity landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "mars",
+   "lat": -1.9462,
+   "lon": -5.5266,
+   "type": "landing",
+   "status": "ended",
+   "summary": "Landing place of the rover Opportunity. It drove 45.16 km in fourteen years.",
+   "now": "Silent since 10 June 2018, when a dust storm covered its panels.",
+   "confirmed": "2026-12",
+   "date": "25 January 2004",
+   "mission": "Mars Exploration Rover B",
+   "outcome": "success",
+   "sources": [
+    "wiki-opportunity-rover",
+    "wiki-list-of-artificial-objects-on-mars"
+   ],
+   "links": [
+    "opportunity"
+   ]
+  },
+  {
+   "id": "phoenix-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Phoenix landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "mars",
+   "lat": 68.2188,
+   "lon": -125.7492,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The most northern landing on Mars. The lander dug up ice.",
+   "now": "Silent since 2 November 2008.",
+   "confirmed": "2026-12",
+   "date": "25 May 2008",
+   "mission": "Phoenix",
+   "outcome": "success",
+   "sources": [
+    "wiki-phoenix-spacecraft",
+    "wiki-list-of-artificial-objects-on-mars"
+   ],
+   "links": [
+    "phoenix"
+   ]
+  },
+  {
+   "id": "insight-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "InSight landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "mars",
+   "lat": 4.5024,
+   "lon": 135.6234,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The lander that listened to the quakes of Mars.",
+   "now": "Silent since 15 December 2022, when dust had covered its panels.",
+   "confirmed": "2026-12",
+   "date": "26 November 2018",
+   "mission": "InSight",
+   "outcome": "success",
+   "sources": [
+    "wiki-insight",
+    "wiki-list-of-artificial-objects-on-mars"
+   ],
+   "links": [
+    "insight"
+   ]
+  },
+  {
+   "id": "zhurong-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Tianwen-1 lander and Zhurong landing site",
+   "owner": "cnsa",
+   "country": "CN",
+   "body": "mars",
+   "lat": 25.102,
+   "lon": 109.914,
+   "type": "landing",
+   "status": "ended",
+   "summary": "China's first landing on Mars, with the rover Zhurong, which drove 1.9 km.",
+   "now": "The rover went to sleep on 18 May 2022 and did not wake.",
+   "confirmed": "2026-12",
+   "date": "14 May 2021",
+   "mission": "Tianwen-1",
+   "outcome": "success",
+   "sources": [
+    "wiki-zhurong-rover",
+    "wiki-tianwen-1",
+    "wiki-list-of-artificial-objects-on-mars"
+   ],
+   "links": [
+    "zhurong",
+    "tianwen-1-lander",
+    "tianwen-1"
+   ]
+  },
+  {
+   "id": "perseverance-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Perseverance landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "mars",
+   "lat": 18.4457,
+   "lon": 77.4508,
+   "type": "landing",
+   "status": "operating",
+   "summary": "Landing place of the rover Perseverance in the crater Jezero, once filled by a lake.",
+   "now": "The rover works and has driven far to the west of this point. On 11 October 2026 it had covered 45.22 km, more than any other vehicle on another world. Its main radio to the orbiters was back in use in December 2026.",
+   "confirmed": "2026-12",
+   "date": "18 February 2021",
+   "mission": "Mars 2020",
+   "outcome": "success",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-mars",
+    "wiki-perseverance-rover",
+    "jpl-perseverance-record",
+    "nasa-perseverance-dec2026"
+   ],
+   "links": [
+    "perseverance",
+    "ingenuity",
+    "jezero"
+   ],
+   "more": [
+    {
+     "label": "Distance driven",
+     "value": 45220,
+     "unit": "m",
+     "basis": "published",
+     "source": "jpl-perseverance-record",
+     "note": "On 11 October 2026"
+    }
+   ]
+  },
+  {
+   "id": "curiosity-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Curiosity landing site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "mars",
+   "lat": -4.5895,
+   "lon": 137.4417,
+   "type": "landing",
+   "status": "operating",
+   "summary": "Landing place of the rover Curiosity in the crater Gale. It has climbed the mountain in the middle of the crater since.",
+   "now": "The rover works; its team planned Martian days 5104 to 5110 in December 2026.",
+   "confirmed": "2026-12",
+   "date": "6 August 2012",
+   "mission": "Mars Science Laboratory",
+   "outcome": "success",
+   "sources": [
+    "wiki-list-of-artificial-objects-on-mars",
+    "wiki-curiosity-rover",
+    "nasa-curiosity-5104"
+   ],
+   "links": [
+    "curiosity"
+   ],
+   "more": [
+    {
+     "label": "Distance driven",
+     "value": 38160,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-curiosity-rover",
+     "note": "On 30 October 2026"
+    }
+   ]
+  },
+  {
+   "id": "mars-2-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Mars 2 crash site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "mars",
+   "lat": -45,
+   "lon": 47,
+   "type": "impact",
+   "status": "ended",
+   "summary": "The first object made by people on Mars.",
+   "now": "The position is an estimate.",
+   "confirmed": "2026-12",
+   "date": "27 November 1971",
+   "mission": "Mars 2",
+   "outcome": "failure: crashed",
+   "sources": [
+    "wiki-mars-2",
+    "wiki-list-of-artificial-objects-on-mars"
+   ]
+  },
+  {
+   "id": "mars-6-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Mars 6 crash site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "mars",
+   "lat": -23.9,
+   "lon": -19.42,
+   "type": "impact",
+   "status": "ended",
+   "summary": "A Soviet lander that sent data during its fall and then fell silent.",
+   "now": "The position is an estimate.",
+   "confirmed": "2026-12",
+   "date": "12 March 1974",
+   "mission": "Mars 6",
+   "outcome": "failure: contact lost at landing",
+   "sources": [
+    "wiki-mars-6",
+    "wiki-list-of-artificial-objects-on-mars"
+   ]
+  },
+  {
+   "id": "mars-polar-lander-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Mars Polar Lander crash site",
+   "owner": "nasa",
+   "country": "US",
+   "body": "mars",
+   "lat": -76,
+   "lon": 165,
+   "type": "impact",
+   "status": "ended",
+   "summary": "An American lander meant for the edge of the southern ice.",
+   "now": "The position is only the expected one.",
+   "confirmed": "2026-12",
+   "date": "3 December 1999",
+   "mission": "Mars Polar Lander",
+   "outcome": "failure: contact lost at landing",
+   "sources": [
+    "wiki-mars-polar-lander",
+    "wiki-list-of-artificial-objects-on-mars"
+   ]
+  },
+  {
+   "id": "schiaparelli-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Schiaparelli crash site",
+   "owner": "esa",
+   "country": "ESA",
+   "body": "mars",
+   "lat": -2.05,
+   "lon": -6.21,
+   "type": "impact",
+   "status": "ended",
+   "summary": "A European test lander. A wrong reading made it switch off its engines too early.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "19 October 2016",
+   "mission": "ExoMars 2016",
+   "outcome": "failure: crashed",
+   "sources": [
+    "wiki-schiaparelli-edm",
+    "wiki-list-of-artificial-objects-on-mars"
+   ],
+   "links": [
+    "tgo"
+   ]
+  },
+  {
+   "id": "mars-3-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Mars 3 landing site",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "mars",
+   "lat": -45.0445,
+   "lon": -157.9807,
+   "type": "landing",
+   "status": "ended",
+   "summary": "The first soft landing on Mars. The signal stopped after 110 seconds.",
+   "now": "A photograph from orbit taken in 2007 may show it.",
+   "confirmed": "2026-12",
+   "date": "2 December 1971",
+   "mission": "Mars 3",
+   "outcome": "partial success: silent after less than two minutes",
+   "sources": [
+    "wiki-mars-3",
+    "wiki-list-of-artificial-objects-on-mars"
+   ]
+  },
+  {
+   "id": "beagle-2-site",
+   "kind": "place",
+   "tier": "A",
+   "name": "Beagle 2 landing site",
+   "country": "GB",
+   "body": "mars",
+   "lat": 11.52879,
+   "lon": 90.43139,
+   "type": "landing",
+   "status": "ended",
+   "summary": "A small British lander. It was thought lost until pictures from orbit showed it on the ground with some of its panels closed.",
+   "now": "Nothing here works any more.",
+   "confirmed": "2026-12",
+   "date": "25 December 2003",
+   "mission": "Mars Express",
+   "outcome": "partial success: it landed but could not unfold",
+   "sources": [
+    "wiki-beagle-2",
+    "wiki-list-of-artificial-objects-on-mars"
+   ],
+   "links": [
+    "mars-express"
+   ]
+  },
+  {
+   "id": "jezero",
+   "kind": "place",
+   "tier": "A",
+   "name": "Jezero crater",
+   "owner": "nasa",
+   "country": "US",
+   "body": "mars",
+   "lat": 18.38,
+   "lon": 77.58,
+   "type": "candidate",
+   "summary": "A crater 45 km wide with the dried delta of a river. The rover Perseverance has collected samples here that wait to be fetched.",
+   "now": "No mission to fetch the samples is under way.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-jezero-crater",
+    "wiki-perseverance-rover"
+   ],
+   "links": [
+    "perseverance",
+    "perseverance-site"
+   ],
+   "more": [
+    {
+     "label": "Position",
+     "value": "centre of the crater",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-jezero-crater"
+    }
+   ]
+  },
+  {
+   "id": "oxia-planum",
+   "kind": "place",
+   "tier": "A",
+   "name": "Oxia Planum",
+   "owner": "esa",
+   "country": "ESA",
+   "body": "mars",
+   "lat": 18.275,
+   "lon": -24.632,
+   "type": "candidate",
+   "status": "planned",
+   "summary": "A plain of old clay, chosen as the landing place of the European rover Rosalind Franklin.",
+   "now": "Launch is planned for 2028.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-oxia-planum",
+    "wiki-rosalind-franklin-rover"
+   ],
+   "links": [
+    "rosalind-franklin",
+    "rosalind-franklin-lander"
+   ],
+   "more": [
+    {
+     "label": "Position",
+     "value": "centre of the landing area",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-oxia-planum"
+    }
+   ]
+  },
+  {
+   "id": "arcadia-planitia",
+   "kind": "place",
+   "tier": "A",
+   "name": "Arcadia Planitia (SpaceX candidate AP-1)",
+   "owner": "spacex",
+   "country": "US",
+   "body": "mars",
+   "lat": 39.8,
+   "lon": -157.9,
+   "type": "candidate",
+   "summary": "A flat northern plain with ice close below the surface. One of the four places a study with SpaceX rated best for the first Starship landings.",
+   "now": "A candidate only; nothing is decided.",
+   "confirmed": "2026-12",
+   "sources": [
+    "lpsc-2021-golombek",
+    "wiki-arcadia-planitia"
+   ],
+   "links": [
+    "starship-v3"
+   ],
+   "more": [
+    {
+     "label": "Second candidate, AP-9",
+     "value": "40.02, -156.65",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "lpsc-2021-golombek"
+    },
+    {
+     "label": "Third candidate, AP-8",
+     "value": "40.75, -158.70",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "lpsc-2021-golombek"
+    },
+    {
+     "label": "Centre of the whole plain",
+     "value": "47.2, -175.7",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "wiki-arcadia-planitia"
+    }
+   ]
+  },
+  {
+   "id": "erebus-montes",
+   "kind": "place",
+   "tier": "A",
+   "name": "Erebus Montes (SpaceX candidate EM-16)",
+   "owner": "spacex",
+   "country": "US",
+   "body": "mars",
+   "lat": 39.89,
+   "lon": -167.97,
+   "type": "candidate",
+   "summary": "Low hills beside the plain Arcadia, with signs of buried glaciers. One of the four places a study with SpaceX rated best for the first Starship landings.",
+   "now": "A candidate only; nothing is decided.",
+   "confirmed": "2026-12",
+   "sources": [
+    "lpsc-2021-golombek",
+    "wiki-erebus-montes"
+   ],
+   "links": [
+    "starship-v3"
+   ],
+   "more": [
+    {
+     "label": "Second candidate, EM-15",
+     "value": "39.75, -164.38",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "lpsc-2021-golombek"
+    },
+    {
+     "label": "Centre of the hills",
+     "value": "35.66, 174.98",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "wiki-erebus-montes",
+     "note": "The candidate lies far to the north-east of the hills that gave it its name."
+    }
+   ]
+  },
+  {
+   "id": "phlegra-montes",
+   "kind": "place",
+   "tier": "A",
+   "name": "Phlegra Montes (SpaceX candidate PM-1)",
+   "owner": "spacex",
+   "country": "US",
+   "body": "mars",
+   "lat": 35.23,
+   "lon": 163.95,
+   "type": "candidate",
+   "summary": "The southern end of a long chain of hills with signs of buried ice. One of the four places a study with SpaceX rated best for the first Starship landings.",
+   "now": "A candidate only; nothing is decided.",
+   "confirmed": "2026-12",
+   "sources": [
+    "lpsc-2021-golombek",
+    "wiki-phlegra-montes"
+   ],
+   "links": [
+    "starship-v3"
+   ],
+   "more": [
+    {
+     "label": "Second candidate, PM-7",
+     "value": "36.43, 162.16",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "lpsc-2021-golombek"
+    },
+    {
+     "label": "Centre of the chain",
+     "value": "40.4, 163.71",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "wiki-phlegra-montes"
+    }
+   ]
+  },
+  {
+   "id": "deuteronilus-mensae",
+   "kind": "place",
+   "tier": "A",
+   "name": "Deuteronilus Mensae",
+   "country": "none",
+   "body": "mars",
+   "lat": 43.9,
+   "lon": 22.6,
+   "type": "candidate",
+   "summary": "A land of flat-topped hills at the edge of the northern plains. Glaciers still lie in the region.",
+   "now": "A place of scientific interest; no mission is planned.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-deuteronilus-mensae"
+   ],
+   "more": [
+    {
+     "label": "Position",
+     "value": "centre of the region",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-deuteronilus-mensae"
+    }
+   ]
+  },
+  {
+   "id": "utopia-planitia",
+   "kind": "place",
+   "tier": "A",
+   "name": "Utopia Planitia",
+   "country": "none",
+   "body": "mars",
+   "lat": 46.7,
+   "lon": 117.5,
+   "type": "candidate",
+   "summary": "The largest known impact basin on Mars, a wide northern plain with much ice in the ground. Viking 2 and Zhurong landed in it.",
+   "now": "A place of scientific interest; no further landing is planned.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-utopia-planitia"
+   ],
+   "links": [
+    "viking-2-site",
+    "zhurong-site"
+   ],
+   "more": [
+    {
+     "label": "Position",
+     "value": "centre of the plain",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-utopia-planitia"
+    }
+   ]
+  }
+ ]
+}

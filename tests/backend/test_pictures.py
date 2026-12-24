@@ -47,8 +47,8 @@ def test_boxes_meet_where_they_touch():
 
 
 def test_every_close_picture_says_where_and_from_whom():
-    near = [e for b in ("earth", "europa") for e in layers(b) if e["source"]["type"] in ("mercator", "pieces")]
-    assert len(near) == 7
+    near = [e for e in layers("earth") if e["source"]["type"] == "mercator"]
+    assert len(near) == 6
     for e in near:
         assert e["attribution"] and e["licence"] and e["landing"].startswith("https://")
         for a in Maps._areas(e):
@@ -70,7 +70,7 @@ def test_an_aerial_photograph_takes_the_colour_of_the_satellite_picture(tmp_path
 
 
 def test_a_map_server_is_asked_for_exactly_one_tile(tmp_path):
-    e = next(x for x in layers("callisto") if x["id"] == "callisto-fine")
+    e = next(x for x in layers("phobos") if x["id"] == "phobos-viking")
     web = Web(lambda url: (90, 80, 70))
     m = Maps(tmp_path, TileCache(tmp_path / "c.sqlite"), web)
     im = m._source(e, 4, 3, 5)

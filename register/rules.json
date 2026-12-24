@@ -1,0 +1,2325 @@
+{
+ "sources": {
+  "cospar-policy": {
+   "title": "COSPAR Policy on Planetary Protection, 2026 version (Space Research Today no. 224, January 2026)",
+   "publisher": "COSPAR",
+   "url": "https://cosparhq.cnes.fr/assets/uploads/2026/01/SRT_224_Editorial_PPP-Nov-2025.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-falcon9-crew-weather": {
+   "title": "Falcon 9 Crew Dragon Launch Weather Criteria (fact sheet)",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/wp-content/uploads/2021/07/falcon9_crewdragon_launch_weather_criteria_fact_sheet.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-gsfc-std-7000b": {
+   "title": "GSFC-STD-7000B, General Environmental Verification Standard (GEVS)",
+   "publisher": "NASA",
+   "url": "https://standards.nasa.gov/sites/default/files/standards/GSFC/B/0/gsfc-std-7000b_signature_cycle_04_28_2021_fixed_links.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-npr-7120-5-appf": {
+   "title": "NPR 7120.5F, NASA Space Flight Program and Project Management Requirements, Appendix F",
+   "publisher": "NASA",
+   "url": "https://nodis3.gsfc.nasa.gov/displayDir.cfm?Internal_ID=N_PR_7120_005F_&page_name=AppendixF",
+   "read": "2026-12-24"
+  },
+  "nasa-npr-7123-appendix-e": {
+   "title": "NPR 7123.1D, NASA Systems Engineering Processes and Requirements, Appendix E: Technology Readiness Levels",
+   "publisher": "NASA",
+   "url": "https://nodis3.gsfc.nasa.gov/displayDir.cfm?Internal_ID=N_PR_7123_001D_&page_name=AppendixE",
+   "read": "2026-12-24"
+  },
+  "nasa-npr-7123-appendix-g": {
+   "title": "NPR 7123.1D, NASA Systems Engineering Processes and Requirements, Appendix G: Life-Cycle and Technical Review Entrance and Success Criteria",
+   "publisher": "NASA",
+   "url": "https://nodis3.gsfc.nasa.gov/displayDir.cfm?Internal_ID=N_PR_7123_001D_&page_name=AppendixG",
+   "read": "2026-12-24"
+  },
+  "nasa-npr-8705-2-ch2": {
+   "title": "NPR 8705.2C, Human-Rating Requirements for Space Systems, Chapter 2",
+   "publisher": "NASA",
+   "url": "https://nodis3.gsfc.nasa.gov/displayDir.cfm?Internal_ID=N_PR_8705_002C_&page_name=Chapter2",
+   "read": "2026-12-24"
+  },
+  "nasa-npr-8715-24-ch3": {
+   "title": "NPR 8715.24, Planetary Protection Provisions for Robotic Extraterrestrial Missions, Chapter 3",
+   "publisher": "NASA",
+   "url": "https://nodis3.gsfc.nasa.gov/displayDir.cfm?Internal_ID=N_PR_8715_0024_&page_name=Chapter3",
+   "read": "2026-12-24"
+  },
+  "nasa-oig-hls-2026": {
+   "title": "IG-26-004, NASA's Management of the Human Landing System Contracts",
+   "publisher": "NASA Office of Inspector General",
+   "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-oig-suits-2026": {
+   "title": "IG-26-006, NASA's Acquisition of Next-Generation Spacesuit Services",
+   "publisher": "NASA Office of Inspector General",
+   "url": "https://oig.nasa.gov/wp-content/uploads/2026/04/final-report-ig-26-006-nasas-acquisition-of-next-generation-spacesuit-services.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-seh-life-cycle": {
+   "title": "NASA Systems Engineering Handbook, section 3.0: NASA Program/Project Life Cycle",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/seh/3-project-life-cycle",
+   "read": "2026-12-24"
+  },
+  "nasa-seh-technology": {
+   "title": "NASA Systems Engineering Handbook, Appendix G: Technology Assessment/Insertion",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/reference/appendix-g-technology-assessment-insertion/",
+   "read": "2026-12-24"
+  },
+  "nasa-sls-weather": {
+   "title": "Artemis II Weather Criteria",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/artemis-ii-weather-criteria",
+   "read": "2026-12-24"
+  },
+  "nasa-std-3001-vol1": {
+   "title": "NASA-STD-3001, Volume 1, Revision B: Crew Health",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/wp-content/uploads/2020/10/2022-01-05_nasa-std-3001_vol.1_rev._b_final_draft_with_signature_010522.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-std-3001-vol2": {
+   "title": "NASA-STD-3001, Volume 2, Revision F: Human Factors, Habitability, and Environmental Health",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/wp-content/uploads/2025/05/nasa-std-3001-vol-2.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-std-5001b": {
+   "title": "NASA-STD-5001B with Change 3, Structural Design and Test Factors of Safety for Spaceflight Hardware",
+   "publisher": "NASA",
+   "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/B-w/CHANGE-3/3/2022-10-24-NASA-STD-5001B-w-Change-3-Approved.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-std-7001c": {
+   "title": "NASA-STD-7001C, Payload Vibroacoustic Test Criteria",
+   "publisher": "NASA",
+   "url": "https://standards.nasa.gov/system/files/tmp/NASA-STD-7001C%20%20-%20Final%207-14-2026.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-std-7009b": {
+   "title": "NASA-STD-7009B, Standard for Models and Simulations",
+   "publisher": "NASA",
+   "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/B/1/NASA-STD-7009B-Final-3-5-2024.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-std-8719-29": {
+   "title": "NASA-STD-8719.29, NASA Technical Requirements for Human-Rating",
+   "publisher": "NASA",
+   "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/Baseline/0/NASA-STD-871929-Baseline.pdf",
+   "read": "2026-12-24"
+  }
+ },
+ "rules": [
+  {
+   "id": "trl-1",
+   "title": "Technology readiness level 1: Basic principles observed and reported",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix E",
+   "applies_to": [
+    "technology",
+    "invention"
+   ],
+   "text": "Scientific knowledge that a device could be built on exists. Nothing has been built. Evidence demanded: Peer-reviewed documents of the research underlying the proposed idea.",
+   "values": {
+    "trl": 1,
+    "needs": []
+   },
+   "source": "nasa-npr-7123-appendix-e",
+   "evidence": "Peer-reviewed documents of the research underlying the proposed idea."
+  },
+  {
+   "id": "trl-2",
+   "title": "Technology readiness level 2: Technology concept or application formulated",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix E",
+   "applies_to": [
+    "technology",
+    "invention"
+   ],
+   "text": "A practical use has been identified, but it is speculative: there is no experiment and no detailed analysis to support it. Evidence demanded: A written description of the application that addresses its feasibility and its benefit.",
+   "values": {
+    "trl": 2,
+    "needs": [
+     "trl-1"
+    ]
+   },
+   "source": "nasa-npr-7123-appendix-e",
+   "evidence": "A written description of the application that addresses its feasibility and its benefit."
+  },
+  {
+   "id": "trl-3",
+   "title": "Technology readiness level 3: Proof of concept of the critical function",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix E",
+   "applies_to": [
+    "technology",
+    "invention"
+   ],
+   "text": "Analysis and laboratory work have begun, to check the predictions about the technology. Evidence demanded: Written results of analysis and experiment that confirm the predictions of the key parameters.",
+   "values": {
+    "trl": 3,
+    "needs": [
+     "trl-2"
+    ]
+   },
+   "source": "nasa-npr-7123-appendix-e",
+   "evidence": "Written results of analysis and experiment that confirm the predictions of the key parameters."
+  },
+  {
+   "id": "trl-4",
+   "title": "Technology readiness level 4: Component or breadboard validated in a laboratory",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix E",
+   "applies_to": [
+    "technology",
+    "invention"
+   ],
+   "text": "A simple, low-fidelity assembly (a breadboard) works in the laboratory. Evidence demanded: Written test results that agree with the analytical predictions, and a written definition of the environment in which the device may have to work.",
+   "values": {
+    "trl": 4,
+    "needs": [
+     "trl-3"
+    ]
+   },
+   "source": "nasa-npr-7123-appendix-e",
+   "evidence": "Written test results that agree with the analytical predictions, and a written definition of the environment in which the device may have to work."
+  },
+  {
+   "id": "trl-5",
+   "title": "Technology readiness level 5: Component or brassboard validated in a relevant environment",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix E",
+   "applies_to": [
+    "technology",
+    "invention"
+   ],
+   "text": "A medium-fidelity assembly (a brassboard) with realistic supporting parts works in an environment that matters for its use, such as vacuum, cold or dust. Evidence demanded: Written test results that agree with the predictions, a written definition of how the device is to be scaled up, and performance predictions for the later phases.",
+   "values": {
+    "trl": 5,
+    "needs": [
+     "trl-4"
+    ]
+   },
+   "source": "nasa-npr-7123-appendix-e",
+   "evidence": "Written test results that agree with the predictions, a written definition of how the device is to be scaled up, and performance predictions for the later phases."
+  },
+  {
+   "id": "trl-6",
+   "title": "Technology readiness level 6: Prototype demonstrated in a relevant environment",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix E",
+   "applies_to": [
+    "technology",
+    "invention"
+   ],
+   "text": "A high-fidelity prototype of the system or subsystem, which deals with all critical questions of scale, is tested under the critical environmental conditions. Evidence demanded: Written test results that agree with the analytical predictions.",
+   "values": {
+    "trl": 6,
+    "needs": [
+     "trl-5"
+    ]
+   },
+   "source": "nasa-npr-7123-appendix-e",
+   "evidence": "Written test results that agree with the analytical predictions."
+  },
+  {
+   "id": "trl-7",
+   "title": "Technology readiness level 7: Prototype demonstrated in the operational environment",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix E",
+   "applies_to": [
+    "technology",
+    "invention"
+   ],
+   "text": "A high-fidelity prototype or engineering unit works in the actual place of use, on the actual kind of platform: on the ground, in the air or in space. Evidence demanded: Written test results that agree with the analytical predictions.",
+   "values": {
+    "trl": 7,
+    "needs": [
+     "trl-6"
+    ]
+   },
+   "source": "nasa-npr-7123-appendix-e",
+   "evidence": "Written test results that agree with the analytical predictions."
+  },
+  {
+   "id": "trl-8",
+   "title": "Technology readiness level 8: Actual system completed and flight qualified",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix E",
+   "applies_to": [
+    "technology",
+    "invention"
+   ],
+   "text": "The final product, in its final form, has passed test and analysis for its intended environment. Life testing has been completed where it is needed. Evidence demanded: Written test results that verify the analytical predictions.",
+   "values": {
+    "trl": 8,
+    "needs": [
+     "trl-7"
+    ]
+   },
+   "source": "nasa-npr-7123-appendix-e",
+   "evidence": "Written test results that verify the analytical predictions."
+  },
+  {
+   "id": "trl-9",
+   "title": "Technology readiness level 9: Actual system proven in flight",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix E",
+   "applies_to": [
+    "technology",
+    "invention"
+   ],
+   "text": "The final product has been operated successfully in an actual mission. Evidence demanded: Written results of mission operations.",
+   "values": {
+    "trl": 9,
+    "needs": [
+     "trl-8"
+    ]
+   },
+   "source": "nasa-npr-7123-appendix-e",
+   "evidence": "Written results of mission operations."
+  },
+  {
+   "id": "trl-6-by-pdr",
+   "title": "Readiness level 6 by the preliminary design review",
+   "body": "NASA",
+   "document": "NPR 7120.5F, Appendix F",
+   "applies_to": [
+    "technology",
+    "invention",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "A project must name every new technology that is below readiness level 6, say how critical it is, and plan the key tests that bring it to level 6 by the preliminary design review. NPR 7123.1D adds the condition for passing that review: each required new technology is developed to an adequate state of readiness, or a back-up option exists.",
+   "values": {
+    "min_trl": 6,
+    "by_review": "pdr"
+   },
+   "source": "nasa-npr-7120-5-appf"
+  },
+  {
+   "id": "trl-heritage",
+   "title": "Proven hardware in a new place starts again",
+   "body": "NASA",
+   "document": "NASA Systems Engineering Handbook, Appendix G",
+   "applies_to": [
+    "technology",
+    "invention"
+   ],
+   "text": "Hardware that has flown keeps its readiness level only in the same system and the same environment. When it is put into a different architecture or environment, its level drops to 5, at least at first, until it has been shown to work there.",
+   "values": {
+    "trl_after_change": 5
+   },
+   "source": "nasa-seh-technology"
+  },
+  {
+   "id": "phase-pre-a",
+   "title": "Pre-Phase A: Concept studies",
+   "body": "NASA",
+   "document": "NASA Systems Engineering Handbook, section 3",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Produce a broad range of ideas and alternatives for missions, and choose which are worth pursuing. Reviews in this phase: MCR.",
+   "values": {
+    "order": 1,
+    "reviews": [
+     "review-mcr"
+    ],
+    "needs": []
+   },
+   "source": "nasa-seh-life-cycle"
+  },
+  {
+   "id": "phase-a",
+   "title": "Phase A: Concept and technology development",
+   "body": "NASA",
+   "document": "NASA Systems Engineering Handbook, section 3",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Settle a feasible system design and its requirements, and begin developing the technology it needs. Reviews in this phase: SRR, MDR.",
+   "values": {
+    "order": 2,
+    "reviews": [
+     "review-srr",
+     "review-mdr"
+    ],
+    "needs": [
+     "phase-pre-a"
+    ]
+   },
+   "source": "nasa-seh-life-cycle"
+  },
+  {
+   "id": "phase-b",
+   "title": "Phase B: Preliminary design and technology completion",
+   "body": "NASA",
+   "document": "NASA Systems Engineering Handbook, section 3",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Finish the technology development, build prototypes, and complete a preliminary design that meets the requirements. Reviews in this phase: PDR.",
+   "values": {
+    "order": 3,
+    "reviews": [
+     "review-pdr"
+    ],
+    "needs": [
+     "phase-a"
+    ]
+   },
+   "source": "nasa-seh-life-cycle"
+  },
+  {
+   "id": "phase-c",
+   "title": "Phase C: Final design and fabrication",
+   "body": "NASA",
+   "document": "NASA Systems Engineering Handbook, section 3",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Complete the detailed design, make the hardware and write the software. Reviews in this phase: CDR, SIR.",
+   "values": {
+    "order": 4,
+    "reviews": [
+     "review-cdr",
+     "review-sir"
+    ],
+    "needs": [
+     "phase-b"
+    ]
+   },
+   "source": "nasa-seh-life-cycle"
+  },
+  {
+   "id": "phase-d",
+   "title": "Phase D: Assembly, integration, test and launch",
+   "body": "NASA",
+   "document": "NASA Systems Engineering Handbook, section 3",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Put the system together, test it to the environments it will meet, and launch it. Reviews in this phase: TRR, SAR, ORR, FRR.",
+   "values": {
+    "order": 5,
+    "reviews": [
+     "review-trr",
+     "review-sar",
+     "review-orr",
+     "review-frr"
+    ],
+    "needs": [
+     "phase-c"
+    ]
+   },
+   "source": "nasa-seh-life-cycle"
+  },
+  {
+   "id": "phase-e",
+   "title": "Phase E: Operations and sustainment",
+   "body": "NASA",
+   "document": "NASA Systems Engineering Handbook, section 3",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Carry out the mission and keep the system working. Reviews in this phase: PFAR.",
+   "values": {
+    "order": 6,
+    "reviews": [
+     "review-pfar"
+    ],
+    "needs": [
+     "phase-d"
+    ]
+   },
+   "source": "nasa-seh-life-cycle"
+  },
+  {
+   "id": "phase-f",
+   "title": "Phase F: Closeout",
+   "body": "NASA",
+   "document": "NASA Systems Engineering Handbook, section 3",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Shut the system down, dispose of it, and analyse the data and samples returned.",
+   "values": {
+    "order": 7,
+    "reviews": [],
+    "needs": [
+     "phase-e"
+    ]
+   },
+   "source": "nasa-seh-life-cycle"
+  },
+  {
+   "id": "review-mcr",
+   "title": "Mission concept review (MCR)",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix G",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Confirms that the mission is needed, and examines its objectives and the concept for meeting them. The actions of the earlier reviews must be closed, or a plan for closing them agreed.",
+   "values": {
+    "order": 1,
+    "needs": [],
+    "optional": false
+   },
+   "source": "nasa-npr-7123-appendix-g",
+   "entrance": [
+    "The people who depend on the mission, and what they expect, are defined",
+    "A concept developed far enough to show that a feasible solution exists",
+    "Measures of effectiveness",
+    "A plan for developing the technology",
+    "A first assessment of technology readiness"
+   ]
+  },
+  {
+   "id": "review-srr",
+   "title": "System requirements review (SRR)",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix G",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Checks that the requirements answer the objectives and that a system meeting them will satisfy the mission. The actions of the earlier reviews must be closed, or a plan for closing them agreed.",
+   "values": {
+    "order": 2,
+    "needs": [
+     "review-mcr"
+    ],
+    "optional": false
+   },
+   "source": "nasa-npr-7123-appendix-g",
+   "entrance": [
+    "System requirements ready to be fixed, with a first allocation to the parts",
+    "A systems engineering plan",
+    "A preliminary method of verifying each requirement",
+    "A preliminary safety analysis",
+    "For crewed systems, the first human-rating package"
+   ]
+  },
+  {
+   "id": "review-mdr",
+   "title": "Mission or system definition review (MDR/SDR)",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix G",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Checks that the proposed architecture answers the requirements and that the requirements have been allocated to every part. The actions of the earlier reviews must be closed, or a plan for closing them agreed.",
+   "values": {
+    "order": 3,
+    "needs": [
+     "review-srr"
+    ],
+    "optional": false
+   },
+   "source": "nasa-npr-7123-appendix-g",
+   "entrance": [
+    "An architecture, with the alternatives that were compared",
+    "Requirements allocated to the next level down",
+    "Technical performance measures"
+   ]
+  },
+  {
+   "id": "review-pdr",
+   "title": "Preliminary design review (PDR)",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix G",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Shows that the preliminary design meets all requirements with acceptable risk, and is a sound basis for detailed design. The actions of the earlier reviews must be closed, or a plan for closing them agreed.",
+   "values": {
+    "order": 4,
+    "needs": [
+     "review-mdr"
+    ],
+    "optional": false
+   },
+   "source": "nasa-npr-7123-appendix-g",
+   "entrance": [
+    "A preliminary design shown to meet the requirements",
+    "Fixed plans for integration, verification and validation",
+    "An updated technology readiness assessment",
+    "A list of potential single points of failure"
+   ]
+  },
+  {
+   "id": "review-cdr",
+   "title": "Critical design review (CDR)",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix G",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Shows that the design is mature enough to begin full-scale manufacture, assembly, integration and test. The actions of the earlier reviews must be closed, or a plan for closing them agreed.",
+   "values": {
+    "order": 5,
+    "needs": [
+     "review-pdr"
+    ],
+    "optional": false
+   },
+   "source": "nasa-npr-7123-appendix-g",
+   "entrance": [
+    "A fixed detailed design",
+    "Specifications to which each part is built",
+    "Plans for manufacture, assembly, integration and test",
+    "A list of all single points of failure",
+    "Engineering and life test units tested, and material tests completed"
+   ]
+  },
+  {
+   "id": "review-sir",
+   "title": "System integration review (SIR)",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix G",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Checks that the parts, the people and the facilities are ready for the system to be put together. The actions of the earlier reviews must be closed, or a plan for closing them agreed.",
+   "values": {
+    "order": 6,
+    "needs": [
+     "review-cdr"
+    ],
+    "optional": false
+   },
+   "source": "nasa-npr-7123-appendix-g",
+   "entrance": [
+    "Updated integration plans and procedures",
+    "First verification results of the parts",
+    "Unit, subsystem and qualification tests done or on schedule"
+   ]
+  },
+  {
+   "id": "review-trr",
+   "title": "Test readiness review (TRR)",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix G",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Checks, before each test, that the article, the facility, the people and the procedures are ready. It is held once for every major test. The actions of the earlier reviews must be closed, or a plan for closing them agreed.",
+   "values": {
+    "order": 7,
+    "needs": [
+     "review-cdr"
+    ],
+    "optional": false
+   },
+   "source": "nasa-npr-7123-appendix-g",
+   "entrance": [
+    "Defined test objectives",
+    "Approved test plans and procedures",
+    "The article in a known configuration",
+    "Resources, trained people and safety planning in place"
+   ]
+  },
+  {
+   "id": "review-dcr",
+   "title": "Design certification review (DCR)",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix G",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Shows by the evidence of verification, validation and qualification that the design does what was required. It is optional and comes after the critical design review. The actions of the earlier reviews must be closed, or a plan for closing them agreed.",
+   "values": {
+    "order": 8,
+    "needs": [
+     "review-cdr"
+    ],
+    "optional": true
+   },
+   "source": "nasa-npr-7123-appendix-g",
+   "entrance": [
+    "Qualification test results",
+    "Verification and validation results"
+   ]
+  },
+  {
+   "id": "review-sar",
+   "title": "System acceptance review (SAR)",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix G",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Checks that the finished product is complete, has been shown to meet its requirements, and may be accepted for use or sent to the launch site. The actions of the earlier reviews must be closed, or a plan for closing them agreed.",
+   "values": {
+    "order": 9,
+    "needs": [
+     "review-sir"
+    ],
+    "optional": false
+   },
+   "source": "nasa-npr-7123-appendix-g",
+   "entrance": [
+    "Verification and validation results of the product",
+    "Documents of the system as it was built",
+    "The final certification package",
+    "An updated list of all single points of failure"
+   ]
+  },
+  {
+   "id": "review-orr",
+   "title": "Operational readiness review (ORR)",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix G",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "Checks that all hardware, software, people and procedures needed for operations are ready. The actions of the earlier reviews must be closed, or a plan for closing them agreed.",
+   "values": {
+    "order": 10,
+    "needs": [
+     "review-sar"
+    ],
+    "optional": false
+   },
+   "source": "nasa-npr-7123-appendix-g",
+   "entrance": [
+    "All planned ground testing completed",
+    "Test failures and anomalies resolved",
+    "Operators trained",
+    "Plans for emergencies completed, and people trained in them"
+   ]
+  },
+  {
+   "id": "review-frr",
+   "title": "Flight readiness review (FRR or MRR)",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix G",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed",
+    "launch"
+   ],
+   "text": "Decides whether the system and everything that supports it are ready for a safe and successful flight. The actions of the earlier reviews must be closed, or a plan for closing them agreed.",
+   "values": {
+    "order": 11,
+    "needs": [
+     "review-orr"
+    ],
+    "optional": false
+   },
+   "source": "nasa-npr-7123-appendix-g",
+   "entrance": [
+    "Certification for flight",
+    "Fixed verification and validation results",
+    "All failures and anomalies from tests and earlier flights resolved",
+    "An updated list of all single points of failure",
+    "The remaining risk stated and accepted",
+    "The expected environment within the limits"
+   ]
+  },
+  {
+   "id": "review-pfar",
+   "title": "Post-flight assessment review (PFAR)",
+   "body": "NASA",
+   "document": "NPR 7123.1D, Appendix G",
+   "applies_to": [
+    "technology",
+    "crewed",
+    "uncrewed",
+    "launch"
+   ],
+   "text": "Assesses how well the flight met its objectives and decides what is done about every anomaly. The actions of the earlier reviews must be closed, or a plan for closing them agreed.",
+   "values": {
+    "order": 12,
+    "needs": [
+     "review-frr"
+    ],
+    "optional": false
+   },
+   "source": "nasa-npr-7123-appendix-g",
+   "entrance": [
+    "Reports on the hardware and the flight data completed",
+    "A decision on every anomaly from the tests, the countdown and the flight"
+   ]
+  },
+  {
+   "id": "human-rating-package",
+   "title": "Human-rating certification package",
+   "body": "NASA",
+   "document": "NPR 8705.2C, chapter 2",
+   "applies_to": [
+    "crewed"
+   ],
+   "text": "A crewed system needs a certification package, begun by the system requirements review and kept up to date until the operational readiness review. It holds the reference missions, the safety analyses, the strategy for crew survival in every phase, the human error analysis and the results of verification.",
+   "values": {
+    "from_review": "srr",
+    "until_review": "orr"
+   },
+   "source": "nasa-npr-8705-2-ch2"
+  },
+  {
+   "id": "human-rating-survival",
+   "title": "Crew survival strategy for every phase",
+   "body": "NASA",
+   "document": "NPR 8705.2C, chapter 2",
+   "applies_to": [
+    "crewed"
+   ],
+   "text": "By the system definition review the programme must describe how the crew would survive failures and emergencies in every phase of the mission, such as fire, collision, poisonous air, falling pressure or illness, and what the system must be able to do for that. It is updated at the later reviews.",
+   "values": {
+    "by_review": "mdr"
+   },
+   "source": "nasa-npr-8705-2-ch2"
+  },
+  {
+   "id": "human-rating-flight-test",
+   "title": "Flight test programme before crew",
+   "body": "NASA",
+   "document": "NPR 8705.2C, chapter 2",
+   "applies_to": [
+    "crewed",
+    "launch"
+   ],
+   "text": "The number and type of test flights are fixed by the system definition review; their objectives, tied to requirements, by the preliminary design review; their results are summed up at the operational readiness review. A flight without crew before the first flight with crew is preferred; the document accepts that this may not be feasible for every phase of flight.",
+   "values": {
+    "plan_by_review": "mdr",
+    "objectives_by_review": "pdr",
+    "results_by_review": "orr",
+    "uncrewed_first": "preferred"
+   },
+   "source": "nasa-npr-8705-2-ch2"
+  },
+  {
+   "id": "human-rating-certificate",
+   "title": "Certification before the first crewed flight",
+   "body": "NASA",
+   "document": "NPR 8705.2C, chapter 2",
+   "applies_to": [
+    "crewed",
+    "launch"
+   ],
+   "text": "The human-rating certification must be obtained from the NASA Administrator before the first crewed flight. Any later change of design, manufacture or testing is assessed, and may require certification again.",
+   "values": {
+    "before": "first crewed flight"
+   },
+   "source": "nasa-npr-8705-2-ch2"
+  },
+  {
+   "id": "failure-tolerance",
+   "title": "Survive any single failure",
+   "body": "NASA",
+   "document": "NASA-STD-8719.29 (approved 12 December 2023; the published copy still carries a draft notice)",
+   "applies_to": [
+    "crewed"
+   ],
+   "text": "No single failure may cause a catastrophic event, meaning the loss of the crew. Suits, fire extinguishers and abort systems may not be counted in meeting this. Primary structure and the walls of pressure vessels are exempt when they meet the approved strength margins.",
+   "values": {
+    "failures_tolerated_min": 1,
+    "emergency_equipment_counts": false
+   },
+   "source": "nasa-std-8719-29",
+   "section": "4.3.1, 4.3.2"
+  },
+  {
+   "id": "operator-error",
+   "title": "Survive an operator error, even after a failure",
+   "body": "NASA",
+   "document": "NASA-STD-8719.29 (approved 12 December 2023; the published copy still carries a draft notice)",
+   "applies_to": [
+    "crewed"
+   ],
+   "text": "One inadvertent action by the crew or an operator may not cause a catastrophic event, and this must hold even when one other failure is already present.",
+   "values": {
+    "operator_errors_tolerated_min": 1,
+    "with_failures_present": 1
+   },
+   "source": "nasa-std-8719-29",
+   "section": "4.3.3, 4.3.4"
+  },
+  {
+   "id": "fault-detection",
+   "title": "Detect, announce and isolate faults",
+   "body": "NASA",
+   "document": "NASA-STD-8719.29 (approved 12 December 2023; the published copy still carries a draft notice)",
+   "applies_to": [
+    "crewed"
+   ],
+   "text": "The system must detect faults that affect critical functions, announce them to the crew, and isolate or recover from them.",
+   "values": {},
+   "source": "nasa-std-8719-29",
+   "section": "4.3.6, 4.3.7"
+  },
+  {
+   "id": "autonomy",
+   "title": "Critical functions do not depend on Earth",
+   "body": "NASA",
+   "document": "NASA-STD-8719.29 (approved 12 December 2023; the published copy still carries a draft notice)",
+   "applies_to": [
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "Functions whose loss would be catastrophic must be able to run without communication with Earth.",
+   "values": {
+    "earth_link_required": false
+   },
+   "source": "nasa-std-8719-29",
+   "section": "4.3.9"
+  },
+  {
+   "id": "manual-control",
+   "title": "Manual control and override",
+   "body": "NASA",
+   "document": "NASA-STD-8719.29 (approved 12 December 2023; the published copy still carries a draft notice)",
+   "applies_to": [
+    "crewed"
+   ],
+   "text": "The crew must be able to override automation and to control the flight path and attitude by hand, except during the ascent through the atmosphere. In manual control without failures the handling must be Level 1: a rating of 1, 2 or 3 on the ten-point Cooper-Harper scale.",
+   "values": {
+    "cooper_harper_max": 3
+   },
+   "source": "nasa-std-8719-29",
+   "section": "4.4.2, 4.5.1, 4.5.2"
+  },
+  {
+   "id": "launch-abort",
+   "title": "Abort from the pad to orbit",
+   "body": "NASA",
+   "document": "NASA-STD-8719.29 (approved 12 December 2023; the published copy still carries a draft notice)",
+   "applies_to": [
+    "crewed",
+    "launch"
+   ],
+   "text": "The crew must be able to leave the vehicle unaided before launch, and to abort at any time from the launch pad until Earth orbit is reached, for a complete loss of thrust or of attitude or flight-path control. The vehicle must watch the launcher and start the abort automatically when a catastrophic failure is about to happen; the crew and the ground must also be able to start it. If the launcher can be destroyed by command, the abort must start by itself, with a delay before destruction.",
+   "values": {
+    "coverage": "pad to orbit",
+    "automatic": true,
+    "crew_can_start": true,
+    "ground_can_start": true
+   },
+   "source": "nasa-std-8719-29",
+   "section": "4.7.1"
+  },
+  {
+   "id": "orbit-abort",
+   "title": "Return from Earth orbit without help",
+   "body": "NASA",
+   "document": "NASA-STD-8719.29 (approved 12 December 2023; the published copy still carries a draft notice)",
+   "applies_to": [
+    "crewed"
+   ],
+   "text": "The spacecraft must be able to break off the mission from Earth orbit by itself, by aiming and carrying out a return to a safe landing on Earth.",
+   "values": {},
+   "source": "nasa-std-8719-29",
+   "section": "4.7.2"
+  },
+  {
+   "id": "lunar-abort",
+   "title": "Abort on the way to the Moon and during descent",
+   "body": "NASA",
+   "document": "NASA-STD-8719.29 (approved 12 December 2023; the published copy still carries a draft notice)",
+   "applies_to": [
+    "crewed",
+    "moon"
+   ],
+   "text": "The system must be able to break off the mission by itself during the flight to the Moon, from lunar orbit and during the descent, and return the crew safely to Earth. The goal for the descent is that an abort is possible at every moment.",
+   "values": {
+    "descent_abort_coverage_goal": 1.0
+   },
+   "source": "nasa-std-8719-29",
+   "section": "4.7.3, 4.7.4"
+  },
+  {
+   "id": "lunar-surface-watch",
+   "title": "Crew on the surface can stop an arriving uncrewed craft",
+   "body": "NASA",
+   "document": "NASA-STD-8719.29 (approved 12 December 2023; the published copy still carries a draft notice)",
+   "applies_to": [
+    "crewed",
+    "moon"
+   ],
+   "text": "When an uncrewed craft lands within the safety zone of a crew or of crewed equipment, the crew on the surface must be able to follow its descent and send the commands needed to prevent a catastrophic event.",
+   "values": {},
+   "source": "nasa-std-8719-29",
+   "section": "4.7.5"
+  },
+  {
+   "id": "after-landing",
+   "title": "After landing on Earth",
+   "body": "NASA",
+   "document": "NASA-STD-8719.29 (approved 12 December 2023; the published copy still carries a draft notice)",
+   "applies_to": [
+    "crewed"
+   ],
+   "text": "The crew must be able to leave unaided after landing. Until they are recovered the cabin must remain safe to live in, and the craft must give its position to the recovery forces.",
+   "values": {},
+   "source": "nasa-std-8719-29",
+   "section": "4.7.7"
+  },
+  {
+   "id": "loss-of-crew",
+   "title": "Accepted risk of losing the crew",
+   "body": "NASA",
+   "document": "IG-26-004, NASA Office of Inspector General",
+   "applies_to": [
+    "crewed",
+    "moon"
+   ],
+   "text": "NASA sets a threshold for the calculated risk of losing the crew: 1 in 40 for operations at the Moon and 1 in 30 for an Artemis mission as a whole. For a Commercial Crew flight to the station it is 1 in 500 for ascent and entry and 1 in 200 for a stay of 210 days. The same report gives 1 in 10 as the real risk of the early Shuttle flights and of Apollo, worked out afterwards.",
+   "values": {
+    "lunar_operations_max": 0.025,
+    "artemis_mission_max": 0.0333,
+    "commercial_crew_ascent_entry_max": 0.002,
+    "commercial_crew_210_day_stay_max": 0.005,
+    "apollo_afterwards": 0.1,
+    "early_shuttle_afterwards": 0.1
+   },
+   "source": "nasa-oig-hls-2026"
+  },
+  {
+   "id": "vibration-random",
+   "title": "Random vibration test",
+   "body": "NASA",
+   "document": "NASA-STD-7001C",
+   "applies_to": [
+    "technology",
+    "uncrewed",
+    "crewed",
+    "launch"
+   ],
+   "text": "Each piece of hardware sensitive to vibration is shaken along three axes at right angles. Qualification, on hardware that will not fly, is 3 decibels above the acceptance level for 2 minutes per axis. Protoflight, on the first unit when that unit will fly, is 3 decibels above the greatest level expected in flight for 1 minute per axis. Acceptance, on every later unit, is at the greatest expected level for 1 minute per axis. If the hardware flies N more times, qualification lasts 2 + 0.5 N minutes.",
+   "values": {
+    "margin_db": {
+     "qualification": 3,
+     "protoflight": 3,
+     "acceptance": 0
+    },
+    "duration_s_per_axis": {
+     "qualification": 120,
+     "protoflight": 60,
+     "acceptance": 60
+    },
+    "axes": 3,
+    "extra_s_per_reflight": 30
+   },
+   "source": "nasa-std-7001c"
+  },
+  {
+   "id": "vibration-workmanship",
+   "title": "Least vibration level for any component",
+   "body": "NASA",
+   "document": "NASA-STD-7001C",
+   "applies_to": [
+    "technology",
+    "uncrewed",
+    "crewed",
+    "launch"
+   ],
+   "text": "A component lighter than 50 kilograms is never shaken at less than this level, because the test also has to reveal faults of manufacture: 6.8 g root mean square overall, between 20 and 2,000 hertz.",
+   "values": {
+    "mass_kg_max": 50,
+    "overall_grms": 6.8,
+    "spectrum_g2_per_hz": [
+     [
+      20,
+      0.01
+     ],
+     [
+      80,
+      0.04
+     ],
+     [
+      500,
+      0.04
+     ],
+     [
+      2000,
+      0.01
+     ]
+    ]
+   },
+   "source": "nasa-std-7001c"
+  },
+  {
+   "id": "acoustic-test",
+   "title": "Acoustic test",
+   "body": "NASA",
+   "document": "NASA-STD-7001C",
+   "applies_to": [
+    "technology",
+    "uncrewed",
+    "crewed",
+    "launch"
+   ],
+   "text": "Hardware sensitive to sound is exposed to the noise of the launch. Qualification is 3 decibels above the acceptance level for 2 minutes; protoflight 3 decibels above the greatest expected level for 1 minute; acceptance at the greatest expected level for 1 minute. The level is never below 138 decibels overall. For N more flights, qualification lasts 2 + 0.5 N minutes.",
+   "values": {
+    "margin_db": {
+     "qualification": 3,
+     "protoflight": 3,
+     "acceptance": 0
+    },
+    "duration_s": {
+     "qualification": 120,
+     "protoflight": 60,
+     "acceptance": 60
+    },
+    "min_oaspl_db": 138,
+    "extra_s_per_reflight": 30
+   },
+   "source": "nasa-std-7001c"
+  },
+  {
+   "id": "flight-level",
+   "title": "What \"the greatest expected level\" means",
+   "body": "NASA",
+   "document": "NASA-STD-7001C",
+   "applies_to": [
+    "technology",
+    "uncrewed",
+    "crewed",
+    "launch"
+   ],
+   "text": "The greatest expected flight level is the level that covers 95 per cent of the data with 50 per cent confidence.",
+   "values": {
+    "probability": 0.95,
+    "confidence": 0.5
+   },
+   "source": "nasa-std-7001c"
+  },
+  {
+   "id": "test-order",
+   "title": "Vibration before vacuum",
+   "body": "NASA",
+   "document": "NASA-STD-7001C",
+   "applies_to": [
+    "technology",
+    "uncrewed",
+    "crewed"
+   ],
+   "text": "Random vibration testing comes before thermal vacuum testing.",
+   "values": {
+    "before": "vibration-random",
+    "after": "thermal-vacuum"
+   },
+   "source": "nasa-std-7001c"
+  },
+  {
+   "id": "strength-test",
+   "title": "Structural load test",
+   "body": "NASA Goddard Space Flight Center",
+   "document": "GSFC-STD-7000B (GEVS)",
+   "applies_to": [
+    "technology",
+    "uncrewed",
+    "structure"
+   ],
+   "text": "The structure is loaded to 1.25 times the greatest expected load for qualification and protoflight, and to 1.0 times for acceptance. A static load is held for 1 minute in qualification and for 30 seconds otherwise.",
+   "values": {
+    "load_factor": {
+     "qualification": 1.25,
+     "protoflight": 1.25,
+     "acceptance": 1.0
+    },
+    "hold_s": {
+     "qualification": 60,
+     "protoflight": 30,
+     "acceptance": 30
+    }
+   },
+   "source": "nasa-gsfc-std-7000b"
+  },
+  {
+   "id": "vibration-sine",
+   "title": "Sine vibration test",
+   "body": "NASA Goddard Space Flight Center",
+   "document": "GSFC-STD-7000B (GEVS)",
+   "applies_to": [
+    "technology",
+    "uncrewed",
+    "launch"
+   ],
+   "text": "The frequency is swept once through the range at 1.25 times the greatest expected level: 2 octaves per minute for qualification and 4 for protoflight. Acceptance is at the expected level, at 4 octaves per minute.",
+   "values": {
+    "load_factor": {
+     "qualification": 1.25,
+     "protoflight": 1.25,
+     "acceptance": 1.0
+    },
+    "sweep_octaves_per_min": {
+     "qualification": 2,
+     "protoflight": 4,
+     "acceptance": 4
+    }
+   },
+   "source": "nasa-gsfc-std-7000b"
+  },
+  {
+   "id": "shock-test",
+   "title": "Shock test",
+   "body": "NASA Goddard Space Flight Center",
+   "document": "GSFC-STD-7000B (GEVS)",
+   "applies_to": [
+    "technology",
+    "uncrewed",
+    "launch"
+   ],
+   "text": "Shock comes from the devices that release and separate parts. The real device is fired twice for qualification and protoflight and once for acceptance. If the shock is imitated, it is 1.4 times the greatest expected level, twice along each axis for qualification and once for protoflight; for acceptance once at the expected level.",
+   "values": {
+    "level_factor": {
+     "qualification": 1.4,
+     "protoflight": 1.4,
+     "acceptance": 1.0
+    },
+    "firings": {
+     "qualification": 2,
+     "protoflight": 2,
+     "acceptance": 1
+    },
+    "simulated_per_axis": {
+     "qualification": 2,
+     "protoflight": 1,
+     "acceptance": 1
+    }
+   },
+   "source": "nasa-gsfc-std-7000b"
+  },
+  {
+   "id": "thermal-vacuum",
+   "title": "Thermal vacuum test",
+   "body": "NASA Goddard Space Flight Center",
+   "document": "GSFC-STD-7000B (GEVS)",
+   "applies_to": [
+    "technology",
+    "uncrewed",
+    "crewed"
+   ],
+   "text": "The hardware runs in a vacuum while it is taken repeatedly to temperatures beyond those expected: 10 degrees Celsius beyond for protoflight and 5 for acceptance. For qualification the thermal section of the standard says 15 degrees, while its summary table says 10. Every flight item sees at least 12 cycles before flight. At each extreme it is held for about 4 hours as a unit, 12 as a subsystem and 24 as a complete system, and the temperature changes by no more than 1 degree per minute.",
+   "values": {
+    "margin_c": {
+     "qualification": 15,
+     "protoflight": 10,
+     "acceptance": 5
+    },
+    "qualification_margin_c_in_summary_table": 10,
+    "cycles_min": 12,
+    "cycles_preferred": {
+     "unit": 8,
+     "system": 4
+    },
+    "plateau_h": {
+     "unit": 4,
+     "subsystem": 12,
+     "system": 24
+    },
+    "max_rate_c_per_min": 1.0
+   },
+   "source": "nasa-gsfc-std-7000b"
+  },
+  {
+   "id": "operating-time",
+   "title": "Hours of faultless running before launch",
+   "body": "NASA Goddard Space Flight Center",
+   "document": "GSFC-STD-7000B (GEVS)",
+   "applies_to": [
+    "technology",
+    "uncrewed"
+   ],
+   "text": "Electronic hardware should have run for 1,000 hours before launch. The last 350 hours should be free of failures, at least 200 of them in vacuum, with 100 at the hot and 100 at the cold extreme.",
+   "values": {
+    "total_h": 1000,
+    "failure_free_h": 350,
+    "vacuum_h_min": 200,
+    "hot_h": 100,
+    "cold_h": 100
+   },
+   "source": "nasa-gsfc-std-7000b"
+  },
+  {
+   "id": "fos-metal",
+   "title": "Factors of safety: metal structures",
+   "body": "NASA",
+   "document": "NASA-STD-5001B with Change 3",
+   "applies_to": [
+    "structure",
+    "technology",
+    "invention"
+   ],
+   "text": "The ultimate factor is the load at which the part breaks, divided by the greatest load expected; the yield factor is the same for permanent bending. Prototype route (a separate unit is tested): ultimate 1.4, yield 1.0, tested to 1.4. Protoflight route (the flight unit itself is tested): ultimate 1.4, yield 1.25, tested to 1.2. Propellant tanks and solid motor cases are also proof tested to 1.05.",
+   "values": {
+    "prototype": {
+     "ultimate": 1.4,
+     "yield": 1.0,
+     "qualification_test": 1.4
+    },
+    "protoflight": {
+     "ultimate": 1.4,
+     "yield": 1.25,
+     "qualification_test": 1.2
+    },
+    "proof_tanks_and_motor_cases": 1.05
+   },
+   "source": "nasa-std-5001b",
+   "section": "Table 1"
+  },
+  {
+   "id": "fos-composite",
+   "title": "Factors of safety: composite and bonded structures",
+   "body": "NASA",
+   "document": "NASA-STD-5001B with Change 3",
+   "applies_to": [
+    "structure",
+    "technology",
+    "invention"
+   ],
+   "text": "Fibre composites and bonded joints: ultimate 2.0 wherever stress concentrates, such as at holes, edges and joints. In uniform material 1.4 on the prototype route and 1.5 on the protoflight route. Every flight article is proof tested: to 1.05 on the prototype route, to 1.2 on the protoflight route.",
+   "values": {
+    "prototype": {
+     "ultimate_discontinuity": 2.0,
+     "ultimate_uniform": 1.4,
+     "qualification_test": 1.4,
+     "proof": 1.05
+    },
+    "protoflight": {
+     "ultimate_discontinuity": 2.0,
+     "ultimate_uniform": 1.5,
+     "qualification_test": 1.2,
+     "proof": 1.2
+    }
+   },
+   "source": "nasa-std-5001b",
+   "section": "Table 2"
+  },
+  {
+   "id": "fos-glass",
+   "title": "Factors of safety: glass and ceramics without crew",
+   "body": "NASA",
+   "document": "NASA-STD-5001B with Change 3",
+   "applies_to": [
+    "structure",
+    "uncrewed",
+    "technology"
+   ],
+   "text": "For robotic missions only: ultimate 3.0 when tested, with a proof test to 1.2, or to 2.0 when the glass holds pressure. Without a test, by analysis alone and only without pressure, the factor for glass is 5.0. Glass in crewed craft follows another standard, NASA-STD-5018.",
+   "values": {
+    "tested_ultimate": 3.0,
+    "proof_unpressurised": 1.2,
+    "proof_pressurised": 2.0,
+    "analysis_only_ultimate": 5.0,
+    "crewed_document": "NASA-STD-5018"
+   },
+   "source": "nasa-std-5001b",
+   "section": "Table 3"
+  },
+  {
+   "id": "fos-glass-bond",
+   "title": "Factors of safety: bonds in glass",
+   "body": "NASA",
+   "document": "NASA-STD-5001B with Change 3",
+   "applies_to": [
+    "structure",
+    "uncrewed",
+    "technology"
+   ],
+   "text": "Glued joints in glass and ceramics: ultimate 1.5 and proof test 1.2 without pressure; ultimate 3.0 and proof test 2.0 with pressure.",
+   "values": {
+    "unpressurised": {
+     "ultimate": 1.5,
+     "proof": 1.2
+    },
+    "pressurised": {
+     "ultimate": 3.0,
+     "proof": 2.0
+    }
+   },
+   "source": "nasa-std-5001b",
+   "section": "Table 4"
+  },
+  {
+   "id": "fos-habitable",
+   "title": "Factors of safety: habitable modules, doors and hatches",
+   "body": "NASA",
+   "document": "NASA-STD-5001B with Change 3",
+   "applies_to": [
+    "structure",
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "For the walls that hold the air a crew breathes: ultimate 2.0, yield 1.65, and every flight article proof tested to 1.5 times the pressure. Against pressure from outside the factor is 1.5, or 2.0 if it is shown by analysis alone.",
+   "values": {
+    "internal": {
+     "ultimate": 2.0,
+     "yield": 1.65,
+     "proof": 1.5
+    },
+    "external": {
+     "ultimate": 1.5,
+     "ultimate_analysis_only": 2.0
+    }
+   },
+   "source": "nasa-std-5001b",
+   "section": "Table 5"
+  },
+  {
+   "id": "fos-softgoods",
+   "title": "Factors of safety: fabric and other soft structures",
+   "body": "NASA",
+   "document": "NASA-STD-5001B with Change 3",
+   "applies_to": [
+    "structure",
+    "crewed",
+    "suit",
+    "moon",
+    "mars",
+    "invention",
+    "technology"
+   ],
+   "text": "Woven straps, inflatable walls and other soft structures whose failure would cost a life or the vehicle: 4.0, shown by testing a prototype to 4.0, with every flight article proof tested to 1.2. All others: 2.0. Parachutes, airbags and inflatable heat shields are outside this standard.",
+   "values": {
+    "ultimate_factor_fabric_crewed": 4.0,
+    "prototype_test_crewed": 4.0,
+    "ultimate_factor_fabric_other": 2.0,
+    "prototype_test_other": 2.0,
+    "proof": 1.2
+   },
+   "source": "nasa-std-5001b",
+   "section": "Table 6"
+  },
+  {
+   "id": "fos-beryllium",
+   "title": "Factors of safety: beryllium",
+   "body": "NASA",
+   "document": "NASA-STD-5001B with Change 3",
+   "applies_to": [
+    "structure",
+    "technology"
+   ],
+   "text": "Beryllium is light, stiff and brittle: yield 1.4, ultimate 1.6, and every flight article proof tested to 1.2 and every part inspected for cracks.",
+   "values": {
+    "yield": 1.4,
+    "ultimate": 1.6,
+    "proof": 1.2
+   },
+   "source": "nasa-std-5001b",
+   "section": "Table 7"
+  },
+  {
+   "id": "fatigue-life",
+   "title": "Four times the service life",
+   "body": "NASA",
+   "document": "NASA-STD-5001B with Change 3",
+   "applies_to": [
+    "structure",
+    "technology",
+    "invention",
+    "crewed",
+    "uncrewed"
+   ],
+   "text": "A structure must be shown to last at least four times its planned service life against fatigue (repeated load) and creep (slow stretching under steady load).",
+   "values": {
+    "life_factor": 4.0
+   },
+   "source": "nasa-std-5001b",
+   "section": "4.4"
+  },
+  {
+   "id": "no-test",
+   "title": "Strength by analysis alone",
+   "body": "NASA",
+   "document": "NASA-STD-5001B with Change 3",
+   "applies_to": [
+    "structure",
+    "technology"
+   ],
+   "text": "A structure may be accepted without a strength test only with criteria written for that project and approved by the technical authority. The Goddard standard (GEVS) sets the factors for this at 2.0 on yield and 2.6 on ultimate, and does not allow it for beryllium or composites.",
+   "values": {
+    "yield_analysis_only_gevs": 2.0,
+    "ultimate_analysis_only_gevs": 2.6
+   },
+   "source": "nasa-std-5001b",
+   "section": "4.1.2.3",
+   "also": "nasa-gsfc-std-7000b"
+  },
+  {
+   "id": "suit-co2",
+   "title": "Carbon dioxide breathed in a suit",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "The pressure of carbon dioxide in the air the wearer inhales may never pass 15 millimetres of mercury (2,000 pascals). Above 12.5 it is allowed for half an hour a day, above 10 for one hour, above 7 for two and a half hours, above 4 for eight hours. At 4 or less there is no limit.",
+   "values": {
+    "max_mmhg": 15.0,
+    "max_pa": 2000,
+    "hours_per_day_above_mmhg": [
+     [
+      12.5,
+      0.5
+     ],
+     [
+      10.0,
+      1.0
+     ],
+     [
+      7.0,
+      2.5
+     ],
+     [
+      4.0,
+      8.0
+     ]
+    ],
+    "indefinite_below_mmhg": 4.0
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 11039, Table 11.3-1"
+  },
+  {
+   "id": "suit-co2-emergency",
+   "title": "Carbon dioxide in an emergency",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "In an emergency under partial gravity, such as walking back from a broken-down rover, up to 20 millimetres of mercury (2,666 pascals) is allowed for up to one hour.",
+   "values": {
+    "max_mmhg": 20,
+    "max_pa": 2666,
+    "max_h": 1
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 11040"
+  },
+  {
+   "id": "suit-heat",
+   "title": "Heat stored in the body",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "The wearer's body may not take up more than 3.0 kilojoules of heat per kilogram of body mass, nor lose more than 1.9. The limits are set so that people can work at 528 to 2,220 kilojoules per hour, about 147 to 617 watts.",
+   "values": {
+    "stored_max_j_per_kg": 3000,
+    "stored_min_j_per_kg": -1900,
+    "metabolic_w_min": 147,
+    "metabolic_w_max": 617
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 11011"
+  },
+  {
+   "id": "suit-pressure",
+   "title": "Suit pressure held steady",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed"
+   ],
+   "text": "Once the suit has settled at a chosen pressure it must stay within 1.72 kilopascals of it. The wearer must be able to select among set pressures.",
+   "values": {
+    "tolerance_pa": 1720
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 11006, V2 11007"
+  },
+  {
+   "id": "suit-cabin-loss",
+   "title": "Suit pressure if the cabin loses its air",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed",
+    "launch"
+   ],
+   "text": "A suit worn for launch and entry must hold enough pressure to protect against serious decompression sickness. The standard gives 40 kilopascals as the pressure that keeps the chance of it below 15 per cent for a crew used to sea-level air.",
+   "values": {
+    "pressure_pa": 40000,
+    "serious_dcs_probability_max": 0.15,
+    "cabin_pressure_pa": 101353
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 11032"
+  },
+  {
+   "id": "suit-water",
+   "title": "Water in the suit",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "On a spacewalk the wearer must be able to drink at least 240 millilitres per hour. In a launch and entry suit it is 2 litres in 24 hours. The standard expects about 10 hours in the suit on a surface spacewalk, some 7 of them at work.",
+   "values": {
+    "eva_l_per_h_min": 0.24,
+    "launch_entry_l_per_day_min": 2.0,
+    "surface_suited_h": 10,
+    "surface_work_h": 7
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 11029, V2 11030"
+  },
+  {
+   "id": "suit-food",
+   "title": "Food in the suit",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "Suits for surface spacewalks longer than 4 hours, and for any suited period longer than 12 hours, must provide food.",
+   "values": {
+    "surface_eva_h": 4,
+    "any_suited_h": 12
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 11025"
+  },
+  {
+   "id": "suit-waste",
+   "title": "Urine collection",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed"
+   ],
+   "text": "A spacewalk suit must be able to collect 0.5 litre plus 2.24 litres for every 24 hours worn; a launch and entry suit 0.5 litre plus 2 litres for every 24 hours.",
+   "values": {
+    "fixed_l": 0.5,
+    "eva_l_per_day": 2.24,
+    "launch_entry_l_per_day": 2.0
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 11028, V2 11014"
+  },
+  {
+   "id": "suit-humidity",
+   "title": "Humidity in the suit",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed"
+   ],
+   "text": "Relative humidity between 25 and 75 per cent may be kept without limit. Between 15 and 25 per cent it is allowed for 8 hours, between 5 and 15 for 2 hours, and at 5 per cent or less for 1 hour.",
+   "values": {
+    "indefinite": [
+     0.25,
+     0.75
+    ],
+    "hours_at_or_below": [
+     [
+      0.05,
+      1
+     ],
+     [
+      0.15,
+      2
+     ],
+     [
+      0.25,
+      8
+     ]
+    ]
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 11031, Table 11.2-1"
+  },
+  {
+   "id": "suit-noise",
+   "title": "Noise in the suit",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed"
+   ],
+   "text": "The steady noise made by the suit may not exceed the noise criterion curve NC-50 at the ear, without added hearing protection. The curve is the same as for the working areas of a cabin.",
+   "values": {
+    "noise_criterion": 50
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 11009"
+  },
+  {
+   "id": "suit-monitoring",
+   "title": "What the suit must measure and show",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "The suit must measure, record and show its pressure, its oxygen and its carbon dioxide, and warn the wearer when they are out of range. The rate at which the wearer burns energy must be measured or calculated and shown to the crew. Radiation must be monitored, with an alarm.",
+   "values": {
+    "monitored": [
+     "pressure",
+     "oxygen",
+     "carbon dioxide",
+     "metabolic rate",
+     "radiation"
+    ]
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 11010, V2 11034 to 11038"
+  },
+  {
+   "id": "suit-rescue",
+   "title": "Rescue of a crew member who cannot move",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "Equipment, supplies and a plan must be provided to bring in a suited crew member who can no longer help themselves, until that person is stable inside the vehicle.",
+   "values": {},
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 11101"
+  },
+  {
+   "id": "suit-dcs",
+   "title": "Decompression sickness",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "suit",
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "The procedure for going from cabin pressure to suit pressure must keep the chance of decompression sickness below 4 per cent, with 95 per cent confidence, shown by tests on the ground. The standard notes that 47 exposures without a single case are needed to show it.",
+   "values": {
+    "probability_max": 0.04,
+    "confidence": 0.95,
+    "ground_exposures_without_case": 47
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 6008"
+  },
+  {
+   "id": "suit-reviews",
+   "title": "Tests before the suit reviews",
+   "body": "NASA",
+   "document": "IG-26-006, NASA Office of Inspector General",
+   "applies_to": [
+    "suit",
+    "crewed"
+   ],
+   "text": "Under NASA's suit contract the maker must run the suit system for 4 hours in conditions like those of space for the critical design review, and complete full demonstrations in a comparable environment, such as under water or in a thermal vacuum chamber, for the design certification review.",
+   "values": {
+    "cdr_test_h": 4
+   },
+   "source": "nasa-oig-suits-2026"
+  },
+  {
+   "id": "cabin-pressure",
+   "title": "Cabin pressure",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "crewed",
+    "moon",
+    "mars",
+    "structure"
+   ],
+   "text": "For stays without a time limit the pressure must be above 34.5 kilopascals and no more than 103. It may not change faster than 13.5 pounds per square inch per minute, about 93 kilopascals per minute. At least 30 per cent of the air must be a gas other than oxygen.",
+   "values": {
+    "min_pa": 34500,
+    "max_pa": 103000,
+    "max_rate_pa_per_s": 1551,
+    "diluent_fraction_min": 0.3
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 6002, V2 6006, V2 6007"
+  },
+  {
+   "id": "cabin-co2",
+   "title": "Carbon dioxide in the cabin",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "Averaged over one hour, the pressure of carbon dioxide may not exceed 3 millimetres of mercury (400 pascals).",
+   "values": {
+    "max_mmhg": 3,
+    "max_pa": 400,
+    "average_h": 1
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 6004"
+  },
+  {
+   "id": "launch-noise",
+   "title": "Noise at launch and entry",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 2, revision F (14 July 2026)",
+   "applies_to": [
+    "crewed",
+    "launch"
+   ],
+   "text": "The noise at the crew's ears during launch and entry may not exceed 105 decibels (A-weighted).",
+   "values": {
+    "max_dba": 105
+   },
+   "source": "nasa-std-3001-vol2",
+   "section": "V2 6074"
+  },
+  {
+   "id": "radiation-career",
+   "title": "Radiation over a career",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 1, revision B",
+   "applies_to": [
+    "crewed",
+    "moon",
+    "mars",
+    "suit"
+   ],
+   "text": "Over a whole career an astronaut may receive less than 600 millisieverts from space flight. The limit is the same for every age and sex.",
+   "values": {
+    "career_sv_max": 0.6
+   },
+   "source": "nasa-std-3001-vol1",
+   "section": "V1 4030"
+  },
+  {
+   "id": "radiation-storm",
+   "title": "Radiation from a solar storm",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 1, revision B",
+   "applies_to": [
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "The craft or shelter must keep the crew below 250 millisieverts in a storm equal to the sum of those of October 1989.",
+   "values": {
+    "event_sv_max": 0.25
+   },
+   "source": "nasa-std-3001-vol1",
+   "section": "V1 4031"
+  },
+  {
+   "id": "radiation-reactor",
+   "title": "Radiation from reactors and isotope sources",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 1, revision B",
+   "applies_to": [
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "A reactor or other nuclear source may add no more than 20 millisieverts per year of mission.",
+   "values": {
+    "sv_per_year_max": 0.02
+   },
+   "source": "nasa-std-3001-vol1",
+   "section": "V1 4032"
+  },
+  {
+   "id": "radiation-organs",
+   "title": "Radiation to single organs",
+   "body": "NASA",
+   "document": "NASA-STD-3001, volume 1, revision B",
+   "applies_to": [
+    "crewed",
+    "moon",
+    "mars"
+   ],
+   "text": "Limits against early harm, in milligray-equivalent. Blood-forming organs: 250 in 30 days, 500 in a year. Skin: 1,500, 3,000 and 6,000 over a career. Lens of the eye: 1,000, 2,000 and 4,000. Heart and arteries: 250, 500 and 1,000. Brain: 500, 1,000 and 1,500.",
+   "values": {
+    "mgy_eq_30_day_1_year_career": {
+     "blood_forming": [
+      250,
+      500,
+      null
+     ],
+     "skin": [
+      1500,
+      3000,
+      6000
+     ],
+     "lens": [
+      1000,
+      2000,
+      4000
+     ],
+     "circulatory": [
+      250,
+      500,
+      1000
+     ],
+     "central_nervous": [
+      500,
+      1000,
+      1500
+     ]
+    }
+   },
+   "source": "nasa-std-3001-vol1",
+   "section": "Table 3"
+  },
+  {
+   "id": "weather-falcon9-crew",
+   "title": "Launch weather: Falcon 9 with a crew",
+   "body": "NASA",
+   "document": "Falcon 9 Crew Dragon Launch Weather Criteria, FS-2020-05-568-KSC",
+   "applies_to": [
+    "launch",
+    "crewed"
+   ],
+   "text": "Do not launch: with a steady wind above 30 miles per hour (13.4 metres per second) at the 162-foot level of the pad; through upper winds with shear that could cause loss of control; for 30 minutes after lightning within 10 nautical miles of the pad or flight path; within 10 nautical miles of a thunderstorm anvil cloud, or of the edge of a storm that has produced lightning in the last 30 minutes; within 5 nautical miles of disturbed weather with moderate rain reaching into freezing air; within 3 nautical miles of storm debris cloud; through a cloud layer thicker than 4,500 feet that reaches into freezing air; for 15 minutes after the electric field within 5 nautical miles passes 1,500 volts per metre. Do not launch if the weather along the track over the Atlantic, watched at more than 50 places, would break the limits for a splashdown after an abort. Several of these rules have written exceptions.",
+   "values": {
+    "wind_m_s_max": 13.4,
+    "wind_height_m": 49.4,
+    "lightning_wait_s": 1800,
+    "lightning_distance_km": 18.52,
+    "anvil_distance_km": 18.52,
+    "storm_edge_distance_km": 18.52,
+    "disturbed_weather_distance_km": 9.26,
+    "debris_cloud_distance_km": 5.56,
+    "cloud_layer_m_max": 1371.6,
+    "electric_field_v_m_max": 1500,
+    "electric_field_wait_s": 900,
+    "electric_field_distance_km": 9.26,
+    "abort_sites_watched_min": 50
+   },
+   "source": "nasa-falcon9-crew-weather"
+  },
+  {
+   "id": "weather-sls-rollout",
+   "title": "Rollout weather: SLS and Orion",
+   "body": "NASA",
+   "document": "Artemis II Weather Criteria (January 2026)",
+   "applies_to": [
+    "launch",
+    "crewed",
+    "moon"
+   ],
+   "text": "Do not roll out to the pad if the chance of lightning within 20 nautical miles is above 10 per cent, the chance of hail above 5 per cent, the steady wind forecast above 40 knots (20.6 metres per second) or gusts above 45 knots, or the temperature below 40 or above 95 degrees Fahrenheit (4.4 and 35 degrees Celsius).",
+   "values": {
+    "lightning_probability_max": 0.1,
+    "lightning_distance_km": 37.04,
+    "hail_probability_max": 0.05,
+    "wind_m_s_max": 20.6,
+    "gust_m_s_max": 23.1,
+    "temperature_c_min": 4.4,
+    "temperature_c_max": 35.0
+   },
+   "source": "nasa-sls-weather"
+  },
+  {
+   "id": "weather-sls-fuelling",
+   "title": "Fuelling weather: SLS and Orion",
+   "body": "NASA",
+   "document": "Artemis II Weather Criteria (January 2026)",
+   "applies_to": [
+    "launch",
+    "crewed",
+    "moon"
+   ],
+   "text": "Do not begin filling the tanks if the average temperature over 24 hours is below 41.4 degrees Fahrenheit (5.2 degrees Celsius), the steady wind forecast at 132.5 feet is above 37.5 knots (19.3 metres per second) or gusts above 52.8 knots, or the chance of lightning within 5 nautical miles is above 20 per cent.",
+   "values": {
+    "mean_temperature_c_min": 5.2,
+    "wind_m_s_max": 19.3,
+    "gust_m_s_max": 27.2,
+    "wind_height_m": 40.4,
+    "lightning_probability_max": 0.2,
+    "lightning_distance_km": 9.26
+   },
+   "source": "nasa-sls-weather"
+  },
+  {
+   "id": "weather-sls",
+   "title": "Launch weather: SLS and Orion",
+   "body": "NASA",
+   "document": "Artemis II Weather Criteria (January 2026)",
+   "applies_to": [
+    "launch",
+    "crewed",
+    "moon"
+   ],
+   "text": "Do not launch: if the temperature passes 94.5 degrees Fahrenheit (34.7 degrees Celsius) for 30 minutes, or falls for 30 minutes below a limit between 38 and 49 degrees Fahrenheit that depends on wind and humidity; if gusts pass 29 knots at 132.5 feet (14.9 metres per second), rising to 39 knots at 457.5 feet; for 30 minutes after lightning within 10 nautical miles of the flight path; within 10 nautical miles of a storm that has produced lightning in the last 30 minutes or of its anvil cloud; within 3 nautical miles of storm debris cloud for 3 hours; within 5 nautical miles of disturbed weather with moderate rain reaching into freezing air; through a cloud layer thicker than 4,500 feet reaching into freezing air; for 15 minutes after the electric field within 5 nautical miles reaches 1,500 volts per metre; or during severe or extreme solar activity. Several of these rules have written exceptions.",
+   "values": {
+    "temperature_c_max": 34.7,
+    "temperature_c_min_range": [
+     3.3,
+     9.4
+    ],
+    "temperature_hold_s": 1800,
+    "gust_m_s_max": {
+     "at_40_m": 14.9,
+     "at_139_m": 20.1
+    },
+    "lightning_wait_s": 1800,
+    "lightning_distance_km": 18.52,
+    "anvil_distance_km": 18.52,
+    "debris_cloud_distance_km": 5.56,
+    "debris_cloud_wait_s": 10800,
+    "disturbed_weather_distance_km": 9.26,
+    "cloud_layer_m_max": 1371.6,
+    "electric_field_v_m_max": 1500,
+    "electric_field_wait_s": 900,
+    "electric_field_distance_km": 9.26
+   },
+   "source": "nasa-sls-weather"
+  },
+  {
+   "id": "protection-moon",
+   "title": "Planetary protection: the Moon (Category II)",
+   "body": "COSPAR (Committee on Space Research)",
+   "document": "COSPAR Policy on Planetary Protection, 2026 version",
+   "applies_to": [
+    "moon",
+    "uncrewed",
+    "crewed"
+   ],
+   "text": "Contamination of the Moon is a remote concern, so the duty is to keep records. Orbiters and flybys (Category II) provide only the planetary protection documents. Landers elsewhere (IIa) also list the volatile organic materials and the propulsion products they leave. Landers going to permanently shadowed regions or the poles, meaning south of 79 degrees south or north of 86 degrees north (IIb), provide a complete list of organic materials above 1 kilogram.",
+   "values": {
+    "categories": {
+     "orbit": "II",
+     "surface": "IIa",
+     "polar_or_shadowed": "IIb"
+    },
+    "polar_south_of_deg": -79,
+    "polar_north_of_deg": 86,
+    "organic_inventory_kg_min": 1
+   },
+   "source": "cospar-policy",
+   "section": "5, 6.2.1"
+  },
+  {
+   "id": "protection-mars-orbit",
+   "title": "Planetary protection: Mars orbiters and flybys (Category III)",
+   "body": "COSPAR (Committee on Space Research)",
+   "document": "COSPAR Policy on Planetary Protection, 2026 version",
+   "applies_to": [
+    "mars",
+    "uncrewed"
+   ],
+   "text": "The chance that any part of the craft hits Mars must be no more than 1 in 100 in the first 20 years after launch and no more than 5 in 100 from 20 to 50 years; otherwise the craft must be as clean as a lander.",
+   "values": {
+    "impact_probability_max_0_20_years": 0.01,
+    "impact_probability_max_20_50_years": 0.05
+   },
+   "source": "cospar-policy",
+   "section": "6.1.2.2.1"
+  },
+  {
+   "id": "protection-mars-launcher",
+   "title": "Planetary protection: the rocket that sends a craft to Mars",
+   "body": "COSPAR (Committee on Space Research)",
+   "document": "COSPAR Policy on Planetary Protection, 2026 version",
+   "applies_to": [
+    "mars",
+    "launch"
+   ],
+   "text": "The chance that any part of the launch vehicle hits Mars must be no more than 1 in 10,000 for 50 years after launch.",
+   "values": {
+    "impact_probability_max": 0.0001,
+    "years": 50
+   },
+   "source": "cospar-policy",
+   "section": "6.4"
+  },
+  {
+   "id": "protection-mars-lander",
+   "title": "Planetary protection: Mars landers (Category IVa)",
+   "body": "COSPAR (Committee on Space Research)",
+   "document": "COSPAR Policy on Planetary Protection, 2026 version",
+   "applies_to": [
+    "mars",
+    "uncrewed"
+   ],
+   "text": "A lander may carry to Mars no more than 500,000 bacterial spores in all, no more than 300,000 on its surfaces, and no more than 300 per square metre on average. It is assembled in a clean room of class ISO 8 or better.",
+   "values": {
+    "spores_total_max": 500000,
+    "spores_surface_max": 300000,
+    "spores_per_m2_max": 300,
+    "clean_room_iso_class_max": 8
+   },
+   "source": "cospar-policy",
+   "section": "6.1.2.2.2, 6.3"
+  },
+  {
+   "id": "protection-mars-life",
+   "title": "Planetary protection: searching for life or entering special regions (IVb, IVc)",
+   "body": "COSPAR (Committee on Space Research)",
+   "document": "COSPAR Policy on Planetary Protection, 2026 version",
+   "applies_to": [
+    "mars",
+    "uncrewed"
+   ],
+   "text": "If the lander searches for life, returns samples, or enters a special region where Earth organisms might grow, no more than 30 spores may remain on the whole lander, or on the parts that touch the sample or the region, and these parts must be kept from being contaminated again.",
+   "values": {
+    "spores_surface_max": 30
+   },
+   "source": "cospar-policy",
+   "section": "6.1.2.2.3, 6.1.2.2.4"
+  },
+  {
+   "id": "protection-return",
+   "title": "Planetary protection: samples from Mars (Category V, restricted return)",
+   "body": "COSPAR (Committee on Space Research)",
+   "document": "COSPAR Policy on Planetary Protection, 2026 version",
+   "applies_to": [
+    "mars",
+    "uncrewed"
+   ],
+   "text": "Nothing that has touched Mars may come back uncontained. The chain of contact with Mars must be broken, a destructive landing on Earth is forbidden, and samples stay in strict containment until they have been tested for life or sterilised. If containment cannot be assured, the sample may not be returned to the Earth or the Moon.",
+   "values": {},
+   "source": "cospar-policy",
+   "section": "5, 6.5"
+  },
+  {
+   "id": "protection-mars-crew",
+   "title": "Planetary protection: crews on Mars",
+   "body": "COSPAR (Committee on Space Research)",
+   "document": "COSPAR Policy on Planetary Protection, 2026 version",
+   "applies_to": [
+    "mars",
+    "crewed"
+   ],
+   "text": "The aims are not relaxed for people, but the policy accepts that a crew cannot work in completely closed systems. Protecting the Earth has the highest priority. A site must be examined by robots before the crew enters it; a quarantine must be possible during and after the mission; one crew member is given responsibility for these rules. The policy sets no spore count for crewed missions.",
+   "values": {
+    "spores_total_max": null
+   },
+   "source": "cospar-policy",
+   "section": "4.6, 6.6"
+  },
+  {
+   "id": "protection-schedule",
+   "title": "Planetary protection: when the category is fixed",
+   "body": "NASA",
+   "document": "NPR 8715.24, chapter 3",
+   "applies_to": [
+    "moon",
+    "mars",
+    "uncrewed"
+   ],
+   "text": "A robotic mission receives its preliminary category by the mission concept review and its final category by the system requirements review. Its compliance is reported before launch, at the readiness reviews.",
+   "values": {
+    "preliminary_by_review": "mcr",
+    "final_by_review": "srr"
+   },
+   "source": "nasa-npr-8715-24-ch3"
+  },
+  {
+   "id": "simulation-capability",
+   "title": "How far a simulation can be believed: the model",
+   "body": "NASA",
+   "document": "NASA-STD-7009B, Appendix E",
+   "applies_to": [
+    "technology",
+    "invention",
+    "structure"
+   ],
+   "text": "Each of five factors is graded from 0 (insufficient evidence) to 4. Data: where the numbers in the model come from. Verification: whether the model was built correctly. Validation: how closely its results match measurements. Review: who has examined it. Management: how its development was controlled. The grades are reported one by one and are not averaged.",
+   "values": {
+    "levels": [
+     0,
+     4
+    ],
+    "factors": [
+     "data pedigree",
+     "verification",
+     "validation",
+     "development technical review",
+     "development process and product management"
+    ]
+   },
+   "source": "nasa-std-7009b"
+  },
+  {
+   "id": "simulation-results",
+   "title": "How far a simulation can be believed: the result",
+   "body": "NASA",
+   "document": "NASA-STD-7009B, Appendix E",
+   "applies_to": [
+    "technology",
+    "invention",
+    "structure"
+   ],
+   "text": "Each use of a model is graded from 0 to 4 on six factors: whether this use lies within what the model was made and checked for, where the input numbers come from, how well the uncertainty is stated, how sensitive the result is to the inputs, who has reviewed it, and how the work was controlled.",
+   "values": {
+    "levels": [
+     0,
+     4
+    ],
+    "factors": [
+     "use assessment",
+     "input pedigree",
+     "uncertainty characterisation",
+     "results robustness",
+     "use and analysis technical review",
+     "use process and product management"
+    ]
+   },
+   "source": "nasa-std-7009b"
+  },
+  {
+   "id": "simulation-validation-0",
+   "title": "Validation grade 0",
+   "body": "NASA",
+   "document": "NASA-STD-7009B, Appendix E, Table 9",
+   "applies_to": [
+    "technology",
+    "invention",
+    "structure"
+   ],
+   "text": "Insufficient evidence.",
+   "values": {
+    "validation_level": 0
+   },
+   "source": "nasa-std-7009b"
+  },
+  {
+   "id": "simulation-validation-1",
+   "title": "Validation grade 1",
+   "body": "NASA",
+   "document": "NASA-STD-7009B, Appendix E, Table 9",
+   "applies_to": [
+    "technology",
+    "invention",
+    "structure"
+   ],
+   "text": "The idea behind the model is sound: the problem is clearly stated, and the concept, requirements and specifications address it. No comparison with measurements is claimed. The grades above 1 may be claimed only when grade 1 is met.",
+   "values": {
+    "validation_level": 1
+   },
+   "source": "nasa-std-7009b"
+  },
+  {
+   "id": "simulation-validation-2",
+   "title": "Validation grade 2",
+   "body": "NASA",
+   "document": "NASA-STD-7009B, Appendix E, Table 9",
+   "applies_to": [
+    "technology",
+    "invention",
+    "structure"
+   ],
+   "text": "Results compare well with measurements from a similar system, or with a better model of that grade, for at least some of the important quantities.",
+   "values": {
+    "validation_level": 2
+   },
+   "source": "nasa-std-7009b"
+  },
+  {
+   "id": "simulation-validation-3",
+   "title": "Validation grade 3",
+   "body": "NASA",
+   "document": "NASA-STD-7009B, Appendix E, Table 9",
+   "applies_to": [
+    "technology",
+    "invention",
+    "structure"
+   ],
+   "text": "Results compare well with measurements on the real system in a representative environment, for all important quantities and over a significant part of the range of use.",
+   "values": {
+    "validation_level": 3
+   },
+   "source": "nasa-std-7009b"
+  },
+  {
+   "id": "simulation-validation-4",
+   "title": "Validation grade 4",
+   "body": "NASA",
+   "document": "NASA-STD-7009B, Appendix E, Table 9",
+   "applies_to": [
+    "technology",
+    "invention",
+    "structure"
+   ],
+   "text": "Results compare well with measurements on the real system in its real operating environment, for all quantities and over the whole range of use.",
+   "values": {
+    "validation_level": 4
+   },
+   "source": "nasa-std-7009b"
+  },
+  {
+   "id": "simulation-report",
+   "title": "What must be reported with a simulated result",
+   "body": "NASA",
+   "document": "NASA-STD-7009B, section 4",
+   "applies_to": [
+    "technology",
+    "invention",
+    "structure"
+   ],
+   "text": "With a result must be kept: the inputs, the results including any added uncertainty or safety factors, and the uncertainties those factors are meant to cover. The assumptions, the limits of the model and the uses for which it is permitted must also be recorded.",
+   "values": {},
+   "source": "nasa-std-7009b"
+  }
+ ]
+}

@@ -5,6 +5,7 @@ export type { Craft } from "./fleet";
 export type { FlightFile, FlightNow, FlightShow } from "./flights";
 export type { Quality } from "./finish";
 export type { Pose } from "./view";
+export type { Held } from "./standing";
 export { AIRS } from "./air";
 export { offset, between, locate, place } from "./geo";
 export { Bench } from "./bench";

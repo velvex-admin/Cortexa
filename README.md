@@ -1,8 +1,8 @@
 # Cortexa
 
-A private game set in the real solar system, which belongs to you. Travel to any world, claim real places, build on them, fly from them.
+A private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for your own inventions.
 
-This is Version 1, made for one Chromebook. It runs entirely on your computer. Nothing you make leaves it unless you save a copy to a drive yourself.
+This is Version 2, made for one Chromebook. It runs entirely on your computer. Nothing you make leaves it unless you save a copy to a drive yourself.
 
 ## Installing
 

@@ -9,12 +9,15 @@ py() { python -m pytest -q --no-header -p no:cacheprovider "$@"; }
 engine() { (cd packages/engine && npx tsc --noEmit -p . && npx vitest run); }
 web() { (cd apps/web && npx tsc --noEmit -p .); }
 run rules       python tools/check_governance.py
+run register    python tools/check_register.py
 run layers      lint-imports
 run engine      engine
 run interface   web
 run registry    py tests/backend/test_registry.py tests/backend/test_storage.py tests/backend/test_twins.py tests/backend/test_remote.py tests/backend/test_missions.py
 run jobs        py tests/backend/test_jobs.py
-run flight      py tests/backend/test_flight.py tests/backend/test_stress.py
+run flight      py tests/backend/test_flight.py
+run stress      py tests/backend/test_stress.py tests/backend/test_frozen.py tests/backend/test_skins.py
+run truth       py tests/backend/test_environment_truth.py
 run works       py tests/backend/test_works.py tests/backend/test_pictures.py
 run rockets     py tests/backend/test_rocketry.py
 run sky         py tests/backend/test_sky.py

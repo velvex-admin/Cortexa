@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from cortexa.astro.bodies import BODIES
 from cortexa.registry import assets, projects
 from cortexa.registry.db import Database
 from cortexa.registry.store import BlobStore
@@ -22,8 +23,9 @@ class Fleet:
         with self.db.begin() as tx:
             gone = set(projects.get_setting(tx, "fleet_retired", []))
             names = projects.get_setting(tx, "fleet_names", {})
+            away = {p["id"] for p in tx.rows("project", status="archived")}
             for e in tx.rows("experiment", order="created_at", desc=True, kind="launch", verdict="holds"):
-                if e["id"] in gone or (project_id and e["project_id"] != project_id) or not e["setup"].get("payload_kg"):
+                if e["id"] in gone or e["project_id"] in away or e["lock"]["site"]["body"] not in BODIES or (project_id and e["project_id"] != project_id) or not e["setup"].get("payload_kg"):
                     continue
                 blob = next((f["blob_hash"] for f in tx.rows("experiment_file", experiment_id=e["id"]) if f["path"] == "flight.json"), None)
                 p = self._path(e["id"], blob) if blob else None

@@ -19,7 +19,7 @@ import numpy as np
 import spiceypy as spice
 
 from cortexa.astro import kernels
-from cortexa.astro.bodies import BODIES, DAY, Body, children
+from cortexa.astro.bodies import AU, BODIES, DAY, LIGHTS, Body, children
 from cortexa.core.errors import NoData, NotFound, Unavailable
 
 T = TypeVar("T")
@@ -29,23 +29,33 @@ SPICE_ERROR = spice.exceptions.SpiceyError
 
 
 class Astronomy:
+    _holder: Astronomy | None = None  # the toolkit keeps one set of files per process; this is who filled it last
+
     def __init__(self, datasets: Path) -> None:
         self.datasets = datasets
         self._thread = ThreadPoolExecutor(1, thread_name_prefix="spice")
         self.loaded: list[str] = []
+        self.broken: list[str] = []
         self.manifest = ""
         self.reload()
 
     # -- the one thread ------------------------------------------------------
     def run(self, f: Callable[..., T], *args: Any, **k: Any) -> T:
-        return self._thread.submit(f, *args, **k).result()
+        return self._thread.submit(self._mine, f, *args, **k).result()
+
+    def _mine(self, f: Callable[..., T], *args: Any, **k: Any) -> T:
+        if Astronomy._holder is not self and f != self._load:
+            self._load()
+        return f(*args, **k)
 
     def reload(self) -> None:
         self.run(self._load)
 
     def _load(self) -> None:
         spice.kclear()
+        Astronomy._holder = self
         self.loaded = []
+        self.broken = kernels.set_damaged_aside(self.datasets)  # fetched again by the setup
         for p in kernels.present(self.datasets):
             try:
                 if p.suffix in (".bsp", ".bpc"):
@@ -63,8 +73,18 @@ class Astronomy:
         self.orbit_path.cache_clear()
 
     def close(self) -> None:
-        self.run(spice.kclear)
+        if Astronomy._holder is self:
+            self.run(spice.kclear)
+            Astronomy._holder = None
         self._thread.shutdown()
+
+    def proven(self) -> str:
+        """The fingerprint of the positions in use, after looking whether their files are still the ones that were checked."""
+        if kernels.touched(self.datasets):
+            self.reload()
+            if self.broken or not self.ready:
+                raise Unavailable("A file with the positions of the worlds is damaged. Open Settings, Data, and let Cortexa fetch it again.")
+        return self.manifest
 
     @property
     def ready(self) -> bool:
@@ -114,12 +134,6 @@ class Astronomy:
             if own and p:
                 own = (max(own[0], p[0]), min(own[1], p[1]))
         return (own[0] + 1, own[1] - 1) if own else None
-
-    def known_until(self, id: str) -> float:
-        """The last moment at which this world's position is known."""
-        self._require()
-        span = self.run(self._span, self.body(id))
-        return span[1] if span else -math.inf
 
     def _frame(self, b: Body, et: float) -> str:
         if b.id == "earth":
@@ -201,8 +215,7 @@ class Astronomy:
         """Sample spacing that keeps cubic Hermite error near the bound: h⁴·R·ω⁴/384."""
         w = 2 * math.pi / b.period
         h = (384 * POSITION_BOUND / b.orbit) ** 0.25 / w
-        # moons swing their planet about: Earth monthly, Pluto by 2,100 km every 6 days
-        wobble = {"earth": 6, "mars": 24, "jupiter": 5, "saturn": 8, "uranus": 8, "neptune": 8, "pluto": 4}.get(b.id, 0) * 3600
+        wobble = {"earth": 6, "mars": 24}.get(b.id, 0) * 3600  # the Moon swings Earth about every month
         if wobble and span / wobble < MAX_SAMPLES / 2:  # when years pass in seconds it cannot be seen
             h = min(h, wobble)
         return min(h, 5 * DAY)
@@ -294,6 +307,26 @@ class Astronomy:
             raise NoData("The Sun has no path to draw.")
         return self.orbit_path(id, round(et / b.period * 20))
 
+    def lights(self, et: float) -> list[dict[str, Any]]:
+        """The other planets as points: where they are, and how bright from each world one can stand on (magnitudes)."""
+
+        def work() -> list[dict[str, Any]]:
+            seen = {b.id: self._state(b, et, "sun")[:3] for b in BODIES.values() if b.solid}
+            out = []
+            for name, code, full, fade in LIGHTS:
+                p = np.asarray(spice.spkpos(str(code), et, "J2000", "NONE", "10")[0]) * 1000
+                r = float(np.linalg.norm(p))
+                bright = {}
+                for id, eye in seen.items():
+                    d = float(np.linalg.norm(eye - p))
+                    angle = math.degrees(math.acos(max(-1.0, min(1.0, float(-p @ (eye - p)) / (r * d)))))
+                    bright[id] = round(full + 5 * math.log10(r * d / AU**2) + sum(k * angle ** (i + 1) for i, k in enumerate(fade)), 2)
+                out.append({"name": name, "position": [float(v) for v in p], "magnitude": bright})
+            return out
+
+        self._require()
+        return self.run(work)
+
     # -- light on the ground -----------------------------------------------------------
     def sub_solar(self, id: str, et: float) -> tuple[float, float]:
         """Planetocentric latitude and east longitude directly under the Sun (geometric)."""
@@ -305,6 +338,26 @@ class Astronomy:
 
         self._require()
         return self.run(work)
+
+    def season(self, id: str, et: float) -> float:
+        """Solar longitude in degrees: 0 at the start of northern spring, 90 at the start of northern summer."""
+        self._require()
+        return self.run(lambda: math.degrees(spice.lspcn(self.body(id).name.upper(), et, "NONE")))
+
+    def track(self, id: str, lat: float, lon: float, times: np.ndarray, target: str = "sun") -> tuple[np.ndarray, np.ndarray]:
+        """Height above a level horizon and direction (from north, eastward) of another world's centre, in degrees, at each time."""
+
+        def work() -> np.ndarray:
+            b, la, lo = self.body(id), math.radians(lat), math.radians(lon)
+            up = np.array([math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)])
+            east = np.array([-math.sin(lo), math.cos(lo), 0.0])
+            own = np.stack([up, east, np.cross(up, east)])
+            a = float(spice.bodvrd(str(b.naif), "RADII", 3)[1][0]) * 1000
+            return np.array([own @ (self._matrix(b, t).T @ -self._state(b, t, target)[:3] - up * a) for t in times])
+
+        self._require()
+        s = self.run(work)
+        return np.degrees(np.arcsin(s[:, 0] / np.linalg.norm(s, axis=1))), np.degrees(np.arctan2(s[:, 1], s[:, 2])) % 360
 
     def sun_elevation(self, id: str, lat: float, lon: float, times: np.ndarray) -> np.ndarray:
         """Height of the Sun's centre above a level horizon, in degrees, at each time."""
@@ -324,73 +377,6 @@ class Astronomy:
 
     def distance_to_sun(self, id: str, et: float) -> float:
         return float(np.linalg.norm(self.state(id, et, "sun")[:3]))
-
-    # -- eclipses ------------------------------------------------------------------------
-    def eclipses(self, start: float, days: float, kind: str = "solar") -> list[dict[str, Any]]:
-        self._require()
-        return self.run(self._eclipses, start, days, kind)
-
-    def _eclipses(self, start: float, days: float, kind: str) -> list[dict[str, Any]]:
-        """Searches new (or full) moons for the shadow axis passing close enough.
-
-        Uses the same geometric positions as the scene, so what is listed is what is seen.
-        """
-        earth, moon, sun = BODIES["earth"], BODIES["moon"], BODIES["sun"]
-        re, rm, rs = 6378137.0, 1737400.0, 695700e3
-
-        def axis(t: float) -> tuple[float, np.ndarray, np.ndarray, np.ndarray]:
-            m, s = self._state(moon, t, "earth")[:3], self._state(sun, t, "earth")[:3]
-            if kind == "solar":  # the Moon's shadow axis, seen from Earth's centre
-                d = (m - s) / np.linalg.norm(m - s)
-                along = -m @ d
-                return float(np.linalg.norm(m + along * d)) if along > 0 else math.inf, m, s, d
-            d = -s / np.linalg.norm(s)  # Earth's shadow axis, seen from the Moon
-            along = m @ d
-            return float(np.linalg.norm(m - along * d)) if along > 0 else math.inf, m, s, d
-
-        out: list[dict[str, Any]] = []
-        step = DAY / 4
-        t, end = start, start + days * DAY
-        prev, here = axis(t - step)[0], axis(t)[0]
-        while t < end and len(out) < 12:
-            nxt = axis(t + step)[0]
-            if here < prev and here <= nxt and here < 5e7:
-                lo, hi = t - step, t + step
-                for _ in range(60):
-                    a, b = lo + (hi - lo) / 3, hi - (hi - lo) / 3
-                    lo, hi = (lo, b) if axis(a)[0] < axis(b)[0] else (a, hi)
-                best = (lo + hi) / 2
-                miss, m, s, d = axis(best)
-                ms, mm = np.linalg.norm(s - m), np.linalg.norm(m)
-                if kind == "solar":
-                    pen = rm + mm * (rs + rm) / ms
-                    if miss < re + pen:
-                        e = {"et": best, "utc": spice.et2utc(best, "ISOC", 0) + "Z", "kind": "partial"}
-                        hit = self._axis_hit(earth, best, m, d)
-                        if hit is not None:
-                            umbra = rm - np.linalg.norm(hit[2] - m) * (rs - rm) / ms
-                            e |= {"kind": "total" if umbra > 0 else "annular", "latitude": hit[0], "longitude": hit[1],
-                                  "width_m": abs(2 * umbra)}
-                        out.append(e)
-                else:
-                    es = np.linalg.norm(s)
-                    umbra = re - mm * (rs - re) / es
-                    if miss < umbra + rm:
-                        out.append({"et": best, "utc": spice.et2utc(best, "ISOC", 0) + "Z",
-                                    "kind": "total" if miss + rm < umbra else "partial"})
-            prev, here, t = here, nxt, t + step
-        return [e for e in out if e["et"] >= start]
-
-    def _axis_hit(self, b: Body, t: float, p: np.ndarray, d: np.ndarray) -> tuple[float, float, np.ndarray] | None:
-        r = self._matrix(b, t)
-        k = np.array([1, 1, 6378137.0 / 6356752.3])
-        q, v = (r.T @ p) * k, (r.T @ d) * k
-        a, h, c = v @ v, q @ v, q @ q - 6378137.0**2
-        disc = h * h - a * c
-        if disc < 0:
-            return None
-        x = r.T @ (p + (-h - math.sqrt(disc)) / a * d)
-        return math.degrees(math.atan2(x[2] / 0.99330562, math.hypot(x[0], x[1]))), math.degrees(math.atan2(x[1], x[0])), r @ x
 
 
 def pack(header: dict[str, Any], arrays: list[np.ndarray]) -> bytes:

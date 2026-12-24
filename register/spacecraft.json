@@ -1,0 +1,1647 @@
+{
+ "sources": {
+  "ans-sr1": {
+   "title": "SR-1 Freedom locks in key design decisions",
+   "publisher": "American Nuclear Society",
+   "url": "https://www.ans.org/news/article-8660/sr1-freedom-locks-in-key-design-decisions/",
+   "read": "2026-12-24"
+  },
+  "destevez-tianwen": {
+   "title": "Tianwen-1 received again by AMSAT-DL",
+   "publisher": "Daniel Estévez",
+   "url": "https://destevez.net/2026/03/",
+   "read": "2026-12-24"
+  },
+  "epsc-2026-270": {
+   "title": "EPSC2026-270, Mars Express",
+   "publisher": "Europlanet Science Congress 2026",
+   "url": "https://meetingorganizer.copernicus.org/EPSC2026/EPSC2026-270.html",
+   "read": "2026-12-24"
+  },
+  "epsc-2026-427": {
+   "title": "EPSC2026-427, Danuri in its extended mission",
+   "publisher": "Europlanet Science Congress 2026",
+   "url": "https://meetingorganizer.copernicus.org/EPSC2026/EPSC2026-427.html",
+   "read": "2026-12-24"
+  },
+  "horizons-mb": {
+   "title": "Horizons, list of major bodies and spacecraft",
+   "publisher": "NASA JPL",
+   "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='MB'",
+   "read": "2026-12-24"
+  },
+  "mars-relay-network": {
+   "title": "Mars Relay Network",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/mars/mars-relay-network/",
+   "read": "2026-12-24"
+  },
+  "moon-monday-291": {
+   "title": "Moon Monday, issue 291",
+   "publisher": "Jatan Mehta",
+   "url": "https://jatan.space/moon-monday-issue-291/",
+   "read": "2026-12-24"
+  },
+  "nasa-escapade": {
+   "title": "ESCAPADE",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/mission/escapade/",
+   "read": "2026-12-24"
+  },
+  "nasa-lro-fuel": {
+   "title": "How NASA Flies Moon Spacecraft for Decades on 1 Tank of Fuel",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/missions/lro/how-to-fly-moon-spacecraft-for-decades-on-single-tank-of-fuel/",
+   "read": "2026-12-24"
+  },
+  "nasa-sr1": {
+   "title": "Teams Lock in Mission Architecture for NASA's SR-1 Freedom",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/general/nasa-locks-in-sr1-freedom-mission-architecture/",
+   "read": "2026-12-24"
+  },
+  "nasa-tdrs-2024": {
+   "title": "NASA to Embrace Commercial Sector, Fly Out Legacy Relay Fleet",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/centers-and-facilities/goddard/nasa-to-embrace-commercial-sector-fly-out-legacy-relay-fleet/",
+   "read": "2026-12-24"
+  },
+  "national-hope": {
+   "title": "UAE extends Hope probe's Mars mission to 2028",
+   "publisher": "The National",
+   "url": "https://www.thenationalnews.com/news/uae/2026/02/17/uae-extends-hope-probes-mars-mission-to-2028/",
+   "read": "2026-12-24"
+  },
+  "ps-queqiao-2": {
+   "title": "Queqiao-2, China's bridge for lunar exploration",
+   "publisher": "The Planetary Society",
+   "url": "https://www.planetary.org/space-missions/queqiao-2-chinas-bridge-for-lunar-exploration",
+   "read": "2026-12-24"
+  },
+  "wiki-2001-mars-odyssey": {
+   "title": "2001 Mars Odyssey",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2001_Mars_Odyssey",
+   "read": "2026-12-24"
+  },
+  "wiki-beidou": {
+   "title": "BeiDou",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/BeiDou",
+   "read": "2026-12-24"
+  },
+  "wiki-capstone": {
+   "title": "CAPSTONE",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/CAPSTONE",
+   "read": "2026-12-24"
+  },
+  "wiki-chandrayaan-2": {
+   "title": "Chandrayaan-2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chandrayaan-2",
+   "read": "2026-12-24"
+  },
+  "wiki-danuri": {
+   "title": "Danuri",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Danuri",
+   "read": "2026-12-24"
+  },
+  "wiki-emirates-mars-mission": {
+   "title": "Emirates Mars Mission",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Emirates_Mars_Mission",
+   "read": "2026-12-24"
+  },
+  "wiki-escapade": {
+   "title": "ESCAPADE",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/ESCAPADE",
+   "read": "2026-12-24"
+  },
+  "wiki-europa-clipper": {
+   "title": "Europa Clipper",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Europa_Clipper",
+   "read": "2026-12-24"
+  },
+  "wiki-galileo-satellite-navigation-system": {
+   "title": "Galileo (satellite navigation system)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Galileo_(satellite_navigation_system)",
+   "read": "2026-12-24"
+  },
+  "wiki-global-positioning-system": {
+   "title": "Global Positioning System",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Global_Positioning_System",
+   "read": "2026-12-24"
+  },
+  "wiki-hera-space-mission": {
+   "title": "Hera (space mission)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hera_(space_mission)",
+   "read": "2026-12-24"
+  },
+  "wiki-hubble-space-telescope": {
+   "title": "Hubble Space Telescope",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hubble_Space_Telescope",
+   "read": "2026-12-24"
+  },
+  "wiki-indian-deep-space-network": {
+   "title": "Indian Deep Space Network",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Indian_Deep_Space_Network",
+   "read": "2026-12-24"
+  },
+  "wiki-james-webb-space-telescope": {
+   "title": "James Webb Space Telescope",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope",
+   "read": "2026-12-24"
+  },
+  "wiki-lunar-pathfinder": {
+   "title": "Lunar Pathfinder",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lunar_Pathfinder",
+   "read": "2026-12-24"
+  },
+  "wiki-lunar-reconnaissance-orbiter": {
+   "title": "Lunar Reconnaissance Orbiter",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lunar_Reconnaissance_Orbiter",
+   "read": "2026-12-24"
+  },
+  "wiki-mars-express": {
+   "title": "Mars Express",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mars_Express",
+   "read": "2026-12-24"
+  },
+  "wiki-mars-reconnaissance-orbiter": {
+   "title": "Mars Reconnaissance Orbiter",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mars_Reconnaissance_Orbiter",
+   "read": "2026-12-24"
+  },
+  "wiki-martian-moons-exploration": {
+   "title": "Martian Moons eXploration",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Martian_Moons_eXploration",
+   "read": "2026-12-24"
+  },
+  "wiki-maven": {
+   "title": "MAVEN",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/MAVEN",
+   "read": "2026-12-24"
+  },
+  "wiki-moonlight-programme": {
+   "title": "Moonlight Programme",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Moonlight_Programme",
+   "read": "2026-12-24"
+  },
+  "wiki-nancy-grace-roman-space-telescope": {
+   "title": "Nancy Grace Roman Space Telescope",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Nancy_Grace_Roman_Space_Telescope",
+   "read": "2026-12-24"
+  },
+  "wiki-psyche-spacecraft": {
+   "title": "Psyche (spacecraft)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Psyche_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-queqiao-1": {
+   "title": "Queqiao-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Queqiao-1",
+   "read": "2026-12-24"
+  },
+  "wiki-queqiao-2": {
+   "title": "Queqiao-2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Queqiao-2",
+   "read": "2026-12-24"
+  },
+  "wiki-spacex-starbase": {
+   "title": "SpaceX Starbase",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Starbase",
+   "read": "2026-12-24"
+  },
+  "wiki-starlink": {
+   "title": "Starlink",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Starlink",
+   "read": "2026-12-24"
+  },
+  "wiki-themis": {
+   "title": "THEMIS",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/THEMIS",
+   "read": "2026-12-24"
+  },
+  "wiki-tiandu": {
+   "title": "Tiandu",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tiandu",
+   "read": "2026-12-24"
+  },
+  "wiki-tianwen-1": {
+   "title": "Tianwen-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tianwen-1",
+   "read": "2026-12-24"
+  },
+  "wiki-tianwen-2": {
+   "title": "Tianwen-2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tianwen-2",
+   "read": "2026-12-24"
+  },
+  "wiki-trace-gas-orbiter": {
+   "title": "Trace Gas Orbiter",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Trace_Gas_Orbiter",
+   "read": "2026-12-24"
+  },
+  "wiki-tracking-and-data-relay-satellite-system": {
+   "title": "Tracking and Data Relay Satellite System",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tracking_and_Data_Relay_Satellite_System",
+   "read": "2026-12-24"
+  }
+ },
+ "entries": [
+  {
+   "id": "lro",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "Lunar Reconnaissance Orbiter (LRO)",
+   "owner": "nasa",
+   "country": "US",
+   "status": "operating",
+   "summary": "NASA's mapping craft at the Moon since June 2009. Its photographs and height measurements are used to choose and check landing places.",
+   "now": "Working. A new way of steering has hardly used any fuel for a year, so the rest may last until about 2040.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-lunar-reconnaissance-orbiter",
+    "nasa-lro-fuel",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 1916,
+     "basis": "published",
+     "source": "wiki-lunar-reconnaissance-orbiter"
+    },
+    "dry_mass_kg": {
+     "value": 1018,
+     "basis": "published",
+     "source": "wiki-lunar-reconnaissance-orbiter"
+    },
+    "power_w": {
+     "value": 1850,
+     "basis": "published",
+     "source": "wiki-lunar-reconnaissance-orbiter"
+    },
+    "propellant_left_kg": {
+     "value": 9.1,
+     "basis": "published",
+     "source": "nasa-lro-fuel",
+     "note": "About 20 lb",
+     "as_of": "2026-12"
+    }
+   },
+   "orbit": {
+    "body": "moon",
+    "periapsis_km": 20,
+    "apoapsis_km": 165,
+    "basis": "published",
+    "source": "wiki-lunar-reconnaissance-orbiter",
+    "note": "Orbit over the poles, lowest near the south pole. The page dates these heights to 4 May 2015; they have shifted since."
+   },
+   "horizons": -85,
+   "links": [
+    "goddard",
+    "dsn-goldstone"
+   ]
+  },
+  {
+   "id": "danuri",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "Danuri (KPLO)",
+   "owner": "kari",
+   "country": "KR",
+   "status": "operating",
+   "summary": "South Korea's first craft at the Moon. It carries a NASA camera that can see into the shadowed craters.",
+   "now": "Working in a stable orbit that needs almost no fuel, since late September 2025.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-danuri",
+    "epsc-2026-427",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 678,
+     "basis": "published",
+     "source": "wiki-danuri"
+    },
+    "dry_mass_kg": {
+     "value": 550,
+     "basis": "published",
+     "source": "wiki-danuri",
+     "note": "About"
+    },
+    "power_w": {
+     "value": 760,
+     "basis": "published",
+     "source": "wiki-danuri"
+    }
+   },
+   "orbit": {
+    "body": "moon",
+    "periapsis_km": 60,
+    "apoapsis_km": 200,
+    "inclination_deg": 90,
+    "basis": "published",
+    "source": "epsc-2026-427"
+   },
+   "horizons": -155,
+   "links": [
+    "yeoju"
+   ]
+  },
+  {
+   "id": "chandrayaan-2-orbiter",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "Chandrayaan-2 orbiter",
+   "owner": "isro",
+   "country": "IN",
+   "status": "operating",
+   "summary": "India's orbiter at the Moon since August 2019. It has one of the sharpest cameras and a radar that looks for ice.",
+   "now": "Working. Its planned life of about seven and a half years ends in early 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-chandrayaan-2",
+    "wiki-indian-deep-space-network",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 2379,
+     "basis": "published",
+     "source": "wiki-chandrayaan-2"
+    },
+    "dry_mass_kg": {
+     "value": 682,
+     "basis": "published",
+     "source": "wiki-chandrayaan-2"
+    },
+    "power_w": {
+     "value": 1000,
+     "basis": "published",
+     "source": "wiki-chandrayaan-2"
+    }
+   },
+   "orbit": {
+    "body": "moon",
+    "periapsis_km": 100,
+    "apoapsis_km": 100,
+    "basis": "published",
+    "source": "wiki-chandrayaan-2",
+    "note": "Orbit over the poles"
+   },
+   "horizons": -152,
+   "links": [
+    "byalalu",
+    "chandrayaan-2-vikram-site"
+   ]
+  },
+  {
+   "id": "capstone",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "CAPSTONE",
+   "country": "US",
+   "status": "operating",
+   "summary": "A small satellite put together from twelve standard cubes. It tried out the long looping orbit that was planned for the Gateway station and tests finding a position by radio between two craft at the Moon. It belongs to the company Advanced Space.",
+   "now": "NASA declared its mission complete on 6 July 2026. Advanced Space keeps using it for tests.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-capstone",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 25,
+     "basis": "published",
+     "source": "wiki-capstone"
+    }
+   },
+   "orbit": {
+    "body": "moon",
+    "periapsis_km": 1500,
+    "apoapsis_km": 70000,
+    "basis": "published",
+    "source": "wiki-capstone",
+    "note": "Over the poles: a near-rectilinear halo orbit, held by the Earth and the Moon together"
+   },
+   "horizons": -1176,
+   "links": [
+    "lro"
+   ],
+   "owner": "advanced-space"
+  },
+  {
+   "id": "themis-artemis-p1",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "THEMIS-ARTEMIS P1",
+   "owner": "nasa",
+   "country": "US",
+   "status": "operating",
+   "summary": "One of two small craft, launched in 2007 to study the northern lights, that were later moved to the Moon (formerly THEMIS B). They measure the stream of particles from the Sun. The name has nothing to do with the crewed Artemis flights.",
+   "now": "In orbit around the Moon since 2 July 2011. No page confirming its state in 2026 was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-themis",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 126,
+     "basis": "published",
+     "source": "wiki-themis"
+    },
+    "power_w": {
+     "value": 37,
+     "basis": "published",
+     "source": "wiki-themis"
+    }
+   },
+   "orbit": {
+    "text": "An orbit around the Moon. The page that was read gives no heights; the exact path is in Horizons."
+   },
+   "horizons": -192
+  },
+  {
+   "id": "themis-artemis-p2",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "THEMIS-ARTEMIS P2",
+   "owner": "nasa",
+   "country": "US",
+   "status": "operating",
+   "summary": "One of two small craft, launched in 2007 to study the northern lights, that were later moved to the Moon (formerly THEMIS C). They measure the stream of particles from the Sun. The name has nothing to do with the crewed Artemis flights.",
+   "now": "In orbit around the Moon since 17 July 2011. No page confirming its state in 2026 was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-themis",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 126,
+     "basis": "published",
+     "source": "wiki-themis"
+    },
+    "power_w": {
+     "value": 37,
+     "basis": "published",
+     "source": "wiki-themis"
+    }
+   },
+   "orbit": {
+    "text": "An orbit around the Moon. The page that was read gives no heights; the exact path is in Horizons."
+   },
+   "horizons": -193
+  },
+  {
+   "id": "queqiao-1",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "Queqiao-1",
+   "owner": "cnsa",
+   "country": "CN",
+   "status": "operating",
+   "summary": "The first relay craft for the far side of the Moon. From a point beyond the Moon it sees both the far side and Earth, and passes on the messages of Chang'e 4.",
+   "now": "Launched on 20 May 2018 for five years. No page confirming its state in 2026 was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-queqiao-1"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 448.7,
+     "basis": "published",
+     "source": "wiki-queqiao-1"
+    },
+    "dry_mass_kg": {
+     "value": 325,
+     "basis": "published",
+     "source": "wiki-queqiao-1"
+    },
+    "power_w": {
+     "value": 800,
+     "basis": "published",
+     "source": "wiki-queqiao-1"
+    },
+    "antenna_m": {
+     "value": 4.2,
+     "basis": "published",
+     "source": "wiki-queqiao-1"
+    },
+    "relay_mbit_s": {
+     "value": 10,
+     "basis": "published",
+     "source": "wiki-queqiao-1",
+     "note": "To Earth, at most. From the lander up to 0.555 Mbit/s, from the rover up to 0.285 Mbit/s."
+    }
+   },
+   "orbit": {
+    "text": "A halo orbit around the point L2, behind the Moon and about 65,000 km from it"
+   },
+   "links": [
+    "change-4-site",
+    "yutu-2"
+   ]
+  },
+  {
+   "id": "queqiao-2",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "Queqiao-2",
+   "owner": "cnsa",
+   "country": "CN",
+   "status": "operating",
+   "summary": "China's relay craft for the far side and the south pole of the Moon. It served Chang'e 6 and will serve Chang'e 7 and 8 and the crewed landings.",
+   "now": "Working. It is to change to an orbit of 12 hours for the south-pole missions.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-queqiao-2",
+    "ps-queqiao-2",
+    "moon-monday-291"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 1200,
+     "basis": "published",
+     "source": "wiki-queqiao-2"
+    },
+    "power_w": {
+     "value": 1350,
+     "basis": "published",
+     "source": "wiki-queqiao-2"
+    },
+    "antenna_m": {
+     "value": 4.2,
+     "basis": "published",
+     "source": "wiki-queqiao-2"
+    },
+    "relay_mbit_s": {
+     "value": 100,
+     "basis": "published",
+     "source": "wiki-queqiao-2",
+     "note": "Average from the craft to Earth. A lander with a dish can send up to 5 Mbit/s to the craft, with a simple antenna 0.05 Mbit/s."
+    }
+   },
+   "orbit": {
+    "body": "moon",
+    "periapsis_km": 254.3,
+    "apoapsis_km": 16941.1,
+    "inclination_deg": 119.249,
+    "period_h": 26.18,
+    "basis": "published",
+    "source": "wiki-queqiao-2",
+    "note": "The Planetary Society gives a round 24 hours."
+   },
+   "links": [
+    "change-6-site",
+    "change-7",
+    "change-programme"
+   ],
+   "more": [
+    {
+     "label": "Planned life",
+     "value": "8 to 10",
+     "unit": "years",
+     "basis": "published",
+     "source": "wiki-queqiao-2"
+    }
+   ]
+  },
+  {
+   "id": "tiandu-1",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "Tiandu-1",
+   "owner": "cnsa",
+   "country": "CN",
+   "status": "operating",
+   "summary": "A small test craft launched with Queqiao-2. It tries out finding positions near the Moon by laser and radio, for a future Chinese network.",
+   "now": "Moved in May 2025 to an orbit around Earth that it circles three times while the Moon goes round once.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-tiandu",
+    "moon-monday-291"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 61,
+     "basis": "published",
+     "source": "wiki-tiandu"
+    }
+   },
+   "orbit": {
+    "text": "An orbit around Earth in step with the Moon, three rounds to one"
+   },
+   "links": [
+    "queqiao-2"
+   ]
+  },
+  {
+   "id": "tiandu-2",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "Tiandu-2",
+   "owner": "cnsa",
+   "country": "CN",
+   "status": "operating",
+   "summary": "The smaller companion of Tiandu-1, for tests of radio links and navigation at the Moon.",
+   "now": "No page confirming its state in 2026 was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-tiandu"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 15,
+     "basis": "published",
+     "source": "wiki-tiandu"
+    }
+   },
+   "orbit": {
+    "text": "An orbit around the Moon; the page gives no heights"
+   },
+   "links": [
+    "tiandu-1"
+   ]
+  },
+  {
+   "id": "dro-a",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "DRO-A",
+   "country": "CN",
+   "status": "operating",
+   "summary": "A Chinese craft on a very distant, very steady orbit around the Moon. It works as a beacon: with its sisters it lets other craft find their position between Earth and Moon.",
+   "now": "Working. In 2026 it passed data to Earth by laser and back.",
+   "confirmed": "2026-12",
+   "sources": [
+    "moon-monday-291"
+   ],
+   "figures": {
+    "relay_mbit_s": {
+     "value": 100,
+     "basis": "published",
+     "source": "moon-monday-291",
+     "note": "By laser from the craft to Earth, in a test reported in 2026"
+    }
+   },
+   "orbit": {
+    "text": "A distant retrograde orbit around the Moon"
+   },
+   "links": [
+    "dro-b"
+   ]
+  },
+  {
+   "id": "dro-b",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "DRO-B",
+   "country": "CN",
+   "status": "operating",
+   "summary": "The twin of DRO-A. Both reached their orbits although the last stage of their rocket failed.",
+   "now": "Working with damaged solar panels, since April 2025 on an orbit around Earth in step with the Moon.",
+   "confirmed": "2026-12",
+   "sources": [
+    "moon-monday-291"
+   ],
+   "orbit": {
+    "text": "An orbit around Earth in step with the Moon, three rounds to two"
+   },
+   "links": [
+    "dro-a"
+   ]
+  },
+  {
+   "id": "mro",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "Mars Reconnaissance Orbiter (MRO)",
+   "owner": "nasa",
+   "country": "US",
+   "status": "operating",
+   "summary": "NASA's most productive craft at Mars since 2006. It carries the sharpest camera there and passes on the data of the rovers.",
+   "now": "Working. After the loss of MAVEN and Odyssey it carries more of the rovers' traffic.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-mars-reconnaissance-orbiter",
+    "mars-relay-network",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 2180,
+     "basis": "published",
+     "source": "wiki-mars-reconnaissance-orbiter"
+    },
+    "dry_mass_kg": {
+     "value": 1031,
+     "basis": "published",
+     "source": "wiki-mars-reconnaissance-orbiter"
+    },
+    "power_w": {
+     "value": 2000,
+     "basis": "published",
+     "source": "wiki-mars-reconnaissance-orbiter",
+     "note": "600 to 2,000 W, depending on the distance from the Sun",
+     "low": 600
+    },
+    "relay_mbit_day": {
+     "value": 850.6,
+     "basis": "measured",
+     "source": "mars-relay-network",
+     "note": "Average of February to May 2026"
+    },
+    "relay_mbit_s": {
+     "value": 2,
+     "basis": "published",
+     "source": "mars-relay-network",
+     "note": "Highest rate between rover and orbiter, for the network as a whole"
+    }
+   },
+   "orbit": {
+    "body": "mars",
+    "periapsis_km": 255,
+    "apoapsis_km": 320,
+    "inclination_deg": 93,
+    "period_h": 1.85,
+    "basis": "published",
+    "source": "wiki-mars-reconnaissance-orbiter"
+   },
+   "horizons": -74,
+   "links": [
+    "tgo",
+    "perseverance",
+    "curiosity"
+   ]
+  },
+  {
+   "id": "tgo",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "ExoMars Trace Gas Orbiter (TGO)",
+   "owner": "esa",
+   "country": "ESA",
+   "status": "operating",
+   "summary": "Europe's craft at Mars that looks for rare gases such as methane. It carries more data for the rovers than any other orbiter.",
+   "now": "Working.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-trace-gas-orbiter",
+    "mars-relay-network",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 4332,
+     "basis": "published",
+     "source": "wiki-trace-gas-orbiter",
+     "note": "At launch, with the lander Schiaparelli"
+    },
+    "power_w": {
+     "value": 2000,
+     "basis": "published",
+     "source": "wiki-trace-gas-orbiter",
+     "note": "About"
+    },
+    "relay_mbit_day": {
+     "value": 2228.1,
+     "basis": "measured",
+     "source": "mars-relay-network",
+     "note": "Average of February to May 2026"
+    }
+   },
+   "orbit": {
+    "body": "mars",
+    "periapsis_km": 400,
+    "apoapsis_km": 400,
+    "inclination_deg": 74,
+    "period_h": 2,
+    "basis": "published",
+    "source": "wiki-trace-gas-orbiter"
+   },
+   "horizons": -143,
+   "links": [
+    "mro",
+    "rosalind-franklin",
+    "esoc"
+   ]
+  },
+  {
+   "id": "mars-express",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "Mars Express",
+   "owner": "esa",
+   "country": "ESA",
+   "status": "operating",
+   "summary": "Europe's first craft at Mars, there since December 2003. It maps the planet in colour and looks for buried ice with a radar.",
+   "now": "Working. It is paid for until the end of 2026, and an extension to the end of 2029 has been asked for. It is a reserve for the rovers' traffic.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-mars-express",
+    "epsc-2026-270",
+    "mars-relay-network",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 1123,
+     "basis": "published",
+     "source": "wiki-mars-express"
+    },
+    "dry_mass_kg": {
+     "value": 666,
+     "basis": "published",
+     "source": "wiki-mars-express"
+    },
+    "power_w": {
+     "value": 460,
+     "basis": "published",
+     "source": "wiki-mars-express"
+    }
+   },
+   "orbit": {
+    "body": "mars",
+    "periapsis_km": 298,
+    "apoapsis_km": 10107,
+    "inclination_deg": 86.3,
+    "period_h": 7.5,
+    "basis": "published",
+    "source": "wiki-mars-express"
+   },
+   "horizons": -41,
+   "links": [
+    "esoc"
+   ]
+  },
+  {
+   "id": "tianwen-1",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "Tianwen-1 orbiter",
+   "owner": "cnsa",
+   "country": "CN",
+   "status": "operating",
+   "summary": "China's first craft at Mars, in orbit since February 2021. It carried the lander with the rover Zhurong. The orbiter studies the ground, the ice and the thin air.",
+   "now": "Radio amateurs in Germany heard nothing from it from 23 December 2025 until the middle of March 2026; since then its signal has been normal.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-tianwen-1",
+    "destevez-tianwen",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 3715,
+     "basis": "published",
+     "source": "wiki-tianwen-1",
+     "note": "Orbiter alone; 5,000 kg with lander and rover"
+    }
+   },
+   "orbit": {
+    "text": "An orbit around Mars; the pages that were read give no heights. The exact path is in Horizons."
+   },
+   "horizons": -9901491,
+   "links": [
+    "zhurong",
+    "zhurong-site"
+   ]
+  },
+  {
+   "id": "hope",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "Hope (Emirates Mars Mission)",
+   "owner": "uae-space-agency",
+   "country": "AE",
+   "status": "operating",
+   "summary": "The first craft of the United Arab Emirates at Mars. From a high orbit it watches the weather of the whole planet.",
+   "now": "Working. In February 2026 the mission was extended to 2028.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-emirates-mars-mission",
+    "national-hope",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 1350,
+     "basis": "published",
+     "source": "wiki-emirates-mars-mission"
+    },
+    "dry_mass_kg": {
+     "value": 550,
+     "basis": "published",
+     "source": "wiki-emirates-mars-mission"
+    },
+    "power_w": {
+     "value": 1800,
+     "basis": "published",
+     "source": "wiki-emirates-mars-mission"
+    }
+   },
+   "orbit": {
+    "body": "mars",
+    "periapsis_km": 20000,
+    "apoapsis_km": 43000,
+    "period_h": 55,
+    "basis": "published",
+    "source": "wiki-emirates-mars-mission"
+   },
+   "horizons": -62
+  },
+  {
+   "id": "escapade",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "ESCAPADE Blue and Gold",
+   "owner": "nasa",
+   "country": "US",
+   "status": "operating",
+   "summary": "Two small twin craft that will study together how the Sun's particle stream strips away the air of Mars. Built by Rocket Lab.",
+   "now": "On the way to Mars. They waited in space for a year after their launch on 13 November 2025, passed Earth on 7 and 9 November 2026 and are to arrive in September 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-escapade",
+    "nasa-escapade",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 535,
+     "basis": "published",
+     "source": "wiki-escapade",
+     "note": "Each"
+    },
+    "dry_mass_kg": {
+     "value": 209,
+     "basis": "published",
+     "source": "wiki-escapade",
+     "note": "Each"
+    },
+    "power_w": {
+     "value": 288,
+     "basis": "published",
+     "source": "wiki-escapade",
+     "note": "Each, at Mars when it is furthest from the Sun"
+    }
+   },
+   "orbit": {
+    "body": "sun",
+    "basis": "published",
+    "source": "wiki-escapade",
+    "note": "On the way. At Mars each is to circle between 160 km and 7,000 to 10,000 km high, at 60° to the equator."
+   },
+   "horizons": -9,
+   "links": [
+    "rocket-lab",
+    "new-glenn"
+   ],
+   "more": [
+    {
+     "label": "Horizons numbers",
+     "value": "-9 (Blue) and -10 (Gold)",
+     "unit": "",
+     "basis": "published",
+     "source": "horizons-mb"
+    }
+   ]
+  },
+  {
+   "id": "mmx",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "Martian Moons eXploration (MMX)",
+   "owner": "jaxa",
+   "country": "JP",
+   "status": "operating",
+   "summary": "Japan's craft to the two moons of Mars. It is to land on Phobos, take soil and bring it to Earth. It also carries a small rover, Idefix.",
+   "now": "On the way since 19 October 2026. It is to reach Mars in August 2027, land on Phobos in 2030 and come home in 2031.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-martian-moons-exploration",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 4480,
+     "basis": "published",
+     "source": "wiki-martian-moons-exploration"
+    }
+   },
+   "orbit": {
+    "body": "sun",
+    "basis": "published",
+    "source": "wiki-martian-moons-exploration",
+    "note": "On the way to Mars; arrival planned for August 2027"
+   },
+   "horizons": -239,
+   "links": [
+    "h3-24l",
+    "tanegashima",
+    "misasa"
+   ]
+  },
+  {
+   "id": "mars-odyssey",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "2001 Mars Odyssey",
+   "owner": "nasa",
+   "country": "US",
+   "status": "ended",
+   "summary": "NASA's craft at Mars from 2001. No craft has worked longer at another planet.",
+   "now": "Lost. It ran out of propellant after a steering wheel failed on 4 November 2026; NASA ended the mission on 7 December 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-2001-mars-odyssey",
+    "mars-relay-network",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 725,
+     "basis": "published",
+     "source": "wiki-2001-mars-odyssey"
+    },
+    "dry_mass_kg": {
+     "value": 376.3,
+     "basis": "published",
+     "source": "wiki-2001-mars-odyssey"
+    },
+    "power_w": {
+     "value": 750,
+     "basis": "published",
+     "source": "wiki-2001-mars-odyssey"
+    },
+    "relay_mbit_day": {
+     "value": 107.3,
+     "basis": "measured",
+     "source": "mars-relay-network",
+     "note": "Average of February to May 2026"
+    }
+   },
+   "orbit": {
+    "body": "mars",
+    "periapsis_km": 385,
+    "apoapsis_km": 450,
+    "basis": "published",
+    "source": "mars-relay-network",
+    "note": "Before its loss. It still circles Mars, without control."
+   },
+   "horizons": -53
+  },
+  {
+   "id": "maven",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "MAVEN",
+   "owner": "nasa",
+   "country": "US",
+   "status": "ended",
+   "summary": "NASA's craft that studied how Mars loses its air. It also passed on much of the rovers' data.",
+   "now": "Lost. It was last heard on 6 December 2025; NASA ended the mission on 3 June 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-maven",
+    "mars-relay-network",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 2454,
+     "basis": "published",
+     "source": "wiki-maven"
+    },
+    "dry_mass_kg": {
+     "value": 809,
+     "basis": "published",
+     "source": "wiki-maven"
+    },
+    "power_w": {
+     "value": 1135,
+     "basis": "published",
+     "source": "wiki-maven"
+    },
+    "relay_mbit_day": {
+     "value": 897.5,
+     "basis": "measured",
+     "source": "mars-relay-network",
+     "note": "Average through 2025"
+    }
+   },
+   "orbit": {
+    "body": "mars",
+    "periapsis_km": 200,
+    "apoapsis_km": 4500,
+    "basis": "published",
+    "source": "mars-relay-network",
+    "note": "Before its loss. It still circles Mars, without control."
+   },
+   "horizons": -202
+  },
+  {
+   "id": "sr-1-freedom",
+   "kind": "spacecraft",
+   "tier": "A",
+   "name": "SR-1 Freedom",
+   "owner": "nasa",
+   "country": "US",
+   "status": "development",
+   "summary": "NASA's first ship driven by a nuclear reactor and electric thrusters. It is to carry the three helicopters of SkyFall to Mars.",
+   "now": "The main design was fixed in November 2026. Launch is planned for December 2028. How strong the reactor will be and how long it will run is still open.",
+   "confirmed": "2026-12",
+   "sources": [
+    "ans-sr1",
+    "nasa-sr1"
+   ],
+   "figures": {
+    "power_w": {
+     "value": 60000,
+     "basis": "published",
+     "source": "ans-sr1",
+     "note": "From the solar panels near Earth. The reactor is to add up to 20,000 W."
+    }
+   },
+   "orbit": {
+    "text": "Not launched. Planned path: from Earth to Mars"
+   },
+   "links": [
+    "skyfall",
+    "nuclear-electric-propulsion",
+    "high-power-hall-thruster",
+    "mars-2028"
+   ],
+   "more": [
+    {
+     "label": "Thrusters",
+     "value": "three of 12 kW each",
+     "unit": "",
+     "basis": "published",
+     "source": "ans-sr1"
+    }
+   ]
+  },
+  {
+   "id": "tdrs",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "Tracking and Data Relay Satellites (TDRS)",
+   "owner": "nasa",
+   "country": "US",
+   "status": "operating",
+   "summary": "NASA's satellites high above the equator through which the ISS and other craft near Earth talk to the ground without a break.",
+   "now": "In use, but since 8 November 2024 only for missions that already use them; new ones must buy commercial service.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-tracking-and-data-relay-satellite-system",
+    "nasa-tdrs-2024"
+   ],
+   "figures": {
+    "relay_mbit_s": {
+     "value": 800,
+     "basis": "published",
+     "source": "wiki-tracking-and-data-relay-satellite-system",
+     "note": "Highest rate, in Ku- and Ka-band; 6 Mbit/s in S-band"
+    }
+   },
+   "orbit": {
+    "text": "Geostationary, high above the equator, turning with the Earth"
+   },
+   "links": [
+    "iss"
+   ]
+  },
+  {
+   "id": "gps",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "GPS",
+   "country": "US",
+   "status": "operating",
+   "summary": "The American satellites that tell a receiver where it is and what time it is. Run by the US Space Force.",
+   "now": "In use with 31 working satellites. The last launch was on 21 April 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-global-positioning-system"
+   ],
+   "orbit": {
+    "body": "earth",
+    "periapsis_km": 20180,
+    "apoapsis_km": 20180,
+    "period_h": 11.97,
+    "basis": "published",
+    "source": "wiki-global-positioning-system"
+   }
+  },
+  {
+   "id": "galileo",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "Galileo",
+   "country": "EU",
+   "status": "operating",
+   "summary": "The European satellites for finding a position.",
+   "now": "In use. The last launch was on 17 December 2025.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-galileo-satellite-navigation-system"
+   ],
+   "orbit": {
+    "body": "earth",
+    "periapsis_km": 23222,
+    "apoapsis_km": 23222,
+    "basis": "published",
+    "source": "wiki-galileo-satellite-navigation-system"
+   },
+   "links": [
+    "ohb"
+   ]
+  },
+  {
+   "id": "beidou",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "BeiDou",
+   "country": "CN",
+   "status": "operating",
+   "summary": "The Chinese satellites for finding a position.",
+   "now": "In use. The last launch was on 19 September 2024.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-beidou"
+   ],
+   "orbit": {
+    "text": "Most satellites circle at a medium height in 12 hours 53 minutes; others stand high over Asia"
+   }
+  },
+  {
+   "id": "starlink",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "Starlink",
+   "owner": "spacex",
+   "country": "US",
+   "status": "operating",
+   "summary": "SpaceX's very large network of satellites for internet access. They pass data to each other by laser.",
+   "now": "About 11,150 satellites were in orbit in October 2026. The first 26 working satellites of the larger third version were launched by Starship on 28 September 2026. About 4,400 satellites are being lowered from 550 km to 480 km during 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-starlink",
+    "wiki-spacex-starbase"
+   ],
+   "orbit": {
+    "body": "earth",
+    "periapsis_km": 480,
+    "apoapsis_km": 550,
+    "basis": "published",
+    "source": "wiki-starlink",
+    "note": "Main shells; there are others"
+   },
+   "links": [
+    "starship-v3",
+    "falcon-9"
+   ]
+  },
+  {
+   "id": "moonlight",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "Moonlight",
+   "owner": "esa",
+   "country": "ESA",
+   "status": "development",
+   "summary": "A planned European network of five satellites around the Moon, one for data and four for finding a position. It is to serve above all the south pole.",
+   "now": "In development. The first satellites are planned from 2028.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-moonlight-programme"
+   ],
+   "orbit": {
+    "text": "Planned long ellipses around the Moon: 12 hours for the data satellite, 24 hours for the others"
+   },
+   "links": [
+    "lunar-pathfinder",
+    "argonaut"
+   ]
+  },
+  {
+   "id": "lunar-pathfinder",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "Lunar Pathfinder",
+   "owner": "esa",
+   "country": "GB",
+   "status": "development",
+   "summary": "A relay satellite for the Moon, built by the British company SSTL, that will sell its service to landers and orbiters. It opens the way for Moonlight.",
+   "now": "In October 2026 it was in its last tests before launch. It is to fly in 2027 with Firefly's Blue Ghost Mission 2.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-lunar-pathfinder"
+   ],
+   "orbit": {
+    "text": "Planned: a long ellipse around the Moon"
+   },
+   "links": [
+    "moonlight",
+    "blue-ghost"
+   ]
+  },
+  {
+   "id": "hera",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "Hera",
+   "owner": "esa",
+   "country": "ESA",
+   "status": "operating",
+   "summary": "Europe's craft to the double asteroid Didymos, to examine what NASA's impact of 2022 did to the smaller body.",
+   "now": "At the asteroid since early November 2026. Its first pictures show that the impact left a crater as wide as the smaller body. The detailed survey, from about 13 km, was planned to begin on 23 December 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-hera-space-mission",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 1128,
+     "basis": "published",
+     "source": "wiki-hera-space-mission"
+    },
+    "dry_mass_kg": {
+     "value": 350,
+     "basis": "published",
+     "source": "wiki-hera-space-mission"
+    }
+   },
+   "orbit": {
+    "text": "Beside the asteroid Didymos, around the Sun"
+   },
+   "horizons": -91,
+   "links": [
+    "esoc"
+   ]
+  },
+  {
+   "id": "psyche",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "Psyche",
+   "owner": "nasa",
+   "country": "US",
+   "status": "operating",
+   "summary": "NASA's craft to the metal asteroid Psyche. It travels on electric thrusters and tested a fast laser link over a great distance.",
+   "now": "On the way. It passed Mars on 15 May 2026 at 4,609 km and is to arrive in August 2029.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-psyche-spacecraft",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 2608,
+     "basis": "published",
+     "source": "wiki-psyche-spacecraft"
+    },
+    "dry_mass_kg": {
+     "value": 1648,
+     "basis": "published",
+     "source": "wiki-psyche-spacecraft"
+    },
+    "relay_mbit_s": {
+     "value": 267,
+     "basis": "measured",
+     "source": "wiki-psyche-spacecraft",
+     "note": "Highest rate of the laser test"
+    }
+   },
+   "orbit": {
+    "body": "sun",
+    "basis": "published",
+    "source": "wiki-psyche-spacecraft",
+    "note": "On the way to the asteroid"
+   },
+   "horizons": -255,
+   "links": [
+    "jpl-pasadena"
+   ]
+  },
+  {
+   "id": "tianwen-2",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "Tianwen-2",
+   "owner": "cnsa",
+   "country": "CN",
+   "status": "operating",
+   "summary": "China's craft that takes samples from the small asteroid Kamoʻoalewa and will then go on to a comet.",
+   "now": "At the asteroid since 4 July 2026. It took its first samples on 5 December 2026 and is to leave on 24 April 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-tianwen-2"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 2100,
+     "basis": "published",
+     "source": "wiki-tianwen-2",
+     "note": "About"
+    }
+   },
+   "orbit": {
+    "text": "Beside the asteroid Kamoʻoalewa, near Earth's path around the Sun"
+   }
+  },
+  {
+   "id": "roman",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "Nancy Grace Roman Space Telescope",
+   "owner": "nasa",
+   "country": "US",
+   "status": "operating",
+   "summary": "NASA's newest space telescope. It has a mirror like Hubble's but sees a far larger piece of sky at once.",
+   "now": "Launched on 30 August 2026. It has reached its place 1.5 million km from Earth, and its science programme begins on 1 January 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-nancy-grace-roman-space-telescope",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 9174,
+     "basis": "published",
+     "source": "wiki-nancy-grace-roman-space-telescope"
+    },
+    "power_w": {
+     "value": 4100,
+     "basis": "published",
+     "source": "wiki-nancy-grace-roman-space-telescope"
+    }
+   },
+   "orbit": {
+    "text": "Around the point L2 of Sun and Earth, 1.5 million km from Earth"
+   },
+   "horizons": -211,
+   "links": [
+    "falcon-heavy",
+    "misasa",
+    "goddard"
+   ]
+  },
+  {
+   "id": "jwst",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "James Webb Space Telescope",
+   "owner": "nasa",
+   "country": "US",
+   "status": "operating",
+   "summary": "The largest telescope in space, for heat radiation. It sees the first galaxies and the air of distant planets.",
+   "now": "Working.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-james-webb-space-telescope",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 6500,
+     "basis": "published",
+     "source": "wiki-james-webb-space-telescope"
+    },
+    "power_w": {
+     "value": 2000,
+     "basis": "published",
+     "source": "wiki-james-webb-space-telescope"
+    },
+    "relay_mbit_s": {
+     "value": 28,
+     "basis": "published",
+     "source": "wiki-james-webb-space-telescope",
+     "note": "To Earth, at most"
+    }
+   },
+   "orbit": {
+    "text": "Around the point L2 of Sun and Earth, 1.5 million km from Earth"
+   },
+   "horizons": -170,
+   "links": [
+    "goddard"
+   ]
+  },
+  {
+   "id": "hubble",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "Hubble Space Telescope",
+   "owner": "nasa",
+   "country": "US",
+   "status": "operating",
+   "summary": "The space telescope that has photographed the sky since 1990. Astronauts repaired it five times.",
+   "now": "Working. On 29 October 2026 NASA asked companies how its life could be extended.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-hubble-space-telescope",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 11110,
+     "basis": "published",
+     "source": "wiki-hubble-space-telescope"
+    },
+    "power_w": {
+     "value": 2800,
+     "basis": "published",
+     "source": "wiki-hubble-space-telescope"
+    }
+   },
+   "orbit": {
+    "body": "earth",
+    "periapsis_km": 470,
+    "apoapsis_km": 475,
+    "inclination_deg": 28.47,
+    "basis": "published",
+    "source": "wiki-hubble-space-telescope",
+    "note": "2026; it sinks slowly"
+   },
+   "horizons": -48,
+   "links": [
+    "goddard"
+   ]
+  },
+  {
+   "id": "europa-clipper",
+   "kind": "spacecraft",
+   "tier": "B",
+   "name": "Europa Clipper",
+   "owner": "nasa",
+   "country": "US",
+   "status": "operating",
+   "summary": "NASA's craft to Jupiter's moon Europa, under whose ice lies an ocean.",
+   "now": "On the way. It passed Earth on 3 December 2026 and is to reach Jupiter in April 2030.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-europa-clipper",
+    "horizons-mb"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 6065,
+     "basis": "published",
+     "source": "wiki-europa-clipper"
+    },
+    "dry_mass_kg": {
+     "value": 3241,
+     "basis": "published",
+     "source": "wiki-europa-clipper"
+    }
+   },
+   "orbit": {
+    "body": "sun",
+    "basis": "published",
+    "source": "wiki-europa-clipper",
+    "note": "On the way to Jupiter"
+   },
+   "horizons": -159,
+   "links": [
+    "falcon-heavy",
+    "jpl-pasadena"
+   ]
+  }
+ ]
+}

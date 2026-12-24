@@ -1,8 +1,8 @@
-/* Plays Cortexa through its real interface and stops at the first thing that does not work.
+/* Uses Cortexa through its real interface and stops at the first thing that does not work.
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, build, fly, plan, workshop, works, settings, limits.
+ * Parts can run side by side against one server: explore, clocks, build, fly, journey, plan, workshop, works, settings, limits.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -43,9 +43,6 @@ const parts = {
     await p.waitForFunction(() => cortexa.engine.view.walk?.height > 0.4, null, { timeout: 4000 });
     say("walked and jumped");
     await p.getByRole("button", { name: "Stop walking" }).click();
-    await p.locator(".date").click();
-    await p.locator(".menu.up button small").first().waitFor({ timeout: 15000 });
-    await p.keyboard.press("Escape");
     await p.getByLabel("Faster").click();
     await p.getByLabel("Faster").click();
     const t0 = (await state()).time;
@@ -53,9 +50,47 @@ const parts = {
     assert.ok((await state()).time - t0 > 30);
     say("time runs faster when asked");
   },
+  /** The date that stands still (D-79). */
+  async clocks({ p, state, say }) {
+    const date = () => p.locator(".time .date b").innerText();
+    const go = async (body, lat, lon) => {
+      await p.evaluate(([body, lat, lon]) => cortexa.engine.view.go({ body, lat, lon, range: 5000, tilt: 40 }, 0.4), [body, lat, lon]);
+      await p.waitForFunction((b) => cortexa.engine.probe.status.body === b && !cortexa.engine.view.travelling, body, { timeout: 25000 });
+      await p.waitForTimeout(500);
+    };
+    const drawn = () => p.evaluate(() => { const t = cortexa.engine.view.target(); return cortexa.engine.sunFrom(t.body, t.lat, t.lon).height; });
+    for (const [lat, lon] of [[28.6, -80.6], [40.96, 100.29], [-77.8, 166.7], [78.2, 15.6]]) {
+      await go("earth", lat, lon);
+      assert.ok((await drawn()) > 40, `daylight at ${lat}, ${lon}: ${await drawn()}`);
+    }
+    say("broad daylight on four continents, even in the polar night");
+    await p.getByRole("button", { name: "Night" }).click();
+    const until = (low, high) => p.waitForFunction(([low, high]) => { const t = cortexa.engine.view.target(); const h = cortexa.engine.sunFrom(t.body, t.lat, t.lon).height; return h > low && h < high; }, [low, high], { timeout: 30000 });
+    await until(-90, -18);
+    await p.getByRole("button", { name: "Day", exact: true }).click();
+    await until(40, 90);
+    say("the night button makes night, and day again");
+    for (const [body, lat, lon] of [["moon", 0.67, 23.47], ["mars", -4.59, 137.44]]) {
+      await go(body, lat, lon);
+      await p.getByRole("button", { name: "Noon" }).click();
+      await p.waitForFunction(() => Math.abs(cortexa.engine.probe.status.hour - 12) < 0.1, null, { timeout: 15000 });
+      const noon = await drawn();
+      await p.getByRole("button", { name: "Midnight" }).click();
+      await p.waitForFunction(() => { const h = cortexa.engine.probe.status.hour; return Math.min(h, 24 - h) < 0.1; }, null, { timeout: 15000 });
+      const midnight = await drawn();
+      assert.ok(noon > 50 && midnight < -50, `${body}: ${noon} at noon, ${midnight} at midnight`);
+      assert.equal(await date(), "31 December 2026");
+    }
+    say("the Moon and Mars have their own days; the date stays");
+    const before = (await state()).time;
+    await go("earth", 28.6, -80.6);
+    await go("mars", -4.59, 137.44);
+    assert.ok(Math.abs((await state()).time - before) < 60, "the clock of Mars stood while Earth was looked at");
+    say("each clock waits while another world is looked at");
+  },
   async build({ p, say }) {
     await p.locator(".rail button").nth(1).click();
-    await p.locator(".panel select").selectOption({ label: "Cape Canaveral" });
+    await p.locator(".panel select").selectOption({ label: "Test pad" });
     await p.waitForFunction(() => cortexa.engine.probe.status.body === "earth" && !cortexa.engine.view.travelling, null, { timeout: 25000 });
     await p.locator(".tiles button").filter({ hasText: "Habitat" }).click();
     const n = await p.evaluate(async () => (await (await fetch("/api/structures")).json()).length);
@@ -67,7 +102,7 @@ const parts = {
     await p.getByLabel("Turn right").click();
     await p.waitForFunction(() => cortexa.game().placing?.set && cortexa.game().placing.heading === 15);
     await p.getByRole("button", { name: "Build here" }).click();
-    await p.locator(".toast").filter({ hasText: "built at Cape Canaveral" }).waitFor({ timeout: 20000 });
+    await p.locator(".toast").filter({ hasText: "built at Test pad" }).waitFor({ timeout: 20000 });
     const now = await p.evaluate(async () => (await (await fetch("/api/structures")).json()));
     assert.equal(now.length, n + 1);
     say("placed a habitat");
@@ -81,7 +116,7 @@ const parts = {
   async fly({ p, say }) {
     await p.locator(".rail button").nth(3).click();
     await p.locator(".starts button").filter({ hasText: "Launch" }).click();
-    await p.locator(".field select").first().selectOption({ index: 0 });
+    await p.locator(".field select").first().selectOption({ label: "Test pad, Earth" });
     await p.getByRole("button", { name: "Launch", exact: true }).click();
     await p.locator(".flight").waitFor({ timeout: 45000 });
     say("launched");
@@ -91,7 +126,7 @@ const parts = {
     if (shots) await p.screenshot({ path: `${shots}/fly.png` });
     await p.getByLabel("Leave the flight").click();
     await p.locator(".outcome").waitFor();
-    await p.locator(".line svg").first().waitFor();
+    await p.locator(".chart svg").first().waitFor();
     say("watched it climb and read the result");
     await p.getByRole("button", { name: "Do it again" }).click();
     await p.waitForTimeout(500);
@@ -103,6 +138,21 @@ const parts = {
     await p.getByRole("button", { name: "Compare 2" }).click();
     await p.locator(".panel table tr").nth(3).waitFor();
     say("flew it again and compared the two");
+  },
+  async journey({ p, state, say }) {
+    await p.locator(".rail button").nth(3).click();
+    await p.locator(".starts button").filter({ hasText: "Journey" }).click();
+    await p.getByRole("button", { name: "Plan the journey" }).click();
+    await p.locator(".outcome").waitFor({ timeout: 60000 });
+    await p.locator("dt").filter({ hasText: "Leaves" }).locator("xpath=following-sibling::dd").filter({ hasText: "At once" }).waitFor({ timeout: 10000 });
+    say("Mars can be left for at once");
+    const stood = (await state()).time;
+    await p.getByRole("button", { name: "Watch the trip" }).click();
+    await p.waitForFunction((t) => cortexa.engine.probe.status.free && cortexa.engine.probe.status.time > t + 5 * 86400, stood, { timeout: 25000 });
+    if (shots) await p.screenshot({ path: `${shots}/journey.png` });
+    await p.getByRole("button", { name: "End the journey" }).click();
+    await p.waitForFunction((t) => !cortexa.engine.probe.status.free && Math.abs(cortexa.engine.probe.status.time - t) < 600, stood, { timeout: 25000 });
+    say("the journey ran on its own time; afterwards the world stands as it stood");
   },
   async plan({ p, say }) {
     await p.locator(".rail button").nth(3).click();
@@ -117,7 +167,7 @@ const parts = {
     await p.locator("dialog input").fill(`Plan ${mark}`);
     await p.getByRole("button", { name: "Create" }).click();
     await p.locator(".board").waitFor();
-    await p.locator(".board select").first().selectOption({ label: "Cape Canaveral" });
+    await p.locator(".board select").first().selectOption({ label: "Test pad" });
     await p.locator(".node.site").waitFor();
     await p.locator(".board select").first().selectOption({ label: "Two-stage rocket" });
     await p.locator(".node.vehicle").waitFor({ timeout: 15000 });
@@ -197,27 +247,23 @@ const parts = {
     // fly it with something that stays up there
     await p.getByRole("button", { name: "Launch it" }).click();
     await p.locator(".panel h2").filter({ hasText: "Launch" }).waitFor({ timeout: 15000 });
-    await p.locator(".panel label.field").filter({ hasText: /^From/ }).locator("select").selectOption({ label: "Cape Canaveral, Earth" });
+    await p.locator(".panel label.field").filter({ hasText: /^From/ }).locator("select").selectOption({ label: "Test pad, Earth" });
     await p.locator(".panel label.field").filter({ hasText: /^Cargo/ }).locator("select").selectOption({ index: 1 });
-    await p.getByText("Things can go wrong").click();
     await p.getByRole("button", { name: "Launch", exact: true }).click();
     await p.locator(".flight").waitFor({ timeout: 60000 });
     await p.waitForFunction(() => cortexa.engine.player?.ready, null, { timeout: 30000 });
     const parts = await p.evaluate(() => { const f = cortexa.game().flight.show.file; return f.dropped.map((d) => d.part); });
     assert.deepEqual(parts, [0, 1, "nose"]);
-    await p.evaluate(() => { const g = cortexa.game(); cortexa.engine.clock.set(g.flight.show.liftoff + g.flight.show.file.dropped[0].t0 + 4); cortexa.engine.wake(4); });
+    await p.evaluate(() => { const g = cortexa.game(); cortexa.engine.clock.leave(g.flight.show.liftoff + g.flight.show.file.dropped[0].t0 + 4); cortexa.engine.wake(4); });
     await p.waitForFunction(() => cortexa.engine.player.pieces.filter((x) => x.group.visible).length === 2, null, { timeout: 10000 });
     say("the boosters fell away");
-    await p.evaluate(() => { const g = cortexa.game(); const f = g.flight.show.file; cortexa.engine.clock.set(g.flight.show.liftoff + f.series.t.at(-1) + f.coast_seconds + 300); });
+    await p.evaluate(() => { const g = cortexa.game(); const f = g.flight.show.file; cortexa.engine.clock.leave(g.flight.show.liftoff + f.series.t.at(-1) + f.coast_seconds + 300); });
     await p.getByLabel("Leave the flight").click();
     await p.locator(".rail button").first().click();
     await p.locator(".list .link").filter({ hasText: "Satellite" }).first().click();
     await p.locator(".card .over").filter({ hasText: "In orbit around Earth" }).waitFor({ timeout: 15000 });
     await p.waitForFunction(() => cortexa.engine.fleet.near && cortexa.engine.probe.status.following, null, { timeout: 30000 });
     say("flew beside the satellite");
-    await p.locator(".rail button").nth(2).click();
-    await p.locator(".feats li.done").filter({ hasText: "Orbit with a rocket of your own" }).waitFor({ timeout: 15000 });
-    say("and it counts as done");
   },
   async settings({ p, say }) {
     await p.getByLabel("Settings").click();
@@ -238,17 +284,17 @@ const parts = {
     await p.keyboard.press("Escape");
     await p.getByLabel("Take a picture").click();
     // a careful picture can be stopped, and leaves everything as it was
+    await p.getByRole("button", { name: "Screen", exact: true }).click();
     await p.getByRole("button", { name: "Careful" }).click();
     await p.getByRole("button", { name: "Take the picture" }).click();
     await p.locator(".photobar progress").waitFor();
     await p.getByRole("button", { name: "Stop", exact: true }).click();
     await p.getByRole("button", { name: "Quick" }).click({ timeout: 60000 });
-    await p.getByRole("button", { name: "Screen", exact: true }).click();
     const [shot] = await Promise.all([p.waitForEvent("download", { timeout: 40000 }), p.getByRole("button", { name: "Take the picture" }).click()]);
     assert.match(shot.suggestedFilename(), /^Cortexa .*\.png$/);
     say("took a picture");
   },
-  /** What a careful reviewer broke once: haste, interruptions, the last day of the dates, a server that goes away. */
+  /** What a careful reviewer broke once: haste, interruptions, a server that goes away. */
   async limits({ p, say }) {
     const still = () => p.waitForFunction(() => !cortexa.engine.view.travelling, null, { timeout: 30000 });
     const body = () => p.evaluate(() => cortexa.engine.view.pose.body);
@@ -256,10 +302,10 @@ const parts = {
     await p.evaluate(() => { const v = cortexa.engine.view; void v.go({ body: "mars" }); setTimeout(() => v.stop(), 500); });
     await p.waitForTimeout(4500);
     assert.equal(await body(), "earth");
-    await p.evaluate(() => { const v = cortexa.engine.view; void v.go({ body: "mars" }); setTimeout(() => void v.go({ body: "jupiter" }), 600); });
+    await p.evaluate(() => { const v = cortexa.engine.view; void v.go({ body: "mars" }); setTimeout(() => void v.go({ body: "moon" }), 600); });
     await p.waitForTimeout(1500);
     await still();
-    assert.equal(await body(), "jupiter");
+    assert.equal(await body(), "moon");
     say("a journey that is stopped or replaced does not arrive later");
     // a model given up while it loads must not appear afterwards
     const site = await p.evaluate(async () => (await (await fetch("/api/holdings")).json()).places.find((s) => s.body === "earth").id);
@@ -277,23 +323,16 @@ const parts = {
     if (await p.evaluate(() => !!cortexa.game().making)) await p.keyboard.press("Escape");
     assert.equal(await p.evaluate(() => cortexa.engine.placing), null);
     say("placing can be given up at any moment");
-    // time: planets stay while months fly past, and the clock stops at the last known day
-    await p.evaluate(async () => { const e = cortexa.engine; await e.view.go({ body: "sun", lat: 40, lon: 20, range: 8e11 }, 0.5); e.clock.set(e.ephemeris.limits[1] - 86400 * 300); e.clock.change(2.6e6, true); });
-    await p.waitForTimeout(2500);
-    assert.ok(await p.evaluate(() => ["mercury", "earth", "jupiter", "pluto"].every((w) => cortexa.engine.window.absolute(w, cortexa.engine.et))));
-    await p.locator(".toast").filter({ hasText: "2000 to 2050" }).waitFor({ timeout: 25000 });
-    assert.ok(await p.evaluate(() => !cortexa.game().clock.playing && !!cortexa.engine.window.absolute("titan", cortexa.engine.et)));
-    say("time stops at the last known day, with every world in place");
     // the server goes away and comes back
     let asked = 0;
     await p.route("**/api/ephemeris**", (r) => { asked++; void r.abort(); });
-    await p.evaluate(() => { cortexa.engine.clock.set(8e8); cortexa.engine.wake(); });
+    await p.evaluate(() => { cortexa.engine.clock.leave(8.6e8); cortexa.engine.wake(); });
     await p.waitForTimeout(6000);
     assert.ok(asked >= 1 && asked <= 4, `asked ${asked} times`);
     await p.unroute("**/api/ephemeris**");
-    await p.waitForFunction(() => cortexa.engine.window.end > 8e8 && cortexa.engine.window.start < 8.01e8, null, { timeout: 12000 });
+    await p.waitForFunction(() => cortexa.engine.window.end > 8.6e8 && cortexa.engine.window.start < 8.61e8, null, { timeout: 12000 });
     say("a server that goes away is asked calmly, and all returns with it");
-    await p.evaluate(async () => { const e = cortexa.engine; e.clock.change(1, true); await e.view.go({ body: "mars", lat: 10, lon: 10, range: 9e6 }, 0.5); });
+    await p.evaluate(async () => { const e = cortexa.engine; e.clock.back(); e.clock.change(1, true); await e.view.go({ body: "mars", lat: 10, lon: 10, range: 9e6 }, 0.5); });
     await p.waitForTimeout(8000);
     const drawn = await p.evaluate(async () => { const e = cortexa.engine; let n = 0; const paint = e.paint.bind(e); e.paint = (t) => { n++; paint(t); }; await new Promise((d) => setTimeout(d, 4000)); return n; });
     assert.ok(drawn <= 14, `${drawn} pictures in four quiet seconds`);
@@ -317,6 +356,14 @@ const parts = {
       await p.waitForFunction(() => window.cortexa?.engine.probe.status, null, { timeout: 30000 });
       await p.evaluate(() => { cortexa.engine.settings.autoQuality = false; cortexa.engine.setQuality("low"); });
       const later = p.getByRole("button", { name: "Look around on my own" });
+      if (await later.isVisible().catch(() => false)) await later.click();
+      await p.evaluate(async () => { // a place of one's own to work from
+        const held = await (await fetch("/api/holdings")).json();
+        if (!held.places.some((s) => s.name === "Test pad")) await fetch("/api/sites", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ project_id: cortexa.game().project, name: "Test pad", body: "earth", latitude: 28.6083, longitude: -80.6041 }) });
+      });
+      await p.reload();
+      await p.waitForFunction(() => window.cortexa?.engine.probe.status, null, { timeout: 30000 });
+      await p.evaluate(() => { cortexa.engine.settings.autoQuality = false; cortexa.engine.setQuality("low"); });
       if (await later.isVisible().catch(() => false)) await later.click();
       await play({ p, state: () => p.evaluate(() => cortexa.engine.probe.status), say: (t) => console.log(`  ${name}: ${t}`) });
       assert.deepEqual(faults, []);

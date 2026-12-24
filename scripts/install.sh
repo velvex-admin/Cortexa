@@ -132,11 +132,11 @@ cat > "$HOME/.local/share/applications/cortexa.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Cortexa
-Comment=Your solar system
+Comment=Earth, the Moon and Mars on 31 December 2026
 Exec=$HOME/.local/bin/cortexa start
 Icon=cortexa
 Terminal=false
-Categories=Game;Simulation;
+Categories=Education;Science;
 EOF
 command -v update-desktop-database >/dev/null && update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 

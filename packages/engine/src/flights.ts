@@ -307,6 +307,34 @@ export class FlightPlayer {
     return { at: mix(a, b, x - i), dir: unit(sub(b, a)), step: len(sub(b, a)) };
   }
 
+  /** Where it is at a moment, known before anything is drawn, so that the camera beside it does not trail behind. */
+  move(et: number, turn: Q4): void {
+    const f = this.show.file;
+    const t = et - this.show.liftoff;
+    const u = t - this.end;
+    const still = (p: V3): V3 => rotate(conj(turn), p);
+    if (u < 0) {
+      const { i, j, k } = this.between(t);
+      this.local = mix(f.path_fixed[i]!, f.path_fixed[j]!, k);
+    } else if (f.coast && f.coast_seconds && u < f.coast_seconds) this.local = still(this.sample(f.coast, u / f.coast_seconds).at);
+    else if (f.orbit_path && f.orbit_seconds) this.local = still(this.sample(f.orbit_path, (u - (f.coast_seconds ?? 0)) / f.orbit_seconds, true).at);
+    else if (f.coast?.length) this.local = still(f.coast.at(-1)!);
+  }
+
+  /** The two known moments round this one, and how far it lies between them. */
+  private between(t: number): { i: number; j: number; k: number } {
+    const ts = this.show.file.series.t;
+    let i = 0;
+    let hi = ts.length - 1;
+    while (t > 0 && hi - i > 1) {
+      const m = (i + hi) >> 1;
+      if (ts[m]! <= t) i = m;
+      else hi = m;
+    }
+    const j = Math.min(ts.length - 1, i + 1);
+    return { i, j, k: t <= 0 ? 0 : clamp((t - ts[i]!) / Math.max(1e-6, ts[j]! - ts[i]!), 0, 1) };
+  }
+
   /** Move everything to a moment; `turn` is the world's rotation, `centre` its place relative to the camera. */
   update(et: number, globe: Globe, turnQ: Q4, turn: THREE.Matrix4, centre: V3, sun: V3, time: number, seed = 0): void {
     const f = this.show.file;
@@ -319,20 +347,8 @@ export class FlightPlayer {
     let burning = 0;
     const inertial = (p: V3): V3 => rotate(conj(turnQ), p);
     if (t < this.end) {
-      let i = 0;
       const ts = s.t;
-      if (t > 0) {
-        let lo = 0;
-        let hi = ts.length - 1;
-        while (hi - lo > 1) {
-          const m = (lo + hi) >> 1;
-          if (ts[m]! <= t) lo = m;
-          else hi = m;
-        }
-        i = lo;
-      }
-      const j = Math.min(ts.length - 1, i + 1);
-      const k = t <= 0 ? 0 : clamp((t - ts[i]!) / Math.max(1e-6, ts[j]! - ts[i]!), 0, 1);
+      const { i, j, k } = this.between(t);
       this.local = mix(f.path_fixed[i]!, f.path_fixed[j]!, k);
       n.phase = t < 0 ? "waiting" : "climbing";
       n.height = lerp(s.height[i]!, s.height[j]!, k);

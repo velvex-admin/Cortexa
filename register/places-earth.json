@@ -1,0 +1,5769 @@
+{
+ "sources": {
+  "advtv-rfa": {
+   "title": "Rocket Factory Augsburg Scottish launch slips",
+   "publisher": "Advanced Television",
+   "url": "https://www.advanced-television.com/2026/11/11/rocket-factory-augsberg-scottish-launch-slips/",
+   "read": "2026-12-24"
+  },
+  "arads-2023": {
+   "title": "A Mission Simulating the Search for Life on Mars in the Hyperarid Core of the Atacama Desert",
+   "publisher": "Astrobiology (journal), via PubMed Central",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10750310/",
+   "read": "2026-12-24"
+  },
+  "ares-grc": {
+   "title": "Lunar regolith simulants: Glenn Research Center",
+   "publisher": "NASA ARES",
+   "url": "https://ares.jsc.nasa.gov/projects/simulants/dust-testing-facilities/glenn-research-center.html",
+   "read": "2026-12-24"
+  },
+  "ares-ksc": {
+   "title": "Lunar regolith simulants: Kennedy Space Center",
+   "publisher": "NASA ARES",
+   "url": "https://ares.jsc.nasa.gov/projects/simulants/dust-testing-facilities/kennedy-space-center.html",
+   "read": "2026-12-24"
+  },
+  "au-awts": {
+   "title": "AWTS-II wind tunnel, technical fact sheet",
+   "publisher": "Aarhus University",
+   "url": "https://phys.au.dk/fileadmin/site_files/forskning/Planetology/AWTS_II_windtunnel_technical_fact_sheet.pdf",
+   "read": "2026-12-24"
+  },
+  "bnl-nsrl-beams": {
+   "title": "NSRL User Guide: beam ion species and energies",
+   "publisher": "Brookhaven National Laboratory",
+   "url": "https://www.bnl.gov/nsrl/userguide/beam-ion-species-and-energies.php",
+   "read": "2026-12-24"
+  },
+  "bnl-nsrl-gcr": {
+   "title": "NSRL User Guide: galactic cosmic ray simulator",
+   "publisher": "Brookhaven National Laboratory",
+   "url": "https://www.bnl.gov/nsrl/userguide/gcrsim.php",
+   "read": "2026-12-24"
+  },
+  "cis-wenchang": {
+   "title": "Wenchang Commercial Launch Site Plans to Complete New Facilities in 2026",
+   "publisher": "China in Space",
+   "url": "https://www.china-in-space.com/p/wenchang-commercial-launch-site-plans",
+   "read": "2026-12-24"
+  },
+  "cnes-zero-g": {
+   "title": "Parabolic flights",
+   "publisher": "CNES",
+   "url": "https://cnes.fr/en/projects/zero-g",
+   "read": "2026-12-24"
+  },
+  "csst-km6": {
+   "title": "Space Environment Test Facility for Manned Spacecraft",
+   "publisher": "Chinese Space Science and Technology",
+   "url": "https://journal26.magtechjournal.com/kjkxjs/EN/abstract/abstract8986.shtml",
+   "read": "2026-12-24"
+  },
+  "dlr-luna": {
+   "title": "LUNA",
+   "publisher": "DLR",
+   "url": "https://www.dlr.de/en/fm/research-and-transfer/research-infrastructure/luna",
+   "read": "2026-12-24"
+  },
+  "dlr-rb-luna": {
+   "title": "LUNA portfolio leaflet",
+   "publisher": "DLR",
+   "url": "https://www.dlr.de/en/rb/research-operation/portfolio/dlr_rb_portfolio_luna.pdf",
+   "read": "2026-12-24"
+  },
+  "dsn-810-005-301": {
+   "title": "DSN Telecommunications Link Design Handbook, module 301 rev. N",
+   "publisher": "NASA JPL",
+   "url": "https://deepspace.jpl.nasa.gov/dsndocs/810-005/301/301N.pdf",
+   "read": "2026-12-24"
+  },
+  "egu-luna": {
+   "title": "LUNA analogue facility (EGU25-19008)",
+   "publisher": "DLR",
+   "url": "https://elib.dlr.de/220145/1/EGU25-19008-print.pdf",
+   "read": "2026-12-24"
+  },
+  "eol-black-point": {
+   "title": "Black Point Lava Flow, Arizona",
+   "publisher": "NASA Earth Observatory / JSC",
+   "url": "https://eol.jsc.nasa.gov/Collections/EarthObservatory/articles/BlackPointLavaFlowArizona.htm",
+   "read": "2026-12-24"
+  },
+  "eol-iss020-e-33530": {
+   "title": "Astronaut photo ISS020-E-33530",
+   "publisher": "NASA Johnson Space Center",
+   "url": "https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?mission=ISS020&roll=E&frame=33530",
+   "read": "2026-12-24"
+  },
+  "esa-lss": {
+   "title": "Large Space Simulator (LSS)",
+   "publisher": "ESA",
+   "url": "https://www.esa.int/articles/large-space-simulator-lss",
+   "read": "2026-12-24"
+  },
+  "esa-lss-entrance": {
+   "title": "Large Space Simulator entrance",
+   "publisher": "ESA",
+   "url": "https://www.esa.int/media/large-space-simulator-entrance",
+   "read": "2026-12-24"
+  },
+  "esa-lss-mirror": {
+   "title": "Mirror array in Large Space Simulator",
+   "publisher": "ESA",
+   "url": "https://www.esa.int/media/mirror-array-in-large-space-simulator",
+   "read": "2026-12-24"
+  },
+  "esa-luna": {
+   "title": "LUNA: Europe's Moon on Earth",
+   "publisher": "ESA",
+   "url": "https://www.esa.int/media/luna-europe-s-moon-on-earth",
+   "read": "2026-12-24"
+  },
+  "esa-pangaea-2026": {
+   "title": "Media Invitation: PANGAEA astronaut training in Lanzarote",
+   "publisher": "ESA",
+   "url": "https://www.esa.int/Newsroom/Press_Releases/Media_Invitation_PANGAEA_astronaut_training_in_Lanzarote",
+   "read": "2026-12-24"
+  },
+  "frontiers-riotinto": {
+   "title": "In situ measurement and sampling of acidic alteration products at Río Tinto",
+   "publisher": "Frontiers in Astronomy and Space Sciences",
+   "url": "https://www.frontiersin.org/journals/astronomy-and-space-sciences/articles/10.3389/fspas.2023.1197724/full",
+   "read": "2026-12-24"
+  },
+  "goonhilly-ghy6": {
+   "title": "GHY-6: 32 m X/S-band antenna",
+   "publisher": "Goonhilly Earth Station",
+   "url": "https://www.goonhilly.org/ghy-6-32m-x/s-band",
+   "read": "2026-12-24"
+  },
+  "govcn-huailai": {
+   "title": "China completes first landing, takeoff test of manned lunar lander",
+   "publisher": "State Council of China (Xinhua)",
+   "url": "https://english.www.gov.cn/news/202508/07/content_WS68949af4c6d0868f4e8f4b21.html",
+   "read": "2026-12-24"
+  },
+  "jaxa-mdss": {
+   "title": "Overview of MDSS (Misasa Deep Space Station)",
+   "publisher": "JAXA ISAS",
+   "url": "https://www.isas.jaxa.jp/home/great/english/profile1001en.html",
+   "read": "2026-12-24"
+  },
+  "jpl-dss23": {
+   "title": "New Next-Gen Dish Adds Muscle to NASA's Deep Space Network",
+   "publisher": "NASA JPL",
+   "url": "https://www.jpl.nasa.gov/news/new-next-gen-dish-adds-muscle-to-nasas-deep-space-network/",
+   "read": "2026-12-24"
+  },
+  "jpl-tr-25ft": {
+   "title": "The JPL 25-ft Space Simulator (technical report, 1969)",
+   "publisher": "NASA JPL",
+   "url": "https://ntrs.nasa.gov/citations/19690029976",
+   "read": "2026-12-24"
+  },
+  "keeptrack-haiyang": {
+   "title": "Haiyang Oriental Spaceport and China's Sea Launch Fleet",
+   "publisher": "KeepTrack",
+   "url": "https://keeptrack.space/deep-dive/haiyang-sea-launch",
+   "read": "2026-12-24"
+  },
+  "koreatimes-kdsa": {
+   "title": "KARI says it's fully prepared to launch Korea's first lunar mission",
+   "publisher": "The Korea Times",
+   "url": "https://www.koreatimes.co.kr/www/tech/2022/06/419_330446.html",
+   "read": "2026-12-24"
+  },
+  "labj-hawthorne": {
+   "title": "SpaceX Is Still Big Locally",
+   "publisher": "Los Angeles Business Journal",
+   "url": "https://labusinessjournal.com/special-reports/spacex-is-still-big-locally/",
+   "read": "2026-12-24"
+  },
+  "naif-dsn-topo": {
+   "title": "Topocentric frames of the DSN stations (earth_topo_260814)",
+   "publisher": "NASA NAIF",
+   "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/fk/stations/earth_topo_260814.tf",
+   "read": "2026-12-24"
+  },
+  "naif-kdsa": {
+   "title": "KDSA01 station frame kernel",
+   "publisher": "NASA NAIF",
+   "url": "https://naif.jpl.nasa.gov/pub/naif/pds/wgc/lessons/event_finding_kplo/kernels/fk/kdsa01.tf",
+   "read": "2026-12-24"
+  },
+  "nasa-arcjet": {
+   "title": "Arc Jet Complex",
+   "publisher": "NASA Ames Research Center",
+   "url": "https://www.nasa.gov/ames/arcjet-complex/",
+   "read": "2026-12-24"
+  },
+  "nasa-argos-2012": {
+   "title": "Active Response Gravity Offload System",
+   "publisher": "NASA",
+   "url": "https://ntrs.nasa.gov/citations/20120000452",
+   "read": "2026-12-24"
+  },
+  "nasa-b1-stand": {
+   "title": "B-1 Test Facility",
+   "publisher": "NASA Stennis Space Center",
+   "url": "https://www.nasa.gov/stennis/engineering-and-test-directorate/b-1-test-facility/",
+   "read": "2026-12-24"
+  },
+  "nasa-b2-stand": {
+   "title": "B-2 Test Stand (leaflet)",
+   "publisher": "NASA Stennis Space Center",
+   "url": "https://www.nasa.gov/wp-content/uploads/2020/09/b-2_test_stand_v1.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-bp1": {
+   "title": "BP-1 simulant from Black Point",
+   "publisher": "NASA",
+   "url": "https://ntrs.nasa.gov/citations/20100024529",
+   "read": "2026-12-24"
+  },
+  "nasa-braille": {
+   "title": "Using a Cave Rover, NASA Learns to Search for Life Underground",
+   "publisher": "NASA Astrobiology",
+   "url": "https://astrobiology.nasa.gov/news/using-a-cave-rover-nasa-learns-to-search-for-life-underground/",
+   "read": "2026-12-24"
+  },
+  "nasa-dss14": {
+   "title": "NASA Concludes Antenna Mishap Investigation, Releases Report",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/directorates/somd/space-communications-navigation-program/nasa-concludes-antenna-mishap-investigation-releases-report/",
+   "read": "2026-12-24"
+  },
+  "nasa-gmro": {
+   "title": "Granular Mechanics and Regolith Operations (GMRO) Capabilities",
+   "publisher": "NASA Kennedy Space Center",
+   "url": "https://www.nasa.gov/kennedy/partnerships/granularmechanicsandregolithoperationsgmrocapabilities/",
+   "read": "2026-12-24"
+  },
+  "nasa-haise": {
+   "title": "Fred Haise Test Stand",
+   "publisher": "NASA Stennis Space Center",
+   "url": "https://www.nasa.gov/stennis/engineering-and-test-directorate/test-complex/fred-haise-test-stand/",
+   "read": "2026-12-24"
+  },
+  "nasa-iest-2026": {
+   "title": "Chamber A and the Blue Origin MK1 thermal vacuum test (paper for IEST 2026)",
+   "publisher": "NASA Johnson Space Center",
+   "url": "https://ntrs.nasa.gov/citations/20260009302",
+   "read": "2026-12-24"
+  },
+  "nasa-ihf": {
+   "title": "Interaction Heating Facility",
+   "publisher": "NASA Ames Research Center",
+   "url": "https://www.nasa.gov/ames/interaction-heating-facility/",
+   "read": "2026-12-24"
+  },
+  "nasa-isp": {
+   "title": "In-Space Propulsion Facility",
+   "publisher": "NASA Glenn Research Center",
+   "url": "https://www.nasa.gov/centers-and-facilities/glenn/in-space-propulsion-facility/",
+   "read": "2026-12-24"
+  },
+  "nasa-jpl-25ft": {
+   "title": "Space Environment (25-foot space simulator)",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/setmo/facilities/25-foot-space-simulator/",
+   "read": "2026-12-24"
+  },
+  "nasa-jsc-suits": {
+   "title": "Space Suits (ARGOS)",
+   "publisher": "NASA Johnson Space Center",
+   "url": "https://www.nasa.gov/reference/jsc-space-suits/",
+   "read": "2026-12-24"
+  },
+  "nasa-jsc-thermal": {
+   "title": "Thermal Vacuum",
+   "publisher": "NASA Johnson Space Center",
+   "url": "https://www.nasa.gov/reference/jsc-thermal-vacuum/",
+   "read": "2026-12-24"
+  },
+  "nasa-jsc-tv-fti": {
+   "title": "Thermal-Vacuum Testing (facility leaflet)",
+   "publisher": "NASA Johnson Space Center",
+   "url": "https://www.nasa.gov/wp-content/uploads/2022/01/639724main_thermal_vacuum_testing_fti.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-sec": {
+   "title": "Space Environments Complex",
+   "publisher": "NASA Glenn Research Center",
+   "url": "https://www.nasa.gov/centers-and-facilities/glenn/space-environments-complex/",
+   "read": "2026-12-24"
+  },
+  "nasa-slope": {
+   "title": "Planetary Exploration Test Facilities (SLOPE)",
+   "publisher": "NASA Glenn Research Center",
+   "url": "https://www.nasa.gov/centers-and-facilities/glenn/planetary-exploration-test-facilities/",
+   "read": "2026-12-24"
+  },
+  "nps-25ft": {
+   "title": "Twenty-Five-Foot Space Simulator, landmark nomination",
+   "publisher": "US National Park Service",
+   "url": "https://npgallery.nps.gov/NRHP/GetAsset/NHLS/85002812_text",
+   "read": "2026-12-24"
+  },
+  "nse-china-sites": {
+   "title": "China's operational onshore and offshore launch sites, 2026",
+   "publisher": "New Space Economy",
+   "url": "https://newspaceeconomy.ca/2026/10/22/chinas-operational-onshore-and-offshore-launch-sites-2026/",
+   "read": "2026-12-24"
+  },
+  "osm": {
+   "title": "OpenStreetMap, map data at the launch pads",
+   "publisher": "OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/",
+   "read": "2026-12-24"
+  },
+  "roscosmos-hydrolab": {
+   "title": "How weightlessness is simulated on Earth: a 5000 m³ tank and 45 portholes",
+   "publisher": "www1.ru",
+   "url": "https://www1.ru/en/news/2026/10/15/roskosmos-raskryl-kak-imitiruiut-nevesomost-na-zemle-rezervuar-na-5000-m3-i-45-illiuminatorov.html",
+   "read": "2026-12-24"
+  },
+  "space-huailai": {
+   "title": "Watch China Simulate a Mars Landing for 2020 Mission",
+   "publisher": "Space.com",
+   "url": "https://www.space.com/china-simulated-mars-landing-2020-mission.html",
+   "read": "2026-12-24"
+  },
+  "spaceops-kdsa": {
+   "title": "Korea Deep Space Antenna (SpaceOps 2023, paper 375)",
+   "publisher": "SpaceOps Organization",
+   "url": "https://publications.spaceops.org/2023/download_by_id.php?id=0375",
+   "read": "2026-12-24"
+  },
+  "unoosa-china-dsn": {
+   "title": "China's Deep Space TT&C Network (presentation to COPUOS, 2019)",
+   "publisher": "United Nations Office for Outer Space Affairs",
+   "url": "https://www.unoosa.org/documents/pdf/copuos/2019/copuos2019tech45E.pdf",
+   "read": "2026-12-24"
+  },
+  "wiki-2026-in-spaceflight": {
+   "title": "2026 in spaceflight",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2026_in_spaceflight",
+   "read": "2026-12-24"
+  },
+  "wiki-alcantara-space-center": {
+   "title": "Alcântara Space Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Alc%C3%A2ntara_Space_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-ames-research-center": {
+   "title": "Ames Research Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ames_Research_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-andoya": {
+   "title": "Andøya Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/And%C3%B8ya_Space",
+   "read": "2026-12-24"
+  },
+  "wiki-askja": {
+   "title": "Askja",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Askja",
+   "read": "2026-12-24"
+  },
+  "wiki-baikonur-cosmodrome": {
+   "title": "Baikonur Cosmodrome",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Baikonur_Cosmodrome",
+   "read": "2026-12-24"
+  },
+  "wiki-baikonur-cosmodrome-site-200": {
+   "title": "Baikonur Cosmodrome Site 200",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Baikonur_Cosmodrome_Site_200",
+   "read": "2026-12-24"
+  },
+  "wiki-baikonur-cosmodrome-site-31": {
+   "title": "Baikonur Cosmodrome Site 31",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Baikonur_Cosmodrome_Site_31",
+   "read": "2026-12-24"
+  },
+  "wiki-baikonur-cosmodrome-site-45": {
+   "title": "Baikonur Cosmodrome Site 45",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Baikonur_Cosmodrome_Site_45",
+   "read": "2026-12-24"
+  },
+  "wiki-baikonur-cosmodrome-site-81": {
+   "title": "Baikonur Cosmodrome Site 81",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Baikonur_Cosmodrome_Site_81",
+   "read": "2026-12-24"
+  },
+  "wiki-beijing-aerospace-flight-control-center": {
+   "title": "Beijing Aerospace Flight Control Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Beijing_Aerospace_Flight_Control_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-brookhaven-national-laboratory": {
+   "title": "Brookhaven National Laboratory",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Brookhaven_National_Laboratory",
+   "read": "2026-12-24"
+  },
+  "wiki-canberra-deep-space-communication-complex": {
+   "title": "Canberra Deep Space Communication Complex",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Canberra_Deep_Space_Communication_Complex",
+   "read": "2026-12-24"
+  },
+  "wiki-cape-canaveral-launch-complex-13": {
+   "title": "Cape Canaveral Launch Complex 13",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cape_Canaveral_Launch_Complex_13",
+   "read": "2026-12-24"
+  },
+  "wiki-cape-canaveral-launch-complex-14": {
+   "title": "Cape Canaveral Launch Complex 14",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cape_Canaveral_Launch_Complex_14",
+   "read": "2026-12-24"
+  },
+  "wiki-cape-canaveral-launch-complex-16": {
+   "title": "Cape Canaveral Launch Complex 16",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cape_Canaveral_Launch_Complex_16",
+   "read": "2026-12-24"
+  },
+  "wiki-cape-canaveral-launch-complex-36": {
+   "title": "Cape Canaveral Launch Complex 36",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cape_Canaveral_Launch_Complex_36",
+   "read": "2026-12-24"
+  },
+  "wiki-cape-canaveral-space-force-station": {
+   "title": "Cape Canaveral Space Force Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cape_Canaveral_Space_Force_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-cape-canaveral-space-launch-complex-37": {
+   "title": "Cape Canaveral Space Launch Complex 37",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cape_Canaveral_Space_Launch_Complex_37",
+   "read": "2026-12-24"
+  },
+  "wiki-cape-canaveral-space-launch-complex-40": {
+   "title": "Cape Canaveral Space Launch Complex 40",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cape_Canaveral_Space_Launch_Complex_40",
+   "read": "2026-12-24"
+  },
+  "wiki-cape-canaveral-space-launch-complex-41": {
+   "title": "Cape Canaveral Space Launch Complex 41",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cape_Canaveral_Space_Launch_Complex_41",
+   "read": "2026-12-24"
+  },
+  "wiki-cape-canaveral-space-launch-complex-46": {
+   "title": "Cape Canaveral Space Launch Complex 46",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cape_Canaveral_Space_Launch_Complex_46",
+   "read": "2026-12-24"
+  },
+  "wiki-cebreros-station": {
+   "title": "Cebreros Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cebreros_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-chinese-deep-space-network": {
+   "title": "Chinese Deep Space Network",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chinese_Deep_Space_Network",
+   "read": "2026-12-24"
+  },
+  "wiki-christopher-c-kraft-jr-mission-control-center": {
+   "title": "Christopher C. Kraft Jr. Mission Control Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Christopher_C._Kraft_Jr._Mission_Control_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-concordia-station": {
+   "title": "Concordia Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Concordia_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-corn-ranch": {
+   "title": "Corn Ranch",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Corn_Ranch",
+   "read": "2026-12-24"
+  },
+  "wiki-ela-4": {
+   "title": "ELA-4",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/ELA-4",
+   "read": "2026-12-24"
+  },
+  "wiki-ensemble-de-lancement-vega": {
+   "title": "Ensemble de Lancement Vega",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ensemble_de_Lancement_Vega",
+   "read": "2026-12-24"
+  },
+  "wiki-espacio-lejano-station": {
+   "title": "Espacio Lejano Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Espacio_Lejano_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-esrange": {
+   "title": "Esrange",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Esrange",
+   "read": "2026-12-24"
+  },
+  "wiki-estrack": {
+   "title": "ESTRACK",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/ESTRACK",
+   "read": "2026-12-24"
+  },
+  "wiki-european-astronaut-centre": {
+   "title": "European Astronaut Centre",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/European_Astronaut_Centre",
+   "read": "2026-12-24"
+  },
+  "wiki-european-space-operations-centre": {
+   "title": "European Space Operations Centre",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/European_Space_Operations_Centre",
+   "read": "2026-12-24"
+  },
+  "wiki-european-space-research-and-technology-centre": {
+   "title": "European Space Research and Technology Centre",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/European_Space_Research_and_Technology_Centre",
+   "read": "2026-12-24"
+  },
+  "wiki-fallturm-bremen": {
+   "title": "Fallturm Bremen",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Fallturm_Bremen",
+   "read": "2026-12-24"
+  },
+  "wiki-flashline-mars-arctic-research-station": {
+   "title": "Flashline Mars Arctic Research Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Flashline_Mars_Arctic_Research_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-gagarins-start": {
+   "title": "Gagarin's Start",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gagarin's_Start",
+   "read": "2026-12-24"
+  },
+  "wiki-gilmour-space-technologies": {
+   "title": "Gilmour Space Technologies",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gilmour_Space_Technologies",
+   "read": "2026-12-24"
+  },
+  "wiki-glenn-research-center": {
+   "title": "Glenn Research Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Glenn_Research_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-goddard-space-flight-center": {
+   "title": "Goddard Space Flight Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Goddard_Space_Flight_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-goldstone-deep-space-communications-complex": {
+   "title": "Goldstone Deep Space Communications Complex",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Goldstone_Deep_Space_Communications_Complex",
+   "read": "2026-12-24"
+  },
+  "wiki-goonhilly-satellite-earth-station": {
+   "title": "Goonhilly Satellite Earth Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Goonhilly_Satellite_Earth_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-guiana-space-centre": {
+   "title": "Guiana Space Centre",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Guiana_Space_Centre",
+   "read": "2026-12-24"
+  },
+  "wiki-haughton-impact-crater": {
+   "title": "Haughton impact crater",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Haughton_impact_crater",
+   "read": "2026-12-24"
+  },
+  "wiki-haughton-mars-project": {
+   "title": "Haughton–Mars Project",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Haughton%E2%80%93Mars_Project",
+   "read": "2026-12-24"
+  },
+  "wiki-hi-seas": {
+   "title": "HI-SEAS",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/HI-SEAS",
+   "read": "2026-12-24"
+  },
+  "wiki-indian-deep-space-network": {
+   "title": "Indian Deep Space Network",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Indian_Deep_Space_Network",
+   "read": "2026-12-24"
+  },
+  "wiki-jet-propulsion-laboratory": {
+   "title": "Jet Propulsion Laboratory",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Jet_Propulsion_Laboratory",
+   "read": "2026-12-24"
+  },
+  "wiki-jiuquan-launch-area-4": {
+   "title": "Jiuquan Launch Area 4",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Jiuquan_Launch_Area_4",
+   "read": "2026-12-24"
+  },
+  "wiki-jiuquan-satellite-launch-center": {
+   "title": "Jiuquan Satellite Launch Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Jiuquan_Satellite_Launch_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-johnson-space-center": {
+   "title": "Johnson Space Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Johnson_Space_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-kennedy-space-center": {
+   "title": "Kennedy Space Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Kennedy_Space_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-kennedy-space-center-launch-complex-39a": {
+   "title": "Kennedy Space Center Launch Complex 39A",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Kennedy_Space_Center_Launch_Complex_39A",
+   "read": "2026-12-24"
+  },
+  "wiki-kennedy-space-center-launch-complex-39b": {
+   "title": "Kennedy Space Center Launch Complex 39B",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Kennedy_Space_Center_Launch_Complex_39B",
+   "read": "2026-12-24"
+  },
+  "wiki-kodiak": {
+   "title": "Pacific Spaceport Complex – Alaska",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Pacific_Spaceport_Complex_%E2%80%93_Alaska",
+   "read": "2026-12-24"
+  },
+  "wiki-landing-zones-1-and-2": {
+   "title": "Landing Zones 1 and 2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Landing_Zones_1_and_2",
+   "read": "2026-12-24"
+  },
+  "wiki-lava-beds-national-monument": {
+   "title": "Lava Beds National Monument",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lava_Beds_National_Monument",
+   "read": "2026-12-24"
+  },
+  "wiki-madrid-deep-space-communications-complex": {
+   "title": "Madrid Deep Space Communications Complex",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Madrid_Deep_Space_Communications_Complex",
+   "read": "2026-12-24"
+  },
+  "wiki-malargue-station": {
+   "title": "Malargüe Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Malarg%C3%BCe_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-mars-desert-research-station": {
+   "title": "Mars Desert Research Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mars_Desert_Research_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-marshall-space-flight-center": {
+   "title": "Marshall Space Flight Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Marshall_Space_Flight_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-mcmurdo-dry-valleys": {
+   "title": "McMurdo Dry Valleys",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/McMurdo_Dry_Valleys",
+   "read": "2026-12-24"
+  },
+  "wiki-michoud-assembly-facility": {
+   "title": "Michoud Assembly Facility",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Michoud_Assembly_Facility",
+   "read": "2026-12-24"
+  },
+  "wiki-mid-atlantic-regional-spaceport": {
+   "title": "Mid-Atlantic Regional Spaceport",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mid-Atlantic_Regional_Spaceport",
+   "read": "2026-12-24"
+  },
+  "wiki-naro-space-center": {
+   "title": "Naro Space Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Naro_Space_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-nasa-deep-space-network": {
+   "title": "NASA Deep Space Network",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/NASA_Deep_Space_Network",
+   "read": "2026-12-24"
+  },
+  "wiki-neutral-buoyancy-laboratory": {
+   "title": "Neutral Buoyancy Laboratory",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Neutral_Buoyancy_Laboratory",
+   "read": "2026-12-24"
+  },
+  "wiki-new-norcia-station": {
+   "title": "New Norcia Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/New_Norcia_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-omelek-island": {
+   "title": "Omelek Island",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Omelek_Island",
+   "read": "2026-12-24"
+  },
+  "wiki-plesetsk-cosmodrome": {
+   "title": "Plesetsk Cosmodrome",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Plesetsk_Cosmodrome",
+   "read": "2026-12-24"
+  },
+  "wiki-plesetsk-cosmodrome-site-35": {
+   "title": "Plesetsk Cosmodrome Site 35",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Plesetsk_Cosmodrome_Site_35",
+   "read": "2026-12-24"
+  },
+  "wiki-plesetsk-cosmodrome-site-43": {
+   "title": "Plesetsk Cosmodrome Site 43",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Plesetsk_Cosmodrome_Site_43",
+   "read": "2026-12-24"
+  },
+  "wiki-rka-mission-control-center": {
+   "title": "RKA Mission Control Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/RKA_Mission_Control_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-rocket-lab-launch-complex-1": {
+   "title": "Rocket Lab Launch Complex 1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rocket_Lab_Launch_Complex_1",
+   "read": "2026-12-24"
+  },
+  "wiki-s-p-crater": {
+   "title": "S P Crater",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/S_P_Crater",
+   "read": "2026-12-24"
+  },
+  "wiki-satish-dhawan-space-centre": {
+   "title": "Satish Dhawan Space Centre",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Satish_Dhawan_Space_Centre",
+   "read": "2026-12-24"
+  },
+  "wiki-saxavord-spaceport": {
+   "title": "SaxaVord Spaceport",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SaxaVord_Spaceport",
+   "read": "2026-12-24"
+  },
+  "wiki-soyuz-at-the-guiana-space-centre": {
+   "title": "Soyuz at the Guiana Space Centre",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Soyuz_at_the_Guiana_Space_Centre",
+   "read": "2026-12-24"
+  },
+  "wiki-space-environment-simulation-laboratory": {
+   "title": "Space Environment Simulation Laboratory",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Space_Environment_Simulation_Laboratory",
+   "read": "2026-12-24"
+  },
+  "wiki-space-power-facility": {
+   "title": "Space Power Facility",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Space_Power_Facility",
+   "read": "2026-12-24"
+  },
+  "wiki-spaceport-america": {
+   "title": "Spaceport America",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Spaceport_America",
+   "read": "2026-12-24"
+  },
+  "wiki-spaceport-kii": {
+   "title": "Spaceport Kii",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Spaceport_Kii",
+   "read": "2026-12-24"
+  },
+  "wiki-spacex-starbase": {
+   "title": "SpaceX Starbase",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Starbase",
+   "read": "2026-12-24"
+  },
+  "wiki-sslv-launch-complex": {
+   "title": "SSLV Launch Complex",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SSLV_Launch_Complex",
+   "read": "2026-12-24"
+  },
+  "wiki-stennis-space-center": {
+   "title": "Stennis Space Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Stennis_Space_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-taiyuan-satellite-launch-center": {
+   "title": "Taiyuan Satellite Launch Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Taiyuan_Satellite_Launch_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-tanegashima-space-center": {
+   "title": "Tanegashima Space Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tanegashima_Space_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-timanfaya-national-park": {
+   "title": "Timanfaya National Park",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Timanfaya_National_Park",
+   "read": "2026-12-24"
+  },
+  "wiki-tsukuba-space-center": {
+   "title": "Tsukuba Space Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tsukuba_Space_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-uchinoura-space-center": {
+   "title": "Uchinoura Space Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Uchinoura_Space_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-usuda-deep-space-center": {
+   "title": "Usuda Deep Space Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Usuda_Deep_Space_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-vandenberg-space-force-base": {
+   "title": "Vandenberg Space Force Base",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Force_Base",
+   "read": "2026-12-24"
+  },
+  "wiki-vandenberg-space-launch-complex-14": {
+   "title": "Vandenberg Space Launch Complex 14",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_14",
+   "read": "2026-12-24"
+  },
+  "wiki-vandenberg-space-launch-complex-2": {
+   "title": "Vandenberg Space Launch Complex 2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_2",
+   "read": "2026-12-24"
+  },
+  "wiki-vandenberg-space-launch-complex-3": {
+   "title": "Vandenberg Space Launch Complex 3",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_3",
+   "read": "2026-12-24"
+  },
+  "wiki-vandenberg-space-launch-complex-4": {
+   "title": "Vandenberg Space Launch Complex 4",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_4",
+   "read": "2026-12-24"
+  },
+  "wiki-vandenberg-space-launch-complex-6": {
+   "title": "Vandenberg Space Launch Complex 6",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_6",
+   "read": "2026-12-24"
+  },
+  "wiki-vandenberg-space-launch-complex-8": {
+   "title": "Vandenberg Space Launch Complex 8",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_8",
+   "read": "2026-12-24"
+  },
+  "wiki-vostochny-cosmodrome": {
+   "title": "Vostochny Cosmodrome",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vostochny_Cosmodrome",
+   "read": "2026-12-24"
+  },
+  "wiki-vostochny-cosmodrome-site-1a": {
+   "title": "Vostochny Cosmodrome Site 1A",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vostochny_Cosmodrome_Site_1A",
+   "read": "2026-12-24"
+  },
+  "wiki-vostochny-cosmodrome-site-1s": {
+   "title": "Vostochny Cosmodrome Site 1S",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vostochny_Cosmodrome_Site_1S",
+   "read": "2026-12-24"
+  },
+  "wiki-wallops-flight-facility": {
+   "title": "Wallops Flight Facility",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Wallops_Flight_Facility",
+   "read": "2026-12-24"
+  },
+  "wiki-wenchang-commercial": {
+   "title": "HICAL",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/HICAL",
+   "read": "2026-12-24"
+  },
+  "wiki-wenchang-space-launch-site": {
+   "title": "Wenchang Space Launch Site",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Wenchang_Space_Launch_Site",
+   "read": "2026-12-24"
+  },
+  "wiki-white-sands-test-facility": {
+   "title": "White Sands Test Facility",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/White_Sands_Test_Facility",
+   "read": "2026-12-24"
+  },
+  "wiki-xichang-satellite-launch-center": {
+   "title": "Xichang Satellite Launch Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Xichang_Satellite_Launch_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-yoshinobu-launch-complex": {
+   "title": "Yoshinobu Launch Complex",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Yoshinobu_Launch_Complex",
+   "read": "2026-12-24"
+  },
+  "wiki-yuri-gagarin-cosmonaut-training-center": {
+   "title": "Yuri Gagarin Cosmonaut Training Center",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Yuri_Gagarin_Cosmonaut_Training_Center",
+   "read": "2026-12-24"
+  },
+  "wiki-zero-gravity-research-facility": {
+   "title": "Zero Gravity Research Facility",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Zero_Gravity_Research_Facility",
+   "read": "2026-12-24"
+  }
+ },
+ "entries": [
+  {
+   "id": "ksc",
+   "kind": "place",
+   "tier": "A",
+   "name": "Kennedy Space Center",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 28.524722,
+   "lon": -80.648611,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "NASA's launch centre on the Florida coast. All crewed flights to the Moon left from its Launch Complex 39, and the Moon rocket SLS leaves from there today.",
+   "now": "Pad 39B launched Artemis II with four people around the Moon on 1 April 2026. Pad 39A, leased to SpaceX, last launched a Falcon Heavy on 2 October 2026. A second pad for Starship at 39A has not been used yet; its tower was being tested in November 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-kennedy-space-center",
+    "wiki-kennedy-space-center-launch-complex-39a",
+    "wiki-kennedy-space-center-launch-complex-39b",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "lc-39a",
+     "name": "Launch Complex 39A",
+     "lat": 28.60839,
+     "lon": -80.60433,
+     "rockets": [
+      "falcon-9",
+      "falcon-heavy"
+     ],
+     "status": "operating",
+     "note": "Last launch 2 October 2026 (Falcon Heavy)."
+    },
+    {
+     "id": "lc-39a-starship",
+     "name": "Launch Complex 39A, Starship pad",
+     "lat": 28.6083,
+     "lon": -80.6009,
+     "rockets": [
+      "starship-v3"
+     ],
+     "status": "development",
+     "note": "No launch yet. The position is that of the launch tower on OpenStreetMap."
+    },
+    {
+     "id": "lc-39b",
+     "name": "Launch Complex 39B",
+     "lat": 28.627222,
+     "lon": -80.620833,
+     "rockets": [
+      "sls-block-1"
+     ],
+     "status": "operating",
+     "note": "Last launch 1 April 2026 (Artemis II)."
+    }
+   ],
+   "links": [
+    "artemis",
+    "apollo",
+    "ksc-swamp-works"
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 4,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "4 reached their goal, 0 failed. Counted to 24 December 2026."
+    },
+    {
+     "label": "Orbit inclinations that can be reached",
+     "value": "28.5 to 55 and 66 to 145 (pad 39A); 28 to 62 (pad 39B)",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "wiki-kennedy-space-center-launch-complex-39a",
+     "note": "Pad 39B's range is from its own page."
+    },
+    {
+     "label": "Starship launches allowed at 39A",
+     "value": "up to 44 a year, with 88 landings",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-kennedy-space-center-launch-complex-39a",
+     "note": "Approval of the aviation authority FAA of 30 January 2026."
+    }
+   ]
+  },
+  {
+   "id": "ccsfs",
+   "kind": "place",
+   "tier": "A",
+   "name": "Cape Canaveral Space Force Station",
+   "country": "US",
+   "body": "earth",
+   "lat": 28.488889,
+   "lon": -80.577778,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "The busiest launch site in the United States beside Vandenberg, run by the US Space Force. Several companies lease pads along the shore.",
+   "now": "Falcon 9 flew from pad 40 as late as 19 December 2026. New Glenn's only pad, LC-36, was badly damaged when a rocket exploded in an engine test on 28 May 2026 and is being rebuilt. Pads for Starship (SLC-37), Nova (LC-14) and Terran R (LC-16) are being built or fitted out.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-cape-canaveral-space-force-station",
+    "wiki-cape-canaveral-space-launch-complex-40",
+    "wiki-cape-canaveral-space-launch-complex-41",
+    "wiki-cape-canaveral-launch-complex-36",
+    "wiki-cape-canaveral-space-launch-complex-37",
+    "wiki-cape-canaveral-launch-complex-14",
+    "wiki-cape-canaveral-launch-complex-16",
+    "wiki-landing-zones-1-and-2",
+    "wiki-cape-canaveral-launch-complex-13",
+    "wiki-cape-canaveral-space-launch-complex-46",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "figures": {
+    "elevation_m": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-cape-canaveral-space-force-station"
+    }
+   },
+   "pads": [
+    {
+     "id": "slc-40",
+     "name": "Space Launch Complex 40",
+     "lat": 28.56186,
+     "lon": -80.57721,
+     "rockets": [
+      "falcon-9"
+     ],
+     "status": "operating",
+     "note": "Last launch 19 December 2026. A landing zone (LZ-40) lies inside the complex."
+    },
+    {
+     "id": "slc-41",
+     "name": "Space Launch Complex 41",
+     "lat": 28.583333,
+     "lon": -80.583056,
+     "rockets": [
+      "vulcan-vc6",
+      "atlas-v-n22"
+     ],
+     "status": "operating",
+     "note": "Last launch 15 November 2026."
+    },
+    {
+     "id": "lc-36",
+     "name": "Launch Complex 36",
+     "lat": 28.470556,
+     "lon": -80.54,
+     "rockets": [
+      "new-glenn"
+     ],
+     "status": "paused",
+     "note": "Damaged by the explosion of 28 May 2026; being rebuilt."
+    },
+    {
+     "id": "slc-37",
+     "name": "Space Launch Complex 37",
+     "lat": 28.531986,
+     "lon": -80.566821,
+     "rockets": [
+      "starship-v3"
+     ],
+     "status": "development",
+     "note": "Being rebuilt for Starship; no launch yet."
+    },
+    {
+     "id": "lc-14",
+     "name": "Launch Complex 14",
+     "lat": 28.491111,
+     "lon": -80.546944,
+     "rockets": [
+      "nova"
+     ],
+     "status": "development",
+     "note": "Completed in early 2026; first launch aimed at 2027."
+    },
+    {
+     "id": "lc-16",
+     "name": "Launch Complex 16",
+     "lat": 28.5017,
+     "lon": -80.5518,
+     "rockets": [
+      "terran-r"
+     ],
+     "status": "development",
+     "note": "Being fitted out for Terran R."
+    },
+    {
+     "id": "slc-46",
+     "name": "Space Launch Complex 46",
+     "lat": 28.458333,
+     "lon": -80.528333,
+     "rockets": [],
+     "status": "operating",
+     "note": "For small solid rockets."
+    }
+   ],
+   "links": [
+    "ksc"
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 59,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "57 reached their goal, 2 failed. Counted to 24 December 2026."
+    },
+    {
+     "label": "Orbit inclinations that can be reached",
+     "value": "28 to 57",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "wiki-cape-canaveral-space-force-station"
+    },
+    {
+     "label": "Landing Zone 40",
+     "value": "28.56346, -80.57422",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "osm",
+     "note": "Where Falcon 9 boosters land; first used on 13 February 2026."
+    },
+    {
+     "label": "Landing Zone 2",
+     "value": "28.4878, -80.54495",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "osm",
+     "note": "Still used for Falcon Heavy boosters."
+    }
+   ]
+  },
+  {
+   "id": "starbase",
+   "kind": "place",
+   "tier": "A",
+   "name": "Starbase",
+   "owner": "spacex",
+   "country": "US",
+   "body": "earth",
+   "lat": 25.997,
+   "lon": -97.157,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "SpaceX's own town, factory and launch site for Starship on the Gulf coast of Texas, close to the Mexican border.",
+   "now": "The new Pad 2 carried the first flight of Starship V3 on 22 May 2026, flights on 24 July and 28 September (the first to reach orbit), and flight 15 on 13 November, after which the ship was caught by the tower for the first time. The older Pad 1 has been out of use since October 2025 and is being rebuilt.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-spacex-starbase",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "pad-1",
+     "name": "Orbital launch pad 1",
+     "lat": 25.9961,
+     "lon": -97.1545,
+     "rockets": [
+      "starship-v3"
+     ],
+     "status": "development",
+     "note": "Being rebuilt; last launch 13 October 2025. Position measured beside its launch tower on OpenStreetMap."
+    },
+    {
+     "id": "pad-2",
+     "name": "Orbital launch pad 2",
+     "lat": 25.9968,
+     "lon": -97.1581,
+     "rockets": [
+      "starship-v3"
+     ],
+     "status": "operating",
+     "note": "Last launch 13 November 2026. Position measured beside its launch tower on OpenStreetMap."
+    }
+   ],
+   "links": [
+    "starship-development",
+    "hawthorne"
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 2,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "Only the flights that reached orbit are counted here; the flights of 22 May and 24 July were suborbital."
+    },
+    {
+     "label": "Factory",
+     "value": "25.98750, -97.18639",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "wiki-spacex-starbase",
+     "note": "The production site, about 3 km inland from the pads."
+    }
+   ]
+  },
+  {
+   "id": "vandenberg",
+   "kind": "place",
+   "tier": "A",
+   "name": "Vandenberg Space Force Base",
+   "country": "US",
+   "body": "earth",
+   "lat": 34.75133,
+   "lon": -120.52023,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "The US launch site on the Pacific coast in California. Rockets fly south or north-west over the ocean, which suits orbits that pass over the poles.",
+   "now": "81 orbital launches in 2026, nearly all Falcon 9 from SLC-4, the last on 17 December. SLC-3 is waiting for the first Vulcan. At SLC-6 the old towers were pulled down on 16 June 2026 to make room for Falcon Heavy; first launches are expected in 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-vandenberg-space-force-base",
+    "wiki-vandenberg-space-launch-complex-2",
+    "wiki-vandenberg-space-launch-complex-3",
+    "wiki-vandenberg-space-launch-complex-4",
+    "wiki-vandenberg-space-launch-complex-6",
+    "wiki-vandenberg-space-launch-complex-8",
+    "wiki-vandenberg-space-launch-complex-14",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "figures": {
+    "elevation_m": {
+     "value": 112.1,
+     "basis": "published",
+     "source": "wiki-vandenberg-space-force-base"
+    }
+   },
+   "pads": [
+    {
+     "id": "slc-4e",
+     "name": "Space Launch Complex 4 East",
+     "lat": 34.63203,
+     "lon": -120.61064,
+     "rockets": [
+      "falcon-9"
+     ],
+     "status": "operating",
+     "note": "Last launch 17 December 2026. Position from OpenStreetMap."
+    },
+    {
+     "id": "slc-3e",
+     "name": "Space Launch Complex 3 East",
+     "lat": 34.64011,
+     "lon": -120.58955,
+     "rockets": [
+      "vulcan-vc6"
+     ],
+     "status": "development",
+     "note": "Waiting for the first Vulcan from this coast. Position from OpenStreetMap; the one on Wikipedia is about 330 m to the north."
+    },
+    {
+     "id": "slc-2w",
+     "name": "Space Launch Complex 2 West",
+     "lat": 34.75563,
+     "lon": -120.62239,
+     "rockets": [
+      "firefly-alpha"
+     ],
+     "status": "operating",
+     "note": "Last launch 12 March 2026. Position from OpenStreetMap; the one on Wikipedia is about 270 m to the south-east."
+    },
+    {
+     "id": "slc-6",
+     "name": "Space Launch Complex 6",
+     "lat": 34.58141,
+     "lon": -120.62553,
+     "rockets": [
+      "falcon-9",
+      "falcon-heavy"
+     ],
+     "status": "development",
+     "note": "Being rebuilt by SpaceX. Position from OpenStreetMap."
+    },
+    {
+     "id": "slc-8",
+     "name": "Space Launch Complex 8",
+     "lat": 34.5762,
+     "lon": -120.6324,
+     "rockets": [
+      "minotaur"
+     ],
+     "status": "operating",
+     "note": "Last launch 7 April 2026."
+    },
+    {
+     "id": "slc-14",
+     "name": "Space Launch Complex 14",
+     "lat": 34.558304,
+     "lon": -120.579667,
+     "rockets": [
+      "new-glenn"
+     ],
+     "status": "planned",
+     "note": "Leased to Blue Origin on 14 April 2026; nothing built yet."
+    }
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 81,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "81 reached their goal, 0 failed. Counted to 24 December 2026."
+    },
+    {
+     "label": "Orbit inclinations that can be reached",
+     "value": "51 to 145",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "wiki-vandenberg-space-force-base"
+    }
+   ]
+  },
+  {
+   "id": "wallops",
+   "kind": "place",
+   "tier": "A",
+   "name": "Wallops Flight Facility and Mid-Atlantic Regional Spaceport",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 37.843333,
+   "lon": -75.478056,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "NASA's site for smaller rockets on Wallops Island, Virginia. The pads for orbital flight belong to the state's Mid-Atlantic Regional Spaceport.",
+   "now": "One orbital launch in 2026. Electron also flies suborbital test missions from LC-2, the last on 16 December 2026. LC-3 is ready and waits for Neutron. Pad 0A is being rebuilt for Antares 330, Alpha and Eclipse.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-wallops-flight-facility",
+    "wiki-mid-atlantic-regional-spaceport",
+    "wiki-2026-in-spaceflight"
+   ],
+   "azimuth_deg": [
+    38,
+    60
+   ],
+   "pads": [
+    {
+     "id": "lp-0a",
+     "name": "Launch Pad 0A",
+     "lat": 37.833959,
+     "lon": -75.4878331,
+     "rockets": [
+      "antares-330",
+      "firefly-alpha",
+      "eclipse"
+     ],
+     "status": "development",
+     "note": "Being rebuilt; none of these rockets has flown from it yet."
+    },
+    {
+     "id": "lp-0b",
+     "name": "Launch Pad 0B",
+     "lat": 37.8311576,
+     "lon": -75.4913829,
+     "rockets": [
+      "minotaur"
+     ],
+     "status": "operating"
+    },
+    {
+     "id": "lc-2",
+     "name": "Rocket Lab Launch Complex 2",
+     "lat": 37.833266,
+     "lon": -75.4882304,
+     "rockets": [
+      "electron"
+     ],
+     "status": "operating",
+     "note": "Last launch 16 December 2026."
+    },
+    {
+     "id": "lc-3",
+     "name": "Rocket Lab Launch Complex 3",
+     "lat": 37.8321693,
+     "lon": -75.4899046,
+     "rockets": [
+      "neutron"
+     ],
+     "status": "development",
+     "note": "Built; waiting for the first Neutron."
+    }
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 1,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "1 reached their goal, 0 failed. Counted to 24 December 2026."
+    },
+    {
+     "label": "Note on the azimuth range",
+     "value": "38 to 60",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "wiki-mid-atlantic-regional-spaceport",
+     "note": "The page calls these launch azimuths. The figures look like orbit inclinations; treat them with care."
+    }
+   ]
+  },
+  {
+   "id": "kourou",
+   "kind": "place",
+   "tier": "A",
+   "name": "Guiana Space Centre, Kourou",
+   "owner": "cnes",
+   "country": "French Guiana (FR)",
+   "body": "earth",
+   "lat": 5.169,
+   "lon": -52.6903,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "Europe's spaceport in South America. It lies only five degrees north of the equator, where the Earth's rotation helps most, with open sea to the north and east.",
+   "now": "Seven launches in 2026, all successful: Ariane 6 from pad ELA-4 (last on 24 November) and Vega C from the Vega pad (last on 15 September). The old Soyuz pad is empty and has been set aside for the small rocket Maia.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-guiana-space-centre",
+    "wiki-ela-4",
+    "wiki-ensemble-de-lancement-vega",
+    "wiki-soyuz-at-the-guiana-space-centre",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "ela-4",
+     "name": "ELA-4 (Ariane 6)",
+     "lat": 5.265,
+     "lon": -52.792,
+     "rockets": [
+      "ariane-62",
+      "ariane-64"
+     ],
+     "status": "operating",
+     "note": "Last launch 24 November 2026."
+    },
+    {
+     "id": "elv",
+     "name": "Vega launch pad (former ELA-1)",
+     "lat": 5.2369,
+     "lon": -52.77495,
+     "rockets": [
+      "vega-c"
+     ],
+     "status": "operating",
+     "note": "Last launch 15 September 2026. Position: middle of the four lightning masts on OpenStreetMap."
+    },
+    {
+     "id": "ela-3",
+     "name": "ELA-3 (former Ariane 5 pad)",
+     "lat": 5.239,
+     "lon": -52.768,
+     "rockets": [],
+     "status": "ended",
+     "note": "Planned for Vega-E."
+    },
+    {
+     "id": "els",
+     "name": "ELS (former Soyuz pad)",
+     "lat": 5.30447,
+     "lon": -52.8345,
+     "rockets": [
+      "maia"
+     ],
+     "status": "planned",
+     "note": "No Soyuz since 2022; set aside for Maia. Position from OpenStreetMap."
+    }
+   ],
+   "links": [
+    "ariane-64",
+    "vega-c"
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 7,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "7 reached their goal, 0 failed. Counted to 24 December 2026."
+    }
+   ]
+  },
+  {
+   "id": "andoya",
+   "kind": "place",
+   "tier": "A",
+   "name": "Andøya Spaceport",
+   "country": "NO",
+   "body": "earth",
+   "lat": 69.10839,
+   "lon": 15.58937,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "A launch site for small satellites on the island of Andøya in northern Norway, inside the Arctic Circle. It serves orbits over the poles.",
+   "now": "Isar Aerospace's Spectrum reached orbit from here on 5 September 2026, its first success; its first flight in March 2025 had failed. Norway decided on 30 September 2026 to pay for a second pad.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-andoya",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "pad-a",
+     "name": "Pad A",
+     "lat": 69.10839,
+     "lon": 15.58937,
+     "rockets": [
+      "spectrum"
+     ],
+     "status": "operating",
+     "note": "Last launch 5 September 2026."
+    }
+   ],
+   "links": [
+    "isar-aerospace"
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 1,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "1 reached their goal, 0 failed. Counted to 24 December 2026."
+    },
+    {
+     "label": "Older sounding-rocket range",
+     "value": "69.2944, 16.0198",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "wiki-andoya"
+    }
+   ]
+  },
+  {
+   "id": "saxavord",
+   "kind": "place",
+   "tier": "A",
+   "name": "SaxaVord Spaceport",
+   "country": "GB",
+   "body": "earth",
+   "lat": 60.8184,
+   "lon": -0.7692,
+   "type": "launch_site",
+   "status": "development",
+   "summary": "A launch site for small satellites on Unst, the northernmost island of Scotland.",
+   "now": "No orbital launch has taken place yet. Rocket Factory Augsburg received its licence for rocket debris at sea on 16 July 2026, and the first flight of RFA One has slipped to 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-saxavord-spaceport",
+    "osm",
+    "advtv-rfa"
+   ],
+   "pads": [
+    {
+     "id": "elizabeth",
+     "name": "Launch Pad Elizabeth",
+     "lat": 60.81756,
+     "lon": -0.76148,
+     "rockets": [
+      "rfa-one"
+     ],
+     "status": "development",
+     "note": "Position from OpenStreetMap."
+    },
+    {
+     "id": "calum",
+     "name": "Launch Pad Calum",
+     "lat": 60.81871,
+     "lon": -0.76996,
+     "rockets": [],
+     "status": "development",
+     "note": "Position from OpenStreetMap."
+    }
+   ],
+   "links": [
+    "rfa"
+   ]
+  },
+  {
+   "id": "baikonur",
+   "kind": "place",
+   "tier": "A",
+   "name": "Baikonur Cosmodrome",
+   "owner": "roscosmos",
+   "country": "KZ (run by RU)",
+   "body": "earth",
+   "lat": 45.965,
+   "lon": 63.305,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "The world's first spaceport, in the steppe of Kazakhstan and rented by Russia. The first satellite and the first human in space started here; Soyuz crews still do.",
+   "now": "Six orbital launches in 2026. Pad 31/6, the only one for crewed Soyuz, was damaged by its own launch on 27 November 2025 and was ready again on 3 March 2026; its last launch was on 24 November 2026. The new rocket Soyuz-5 made a suborbital first flight from pad 45/1 on 30 April 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-baikonur-cosmodrome",
+    "wiki-baikonur-cosmodrome-site-31",
+    "wiki-baikonur-cosmodrome-site-45",
+    "wiki-baikonur-cosmodrome-site-81",
+    "wiki-baikonur-cosmodrome-site-200",
+    "wiki-2026-in-spaceflight",
+    "osm",
+    "wiki-gagarins-start"
+   ],
+   "figures": {
+    "elevation_m": {
+     "value": 90,
+     "basis": "published",
+     "source": "wiki-baikonur-cosmodrome"
+    }
+   },
+   "pads": [
+    {
+     "id": "31-6",
+     "name": "Site 31, pad 6",
+     "lat": 45.99605,
+     "lon": 63.56422,
+     "rockets": [
+      "soyuz-2-1a",
+      "soyuz-2-1b"
+     ],
+     "status": "operating",
+     "note": "Crews and cargo for the ISS. Last launch 24 November 2026. Position from OpenStreetMap."
+    },
+    {
+     "id": "45-1",
+     "name": "Site 45, pad 1",
+     "lat": 45.943,
+     "lon": 63.653,
+     "rockets": [
+      "soyuz-5"
+     ],
+     "status": "tested",
+     "note": "First flight of Soyuz-5 on 30 April 2026, suborbital."
+    },
+    {
+     "id": "200-39",
+     "name": "Site 200, pad 39",
+     "lat": 46.04,
+     "lon": 63.032,
+     "rockets": [
+      "proton-m"
+     ],
+     "status": "operating"
+    },
+    {
+     "id": "81-24",
+     "name": "Site 81, pad 24",
+     "lat": 46.071,
+     "lon": 62.985,
+     "rockets": [
+      "proton-m"
+     ],
+     "status": "operating",
+     "note": "Last launch 12 February 2026."
+    },
+    {
+     "id": "1-5",
+     "name": "Site 1, pad 5 (Gagarin's Start)",
+     "lat": 45.920278,
+     "lon": 63.342222,
+     "rockets": [],
+     "status": "ended",
+     "note": "Yuri Gagarin's pad; no longer used."
+    }
+   ],
+   "links": [
+    "soyuz-ms",
+    "progress-ms",
+    "iss"
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 6,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "6 reached their goal, 0 failed. Counted to 24 December 2026."
+    },
+    {
+     "label": "Orbit inclinations that can be reached",
+     "value": "49 to 99",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "wiki-baikonur-cosmodrome"
+    }
+   ]
+  },
+  {
+   "id": "vostochny",
+   "kind": "place",
+   "tier": "A",
+   "name": "Vostochny Cosmodrome",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "earth",
+   "lat": 51.884553,
+   "lon": 128.334778,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "Russia's new civil spaceport in the Far East, built so that the country need not depend on Baikonur.",
+   "now": "One launch in 2026. The Soyuz-2 pad has worked since 2016. The Angara pad was first used on 11 April 2024.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-vostochny-cosmodrome",
+    "wiki-vostochny-cosmodrome-site-1s",
+    "wiki-vostochny-cosmodrome-site-1a",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "1s",
+     "name": "Site 1S (Soyuz-2)",
+     "lat": 51.88439,
+     "lon": 128.33479,
+     "rockets": [
+      "soyuz-2-1a",
+      "soyuz-2-1b"
+     ],
+     "status": "operating",
+     "note": "Position from OpenStreetMap; the one on Wikipedia is about 230 m to the south-west."
+    },
+    {
+     "id": "1a",
+     "name": "Site 1A (Angara)",
+     "lat": 51.869444,
+     "lon": 128.357222,
+     "rockets": [
+      "angara-a5"
+     ],
+     "status": "operating",
+     "note": "First launch 11 April 2024."
+    }
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 1,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "1 reached their goal, 0 failed. Counted to 24 December 2026."
+    }
+   ]
+  },
+  {
+   "id": "plesetsk",
+   "kind": "place",
+   "tier": "A",
+   "name": "Plesetsk Cosmodrome",
+   "country": "RU",
+   "body": "earth",
+   "lat": 62.925556,
+   "lon": 40.577778,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "Russia's military spaceport in the north of the country. It serves orbits over the poles and highly inclined orbits.",
+   "now": "Eleven launches in 2026. The last were a Soyuz-2 from pad 43/4 on 3 December and an Angara from site 35 on 11 December.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-plesetsk-cosmodrome",
+    "wiki-plesetsk-cosmodrome-site-43",
+    "wiki-plesetsk-cosmodrome-site-35",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "43-3",
+     "name": "Site 43, pad 3",
+     "lat": 62.927,
+     "lon": 40.45,
+     "rockets": [
+      "soyuz-2-1a",
+      "soyuz-2-1b"
+     ],
+     "status": "operating",
+     "note": "Last launch 7 November 2026."
+    },
+    {
+     "id": "43-4",
+     "name": "Site 43, pad 4",
+     "lat": 62.9285,
+     "lon": 40.45679,
+     "rockets": [
+      "soyuz-2-1a",
+      "soyuz-2-1b"
+     ],
+     "status": "operating",
+     "note": "Last launch 3 December 2026. Position from OpenStreetMap."
+    },
+    {
+     "id": "35-1",
+     "name": "Site 35, pad 1 (Angara)",
+     "lat": 62.927319,
+     "lon": 40.574897,
+     "rockets": [
+      "angara-1-2",
+      "angara-a5"
+     ],
+     "status": "operating",
+     "note": "Last launch 11 December 2026."
+    },
+    {
+     "id": "133-3",
+     "name": "Site 133, pad 3",
+     "lat": 62.887,
+     "lon": 40.85,
+     "rockets": [],
+     "status": "ended",
+     "note": "Used by Rockot."
+    }
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 11,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "11 reached their goal, 0 failed. Counted to 24 December 2026."
+    }
+   ]
+  },
+  {
+   "id": "jiuquan",
+   "kind": "place",
+   "tier": "A",
+   "name": "Jiuquan Satellite Launch Centre",
+   "owner": "casc",
+   "country": "CN",
+   "body": "earth",
+   "lat": 40.958056,
+   "lon": 100.291111,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "China's oldest launch site, in the Gobi Desert. All Chinese crews start here. A row of new pads for private companies has grown up to the south-west.",
+   "now": "34 launches in 2026, two of them failures. Shenzhou 24 left on 25 November 2026. Zhuque-3, Long March 12A and 12B, Kinetica 2, Tianlong-3 and Pallas-1 have pads of their own.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-jiuquan-satellite-launch-center",
+    "wiki-jiuquan-launch-area-4",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "sls-1",
+     "name": "Launch Area 4, pad 91 (SLS-1)",
+     "lat": 40.957893,
+     "lon": 100.290944,
+     "rockets": [
+      "long-march-2f"
+     ],
+     "status": "operating",
+     "note": "The crew pad. Last launch 25 November 2026 (Shenzhou 24)."
+    },
+    {
+     "id": "sls-2",
+     "name": "Launch Area 4, pad 94 (SLS-2)",
+     "lat": 40.960671,
+     "lon": 100.298186,
+     "rockets": [
+      "long-march-2c",
+      "long-march-2d",
+      "long-march-4c"
+     ],
+     "status": "operating",
+     "note": "Last launch 9 December 2026."
+    },
+    {
+     "id": "ls-95a",
+     "name": "Launch Site 95A",
+     "lat": 40.9698,
+     "lon": 100.3439,
+     "rockets": [
+      "ceres-1"
+     ],
+     "status": "operating",
+     "note": "For small solid rockets. Position from Wikipedia; it could not be checked on a second map."
+    },
+    {
+     "id": "ls-95b",
+     "name": "Launch Site 95B",
+     "lat": 40.9725,
+     "lon": 100.3639,
+     "rockets": [
+      "ceres-1"
+     ],
+     "status": "operating",
+     "note": "For small solid rockets. Last launch from area 95 on 21 December 2026. Position from Wikipedia; it could not be checked on a second map."
+    },
+    {
+     "id": "ls-96a",
+     "name": "Launch Site 96A (LandSpace)",
+     "lat": 40.91506,
+     "lon": 100.2456,
+     "rockets": [
+      "zhuque-2"
+     ],
+     "status": "operating",
+     "note": "Last launch 14 October 2026. Position from OpenStreetMap."
+    },
+    {
+     "id": "ls-96b",
+     "name": "Launch Site 96B (LandSpace)",
+     "lat": 40.92029,
+     "lon": 100.25101,
+     "rockets": [
+      "zhuque-3"
+     ],
+     "status": "operating",
+     "note": "First launch 3 December 2025, last launch 18 August 2026. Position from OpenStreetMap."
+    },
+    {
+     "id": "ls-120",
+     "name": "Launch Site 120 (Space Pioneer)",
+     "lat": 40.85524,
+     "lon": 100.19966,
+     "rockets": [],
+     "status": "operating",
+     "note": "For Tianlong-2. Position from OpenStreetMap."
+    },
+    {
+     "id": "ls-130",
+     "name": "Launch Site 130 (CAS Space)",
+     "lat": 40.8186,
+     "lon": 100.224,
+     "rockets": [
+      "kinetica-1"
+     ],
+     "status": "operating",
+     "note": "Last launch 20 September 2026."
+    },
+    {
+     "id": "ls-140",
+     "name": "Launch Site 140 (CAS Space)",
+     "lat": 40.81886,
+     "lon": 100.21899,
+     "rockets": [
+      "kinetica-2"
+     ],
+     "status": "operating",
+     "note": "First launch 30 March 2026, last launch 3 November 2026. Position: middle of the complex on OpenStreetMap, good to a few hundred metres."
+    }
+   ],
+   "links": [
+    "shenzhou",
+    "tiangong",
+    "landspace",
+    "cas-space",
+    "space-pioneer"
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 34,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "32 reached their goal, 2 failed. Counted to 24 December 2026."
+    },
+    {
+     "label": "Pads whose position was not found",
+     "value": "Long March 12A and 12B, Tianlong-3 and Pallas-1",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-jiuquan-satellite-launch-center",
+     "note": "The page lists these pads as active but gives no co-ordinates."
+    }
+   ]
+  },
+  {
+   "id": "xichang",
+   "kind": "place",
+   "tier": "A",
+   "name": "Xichang Satellite Launch Centre",
+   "owner": "casc",
+   "country": "CN",
+   "body": "earth",
+   "lat": 28.245556,
+   "lon": 102.026667,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "China's launch site in the mountains of Sichuan, used mostly for satellites that hang over one place on the equator.",
+   "now": "Seven launches in 2026, one of them a failure.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-xichang-satellite-launch-center",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "lc-2",
+     "name": "Launch Complex 2",
+     "lat": 28.2455,
+     "lon": 102.0267,
+     "rockets": [
+      "long-march-3b"
+     ],
+     "status": "operating"
+    },
+    {
+     "id": "lc-3",
+     "name": "Launch Complex 3",
+     "lat": 28.24713,
+     "lon": 102.02911,
+     "rockets": [
+      "long-march-3b",
+      "long-march-2c",
+      "long-march-2d",
+      "long-march-4c"
+     ],
+     "status": "operating",
+     "note": "Position from OpenStreetMap."
+    }
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 7,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "6 reached their goal, 1 failed. Counted to 24 December 2026."
+    }
+   ]
+  },
+  {
+   "id": "taiyuan",
+   "kind": "place",
+   "tier": "A",
+   "name": "Taiyuan Satellite Launch Centre",
+   "owner": "casc",
+   "country": "CN",
+   "body": "earth",
+   "lat": 38.849086,
+   "lon": 111.608497,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "China's launch site in the hills of Shanxi, used for orbits over the poles.",
+   "now": "19 launches in 2026, all successful; the last was on 18 December from pad 9A. Its staff also run the launches from ships in the Yellow Sea.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-taiyuan-satellite-launch-center",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "lc-9",
+     "name": "Launch Complex 9",
+     "lat": 38.8632,
+     "lon": 111.589639,
+     "rockets": [
+      "long-march-4c",
+      "long-march-2c",
+      "long-march-2d"
+     ],
+     "status": "operating",
+     "note": "Last launch 11 December 2026."
+    },
+    {
+     "id": "lc-9a",
+     "name": "Launch Complex 9A",
+     "lat": 38.858654,
+     "lon": 111.584808,
+     "rockets": [
+      "long-march-6a"
+     ],
+     "status": "operating",
+     "note": "Last launch 18 December 2026."
+    },
+    {
+     "id": "lc-16",
+     "name": "Launch Complex 16",
+     "lat": 38.868223,
+     "lon": 111.580264,
+     "rockets": [],
+     "status": "operating",
+     "note": "For Long March 6. Last launch 25 April 2026."
+    },
+    {
+     "id": "lc-7",
+     "name": "Launch Complex 7",
+     "lat": 38.848737,
+     "lon": 111.60797,
+     "rockets": [],
+     "status": "ended",
+     "note": "The oldest pad; retired."
+    }
+   ],
+   "links": [
+    "haiyang-sea-launch"
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 19,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "19 reached their goal, 0 failed. Counted to 24 December 2026."
+    },
+    {
+     "label": "Pads whose position was not found",
+     "value": "one for Long March 6C, one for Kuaizhou 1A",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-taiyuan-satellite-launch-center"
+    }
+   ]
+  },
+  {
+   "id": "wenchang",
+   "kind": "place",
+   "tier": "A",
+   "name": "Wenchang Space Launch Site",
+   "owner": "casc",
+   "country": "CN",
+   "body": "earth",
+   "lat": 19.614492,
+   "lon": 110.951133,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "China's coastal launch site on the island of Hainan. The largest Chinese rockets, the cargo ships for the space station and the Moon and Mars missions start here.",
+   "now": "Long March 5 last flew on 11 June 2026 and the Long March 7 family on 10 August 2026. The new pad 301 for the Moon rocket Long March 10 was first used on 11 February 2026 for a test of the ship Mengzhou.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-wenchang-space-launch-site",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "lc-101",
+     "name": "Launch Complex 101",
+     "lat": 19.61446,
+     "lon": 110.95112,
+     "rockets": [
+      "long-march-5",
+      "long-march-5b"
+     ],
+     "status": "operating",
+     "note": "Last launch 11 June 2026. Position: middle of the four lightning masts on OpenStreetMap; the encyclopedia agrees to 5 m."
+    },
+    {
+     "id": "lc-201",
+     "name": "Launch Complex 201",
+     "lat": 19.61847,
+     "lon": 110.95541,
+     "rockets": [
+      "long-march-7",
+      "long-march-7a",
+      "long-march-8a"
+     ],
+     "status": "operating",
+     "note": "Last launch 10 August 2026. Position: middle of the four lightning masts on OpenStreetMap."
+    }
+   ],
+   "links": [
+    "change-programme",
+    "china-crewed-moon",
+    "tianzhou",
+    "wenchang-commercial"
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 24,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "23 reached their goal, 1 failed. The figure also covers the commercial site next door. Counted to 24 December 2026."
+    },
+    {
+     "label": "Launch Complex 301",
+     "value": "Long March 10, 10A and 10B",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-wenchang-space-launch-site",
+     "note": "In use since 11 February 2026. No page with its co-ordinates was found, so it is not placed on the map."
+    }
+   ]
+  },
+  {
+   "id": "wenchang-commercial",
+   "kind": "place",
+   "tier": "A",
+   "name": "Hainan Commercial Space Launch Site, Wenchang",
+   "country": "CN",
+   "body": "earth",
+   "lat": 19.59688,
+   "lon": 110.92971,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "China's first launch site built for commercial rockets, on the coast directly south of the Wenchang site.",
+   "now": "Pad 1 (Long March 8 and 8A) last launched on 21 December 2026 and pad 2 (Long March 12 and, since 10 July 2026, Long March 10B) on 14 December 2026. 29 launches in all since November 2024. Two more pads were due to be finished during 2026; no page confirming their completion was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-wenchang-commercial",
+    "osm",
+    "cis-wenchang"
+   ],
+   "pads": [
+    {
+     "id": "lc-1",
+     "name": "Commercial pad 1",
+     "lat": 19.59683,
+     "lon": 110.93078,
+     "rockets": [
+      "long-march-8a"
+     ],
+     "status": "operating",
+     "note": "Last launch 21 December 2026. Position: middle of the four lightning masts on OpenStreetMap. The map does not number the pads: that this, the western one, is pad 1 is our reading, because the hydrogen store its rocket needs stands beside it."
+    },
+    {
+     "id": "lc-2",
+     "name": "Commercial pad 2",
+     "lat": 19.59748,
+     "lon": 110.93658,
+     "rockets": [
+      "long-march-12",
+      "long-march-10b"
+     ],
+     "status": "operating",
+     "note": "Last launch 14 December 2026. Position: middle of the four lightning masts on OpenStreetMap; that this is pad 2 is our reading, see pad 1."
+    }
+   ],
+   "links": [
+    "wenchang"
+   ],
+   "more": [
+    {
+     "label": "Launches so far",
+     "value": 29,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-wenchang-commercial",
+     "note": "17 from pad 1 and 12 from pad 2, to 21 December 2026."
+    }
+   ]
+  },
+  {
+   "id": "haiyang-sea-launch",
+   "kind": "place",
+   "tier": "B",
+   "name": "Haiyang Oriental Spaceport (launches from ships)",
+   "country": "CN",
+   "body": "earth",
+   "lat": 36.678214,
+   "lon": 121.240077,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "The home port of China's launch ships in Shandong. Small solid rockets are loaded on a ship, which sails out into the Yellow Sea or further and launches them there.",
+   "now": "Eight launches from the Yellow Sea and two from the South China Sea in 2026, all successful.",
+   "confirmed": "2026-12",
+   "sources": [
+    "keeptrack-haiyang",
+    "nse-china-sites",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [],
+   "links": [
+    "taiyuan",
+    "jielong-3",
+    "gravity-1"
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 10,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "10 reached their goal, 0 failed. Counted to 24 December 2026."
+    },
+    {
+     "label": "Position shown",
+     "value": "the port of Haiyang",
+     "unit": "",
+     "basis": "published",
+     "source": "osm",
+     "note": "The rockets start at sea, at a different place each time. 20 of the first 27 sea launches took place in the Yellow Sea."
+    }
+   ]
+  },
+  {
+   "id": "tanegashima",
+   "kind": "place",
+   "tier": "A",
+   "name": "Tanegashima Space Centre",
+   "owner": "jaxa",
+   "country": "JP",
+   "body": "earth",
+   "lat": 30.4,
+   "lon": 130.97,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "Japan's main launch site, on the coast of an island in the far south of the country.",
+   "now": "Three H3 launches in 2026; the last, on 19 October, sent the Mars moons probe MMX on its way. Pad 1 has not been used since the last H-IIA of June 2025.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-tanegashima-space-center",
+    "wiki-yoshinobu-launch-complex",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "la-y2",
+     "name": "Yoshinobu pad 2",
+     "lat": 30.40098,
+     "lon": 130.97564,
+     "rockets": [
+      "h3-22s",
+      "h3-24l"
+     ],
+     "status": "operating",
+     "note": "Last launch 19 October 2026 (MMX). Position from OpenStreetMap."
+    },
+    {
+     "id": "la-y1",
+     "name": "Yoshinobu pad 1",
+     "lat": 30.40105,
+     "lon": 130.97738,
+     "rockets": [],
+     "status": "ended",
+     "note": "Used by H-IIA until 28 June 2025. Position from OpenStreetMap."
+    }
+   ],
+   "links": [
+    "mmx",
+    "htv-x"
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 3,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "3 reached their goal, 0 failed. Counted to 24 December 2026."
+    }
+   ]
+  },
+  {
+   "id": "sriharikota",
+   "kind": "place",
+   "tier": "A",
+   "name": "Satish Dhawan Space Centre, Sriharikota",
+   "owner": "isro",
+   "country": "IN",
+   "body": "earth",
+   "lat": 13.72,
+   "lon": 80.23,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "India's spaceport, on an island on the south-east coast. All Indian orbital flights have started here.",
+   "now": "Four launches in 2026, one of them a failure. The private rocket Vikram-1 made its first flight on 18 July 2026. The last launch was on 30 October 2026. A third large pad is being built for heavier rockets.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-satish-dhawan-space-centre",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "flp",
+     "name": "First Launch Pad",
+     "lat": 13.73324,
+     "lon": 80.23483,
+     "rockets": [
+      "pslv",
+      "sslv",
+      "vikram-1"
+     ],
+     "status": "operating",
+     "note": "Position from OpenStreetMap."
+    },
+    {
+     "id": "slp",
+     "name": "Second Launch Pad",
+     "lat": 13.71986,
+     "lon": 80.23045,
+     "rockets": [
+      "pslv",
+      "gslv",
+      "lvm3"
+     ],
+     "status": "operating",
+     "note": "The pad for Gaganyaan. Last launch 30 October 2026. Position from OpenStreetMap."
+    }
+   ],
+   "links": [
+    "gaganyaan-programme"
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 4,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "3 reached their goal, 1 failed. Counted to 24 December 2026."
+    }
+   ]
+  },
+  {
+   "id": "mahia",
+   "kind": "place",
+   "tier": "A",
+   "name": "Rocket Lab Launch Complex 1, Māhia",
+   "owner": "rocket-lab",
+   "country": "NZ",
+   "body": "earth",
+   "lat": -39.26085,
+   "lon": 177.86586,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "The first privately owned orbital launch site, on a headland in New Zealand. The small rocket Electron flies from two pads side by side.",
+   "now": "20 orbital launches in 2026, all successful; 90 launches in all. The last were on 14 and 23 December 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-rocket-lab-launch-complex-1",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "lc-1a",
+     "name": "Pad A",
+     "lat": -39.26157,
+     "lon": 177.86516,
+     "rockets": [
+      "electron"
+     ],
+     "status": "operating"
+    },
+    {
+     "id": "lc-1b",
+     "name": "Pad B",
+     "lat": -39.26051,
+     "lon": 177.86521,
+     "rockets": [
+      "electron"
+     ],
+     "status": "operating"
+    }
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 20,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "20 reached their goal, 0 failed. Counted to 24 December 2026."
+    }
+   ]
+  },
+  {
+   "id": "naro",
+   "kind": "place",
+   "tier": "A",
+   "name": "Naro Space Centre",
+   "owner": "kari",
+   "country": "KR",
+   "body": "earth",
+   "lat": 34.431944,
+   "lon": 127.535,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "South Korea's spaceport on an island off the south coast, home of the rocket Nuri.",
+   "now": "One launch in 2026, successful.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-naro-space-center",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "lb-2",
+     "name": "Launch pad 2 (Nuri)",
+     "lat": 34.43177,
+     "lon": 127.53439,
+     "rockets": [
+      "nuri"
+     ],
+     "status": "operating",
+     "note": "Position from OpenStreetMap."
+    },
+    {
+     "id": "lb-1",
+     "name": "Launch pad 1",
+     "lat": 34.4318,
+     "lon": 127.53639,
+     "rockets": [],
+     "status": "operating",
+     "note": "Used by the older rocket Naro-1 and for tests. Position from OpenStreetMap."
+    }
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 1,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "1 reached their goal, 0 failed. Counted to 24 December 2026."
+    }
+   ]
+  },
+  {
+   "id": "kii",
+   "kind": "place",
+   "tier": "A",
+   "name": "Space Port Kii",
+   "country": "JP",
+   "body": "earth",
+   "lat": 33.54423,
+   "lon": 135.88949,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "Japan's first private launch site, on the south coast of the main island. Its only user is the small solid rocket KAIROS of Space One.",
+   "now": "Three attempts, three failures: 13 March 2024, 18 December 2024 and 5 March 2026 (world time 4 March).",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-spaceport-kii",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "pad",
+     "name": "Launch pad",
+     "lat": 33.54423,
+     "lon": 135.88949,
+     "rockets": [
+      "kairos"
+     ],
+     "status": "operating",
+     "note": "Position from OpenStreetMap."
+    }
+   ],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 1,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "0 reached their goal, 1 failed. Counted to 24 December 2026."
+    }
+   ]
+  },
+  {
+   "id": "kodiak",
+   "kind": "place",
+   "tier": "B",
+   "name": "Pacific Spaceport Complex, Alaska",
+   "country": "US",
+   "body": "earth",
+   "lat": 57.435278,
+   "lon": -152.34,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "A launch site on Kodiak Island owned by the state of Alaska, used mostly for US government test flights.",
+   "now": "34 launches between 1998 and January 2026. No orbital launch in 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-kodiak",
+    "wiki-2026-in-spaceflight",
+    "osm"
+   ],
+   "pads": [
+    {
+     "id": "lp-1",
+     "name": "Launch Pad 1",
+     "lat": 57.4353,
+     "lon": -152.33951,
+     "rockets": [
+      "minotaur"
+     ],
+     "status": "operating",
+     "note": "Position from OpenStreetMap."
+    }
+   ]
+  },
+  {
+   "id": "kwajalein",
+   "kind": "place",
+   "tier": "B",
+   "name": "Kwajalein Atoll (Omelek Island)",
+   "country": "Marshall Islands (US range)",
+   "body": "earth",
+   "lat": 9.047861,
+   "lon": 167.743,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "A US test range in the Pacific. SpaceX flew its first rocket, Falcon 1, from the small island of Omelek between 2006 and 2009.",
+   "now": "One orbital launch from the atoll in 2026. The old Falcon 1 pad on Omelek is not used.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-omelek-island",
+    "wiki-2026-in-spaceflight"
+   ],
+   "pads": [],
+   "more": [
+    {
+     "label": "Orbital launches in 2026",
+     "value": 1,
+     "unit": "launches",
+     "basis": "published",
+     "source": "wiki-2026-in-spaceflight",
+     "note": "1 reached their goal, 0 failed. Counted to 24 December 2026."
+    }
+   ]
+  },
+  {
+   "id": "uchinoura",
+   "kind": "place",
+   "tier": "B",
+   "name": "Uchinoura Space Centre",
+   "owner": "jaxa",
+   "country": "JP",
+   "body": "earth",
+   "lat": 31.251,
+   "lon": 131.082,
+   "type": "launch_site",
+   "status": "paused",
+   "summary": "Japan's site for solid-fuel rockets on the southern tip of Kyushu. The solid rockets M-V and Epsilon flew from here.",
+   "now": "No orbital launch in 2026. It waits for the new solid rocket Epsilon S.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-uchinoura-space-center",
+    "wiki-2026-in-spaceflight"
+   ],
+   "pads": [
+    {
+     "id": "mu",
+     "name": "M-V and Epsilon pad",
+     "lat": 31.251,
+     "lon": 131.082,
+     "rockets": [
+      "epsilon-s"
+     ],
+     "status": "paused"
+    }
+   ]
+  },
+  {
+   "id": "esrange",
+   "kind": "place",
+   "tier": "B",
+   "name": "Esrange Space Centre",
+   "owner": "ssc",
+   "country": "SE",
+   "body": "earth",
+   "lat": 67.893889,
+   "lon": 21.106944,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "A rocket and balloon range in the north of Sweden. A pad for small orbital rockets opened in January 2023.",
+   "now": "No orbital launch yet. Europe's hopping test rocket Themis is at the site for its first short flights.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-esrange"
+   ],
+   "pads": []
+  },
+  {
+   "id": "kulasekarapattinam",
+   "kind": "place",
+   "tier": "B",
+   "name": "SSLV Launch Complex, Kulasekarapattinam",
+   "owner": "isro",
+   "country": "IN",
+   "body": "earth",
+   "lat": 8.36123,
+   "lon": 78.01572,
+   "type": "launch_site",
+   "status": "development",
+   "summary": "India's second spaceport, under construction at the southern tip of the country for the small rocket SSLV. Rockets can fly straight south over the sea.",
+   "now": "Under construction. In October 2026 the head of ISRO expected the first launch in March or April 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-sslv-launch-complex"
+   ],
+   "pads": [
+    {
+     "id": "lp",
+     "name": "Launch pad",
+     "lat": 8.36123,
+     "lon": 78.01572,
+     "rockets": [
+      "sslv"
+     ],
+     "status": "development"
+    }
+   ]
+  },
+  {
+   "id": "alcantara",
+   "kind": "place",
+   "tier": "B",
+   "name": "Alcântara Space Centre",
+   "country": "BR",
+   "body": "earth",
+   "lat": -2.3177,
+   "lon": -44.36779,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "Brazil's launch site, only two degrees south of the equator.",
+   "now": "Used for sounding rockets and open to foreign companies. No rocket has reached orbit from here.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-alcantara-space-center"
+   ],
+   "pads": [
+    {
+     "id": "vls",
+     "name": "Orbital pad (VLS)",
+     "lat": -2.3177,
+     "lon": -44.36779,
+     "rockets": [],
+     "status": "paused"
+    }
+   ]
+  },
+  {
+   "id": "bowen",
+   "kind": "place",
+   "tier": "B",
+   "name": "Bowen Orbital Spaceport",
+   "country": "AU",
+   "body": "earth",
+   "lat": -19.9649,
+   "lon": 148.1541,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "Gilmour Space's launch site on the coast of Queensland, the first licensed orbital launch site in Australia.",
+   "now": "The first flight of the rocket Eris on 30 July 2025 failed. A second attempt was announced for 2026; no page reporting it was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-gilmour-space-technologies"
+   ],
+   "pads": []
+  },
+  {
+   "id": "spaceport-america",
+   "kind": "place",
+   "tier": "B",
+   "name": "Spaceport America",
+   "country": "US",
+   "body": "earth",
+   "lat": 32.990278,
+   "lon": -106.969722,
+   "type": "launch_site",
+   "status": "operating",
+   "summary": "A desert spaceport in New Mexico for suborbital flights with passengers and for test rockets.",
+   "now": "Home of Virgin Galactic. Not used for orbital flight.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-spaceport-america"
+   ],
+   "figures": {
+    "elevation_m": {
+     "value": 1401,
+     "basis": "published",
+     "source": "wiki-spaceport-america"
+    }
+   },
+   "pads": []
+  },
+  {
+   "id": "corn-ranch",
+   "kind": "place",
+   "tier": "B",
+   "name": "Launch Site One, Corn Ranch",
+   "owner": "blue-origin",
+   "country": "US",
+   "body": "earth",
+   "lat": 31.422927,
+   "lon": -104.757152,
+   "type": "launch_site",
+   "status": "paused",
+   "summary": "Blue Origin's own site in West Texas for its suborbital rocket New Shepard. The company also tests its engines there.",
+   "now": "The last New Shepard flight was on 22 January 2026; flights are paused. The engine test stands are at the same site.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-corn-ranch"
+   ],
+   "pads": []
+  },
+  {
+   "id": "dsn-goldstone",
+   "kind": "place",
+   "tier": "A",
+   "name": "Deep Space Network, Goldstone",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 35.426667,
+   "lon": -116.89,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "One of three stations, a third of the globe apart, through which NASA talks to its craft beyond Earth. It lies in the Mojave Desert in California.",
+   "now": "The largest antenna, the 70 m dish DSS-14, has been out of use since 16 September 2025, when it was turned too far and damaged; repair and renewal are to be finished by October 2028. A new 34 m dish, DSS-23, began work on 3 August 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-goldstone-deep-space-communications-complex",
+    "naif-dsn-topo",
+    "dsn-810-005-301",
+    "nasa-dss14",
+    "jpl-dss23",
+    "wiki-nasa-deep-space-network"
+   ],
+   "antennas": [
+    {
+     "name": "DSS-14",
+     "diameter_m": 70,
+     "status": "paused"
+    },
+    {
+     "name": "DSS-23",
+     "diameter_m": 34,
+     "status": "operating"
+    },
+    {
+     "name": "DSS-24",
+     "diameter_m": 34,
+     "status": "operating"
+    },
+    {
+     "name": "DSS-25",
+     "diameter_m": 34,
+     "status": "operating"
+    },
+    {
+     "name": "DSS-26",
+     "diameter_m": 34,
+     "status": "operating"
+    },
+    {
+     "name": "DSS-13 (research)",
+     "diameter_m": 34,
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "dsn-madrid",
+    "dsn-canberra"
+   ],
+   "more": [
+    {
+     "label": "DSS-14",
+     "value": "35.4259, -116.88954",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-23",
+     "value": "35.33956, -116.87215",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-24",
+     "value": "35.33989, -116.8748",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-25",
+     "value": "35.33761, -116.87537",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-26",
+     "value": "35.33569, -116.87302",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-13",
+     "value": "35.24716, -116.79446",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "Radio bands of the network",
+     "value": "S, X and Ka",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-nasa-deep-space-network",
+     "note": "The pages opened do not say which antenna works in which band."
+    }
+   ]
+  },
+  {
+   "id": "dsn-canberra",
+   "kind": "place",
+   "tier": "A",
+   "name": "Deep Space Network, Canberra",
+   "owner": "nasa",
+   "country": "AU",
+   "body": "earth",
+   "lat": -35.401389,
+   "lon": 148.981667,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "NASA's deep-space station in the southern hemisphere, near Canberra in Australia.",
+   "now": "Its 70 m dish DSS-43 is the only antenna on Earth that can send commands to Voyager 2. A new 34 m dish, DSS-33, is being built and is to join in 2029.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-canberra-deep-space-communication-complex",
+    "naif-dsn-topo",
+    "dsn-810-005-301",
+    "jpl-dss23",
+    "wiki-nasa-deep-space-network"
+   ],
+   "antennas": [
+    {
+     "name": "DSS-43",
+     "diameter_m": 70,
+     "bands": [
+      "S",
+      "X"
+     ],
+     "status": "operating"
+    },
+    {
+     "name": "DSS-34",
+     "diameter_m": 34,
+     "status": "operating"
+    },
+    {
+     "name": "DSS-35",
+     "diameter_m": 34,
+     "status": "operating"
+    },
+    {
+     "name": "DSS-36",
+     "diameter_m": 34,
+     "status": "operating"
+    },
+    {
+     "name": "DSS-33",
+     "diameter_m": 34,
+     "status": "development"
+    }
+   ],
+   "links": [
+    "dsn-goldstone",
+    "dsn-madrid"
+   ],
+   "more": [
+    {
+     "label": "DSS-43",
+     "value": "-35.40241, 148.98127",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-34",
+     "value": "-35.39847, 148.98197",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-35",
+     "value": "-35.39579, 148.98146",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-36",
+     "value": "-35.39509, 148.97855",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-33",
+     "value": "-35.39731, 148.97974",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo",
+     "note": "Planned position"
+    },
+    {
+     "label": "Radio bands of the network",
+     "value": "S, X and Ka",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-nasa-deep-space-network",
+     "note": "The pages opened do not say which antenna works in which band."
+    },
+    {
+     "label": "Transmitter power of DSS-43",
+     "value": "100 kW in S-band, 80 kW in X-band",
+     "unit": "",
+     "basis": "published",
+     "source": "dsn-810-005-301"
+    }
+   ]
+  },
+  {
+   "id": "dsn-madrid",
+   "kind": "place",
+   "tier": "A",
+   "name": "Deep Space Network, Madrid",
+   "owner": "nasa",
+   "country": "ES",
+   "body": "earth",
+   "lat": 40.431389,
+   "lon": -4.248056,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "NASA's deep-space station for Europe and Africa, at Robledo de Chavela west of Madrid.",
+   "now": "In use. The staff had to leave on 24 July 2026 when a wildfire came close; first inspections found no significant damage.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-madrid-deep-space-communications-complex",
+    "naif-dsn-topo",
+    "dsn-810-005-301",
+    "wiki-nasa-deep-space-network"
+   ],
+   "antennas": [
+    {
+     "name": "DSS-63",
+     "diameter_m": 70,
+     "status": "operating"
+    },
+    {
+     "name": "DSS-53",
+     "diameter_m": 34,
+     "status": "operating"
+    },
+    {
+     "name": "DSS-54",
+     "diameter_m": 34,
+     "status": "operating"
+    },
+    {
+     "name": "DSS-55",
+     "diameter_m": 34,
+     "status": "operating"
+    },
+    {
+     "name": "DSS-56",
+     "diameter_m": 34,
+     "status": "operating"
+    },
+    {
+     "name": "DSS-65",
+     "diameter_m": 34,
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "dsn-goldstone",
+    "dsn-canberra",
+    "cebreros"
+   ],
+   "more": [
+    {
+     "label": "DSS-63",
+     "value": "40.43121, -4.248",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-53",
+     "value": "40.42709, -4.2534",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-54",
+     "value": "40.42563, -4.25409",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-55",
+     "value": "40.4243, -4.25263",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-56",
+     "value": "40.42597, -4.25205",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "DSS-65",
+     "value": "40.42721, -4.25069",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "naif-dsn-topo"
+    },
+    {
+     "label": "Radio bands of the network",
+     "value": "S, X and Ka",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-nasa-deep-space-network",
+     "note": "The pages opened do not say which antenna works in which band."
+    }
+   ]
+  },
+  {
+   "id": "new-norcia",
+   "kind": "place",
+   "tier": "A",
+   "name": "New Norcia station",
+   "owner": "esa",
+   "country": "AU",
+   "body": "earth",
+   "lat": -31.048,
+   "lon": 116.192,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "ESA's deep-space station in Western Australia, and the first of its large antennas.",
+   "now": "A second 35 m antenna, opened on 4 October 2025, has been in full use since April 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-new-norcia-station",
+    "wiki-estrack"
+   ],
+   "antennas": [
+    {
+     "name": "NNO-1 (DSA 1)",
+     "diameter_m": 35,
+     "bands": [
+      "S",
+      "X"
+     ],
+     "status": "operating"
+    },
+    {
+     "name": "NNO-3 (DSA 4)",
+     "diameter_m": 35,
+     "bands": [
+      "X",
+      "K",
+      "Ka"
+     ],
+     "status": "operating"
+    },
+    {
+     "name": "NNO-2",
+     "diameter_m": 4.5,
+     "bands": [
+      "S",
+      "X"
+     ],
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "cebreros",
+    "malargue",
+    "esoc"
+   ]
+  },
+  {
+   "id": "cebreros",
+   "kind": "place",
+   "tier": "A",
+   "name": "Cebreros station",
+   "owner": "esa",
+   "country": "ES",
+   "body": "earth",
+   "lat": 40.453,
+   "lon": -4.368,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "ESA's deep-space station in Spain, in use since 2005.",
+   "now": "In use. The staff had to leave on 24 July 2026 when a wildfire came close; first inspections found no significant damage.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-cebreros-station",
+    "wiki-estrack"
+   ],
+   "antennas": [
+    {
+     "name": "DSA 2",
+     "diameter_m": 35,
+     "bands": [
+      "X",
+      "K",
+      "Ka"
+     ],
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "new-norcia",
+    "malargue",
+    "esoc"
+   ]
+  },
+  {
+   "id": "malargue",
+   "kind": "place",
+   "tier": "A",
+   "name": "Malargüe station",
+   "owner": "esa",
+   "country": "AR",
+   "body": "earth",
+   "lat": -35.776,
+   "lon": -69.398,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "ESA's deep-space station in Argentina. Together with Spain and Australia it gives unbroken contact with craft far from Earth.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-malargue-station",
+    "wiki-estrack"
+   ],
+   "antennas": [
+    {
+     "name": "DSA 3",
+     "diameter_m": 35,
+     "bands": [
+      "X",
+      "Ka"
+     ],
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "new-norcia",
+    "cebreros",
+    "esoc"
+   ]
+  },
+  {
+   "id": "jiamusi",
+   "kind": "place",
+   "tier": "A",
+   "name": "Jiamusi deep-space station",
+   "owner": "cnsa",
+   "country": "CN",
+   "body": "earth",
+   "lat": 46.4947106,
+   "lon": 130.7708139,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "China's largest deep-space antenna, in the far north-east of the country.",
+   "now": "In use since 2012 for the Moon and Mars missions.",
+   "confirmed": "2026-12",
+   "sources": [
+    "unoosa-china-dsn",
+    "wiki-chinese-deep-space-network",
+    "osm"
+   ],
+   "antennas": [
+    {
+     "name": "Main antenna",
+     "diameter_m": 66,
+     "bands": [
+      "S",
+      "X"
+     ],
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "kashgar",
+    "neuquen",
+    "beijing-aerospace-control-centre"
+   ],
+   "more": [
+    {
+     "label": "Other figure for the antenna",
+     "value": 64,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-chinese-deep-space-network",
+     "note": "The encyclopedia gives 64 m; the Chinese presentation to the United Nations gives 66 m."
+    },
+    {
+     "label": "Planned second antenna",
+     "value": 35,
+     "unit": "m",
+     "basis": "published",
+     "source": "unoosa-china-dsn",
+     "note": "Shown in the 2019 plan for the years to 2025. No page confirming it was found."
+    }
+   ]
+  },
+  {
+   "id": "kashgar",
+   "kind": "place",
+   "tier": "A",
+   "name": "Kashgar deep-space station",
+   "owner": "cnsa",
+   "country": "CN",
+   "body": "earth",
+   "lat": 38.4231276,
+   "lon": 76.7088495,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "China's deep-space station in the far west. Four dishes work together as one.",
+   "now": "In use. The array of four 35 m dishes was completed in late 2020 for the first Mars mission; together they catch about as much signal as one dish of 66 m.",
+   "confirmed": "2026-12",
+   "sources": [
+    "unoosa-china-dsn",
+    "wiki-chinese-deep-space-network",
+    "osm"
+   ],
+   "antennas": [
+    {
+     "name": "Array of four, each",
+     "diameter_m": 35,
+     "bands": [
+      "S",
+      "X",
+      "Ka"
+     ],
+     "status": "operating"
+    },
+    {
+     "name": "Smaller antenna",
+     "diameter_m": 18,
+     "bands": [
+      "S",
+      "X"
+     ],
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "jiamusi",
+    "neuquen",
+    "beijing-aerospace-control-centre"
+   ]
+  },
+  {
+   "id": "neuquen",
+   "kind": "place",
+   "tier": "A",
+   "name": "Espacio Lejano station, Neuquén",
+   "owner": "cnsa",
+   "country": "AR",
+   "body": "earth",
+   "lat": -38.191361,
+   "lon": -70.1495,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "China's deep-space station in Argentina. It closes the gap when the Moon or Mars cannot be seen from China.",
+   "now": "In use since 2018.",
+   "confirmed": "2026-12",
+   "sources": [
+    "unoosa-china-dsn",
+    "wiki-espacio-lejano-station"
+   ],
+   "antennas": [
+    {
+     "name": "Main antenna",
+     "diameter_m": 35,
+     "bands": [
+      "S",
+      "X",
+      "Ka"
+     ],
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "jiamusi",
+    "kashgar"
+   ]
+  },
+  {
+   "id": "usuda",
+   "kind": "place",
+   "tier": "A",
+   "name": "Usuda Deep Space Centre",
+   "owner": "jaxa",
+   "country": "JP",
+   "body": "earth",
+   "lat": 36.133056,
+   "lon": 138.362222,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "Japan's first deep-space station, in the mountains of Nagano.",
+   "now": "The 64 m dish has long passed its planned life. The newer station at Misasa close by is taking over.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-usuda-deep-space-center",
+    "jaxa-mdss"
+   ],
+   "antennas": [
+    {
+     "name": "Main antenna",
+     "diameter_m": 64,
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "misasa"
+   ]
+  },
+  {
+   "id": "misasa",
+   "kind": "place",
+   "tier": "A",
+   "name": "Misasa Deep Space Station",
+   "owner": "jaxa",
+   "country": "JP",
+   "body": "earth",
+   "lat": 36.141176,
+   "lon": 138.3525764,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "Japan's newer deep-space station, 1.6 km up in the mountains of Nagano, built to follow the old dish at Usuda.",
+   "now": "In use since 2021, with improvements completed in April 2024. It serves the Mars moons probe MMX and European craft.",
+   "confirmed": "2026-12",
+   "sources": [
+    "jaxa-mdss",
+    "wiki-usuda-deep-space-center",
+    "osm"
+   ],
+   "figures": {
+    "elevation_m": {
+     "value": 1580,
+     "basis": "published",
+     "source": "jaxa-mdss"
+    }
+   },
+   "antennas": [
+    {
+     "name": "Main antenna",
+     "diameter_m": 54,
+     "bands": [
+      "X",
+      "Ka"
+     ],
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "usuda",
+    "mmx"
+   ],
+   "more": [
+    {
+     "label": "Transmitter power in X-band",
+     "value": 20000,
+     "unit": "W",
+     "basis": "published",
+     "source": "jaxa-mdss",
+     "note": "More than"
+    },
+    {
+     "label": "Radio bands",
+     "value": "X to and from the craft, Ka only from the craft",
+     "unit": "",
+     "basis": "published",
+     "source": "jaxa-mdss"
+    }
+   ]
+  },
+  {
+   "id": "byalalu",
+   "kind": "place",
+   "tier": "A",
+   "name": "Indian Deep Space Network, Byalalu",
+   "owner": "isro",
+   "country": "IN",
+   "body": "earth",
+   "lat": 12.900164,
+   "lon": 77.371037,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "India's deep-space station near Bengaluru. It guides the craft at the Moon.",
+   "now": "In use for Chandrayaan-2.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-indian-deep-space-network",
+    "osm"
+   ],
+   "antennas": [
+    {
+     "name": "IDSN-32",
+     "diameter_m": 32,
+     "bands": [
+      "S",
+      "X"
+     ],
+     "status": "operating"
+    },
+    {
+     "name": "IDSN-18",
+     "diameter_m": 18,
+     "bands": [
+      "S",
+      "X"
+     ],
+     "status": "operating"
+    },
+    {
+     "name": "IDSN-11",
+     "diameter_m": 11,
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "chandrayaan-2-orbiter"
+   ]
+  },
+  {
+   "id": "goonhilly",
+   "kind": "place",
+   "tier": "A",
+   "name": "Goonhilly Earth Station",
+   "country": "GB",
+   "body": "earth",
+   "lat": 50.049096,
+   "lon": -5.183317,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "A private station in Cornwall that sells contact time to missions at the Moon and beyond.",
+   "now": "In use. It followed the lander Odysseus (IM-1) down to the Moon in February 2024.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-goonhilly-satellite-earth-station",
+    "goonhilly-ghy6",
+    "osm"
+   ],
+   "antennas": [
+    {
+     "name": "GHY-6 \"Merlin\"",
+     "diameter_m": 32,
+     "bands": [
+      "S",
+      "X"
+     ],
+     "status": "operating"
+    },
+    {
+     "name": "GHY-3",
+     "diameter_m": 30,
+     "bands": [
+      "X"
+     ],
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "lunar-pathfinder"
+   ]
+  },
+  {
+   "id": "yeoju",
+   "kind": "place",
+   "tier": "A",
+   "name": "Korea Deep Space Antenna, Yeoju",
+   "owner": "kari",
+   "country": "KR",
+   "body": "earth",
+   "lat": 37.20723347,
+   "lon": 127.62181206,
+   "type": "ground_station",
+   "status": "operating",
+   "summary": "South Korea's deep-space antenna. It works with NASA's network to guide the Moon orbiter Danuri.",
+   "now": "In use for Danuri.",
+   "confirmed": "2026-12",
+   "sources": [
+    "naif-kdsa",
+    "koreatimes-kdsa",
+    "spaceops-kdsa"
+   ],
+   "figures": {
+    "elevation_m": {
+     "value": 145,
+     "basis": "published",
+     "source": "naif-kdsa",
+     "note": "Height above the reference ellipsoid used by the file."
+    }
+   },
+   "antennas": [
+    {
+     "name": "KDSA",
+     "diameter_m": 35,
+     "bands": [
+      "S",
+      "X"
+     ],
+     "status": "operating"
+    }
+   ],
+   "links": [
+    "danuri"
+   ]
+  },
+  {
+   "id": "jsc-chamber-a",
+   "kind": "place",
+   "tier": "A",
+   "name": "Chamber A, Johnson Space Center",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 29.560786,
+   "lon": -95.088263,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "The large vacuum chamber in Houston in which the Apollo ship was tested. It makes the emptiness and cold of space for whole spacecraft.",
+   "now": "In use. Blue Origin's lander Blue Moon MK1 spent 15 days in it in a test described in a NASA paper of 2026. The old lamps that copied sunlight have been taken out.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-jsc-thermal",
+    "nasa-jsc-tv-fti",
+    "nasa-iest-2026",
+    "wiki-space-environment-simulation-laboratory",
+    "osm"
+   ],
+   "limits": {
+    "diameter_m": {
+     "value": 16.76,
+     "basis": "published",
+     "source": "nasa-jsc-thermal",
+     "note": "55 ft outside; the floor carries 13.7 m (45 ft)"
+    },
+    "height_m": {
+     "value": 27.43,
+     "basis": "published",
+     "source": "nasa-jsc-thermal",
+     "note": "90 ft"
+    },
+    "pressure_min_pa": {
+     "value": 0.000133,
+     "basis": "published",
+     "source": "nasa-jsc-thermal",
+     "note": "1×10⁻⁶ torr"
+    },
+    "temperature_min_c": {
+     "value": -238,
+     "basis": "published",
+     "source": "nasa-jsc-thermal",
+     "note": "35 K with helium-cooled walls over 16.8 m by 24.4 m; nitrogen walls alone reach −184 °C. The 2026 paper gives 20 K (−253 °C).",
+     "low": -253,
+     "high": -184
+    }
+   },
+   "tests": [
+    "vacuum",
+    "thermal"
+   ],
+   "links": [
+    "blue-moon-mk1",
+    "jsc-chamber-b",
+    "jsc"
+   ],
+   "more": [
+    {
+     "label": "Door opening",
+     "value": 12.2,
+     "unit": "m",
+     "basis": "published",
+     "source": "nasa-jsc-thermal",
+     "note": "40 ft across"
+    },
+    {
+     "label": "Built",
+     "value": 1965,
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-space-environment-simulation-laboratory"
+    }
+   ]
+  },
+  {
+   "id": "jsc-chamber-b",
+   "kind": "place",
+   "tier": "A",
+   "name": "Chamber B, Johnson Space Center",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 29.560786,
+   "lon": -95.088263,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "The smaller vacuum chamber in Houston, fitted out for people: an astronaut in a spacesuit can work inside, with part of the body's weight carried by a rail overhead.",
+   "now": "In use for tests of spacesuits and tools.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-jsc-thermal",
+    "nasa-jsc-tv-fti",
+    "osm"
+   ],
+   "limits": {
+    "diameter_m": {
+     "value": 7.62,
+     "basis": "published",
+     "source": "nasa-jsc-thermal",
+     "note": "25 ft"
+    },
+    "height_m": {
+     "value": 7.92,
+     "basis": "published",
+     "source": "nasa-jsc-thermal",
+     "note": "26 ft"
+    },
+    "pressure_min_pa": {
+     "value": 0.000133,
+     "basis": "published",
+     "source": "nasa-jsc-thermal",
+     "note": "1×10⁻⁶ torr"
+    },
+    "temperature_min_c": {
+     "value": -184,
+     "basis": "published",
+     "source": "nasa-jsc-thermal",
+     "note": "−300 °F, nitrogen-cooled walls"
+    }
+   },
+   "tests": [
+    "vacuum",
+    "thermal",
+    "gravity"
+   ],
+   "links": [
+    "jsc-chamber-a",
+    "axemu-development"
+   ],
+   "more": [
+    {
+     "label": "People in the chamber",
+     "value": "one suited person at a time on the weight-relief rail",
+     "unit": "",
+     "basis": "published",
+     "source": "nasa-jsc-thermal"
+    }
+   ]
+  },
+  {
+   "id": "armstrong-space-power-facility",
+   "kind": "place",
+   "tier": "A",
+   "name": "Space Environments Complex, Armstrong Test Facility",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 41.34979,
+   "lon": -82.650469,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "The largest vacuum chamber in the world, in Ohio. Next to it stand one of the strongest shaking tables and one of the loudest sound rooms for spacecraft.",
+   "now": "In use. The spaceplane Dream Chaser was shaken and tested here from February 2024.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-sec",
+    "wiki-space-power-facility",
+    "osm"
+   ],
+   "limits": {
+    "diameter_m": {
+     "value": 30.5,
+     "basis": "published",
+     "source": "nasa-sec"
+    },
+    "height_m": {
+     "value": 37.2,
+     "basis": "published",
+     "source": "nasa-sec"
+    },
+    "pressure_min_pa": {
+     "value": 0.00053,
+     "basis": "published",
+     "source": "nasa-sec",
+     "note": "4×10⁻⁶ torr, reached in under 8 hours"
+    },
+    "temperature_min_c": {
+     "value": -160,
+     "basis": "published",
+     "source": "nasa-sec",
+     "note": "Inside a cooled screen of 12.2 m by 12.2 m"
+    },
+    "temperature_max_c": {
+     "value": 80,
+     "basis": "published",
+     "source": "nasa-sec"
+    },
+    "acoustic_db": {
+     "value": 162.9,
+     "basis": "published",
+     "source": "nasa-sec",
+     "note": "Largest overall sound level in the separate sound room"
+    },
+    "mass_max_kg": {
+     "value": 34000,
+     "basis": "published",
+     "source": "nasa-sec",
+     "note": "75,000 lb, on the shaking table"
+    }
+   },
+   "tests": [
+    "vacuum",
+    "thermal",
+    "vibration",
+    "acoustic"
+   ],
+   "links": [
+    "in-space-propulsion-facility",
+    "dream-chaser"
+   ],
+   "more": [
+    {
+     "label": "Volume of the vacuum chamber",
+     "value": 22653,
+     "unit": "m³",
+     "basis": "published",
+     "source": "nasa-sec"
+    },
+    {
+     "label": "Heating lamps, power",
+     "value": 7000000.0,
+     "unit": "W",
+     "basis": "published",
+     "source": "nasa-sec"
+    },
+    {
+     "label": "Doors",
+     "value": 15.24,
+     "unit": "m",
+     "basis": "published",
+     "source": "nasa-sec",
+     "note": "50 ft wide and high"
+    },
+    {
+     "label": "Shaking table",
+     "value": "6.7 m across, 5 to 150 Hz",
+     "unit": "",
+     "basis": "published",
+     "source": "nasa-sec"
+    },
+    {
+     "label": "Sound room",
+     "value": "14.5 by 11.4 by 17.4",
+     "unit": "m",
+     "basis": "published",
+     "source": "nasa-sec"
+    }
+   ]
+  },
+  {
+   "id": "in-space-propulsion-facility",
+   "kind": "place",
+   "tier": "A",
+   "name": "In-Space Propulsion Facility, Armstrong Test Facility",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 41.349833,
+   "lon": -82.6505,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "The only place where a full upper stage with a large engine can be chilled and heated as in space and then fired. Formerly called B-2 or Plum Brook.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-isp",
+    "wiki-space-power-facility"
+   ],
+   "limits": {
+    "diameter_m": {
+     "value": 11.58,
+     "basis": "published",
+     "source": "nasa-isp",
+     "note": "38 ft"
+    },
+    "height_m": {
+     "value": 18.9,
+     "basis": "published",
+     "source": "nasa-isp",
+     "note": "62 ft"
+    },
+    "pressure_min_pa": {
+     "value": 6.7e-05,
+     "basis": "published",
+     "source": "nasa-isp",
+     "note": "5×10⁻⁷ torr, without a firing"
+    },
+    "temperature_min_c": {
+     "value": -196,
+     "basis": "published",
+     "source": "nasa-isp",
+     "note": "−320 °F"
+    },
+    "force_n": {
+     "value": 1779000.0,
+     "basis": "published",
+     "source": "nasa-isp",
+     "note": "400,000 lbf at most; 100,000 lbf (0.445 MN) as a rule"
+    }
+   },
+   "tests": [
+    "vacuum",
+    "thermal"
+   ],
+   "links": [
+    "armstrong-space-power-facility"
+   ],
+   "more": [
+    {
+     "label": "Height that can be copied during a firing",
+     "value": 30480,
+     "unit": "m",
+     "basis": "published",
+     "source": "nasa-isp",
+     "note": "100,000 ft"
+    },
+    {
+     "label": "Position",
+     "value": "centre of the former Plum Brook Station",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-space-power-facility",
+     "note": "The page gives one position for the whole test site; the building may lie more than a kilometre away."
+    }
+   ]
+  },
+  {
+   "id": "estec-lss",
+   "kind": "place",
+   "tier": "A",
+   "name": "Large Space Simulator, ESTEC",
+   "owner": "esa",
+   "country": "NL",
+   "body": "earth",
+   "lat": 52.21915,
+   "lon": 4.42044,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "The largest vacuum chamber in Europe. It copies the emptiness, the cold and the sunlight of space for whole spacecraft.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "esa-lss",
+    "esa-lss-entrance",
+    "esa-lss-mirror",
+    "wiki-european-space-research-and-technology-centre"
+   ],
+   "limits": {
+    "diameter_m": {
+     "value": 10,
+     "basis": "published",
+     "source": "esa-lss"
+    },
+    "height_m": {
+     "value": 15,
+     "basis": "published",
+     "source": "esa-lss"
+    },
+    "pressure_min_pa": {
+     "value": 0.0001,
+     "basis": "published",
+     "source": "esa-lss-entrance",
+     "note": "One millionth of a millibar"
+    },
+    "temperature_min_c": {
+     "value": -173,
+     "basis": "published",
+     "source": "esa-lss",
+     "note": "100 K"
+    },
+    "temperature_max_c": {
+     "value": 80,
+     "basis": "published",
+     "source": "esa-lss",
+     "note": "353 K"
+    },
+    "sun_w_m2": {
+     "value": 2700,
+     "basis": "published",
+     "source": "esa-lss",
+     "note": "With all 19 lamps, in a beam 6 m wide; 12 lamps give 1,380 W/m², the sunlight at Earth. With the mirrors set to focus, the beam can be made about eleven times as strong as sunlight at Earth."
+    }
+   },
+   "tests": [
+    "vacuum",
+    "thermal",
+    "solar"
+   ],
+   "more": [
+    {
+     "label": "Volume",
+     "value": 2300,
+     "unit": "m³",
+     "basis": "published",
+     "source": "esa-lss"
+    },
+    {
+     "label": "Position",
+     "value": "ESTEC as a whole",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-european-space-research-and-technology-centre",
+     "note": "The simulator is a building inside the centre."
+    }
+   ]
+  },
+  {
+   "id": "beijing-km6",
+   "kind": "place",
+   "tier": "A",
+   "name": "KM6 space environment simulator, Beijing",
+   "owner": "cast",
+   "country": "CN",
+   "body": "earth",
+   "lat": 40.071989,
+   "lon": 116.257092,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "China's chamber for testing crewed ships in vacuum and cold. The paper of 2002 that describes it calls it one of five of its kind in the world.",
+   "now": "Its use in 2026 is not described on any page that was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "csst-km6",
+    "wiki-beijing-aerospace-flight-control-center"
+   ],
+   "limits": {
+    "diameter_m": {
+     "value": 12,
+     "basis": "published",
+     "source": "csst-km6"
+    },
+    "height_m": {
+     "value": 22.4,
+     "basis": "published",
+     "source": "csst-km6"
+    },
+    "pressure_min_pa": {
+     "value": 4.5e-06,
+     "basis": "published",
+     "source": "csst-km6"
+    },
+    "temperature_min_c": {
+     "value": -173,
+     "basis": "published",
+     "source": "csst-km6",
+     "note": "100 K"
+    }
+   },
+   "tests": [
+    "vacuum",
+    "thermal"
+   ],
+   "links": [
+    "shenzhou"
+   ],
+   "more": [
+    {
+     "label": "Position shown",
+     "value": "the control centre in north-west Beijing",
+     "unit": "",
+     "basis": "estimate",
+     "source": "wiki-beijing-aerospace-flight-control-center",
+     "note": "The position of the building was not found. It is shown at the control centre in the same part of the city and may be wrong by several kilometres."
+    }
+   ]
+  },
+  {
+   "id": "aarhus-mars-wind-tunnel",
+   "kind": "place",
+   "tier": "A",
+   "name": "Mars wind tunnel (AWTS-II), Aarhus",
+   "country": "DK",
+   "body": "earth",
+   "lat": 56.167149,
+   "lon": 10.198785,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "A wind tunnel inside a vacuum tank. It blows cold, thin carbon dioxide with dust, as on Mars.",
+   "now": "In use by Aarhus University and visiting teams.",
+   "confirmed": "2026-12",
+   "sources": [
+    "au-awts",
+    "osm"
+   ],
+   "limits": {
+    "diameter_m": {
+     "value": 2.3,
+     "basis": "published",
+     "source": "au-awts"
+    },
+    "length_m": {
+     "value": 10,
+     "basis": "published",
+     "source": "au-awts"
+    },
+    "pressure_min_pa": {
+     "value": 0.1,
+     "basis": "published",
+     "source": "au-awts",
+     "note": "0.001 mbar"
+    },
+    "temperature_min_c": {
+     "value": -180,
+     "basis": "published",
+     "source": "au-awts"
+    },
+    "temperature_max_c": {
+     "value": 60,
+     "basis": "published",
+     "source": "au-awts",
+     "note": "Warm air of more than 60 °C"
+    },
+    "wind_max_ms": {
+     "value": 16,
+     "basis": "published",
+     "source": "au-awts",
+     "note": "16 m/s in the full section of 1.8 m by 1.0 m; 48 m/s in a narrow insert of 0.4 m by 0.8 m",
+     "high": 48
+    }
+   },
+   "tests": [
+    "mars_air",
+    "dust",
+    "thermal",
+    "vacuum"
+   ],
+   "more": [
+    {
+     "label": "Dust and sand",
+     "value": "dust up to 20 µm, sand of 60 to 500 µm",
+     "unit": "",
+     "basis": "published",
+     "source": "au-awts"
+    },
+    {
+     "label": "Position",
+     "value": "the physics department in Aarhus",
+     "unit": "",
+     "basis": "published",
+     "source": "osm",
+     "note": "The tunnel's own building was not found on the map."
+    }
+   ]
+  },
+  {
+   "id": "dlr-luna",
+   "kind": "place",
+   "tier": "A",
+   "name": "LUNA hall, Cologne",
+   "owner": "dlr",
+   "country": "DE",
+   "body": "earth",
+   "lat": 50.851944,
+   "lon": 7.131111,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "A hall with an artificial piece of the Moon: grey soil, darkness and a low sun. ESA and DLR train astronauts and try out rovers in it.",
+   "now": "In use since 25 September 2024. A sun lamp and a device that takes away five sixths of the weight were planned for late 2025 and for 2026; no page confirming both was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "dlr-luna",
+    "esa-luna",
+    "egu-luna",
+    "dlr-rb-luna",
+    "wiki-european-astronaut-centre"
+   ],
+   "limits": {
+    "area_m2": {
+     "value": 700,
+     "basis": "published",
+     "source": "esa-luna"
+    },
+    "length_m": {
+     "value": 33,
+     "basis": "published",
+     "source": "egu-luna"
+    },
+    "width_m": {
+     "value": 20,
+     "basis": "published",
+     "source": "egu-luna"
+    },
+    "height_m": {
+     "value": 9,
+     "basis": "published",
+     "source": "egu-luna"
+    }
+   },
+   "tests": [
+    "dust",
+    "field"
+   ],
+   "more": [
+    {
+     "label": "Depth of the soil",
+     "value": 0.6,
+     "unit": "m",
+     "basis": "published",
+     "source": "egu-luna",
+     "note": "3 m in a deeper part of about 135 m²"
+    },
+    {
+     "label": "Position",
+     "value": "the European Astronaut Centre next door",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-european-astronaut-centre"
+    }
+   ]
+  },
+  {
+   "id": "jpl-25ft",
+   "kind": "place",
+   "tier": "A",
+   "name": "25-foot Space Simulator, JPL",
+   "owner": "jpl",
+   "country": "US",
+   "body": "earth",
+   "lat": 34.2,
+   "lon": -118.171667,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "The vacuum chamber with an artificial sun for NASA's robotic craft. It has stood in California since 1961.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-jpl-25ft",
+    "jpl-tr-25ft",
+    "nps-25ft",
+    "wiki-jet-propulsion-laboratory"
+   ],
+   "limits": {
+    "diameter_m": {
+     "value": 7.62,
+     "basis": "published",
+     "source": "nasa-jpl-25ft",
+     "note": "25 ft"
+    },
+    "height_m": {
+     "value": 25.9,
+     "basis": "published",
+     "source": "nasa-jpl-25ft",
+     "note": "85 ft"
+    },
+    "temperature_min_c": {
+     "value": -196,
+     "basis": "published",
+     "source": "jpl-tr-25ft",
+     "note": "−320 °F"
+    },
+    "temperature_max_c": {
+     "value": 93,
+     "basis": "published",
+     "source": "nps-25ft",
+     "note": "200 °F; a report of 1969 gives 250 °F (121 °C)",
+     "high": 121
+    },
+    "sun_w_m2": {
+     "value": 3380,
+     "basis": "published",
+     "source": "jpl-tr-25ft",
+     "note": "314 W/ft² in a beam 4.6 m wide, as measured in 1969. A beam 2.7 m wide can be up to 12 times as strong as sunlight at Earth."
+    },
+    "pressure_min_pa": {
+     "value": 6.7e-05,
+     "basis": "published",
+     "source": "nps-25ft",
+     "note": "5×10⁻⁷ torr"
+    }
+   },
+   "tests": [
+    "vacuum",
+    "thermal",
+    "solar"
+   ],
+   "links": [
+    "jpl-pasadena"
+   ],
+   "more": [
+    {
+     "label": "Position",
+     "value": "JPL as a whole",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-jet-propulsion-laboratory"
+    }
+   ]
+  },
+  {
+   "id": "jsc-argos",
+   "kind": "place",
+   "tier": "A",
+   "name": "ARGOS gravity offload crane, Houston",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 29.558333,
+   "lon": -95.088889,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "A crane guided by computer that carries part of a person's weight and follows every step, so that they move as on the Moon, on Mars or in free fall.",
+   "now": "In use for spacesuit tests.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-jsc-suits",
+    "nasa-argos-2012",
+    "wiki-johnson-space-center"
+   ],
+   "limits": {
+    "mass_max_kg": {
+     "value": 340,
+     "basis": "published",
+     "source": "nasa-jsc-suits",
+     "note": "750 lb"
+    },
+    "length_m": {
+     "value": 12.5,
+     "basis": "published",
+     "source": "nasa-jsc-suits",
+     "note": "Frame, 41 ft"
+    },
+    "width_m": {
+     "value": 7.3,
+     "basis": "published",
+     "source": "nasa-jsc-suits",
+     "note": "Frame, 24 ft"
+    },
+    "height_m": {
+     "value": 7.6,
+     "basis": "published",
+     "source": "nasa-jsc-suits",
+     "note": "Frame, 25 ft"
+    }
+   },
+   "tests": [
+    "gravity"
+   ],
+   "links": [
+    "axemu-development",
+    "jsc"
+   ],
+   "more": [
+    {
+     "label": "Room to move",
+     "value": "4.0 by 9.1 by 4.6",
+     "unit": "m",
+     "basis": "published",
+     "source": "nasa-jsc-suits",
+     "note": "13 by 30 by 15 ft"
+    },
+    {
+     "label": "Position",
+     "value": "Johnson Space Center as a whole",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-johnson-space-center"
+    }
+   ]
+  },
+  {
+   "id": "jsc-nbl",
+   "kind": "place",
+   "tier": "A",
+   "name": "Neutral Buoyancy Laboratory, Houston",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 29.6071,
+   "lon": -95.1439,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "A very large indoor pool in which astronauts practise spacewalks beside full-size models. Weights and floats make them neither sink nor rise.",
+   "now": "In use for spacewalks on the ISS.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-neutral-buoyancy-laboratory"
+   ],
+   "limits": {
+    "length_m": {
+     "value": 61.6,
+     "basis": "published",
+     "source": "wiki-neutral-buoyancy-laboratory",
+     "note": "202 ft"
+    },
+    "width_m": {
+     "value": 31.1,
+     "basis": "published",
+     "source": "wiki-neutral-buoyancy-laboratory",
+     "note": "102 ft"
+    },
+    "depth_m": {
+     "value": 12.2,
+     "basis": "published",
+     "source": "wiki-neutral-buoyancy-laboratory",
+     "note": "40 ft"
+    }
+   },
+   "tests": [
+    "pool",
+    "gravity"
+   ],
+   "links": [
+    "iss",
+    "jsc"
+   ],
+   "more": [
+    {
+     "label": "Water",
+     "value": 23470,
+     "unit": "m³",
+     "basis": "published",
+     "source": "wiki-neutral-buoyancy-laboratory",
+     "note": "6.2 million US gallons"
+    }
+   ]
+  },
+  {
+   "id": "moscow-hydrolab",
+   "kind": "place",
+   "tier": "A",
+   "name": "Hydrolab, Gagarin Cosmonaut Training Centre",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "earth",
+   "lat": 55.8745,
+   "lon": 38.115,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "The round water tank near Moscow in which cosmonauts practise spacewalks.",
+   "now": "In use, as described by Roscosmos in October 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "roscosmos-hydrolab",
+    "wiki-yuri-gagarin-cosmonaut-training-center"
+   ],
+   "limits": {
+    "diameter_m": {
+     "value": 23,
+     "basis": "published",
+     "source": "roscosmos-hydrolab"
+    },
+    "depth_m": {
+     "value": 12,
+     "basis": "published",
+     "source": "roscosmos-hydrolab"
+    }
+   },
+   "tests": [
+    "pool",
+    "gravity"
+   ],
+   "more": [
+    {
+     "label": "Water",
+     "value": 5000,
+     "unit": "m³",
+     "basis": "published",
+     "source": "roscosmos-hydrolab"
+    },
+    {
+     "label": "Position",
+     "value": "the training centre as a whole",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-yuri-gagarin-cosmonaut-training-center"
+    }
+   ]
+  },
+  {
+   "id": "novespace",
+   "kind": "place",
+   "tier": "A",
+   "name": "Novespace Airbus A310 Zero-G, Bordeaux",
+   "owner": "cnes",
+   "country": "FR",
+   "body": "earth",
+   "lat": 44.83801,
+   "lon": -0.7151717,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "An airliner that flies arcs through the sky. At the top of each, everyone inside floats for about 22 seconds. Arcs with the weight of the Moon or of Mars are flown as well.",
+   "now": "In use from Bordeaux-Mérignac airport.",
+   "confirmed": "2026-12",
+   "sources": [
+    "cnes-zero-g",
+    "osm"
+   ],
+   "limits": {},
+   "tests": [
+    "gravity"
+   ],
+   "more": [
+    {
+     "label": "Weightless time in each arc",
+     "value": 22,
+     "unit": "s",
+     "basis": "published",
+     "source": "cnes-zero-g"
+    },
+    {
+     "label": "Arcs in one flight",
+     "value": 31,
+     "unit": "",
+     "basis": "published",
+     "source": "cnes-zero-g",
+     "note": "Another line of the page says 30."
+    }
+   ]
+  },
+  {
+   "id": "nasa-slope",
+   "kind": "place",
+   "tier": "A",
+   "name": "SLOPE soil laboratory, Glenn Research Center",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 41.412843,
+   "lon": -81.862399,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "A hall with beds of artificial Moon and Mars soil, one of them tilting, in which wheels and rovers are driven until they slip or sink.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-slope",
+    "ares-grc",
+    "wiki-glenn-research-center"
+   ],
+   "limits": {
+    "length_m": {
+     "value": 12,
+     "basis": "published",
+     "source": "ares-grc"
+    },
+    "width_m": {
+     "value": 3,
+     "basis": "published",
+     "source": "ares-grc"
+    },
+    "depth_m": {
+     "value": 0.3,
+     "basis": "published",
+     "source": "ares-grc",
+     "note": "0.3 m in the main bed, 0.6 m in the bed for sinking tests",
+     "high": 0.6
+    }
+   },
+   "tests": [
+    "dust",
+    "field"
+   ],
+   "links": [
+    "zero-gravity-research-facility"
+   ],
+   "more": [
+    {
+     "label": "Tilting bed",
+     "value": "6 by 5 m, up to 45°",
+     "unit": "",
+     "basis": "published",
+     "source": "ares-grc"
+    },
+    {
+     "label": "Soil",
+     "value": "GRC-1 sand; Fillite in the sinking bed",
+     "unit": "",
+     "basis": "published",
+     "source": "ares-grc"
+    }
+   ]
+  },
+  {
+   "id": "ksc-swamp-works",
+   "kind": "place",
+   "tier": "A",
+   "name": "Swamp Works regolith bin, Kennedy Space Center",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 28.524722,
+   "lon": -80.648611,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "A closed room with a deep bed of artificial Moon soil, in which digging and building machines are tried out.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-gmro",
+    "ares-ksc",
+    "wiki-kennedy-space-center"
+   ],
+   "limits": {
+    "length_m": {
+     "value": 7.62,
+     "basis": "published",
+     "source": "nasa-gmro",
+     "note": "25 ft"
+    },
+    "width_m": {
+     "value": 7.62,
+     "basis": "published",
+     "source": "nasa-gmro",
+     "note": "25 ft"
+    },
+    "depth_m": {
+     "value": 1.07,
+     "basis": "published",
+     "source": "nasa-gmro",
+     "note": "3.5 ft"
+    }
+   },
+   "tests": [
+    "dust",
+    "field"
+   ],
+   "links": [
+    "ksc",
+    "black-point-lava-flow"
+   ],
+   "more": [
+    {
+     "label": "Soil",
+     "value": "120 US tons (about 109,000 kg) of BP-1",
+     "unit": "",
+     "basis": "published",
+     "source": "nasa-gmro"
+    },
+    {
+     "label": "Position",
+     "value": "Kennedy Space Center as a whole",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-kennedy-space-center"
+    }
+   ]
+  },
+  {
+   "id": "white-sands-test-facility",
+   "kind": "place",
+   "tier": "A",
+   "name": "White Sands Test Facility",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 32.507,
+   "lon": -106.611,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "NASA's site in New Mexico for firing small spacecraft engines in thin air and for testing materials with oxygen and poisonous propellants.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-white-sands-test-facility"
+   ],
+   "limits": {},
+   "tests": [
+    "vacuum"
+   ],
+   "more": [
+    {
+     "label": "Height that can be copied during a firing",
+     "value": 37186,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-white-sands-test-facility",
+     "note": "122,000 ft"
+    },
+    {
+     "label": "Founded",
+     "value": 1963,
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-white-sands-test-facility"
+    }
+   ]
+  },
+  {
+   "id": "nasa-space-radiation-laboratory",
+   "kind": "place",
+   "tier": "A",
+   "name": "NASA Space Radiation Laboratory, Brookhaven",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 40.875,
+   "lon": -72.877,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "A particle accelerator beam that copies the radiation of deep space: fast protons and heavier nuclei, up to a mixture that stands for cosmic rays.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "bnl-nsrl-beams",
+    "bnl-nsrl-gcr",
+    "wiki-brookhaven-national-laboratory"
+   ],
+   "limits": {
+    "beam_mev": {
+     "value": 2500,
+     "basis": "published",
+     "source": "bnl-nsrl-beams",
+     "note": "Protons. Iron nuclei reach 1,000 MeV for each of their particles, gold 400."
+    },
+    "area_m2": {
+     "value": 0.36,
+     "basis": "published",
+     "source": "bnl-nsrl-beams",
+     "note": "Largest beam, 60 by 60 cm"
+    }
+   },
+   "tests": [
+    "radiation"
+   ],
+   "more": [
+    {
+     "label": "Position",
+     "value": "Brookhaven National Laboratory as a whole",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-brookhaven-national-laboratory"
+    }
+   ]
+  },
+  {
+   "id": "ames-arc-jet",
+   "kind": "place",
+   "tier": "A",
+   "name": "Arc Jet Complex, Ames Research Center",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 37.418333,
+   "lon": -122.058889,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "Electric arcs heat a stream of gas until it is as hot as the air around a ship falling into an atmosphere. Heat shields are tested in it.",
+   "now": "In use for heat shield materials.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-ihf",
+    "nasa-arcjet",
+    "wiki-ames-research-center"
+   ],
+   "limits": {
+    "diameter_m": {
+     "value": 1.0,
+     "basis": "published",
+     "source": "nasa-ihf",
+     "note": "Largest nozzle of the 60 MW unit"
+    }
+   },
+   "tests": [
+    "arcjet"
+   ],
+   "more": [
+    {
+     "label": "Power of the largest unit",
+     "value": 60000000.0,
+     "unit": "W",
+     "basis": "published",
+     "source": "nasa-ihf"
+    },
+    {
+     "label": "Heat on the sample",
+     "value": "5 to more than 6,000",
+     "unit": "kW/m²",
+     "basis": "published",
+     "source": "nasa-ihf"
+    },
+    {
+     "label": "Electric supply",
+     "value": 75000000.0,
+     "unit": "W",
+     "basis": "published",
+     "source": "nasa-arcjet",
+     "note": "Without a break; twice as much for 15 seconds"
+    },
+    {
+     "label": "Position",
+     "value": "Ames Research Center as a whole",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-ames-research-center"
+    }
+   ]
+  },
+  {
+   "id": "stennis",
+   "kind": "place",
+   "tier": "A",
+   "name": "Stennis Space Center engine test stands",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 30.362767,
+   "lon": -89.6002,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "The stands in Mississippi on which large US rocket engines are fired: those of the Moon rocket SLS and its main stage as a whole.",
+   "now": "In use for the RS-25 engines of SLS and for private companies.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-haise",
+    "nasa-b2-stand",
+    "nasa-b1-stand",
+    "wiki-stennis-space-center"
+   ],
+   "limits": {
+    "force_n": {
+     "value": 13340000.0,
+     "basis": "published",
+     "source": "nasa-b2-stand",
+     "note": "B-2 stand: built for 11,000,000 lbf (48.9 MN), today limited by its flame bucket to 3,000,000 lbf (13.3 MN)",
+     "high": 48930000.0
+    }
+   },
+   "tests": [],
+   "links": [
+    "sls-block-1"
+   ],
+   "more": [
+    {
+     "label": "Fred Haise stand (A-1), today",
+     "value": 2890000.0,
+     "unit": "N",
+     "basis": "published",
+     "source": "nasa-haise",
+     "note": "650,000 lbf; built for 1,500,000 lbf"
+    },
+    {
+     "label": "B-1 stand",
+     "value": 3340000.0,
+     "unit": "N",
+     "basis": "published",
+     "source": "nasa-b1-stand",
+     "note": "750,000 lbf"
+    }
+   ]
+  },
+  {
+   "id": "huailai",
+   "kind": "place",
+   "tier": "A",
+   "name": "Huailai landing test site",
+   "owner": "casc",
+   "country": "CN",
+   "body": "earth",
+   "lat": 40.413611,
+   "lon": 115.511545,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "A ring of tall towers north-west of Beijing. Cables hold a lander from above and take away part of its weight, so that it can hover and land as on the Moon or Mars.",
+   "now": "The crewed lander Lanyue made its first landing and take-off test here on 6 August 2025. The Mars lander of Tianwen-1 was tried out on 14 November 2019.",
+   "confirmed": "2026-12",
+   "sources": [
+    "govcn-huailai",
+    "space-huailai",
+    "osm"
+   ],
+   "limits": {
+    "height_m": {
+     "value": 140,
+     "basis": "published",
+     "source": "space-huailai",
+     "note": "Height of the towers"
+    }
+   },
+   "tests": [
+    "gravity",
+    "drop"
+   ],
+   "links": [
+    "lanyue",
+    "tianwen-1-lander"
+   ],
+   "more": [
+    {
+     "label": "Cables that guide the platform",
+     "value": 36,
+     "unit": "",
+     "basis": "published",
+     "source": "space-huailai"
+    },
+    {
+     "label": "Position shown",
+     "value": "the county town of Huailai",
+     "unit": "",
+     "basis": "estimate",
+     "source": "osm",
+     "note": "The exact position of the site is not given on the pages that were read; it may lie some kilometres away."
+    }
+   ]
+  },
+  {
+   "id": "zero-gravity-research-facility",
+   "kind": "place",
+   "tier": "A",
+   "name": "Zero Gravity Research Facility, Glenn",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 41.412222,
+   "lon": -81.864167,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "A deep shaft without air in Cleveland, Ohio. An experiment falls freely for five seconds and is caught in a bed of plastic beads.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-zero-gravity-research-facility"
+   ],
+   "limits": {
+    "depth_m": {
+     "value": 155,
+     "basis": "published",
+     "source": "wiki-zero-gravity-research-facility",
+     "note": "510 ft, whole shaft"
+    },
+    "diameter_m": {
+     "value": 8.5,
+     "basis": "published",
+     "source": "wiki-zero-gravity-research-facility",
+     "note": "28 ft"
+    }
+   },
+   "tests": [
+    "drop",
+    "gravity",
+    "vacuum"
+   ],
+   "more": [
+    {
+     "label": "Free fall",
+     "value": 5.18,
+     "unit": "s",
+     "basis": "published",
+     "source": "wiki-zero-gravity-research-facility"
+    }
+   ]
+  },
+  {
+   "id": "bremen-drop-tower",
+   "kind": "place",
+   "tier": "B",
+   "name": "Drop tower, Bremen",
+   "country": "DE",
+   "body": "earth",
+   "lat": 53.110364,
+   "lon": 8.8579058,
+   "type": "test_facility",
+   "status": "operating",
+   "summary": "A slender tower with a pipe without air inside. Experiments fall down it or are shot up it, and are weightless meanwhile.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-fallturm-bremen",
+    "osm"
+   ],
+   "limits": {
+    "height_m": {
+     "value": 110,
+     "basis": "published",
+     "source": "wiki-fallturm-bremen",
+     "note": "Height of the fall"
+    },
+    "pressure_min_pa": {
+     "value": 10,
+     "basis": "published",
+     "source": "wiki-fallturm-bremen"
+    }
+   },
+   "tests": [
+    "drop",
+    "gravity",
+    "vacuum"
+   ],
+   "more": [
+    {
+     "label": "Free fall when dropped",
+     "value": 4.74,
+     "unit": "s",
+     "basis": "published",
+     "source": "wiki-fallturm-bremen"
+    },
+    {
+     "label": "Free fall when shot up",
+     "value": 9,
+     "unit": "s",
+     "basis": "published",
+     "source": "wiki-fallturm-bremen",
+     "note": "More than"
+    }
+   ]
+  },
+  {
+   "id": "haughton-mars-project",
+   "kind": "place",
+   "tier": "A",
+   "name": "Haughton-Mars Project, Devon Island",
+   "country": "CA",
+   "body": "earth",
+   "lat": 75.383333,
+   "lon": -89.666667,
+   "type": "field_site",
+   "summary": "A camp beside an old impact crater in the Canadian Arctic. The cold, dry and bare land is used by NASA and others as a stand-in for the Moon and Mars.",
+   "now": "Used in summer. No page describing the season of 2026 was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-haughton-mars-project",
+    "wiki-haughton-impact-crater",
+    "wiki-flashline-mars-arctic-research-station"
+   ],
+   "tests": [
+    "field"
+   ],
+   "more": [
+    {
+     "label": "Width of the crater",
+     "value": 23,
+     "unit": "km",
+     "basis": "published",
+     "source": "wiki-flashline-mars-arctic-research-station"
+    },
+    {
+     "label": "Second station near the crater",
+     "value": "75.43132, -89.82339",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "wiki-flashline-mars-arctic-research-station",
+     "note": "Flashline Mars Arctic Research Station of the Mars Society"
+    }
+   ]
+  },
+  {
+   "id": "black-point-lava-flow",
+   "kind": "place",
+   "tier": "A",
+   "name": "Black Point Lava Flow, Arizona",
+   "country": "US",
+   "body": "earth",
+   "lat": 35.69,
+   "lon": -111.37,
+   "type": "field_site",
+   "summary": "A long tongue of old black lava north of Flagstaff. NASA has driven its trial Moon rovers over it. Its crushed rock is the artificial Moon soil BP-1.",
+   "now": "A known test ground. No page describing tests in 2026 was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "eol-black-point",
+    "eol-iss020-e-33530",
+    "nasa-bp1"
+   ],
+   "tests": [
+    "field"
+   ],
+   "links": [
+    "ksc-swamp-works"
+   ],
+   "more": [
+    {
+     "label": "Position",
+     "value": "centre of a photograph from the ISS",
+     "unit": "",
+     "basis": "published",
+     "source": "eol-iss020-e-33530",
+     "note": "The flow is tens of kilometres long."
+    }
+   ]
+  },
+  {
+   "id": "sp-crater",
+   "kind": "place",
+   "tier": "A",
+   "name": "SP Crater, Arizona",
+   "country": "US",
+   "body": "earth",
+   "lat": 35.5822254,
+   "lon": -111.6318207,
+   "type": "field_site",
+   "summary": "A steep cone of volcanic cinders with a lava flow 7 km long. Astronauts have practised moonwalks here.",
+   "now": "Open land. No page describing tests in 2026 was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-s-p-crater"
+   ],
+   "figures": {
+    "elevation_m": {
+     "value": 2140,
+     "basis": "published",
+     "source": "wiki-s-p-crater",
+     "note": "7,021 ft"
+    }
+   },
+   "tests": [
+    "field"
+   ]
+  },
+  {
+   "id": "mdrs",
+   "kind": "place",
+   "tier": "A",
+   "name": "Mars Desert Research Station, Utah",
+   "country": "US",
+   "body": "earth",
+   "lat": 38.406458,
+   "lon": -110.791903,
+   "type": "field_site",
+   "status": "operating",
+   "summary": "A small base in the red desert of Utah where teams live as if on Mars for a few weeks. They wear mock spacesuits outside. It belongs to the Mars Society.",
+   "now": "In use, season by season.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-mars-desert-research-station"
+   ],
+   "tests": [
+    "field"
+   ],
+   "more": [
+    {
+     "label": "Width of the living quarters",
+     "value": 8,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-mars-desert-research-station"
+    }
+   ]
+  },
+  {
+   "id": "hi-seas",
+   "kind": "place",
+   "tier": "A",
+   "name": "HI-SEAS habitat, Hawaii",
+   "country": "US",
+   "body": "earth",
+   "lat": 19.602378,
+   "lon": -155.487192,
+   "type": "field_site",
+   "summary": "A white dome high on the volcano Mauna Loa. Crews of six lived in it for up to a year to show how people cope on a trip to Mars.",
+   "now": "Run by the International MoonBase Alliance. The long NASA stays ended in 2018.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-hi-seas"
+   ],
+   "tests": [
+    "field"
+   ],
+   "more": [
+    {
+     "label": "Longest stay",
+     "value": 366,
+     "unit": "days",
+     "basis": "published",
+     "source": "wiki-hi-seas",
+     "note": "August 2015 to August 2016"
+    }
+   ]
+  },
+  {
+   "id": "lanzarote",
+   "kind": "place",
+   "tier": "A",
+   "name": "Lanzarote volcanic fields",
+   "country": "ES",
+   "body": "earth",
+   "lat": 28.994167,
+   "lon": -13.793333,
+   "type": "field_site",
+   "status": "operating",
+   "summary": "Young lava fields and lava tubes on a Canary Island. ESA teaches astronauts here to read rocks as they will have to on the Moon.",
+   "now": "ESA's tenth course, PANGAEA 2026, ended here in September 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "esa-pangaea-2026",
+    "wiki-timanfaya-national-park"
+   ],
+   "tests": [
+    "field"
+   ],
+   "more": [
+    {
+     "label": "Position",
+     "value": "Timanfaya National Park",
+     "unit": "",
+     "basis": "published",
+     "source": "wiki-timanfaya-national-park",
+     "note": "The courses use several places on the island."
+    }
+   ]
+  },
+  {
+   "id": "lava-beds",
+   "kind": "place",
+   "tier": "A",
+   "name": "Lava Beds National Monument, California",
+   "country": "US",
+   "body": "earth",
+   "lat": 41.713889,
+   "lon": -121.508333,
+   "type": "field_site",
+   "summary": "The largest field of lava tubes in North America. NASA has driven a rover through them as practice for caves on Mars.",
+   "now": "A public monument. No page describing tests in 2026 was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-lava-beds-national-monument",
+    "nasa-braille"
+   ],
+   "tests": [
+    "field"
+   ]
+  },
+  {
+   "id": "dry-valleys",
+   "kind": "place",
+   "tier": "A",
+   "name": "McMurdo Dry Valleys",
+   "country": "Antarctica",
+   "body": "earth",
+   "lat": -77.466667,
+   "lon": 162.516667,
+   "type": "field_site",
+   "summary": "Bare, freezing and extremely dry valleys in Antarctica, among the places on Earth most like Mars. NASA has used them since the Viking landers of the 1970s.",
+   "now": "Research goes on every southern summer.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-mcmurdo-dry-valleys"
+   ],
+   "tests": [
+    "field"
+   ],
+   "more": [
+    {
+     "label": "Area",
+     "value": 4500,
+     "unit": "km²",
+     "basis": "published",
+     "source": "wiki-mcmurdo-dry-valleys"
+    }
+   ]
+  },
+  {
+   "id": "concordia",
+   "kind": "place",
+   "tier": "A",
+   "name": "Concordia Station, Dome C",
+   "country": "Antarctica (FR and IT)",
+   "body": "earth",
+   "lat": -75.09978,
+   "lon": 123.332196,
+   "type": "field_site",
+   "status": "operating",
+   "summary": "A French and Italian station high on the Antarctic ice. In winter nobody can reach or leave it for months, so ESA studies there how crews would bear a long flight.",
+   "now": "In use all year.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-concordia-station"
+   ],
+   "figures": {
+    "elevation_m": {
+     "value": 3233,
+     "basis": "published",
+     "source": "wiki-concordia-station"
+    }
+   },
+   "tests": [
+    "field"
+   ],
+   "more": [
+    {
+     "label": "Yearly average temperature",
+     "value": -54.5,
+     "unit": "°C",
+     "basis": "published",
+     "source": "wiki-concordia-station"
+    }
+   ]
+  },
+  {
+   "id": "atacama",
+   "kind": "place",
+   "tier": "A",
+   "name": "Atacama Desert, ARADS test site",
+   "country": "CL",
+   "body": "earth",
+   "lat": -24.101642,
+   "lon": -70.138175,
+   "type": "field_site",
+   "summary": "One of the driest places on Earth, in the north of Chile. A NASA rover drilled one metre deep here and searched the dust for traces of life, as a rehearsal for Mars.",
+   "now": "The published campaign is finished. No page describing tests in 2026 was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "arads-2023"
+   ],
+   "tests": [
+    "field"
+   ]
+  },
+  {
+   "id": "rio-tinto",
+   "kind": "place",
+   "tier": "A",
+   "name": "Río Tinto",
+   "country": "ES",
+   "body": "earth",
+   "lat": 37.721417,
+   "lon": -6.551083,
+   "type": "field_site",
+   "summary": "A river in southern Spain, red with iron and very acid. Its minerals resemble those found on Mars, and instruments for the rover Rosalind Franklin have been tried here.",
+   "now": "The published campaign is finished. No page describing tests in 2026 was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "frontiers-riotinto"
+   ],
+   "tests": [
+    "field"
+   ],
+   "links": [
+    "rosalind-franklin"
+   ]
+  },
+  {
+   "id": "askja",
+   "kind": "place",
+   "tier": "A",
+   "name": "Askja volcano",
+   "country": "IS",
+   "body": "earth",
+   "lat": 65.033,
+   "lon": -16.783,
+   "type": "field_site",
+   "summary": "A volcano in the empty highlands of Iceland. NASA brought the Apollo astronauts here to learn geology.",
+   "now": "Open highland. No page describing training in 2026 was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-askja"
+   ],
+   "figures": {
+    "elevation_m": {
+     "value": 1516,
+     "basis": "published",
+     "source": "wiki-askja"
+    }
+   },
+   "tests": [
+    "field"
+   ],
+   "links": [
+    "apollo"
+   ]
+  },
+  {
+   "id": "michoud",
+   "kind": "place",
+   "tier": "B",
+   "name": "Michoud Assembly Facility, New Orleans",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 30.020947,
+   "lon": -89.917529,
+   "type": "works",
+   "status": "operating",
+   "summary": "The very large factory in which Boeing builds the main stage of the Moon rocket SLS and Lockheed Martin the pressure hull of Orion.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-michoud-assembly-facility",
+    "osm"
+   ],
+   "links": [
+    "sls-block-1",
+    "orion"
+   ],
+   "more": [
+    {
+     "label": "Floor area",
+     "value": 174000,
+     "unit": "m²",
+     "basis": "published",
+     "source": "wiki-michoud-assembly-facility"
+    }
+   ]
+  },
+  {
+   "id": "hawthorne",
+   "kind": "place",
+   "tier": "B",
+   "name": "SpaceX factory, Hawthorne",
+   "owner": "spacex",
+   "country": "US",
+   "body": "earth",
+   "lat": 33.921301,
+   "lon": -118.3279,
+   "type": "works",
+   "status": "operating",
+   "summary": "The Californian factory of SpaceX, where Falcon 9 is built.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "labj-hawthorne",
+    "osm"
+   ],
+   "links": [
+    "falcon-9",
+    "starbase"
+   ],
+   "more": [
+    {
+     "label": "Position",
+     "value": "Rocket Road, the street of the factory",
+     "unit": "",
+     "basis": "published",
+     "source": "osm"
+    }
+   ]
+  },
+  {
+   "id": "jsc",
+   "kind": "place",
+   "tier": "B",
+   "name": "Johnson Space Center, Houston",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 29.558333,
+   "lon": -95.088889,
+   "type": "control",
+   "status": "operating",
+   "summary": "NASA's centre for human spaceflight. Mission Control, the training pool and the large vacuum chambers are here.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-johnson-space-center",
+    "wiki-christopher-c-kraft-jr-mission-control-center"
+   ],
+   "links": [
+    "iss",
+    "artemis",
+    "jsc-nbl",
+    "jsc-chamber-a"
+   ],
+   "more": [
+    {
+     "label": "Mission Control building",
+     "value": "29.55806, -95.08833",
+     "unit": "degrees",
+     "basis": "published",
+     "source": "wiki-christopher-c-kraft-jr-mission-control-center"
+    }
+   ]
+  },
+  {
+   "id": "beijing-aerospace-control-centre",
+   "kind": "place",
+   "tier": "B",
+   "name": "Beijing Aerospace Flight Control Center",
+   "owner": "cnsa",
+   "country": "CN",
+   "body": "earth",
+   "lat": 40.071989,
+   "lon": 116.257092,
+   "type": "control",
+   "status": "operating",
+   "summary": "The control room of China's crewed flights and of its Moon and Mars missions.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-beijing-aerospace-flight-control-center",
+    "unoosa-china-dsn"
+   ],
+   "links": [
+    "tiangong",
+    "shenzhou",
+    "jiamusi"
+   ]
+  },
+  {
+   "id": "esoc",
+   "kind": "place",
+   "tier": "B",
+   "name": "European Space Operations Centre, Darmstadt",
+   "owner": "esa",
+   "country": "DE",
+   "body": "earth",
+   "lat": 49.871111,
+   "lon": 8.622778,
+   "type": "control",
+   "status": "operating",
+   "summary": "ESA's main control centre for craft without crews.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-european-space-operations-centre"
+   ],
+   "links": [
+    "mars-express",
+    "tgo",
+    "new-norcia"
+   ]
+  },
+  {
+   "id": "jpl-pasadena",
+   "kind": "place",
+   "tier": "B",
+   "name": "Jet Propulsion Laboratory, Pasadena",
+   "owner": "jpl",
+   "country": "US",
+   "body": "earth",
+   "lat": 34.2,
+   "lon": -118.171667,
+   "type": "control",
+   "status": "operating",
+   "summary": "The laboratory that builds and guides NASA's Mars rovers and runs the Deep Space Network.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-jet-propulsion-laboratory"
+   ],
+   "links": [
+    "perseverance",
+    "curiosity",
+    "mro",
+    "dsn-goldstone"
+   ]
+  },
+  {
+   "id": "tsukuba",
+   "kind": "place",
+   "tier": "B",
+   "name": "Tsukuba Space Centre",
+   "owner": "jaxa",
+   "country": "JP",
+   "body": "earth",
+   "lat": 36.065778,
+   "lon": 140.129806,
+   "type": "control",
+   "status": "operating",
+   "summary": "JAXA's main centre, north-east of Tokyo.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-tsukuba-space-center"
+   ],
+   "links": [
+    "iss",
+    "htv-x"
+   ]
+  },
+  {
+   "id": "moscow-mission-control",
+   "kind": "place",
+   "tier": "B",
+   "name": "Mission Control Centre, Korolyov",
+   "owner": "roscosmos",
+   "country": "RU",
+   "body": "earth",
+   "lat": 55.912938,
+   "lon": 37.809743,
+   "type": "control",
+   "status": "operating",
+   "summary": "The Russian control centre near Moscow, which runs the Russian part of the ISS and the Soyuz and Progress ships.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-rka-mission-control-center"
+   ],
+   "links": [
+    "iss",
+    "soyuz-ms",
+    "progress-ms"
+   ]
+  },
+  {
+   "id": "marshall",
+   "kind": "place",
+   "tier": "B",
+   "name": "Marshall Space Flight Center, Huntsville",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 34.650833,
+   "lon": -86.672778,
+   "type": "control",
+   "status": "operating",
+   "summary": "NASA's centre for rockets and engines. The staff who look after the experiments on the ISS work here day and night.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-marshall-space-flight-center"
+   ],
+   "links": [
+    "sls-block-1",
+    "iss"
+   ]
+  },
+  {
+   "id": "goddard",
+   "kind": "place",
+   "tier": "B",
+   "name": "Goddard Space Flight Center, Greenbelt",
+   "owner": "nasa",
+   "country": "US",
+   "body": "earth",
+   "lat": 38.992222,
+   "lon": -76.8525,
+   "type": "control",
+   "status": "operating",
+   "summary": "NASA's centre for scientific satellites near Washington. The space telescopes Hubble and James Webb are looked after from here.",
+   "now": "In use.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-goddard-space-flight-center"
+   ],
+   "links": [
+    "hubble",
+    "jwst"
+   ]
+  }
+ ]
+}

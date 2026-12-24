@@ -22,13 +22,20 @@ class Climate:
         la, lo = round(lat * 4) / 4, round(lon * 4) / 4
         f = self.folder / f"{la:+06.2f}{lo:+07.2f}.json"
         if f.exists():
-            return json.loads(f.read_text())
+            kept = json.loads(f.read_text())
+            if "height" in kept or not self.remote.enabled:
+                return kept
         url = ("https://power.larc.nasa.gov/api/temporal/climatology/point?community=RE&format=JSON"
                f"&parameters={FIELDS}&latitude={la}&longitude={lo}")
         try:
-            data = self.remote.get(url, seconds=25).json()["properties"]["parameter"]
-        except (Missing, KeyError, ValueError) as e:
+            answer = self.remote.get(url, seconds=25).json()
+            data, field = answer["properties"]["parameter"], answer["geometry"]["coordinates"][2]
+        except (Missing, KeyError, IndexError, ValueError) as e:
             raise Unavailable("There are no weather averages for this place.") from e
-        out = {k: {m: v for m, v in months.items() if v is not None and v > -900} for k, months in data.items()}
+        except Unavailable:
+            if f.exists():  # kept by an earlier version, without the average height of the field
+                return json.loads(f.read_text())
+            raise
+        out = {k: {m: v for m, v in months.items() if v is not None and v > -900} for k, months in data.items()} | {"height": field}
         write_whole(f, json.dumps(out))
         return out

@@ -116,24 +116,17 @@ def test_a_hiccup_leaves_no_hole_in_the_map(tmp_path, monkeypatch):
     """The coarse layer could not be reached for a moment; afterwards the fine tile must appear."""
     from PIL import Image
 
-    from cortexa.data.maps import Maps
-    from cortexa.data.tilecache import TileCache
+    from cortexa.data.maps import Maps, jpeg
+    from cortexa.data.tilecache import TileCache, TilePack
 
     r = Remote()
     m = Maps(tmp_path / "d", TileCache(tmp_path / "t.sqlite"), r)
-    down = {"yes": True}
     fine = Image.effect_noise((256, 256), 40).convert("RGB")
-
-    def source(e, z, x, y):
-        if "ctx" not in e["id"] and down["yes"]:
-            raise Unavailable("503")
-        return fine
-
-    monkeypatch.setattr(m, "_source", source)
-    monkeypatch.setattr(m, "_window", lambda e, z, x, y: source(e, z, x, y))
-    with pytest.raises(Unavailable):
+    monkeypatch.setattr(m, "_window", lambda e, z, x, y: fine)
+    with pytest.raises(Unavailable):  # the colour map below the grey pictures is not here yet: that must not be kept as "nothing"
         m.tile("mars", "color", 9, 400, 200)
-    down["yes"] = False
+    x, y = m._up(9, 400, 200, 5)
+    TilePack.write(m.pack("mars-viking").path, [(4, x, y, jpeg(fine))])
     got = m.tile("mars", "color", 9, 400, 200)
     assert got and got[0][:2] == b"\xff\xd8"
     r.close()

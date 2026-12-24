@@ -40,6 +40,16 @@ def jpeg(im: Image.Image, quality: int = 88) -> bytes:
     return out.getvalue()
 
 
+def tinted(im: Image.Image, usual: list[float]) -> Image.Image:
+    """The old colour maps of Mars are too dark and lean to purple. Hue: half from the map, half the usual colour of the ground;
+    brightness: from the map, with the dark regions lifted."""
+    a, weights = np.asarray(im.convert("RGB"), "f4"), np.array([0.3, 0.59, 0.11], "f4")
+    light = np.maximum(a @ weights, 4)
+    hue = np.array(usual, "f4") / (np.array(usual, "f4") @ weights)
+    out = (0.45 * a / light[..., None] + 0.55 * hue) * (255 * (light / 255) ** 0.72)[..., None]
+    return Image.fromarray(np.clip(out, 0, 255).astype("u1"))
+
+
 def open_image(data: bytes) -> Image.Image:
     try:
         im = Image.open(io.BytesIO(data))
@@ -76,13 +86,11 @@ class Maps:
     @staticmethod
     def _areas(e: dict[str, Any]) -> list[dict[str, Any]]:
         """Where a layer has something, as south, west, north, east, and down to which level."""
-        if pieces := e["source"].get("pieces"):
-            return [{"box": p["box"], "level": p["level"]} for p in pieces]
         return [{"box": a, "level": e["levels"][1]} for a in e.get("areas", [])]
 
     def pack(self, id: str) -> TilePack:
         if id not in self._packs:
-            self._packs[id] = TilePack(self.datasets / "maps" / f"{id}.tiles")
+            self._packs[id] = TilePack(self.datasets / "maps" / f"{id}.v{tiling.EDITION}.tiles")
         return self._packs[id]
 
     def _ready(self, e: dict[str, Any]) -> bool:
@@ -164,7 +172,7 @@ class Maps:
                 joined.paste(p.convert("RGBA"), (i * w, 0))
         share = h / 2**up
         top = (y - ((y >> up) << up)) * share
-        return joined.resize((PX, PX), Image.Resampling.BILINEAR, box=(0, top, w * n, top + share))
+        return joined.resize((w, h), Image.Resampling.BILINEAR, box=(0, top, w * n, top + share))
 
     # -- photographs from aircraft --------------------------------------------------------
     def _mercator(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
@@ -243,47 +251,15 @@ class Maps:
         return np.dstack([np.asarray(Image.fromarray(got[..., c]).resize((PX, PX), Image.Resampling.BICUBIC, box=box)) for c in range(3)])
 
     # -- strips photographed in passing --------------------------------------------------
-    def _strips(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
-        """What the close-ups add at this level to the picture of the level above.
-
-        Each strip was taken in other light. Only the unevenness that the coarser level cannot show is taken from it
-        (the strip divided by its own coarser version), so colour and brightness stay those of the global map.
-        """
-        here = [p for p in e["source"]["pieces"] if p["level"] >= z and tiling.meets(z, x, y, p["box"])]
-        gain = None
-        for p in here:  # coarse to fine: where strips overlap, the sharper one counts
-            one = {**e, "source": {"type": "xyz", "url": e["source"]["url"].replace("{name}", p["name"])}, "levels": [0, p["level"]]}
-            im = self._window(one, z, x, y)
-            if im is None:
-                continue
-            up = self._up(z, x, y, 1)
-            parent = self._window(one, z - 1, *up)
-            if parent is None:
-                continue
-            a = np.asarray(im.convert("RGBA").resize((PX, PX)), "f4")
-            box = self._crop(z, x, y, z - 1, *up)
-            b = np.asarray(parent.convert("RGBA").resize((PX, PX)).resize((PX, PX), Image.Resampling.BICUBIC, box=box), "f4")
-            seen = (a[..., 3] > 250) & (b[..., 3] > 250) & (a[..., :3].max(-1) > 2)
-            if not seen.any():
-                continue
-            ratio = np.clip((a[..., :3].mean(-1) + 6) / (np.maximum(b[..., :3].mean(-1), 0) + 6), 0.5, 2.0)
-            gain = np.where(seen, ratio, 1.0 if gain is None else gain)
-        if gain is None:
-            return None
-        under = self._under(e["body"], z, x, y, z - 1)
-        if under is None:
-            return None
-        return Image.fromarray(np.clip(np.asarray(under, "f4") * gain[..., None], 0, 255).astype("u1"))
-
     def _fine(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
         if e["source"]["type"] == "mercator":
             return self._aerial(e, z, x, y)
-        if e["source"]["type"] == "pieces":
-            return self._strips(e, z, x, y)
         im = self._window(e, z, x, y)
         if im is None:
             return None
         base_level = e.get("detail_over")
+        if usual := e.get("tint"):
+            return tinted(im, usual)
         if base_level is None:
             if im.mode in ("RGBA", "LA") and np.asarray(im.getchannel("A")).min() < 200:
                 under = self._under(e["body"], z, x, y, e["levels"][0] - 1)
@@ -387,6 +363,8 @@ class Maps:
         if pack.exists:
             return
         whole = self._whole(e, lambda f: report(f * 0.85))
+        if usual := e.get("tint"):
+            whole = tinted(whole, usual)
         top = (e.get("base_levels") or e["levels"])[1]
         tiles = []
         for z in range(top, -1, -1):
@@ -429,8 +407,6 @@ class Maps:
                         out.paste(im.convert("RGB"), (x * PX, y * PX))
                     report((i + 1) / total)
                 return out
-            case "opal":
-                return self._bands(e, width)
         raise Unavailable("This map cannot be fetched.")
 
     def _wms(self, e: dict[str, Any], width: int, report: Report) -> Image.Image:
@@ -450,21 +426,6 @@ class Maps:
             out.paste(im, (x, y), im)
             report((i + 1) / len(jobs))
         return out
-
-    def _bands(self, e: dict[str, Any], width: int) -> Image.Image:
-        """Hubble's maps of Uranus and Neptune: the median colour of each latitude, unseen rows filled."""
-        a = np.asarray(open_image(self.remote.get(e["source"]["url"], attempts=6, seconds=90).content).convert("RGB"), "f4")
-        rows = np.median(a, axis=1)
-        spread = (np.percentile(a, 90, axis=1) - np.percentile(a, 10, axis=1)).max(-1)
-        good = np.where((rows.max(-1) > 25) & (spread < 60))[0]
-        if len(good) < 20:
-            raise Unavailable("This map is not usable.")
-        good = good[(good >= good[0] + 4) & (good <= good[-1] - 4)]
-        idx = np.arange(len(rows))
-        full = np.stack([np.interp(idx, good, rows[good, c]) for c in range(3)], -1)
-        full = full / full.max() * 225
-        im = Image.fromarray(np.clip(full, 0, 255).astype("u1")[:, None, :].repeat(4, 1))
-        return im.resize((width, width // 2), Image.Resampling.BICUBIC)
 
     # -- clouds as they really were ---------------------------------------------------------------
     def clouds(self, day: date) -> tuple[bytes, dict[str, Any]]:

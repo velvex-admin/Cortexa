@@ -1,0 +1,4295 @@
+{
+ "sources": {
+  "aiaa-axemu-qualification": {
+   "title": "Axiom Space readies for yearlong spacesuit qualification testing - Aerospace America",
+   "publisher": "Aerospace America (AIAA)",
+   "url": "https://aerospaceamerica.aiaa.org/axiom-readies-for-yearlong-spacesuit-qualification-testing/",
+   "read": "2026-12-24"
+  },
+  "ans-lunar-reactor": {
+   "title": "NASA solicits lunar reactor proposals -- ANS / Nuclear Newswire",
+   "publisher": "American Nuclear Society (Nuclear Newswire)",
+   "url": "https://www.ans.org/news/2026-11-24/article-8617/nasa-solicits-lunar-reactor-proposals/",
+   "read": "2026-12-24"
+  },
+  "axiom-cdr": {
+   "title": "Axiom Space Completes NASA’s Critical Design Review for Next-Generation Spacesuit",
+   "publisher": "Axiom Space",
+   "url": "https://www.axiomspace.com/release/axiom-space-completes-nasas-critical-design-review-for-next-generation-spacesuit",
+   "read": "2026-12-24"
+  },
+  "casad-tianwen-3": {
+   "title": "Tianwen 3 Probe to Seek Proof of Past Life on Mars----Academic Divisions of Chinese Academy of Sciences",
+   "publisher": "Chinese Academy of Sciences (China Daily)",
+   "url": "https://english.casad.cas.cn/newsroom/ma/202609/t20260908_1192779.html",
+   "read": "2026-12-24"
+  },
+  "cis-wenchang-mengzhou": {
+   "title": "Wenchang Gearing Up for Mengzhou Launch Rehearsal Soon",
+   "publisher": "China in Space",
+   "url": "https://china-in-space.com/p/wenchang-gearing-up-for-mengzhou",
+   "read": "2026-12-24"
+  },
+  "cis-yang-liwei": {
+   "title": "Yang Liwei Provides Progress Update on China's Crewed Lunar Landing Hardware",
+   "publisher": "China in Space",
+   "url": "https://china-in-space.com/p/yang-liwei-provides-progress-update",
+   "read": "2026-12-24"
+  },
+  "gov-cn-tianwen-3": {
+   "title": "Chinese scientist details first planned Mars sample-return mission Tianwen-3",
+   "publisher": "The State Council of China (Xinhua)",
+   "url": "https://english.www.gov.cn/news/202507/23/content_WS68803af3c6d0868f4e8f45d3.html",
+   "read": "2026-12-24"
+  },
+  "marsprogress": {
+   "title": "SpaceX's Mars plan: when will Starship go to Mars?",
+   "publisher": "Mars Progress",
+   "url": "https://marsprogress.com/starship/mars-plan/",
+   "read": "2026-12-24"
+  },
+  "nasa-accelerate-artemis": {
+   "title": "NASA Shares Plans to Accelerate Artemis, Return to Moon",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/missions/artemis/nasa-shares-plans-to-accelerate-artemis-return-to-moon/",
+   "read": "2026-12-24"
+  },
+  "nasa-artemis-i-heat-shield": {
+   "title": "NASA Identifies Cause of Artemis I Orion Heat Shield Char Loss",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/missions/artemis/nasa-identifies-cause-of-artemis-i-orion-heat-shield-char-loss/",
+   "read": "2026-12-24"
+  },
+  "nasa-artemis-ii-heat-shield": {
+   "title": "Rigorous Analysis Confirms NASA’s Artemis II Heat Shield Performance",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/missions/artemis/artemis-2/rigorous-analysis-confirms-nasas-artemis-ii-heat-shield-performance/",
+   "read": "2026-12-24"
+  },
+  "nasa-artemis-iii-lander-test": {
+   "title": "NASA’s Artemis III Mission to Test Future Moon Lander Operations",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/missions/artemis/nasas-artemis-iii-mission-to-test-future-moon-lander-operations/",
+   "read": "2026-12-24"
+  },
+  "nasa-blue-moon-vacuum": {
+   "title": "Blue Origin Moon Lander Completes Testing at NASA Vacuum Chamber",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/missions/artemis/blue-origin-moon-lander-completes-testing-at-nasa-vacuum-chamber/",
+   "read": "2026-12-24"
+  },
+  "nasa-hls-iac-2026": {
+   "title": "NASA's Human Landing System: Demonstrating the Capability to Land Artemis Astronauts on the Moon by 2028 (slides, IAC 2026)",
+   "publisher": "NASA",
+   "url": "https://ntrs.nasa.gov/api/citations/20260009199/downloads/HLS%20IAC%202026%20Presentation%20FINAL.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-krusty": {
+   "title": "Demonstration Proves Nuclear Fission System Can Provide Space Exploration Power",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/news-release/demonstration-proves-nuclear-fission-system-can-provide-space-exploration-power/",
+   "read": "2026-12-24"
+  },
+  "nasa-lander-acceleration": {
+   "title": "NASA, Partners Accelerate Lander Development for 2028 Moon Missions",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/missions/artemis/nasa-partners-accelerate-lander-development-for-2028-moon-missions/",
+   "read": "2026-12-24"
+  },
+  "nasa-lunar-reactor": {
+   "title": "NASA Seeks Partners to Design First Nuclear Reactor for the Moon",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/directorates/rtmd/nasa-seeks-partners-to-design-first-nuclear-reactor-for-the-moon/",
+   "read": "2026-12-24"
+  },
+  "nasa-moon-base-awards-june": {
+   "title": "NASA Awards More Moon Base Science, Previews New Opportunities",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/news-release/nasa-awards-more-moon-base-science-previews-new-opportunities",
+   "read": "2026-12-24"
+  },
+  "nasa-moon-base-update": {
+   "title": "NASA Provides Update on Moon Base Rovers, Landers, Missions",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/news-release/nasa-provides-update-on-moon-base-rovers-landers-missions/",
+   "read": "2026-12-24"
+  },
+  "nasa-moonbase-phases": {
+   "title": "Moon Base Phases",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/moonbase-phases/",
+   "read": "2026-12-24"
+  },
+  "nasa-oig-suits-2026": {
+   "title": "IG-26-006, NASA's Acquisition of Next-Generation Spacesuit Services",
+   "publisher": "NASA Office of Inspector General",
+   "url": "https://oig.nasa.gov/wp-content/uploads/2026/04/final-report-ig-26-006-nasas-acquisition-of-next-generation-spacesuit-services.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-short-stack": {
+   "title": "NASA Sets Artemis III Short Stack Rollout, Tanking Test Coverage",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/news-release/nasa-sets-artemis-iii-short-stack-rollout-tanking-test-coverage/",
+   "read": "2026-12-24"
+  },
+  "nasa-skyfall": {
+   "title": "SkyFall",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/mission/skyfall/",
+   "read": "2026-12-24"
+  },
+  "nasa-sr1": {
+   "title": "Teams Lock in Mission Architecture for NASA’s SR-1 Freedom",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/general/nasa-locks-in-sr1-freedom-mission-architecture/",
+   "read": "2026-12-24"
+  },
+  "sat-today-mtn": {
+   "title": "Blue Origin Wins Award for NASA’s Mars Telecommunications Network",
+   "publisher": "Via Satellite",
+   "url": "https://www.satellitetoday.com/connectivity/2026/09/02/blue-origin-wins-award-for-nasas-mars-telecommunications-network/",
+   "read": "2026-12-24"
+  },
+  "satnews-sortie-suit": {
+   "title": "NASA Scales Back Axiom Spacesuit Requirements to Protect 2028 Artemis Lunar Landing Timeline",
+   "publisher": "SatNews",
+   "url": "https://satnews.com/2026/11/08/nasa-scales-back-axiom-spacesuit-requirements-to-protect-2028-artemis-lunar-landing-timeline/",
+   "read": "2026-12-24"
+  },
+  "um-china-timelines": {
+   "title": "China announced the timelines for each phase of its crewed lunar program",
+   "publisher": "Universe Magazine",
+   "url": "https://universemagazine.com/en/china-announced-the-timelines-for-each-phase-of-its-crewed-lunar-program/",
+   "read": "2026-12-24"
+  },
+  "wiki-abort-aa2": {
+   "title": "Ascent Abort-2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ascent_Abort-2",
+   "read": "2026-12-24"
+  },
+  "wiki-apollo": {
+   "title": "Apollo program",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Apollo_program",
+   "read": "2026-12-24"
+  },
+  "wiki-apollo-missions": {
+   "title": "List of Apollo missions",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_Apollo_missions",
+   "read": "2026-12-24"
+  },
+  "wiki-artemis": {
+   "title": "Artemis program",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Artemis_program",
+   "read": "2026-12-24"
+  },
+  "wiki-artemis-i": {
+   "title": "Artemis I",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Artemis_I",
+   "read": "2026-12-24"
+  },
+  "wiki-artemis-ii": {
+   "title": "Artemis II",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Artemis_II",
+   "read": "2026-12-24"
+  },
+  "wiki-artemis-iii": {
+   "title": "Artemis III",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Artemis_III",
+   "read": "2026-12-24"
+  },
+  "wiki-artemis-v": {
+   "title": "Artemis V",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Artemis_V",
+   "read": "2026-12-24"
+  },
+  "wiki-axemu": {
+   "title": "Axiom Extravehicular Mobility Unit",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Axiom_Extravehicular_Mobility_Unit",
+   "read": "2026-12-24"
+  },
+  "wiki-axiom-station": {
+   "title": "Axiom Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Axiom_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-blue-moon": {
+   "title": "Blue Moon (spacecraft)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Blue_Moon_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-bm-pathfinder": {
+   "title": "Blue Moon Pathfinder Mission 1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Blue_Moon_Pathfinder_Mission_1",
+   "read": "2026-12-24"
+  },
+  "wiki-change-7": {
+   "title": "Chang'e 7",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chang%27e_7",
+   "read": "2026-12-24"
+  },
+  "wiki-change-8": {
+   "title": "Chang'e 8",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chang%27e_8",
+   "read": "2026-12-24"
+  },
+  "wiki-cld": {
+   "title": "Commercial LEO Destinations program",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Commercial_LEO_Destinations_program",
+   "read": "2026-12-24"
+  },
+  "wiki-clep": {
+   "title": "Chinese Lunar Exploration Program",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chinese_Lunar_Exploration_Program",
+   "read": "2026-12-24"
+  },
+  "wiki-clps": {
+   "title": "Commercial Lunar Payload Services",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Commercial_Lunar_Payload_Services",
+   "read": "2026-12-24"
+  },
+  "wiki-commercial-crew": {
+   "title": "Commercial Crew Program",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Commercial_Crew_Program",
+   "read": "2026-12-24"
+  },
+  "wiki-crew-1": {
+   "title": "SpaceX Crew-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Crew-1",
+   "read": "2026-12-24"
+  },
+  "wiki-crew-demo-1": {
+   "title": "Crew Dragon Demo-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Crew_Dragon_Demo-1",
+   "read": "2026-12-24"
+  },
+  "wiki-crew-demo-2": {
+   "title": "Crew Dragon Demo-2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Crew_Dragon_Demo-2",
+   "read": "2026-12-24"
+  },
+  "wiki-dragon-2": {
+   "title": "SpaceX Dragon 2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Dragon_2",
+   "read": "2026-12-24"
+  },
+  "wiki-eft-1": {
+   "title": "Exploration Flight Test-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Exploration_Flight_Test-1",
+   "read": "2026-12-24"
+  },
+  "wiki-escapade": {
+   "title": "ESCAPADE",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/ESCAPADE",
+   "read": "2026-12-24"
+  },
+  "wiki-gaganyaan": {
+   "title": "Gaganyaan",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gaganyaan",
+   "read": "2026-12-24"
+  },
+  "wiki-haven-1": {
+   "title": "Haven-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Haven-1",
+   "read": "2026-12-24"
+  },
+  "wiki-ilrs": {
+   "title": "International Lunar Research Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/International_Lunar_Research_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-in-flight-abort": {
+   "title": "Crew Dragon In-Flight Abort Test",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Crew_Dragon_In-Flight_Abort_Test",
+   "read": "2026-12-24"
+  },
+  "wiki-lanyue": {
+   "title": "Lanyue",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lanyue",
+   "read": "2026-12-24"
+  },
+  "wiki-long-march-10": {
+   "title": "Long March 10",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Long_March_10",
+   "read": "2026-12-24"
+  },
+  "wiki-long-march-10b": {
+   "title": "Long March 10B",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Long_March_10B",
+   "read": "2026-12-24"
+  },
+  "wiki-mengzhou": {
+   "title": "Mengzhou (spacecraft)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mengzhou_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-mmx": {
+   "title": "Martian Moons eXploration",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Martian_Moons_eXploration",
+   "read": "2026-12-24"
+  },
+  "wiki-ng-launches": {
+   "title": "List of New Glenn launches",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_New_Glenn_launches",
+   "read": "2026-12-24"
+  },
+  "wiki-orion": {
+   "title": "Orion (spacecraft)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Orion_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-pad-abort": {
+   "title": "Crew Dragon Pad Abort Test",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Crew_Dragon_Pad_Abort_Test",
+   "read": "2026-12-24"
+  },
+  "wiki-propellant-transfer": {
+   "title": "Starship Propellant Transfer Demonstration",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Starship_Propellant_Transfer_Demonstration",
+   "read": "2026-12-24"
+  },
+  "wiki-rosalind": {
+   "title": "Rosalind Franklin (rover)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rosalind_Franklin_(rover)",
+   "read": "2026-12-24"
+  },
+  "wiki-sls": {
+   "title": "Space Launch System",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Space_Launch_System",
+   "read": "2026-12-24"
+  },
+  "wiki-sr1": {
+   "title": "Space Reactor‑1 Freedom",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Space_Reactor%E2%80%911_Freedom",
+   "read": "2026-12-24"
+  },
+  "wiki-starlab": {
+   "title": "Starlab (space station)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Starlab_(space_station)",
+   "read": "2026-12-24"
+  },
+  "wiki-starliner": {
+   "title": "Boeing Starliner",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Boeing_Starliner",
+   "read": "2026-12-24"
+  },
+  "wiki-starship-launches": {
+   "title": "List of Starship launches",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_Starship_launches",
+   "read": "2026-12-24"
+  },
+  "wiki-tianwen-1": {
+   "title": "Tianwen-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tianwen-1",
+   "read": "2026-12-24"
+  },
+  "wiki-tianwen-2": {
+   "title": "Tianwen-2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tianwen-2",
+   "read": "2026-12-24"
+  },
+  "wiki-tianwen-3": {
+   "title": "Tianwen-3",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tianwen-3",
+   "read": "2026-12-24"
+  },
+  "xeno-china-landing": {
+   "title": "China Details Plan to Land Astronauts on the Moon by 2030 With Two Long March 10 Rockets | XenoSpectrum",
+   "publisher": "XenoSpectrum",
+   "url": "https://xenospectrum.com/en/china-crewed-moon-landing-uncrewed-lander/",
+   "read": "2026-12-24"
+  }
+ },
+ "entries": [
+  {
+   "id": "artemis",
+   "kind": "programme",
+   "tier": "A",
+   "name": "Artemis",
+   "owner": "nasa",
+   "country": "United States",
+   "status": "operating",
+   "summary": "NASA's programme to land people on the Moon again and to build a base near its south pole. The crew flies in the Orion spacecraft on the SLS rocket; the landers are built by SpaceX and Blue Origin and are launched separately.",
+   "now": "Artemis II carried four people around the Moon in April 2026. The rocket for Artemis III, a docking test in Earth orbit planned for 2027, stands assembled without its upper part in the assembly building; it is to move to the launch pad no earlier than 28 December 2026 and be filled with propellant as a test on 6 January 2027. The first landing, Artemis IV, is planned for early 2028. Which of the two landers will be used has not been decided.",
+   "confirmed": "2026-12",
+   "facts": [
+    "The lunar station Gateway is no longer part of the route: since 2026 the landers meet Orion in Earth orbit (Starship) or in an elliptical orbit of the Moon (Blue Moon).",
+    "NASA and Wikipedia differ on Artemis III: NASA says Orion stays docked to Starship for up to two hours and the Blue Moon craft can wait 30 days; Wikipedia gives one day and 90 days. NASA is followed here."
+   ],
+   "links": [
+    "moon-base",
+    "clps",
+    "starship-development",
+    "blue-moon-development",
+    "axemu-development",
+    "apollo",
+    "gateway"
+   ],
+   "steps": [
+    {
+     "id": "orion-pad-abort",
+     "name": "Orion Pad Abort 1",
+     "state": "done",
+     "date": "2010-05-06",
+     "needs": [],
+     "what": "A test cabin was pulled off the ground at White Sands by the escape tower alone, with no rocket under it. The flight lasted about 135 seconds.",
+     "proves": "The escape tower can lift a crew clear of a rocket that fails on the pad.",
+     "uses": [
+      "orion"
+     ],
+     "source": "wiki-orion"
+    },
+    {
+     "id": "orion-eft-1",
+     "name": "Exploration Flight Test 1",
+     "state": "done",
+     "date": "2014-12-05",
+     "needs": [],
+     "what": "An Orion crew module without crew made two orbits in about four hours on a Delta IV Heavy and re-entered at about 32,000 km/h.",
+     "proves": "The heat shield, parachutes and flight computers work at a speed close to that of a return from the Moon.",
+     "uses": [
+      "orion"
+     ],
+     "source": "wiki-eft-1"
+    },
+    {
+     "id": "orion-ascent-abort",
+     "name": "Ascent Abort 2",
+     "state": "done",
+     "date": "2019-07-02",
+     "needs": [
+      "orion-pad-abort"
+     ],
+     "what": "A test cabin was carried up by a converted missile stage and pulled away in flight by the escape tower.",
+     "proves": "The escape system works while the rocket is climbing.",
+     "uses": [
+      "orion"
+     ],
+     "source": "wiki-abort-aa2"
+    },
+    {
+     "id": "sls-green-run",
+     "name": "Core stage test firing (Green Run)",
+     "state": "done",
+     "date": "2021-03-18",
+     "needs": [],
+     "what": "The first core stage was filled and all four of its engines were fired together on the test stand at Stennis. A first attempt on 16 January 2021 stopped after about 67 seconds; the second ran the full length.",
+     "proves": "All systems of the core stage work together before it is put under a spacecraft.",
+     "uses": [
+      "sls-block-1",
+      "rs-25"
+     ],
+     "source": "wiki-sls"
+    },
+    {
+     "id": "artemis-i",
+     "name": "Artemis I: around the Moon without crew",
+     "state": "done",
+     "date": "2022-11-16",
+     "needs": [
+      "orion-eft-1",
+      "orion-ascent-abort",
+      "sls-green-run"
+     ],
+     "what": "First flight of SLS and Orion together. Orion entered a distant orbit of the Moon and splashed down on 11 December 2022.",
+     "proves": "Rocket, spacecraft and recovery work as one system before people ride on it. It also showed unexpected loss of charred material from the heat shield.",
+     "uses": [
+      "sls-block-1",
+      "orion",
+      "rs-25",
+      "rl10b-2"
+     ],
+     "source": "wiki-artemis-i"
+    },
+    {
+     "id": "heat-shield-cause",
+     "name": "Cause of the heat shield damage found",
+     "state": "done",
+     "date": "2024-12-05",
+     "needs": [
+      "artemis-i"
+     ],
+     "what": "Heating tests in the arc jet at NASA Ames reproduced the damage. Gas formed inside the Avcoat material could not escape while Orion dipped in and out of the atmosphere; pressure built up, the char cracked and pieces came off.",
+     "proves": "Why the shield lost material, so that the next return path could be flown safely with the shield already built.",
+     "uses": [
+      "orion"
+     ],
+     "source": "nasa-artemis-i-heat-shield"
+    },
+    {
+     "id": "artemis-ii-rehearsal",
+     "name": "Artemis II countdown rehearsal with full tanks",
+     "state": "done",
+     "date": "2026-02-19",
+     "needs": [
+      "artemis-i"
+     ],
+     "what": "The rocket was filled and the countdown practised. The first attempt on 2 February ended with a hydrogen leak; the second on 19 February succeeded.",
+     "proves": "The rocket can be filled and counted down with leaks inside the limit.",
+     "uses": [
+      "sls-block-1"
+     ],
+     "source": "wiki-artemis-ii"
+    },
+    {
+     "id": "artemis-ii",
+     "name": "Artemis II: four people around the Moon",
+     "state": "done",
+     "date": "2026-04-01",
+     "needs": [
+      "artemis-ii-rehearsal",
+      "heat-shield-cause"
+     ],
+     "what": "Four astronauts spent about a day in a high Earth orbit checking the cabin and steering Orion by hand near the spent upper stage, then flew once around the Moon and splashed down on 10 April 2026 (11 April in universal time) after a little over nine days.",
+     "proves": "Orion keeps a crew alive on the way to the Moon and back, and can be flown by hand near another vehicle.",
+     "uses": [
+      "sls-block-1",
+      "orion"
+     ],
+     "source": "wiki-artemis-ii"
+    },
+    {
+     "id": "heat-shield-confirmed",
+     "name": "Artemis II heat shield analysis",
+     "state": "done",
+     "date": "2026-10-15",
+     "needs": [
+      "artemis-ii"
+     ],
+     "what": "Engineers examined the recovered shield: nine places of char loss, against more than a hundred on Artemis I. NASA published the result on 15 October 2026.",
+     "proves": "The explanation of the Artemis I damage and the changed return path were right.",
+     "uses": [
+      "orion"
+     ],
+     "source": "nasa-artemis-ii-heat-shield"
+    },
+    {
+     "id": "a3-stack",
+     "name": "Artemis III: core stage joined to the boosters",
+     "state": "done",
+     "date": "2026-10-26",
+     "needs": [
+      "artemis-ii"
+     ],
+     "what": "The core stage was joined to the two solid boosters in the Vehicle Assembly Building. NASA calls this the short stack, because it has no upper part.",
+     "proves": "The rocket for the next flight is structurally complete up to the top of the core stage.",
+     "uses": [
+      "sls-block-1",
+      "rs-25"
+     ],
+     "source": "nasa-short-stack"
+    },
+    {
+     "id": "a3-short-stack-rollout",
+     "name": "Artemis III: short stack to the pad",
+     "state": "next",
+     "date": "2026-12-28 (planned, not before)",
+     "needs": [
+      "a3-stack"
+     ],
+     "what": "The core stage and boosters, without upper stage or Orion, travel about 6.4 km (4 miles) to pad 39B.",
+     "proves": "The rocket is ready for the filling test; the pad connections can be made.",
+     "uses": [
+      "sls-block-1"
+     ],
+     "source": "nasa-short-stack"
+    },
+    {
+     "id": "a3-tanking-test",
+     "name": "Artemis III: filling test on the pad",
+     "state": "planned",
+     "date": "2027-01-06 (planned)",
+     "needs": [
+      "a3-short-stack-rollout"
+     ],
+     "what": "About 2,775 cubic metres (733,000 US gallons) of liquid hydrogen and oxygen are loaded and the last ten minutes of the countdown are practised, stopping just after 30 seconds before launch.",
+     "proves": "The newly designed quick-disconnect fittings do not leak hydrogen as the old ones did before Artemis I and II.",
+     "uses": [
+      "sls-block-1"
+     ],
+     "source": "nasa-short-stack"
+    },
+    {
+     "id": "new-glenn-return",
+     "name": "New Glenn flies again",
+     "state": "next",
+     "date": "2027-01 (planned)",
+     "needs": [],
+     "what": "First flight after the failure of 19 April 2026 and the explosion of a rocket on its pad on 28 May 2026.",
+     "proves": "The rocket that must carry every Blue Moon lander works again.",
+     "uses": [
+      "new-glenn",
+      "be-4",
+      "be-3u"
+     ],
+     "source": "wiki-ng-launches"
+    },
+    {
+     "id": "a3-orion-integration",
+     "name": "Artemis III: Orion completed and put on the rocket",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "heat-shield-confirmed",
+      "a3-tanking-test"
+     ],
+     "what": "Orion, whose heat shield uses Avcoat blocks with even permeability, is finished, fuelled, joined to its escape tower and placed on the rocket. A spacer takes the place of the upper stage, which is saved for Artemis IV.",
+     "proves": "The spacecraft is ready for a crew and for docking.",
+     "uses": [
+      "orion",
+      "sls-block-1"
+     ],
+     "source": "wiki-artemis-iii"
+    },
+    {
+     "id": "a3-blue-moon-article",
+     "name": "Artemis III: Blue Moon test craft built and tested",
+     "state": "next",
+     "date": "2027-04 to 2027-06 (planned)",
+     "needs": [],
+     "what": "Structure welded and pressure-proofed, communications installed, whole vehicle assembled and tested, final flight software released, craft enclosed in the nose of New Glenn.",
+     "proves": "Cabin, life support, computers and docking port of the crewed lander exist as flight hardware.",
+     "uses": [
+      "blue-moon-mk2",
+      "new-glenn"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "a3-starship-article",
+     "name": "Artemis III: Starship test craft built and tested",
+     "state": "next",
+     "date": "2027-04 to 2027-06 (planned)",
+     "needs": [],
+     "what": "Fit check of the docking port, docking system built into the nose, filling tests of ship and booster with very cold propellant, engine installation, test firing, transport by barge to Florida.",
+     "proves": "A Starship can carry an international docking port and be a steady target.",
+     "uses": [
+      "starship-v3",
+      "raptor-3"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "starship-florida",
+     "name": "Starship flies from Florida",
+     "state": "next",
+     "date": "2027-01 (planned)",
+     "needs": [],
+     "what": "Flight 17 is to be the first Starship launch from pad 39A at Kennedy Space Center.",
+     "proves": "The Florida pad and catch tower work. NASA expects all three launches of Artemis III to leave from Cape Canaveral.",
+     "uses": [
+      "starship-v3"
+     ],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "a3-blue-moon-launch",
+     "name": "Artemis III: Blue Moon test craft launched",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "a3-blue-moon-article",
+      "new-glenn-return"
+     ],
+     "what": "New Glenn places the test craft in a circular orbit about 439 km (273 miles) up, where it can wait up to 30 days.",
+     "proves": "The craft is healthy in orbit before a crew is launched towards it.",
+     "uses": [
+      "blue-moon-mk2",
+      "new-glenn"
+     ],
+     "source": "nasa-artemis-iii-lander-test"
+    },
+    {
+     "id": "a3-launch",
+     "name": "Artemis III: crew launched",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "a3-orion-integration",
+      "a3-blue-moon-launch"
+     ],
+     "what": "Randy Bresnik, Luca Parmitano, Frank Rubio and Andre Douglas are launched a few days after the Blue Moon craft into an orbit of about 30 by 1,806 km, then raise it with the service module to about 556 km. NASA plans a flight of 14 days.",
+     "proves": "SLS and Orion can be launched to meet a craft that is already waiting.",
+     "uses": [
+      "sls-block-1",
+      "orion"
+     ],
+     "source": "nasa-artemis-iii-lander-test"
+    },
+    {
+     "id": "a3-blue-moon-docking",
+     "name": "Artemis III: docking with Blue Moon, crew enter",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "a3-launch"
+     ],
+     "what": "Orion docks at the port beside the cabin. The crew open the hatch and work inside for about two days, checking air, pressure, controls and life support.",
+     "proves": "People can live in a commercial lunar lander, and Orion can dock with it.",
+     "uses": [
+      "orion",
+      "blue-moon-mk2"
+     ],
+     "source": "nasa-artemis-iii-lander-test"
+    },
+    {
+     "id": "a3-starship-launch",
+     "name": "Artemis III: Starship test craft launched",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "a3-starship-article",
+      "starship-florida",
+      "a3-blue-moon-docking"
+     ],
+     "what": "Starship is launched from Florida to about 382 km (206 nautical miles) only after the Blue Moon work, because it can stay in orbit for a much shorter time.",
+     "proves": "Two launches in one mission can be timed to follow each other.",
+     "uses": [
+      "starship-v3"
+     ],
+     "source": "nasa-artemis-iii-lander-test"
+    },
+    {
+     "id": "a3-starship-docking",
+     "name": "Artemis III: docking with Starship, crew stay out",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "a3-starship-launch"
+     ],
+     "what": "Orion docks nose to nose for up to two hours. The crew do not enter.",
+     "proves": "The two joined craft can be steered, talk to each other and part cleanly.",
+     "uses": [
+      "orion",
+      "starship-v3"
+     ],
+     "source": "nasa-artemis-iii-lander-test"
+    },
+    {
+     "id": "a3-return",
+     "name": "Artemis III: splashdown",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "a3-starship-docking"
+     ],
+     "what": "Up to five further days of tests in Orion, including the launch and entry suits, then splashdown off California.",
+     "proves": "The new heat shield blocks work with a crew aboard, at the lower speed of a return from Earth orbit.",
+     "uses": [
+      "orion"
+     ],
+     "source": "nasa-artemis-iii-lander-test"
+    },
+    {
+     "id": "mk1-landing",
+     "name": "Blue Moon Mark 1 lands on the Moon",
+     "state": "planned",
+     "date": "2027-01 to 2027-03 (planned, not before)",
+     "needs": [
+      "new-glenn-return"
+     ],
+     "what": "The uncrewed cargo lander Endurance flies to the ridge beside Shackleton crater near the south pole.",
+     "proves": "Precise landing, the BE-7 engine and storage of liquid hydrogen, all used again by the crewed lander.",
+     "uses": [
+      "blue-moon-mk1",
+      "new-glenn",
+      "be-7"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "propellant-transfer",
+     "name": "Starship passes propellant to another Starship",
+     "state": "next",
+     "date": "2027-01 to 2027-03 (planned)",
+     "needs": [],
+     "what": "A target ship is launched; a second ship follows three to four weeks later, docks and pushes liquid oxygen and methane across by a difference in tank pressure.",
+     "proves": "Very cold propellant can be moved between two ships in orbit. Nobody has done this. Without it Starship cannot reach the Moon.",
+     "uses": [
+      "starship-v3"
+     ],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "hls-tanking",
+     "name": "Depot and tanker flights",
+     "state": "planned",
+     "date": "2027-07 to 2027-12 (planned)",
+     "needs": [
+      "propellant-transfer"
+     ],
+     "what": "A depot ship is placed in orbit and filled by tankers. Published estimates of the number of tankers for one landing run from six to 22; NASA auditors wrote of more than ten.",
+     "proves": "Enough propellant for a Moon landing can be collected faster than it boils away.",
+     "uses": [
+      "starship-v3",
+      "starship-hls"
+     ],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "hls-uncrewed",
+     "name": "Starship lands on the Moon without crew",
+     "state": "planned",
+     "date": "2027-10 to 2028-03 (planned)",
+     "needs": [
+      "hls-tanking"
+     ],
+     "what": "A Starship lander is filled from the depot, lands, lights its engines and lifts off again. NASA auditors note that it will not carry the lift that brings a crew down from the cabin.",
+     "proves": "Landing and lift-off of the crewed design, and how its engines throw up dust. NASA requires it before any crew.",
+     "uses": [
+      "starship-hls",
+      "raptor-3-vacuum"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "blue-moon-uncrewed",
+     "name": "Blue Moon Mark 2 lands on the Moon without crew",
+     "state": "planned",
+     "date": "2028-01 to 2028-03 (planned)",
+     "needs": [
+      "mk1-landing"
+     ],
+     "what": "The lander and its transfer stages fly the whole planned profile without crew, including lift-off from the Moon.",
+     "proves": "The complete Blue Origin route to the Moon and back to orbit. NASA requires it before any crew.",
+     "uses": [
+      "blue-moon-mk2",
+      "new-glenn",
+      "be-7"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "suit-review",
+     "name": "Moon suit: Critical Design Review closed",
+     "state": "done",
+     "date": "2026-11-13",
+     "needs": [],
+     "what": "NASA and Axiom Space closed the review of the complete suit design, begun in summer 2025.",
+     "proves": "The design is finished in enough detail to build the suits that will be tested for approval.",
+     "uses": [
+      "axemu"
+     ],
+     "source": "axiom-cdr"
+    },
+    {
+     "id": "suit-qualification",
+     "name": "Moon suit: qualification tests",
+     "state": "next",
+     "date": "2027 (planned)",
+     "needs": [
+      "suit-review"
+     ],
+     "what": "The first complete suit of flight design is put together by early 2027, then tested for performance, in vacuum with heat and cold, for vibration and for length of life.",
+     "proves": "The suit does what is required with margin, so that NASA can certify it.",
+     "uses": [
+      "axemu"
+     ],
+     "source": "aiaa-axemu-qualification"
+    },
+    {
+     "id": "suit-orbit-test",
+     "name": "Moon suit: spacewalk test at the space station",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "suit-qualification"
+     ],
+     "what": "The suit is worn outside the International Space Station.",
+     "proves": "The suit works on a person in real vacuum before the Moon. NASA auditors warned in April 2026 that at historical rates such demonstrations might not happen until 2031.",
+     "uses": [
+      "axemu",
+      "iss"
+     ],
+     "source": "wiki-axemu"
+    },
+    {
+     "id": "lander-certification",
+     "name": "Lander chosen and certified",
+     "state": "planned",
+     "date": "2028 (planned)",
+     "needs": [
+      "a3-return"
+     ],
+     "what": "NASA chooses the first lander by readiness and certifies it. At least one of the two uncrewed Moon landings must have succeeded, that of the lander chosen.",
+     "proves": "The lander meets the requirements for carrying people.",
+     "uses": [
+      "starship-hls",
+      "blue-moon-mk2"
+     ],
+     "source": "nasa-lander-acceleration",
+     "needs_any": [
+      "hls-uncrewed",
+      "blue-moon-uncrewed"
+     ]
+    },
+    {
+     "id": "artemis-iv",
+     "name": "Artemis IV: first landing",
+     "state": "planned",
+     "date": "2028 early (planned)",
+     "needs": [
+      "lander-certification",
+      "suit-qualification"
+     ],
+     "what": "Four people fly on SLS and Orion; two land near the south pole and two stay in Orion. Two moonwalks of about two hours each are planned. Starship would meet Orion in Earth orbit and push it to a low orbit of the Moon; Blue Moon would wait in an elliptical polar orbit of the Moon.",
+     "proves": "People can land on the Moon, work outside and come home with this system: the first landing since 1972.",
+     "uses": [
+      "sls-block-1",
+      "orion",
+      "starship-hls",
+      "blue-moon-mk2",
+      "axemu"
+     ],
+     "source": "nasa-lander-acceleration"
+    },
+    {
+     "id": "artemis-v",
+     "name": "Artemis V: second landing",
+     "state": "planned",
+     "date": "2028 late (planned)",
+     "needs": [
+      "artemis-iv"
+     ],
+     "what": "The second landing, on an SLS with a new upper stage based on the Centaur V. NASA counts it as the start of building the Moon Base.",
+     "proves": "Landings can be repeated within a year, and the changed rocket works.",
+     "uses": [
+      "orion",
+      "starship-hls",
+      "blue-moon-mk2",
+      "axemu"
+     ],
+     "source": "wiki-artemis-v"
+    }
+   ],
+   "sources": [
+    "wiki-artemis",
+    "nasa-accelerate-artemis",
+    "nasa-lander-acceleration",
+    "nasa-hls-iac-2026",
+    "wiki-orion",
+    "wiki-eft-1",
+    "wiki-abort-aa2",
+    "wiki-sls",
+    "wiki-artemis-i",
+    "nasa-artemis-i-heat-shield",
+    "wiki-artemis-ii",
+    "nasa-artemis-ii-heat-shield",
+    "nasa-short-stack",
+    "wiki-ng-launches",
+    "wiki-artemis-iii",
+    "wiki-starship-launches",
+    "nasa-artemis-iii-lander-test",
+    "axiom-cdr",
+    "aiaa-axemu-qualification",
+    "wiki-axemu",
+    "wiki-artemis-v"
+   ]
+  },
+  {
+   "id": "moon-base",
+   "kind": "programme",
+   "tier": "A",
+   "name": "Moon Base",
+   "owner": "nasa",
+   "country": "United States",
+   "status": "development",
+   "summary": "NASA's plan for an outpost near the south pole of the Moon, built in three phases: first robots, then power, rovers and longer stays, then dwellings.",
+   "now": "The work is in Phase One, before any of its landings. Orders for rovers and landers were placed in May and June 2026: two open rovers for crews and 17 deliveries to the surface in all. The first landing of the phase, Blue Moon Mark 1, is planned for early 2027.",
+   "confirmed": "2026-12",
+   "links": [
+    "artemis",
+    "clps",
+    "lunar-reactor"
+   ],
+   "steps": [
+    {
+     "id": "rover-orders",
+     "name": "Two crew rovers ordered",
+     "state": "done",
+     "date": "2026-05-26",
+     "needs": [],
+     "what": "NASA ordered the CLV-1 from Astrolab (219 million dollars) and the Pegasus from Lunar Outpost (220 million dollars), and their delivery from Blue Origin.",
+     "proves": "Two different open rovers are being built at the same time, so that one failure does not stop the work.",
+     "uses": [
+      "clv-1",
+      "pegasus-ltv",
+      "blue-moon-mk1"
+     ],
+     "source": "nasa-moon-base-update"
+    },
+    {
+     "id": "june-orders",
+     "name": "Four more landings ordered",
+     "state": "done",
+     "date": "2026-06-30",
+     "needs": [],
+     "what": "Two landings by Astrobotic and one each by Firefly and Intuitive Machines were ordered for late 2028, making 17 deliveries in all.",
+     "proves": "There are enough flights to bring instruments and equipment before crews.",
+     "uses": [
+      "griffin",
+      "blue-ghost",
+      "nova-c"
+     ],
+     "source": "nasa-moon-base-awards-june"
+    },
+    {
+     "id": "endurance",
+     "name": "Blue Moon Mark 1 “Endurance” lands beside Shackleton",
+     "state": "next",
+     "date": "2027-01 to 2027-03 (planned, not before)",
+     "needs": [],
+     "what": "First landing of the Blue Moon cargo lander, with a camera set that films the engine plume and a mirror for measuring distance.",
+     "proves": "Precise landing near the pole and what the engine does to the ground.",
+     "uses": [
+      "blue-moon-mk1",
+      "new-glenn",
+      "be-7"
+     ],
+     "source": "nasa-moonbase-phases"
+    },
+    {
+     "id": "griffin-1",
+     "name": "Griffin Mission 1 at Mons Mouton",
+     "state": "next",
+     "date": "2027-01 (planned)",
+     "needs": [],
+     "what": "The Griffin lander flies on Falcon Heavy with the FLIP rover of Astrolab.",
+     "proves": "A large commercial lander and an early test of the rover maker’s wheels, batteries and sensors.",
+     "uses": [
+      "griffin",
+      "falcon-heavy",
+      "flip"
+     ],
+     "source": "wiki-clps"
+    },
+    {
+     "id": "trinity",
+     "name": "IM-3 “Trinity” at Reiner Gamma",
+     "state": "next",
+     "date": "2027 early (planned)",
+     "needs": [],
+     "what": "A Nova-C lander carries instruments for the magnetic field and dust, and releases the relay satellite Altus-1.",
+     "proves": "The first satellite of a commercial relay network for the Moon.",
+     "uses": [
+      "nova-c",
+      "falcon-9"
+     ],
+     "source": "nasa-moonbase-phases"
+    },
+    {
+     "id": "blue-ghost-2",
+     "name": "Blue Ghost Mission 2 on the far side",
+     "state": "next",
+     "date": "2027 early (planned)",
+     "needs": [],
+     "what": "A Blue Ghost lander stacked on an Elytra carrier lands on the far side with the radio telescope LuSEE-Night.",
+     "proves": "Communication by relay satellite, and work through lunar nights with stored power.",
+     "uses": [
+      "blue-ghost",
+      "falcon-9"
+     ],
+     "source": "nasa-moonbase-phases"
+    },
+    {
+     "id": "capstone-02",
+     "name": "CAPSTONE 02",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [],
+     "what": "Two small spacecraft practise finding, approaching and flying beside each other in orbit of the Moon.",
+     "proves": "Meeting and navigation around the Moon with less help from Earth.",
+     "uses": [
+      "capstone"
+     ],
+     "source": "nasa-moonbase-phases"
+    },
+    {
+     "id": "viper-landing",
+     "name": "VIPER looks for ice",
+     "state": "planned",
+     "date": "2027 late (planned)",
+     "needs": [
+      "endurance"
+     ],
+     "what": "The second Blue Moon Mark 1 brings the VIPER rover to the south polar region.",
+     "proves": "Where water ice lies, how deep and how much. The base plan depends on the answer.",
+     "uses": [
+      "viper",
+      "blue-moon-mk1",
+      "new-glenn"
+     ],
+     "source": "nasa-moonbase-phases"
+    },
+    {
+     "id": "moonfall",
+     "name": "MoonFall drones",
+     "state": "planned",
+     "date": "2028 (planned)",
+     "needs": [],
+     "what": "Hopping drones, released by an Elytra carrier, photograph and measure possible landing places during one lunar day.",
+     "proves": "Detailed maps of the ground on which crews and the base would stand.",
+     "uses": [],
+     "source": "nasa-moonbase-phases"
+    },
+    {
+     "id": "rover-delivery",
+     "name": "Crew rovers delivered",
+     "state": "planned",
+     "date": "2028 (planned)",
+     "needs": [
+      "rover-orders",
+      "endurance"
+     ],
+     "what": "Blue Origin lands the CLV-1 and the Pegasus in two deliveries.",
+     "proves": "Crews can travel further than they can walk; the rovers can also be driven from Earth.",
+     "uses": [
+      "clv-1",
+      "pegasus-ltv",
+      "blue-moon-mk1"
+     ],
+     "source": "nasa-moonbase-phases"
+    },
+    {
+     "id": "first-crews",
+     "name": "First crews at the south pole",
+     "state": "planned",
+     "date": "2028 (planned)",
+     "needs": [],
+     "what": "Artemis IV and Artemis V. Their own steps are given under Artemis.",
+     "proves": "People can work where the base is to stand.",
+     "uses": [
+      "orion",
+      "axemu"
+     ],
+     "source": "nasa-accelerate-artemis"
+    },
+    {
+     "id": "promise",
+     "name": "PROMISE nuclear rover",
+     "state": "planned",
+     "date": "2028 or later (planned)",
+     "needs": [
+      "viper-landing"
+     ],
+     "what": "A nuclear-powered rover with six wheels drills up to about one metre deep, also in permanent shadow, for 18 months.",
+     "proves": "Work in the dark craters over many lunar nights.",
+     "uses": [
+      "blue-moon-mk1"
+     ],
+     "source": "nasa-moonbase-phases"
+    },
+    {
+     "id": "ipex",
+     "name": "IPEx digging robot",
+     "state": "planned",
+     "date": "2029 (planned)",
+     "needs": [],
+     "what": "The digging robot IPEx is delivered to Haworth crater by Blue Ghost Mission 4.",
+     "proves": "Soil can be dug, carried and levelled in weak gravity, the first step to roads, berms and landing pads.",
+     "uses": [
+      "blue-ghost"
+     ],
+     "source": "nasa-moonbase-phases"
+    },
+    {
+     "id": "lunar-reactor-ready",
+     "name": "Lunar Reactor 1 ready for launch",
+     "state": "planned",
+     "date": "2030-12 (planned)",
+     "needs": [],
+     "what": "A fission reactor giving 20 kilowatts of electricity for at least five years.",
+     "proves": "Power through the two-week night, without which long stays are not possible.",
+     "uses": [
+      "lunar-reactor-1"
+     ],
+     "source": "ans-lunar-reactor"
+    },
+    {
+     "id": "pressurised-rover",
+     "name": "Japanese pressurised rover delivered",
+     "state": "planned",
+     "date": "2032 or later (planned)",
+     "needs": [
+      "rover-delivery",
+      "first-crews"
+     ],
+     "what": "A cabin on wheels in which two people can live without suits, brought by a Starship cargo lander.",
+     "proves": "Journeys of weeks. NASA states up to 28 days, with supplies for 14.",
+     "uses": [
+      "lunar-cruiser",
+      "starship-hls"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "surface-habitat",
+     "name": "First dwelling delivered",
+     "state": "planned",
+     "date": "2033 or later (planned)",
+     "needs": [
+      "first-crews",
+      "lunar-reactor-ready"
+     ],
+     "what": "A surface dwelling, brought by a Blue Origin cargo lander.",
+     "proves": "Crews can stay on the surface for up to about a month.",
+     "uses": [
+      "italian-habitat",
+      "blue-moon-mk2"
+     ],
+     "source": "nasa-hls-iac-2026"
+    }
+   ],
+   "sources": [
+    "nasa-moonbase-phases",
+    "nasa-moon-base-update",
+    "nasa-moon-base-awards-june",
+    "wiki-clps",
+    "nasa-accelerate-artemis",
+    "ans-lunar-reactor",
+    "nasa-hls-iac-2026"
+   ]
+  },
+  {
+   "id": "clps",
+   "kind": "programme",
+   "tier": "B",
+   "name": "Commercial Lunar Payload Services",
+   "owner": "nasa",
+   "country": "United States",
+   "status": "operating",
+   "summary": "NASA buys places on private lunar landers instead of building its own. The companies own the landers and may fail; NASA pays for delivery.",
+   "now": "Of the first four flights one succeeded fully (Blue Ghost 1), one worked although it lay on its side (IM-1) and two failed (Peregrine 1, IM-2). Four flights are planned for early 2027. A new contract, CLPS 2.0, was signed with its first eight companies on 7 November 2026: ten years, up to 10 billion dollars.",
+   "confirmed": "2026-12",
+   "links": [
+    "moon-base"
+   ],
+   "steps": [
+    {
+     "id": "peregrine-1",
+     "name": "Peregrine Mission 1",
+     "state": "done",
+     "date": "2024-01-08",
+     "needs": [],
+     "what": "Astrobotic’s first lander leaked propellant and could not attempt a landing.",
+     "proves": "Nothing about landing: the flight failed on the way. It showed how one leak ends a mission.",
+     "uses": [],
+     "source": "wiki-clps"
+    },
+    {
+     "id": "im-1",
+     "name": "IM-1 “Odysseus”",
+     "state": "done",
+     "date": "2024-02-15",
+     "needs": [],
+     "what": "The first landing under the programme, near Malapert A. The lander tipped over, which shortened its work, but most of the science was done.",
+     "proves": "A privately owned lander can reach the surface and send data.",
+     "uses": [
+      "nova-c",
+      "falcon-9"
+     ],
+     "source": "wiki-clps"
+    },
+    {
+     "id": "blue-ghost-1",
+     "name": "Blue Ghost Mission 1",
+     "state": "done",
+     "date": "2025-01-15",
+     "needs": [],
+     "what": "Launched on 15 January 2025 and landed on 2 March 2025 with full success.",
+     "proves": "A complete commercial delivery is possible.",
+     "uses": [
+      "blue-ghost",
+      "falcon-9"
+     ],
+     "source": "wiki-clps"
+    },
+    {
+     "id": "im-2",
+     "name": "IM-2 “Athena”",
+     "state": "done",
+     "date": "2025-02-27",
+     "needs": [
+      "im-1"
+     ],
+     "what": "The second Nova-C tipped over while landing at Mons Mouton; hardly any of the science could be done.",
+     "proves": "Reaching the surface is not enough: a lander that tips over cannot do its work.",
+     "uses": [
+      "nova-c",
+      "falcon-9"
+     ],
+     "source": "wiki-clps"
+    },
+    {
+     "id": "griffin-1",
+     "name": "Griffin Mission 1",
+     "state": "next",
+     "date": "2027-01 (planned)",
+     "needs": [
+      "peregrine-1"
+     ],
+     "what": "First flight of the larger Griffin lander, on Falcon Heavy, with the FLIP rover.",
+     "proves": "A lander of the size needed for rovers.",
+     "uses": [
+      "griffin",
+      "falcon-heavy",
+      "flip"
+     ],
+     "source": "wiki-clps"
+    },
+    {
+     "id": "im-3",
+     "name": "IM-3 “Trinity”",
+     "state": "next",
+     "date": "2027 early (planned)",
+     "needs": [
+      "im-2"
+     ],
+     "what": "Landing at the magnetic feature Reiner Gamma.",
+     "proves": "That the faults of the first two flights are cured.",
+     "uses": [
+      "nova-c",
+      "falcon-9"
+     ],
+     "source": "wiki-clps"
+    },
+    {
+     "id": "blue-ghost-2",
+     "name": "Blue Ghost Mission 2",
+     "state": "next",
+     "date": "2027 early (planned)",
+     "needs": [
+      "blue-ghost-1"
+     ],
+     "what": "Landing on the far side with a radio telescope.",
+     "proves": "Landing out of sight of Earth.",
+     "uses": [
+      "blue-ghost",
+      "falcon-9"
+     ],
+     "source": "wiki-clps"
+    },
+    {
+     "id": "mk1-first",
+     "name": "Blue Moon Mark 1, first flight",
+     "state": "next",
+     "date": "2027 early (planned)",
+     "needs": [],
+     "what": "Blue Origin’s cargo lander goes to the ridge beside Shackleton crater.",
+     "proves": "Payloads of up to three tonnes on one lander.",
+     "uses": [
+      "blue-moon-mk1",
+      "new-glenn"
+     ],
+     "source": "wiki-clps"
+    },
+    {
+     "id": "im-4",
+     "name": "IM-4",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "im-3"
+     ],
+     "what": "South polar landing with the European drill PROSPECT.",
+     "proves": "Drilling for frozen gases and analysing them on the spot.",
+     "uses": [
+      "nova-c",
+      "falcon-9"
+     ],
+     "source": "wiki-clps"
+    },
+    {
+     "id": "mk1-viper",
+     "name": "Blue Moon Mark 1, second flight with VIPER",
+     "state": "planned",
+     "date": "2027 late (planned)",
+     "needs": [
+      "mk1-first"
+     ],
+     "what": "Delivery of the VIPER rover.",
+     "proves": "A private lander can bring a large science rover safely down.",
+     "uses": [
+      "blue-moon-mk1",
+      "viper"
+     ],
+     "source": "wiki-clps"
+    },
+    {
+     "id": "blue-ghost-3",
+     "name": "Blue Ghost Mission 3",
+     "state": "planned",
+     "date": "2028 (planned)",
+     "needs": [
+      "blue-ghost-2"
+     ],
+     "what": "Landing at the Gruithuisen domes.",
+     "proves": "How the unusual volcanic domes were formed.",
+     "uses": [
+      "blue-ghost"
+     ],
+     "source": "wiki-clps"
+    },
+    {
+     "id": "blue-ghost-4",
+     "name": "Blue Ghost Mission 4",
+     "state": "planned",
+     "date": "2029 (planned)",
+     "needs": [
+      "blue-ghost-3"
+     ],
+     "what": "South polar landing with several instruments and the digger IPEx.",
+     "proves": "Digging and moving lunar soil.",
+     "uses": [
+      "blue-ghost"
+     ],
+     "source": "wiki-clps"
+    }
+   ],
+   "sources": [
+    "wiki-clps",
+    "nasa-moonbase-phases"
+   ]
+  },
+  {
+   "id": "china-crewed-moon",
+   "kind": "programme",
+   "tier": "A",
+   "name": "Chinese crewed Moon landing",
+   "owner": "cmsa",
+   "country": "China",
+   "status": "development",
+   "summary": "China's programme to land two astronauts on the Moon before 2030, using two Long March 10 rockets, the Mengzhou spacecraft and the Lanyue lander. Its rule: whatever a crew will do is flown first without a crew, and whatever can be tried in Earth orbit is tried there first.",
+   "now": "The escape system, the lander's landing and take-off on a test stand and the first stage of the rocket have been tested. A launch rehearsal with a Long March 10A and a Mengzhou is being prepared at Wenchang. Mengzhou, Lanyue and the large Long March 10 have not yet flown in orbit.",
+   "confirmed": "2026-12",
+   "links": [
+    "change-programme",
+    "ilrs",
+    "cmsa",
+    "casc"
+   ],
+   "steps": [
+    {
+     "id": "scale-capsule",
+     "name": "Scale model of the capsule returns from orbit",
+     "state": "done",
+     "date": "2016-06-25",
+     "needs": [],
+     "what": "A scaled capsule was launched on the first Long March 7 and landed in Inner Mongolia the next day.",
+     "proves": "The shape of the new capsule is stable during re-entry.",
+     "uses": [
+      "mengzhou",
+      "long-march-7"
+     ],
+     "source": "wiki-mengzhou"
+    },
+    {
+     "id": "prototype-flight",
+     "name": "Full-size prototype returns at high speed",
+     "state": "done",
+     "date": "2020-05-05",
+     "needs": [
+      "scale-capsule"
+     ],
+     "what": "A prototype flew on the first Long March 5B, raised its orbit and landed on 8 May 2020.",
+     "proves": "Heat shield, parachutes and airbags work on the full-size capsule.",
+     "uses": [
+      "mengzhou",
+      "long-march-5b"
+     ],
+     "source": "wiki-mengzhou"
+    },
+    {
+     "id": "engine-cluster-3",
+     "name": "Three engines of the first stage fired together",
+     "state": "done",
+     "date": "2024-06 (done)",
+     "needs": [],
+     "what": "First large test of the propulsion system with three YF-100K engines at once.",
+     "proves": "Engines side by side do not disturb one another.",
+     "uses": [
+      "long-march-10",
+      "yf-100k"
+     ],
+     "source": "wiki-long-march-10"
+    },
+    {
+     "id": "airdrop-separation",
+     "name": "Airdrop of Mengzhou and separation of Lanyue",
+     "state": "done",
+     "date": "2024-10-29",
+     "needs": [],
+     "what": "CMSA announced on this day that a complete airdrop test of Mengzhou and a separation test of the two parts of Lanyue had been carried out.",
+     "proves": "Parachutes work as a set, and the lander can drop its propulsion module.",
+     "uses": [
+      "mengzhou",
+      "lanyue"
+     ],
+     "source": "wiki-lanyue"
+    },
+    {
+     "id": "pad-abort",
+     "name": "Mengzhou pad abort",
+     "state": "done",
+     "date": "2025-06-17",
+     "needs": [
+      "airdrop-separation"
+     ],
+     "what": "A test capsule was pulled off the ground at Jiuquan by its escape system.",
+     "proves": "A crew can escape from a rocket that fails on the pad.",
+     "uses": [
+      "mengzhou"
+     ],
+     "source": "wiki-mengzhou"
+    },
+    {
+     "id": "lanyue-landing-test",
+     "name": "Lanyue lands and takes off on a test stand",
+     "state": "done",
+     "date": "2025-08-06",
+     "needs": [
+      "airdrop-separation"
+     ],
+     "what": "At Huailai a test lander carried out landing and take-off as one sequence over ground made to look like the Moon.",
+     "proves": "Engines, guidance and the engine cut-off on contact work together.",
+     "uses": [
+      "lanyue"
+     ],
+     "source": "xeno-china-landing"
+    },
+    {
+     "id": "static-fire-7",
+     "name": "Seven engines fired together",
+     "state": "done",
+     "date": "2025-08 (done)",
+     "needs": [
+      "engine-cluster-3"
+     ],
+     "what": "A shortened first stage was fired on the new pad 301 at Wenchang.",
+     "proves": "The first stage and the pad withstand the full thrust of seven engines.",
+     "uses": [
+      "long-march-10",
+      "long-march-10a",
+      "yf-100k"
+     ],
+     "source": "wiki-long-march-10"
+    },
+    {
+     "id": "static-fire-restart",
+     "name": "Second firing with engine restarts",
+     "state": "done",
+     "date": "2025-09 (done)",
+     "needs": [
+      "static-fire-7"
+     ],
+     "what": "The stage was fired again and engines were restarted several times, as in a flight back to Earth.",
+     "proves": "Engines can be relit for a landing.",
+     "uses": [
+      "long-march-10",
+      "long-march-10a",
+      "yf-100k"
+     ],
+     "source": "wiki-long-march-10"
+    },
+    {
+     "id": "max-q-abort",
+     "name": "Low-altitude flight with escape at the greatest air load",
+     "state": "done",
+     "date": "2026-02-11",
+     "needs": [
+      "pad-abort",
+      "static-fire-restart"
+     ],
+     "what": "A Long March 10A test stage carried a Mengzhou capsule. About 65 seconds after launch, at about 11 km, the capsule was pulled away. The stage flew on and came down about 200 m from its recovery ship.",
+     "proves": "Escape works where the air presses hardest, and the first stage can steer itself back.",
+     "uses": [
+      "mengzhou",
+      "long-march-10a"
+     ],
+     "source": "wiki-mengzhou"
+    },
+    {
+     "id": "lm10b-flight",
+     "name": "Long March 10B reaches orbit, stage caught in a net",
+     "state": "done",
+     "date": "2026-07-10",
+     "needs": [
+      "max-q-abort"
+     ],
+     "what": "First orbital flight of the commercial sister rocket, whose first stage was caught by a net of cables on a ship.",
+     "proves": "The shared first stage works on a real mission and can be recovered.",
+     "uses": [
+      "long-march-10b"
+     ],
+     "source": "wiki-long-march-10b"
+    },
+    {
+     "id": "launch-rehearsal",
+     "name": "Launch rehearsal with Long March 10A and Mengzhou",
+     "state": "next",
+     "date": "2026-12 or later (planned)",
+     "needs": [
+      "lm10b-flight"
+     ],
+     "what": "Rocket and spacecraft are rolled to pad 301 and the preparations for launch are practised.",
+     "proves": "The new pad, buildings and crews can prepare the rocket.",
+     "uses": [
+      "long-march-10a",
+      "mengzhou"
+     ],
+     "source": "cis-wenchang-mengzhou"
+    },
+    {
+     "id": "lm10a-verification",
+     "name": "Long March 10A verification flight",
+     "state": "planned",
+     "date": "2027 early (reported)",
+     "needs": [
+      "launch-rehearsal"
+     ],
+     "what": "Reported, not announced with a date: a satellite is launched before a spacecraft is trusted to the rocket.",
+     "proves": "The rocket that will carry crews to the space station reaches orbit.",
+     "uses": [
+      "long-march-10a"
+     ],
+     "source": "cis-wenchang-mengzhou"
+    },
+    {
+     "id": "mengzhou-1",
+     "name": "Mengzhou 1 to the space station without crew",
+     "state": "planned",
+     "date": "2027 first half (planned)",
+     "needs": [
+      "lm10a-verification"
+     ],
+     "what": "Mengzhou docks with Tiangong, carries cargo and returns.",
+     "proves": "Docking, flight in orbit and return of the complete spacecraft.",
+     "uses": [
+      "mengzhou",
+      "long-march-10a",
+      "tiangong"
+     ],
+     "source": "cis-wenchang-mengzhou"
+    },
+    {
+     "id": "lanyue-uncrewed",
+     "name": "Lanyue lands on the Moon without crew",
+     "state": "planned",
+     "date": "2028 (planned)",
+     "needs": [
+      "lanyue-landing-test",
+      "mengzhou-1"
+     ],
+     "what": "A Long March 10 with its two side boosters sends one Lanyue to the Moon. It lands and climbs back to orbit by itself.",
+     "proves": "The large rocket, and landing and ascent on the real Moon.",
+     "uses": [
+      "lanyue",
+      "long-march-10"
+     ],
+     "source": "um-china-timelines"
+    },
+    {
+     "id": "full-rehearsal",
+     "name": "Whole mission flown without crew",
+     "state": "planned",
+     "date": "2029 (planned)",
+     "needs": [
+      "lanyue-uncrewed"
+     ],
+     "what": "Two Long March 10 rockets launch Mengzhou and Lanyue. They dock in orbit of the Moon, Lanyue lands, stays, climbs back and docks again, and Mengzhou returns to Earth.",
+     "proves": "Every step of the crewed mission in the right order.",
+     "uses": [
+      "mengzhou",
+      "lanyue",
+      "long-march-10"
+     ],
+     "source": "um-china-timelines"
+    },
+    {
+     "id": "mengzhou-crewed",
+     "name": "Mengzhou carries a crew to the space station",
+     "state": "planned",
+     "date": "before the landing (planned)",
+     "needs": [
+      "mengzhou-1"
+     ],
+     "what": "Astronauts fly the new spacecraft in Earth orbit. No date is given on the pages read.",
+     "proves": "The spacecraft keeps a crew alive. China plans no crewed flight around the Moon before the landing.",
+     "uses": [
+      "mengzhou",
+      "long-march-10a",
+      "tiangong"
+     ],
+     "source": "um-china-timelines"
+    },
+    {
+     "id": "wangyu-ready",
+     "name": "Moon suit Wangyu ready",
+     "state": "planned",
+     "date": "before the landing (planned)",
+     "needs": [],
+     "what": "The suit shown in September 2024 is tested for strength, cooling, electrical control, heat and cold, and Moon dust. The final prototype was expected by the end of 2026.",
+     "proves": "Two people can work outside for the planned time; endurance of at least eight hours was named as the aim.",
+     "uses": [
+      "wangyu"
+     ],
+     "source": "cis-yang-liwei"
+    },
+    {
+     "id": "crewed-landing",
+     "name": "First Chinese crewed landing",
+     "state": "planned",
+     "date": "before 2030 (planned)",
+     "needs": [
+      "full-rehearsal",
+      "mengzhou-crewed",
+      "wangyu-ready"
+     ],
+     "what": "Three astronauts fly in Mengzhou; two land in Lanyue, stay about three Earth days and work outside with a rover, then return.",
+     "proves": "People can land on the Moon and return with this system.",
+     "uses": [
+      "mengzhou",
+      "lanyue",
+      "long-march-10",
+      "wangyu",
+      "tansuo"
+     ],
+     "source": "xeno-china-landing"
+    }
+   ],
+   "sources": [
+    "wiki-mengzhou",
+    "wiki-lanyue",
+    "wiki-long-march-10",
+    "um-china-timelines",
+    "xeno-china-landing",
+    "wiki-long-march-10b",
+    "cis-wenchang-mengzhou",
+    "cis-yang-liwei"
+   ]
+  },
+  {
+   "id": "change-programme",
+   "kind": "programme",
+   "tier": "B",
+   "name": "Chang’e lunar programme",
+   "owner": "cnsa",
+   "country": "China",
+   "status": "operating",
+   "summary": "China's robotic Moon missions, one capability at a time: orbit, land, land on the far side, bring samples back, and now survey the south pole.",
+   "now": "Chang’e 6 returned the first samples from the far side in 2024. Chang’e 7 stood ready at Wenchang in August 2026, was postponed on 23 August and taken back; it is now planned for early 2027.",
+   "confirmed": "2026-12",
+   "links": [
+    "ilrs",
+    "china-crewed-moon"
+   ],
+   "steps": [
+    {
+     "id": "change-1",
+     "name": "Chang’e 1",
+     "state": "done",
+     "date": "2007-10-24",
+     "needs": [],
+     "what": "First Chinese orbiter of the Moon.",
+     "proves": "Reaching and mapping the Moon.",
+     "uses": [],
+     "source": "wiki-clep"
+    },
+    {
+     "id": "change-2",
+     "name": "Chang’e 2",
+     "state": "done",
+     "date": "2010-10-01",
+     "needs": [
+      "change-1"
+     ],
+     "what": "Second orbiter, in a lower orbit.",
+     "proves": "Detailed pictures of the landing area.",
+     "uses": [],
+     "source": "wiki-clep"
+    },
+    {
+     "id": "change-3",
+     "name": "Chang’e 3",
+     "state": "done",
+     "date": "2013-12-01",
+     "needs": [
+      "change-2"
+     ],
+     "what": "First Chinese landing, on 14 December 2013, with the rover Yutu.",
+     "proves": "Soft landing and driving on the Moon.",
+     "uses": [],
+     "source": "wiki-clep"
+    },
+    {
+     "id": "change-5-t1",
+     "name": "Chang’e 5-T1",
+     "state": "done",
+     "date": "2014-10-23",
+     "needs": [
+      "change-3"
+     ],
+     "what": "A capsule flew around the Moon and came back to Earth.",
+     "proves": "Return at the speed of a flight from the Moon.",
+     "uses": [],
+     "source": "wiki-clep"
+    },
+    {
+     "id": "queqiao-1",
+     "name": "Queqiao 1 relay satellite",
+     "state": "done",
+     "date": "2018-05-20",
+     "needs": [],
+     "what": "A relay satellite beyond the Moon.",
+     "proves": "Radio contact with the far side.",
+     "uses": [],
+     "source": "wiki-clep"
+    },
+    {
+     "id": "change-4",
+     "name": "Chang’e 4",
+     "state": "done",
+     "date": "2018-12-07",
+     "needs": [
+      "change-3",
+      "queqiao-1"
+     ],
+     "what": "First landing ever on the far side, on 3 January 2019, with the rover Yutu-2.",
+     "proves": "Landing and working without sight of Earth.",
+     "uses": [
+      "yutu-2"
+     ],
+     "source": "wiki-clep"
+    },
+    {
+     "id": "change-5",
+     "name": "Chang’e 5",
+     "state": "done",
+     "date": "2020-11-23",
+     "needs": [
+      "change-5-t1",
+      "change-3"
+     ],
+     "what": "Brought 1,731 g of soil to Earth on 16 December 2020.",
+     "proves": "Launch from the Moon and docking of two robots in orbit of the Moon.",
+     "uses": [
+      "long-march-5"
+     ],
+     "source": "wiki-clep"
+    },
+    {
+     "id": "queqiao-2",
+     "name": "Queqiao 2 relay satellite",
+     "state": "done",
+     "date": "2024-03 (done)",
+     "needs": [
+      "queqiao-1"
+     ],
+     "what": "Second relay satellite, for the far side and the south pole.",
+     "proves": "Contact for Chang’e 6, 7 and 8.",
+     "uses": [
+      "queqiao-2"
+     ],
+     "source": "wiki-clep"
+    },
+    {
+     "id": "change-6",
+     "name": "Chang’e 6",
+     "state": "done",
+     "date": "2024-05-03",
+     "needs": [
+      "change-5",
+      "change-4",
+      "queqiao-2"
+     ],
+     "what": "Landed on the far side and returned the first samples from there on 25 June 2024.",
+     "proves": "Sample return without direct contact with Earth.",
+     "uses": [
+      "change-6",
+      "long-march-5"
+     ],
+     "source": "wiki-clep"
+    },
+    {
+     "id": "change-7",
+     "name": "Chang’e 7",
+     "state": "next",
+     "date": "2027 early (planned)",
+     "needs": [
+      "change-6",
+      "queqiao-2"
+     ],
+     "what": "Orbiter, lander, rover and a hopping craft for the edge of Shackleton crater, near 88.8 degrees south.",
+     "proves": "Precise landing at the pole and direct search for ice inside a dark crater.",
+     "uses": [
+      "change-7",
+      "long-march-5"
+     ],
+     "source": "wiki-change-7"
+    },
+    {
+     "id": "change-8",
+     "name": "Chang’e 8",
+     "state": "planned",
+     "date": "2028 to 2029 (planned)",
+     "needs": [
+      "change-7"
+     ],
+     "what": "Lander, rover and robot that try to make building material from lunar soil and keep a small closed living system.",
+     "proves": "Use of local material, the basis for a research station.",
+     "uses": [
+      "long-march-5"
+     ],
+     "source": "wiki-change-8"
+    }
+   ],
+   "sources": [
+    "wiki-clep",
+    "wiki-change-7",
+    "wiki-change-8"
+   ]
+  },
+  {
+   "id": "ilrs",
+   "kind": "programme",
+   "tier": "B",
+   "name": "International Lunar Research Station",
+   "owner": "cnsa",
+   "country": "China and Russia",
+   "status": "planned",
+   "summary": "A research station near the south pole of the Moon planned by China and Russia with partner countries. Robots first; crews later.",
+   "now": "No part of the station itself has been launched. Chang’e 7 and Chang’e 8 are to prepare it.",
+   "confirmed": "2026-12",
+   "links": [
+    "change-programme",
+    "china-crewed-moon"
+   ],
+   "steps": [
+    {
+     "id": "agreement",
+     "name": "Agreement between China and Russia",
+     "state": "done",
+     "date": "2021-03-09",
+     "needs": [],
+     "what": "The two countries signed a memorandum on the station.",
+     "proves": "The political basis.",
+     "uses": [],
+     "source": "wiki-ilrs"
+    },
+    {
+     "id": "roadmap",
+     "name": "Road map published",
+     "state": "done",
+     "date": "2021-06-16",
+     "needs": [
+      "agreement"
+     ],
+     "what": "Phases and first missions were made public.",
+     "proves": "What is to be built and in what order.",
+     "uses": [],
+     "source": "wiki-ilrs"
+    },
+    {
+     "id": "change-7-survey",
+     "name": "Chang’e 7 surveys the south pole",
+     "state": "next",
+     "date": "2027 early (planned)",
+     "needs": [],
+     "what": "See the Chang’e programme.",
+     "proves": "Where the station can stand and whether there is ice.",
+     "uses": [
+      "change-7"
+     ],
+     "source": "wiki-change-7"
+    },
+    {
+     "id": "luna-26",
+     "name": "Luna 26 orbiter",
+     "state": "planned",
+     "date": "2028 (planned)",
+     "needs": [],
+     "what": "Russian orbiter. Its predecessor Luna 25 crashed on the Moon in August 2023.",
+     "proves": "Mapping for the station and return of the Russian lunar programme.",
+     "uses": [],
+     "source": "wiki-ilrs"
+    },
+    {
+     "id": "change-8-material",
+     "name": "Chang’e 8 tries local material",
+     "state": "planned",
+     "date": "2028 to 2029 (planned)",
+     "needs": [
+      "change-7-survey"
+     ],
+     "what": "See the Chang’e programme.",
+     "proves": "Building with lunar soil.",
+     "uses": [],
+     "source": "wiki-change-8"
+    },
+    {
+     "id": "ilrs-1",
+     "name": "ILRS-1: control, power, communications",
+     "state": "planned",
+     "date": "2031 (planned)",
+     "needs": [
+      "change-8-material"
+     ],
+     "what": "Command centre, energy and telecommunications.",
+     "proves": "The base systems on which the rest depends.",
+     "uses": [],
+     "source": "wiki-ilrs"
+    },
+    {
+     "id": "ilrs-2",
+     "name": "ILRS-2: research facilities",
+     "state": "planned",
+     "date": "2032 (planned)",
+     "needs": [
+      "ilrs-1"
+     ],
+     "what": "Facilities for exploring the Moon.",
+     "proves": "Continuous research on the spot.",
+     "uses": [],
+     "source": "wiki-ilrs"
+    },
+    {
+     "id": "ilrs-3",
+     "name": "ILRS-3: use of local resources",
+     "state": "planned",
+     "date": "2033 (planned)",
+     "needs": [
+      "ilrs-1"
+     ],
+     "what": "Verification of the use of local resources.",
+     "proves": "Supplies that need not come from Earth.",
+     "uses": [],
+     "source": "wiki-ilrs"
+    },
+    {
+     "id": "ilrs-4",
+     "name": "ILRS-4: biology, medicine, samples",
+     "state": "planned",
+     "date": "2034 (planned)",
+     "needs": [
+      "ilrs-1"
+     ],
+     "what": "Biomedical experiments and sample return.",
+     "proves": "Preparation for people.",
+     "uses": [],
+     "source": "wiki-ilrs"
+    },
+    {
+     "id": "ilrs-5",
+     "name": "ILRS-5: astronomy",
+     "state": "planned",
+     "date": "2035 (planned)",
+     "needs": [
+      "ilrs-1"
+     ],
+     "what": "Astronomy and observation of Earth.",
+     "proves": "The basic station is complete.",
+     "uses": [],
+     "source": "wiki-ilrs"
+    }
+   ],
+   "sources": [
+    "wiki-ilrs",
+    "wiki-change-7",
+    "wiki-change-8"
+   ]
+  },
+  {
+   "id": "starship-development",
+   "kind": "programme",
+   "tier": "A",
+   "name": "Starship development",
+   "owner": "spacex",
+   "country": "United States",
+   "status": "flown",
+   "summary": "SpaceX develops Starship by flying it often, losing vehicles and changing the design. The aim is a rocket whose two parts both return and fly again, that can be refilled in orbit and can land on the Moon and Mars.",
+   "now": "Sixteen flights have been made, eleven successful. On 22 December 2026 both parts of the same flight had been caught for the first time. Not yet done: flying a third-version booster twice, launching from Florida, passing propellant between two ships.",
+   "confirmed": "2026-12",
+   "links": [
+    "artemis",
+    "starship-hls"
+   ],
+   "steps": [
+    {
+     "id": "flight-1",
+     "name": "Flight 1",
+     "state": "done",
+     "date": "2023-04-20",
+     "needs": [],
+     "what": "First launch of ship and booster together. Several engines stopped; the vehicle was lost and the pad badly damaged.",
+     "proves": "The whole rocket can leave the pad; the pad needed a water system.",
+     "uses": [],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "flight-2",
+     "name": "Flight 2",
+     "state": "done",
+     "date": "2023-11-18",
+     "needs": [
+      "flight-1"
+     ],
+     "what": "First separation in which the ship lights its engines while still attached (hot staging). Both parts were lost afterwards.",
+     "proves": "All 33 engines run to the end; hot staging works.",
+     "uses": [],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "flight-3",
+     "name": "Flight 3",
+     "state": "done",
+     "date": "2024-03-14",
+     "needs": [
+      "flight-2"
+     ],
+     "what": "Reached the planned speed and moved propellant between two tanks inside the ship.",
+     "proves": "Very cold propellant can be moved in weightlessness inside one vehicle.",
+     "uses": [],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "flight-4",
+     "name": "Flight 4",
+     "state": "done",
+     "date": "2024-06-06",
+     "needs": [
+      "flight-3"
+     ],
+     "what": "Ship and booster both came down softly on the water.",
+     "proves": "The ship survives re-entry and can land under control.",
+     "uses": [],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "flight-5",
+     "name": "Flight 5",
+     "state": "done",
+     "date": "2024-10-13",
+     "needs": [
+      "flight-4"
+     ],
+     "what": "The booster was caught by the arms of the launch tower for the first time.",
+     "proves": "A booster can return to the pad without legs.",
+     "uses": [],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "flight-6",
+     "name": "Flight 6",
+     "state": "done",
+     "date": "2024-11-19",
+     "needs": [
+      "flight-5"
+     ],
+     "what": "An engine was relit in space.",
+     "proves": "The ship can leave orbit in a controlled way.",
+     "uses": [],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "flight-9",
+     "name": "Flight 9",
+     "state": "done",
+     "date": "2025-05-27",
+     "needs": [
+      "flight-6"
+     ],
+     "what": "First flight with a booster that had flown before. The ship was lost, as on Flights 7 and 8 earlier in 2025.",
+     "proves": "A booster can fly twice. The second version of the ship was not yet reliable.",
+     "uses": [],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "flight-11",
+     "name": "Flight 11",
+     "state": "done",
+     "date": "2025-10-13",
+     "needs": [
+      "flight-9"
+     ],
+     "what": "Second success in a row and last flight of the second version.",
+     "proves": "The faults of the second version were cured.",
+     "uses": [],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "flight-12",
+     "name": "Flight 12: third version",
+     "state": "done",
+     "date": "2026-05-22",
+     "needs": [
+      "flight-11"
+     ],
+     "what": "First flight of the third version and of the second pad at Starbase. The booster was lost while landing.",
+     "proves": "The version on which refilling and the Moon lander depend can fly.",
+     "uses": [
+      "starship-v3",
+      "raptor-3"
+     ],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "flight-14",
+     "name": "Flight 14: first orbit",
+     "state": "done",
+     "date": "2026-09-28",
+     "needs": [
+      "flight-12"
+     ],
+     "what": "Entered orbit at about 275 km and released 26 Starlink satellites. The flight was shortened to just under two orbits.",
+     "proves": "The ship reaches orbit with a real payload and returns.",
+     "uses": [
+      "starship-v3"
+     ],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "flight-15",
+     "name": "Flight 15: ship caught",
+     "state": "done",
+     "date": "2026-11-13",
+     "needs": [
+      "flight-14"
+     ],
+     "what": "After 15 orbits the ship was caught by the tower, 22 and a half hours after launch.",
+     "proves": "An upper stage can come back from orbit to its pad.",
+     "uses": [
+      "starship-v3"
+     ],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "flight-16",
+     "name": "Flight 16: both parts caught",
+     "state": "done",
+     "date": "2026-12-21",
+     "needs": [
+      "flight-15"
+     ],
+     "what": "Booster 23 was caught after launch and Ship 43 after 15 orbits. First complete recovery of an orbital rocket.",
+     "proves": "Both parts of the rocket can be used again.",
+     "uses": [
+      "starship-v3"
+     ],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "first-cape-flight",
+     "name": "Flight 17: first launch from Florida",
+     "state": "next",
+     "date": "2027-01 (planned)",
+     "needs": [
+      "flight-16"
+     ],
+     "what": "Booster 24 and Ship 44 from pad 39A.",
+     "proves": "A second launch place, needed for frequent tanker flights.",
+     "uses": [
+      "starship-v3"
+     ],
+     "source": "wiki-starship-launches"
+    },
+    {
+     "id": "booster-reuse",
+     "name": "Third-version booster flies again",
+     "state": "next",
+     "date": "2027 early (planned)",
+     "needs": [
+      "flight-16"
+     ],
+     "what": "NASA’s chart placed it at the end of 2026; it had not happened by 22 December 2026.",
+     "proves": "Quick reuse, on which the number of tanker flights depends.",
+     "uses": [
+      "starship-v3",
+      "raptor-3"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "long-duration",
+     "name": "Long flight in orbit",
+     "state": "next",
+     "date": "2027 early (planned)",
+     "needs": [
+      "flight-16"
+     ],
+     "what": "A ship stays in orbit much longer than a day.",
+     "proves": "Power, temperature and propellant can be held while waiting.",
+     "uses": [
+      "starship-v3"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "propellant-transfer",
+     "name": "Propellant passed from ship to ship",
+     "state": "planned",
+     "date": "2027-01 to 2027-03 (planned)",
+     "needs": [
+      "flight-16",
+      "long-duration"
+     ],
+     "what": "A target ship is launched, a second three to four weeks later. They dock and propellant is pushed across.",
+     "proves": "Refilling in orbit. It decides whether Starship can go beyond Earth orbit with cargo.",
+     "uses": [
+      "starship-v3"
+     ],
+     "source": "wiki-propellant-transfer"
+    },
+    {
+     "id": "pad-lc37",
+     "name": "Second Florida launch place complete",
+     "state": "planned",
+     "date": "2027-01 to 2027-03 (planned)",
+     "needs": [],
+     "what": "Pads at Launch Complex 37, Cape Canaveral.",
+     "proves": "More launches per month.",
+     "uses": [
+      "starship-v3"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "cabin-one",
+     "name": "“Cabin One”: crew cabin built and used on the ground",
+     "state": "next",
+     "date": "2026-12 to 2027-06 (planned)",
+     "needs": [],
+     "what": "A crew compartment like the one for flight is built at Starbase, then operated, then its airlock is demonstrated.",
+     "proves": "Life support and airlock work with people before they fly.",
+     "uses": [
+      "starship-hls"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "landing-legs",
+     "name": "Landing leg demonstration",
+     "state": "planned",
+     "date": "2027-04 to 2027-06 (planned)",
+     "needs": [],
+     "what": "The legs for the Moon are tested. On Earth the ship is caught and has none.",
+     "proves": "A 52 m high lander stands safely on uneven ground.",
+     "uses": [
+      "starship-hls"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "artemis-iii-docking",
+     "name": "Docking with Orion on Artemis III",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "first-cape-flight"
+     ],
+     "what": "A Starship with a docking port in its nose is the target for Orion in Earth orbit.",
+     "proves": "Starship can be docked with by a crewed spacecraft.",
+     "uses": [
+      "starship-v3",
+      "orion"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "first-tanker",
+     "name": "First tanker flight for the Moon",
+     "state": "planned",
+     "date": "2027-07 to 2027-12 (planned)",
+     "needs": [
+      "propellant-transfer",
+      "booster-reuse"
+     ],
+     "what": "Tankers begin to fill the depot for the uncrewed landing.",
+     "proves": "Launches in quick succession. SpaceX aims at one tanker every six days.",
+     "uses": [
+      "starship-v3",
+      "starship-hls"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "uncrewed-moon-landing",
+     "name": "Uncrewed landing on the Moon",
+     "state": "planned",
+     "date": "2027-10 to 2028-03 (planned)",
+     "needs": [
+      "first-tanker",
+      "landing-legs"
+     ],
+     "what": "A Starship lander lands and lifts off again without crew.",
+     "proves": "The complete lander on the Moon.",
+     "uses": [
+      "starship-hls"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "crewed-moon-landing",
+     "name": "Crewed landing on the Moon",
+     "state": "planned",
+     "date": "2028 (planned)",
+     "needs": [
+      "uncrewed-moon-landing",
+      "cabin-one",
+      "artemis-iii-docking"
+     ],
+     "what": "With Artemis IV or V, if NASA chooses Starship for it.",
+     "proves": "People can use the lander.",
+     "uses": [
+      "starship-hls",
+      "orion"
+     ],
+     "source": "nasa-lander-acceleration"
+    },
+    {
+     "id": "mars-landing",
+     "name": "Uncrewed landing on Mars",
+     "state": "planned",
+     "date": "2028 at the earliest; 2031 to 2032 predicted",
+     "needs": [
+      "propellant-transfer"
+     ],
+     "what": "SpaceX writes that cargo flights start no earlier than 2028. In December 2026 Elon Musk predicted a first uncrewed landing within five or six years.",
+     "proves": "The heat shield and landing work in the thin air of Mars.",
+     "uses": [
+      "starship-v3"
+     ],
+     "source": "marsprogress"
+    }
+   ],
+   "sources": [
+    "wiki-starship-launches",
+    "nasa-hls-iac-2026",
+    "wiki-propellant-transfer",
+    "nasa-lander-acceleration",
+    "marsprogress"
+   ]
+  },
+  {
+   "id": "blue-moon-development",
+   "kind": "programme",
+   "tier": "A",
+   "name": "Blue Moon development",
+   "owner": "blue-origin",
+   "country": "United States",
+   "status": "development",
+   "summary": "Blue Origin's two lunar landers: Mark 1 for cargo and Mark 2 for crews, both with hydrogen engines and both launched on New Glenn. What Mark 1 proves is used in Mark 2.",
+   "now": "The first Mark 1, “Endurance”, passed its vacuum chamber test and waits for a rocket. New Glenn has not flown since its failure on 19 April 2026; another one exploded on the pad on 28 May 2026. The next flight is planned for January 2027.",
+   "confirmed": "2026-12",
+   "links": [
+    "artemis",
+    "moon-base"
+   ],
+   "steps": [
+    {
+     "id": "ng-first-flight",
+     "name": "New Glenn reaches orbit",
+     "state": "done",
+     "date": "2025-01-16",
+     "needs": [],
+     "what": "First flight; the second stage reached orbit, the first stage was lost.",
+     "proves": "The rocket can carry the landers.",
+     "uses": [
+      "new-glenn",
+      "be-4",
+      "be-3u"
+     ],
+     "source": "wiki-ng-launches"
+    },
+    {
+     "id": "ng-booster-landing",
+     "name": "New Glenn first stage lands on a ship",
+     "state": "done",
+     "date": "2025-11-13",
+     "needs": [
+      "ng-first-flight"
+     ],
+     "what": "Second flight; it also sent the ESCAPADE probes on their way to Mars.",
+     "proves": "The first stage can be recovered.",
+     "uses": [
+      "new-glenn",
+      "escapade"
+     ],
+     "source": "wiki-ng-launches"
+    },
+    {
+     "id": "mk1-vacuum",
+     "name": "Mark 1 passes the vacuum chamber",
+     "state": "done",
+     "date": "2026-05-04",
+     "needs": [],
+     "what": "The lander was tested in Chamber A at Johnson Space Center in vacuum, heat and cold. NASA reported completion on 4 May 2026.",
+     "proves": "Structure and temperature control work in conditions like those of flight.",
+     "uses": [
+      "blue-moon-mk1"
+     ],
+     "source": "nasa-blue-moon-vacuum"
+    },
+    {
+     "id": "ng-failure",
+     "name": "New Glenn failure and pad explosion",
+     "state": "done",
+     "date": "2026-05-28",
+     "needs": [
+      "ng-booster-landing"
+     ],
+     "what": "The third flight failed on 19 April 2026. On 28 May 2026 a rocket exploded during a test firing and damaged the pad.",
+     "proves": "A setback. Every Blue Moon date depends on this one rocket.",
+     "uses": [
+      "new-glenn"
+     ],
+     "source": "wiki-ng-launches"
+    },
+    {
+     "id": "ng-return",
+     "name": "New Glenn flies again",
+     "state": "next",
+     "date": "2027-01 (planned)",
+     "needs": [
+      "ng-failure"
+     ],
+     "what": "Return to flight from the rebuilt pad.",
+     "proves": "The cause has been removed.",
+     "uses": [
+      "new-glenn"
+     ],
+     "source": "wiki-ng-launches"
+    },
+    {
+     "id": "mk1-landing-1",
+     "name": "Mark 1 lands on the Moon",
+     "state": "planned",
+     "date": "2027-01 to 2027-03 (planned, not before)",
+     "needs": [
+      "ng-return",
+      "mk1-vacuum"
+     ],
+     "what": "“Endurance” flies to the ridge beside Shackleton crater. Aim: landing within 100 m of the chosen point.",
+     "proves": "BE-7 engine, storage of hydrogen, precise landing.",
+     "uses": [
+      "blue-moon-mk1",
+      "new-glenn",
+      "be-7"
+     ],
+     "source": "wiki-bm-pathfinder"
+    },
+    {
+     "id": "be7-qualification",
+     "name": "BE-7 engine qualified for crews",
+     "state": "next",
+     "date": "2027-04 to 2027-06 (planned)",
+     "needs": [],
+     "what": "Test firings to the end of the qualification programme.",
+     "proves": "The engine that must bring a crew back from the Moon is reliable.",
+     "uses": [
+      "be-7"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "mission-review-2028",
+     "name": "Design review of the 2028 landing",
+     "state": "next",
+     "date": "2026-12 to 2027-03 (planned)",
+     "needs": [],
+     "what": "Critical Design Review of the first crewed landing mission.",
+     "proves": "The design is complete enough to build.",
+     "uses": [
+      "blue-moon-mk2"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "article-build",
+     "name": "Test craft for Artemis III built",
+     "state": "next",
+     "date": "2027-01 to 2027-06 (planned)",
+     "needs": [],
+     "what": "Weld, pressure proof, communications, assembly and test, final software, enclosure in the rocket nose.",
+     "proves": "Crew cabin and life support exist as flight hardware.",
+     "uses": [
+      "blue-moon-mk2"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "artemis-iii-docking",
+     "name": "Orion docks and its crew enter",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "article-build",
+      "ng-return"
+     ],
+     "what": "Two days of work inside the test craft in Earth orbit.",
+     "proves": "The cabin supports people.",
+     "uses": [
+      "blue-moon-mk2",
+      "orion"
+     ],
+     "source": "nasa-artemis-iii-lander-test"
+    },
+    {
+     "id": "mk1-landing-2",
+     "name": "Mark 1 brings VIPER",
+     "state": "planned",
+     "date": "2027-10 to 2027-12 (planned)",
+     "needs": [
+      "mk1-landing-1"
+     ],
+     "what": "Second Mark 1 landing with NASA’s ice-searching rover.",
+     "proves": "A second precise landing, with a rover driving off.",
+     "uses": [
+      "blue-moon-mk1",
+      "viper"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "ng-9x4",
+     "name": "Larger New Glenn flies",
+     "state": "planned",
+     "date": "2027-10 to 2027-12 (planned)",
+     "needs": [
+      "ng-return"
+     ],
+     "what": "First flight of the version with nine first-stage and four second-stage engines, from a new pad.",
+     "proves": "More payload for the crewed lander.",
+     "uses": [
+      "new-glenn"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "uncrewed-landing",
+     "name": "Mark 2 lands without crew",
+     "state": "planned",
+     "date": "2028-01 to 2028-03 (planned)",
+     "needs": [
+      "mk1-landing-1",
+      "be7-qualification",
+      "mission-review-2028"
+     ],
+     "what": "Lander and transfer stages fly the whole profile to the Moon and up again.",
+     "proves": "The complete route, required by NASA before a crew.",
+     "uses": [
+      "blue-moon-mk2",
+      "new-glenn",
+      "be-7"
+     ],
+     "source": "nasa-hls-iac-2026"
+    },
+    {
+     "id": "crewed-landing",
+     "name": "Mark 2 lands with crew",
+     "state": "planned",
+     "date": "2028 (planned)",
+     "needs": [
+      "uncrewed-landing",
+      "artemis-iii-docking"
+     ],
+     "what": "With Artemis IV or V, if NASA chooses Blue Moon for it. Three transfer stages push the lander, so that no refilling in orbit is needed.",
+     "proves": "People can use the lander.",
+     "uses": [
+      "blue-moon-mk2",
+      "orion"
+     ],
+     "source": "nasa-lander-acceleration"
+    }
+   ],
+   "sources": [
+    "wiki-blue-moon",
+    "wiki-ng-launches",
+    "nasa-hls-iac-2026",
+    "nasa-blue-moon-vacuum",
+    "wiki-bm-pathfinder",
+    "nasa-artemis-iii-lander-test",
+    "nasa-lander-acceleration"
+   ]
+  },
+  {
+   "id": "axemu-development",
+   "kind": "programme",
+   "tier": "A",
+   "name": "Moon suit AxEMU development",
+   "owner": "axiom-space",
+   "country": "United States",
+   "status": "development",
+   "summary": "Axiom Space builds the new American spacewalk suit for NASA, in a version for orbit and a version for the Moon. In 2026 NASA asked for a simpler “sortie suit” for the first landing.",
+   "now": "The Critical Design Review was closed on 13 November 2026. The first complete suit for qualification is being put together. The sortie suit (AxEMU-S1) uses parts of the same design and is meant for moonwalks of about two and a half hours instead of six.",
+   "confirmed": "2026-12",
+   "facts": [
+    "NASA auditors reported in April 2026 that, if the suits take as long as recent NASA vehicles did on average, demonstrations would not happen before 2031. They added that this is a comparison, not a forecast."
+   ],
+   "links": [
+    "artemis",
+    "axemu",
+    "xemu",
+    "a7lb"
+   ],
+   "steps": [
+    {
+     "id": "pool-tests",
+     "name": "Tests under water at NASA",
+     "state": "done",
+     "date": "2025 (done)",
+     "needs": [],
+     "what": "The suit was worn in the large pool at Johnson Space Center, balanced so that it weighs as much as on the Moon.",
+     "proves": "Reach, walking, kneeling and use of tools.",
+     "uses": [
+      "axemu"
+     ],
+     "source": "wiki-axemu"
+    },
+    {
+     "id": "critical-design-review",
+     "name": "Critical Design Review closed",
+     "state": "done",
+     "date": "2026-11-13",
+     "needs": [
+      "pool-tests"
+     ],
+     "what": "Drawings, analyses and prototype tests of every component were reviewed, and the whole suit as a system.",
+     "proves": "The design is complete and may go into production.",
+     "uses": [
+      "axemu"
+     ],
+     "source": "axiom-cdr"
+    },
+    {
+     "id": "first-suit-assembled",
+     "name": "First complete suit assembled",
+     "state": "next",
+     "date": "2027 early (planned)",
+     "needs": [
+      "critical-design-review"
+     ],
+     "what": "Pressure garment and life-support backpack are completed and joined.",
+     "proves": "The parts fit and work as one suit.",
+     "uses": [
+      "axemu"
+     ],
+     "source": "axiom-cdr"
+    },
+    {
+     "id": "vibration-test",
+     "name": "Vibration test",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "first-suit-assembled"
+     ],
+     "what": "The suit is shaken on a table as in launch and lunar landing.",
+     "proves": "It survives the ride.",
+     "uses": [
+      "axemu"
+     ],
+     "source": "aiaa-axemu-qualification"
+    },
+    {
+     "id": "vacuum-test",
+     "name": "Vacuum test with a person inside",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "first-suit-assembled"
+     ],
+     "what": "A person wears the suit in a chamber without air, with the heat and cold of the lunar south pole.",
+     "proves": "Life support and temperature control keep a person well.",
+     "uses": [
+      "axemu"
+     ],
+     "source": "aiaa-axemu-qualification"
+    },
+    {
+     "id": "life-test",
+     "name": "Life-cycle test",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "first-suit-assembled"
+     ],
+     "what": "Joints and systems are worked as often as in the whole planned life.",
+     "proves": "Nothing wears out early.",
+     "uses": [
+      "axemu"
+     ],
+     "source": "axiom-cdr"
+    },
+    {
+     "id": "lander-interfaces",
+     "name": "Fit with the landers",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [],
+     "what": "Stowage, battery charging and oxygen filling are checked in the landers; crews on Artemis III are to check them in Blue Moon.",
+     "proves": "The suit can be used and serviced inside a lander.",
+     "uses": [
+      "axemu",
+      "blue-moon-mk2",
+      "starship-hls"
+     ],
+     "source": "aiaa-axemu-qualification"
+    },
+    {
+     "id": "certification",
+     "name": "Design Certification Review",
+     "state": "planned",
+     "date": "2027 or later (planned)",
+     "needs": [
+      "vibration-test",
+      "vacuum-test",
+      "life-test"
+     ],
+     "what": "NASA records the final design and the conditions under which it may be used.",
+     "proves": "The suit may be worn in space.",
+     "uses": [
+      "axemu"
+     ],
+     "source": "nasa-oig-suits-2026"
+    },
+    {
+     "id": "station-spacewalk",
+     "name": "Spacewalk at the space station",
+     "state": "planned",
+     "date": "2027 or later (planned)",
+     "needs": [
+      "certification"
+     ],
+     "what": "Demonstration outside the International Space Station.",
+     "proves": "Work in real vacuum.",
+     "uses": [
+      "axemu",
+      "iss"
+     ],
+     "source": "axiom-cdr"
+    },
+    {
+     "id": "first-moonwalk",
+     "name": "First moonwalk",
+     "state": "planned",
+     "date": "2028 (planned)",
+     "needs": [
+      "certification",
+      "lander-interfaces"
+     ],
+     "what": "Two astronauts of Artemis IV go outside, probably in the sortie version.",
+     "proves": "Work on the Moon.",
+     "uses": [
+      "axemu"
+     ],
+     "source": "wiki-axemu"
+    }
+   ],
+   "sources": [
+    "axiom-cdr",
+    "satnews-sortie-suit",
+    "nasa-oig-suits-2026",
+    "aiaa-axemu-qualification",
+    "wiki-axemu"
+   ]
+  },
+  {
+   "id": "lunar-reactor",
+   "kind": "programme",
+   "tier": "A",
+   "name": "Lunar Reactor 1",
+   "owner": "nasa",
+   "country": "United States",
+   "status": "development",
+   "summary": "A nuclear reactor for the Moon Base giving 20 kilowatts of electricity day and night, asked for by NASA and the Department of Energy.",
+   "now": "NASA asked industry for proposals in November 2026; they were due on 21 December 2026. No company has been chosen.",
+   "confirmed": "2026-12",
+   "links": [
+    "moon-base",
+    "krusty",
+    "lunar-reactor-1"
+   ],
+   "steps": [
+    {
+     "id": "krusty",
+     "name": "KRUSTY: small space reactor run on the ground",
+     "state": "done",
+     "date": "2018-03 (done)",
+     "needs": [],
+     "what": "A uranium core with heat pipes and Stirling engines ran in a vacuum chamber in Nevada, the last test at full power for 28 hours, with failures staged on purpose.",
+     "proves": "A small reactor of this kind regulates itself and gives electricity.",
+     "uses": [
+      "krusty"
+     ],
+     "source": "nasa-krusty"
+    },
+    {
+     "id": "call-for-proposals",
+     "name": "Call for proposals",
+     "state": "done",
+     "date": "2026-11 (done)",
+     "needs": [
+      "krusty"
+     ],
+     "what": "Requirements: 20 kilowatts even after one failure, five years without maintenance, at least 14.75 days of darkness, no more than 5 rem a year at 1 km above the natural level.",
+     "proves": "What is needed is written down and open to all makers.",
+     "uses": [
+      "lunar-reactor-1"
+     ],
+     "source": "ans-lunar-reactor"
+    },
+    {
+     "id": "proposals-due",
+     "name": "Proposals handed in",
+     "state": "done",
+     "date": "2026-12-21",
+     "needs": [
+      "call-for-proposals"
+     ],
+     "what": "Closing date for companies.",
+     "proves": "Several designs can be compared.",
+     "uses": [
+      "lunar-reactor-1"
+     ],
+     "source": "nasa-lunar-reactor"
+    },
+    {
+     "id": "selection",
+     "name": "Companies chosen",
+     "state": "next",
+     "date": "2027 (expected, no date published)",
+     "needs": [
+      "proposals-due"
+     ],
+     "what": "NASA orders preliminary designs and test hardware.",
+     "proves": "At least one design is worth building.",
+     "uses": [
+      "lunar-reactor-1"
+     ],
+     "source": "ans-lunar-reactor"
+    },
+    {
+     "id": "component-radiation",
+     "name": "Parts tested under radiation",
+     "state": "planned",
+     "date": "within 18 months of selection",
+     "needs": [
+      "selection"
+     ],
+     "what": "Components are exposed to radiation like that beside the reactor.",
+     "proves": "Electronics, seals and materials last.",
+     "uses": [
+      "lunar-reactor-1"
+     ],
+     "source": "ans-lunar-reactor"
+    },
+    {
+     "id": "engineering-unit",
+     "name": "Complete test unit heated by electricity",
+     "state": "planned",
+     "date": "within 18 months of selection",
+     "needs": [
+      "selection"
+     ],
+     "what": "A full-size system without nuclear fuel: heat transport, turbine, radiator and power supply in vacuum, heat and cold.",
+     "proves": "Everything except the nuclear part works together.",
+     "uses": [
+      "lunar-reactor-1"
+     ],
+     "source": "ans-lunar-reactor"
+    },
+    {
+     "id": "sr1-data",
+     "name": "Data from the reactor of SR-1 Freedom",
+     "state": "planned",
+     "date": "2028-12 or later (planned)",
+     "needs": [],
+     "what": "NASA’s nuclear-powered Mars craft uses the same kind of turbine and fuel.",
+     "proves": "How such a reactor behaves in space.",
+     "uses": [],
+     "source": "ans-lunar-reactor"
+    },
+    {
+     "id": "zero-power-test",
+     "name": "Test at zero power",
+     "state": "planned",
+     "date": "before launch (planned)",
+     "needs": [
+      "engineering-unit",
+      "component-radiation"
+     ],
+     "what": "The fuelled reactor may be brought just to a chain reaction on Earth, without producing useful power.",
+     "proves": "The core behaves as calculated.",
+     "uses": [
+      "lunar-reactor-1"
+     ],
+     "source": "ans-lunar-reactor"
+    },
+    {
+     "id": "launch-ready",
+     "name": "Ready for launch",
+     "state": "planned",
+     "date": "2030-12 (planned)",
+     "needs": [
+      "zero-power-test"
+     ],
+     "what": "The reactor is delivered, not yet used at power.",
+     "proves": "A complete and approved system.",
+     "uses": [
+      "lunar-reactor-1"
+     ],
+     "source": "ans-lunar-reactor"
+    },
+    {
+     "id": "operation",
+     "name": "Operation on the Moon",
+     "state": "planned",
+     "date": "after 2030 (planned)",
+     "needs": [
+      "launch-ready"
+     ],
+     "what": "It is first run at power after landing, for at least five years.",
+     "proves": "Power through the lunar night.",
+     "uses": [
+      "lunar-reactor-1"
+     ],
+     "source": "ans-lunar-reactor"
+    }
+   ],
+   "sources": [
+    "ans-lunar-reactor",
+    "nasa-lunar-reactor",
+    "nasa-krusty"
+   ]
+  },
+  {
+   "id": "commercial-stations",
+   "kind": "programme",
+   "tier": "B",
+   "name": "Commercial space stations",
+   "owner": "nasa",
+   "country": "United States",
+   "status": "development",
+   "summary": "NASA wants private companies to own the stations that follow the International Space Station, and to be only one of their customers.",
+   "now": "No private station is in orbit. Haven-1 is planned for early 2027. Blue Origin withdrew with Orbital Reef in November 2026.",
+   "confirmed": "2026-12",
+   "links": [
+    "iss",
+    "haven-1",
+    "axiom-station",
+    "starlab"
+   ],
+   "steps": [
+    {
+     "id": "awards",
+     "name": "First development agreements",
+     "state": "done",
+     "date": "2021-12 (done)",
+     "needs": [],
+     "what": "NASA chose three teams; Axiom Space already had a contract for modules at the space station.",
+     "proves": "Several designs can be developed at once.",
+     "uses": [],
+     "source": "wiki-cld"
+    },
+    {
+     "id": "haven-1-hull",
+     "name": "Haven-1: integration begins",
+     "state": "done",
+     "date": "2026-01-20",
+     "needs": [],
+     "what": "Work to fit out the finished hull for launch began.",
+     "proves": "A small company can build a pressure hull.",
+     "uses": [
+      "haven-1"
+     ],
+     "source": "wiki-haven-1"
+    },
+    {
+     "id": "starlab-review",
+     "name": "Starlab: design review with NASA",
+     "state": "done",
+     "date": "2026-02 (done)",
+     "needs": [
+      "awards"
+     ],
+     "what": "Completion of the commercial Critical Design Review was announced.",
+     "proves": "The design can be built.",
+     "uses": [
+      "starlab"
+     ],
+     "source": "wiki-starlab"
+    },
+    {
+     "id": "haven-1-launch",
+     "name": "Haven-1 launched",
+     "state": "next",
+     "date": "2027-01 to 2027-03 (planned)",
+     "needs": [
+      "haven-1-hull"
+     ],
+     "what": "One module of about 14 tonnes on a Falcon 9.",
+     "proves": "A private station works in orbit.",
+     "uses": [
+      "haven-1",
+      "falcon-9"
+     ],
+     "source": "wiki-haven-1"
+    },
+    {
+     "id": "haven-1-crew",
+     "name": "First crew on Haven-1",
+     "state": "planned",
+     "date": "after launch (planned)",
+     "needs": [
+      "haven-1-launch"
+     ],
+     "what": "Four people arrive in a Crew Dragon for up to 30 days, after a period of checks from the ground.",
+     "proves": "A crew can live there, supported by the Dragon.",
+     "uses": [
+      "haven-1",
+      "crew-dragon"
+     ],
+     "source": "wiki-haven-1"
+    },
+    {
+     "id": "axiom-pptm",
+     "name": "First Axiom module",
+     "state": "planned",
+     "date": "2028 (planned)",
+     "needs": [],
+     "what": "The power and heat module is attached to the International Space Station.",
+     "proves": "Modules can be built and joined to a station.",
+     "uses": [
+      "axiom-station",
+      "iss"
+     ],
+     "source": "wiki-axiom-station"
+    },
+    {
+     "id": "axiom-hab",
+     "name": "Axiom Station flies on its own",
+     "state": "planned",
+     "date": "2029 (planned)",
+     "needs": [
+      "axiom-pptm"
+     ],
+     "what": "The first module leaves the space station and joins the dwelling module Hab-1.",
+     "proves": "An independent station.",
+     "uses": [
+      "axiom-station"
+     ],
+     "source": "wiki-axiom-station"
+    },
+    {
+     "id": "starlab-launch",
+     "name": "Starlab launched",
+     "state": "planned",
+     "date": "2029 (planned)",
+     "needs": [
+      "starlab-review"
+     ],
+     "what": "The whole station goes up on one Starship.",
+     "proves": "A large station in a single launch.",
+     "uses": [
+      "starlab",
+      "starship-v3"
+     ],
+     "source": "wiki-starlab"
+    },
+    {
+     "id": "iss-end",
+     "name": "International Space Station brought down",
+     "state": "planned",
+     "date": "early 2030s (planned)",
+     "needs": [],
+     "what": "The station is steered into the atmosphere at the end of its life.",
+     "proves": "The change to private stations is complete.",
+     "uses": [
+      "iss"
+     ],
+     "source": "wiki-cld"
+    }
+   ],
+   "sources": [
+    "wiki-cld",
+    "wiki-haven-1",
+    "wiki-axiom-station",
+    "wiki-starlab"
+   ]
+  },
+  {
+   "id": "gaganyaan-programme",
+   "kind": "programme",
+   "tier": "B",
+   "name": "Gaganyaan",
+   "owner": "isro",
+   "country": "India",
+   "status": "development",
+   "summary": "India's programme to carry its own astronauts into Earth orbit on the LVM3 rocket.",
+   "now": "Parachute drops and one escape flight have succeeded. The first uncrewed orbital flight (G1) was planned for the end of 2026 and had not flown by 24 December 2026 according to the page read.",
+   "confirmed": "2026-12",
+   "steps": [
+    {
+     "id": "pad-abort",
+     "name": "Pad abort test",
+     "state": "done",
+     "date": "2018-07-05",
+     "needs": [],
+     "what": "A test capsule was pulled off the ground by its escape motors.",
+     "proves": "Escape on the pad.",
+     "uses": [
+      "gaganyaan"
+     ],
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "id": "tv-d1",
+     "name": "Escape in flight (TV-D1)",
+     "state": "done",
+     "date": "2023-10-21",
+     "needs": [
+      "pad-abort"
+     ],
+     "what": "The capsule separated from a test rocket and came down at sea. It floated upside down.",
+     "proves": "Escape in flight. It also showed the need for a system that turns the capsule upright.",
+     "uses": [
+      "gaganyaan"
+     ],
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "id": "airdrop-1",
+     "name": "First complete airdrop",
+     "state": "done",
+     "date": "2025-08-24",
+     "needs": [],
+     "what": "A dummy capsule of 4.8 tonnes was dropped from a helicopter at 3 km.",
+     "proves": "The parachutes open in the right order.",
+     "uses": [
+      "gaganyaan"
+     ],
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "id": "airdrop-2",
+     "name": "Second complete airdrop",
+     "state": "done",
+     "date": "2026-04-10",
+     "needs": [
+      "airdrop-1"
+     ],
+     "what": "A heavier dummy of 5.7 tonnes, like the first flight capsule.",
+     "proves": "Parachutes and recovery at flight weight.",
+     "uses": [
+      "gaganyaan"
+     ],
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "id": "tv-d2",
+     "name": "Second escape flight (TV-D2)",
+     "state": "next",
+     "date": "2026-12 or later (planned)",
+     "needs": [
+      "tv-d1",
+      "airdrop-2"
+     ],
+     "what": "Escape test with seats, controls and uprighting system.",
+     "proves": "The improved system works.",
+     "uses": [
+      "gaganyaan"
+     ],
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "id": "g1",
+     "name": "Gaganyaan 1 without crew",
+     "state": "next",
+     "date": "2026-12 or later (planned)",
+     "needs": [
+      "tv-d1",
+      "airdrop-2"
+     ],
+     "what": "First orbital flight, with the robot Vyommitra.",
+     "proves": "Orbit, re-entry and recovery.",
+     "uses": [
+      "gaganyaan",
+      "lvm3"
+     ],
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "id": "g2",
+     "name": "Gaganyaan 2 and 3 without crew",
+     "state": "planned",
+     "date": "2027 (planned)",
+     "needs": [
+      "g1"
+     ],
+     "what": "Further uncrewed flights.",
+     "proves": "The result can be repeated.",
+     "uses": [
+      "gaganyaan",
+      "lvm3"
+     ],
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "id": "h1",
+     "name": "First crewed flight",
+     "state": "planned",
+     "date": "2027 to 2028 (planned)",
+     "needs": [
+      "g2",
+      "tv-d2"
+     ],
+     "what": "Indian astronauts orbit at about 400 km for up to seven days.",
+     "proves": "India can fly its own crews.",
+     "uses": [
+      "gaganyaan",
+      "lvm3"
+     ],
+     "source": "wiki-gaganyaan"
+    }
+   ],
+   "sources": [
+    "wiki-gaganyaan"
+   ]
+  },
+  {
+   "id": "mars-2028",
+   "kind": "programme",
+   "tier": "A",
+   "name": "Spacecraft for the Mars window of 2028",
+   "owner": "nasa",
+   "country": "international",
+   "status": "planned",
+   "summary": "Every spacecraft named for the next opportunity to leave for Mars, at the end of 2028 and the beginning of 2029. The opportunities come about every 26 months.",
+   "now": "Four missions have a launch vehicle or a contract: SR-1 Freedom with the SkyFall helicopters, the Mars Telecommunications Network, the European rover Rosalind Franklin and China’s sample return Tianwen-3. A Starship has no date. Already on the way from the window of 2026: Japan’s MMX and the two ESCAPADE probes.",
+   "confirmed": "2026-12",
+   "links": [
+    "china-mars",
+    "starship-development",
+    "mmx",
+    "escapade"
+   ],
+   "steps": [
+    {
+     "id": "escapade",
+     "name": "ESCAPADE leaves for Mars",
+     "state": "done",
+     "date": "2026-11 (done)",
+     "needs": [],
+     "what": "The two probes, launched on 13 November 2025, used the Earth’s gravity in November 2026 to leave for Mars. Arrival planned for September 2027.",
+     "proves": "A launch outside the usual window is possible by waiting near Earth.",
+     "uses": [
+      "escapade"
+     ],
+     "source": "wiki-escapade"
+    },
+    {
+     "id": "mmx",
+     "name": "MMX launched",
+     "state": "done",
+     "date": "2026-10-19",
+     "needs": [],
+     "what": "Japan’s probe to bring samples from the moon Phobos. Arrival at Mars planned for August 2027.",
+     "proves": "Return flight from the neighbourhood of Mars, planned for 2031.",
+     "uses": [
+      "mmx",
+      "h3-24l"
+     ],
+     "source": "wiki-mmx"
+    },
+    {
+     "id": "sr1-review",
+     "name": "SR-1 Freedom: mission design review",
+     "state": "done",
+     "date": "2026-10 (done)",
+     "needs": [],
+     "what": "NASA, the Department of Energy and industry fixed the main features: shorter boom, reactor nearer to the craft.",
+     "proves": "The concept has become a defined spacecraft.",
+     "uses": [],
+     "source": "nasa-sr1"
+    },
+    {
+     "id": "mto-award",
+     "name": "Mars Telecommunications Network ordered",
+     "state": "done",
+     "date": "2026-09-01",
+     "needs": [],
+     "what": "Blue Origin was awarded up to 700 million dollars for a relay orbiter based on Blue Ring.",
+     "proves": "A dedicated relay orbiter is under contract.",
+     "uses": [],
+     "source": "sat-today-mtn"
+    },
+    {
+     "id": "rosalind-environment",
+     "name": "Rosalind Franklin: shaking and noise tests",
+     "state": "next",
+     "date": "2026 to 2028 (under way)",
+     "needs": [],
+     "what": "Structural models of the whole spacecraft were shipped to Cannes in May 2026 for vibration and acoustic tests.",
+     "proves": "The new European landing platform withstands launch.",
+     "uses": [
+      "rosalind-franklin",
+      "rosalind-franklin-lander"
+     ],
+     "source": "wiki-rosalind"
+    },
+    {
+     "id": "sr1-build",
+     "name": "SR-1 Freedom: reactor module and craft built",
+     "state": "next",
+     "date": "2027 to 2028 (planned)",
+     "needs": [
+      "sr1-review"
+     ],
+     "what": "The craft from the cancelled Gateway station is fitted with a reactor, turbine and radiators.",
+     "proves": "A reactor of more than 20 kilowatts can be flown.",
+     "uses": [],
+     "source": "wiki-sr1"
+    },
+    {
+     "id": "tianwen-3-build",
+     "name": "Tianwen-3: prototype built",
+     "state": "next",
+     "date": "2026 to 2028 (under way)",
+     "needs": [],
+     "what": "Engineers have begun a prototype of the spacecraft; eight landing areas are on the short list.",
+     "proves": "Landing, two-metre drilling and launch from Mars can be tested on Earth.",
+     "uses": [],
+     "source": "casad-tianwen-3"
+    },
+    {
+     "id": "mto-build",
+     "name": "Mars telecommunications orbiter built",
+     "state": "next",
+     "date": "2026 to 2028 (under way)",
+     "needs": [
+      "mto-award"
+     ],
+     "what": "The orbiter is in production in Huntsville, Alabama.",
+     "proves": "A craft made to carry loads in Earth orbit can be used at Mars.",
+     "uses": [],
+     "source": "sat-today-mtn"
+    },
+    {
+     "id": "mto-delivery",
+     "name": "Mars telecommunications orbiter delivered",
+     "state": "planned",
+     "date": "2028-12-31 at the latest (planned)",
+     "needs": [
+      "mto-build"
+     ],
+     "what": "The orbiter is handed to NASA and launched.",
+     "proves": "Almost continuous contact with Mars.",
+     "uses": [
+      "new-glenn"
+     ],
+     "source": "sat-today-mtn"
+    },
+    {
+     "id": "rosalind-launch",
+     "name": "Rosalind Franklin launched",
+     "state": "planned",
+     "date": "2028 late (planned)",
+     "needs": [
+      "rosalind-environment"
+     ],
+     "what": "On a Falcon Heavy from pad 39A.",
+     "proves": "The rover, once planned for the early 2020s, is on its way.",
+     "uses": [
+      "rosalind-franklin",
+      "rosalind-franklin-lander",
+      "falcon-heavy"
+     ],
+     "source": "wiki-rosalind"
+    },
+    {
+     "id": "sr1-launch",
+     "name": "SR-1 Freedom launched with SkyFall",
+     "state": "planned",
+     "date": "2028-12 (planned)",
+     "needs": [
+      "sr1-build"
+     ],
+     "what": "The first spacecraft with a fission reactor to leave Earth orbit carries a capsule with three helicopters.",
+     "proves": "Electric propulsion fed by a reactor.",
+     "uses": [
+      "skyfall"
+     ],
+     "source": "nasa-sr1"
+    },
+    {
+     "id": "tianwen-3-launch",
+     "name": "Tianwen-3: two launches",
+     "state": "planned",
+     "date": "2028 to 2029-01 (planned)",
+     "needs": [
+      "tianwen-3-build"
+     ],
+     "what": "Two Long March 5 rockets, one for lander and ascent rocket, one for orbiter and return craft.",
+     "proves": "Two craft for one mission leave in one window.",
+     "uses": [
+      "long-march-5"
+     ],
+     "source": "wiki-tianwen-3"
+    },
+    {
+     "id": "starship-mars",
+     "name": "Starship to Mars without crew",
+     "state": "planned",
+     "date": "no date (not before 2028)",
+     "needs": [],
+     "what": "SpaceX has not named a launch date in this window. Refilling in orbit has to work first; see Starship development.",
+     "proves": "Landing of a large vehicle on Mars.",
+     "uses": [
+      "starship-v3"
+     ],
+     "source": "marsprogress"
+    },
+    {
+     "id": "relay-operating",
+     "name": "Relay network in operation",
+     "state": "planned",
+     "date": "2030 (planned)",
+     "needs": [
+      "mto-delivery"
+     ],
+     "what": "The orbiter carries data and navigation signals for craft on Mars.",
+     "proves": "Nearly continuous contact between Mars and Earth.",
+     "uses": [],
+     "source": "sat-today-mtn"
+    },
+    {
+     "id": "rosalind-landing",
+     "name": "Rosalind Franklin lands",
+     "state": "planned",
+     "date": "2030 (planned)",
+     "needs": [
+      "rosalind-launch"
+     ],
+     "what": "Parachutes and American braking engines set the platform down; the rover drives off a ramp and drills to two metres.",
+     "proves": "Europe can land on Mars; samples from below the reach of radiation.",
+     "uses": [
+      "rosalind-franklin",
+      "rosalind-franklin-lander"
+     ],
+     "source": "wiki-rosalind"
+    },
+    {
+     "id": "skyfall-landing",
+     "name": "SkyFall helicopters released",
+     "state": "planned",
+     "date": "2030 autumn (planned)",
+     "needs": [
+      "sr1-launch"
+     ],
+     "what": "After a first pass in 2029 the capsule enters the atmosphere on the second approach and lets the helicopters go in flight.",
+     "proves": "Landing without a landing platform; search for buried ice.",
+     "uses": [
+      "skyfall"
+     ],
+     "source": "nasa-skyfall"
+    },
+    {
+     "id": "tianwen-3-return",
+     "name": "Tianwen-3 samples on Earth",
+     "state": "planned",
+     "date": "2031 (planned)",
+     "needs": [
+      "tianwen-3-launch"
+     ],
+     "what": "At least 500 g of soil, some from two metres deep, are launched from Mars, handed over in orbit and brought home.",
+     "proves": "First return from the surface of Mars.",
+     "uses": [],
+     "source": "gov-cn-tianwen-3"
+    }
+   ],
+   "sources": [
+    "marsprogress",
+    "nasa-sr1",
+    "sat-today-mtn",
+    "wiki-rosalind",
+    "wiki-tianwen-3",
+    "wiki-escapade",
+    "wiki-mmx",
+    "wiki-sr1",
+    "casad-tianwen-3",
+    "nasa-skyfall",
+    "gov-cn-tianwen-3"
+   ]
+  },
+  {
+   "id": "china-mars",
+   "kind": "programme",
+   "tier": "A",
+   "name": "Chinese planetary exploration",
+   "owner": "cnsa",
+   "country": "China",
+   "status": "operating",
+   "summary": "The Tianwen missions: first Mars with orbiter, lander and rover, then an asteroid, then samples from Mars.",
+   "now": "Tianwen-1 has been in orbit of Mars since 2021. Tianwen-2 took its first samples from the asteroid Kamoʻoalewa on 5 December 2026. A prototype of Tianwen-3 is being built.",
+   "confirmed": "2026-12",
+   "links": [
+    "mars-2028",
+    "tianwen-1",
+    "zhurong"
+   ],
+   "steps": [
+    {
+     "id": "tianwen-1-launch",
+     "name": "Tianwen-1 launched",
+     "state": "done",
+     "date": "2020-07-23",
+     "needs": [],
+     "what": "Orbiter, lander and the rover Zhurong left on a Long March 5.",
+     "proves": "China can reach Mars.",
+     "uses": [
+      "tianwen-1",
+      "long-march-5"
+     ],
+     "source": "wiki-tianwen-1"
+    },
+    {
+     "id": "tianwen-1-orbit",
+     "name": "Tianwen-1 enters orbit",
+     "state": "done",
+     "date": "2021-02-10",
+     "needs": [
+      "tianwen-1-launch"
+     ],
+     "what": "For three months the landing area was photographed.",
+     "proves": "Braking into orbit; choice of a safe place.",
+     "uses": [
+      "tianwen-1"
+     ],
+     "source": "wiki-tianwen-1"
+    },
+    {
+     "id": "zhurong-landing",
+     "name": "Zhurong lands",
+     "state": "done",
+     "date": "2021-05-14",
+     "needs": [
+      "tianwen-1-orbit"
+     ],
+     "what": "Landing in Utopia Planitia about nine minutes after entering the atmosphere.",
+     "proves": "Entry, parachute and braking engines on Mars at the first attempt.",
+     "uses": [
+      "tianwen-1-lander",
+      "zhurong"
+     ],
+     "source": "wiki-tianwen-1"
+    },
+    {
+     "id": "tianwen-2-launch",
+     "name": "Tianwen-2 launched",
+     "state": "done",
+     "date": "2025-05-28",
+     "needs": [],
+     "what": "Probe to the small asteroid Kamoʻoalewa, on a Long March 3B.",
+     "proves": "Long flights with electric engines.",
+     "uses": [],
+     "source": "wiki-tianwen-2"
+    },
+    {
+     "id": "tianwen-2-sample",
+     "name": "Tianwen-2 takes samples",
+     "state": "done",
+     "date": "2026-12-05",
+     "needs": [
+      "tianwen-2-launch"
+     ],
+     "what": "First samples from the asteroid, reached on 4 July 2026.",
+     "proves": "Collecting material almost without gravity.",
+     "uses": [],
+     "source": "wiki-tianwen-2"
+    },
+    {
+     "id": "tianwen-2-return",
+     "name": "Tianwen-2 capsule returns",
+     "state": "next",
+     "date": "2027 (planned)",
+     "needs": [
+      "tianwen-2-sample"
+     ],
+     "what": "The capsule is dropped during a pass by Earth; the probe flies on to a comet.",
+     "proves": "Return of samples from beyond the Moon.",
+     "uses": [],
+     "source": "wiki-tianwen-2"
+    },
+    {
+     "id": "tianwen-3-prototype",
+     "name": "Tianwen-3 prototype and laboratory",
+     "state": "next",
+     "date": "2026 to 2028 (under way)",
+     "needs": [
+      "zhurong-landing"
+     ],
+     "what": "Prototype of lander, ascent rocket, service craft, orbiter and return capsule, and a sealed laboratory for the samples.",
+     "proves": "The parts work, and Earth and Mars are protected from each other’s contamination.",
+     "uses": [],
+     "source": "casad-tianwen-3"
+    },
+    {
+     "id": "tianwen-3-launch",
+     "name": "Tianwen-3 launched on two rockets",
+     "state": "planned",
+     "date": "2028 to 2029-01 (planned)",
+     "needs": [
+      "tianwen-3-prototype"
+     ],
+     "what": "Lander with ascent rocket, and orbiter with return craft.",
+     "proves": "Two craft leave for one mission.",
+     "uses": [
+      "long-march-5"
+     ],
+     "source": "wiki-tianwen-3"
+    },
+    {
+     "id": "tianwen-3-landing",
+     "name": "Tianwen-3 lands and drills",
+     "state": "planned",
+     "date": "2029 (estimate from a flight of seven to eight months)",
+     "needs": [
+      "tianwen-3-launch"
+     ],
+     "what": "Scooping, drilling to two metres, and a small aircraft that fetches samples from some hundred metres around.",
+     "proves": "Samples from below the reach of radiation.",
+     "uses": [],
+     "source": "gov-cn-tianwen-3"
+    },
+    {
+     "id": "tianwen-3-ascent",
+     "name": "Launch from Mars and docking",
+     "state": "planned",
+     "date": "2030 (estimate from about one year at Mars)",
+     "needs": [
+      "tianwen-3-landing"
+     ],
+     "what": "The ascent rocket carries the samples to the orbiter.",
+     "proves": "Nobody has launched anything from Mars to orbit.",
+     "uses": [],
+     "source": "gov-cn-tianwen-3"
+    },
+    {
+     "id": "tianwen-3-return",
+     "name": "Samples on Earth",
+     "state": "planned",
+     "date": "2031 (planned)",
+     "needs": [
+      "tianwen-3-ascent"
+     ],
+     "what": "A capsule lands with at least 500 g.",
+     "proves": "The complete way to Mars and back.",
+     "uses": [],
+     "source": "gov-cn-tianwen-3"
+    }
+   ],
+   "sources": [
+    "wiki-tianwen-1",
+    "wiki-tianwen-2",
+    "wiki-tianwen-3",
+    "casad-tianwen-3",
+    "gov-cn-tianwen-3"
+   ]
+  },
+  {
+   "id": "commercial-crew",
+   "kind": "programme",
+   "tier": "A",
+   "name": "Commercial Crew: how Crew Dragon was proved",
+   "owner": "nasa",
+   "country": "United States",
+   "status": "ended",
+   "summary": "The tests by which a private spacecraft was allowed to carry NASA astronauts. The development of Crew Dragon ended with its approval in November 2020; it has flown crews regularly since. NASA demanded four demonstrations: escape from the pad, uncrewed flight, escape in flight, crewed flight.",
+   "now": "Crew Dragon carries crews to the International Space Station; Crew-13 is there. Boeing’s Starliner has not been approved. Its next flight, without crew, is planned for no earlier than 19 January 2027.",
+   "confirmed": "2026-12",
+   "facts": [
+    "Status “ended” refers to the development of Crew Dragon. The programme itself still flies crews."
+   ],
+   "links": [
+    "crew-dragon",
+    "starliner",
+    "falcon-9",
+    "iss",
+    "apollo"
+   ],
+   "steps": [
+    {
+     "id": "contract",
+     "name": "Contracts signed",
+     "state": "done",
+     "date": "2014 (done)",
+     "needs": [],
+     "what": "NASA gave fixed-price contracts to Boeing (4.2 billion dollars) and SpaceX (2.6 billion dollars).",
+     "proves": "Two independent designs, so that one failure does not stop the work.",
+     "uses": [
+      "crew-dragon",
+      "starliner"
+     ],
+     "source": "wiki-commercial-crew"
+    },
+    {
+     "id": "pad-abort",
+     "name": "Pad abort",
+     "state": "done",
+     "date": "2015-05-06",
+     "needs": [],
+     "what": "A test capsule with a dummy aboard was pulled off the ground by its eight SuperDraco engines, rose to about 1,187 m and came down in the sea after 99 seconds.",
+     "proves": "A crew can escape from the pad. One engine gave slightly less thrust than expected.",
+     "uses": [
+      "crew-dragon"
+     ],
+     "source": "wiki-pad-abort"
+    },
+    {
+     "id": "demo-1",
+     "name": "Demo-1: to the station without crew",
+     "state": "done",
+     "date": "2019-03-02",
+     "needs": [
+      "contract"
+     ],
+     "what": "The capsule docked by itself on 3 March and splashed down on 8 March 2019.",
+     "proves": "The whole flight works without a person aboard.",
+     "uses": [
+      "crew-dragon",
+      "falcon-9",
+      "iss"
+     ],
+     "source": "wiki-crew-demo-1"
+    },
+    {
+     "id": "capsule-explosion",
+     "name": "The returned capsule explodes on a test stand",
+     "state": "done",
+     "date": "2019-04-20",
+     "needs": [
+      "demo-1"
+     ],
+     "what": "While the escape engines were being prepared for firing, propellant that had leaked into a helium line destroyed a valve and then the capsule.",
+     "proves": "Why ground tests are made after flights too: the fault was found with nobody aboard.",
+     "uses": [
+      "crew-dragon"
+     ],
+     "source": "wiki-dragon-2"
+    },
+    {
+     "id": "in-flight-abort",
+     "name": "Escape in flight",
+     "state": "done",
+     "date": "2020-01-19",
+     "needs": [
+      "pad-abort",
+      "capsule-explosion"
+     ],
+     "what": "A capsule left its rocket at the greatest air load; the rocket was lost, as planned for. The new parachutes were used.",
+     "proves": "Escape while climbing, and the repaired engine system.",
+     "uses": [
+      "crew-dragon",
+      "falcon-9"
+     ],
+     "source": "wiki-in-flight-abort"
+    },
+    {
+     "id": "demo-2",
+     "name": "Demo-2: first crew",
+     "state": "done",
+     "date": "2020-05-30",
+     "needs": [
+      "demo-1",
+      "in-flight-abort"
+     ],
+     "what": "Doug Hurley and Bob Behnken flew to the station and returned on 2 August 2020.",
+     "proves": "People can fly, steer and live in the spacecraft.",
+     "uses": [
+      "crew-dragon",
+      "falcon-9",
+      "iss"
+     ],
+     "source": "wiki-crew-demo-2"
+    },
+    {
+     "id": "certification",
+     "name": "NASA approves Crew Dragon",
+     "state": "done",
+     "date": "2020-11-10",
+     "needs": [
+      "demo-2"
+     ],
+     "what": "NASA certified spacecraft and rocket for regular crew flights.",
+     "proves": "All requirements were shown to be met.",
+     "uses": [
+      "crew-dragon",
+      "falcon-9"
+     ],
+     "source": "wiki-crew-1"
+    },
+    {
+     "id": "crew-1",
+     "name": "Crew-1: first regular flight",
+     "state": "done",
+     "date": "2020-11-16",
+     "needs": [
+      "certification"
+     ],
+     "what": "Four astronauts for a stay of 167 days.",
+     "proves": "Regular service.",
+     "uses": [
+      "crew-dragon",
+      "falcon-9",
+      "iss"
+     ],
+     "source": "wiki-crew-1"
+    },
+    {
+     "id": "starliner-oft-1",
+     "name": "Starliner: first flight without crew",
+     "state": "done",
+     "date": "2019-12 (done)",
+     "needs": [
+      "contract"
+     ],
+     "what": "Software faults prevented docking and shortened the flight.",
+     "proves": "The same ladder with a different result: the step had to be repeated.",
+     "uses": [
+      "starliner",
+      "atlas-v-n22"
+     ],
+     "source": "wiki-commercial-crew"
+    },
+    {
+     "id": "starliner-crew-test",
+     "name": "Starliner: crewed test flight",
+     "state": "done",
+     "date": "2024-06-05",
+     "needs": [
+      "starliner-oft-1"
+     ],
+     "what": "Helium leaked and thrusters failed on the way to the station. The capsule returned empty; its crew came home in a Dragon.",
+     "proves": "A crewed test may show that a craft is not ready. NASA did not approve it.",
+     "uses": [
+      "starliner",
+      "atlas-v-n22",
+      "iss"
+     ],
+     "source": "wiki-commercial-crew"
+    },
+    {
+     "id": "starliner-1",
+     "name": "Starliner-1: without crew again",
+     "state": "next",
+     "date": "2027-01-19 (planned, not before)",
+     "needs": [
+      "starliner-crew-test"
+     ],
+     "what": "A cargo flight that tests changes to the thrusters.",
+     "proves": "Whether the thruster faults are cured.",
+     "uses": [
+      "starliner",
+      "atlas-v-n22",
+      "iss"
+     ],
+     "source": "wiki-starliner"
+    }
+   ],
+   "sources": [
+    "wiki-commercial-crew",
+    "wiki-dragon-2",
+    "wiki-starliner",
+    "wiki-pad-abort",
+    "wiki-crew-demo-1",
+    "wiki-in-flight-abort",
+    "wiki-crew-demo-2",
+    "wiki-crew-1"
+   ]
+  },
+  {
+   "id": "apollo",
+   "kind": "programme",
+   "tier": "A",
+   "name": "Apollo: the way to the first landing",
+   "owner": "nasa",
+   "country": "United States",
+   "status": "ended",
+   "summary": "How the first landing on the Moon was reached: escape tests, rockets and lander without crew, then crewed flights of which each added one thing. Kept here as the model of a complete ladder.",
+   "now": "Ended in December 1972 after six landings. Twelve people walked on the Moon.",
+   "confirmed": "2026-12",
+   "links": [
+    "artemis",
+    "commercial-crew",
+    "apollo-lm",
+    "a7lb"
+   ],
+   "steps": [
+    {
+     "id": "little-joe-qualification",
+     "name": "Little Joe II test rocket",
+     "state": "done",
+     "date": "1963-08-28",
+     "needs": [],
+     "what": "First flight of the small rocket built only to test the escape system.",
+     "proves": "The testing tool itself works.",
+     "uses": [],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "pad-abort-1",
+     "name": "Pad Abort Test 1",
+     "state": "done",
+     "date": "1963-11-07",
+     "needs": [],
+     "what": "The escape tower pulled a model of the cabin off the ground.",
+     "proves": "Escape from the pad.",
+     "uses": [],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "escape-max-load",
+     "name": "Escape at the greatest air load (A-002)",
+     "state": "done",
+     "date": "1964-12-08",
+     "needs": [
+      "little-joe-qualification"
+     ],
+     "what": "A Little Joe II carried a model cabin to the condition of greatest air pressure.",
+     "proves": "Escape while climbing.",
+     "uses": [],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "escape-tumbling",
+     "name": "Escape while tumbling (A-004)",
+     "state": "done",
+     "date": "1966-01-20",
+     "needs": [
+      "escape-max-load"
+     ],
+     "what": "Last escape test, with a real cabin at greatest weight.",
+     "proves": "Escape from a rocket out of control.",
+     "uses": [],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "as-201",
+     "name": "AS-201",
+     "state": "done",
+     "date": "1966-02-26",
+     "needs": [],
+     "what": "First flight of the Saturn IB and of an Apollo spacecraft, without crew.",
+     "proves": "Heat shield at the speed of a return from low orbit; the main engine stopped early.",
+     "uses": [],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "as-203",
+     "name": "AS-203",
+     "state": "done",
+     "date": "1966-07-05",
+     "needs": [],
+     "what": "A stage of liquid hydrogen was watched in orbit by camera.",
+     "proves": "Hydrogen can be kept in place in weightlessness, so that the stage can be started again.",
+     "uses": [],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "as-202",
+     "name": "AS-202",
+     "state": "done",
+     "date": "1966-08-25",
+     "needs": [
+      "as-201"
+     ],
+     "what": "Second spacecraft flight without crew, at higher speed.",
+     "proves": "Heat shield under more heat; the main engine works.",
+     "uses": [],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "apollo-1",
+     "name": "Apollo 1 fire",
+     "state": "done",
+     "date": "1967-01-27",
+     "needs": [
+      "as-202"
+     ],
+     "what": "During a rehearsal on the pad a fire in the cabin killed Gus Grissom, Ed White and Roger Chaffee.",
+     "proves": "A closed cabin full of oxygen was deadly. The flights with crew were stopped and the spacecraft changed.",
+     "uses": [],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "apollo-4",
+     "name": "Apollo 4",
+     "state": "done",
+     "date": "1967-11-09",
+     "needs": [
+      "as-203",
+      "as-202"
+     ],
+     "what": "First Saturn V, all stages flown together without crew.",
+     "proves": "The Moon rocket, restart of its third stage, heat shield at the speed of a return from the Moon.",
+     "uses": [],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "apollo-5",
+     "name": "Apollo 5",
+     "state": "done",
+     "date": "1968-01-22",
+     "needs": [],
+     "what": "First flight of the lunar module, without crew, in Earth orbit.",
+     "proves": "Its landing and ascent engines, and breaking off a landing.",
+     "uses": [
+      "apollo-lm"
+     ],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "apollo-6",
+     "name": "Apollo 6",
+     "state": "done",
+     "date": "1968-04-04",
+     "needs": [
+      "apollo-4"
+     ],
+     "what": "Second Saturn V without crew. Strong vibration; two engines stopped and the third stage did not restart.",
+     "proves": "The faults of the rocket. After they were cured it was accepted for crews.",
+     "uses": [],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "apollo-7",
+     "name": "Apollo 7",
+     "state": "done",
+     "date": "1968-10-11",
+     "needs": [
+      "apollo-1",
+      "escape-tumbling",
+      "pad-abort-1"
+     ],
+     "what": "First crew, in the changed spacecraft, almost eleven days in Earth orbit.",
+     "proves": "The spacecraft carries people for the length of a Moon flight.",
+     "uses": [],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "apollo-8",
+     "name": "Apollo 8",
+     "state": "done",
+     "date": "1968-12-21",
+     "needs": [
+      "apollo-7",
+      "apollo-6"
+     ],
+     "what": "First people to leave Earth orbit; ten times around the Moon, without a lander, because the lander was late.",
+     "proves": "First crew on a Saturn V; navigation to the Moon and return.",
+     "uses": [],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "apollo-9",
+     "name": "Apollo 9",
+     "state": "done",
+     "date": "1969-03-03",
+     "needs": [
+      "apollo-7",
+      "apollo-5",
+      "apollo-6"
+     ],
+     "what": "First crew in the lunar module, in Earth orbit; the suit and its backpack were worn outside.",
+     "proves": "Flying the lander apart from the main craft, meeting and docking again; the moon suit in vacuum.",
+     "uses": [
+      "apollo-lm",
+      "a7lb"
+     ],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "apollo-10",
+     "name": "Apollo 10",
+     "state": "done",
+     "date": "1969-05-18",
+     "needs": [
+      "apollo-8",
+      "apollo-9"
+     ],
+     "what": "Rehearsal at the Moon. The lander went down to 15.6 km above the ground and returned.",
+     "proves": "Everything except the last descent.",
+     "uses": [
+      "apollo-lm"
+     ],
+     "source": "wiki-apollo-missions"
+    },
+    {
+     "id": "apollo-11",
+     "name": "Apollo 11",
+     "state": "done",
+     "date": "1969-07-16",
+     "needs": [
+      "apollo-10"
+     ],
+     "what": "Neil Armstrong and Buzz Aldrin landed in the Sea of Tranquility and walked outside once; Michael Collins stayed in orbit. Return on 24 July 1969.",
+     "proves": "Landing, work on the surface and return.",
+     "uses": [
+      "apollo-lm",
+      "a7lb"
+     ],
+     "source": "wiki-apollo-missions"
+    }
+   ],
+   "sources": [
+    "wiki-apollo-missions",
+    "wiki-apollo"
+   ]
+  }
+ ]
+}

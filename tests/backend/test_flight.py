@@ -115,7 +115,10 @@ def test_the_way_back_starts_where_the_moon_is(shared):
 
 
 @needs_data
-@pytest.mark.parametrize("target", ["jupiter", "uranus"])
-def test_the_outer_planets_can_be_reached_before_the_positions_run_out(shared, target):
-    j = run.journey({"origin": "earth", "target": target, "earliest_et": shared.astro.et("2026-12-24")}, shared.astro, lambda *_: None)
-    assert shared.astro.utc(j["arrive_et"])[:4] < "2050" and j["first_burn"] > 6000
+def test_from_the_standing_day_mars_and_the_moon_are_left_for_at_once(shared):
+    from cortexa.astro import frozen
+
+    start = shared.astro.et(frozen.ARRANGEMENT)
+    for target, days in (("mars", (150, 420)), ("moon", (2, 6))):
+        j = run.journey({"origin": "earth", "target": target, "earliest_et": start, "span_s": 3 * 86400.0}, shared.astro, lambda *_: None)
+        assert 0 <= j["depart_et"] - start <= 3 * 86400 and days[0] < j["flight_s"] / 86400 < days[1], target

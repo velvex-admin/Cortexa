@@ -65,6 +65,10 @@ class Paths:
         return self.root / "cache" / "tiles"
 
     @property
+    def horizons(self) -> Path:
+        return self.root / "cache" / "horizons"
+
+    @property
     def backups(self) -> Path:
         return self.root / "backups"
 

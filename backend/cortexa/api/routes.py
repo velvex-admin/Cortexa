@@ -19,6 +19,7 @@ from starlette.concurrency import run_in_threadpool
 
 from cortexa import __version__
 from cortexa.api.services import Services
+from cortexa.astro import frozen
 from cortexa.astro.bodies import BODIES
 from cortexa.core import geo
 from cortexa.core.errors import CortexaError, NoData, NotFound, Unavailable
@@ -31,7 +32,7 @@ from cortexa.registry import assets, backup, events, projects, sites
 from cortexa.simulation.stress import MATERIALS
 
 router = APIRouter()
-MAP_WORKERS = CapacityLimiter(36)  # maps wait among themselves; a slow provider never holds up the rest of the game
+MAP_WORKERS = CapacityLimiter(36)  # maps wait among themselves; a slow provider never holds up the rest
 LONG = "private, max-age=2592000, immutable"
 
 
@@ -311,34 +312,24 @@ def path(r: Request, body: str, et: float) -> Response:
     return Response(S(r).astro.path(body, et), media_type="application/octet-stream")
 
 
-@router.get("/eclipses")
-def eclipses(r: Request, et: float, kind: Literal["solar", "lunar"] = "solar", days: float = 1200) -> list[dict[str, Any]]:
-    out = S(r).astro.eclipses(et, min(days, 4000), kind)
-    return [{k: float(v) if isinstance(v, (float, np.floating)) else v for k, v in e.items()} for e in out]
+@router.get("/standing")
+def standing(r: Request) -> dict[str, Any]:
+    """The date that never changes, how the planets stand, and how long the clocks of the worlds are (D-79)."""
+    return frozen.about(S(r).astro)
 
 
-@router.get("/sunrise")
-def sunrise(r: Request, body: str, lat: float, lon: float, et: float, setting: bool = False) -> dict[str, Any]:
-    """The next time the Sun crosses a level horizon here."""
-    a, env = S(r).astro, S(r).environment
+@router.get("/clock")
+def clock(r: Request, body: str, lon: Annotated[float, Query(ge=-360, le=360)], hour: Annotated[float | None, Query(ge=0, le=24)] = None,
+          et: float | None = None) -> dict[str, float]:
+    """How far a world's clock must have run for this local solar hour at this longitude; or which hour it is at a moment."""
+    a = S(r).astro
     body_check(a, body)
-    day = env.solar_day(body)
-    edge = -math.degrees(695700e3 / a.distance_to_sun(body, et)) - (0.567 if body == "earth" else 0)
-    step = day / 48
-    t = et + 60
-    for _ in range(12):
-        times = t + np.arange(200) * step
-        up = a.sun_elevation(body, lat, lon, times) > edge
-        change = np.where((up[1:] != up[:-1]) & (up[1:] != setting))[0]
-        if len(change):
-            lo, hi = float(times[change[0]]), float(times[change[0] + 1])
-            for _ in range(30):
-                mid = (lo + hi) / 2
-                risen = a.sun_elevation(body, lat, lon, np.array([mid]))[0] > edge
-                lo, hi = (lo, mid) if risen != setting else (mid, hi)
-            return {"et": hi, "utc": a.utc(hi)}
-        t = float(times[-1])
-    raise NoData("The Sun does not cross the horizon here for a very long time.")
+    if hour is None:
+        if et is None:
+            raise CortexaError("Give an hour or a moment.")
+        return {"hour": frozen.local_hour(a, body, lon, et), "et": et}
+    elapsed = frozen.elapsed_for(a, body, lon, hour % 24)
+    return {"elapsed": elapsed, "et": frozen.moment(a, body, elapsed)}
 
 
 # -- maps -------------------------------------------------------------------------------------------
@@ -466,9 +457,11 @@ def ground(r: Request, body: str, lat: float, lon: float, span: float = 90) -> d
 
 
 @router.get("/report")
-def report(r: Request, body: str, lat: float, lon: float, et: float) -> dict[str, Any]:
+def report(r: Request, body: str, lat: Annotated[float, Query(ge=-90, le=90)], lon: Annotated[float, Query(ge=-360, le=360)],
+           et: float | None = None, night: bool = False, fine: bool = False) -> dict[str, Any]:
     s = S(r)
-    snap = s.environment.report(body, lat, lon, et).as_dict()
+    s.astro.body(body)
+    snap = s.environment.report(body, lat, lon, frozen.ground_time(s.astro, body, et, lon, night), fine=fine).as_dict()
     near = s.names.nearest(body, lat, lon)
     return {**snap, "near": near and {k: near[k] for k in ("id", "name", "kind", "distance_deg", "region")}}
 
@@ -490,7 +483,7 @@ class Name(BaseModel):
 @router.get("/holdings")
 def holdings(r: Request) -> dict[str, Any]:
     with S(r).db.begin() as tx:
-        return {**sites.holdings(tx), "places": tx.rows("site", order="claimed_at", state="held")}
+        return sites.holdings(tx)
 
 
 @router.post("/sites")
@@ -620,11 +613,12 @@ def remove(r: Request, id: str) -> dict[str, Any]:
 
 def _renewable(tx: Any) -> list[dict[str, Any]]:
     """Ready-made structures standing in an older edition of their model."""
-    return tx.sql(
+    here = {s["id"] for s in sites.held(tx)}
+    return [i for i in tx.sql(
         """SELECT i.*, a.hangar_key, v.recipe, s.body FROM installation i JOIN asset_version v ON v.id=i.version_id
            JOIN asset a ON a.id=v.asset_id JOIN site s ON s.id=i.site_id
            WHERE i.state='standing' AND s.state='held' AND a.origin='hangar'
-             AND coalesce(json_extract(v.stamp, '$.cortexa'), '')!=:now""", now=__version__)
+             AND coalesce(json_extract(v.stamp, '$.cortexa'), '')!=:now""", now=__version__) if i["site_id"] in here]
 
 
 @router.get("/renewal")
@@ -683,13 +677,14 @@ def update_structure(r: Request, id: str) -> dict[str, Any]:
 
 
 @router.get("/structures/{id}/fitness")
-def fitness(r: Request, id: str, et: float) -> list[dict[str, Any]]:
+def fitness(r: Request, id: str, et: float | None = None, night: bool = False) -> list[dict[str, Any]]:
     s = S(r)
     with s.db.begin() as tx:
         i = tx.need("installation", id)
         site_row = tx.need("site", i["site_id"])
         facts = tx.need("asset_version", i["version_id"])["properties"].get("facts", {})
-    snap = s.environment.report(site_row["body"], site_row["latitude"], site_row["longitude"], et)
+    snap = s.environment.report(site_row["body"], site_row["latitude"], site_row["longitude"],
+                                frozen.ground_time(s.astro, site_row["body"], et, site_row["longitude"], night))
     return s.environment.fitness(facts, i["slope"], snap)
 
 
@@ -906,7 +901,7 @@ class Launch(BaseModel):
     altitude_m: float | None = Field(None, gt=0, le=5e6)
     inclination_deg: float | None = Field(None, ge=0, le=180)
     mission_id: str | None = None
-    luck: bool | None = None  # may engines fail? unset: only those of the owner's own rockets
+    fault: dict[str, float] | None = None  # a failure to test: {"stage": 0, "share": 0.5}
     cargo_version_id: str | None = None
     cargo_hangar_key: str | None = None
 
@@ -923,14 +918,13 @@ def launch(r: Request, b: Launch) -> dict[str, str]:
         raise CortexaError("Choose a rocket.")
     cargo = _vehicle(s, b.cargo_hangar_key, {}, b.cargo_version_id)
     return {"job_id": s.flights.launch(site_id=b.site_id, version_id=version, et=b.et, payload_kg=b.payload_kg, altitude_m=b.altitude_m,
-                                       inclination_deg=b.inclination_deg, mission_id=b.mission_id, luck=b.luck, cargo_version_id=cargo)}
+                                       inclination_deg=b.inclination_deg, mission_id=b.mission_id, fault=b.fault, cargo_version_id=cargo)}
 
 
 class Journey(BaseModel):
     project_id: str
     origin: str
     target: str
-    earliest_et: float
     hangar_key: str | None = None
     sizes: dict[str, float] = {}
     version_id: str | None = None
@@ -941,7 +935,7 @@ class Journey(BaseModel):
 @router.post("/flights/journey")
 def journey(r: Request, b: Journey) -> dict[str, str]:
     s = S(r)
-    return {"job_id": s.flights.journey(project_id=b.project_id, origin=b.origin, target=b.target, earliest_et=b.earliest_et,
+    return {"job_id": s.flights.journey(project_id=b.project_id, origin=b.origin, target=b.target,
                                         version_id=_vehicle(s, b.hangar_key, b.sizes, b.version_id), payload_kg=b.payload_kg,
                                         mission_id=b.mission_id)}
 

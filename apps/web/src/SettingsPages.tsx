@@ -129,14 +129,14 @@ function Projects() {
           <Button small kind="quiet" onClick={() => change(p.id, { status: p.status === "archived" ? "active" : "archived" })}>{p.status === "archived" ? "Bring back" : "Put away"}</Button>
         </article>
       ))}
-      <p className="muted">A project that is put away keeps everything in it.</p>
+      <p className="muted">A project that is put away keeps everything in it. What was made with version 1 was put away when the world of December 2026 began; places on worlds that no longer exist here stay hidden.</p>
     </>
   );
 }
 
 function Sources() {
   const { data = [] } = useQuery({ queryKey: ["sources"], queryFn: () => get<Source[]>("/sources"), staleTime: Infinity });
-  const groups: Record<string, string> = { kernel: "Positions and rotation", imagery: "Pictures of the ground", terrain: "Heights", names: "Names", cover: "Coasts and ice", climate: "Weather over the years", sky: "Stars and rings" };
+  const groups: Record<string, string> = { kernel: "Positions and rotation", imagery: "Pictures of the ground", terrain: "Heights", names: "Names", cover: "Coasts and ice", climate: "Weather over the years", sky: "Stars" };
   return (
     <>
       <p>Everything here that is real comes from these. Thank you to the people who made and shared it. Cortexa is not connected with, or endorsed by, any of them.</p>
@@ -175,7 +175,7 @@ function Help() {
 export function Setup({ s }: { s: SetupState }) {
   return (
     <div className="setup">
-      <h1>Your solar system is on its way</h1>
+      <h1>Earth, the Moon and Mars are on their way</h1>
       <p>About half a gigabyte of maps, mountains and positions is being fetched from NASA, the USGS and others. This happens once. You can leave this window open and do something else.</p>
       <div className="progress"><i style={{ width: `${Math.max(1, s.share * 100)}%` }} /></div>
       <p className="muted">{Math.floor(s.share * 100)}% {s.text}</p>

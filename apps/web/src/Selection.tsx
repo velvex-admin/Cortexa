@@ -4,8 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Eye, Footprints, GitCompareArrows, Hammer, MapPin, Move, Rocket, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { attempt, beginPlacing, claim, demolish, goSite, refresh, release, rename, startBuilding, travel, visit, walk } from "./actions";
-import { type Fitness, type NamedPlace, type Report, type StructureRow, get, patch, post, query } from "./api";
-import { distance, mass, num, place, span, speed, toDate } from "./format";
+import { type Fitness, type NamedPlace, type Report, type Series, type StructureRow, get, patch, post, query } from "./api";
+import { Chart, Skyline } from "./charts";
+import { distance, mass, num, place, span, speed } from "./format";
 import { type Selection as Sel, game, useGame } from "./store";
 import { Ask, Button, IconButton, Label, Rename, Row } from "./ui";
 import { SWATCH, type WorldInfo, useFleet, useHoldings, useStructures, useWorlds } from "./worlds";
@@ -71,7 +72,6 @@ function Craft({ id }: { id: string }) {
         <Row name="Speed" label="Calculated">{speed((2 * Math.PI * ((world?.radii[0] ?? 0) + c.altitude_m)) / c.period_s)}</Row>
         {c.inclination_deg !== null ? <Row name="Tilt of the orbit">{num(c.inclination_deg, 1)}°</Row> : null}
         <Row name="Weighs">{mass(c.payload_kg)}</Row>
-        <Row name="Up since">{toDate(c.since_et).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</Row>
         <Row name="Brought by">{c.vehicle}, from {c.from}</Row>
       </dl>
       <div className="actions">
@@ -91,7 +91,7 @@ function World({ id, tab, setTab }: { id: string } & TabProps) {
   if (!w) return null;
   const parent = worlds?.find((x) => x.id === w.parent);
   const mine = held?.places.filter((s) => s.body === id) ?? [];
-  const kind = w.class === "star" ? "Our star" : w.class === "moon" ? `Moon of ${parent?.name}` : w.class === "giant" ? "Giant planet" : w.class === "dwarf" ? "Dwarf planet" : "Rocky planet";
+  const kind = w.class === "star" ? "Our star" : w.class === "moon" ? `Moon of ${parent?.name}` : "Rocky planet";
   return (
     <>
       <p className="over">{kind}</p>
@@ -149,22 +149,45 @@ function WorldSources({ w }: { w: WorldInfo }) {
       {!all.length ? <p className="muted">Its colour is drawn by eye. No map is used.</p> : null}
       <article>
         <h4>Position and rotation<Label kind="Calculated" /></h4>
-        <p>NASA JPL ephemerides read with NAIF SPICE. Known here from {w.coverage?.[0]?.slice(0, 4)} to {w.coverage?.[1]?.slice(0, 4)}.</p>
+        <p>NASA JPL ephemerides read with NAIF SPICE. The planets are held as they stand on 23 November 2028, when the journey to Mars needs the least fuel.</p>
       </article>
-      {["venus", "titan"].includes(w.id) ? <article><h4>Clouds<Label kind="Illustrative" /></h4><p>{w.name}'s clouds never open. From afar they are drawn closed; close up they lift so that the mapped ground can be seen.</p></article> : null}
-      {["earth", "mars"].includes(w.id) ? <article><h4>Colour of the sky<Label kind="Illustrative" /></h4><p>{w.id === "earth" ? "Drawn from the measured scattering of clean air, without local haze or weather." : "Shaped by eye after rover photographs. Dust changes it from day to day."}</p></article> : null}
-      {w.id === "saturn" ? <article><h4>Rings<Label kind="Real" /></h4><p>How much light each ring blocks was measured by Cassini in 2008. Their colour is drawn.</p></article> : null}
+      {["earth", "mars"].includes(w.id) ? <article><h4>Colour of the sky<Label kind="Illustrative" /></h4><p>{w.id === "earth" ? "Drawn from the measured scattering of clean air, without local haze or weather. The Sun is drawn high in the east wherever you look, so that it is always day; the night button puts it behind the Earth." : "Shaped by eye after rover photographs. Dust changes it from day to day."}</p></article> : null}
     </div>
   );
 }
 
-const useReport = (body: string, lat: number, lon: number) => {
-  const now = useGame((s) => Math.round((s.status?.time ?? 0) / 21600));
-  return useQuery({ queryKey: ["report", body, lat.toFixed(5), lon.toFixed(5), now], queryFn: () => get<Report>(`/report?${query({ body, lat, lon, et: now * 21600 })}`), enabled: now !== 0, placeholderData: (old) => (old && Math.abs(old.location.latitude - lat) < 1e-4 && Math.abs(old.location.longitude - lon) < 1e-4 ? old : undefined) });
+/** The moment for which conditions are asked: Earth has only day and night, the others follow their own clocks. */
+const useMoment = (body: string): { now: number; et: number | undefined; night: boolean } => {
+  const step = body === "moon" ? 21600 : 1800;
+  const now = useGame((s) => (!s.status ? 0 : body === "earth" ? 1 : Math.round(s.status.time / step)));
+  const night = useGame((s) => s.night) && body === "earth";
+  return { now, et: body === "earth" ? undefined : now * step, night };
 };
 
+const useReport = (body: string, lat: number, lon: number) => {
+  const { now, et, night } = useMoment(body);
+  const ask = (fine: boolean) => ({
+    queryKey: ["report", body, lat.toFixed(5), lon.toFixed(5), now, night, fine], queryFn: () => get<Report>(`/report?${query({ body, lat, lon, et, night, fine })}`),
+    placeholderData: (old: Report | undefined) => (old && Math.abs(old.location.latitude - lat) < 1e-4 && Math.abs(old.location.longitude - lon) < 1e-4 ? old : undefined),
+  });
+  // at once with the terrain on this computer, then with the finest there is
+  const quick = useQuery({ ...ask(false), enabled: now !== 0 });
+  const fine = useQuery({ ...ask(true), enabled: now !== 0 && quick.data?.location.horizon === "coarse", retry: false });
+  return { ...quick, data: fine.data ?? quick.data, refining: fine.isFetching };
+};
+
+function Drawn({ series: s, title }: { series: Series; title: string }) {
+  if (s.rise) return <Skyline rise={s.rise} sun={s.sun ?? []} earth={s.earth} />;
+  if (!s.hours || !s.courses) return null;
+  const long = s.hours.at(-1)! > 48;
+  return <Chart title={title} unit={s.unit ?? ""} x={s.hours} courses={s.courses} now={s.now} zero={false}
+    along={(v) => (long ? `after ${num(v / 24, 1)} days` : `at ${String(Math.floor(v)).padStart(2, "0")}:${String(Math.floor((v % 1) * 60)).padStart(2, "0")} local time`)}
+    times={long ? { at: [0, 120, 240, 360, 480, 600, 720], text: (v) => num(v / 24), name: "days" } : { at: [0, 6, 12, 18, 24], text: (v) => `${v}`, name: "hours, local solar time" }} />;
+}
+
 export function Quantities({ body, lat, lon, tab }: { body: string; lat: number; lon: number; tab: "details" | "sources" }) {
-  const { data, error, isPending } = useReport(body, lat, lon);
+  const { data, error, isPending, refining } = useReport(body, lat, lon);
+  const [open, setOpen] = useState<string | null>(null);
   if (error) return <p className="note bad">{error.message}</p>;
   if (isPending || !data) return <div className="loading"><span className="spin" /> Looking at the ground, the air and the sky here</div>;
   if (tab === "sources")
@@ -183,10 +206,12 @@ export function Quantities({ body, lat, lon, tab }: { body: string; lat: number;
     <dl className="facts">
       {data.quantities.map((q) => (
         <div className={`row ${q.status !== "current" ? "dim" : ""}`} key={q.key} title={q.conditions}>
-          <dt>{q.name}</dt>
+          <dt>{q.series ? <button type="button" aria-expanded={open === q.key} title="Show its course" onClick={() => setOpen(open === q.key ? null : q.key)}>{q.name}</button> : q.name}</dt>
           <dd>{q.text}<Label kind={q.label} /></dd>
+          {q.series && open === q.key ? <div className="wide"><Drawn series={q.series} title={q.name} /></div> : null}
         </div>
       ))}
+      {refining ? <p className="note"><span className="spin" /> Looking at the horizon with finer terrain</p> : null}
     </dl>
   );
 }
@@ -282,9 +307,10 @@ export function focusStructure(x: StructureRow): void {
 
 function Structure({ id, tab, setTab }: { id: string } & TabProps) {
   const { data: all } = useStructures();
-  const now = useGame((s) => Math.round((s.status?.time ?? 0) / 21600));
+  const { data: held } = useHoldings();
   const s = all?.find((x) => x.id === id);
-  const fit = useQuery({ queryKey: ["fitness", id, now, s?.east, s?.north], queryFn: () => get<Fitness[]>(`/structures/${id}/fitness?et=${now * 21600}`), enabled: !!s && now !== 0 });
+  const { now, et, night } = useMoment(held?.places.find((p) => p.id === s?.site_id)?.body ?? "earth");
+  const fit = useQuery({ queryKey: ["fitness", id, now, night, s?.east, s?.north], queryFn: () => get<Fitness[]>(`/structures/${id}/fitness?${query({ et, night })}`), enabled: !!s && now !== 0 });
   const [sure, setSure] = useState(false);
   if (!s) return <p className="muted">It is no longer standing.</p>;
   const f = s.properties.facts;

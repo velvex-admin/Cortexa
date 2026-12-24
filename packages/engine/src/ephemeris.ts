@@ -100,6 +100,8 @@ export class Window {
 /** Keeps a window around the current moment, fetching the next one before this one runs out. */
 export class Ephemeris {
   current: Window | null = null;
+  /** The last windows, so that a clock that starts again, or a flight that ends, finds its place at once. */
+  private kept: Window[] = [];
   private pending: { start: number; end: number } | null = null;
   private failedAt = Number.NEGATIVE_INFINITY; // real time of the last failure
   private down = false;
@@ -111,15 +113,31 @@ export class Ephemeris {
 
   /** The window to use at time t, or null while waiting. `rate` is simulated seconds per real second. */
   at(t: number, rate: number): Window | null {
+    const ahead = Math.max(1800, Math.abs(rate) * 25);
+    const fits = (k: Window): boolean => t >= k.start && t <= k.end && k.end - k.start <= ahead * 14;
+    if (!this.current || !fits(this.current)) this.current = this.kept.find(fits) ?? this.current;
     const w = this.current;
     const inside = w !== null && t >= w.start && t <= w.end;
-    const ahead = Math.max(1800, Math.abs(rate) * 25);
     const left = !w ? 0 : rate >= 0 ? w.end - t : t - w.start;
     // a window much longer than needed drops fast moons, so it is also replaced when time slows down
     const tooLong = w !== null && w.end - w.start > ahead * 14;
     const atEdge = w !== null && (rate >= 0 ? w.end >= this.limits[1] - 1 : w.start <= this.limits[0] + 1);
     if (!inside || (left < Math.abs(rate) * 8 && !atEdge) || tooLong) this.request(t, rate, ahead);
     return inside ? w : null;
+  }
+
+  private keep(w: Window): void {
+    this.kept = [w, ...this.kept.filter((k) => k !== w)].slice(0, 6);
+  }
+
+  /** Have the positions round a moment ready before it is shown. */
+  async ready(t: number): Promise<void> {
+    if (this.kept.some((k) => t >= k.start && t <= k.end)) return;
+    try {
+      this.keep(Window.read(await this.fetchWindow(t - 450, t + 1800)));
+    } catch {
+      // asked again, and complained about, once the moment is shown
+    }
   }
 
   private request(t: number, rate: number, ahead: number): void {
@@ -132,7 +150,7 @@ export class Ephemeris {
     this.fetchWindow(start, end)
       .then((b) => {
         if (this.pending === mine) {
-          this.current = Window.read(b);
+          this.keep(this.current = Window.read(b));
           this.pending = null;
           this.down = false;
         }
@@ -145,29 +163,5 @@ export class Ephemeris {
           this.down = true; // said once, not every three seconds
         }
       });
-  }
-}
-
-/** Simulated time: an anchor and a rate, so nothing ever accumulates error. */
-export class Clock {
-  private real = performance.now() / 1000;
-  rate = 1;
-  playing = true;
-
-  constructor(private sim: number) {}
-
-  get now(): number {
-    return this.playing ? this.sim + (performance.now() / 1000 - this.real) * this.rate : this.sim;
-  }
-
-  set(t: number): void {
-    this.sim = t;
-    this.real = performance.now() / 1000;
-  }
-
-  change(rate: number, playing: boolean): void {
-    this.set(this.now);
-    this.rate = rate;
-    this.playing = playing;
   }
 }

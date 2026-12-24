@@ -89,7 +89,7 @@ export class Fleet {
     this.near = false;
     for (const k of this.all.values()) {
       const c = k.craft;
-      const here = c.body === body && et >= c.since && c.id !== skip;
+      const here = c.body === body && c.id !== skip;
       const show = here ? (this.chosen === c.id ? 0.65 : 0.11) * smooth(radius * 14, radius * 5, range) : 0;
       if (here && show > 0.004) {
         if (k.ring.line.parent !== this.scene) this.scene.add(k.ring.line);

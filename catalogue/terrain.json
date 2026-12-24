@@ -202,6 +202,38 @@
    "landing": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm"
   },
   {
+   "id": "moon-lola-south-80",
+   "kind": "terrain",
+   "body": "moon",
+   "levels": [
+    7,
+    10
+   ],
+   "title": "LOLA south polar elevation, 80 m",
+   "attribution": "NASA/GSFC/MIT, Lunar Orbiter Laser Altimeter",
+   "source": {
+    "type": "polar",
+    "url": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/polar/img/ldem_80s_80m.img",
+    "size": 7600,
+    "pixel": 80,
+    "pole": -90,
+    "scale": 0.5,
+    "dtype": "<i2",
+    "limit": -80.5,
+    "bytes": 115520000
+   },
+   "resolution_m": 80,
+   "vertical": "metres above a 1737.4 km sphere",
+   "product_type": "measured data",
+   "retrieved": "2026-12-24",
+   "priority": 2,
+   "publisher": "NASA PDS Geosciences Node",
+   "licence": "NASA planetary data: public",
+   "landing": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm",
+   "local": true,
+   "notes": "Kept on this computer, so that the ground near the south pole and its true horizon are known without a connection."
+  },
+  {
    "id": "moon-lola-south",
    "kind": "terrain",
    "body": "moon",

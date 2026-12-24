@@ -42,6 +42,7 @@ class Quantity:
     valid_for: str = ""
     conditions: str = ""
     status: str = "current"
+    series: dict[str, Any] | None = None  # its course through a day, or all around
 
     @property
     def label(self) -> Label:

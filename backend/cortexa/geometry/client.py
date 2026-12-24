@@ -1,4 +1,4 @@
-"""Talks to the geometry worker. A crash or a hang costs one operation, never the game."""
+"""Talks to the geometry worker. A crash or a hang costs one operation, never the program."""
 
 from __future__ import annotations
 

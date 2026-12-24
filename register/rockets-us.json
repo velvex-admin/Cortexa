@@ -1,0 +1,5271 @@
+{
+ "sources": {
+  "w-falcon-9-block-5": {
+   "title": "Falcon 9 Block 5",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Falcon_9_Block_5",
+   "read": "2026-12-24"
+  },
+  "w-falcon-9": {
+   "title": "Falcon 9",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Falcon_9",
+   "read": "2026-12-24"
+  },
+  "w-falcon-heavy": {
+   "title": "Falcon Heavy",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Falcon_Heavy",
+   "read": "2026-12-24"
+  },
+  "w-merlin": {
+   "title": "SpaceX Merlin",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Merlin",
+   "read": "2026-12-24"
+  },
+  "w-starship": {
+   "title": "SpaceX Starship",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Starship",
+   "read": "2026-12-24"
+  },
+  "w-super-heavy": {
+   "title": "SpaceX Super Heavy",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Super_Heavy",
+   "read": "2026-12-24"
+  },
+  "w-starship-flight-16": {
+   "title": "Starship flight 16",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Starship_flight_16",
+   "read": "2026-12-24"
+  },
+  "w-starship-flight-12": {
+   "title": "Starship flight test 12",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Starship_flight_test_12",
+   "read": "2026-12-24"
+  },
+  "w-starship-launches": {
+   "title": "List of Starship launches",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_Starship_launches",
+   "read": "2026-12-24"
+  },
+  "w-raptor": {
+   "title": "SpaceX Raptor",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Raptor",
+   "read": "2026-12-24"
+  },
+  "w-sls": {
+   "title": "Space Launch System",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Space_Launch_System",
+   "read": "2026-12-24"
+  },
+  "w-icps": {
+   "title": "Interim Cryogenic Propulsion Stage",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Interim_Cryogenic_Propulsion_Stage",
+   "read": "2026-12-24"
+  },
+  "w-sls-srb": {
+   "title": "Space Launch System Solid Rocket Booster",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Space_Launch_System_Solid_Rocket_Booster",
+   "read": "2026-12-24"
+  },
+  "w-rs-25": {
+   "title": "RS-25",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/RS-25",
+   "read": "2026-12-24"
+  },
+  "w-rl10": {
+   "title": "RL10",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/RL10",
+   "read": "2026-12-24"
+  },
+  "w-artemis-iii": {
+   "title": "Artemis III",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Artemis_III",
+   "read": "2026-12-24"
+  },
+  "w-new-glenn": {
+   "title": "New Glenn",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/New_Glenn",
+   "read": "2026-12-24"
+  },
+  "w-new-glenn-explosion": {
+   "title": "2026 New Glenn rocket explosion",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2026_New_Glenn_rocket_explosion",
+   "read": "2026-12-24"
+  },
+  "w-be-4": {
+   "title": "BE-4",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/BE-4",
+   "read": "2026-12-24"
+  },
+  "w-be-3": {
+   "title": "BE-3",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/BE-3",
+   "read": "2026-12-24"
+  },
+  "w-be-7": {
+   "title": "BE-7",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/BE-7",
+   "read": "2026-12-24"
+  },
+  "w-vulcan": {
+   "title": "Vulcan Centaur",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vulcan_Centaur",
+   "read": "2026-12-24"
+  },
+  "w-centaur": {
+   "title": "Centaur (rocket stage)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Centaur_(rocket_stage)",
+   "read": "2026-12-24"
+  },
+  "w-gem-63": {
+   "title": "GEM 63",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/GEM_63",
+   "read": "2026-12-24"
+  },
+  "w-atlas-v": {
+   "title": "Atlas V",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Atlas_V",
+   "read": "2026-12-24"
+  },
+  "w-starliner-1": {
+   "title": "Starliner-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Starliner-1",
+   "read": "2026-12-24"
+  },
+  "w-electron": {
+   "title": "Rocket Lab Electron",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rocket_Lab_Electron",
+   "read": "2026-12-24"
+  },
+  "w-electron-launches": {
+   "title": "List of Electron launches",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_Electron_launches",
+   "read": "2026-12-24"
+  },
+  "w-rutherford": {
+   "title": "Rutherford (rocket engine)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rutherford_(rocket_engine)",
+   "read": "2026-12-24"
+  },
+  "w-archimedes": {
+   "title": "Archimedes (rocket engine)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Archimedes_(rocket_engine)",
+   "read": "2026-12-24"
+  },
+  "w-curie": {
+   "title": "Curie (rocket engine)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Curie_(rocket_engine)",
+   "read": "2026-12-24"
+  },
+  "w-neutron": {
+   "title": "Rocket Lab Neutron",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rocket_Lab_Neutron",
+   "read": "2026-12-24"
+  },
+  "w-firefly-alpha": {
+   "title": "Firefly Alpha",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Firefly_Alpha",
+   "read": "2026-12-24"
+  },
+  "w-firefly": {
+   "title": "Firefly Aerospace",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Firefly_Aerospace",
+   "read": "2026-12-24"
+  },
+  "w-saturn-v": {
+   "title": "Saturn V",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Saturn_V",
+   "read": "2026-12-24"
+  },
+  "w-f-1": {
+   "title": "Rocketdyne F-1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rocketdyne_F-1",
+   "read": "2026-12-24"
+  },
+  "w-j-2": {
+   "title": "Rocketdyne J-2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rocketdyne_J-2",
+   "read": "2026-12-24"
+  },
+  "w-2026-spaceflight": {
+   "title": "2026 in spaceflight",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2026_in_spaceflight",
+   "read": "2026-12-24"
+  },
+  "w-antares": {
+   "title": "Antares (rocket)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Antares_(rocket)",
+   "read": "2026-12-24"
+  },
+  "w-terran-r": {
+   "title": "Terran R",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Terran_R",
+   "read": "2026-12-24"
+  },
+  "w-relativity": {
+   "title": "Relativity Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Relativity_Space",
+   "read": "2026-12-24"
+  },
+  "w-nova": {
+   "title": "Stoke Space Nova",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Stoke_Space_Nova",
+   "read": "2026-12-24"
+  },
+  "w-stoke": {
+   "title": "Stoke Space",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Stoke_Space",
+   "read": "2026-12-24"
+  },
+  "w-minotaur-iv": {
+   "title": "Minotaur IV",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Minotaur_IV",
+   "read": "2026-12-24"
+  },
+  "w-pegasus": {
+   "title": "Northrop Grumman Pegasus",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Northrop_Grumman_Pegasus",
+   "read": "2026-12-24"
+  },
+  "spacex-falcon-guide-2025": {
+   "title": "Falcon User's Guide, May 2025",
+   "publisher": "SpaceX",
+   "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+   "read": "2026-12-24"
+  },
+  "satnews-starship-v3": {
+   "title": "SpaceX debuts Starship V3, 14 May 2026",
+   "publisher": "SatNews",
+   "url": "https://satnews.com/2026/05/14/spacex-debuts-starship-v3-redefining-heavy-lift-launch-capability/",
+   "read": "2026-12-24"
+  },
+  "nse-starship-v3": {
+   "title": "SpaceX Starship next launch targets May 2026 for V3 debut, 16 April 2026",
+   "publisher": "New Space Economy",
+   "url": "https://newspaceeconomy.ca/2026/04/16/spacex-starship-next-launch-targets-may-2026-for-v3-debut/",
+   "read": "2026-12-24"
+  },
+  "dlr-starship-2025": {
+   "title": "Comparison of SpaceX's Starship with winged heavy-lift launcher options for Europe, CEAS Space Journal, 2025",
+   "publisher": "German Aerospace Center (DLR)",
+   "url": "https://elib.dlr.de/214509/1/s12567-025-00625-8.pdf",
+   "read": "2026-12-24"
+  },
+  "dlr-starship-2026": {
+   "title": "Evaluating launcher options for Europe in a world of Starship, Acta Astronautica 241 (2026)",
+   "publisher": "German Aerospace Center (DLR)",
+   "url": "https://elib.dlr.de/222347/1/Evaluating%20launcher%20options%20for%20Europe%20in%20a%20world%20of%20Starship.pdf",
+   "read": "2026-12-24"
+  },
+  "dlr-eucass-2025": {
+   "title": "Comparative analysis of fully reusable launch vehicles: fuel choices and landing architectures, EUCASS 2025",
+   "publisher": "German Aerospace Center (DLR)",
+   "url": "https://elib.dlr.de/220027/1/EUCASS2025-502.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-sls-reference": {
+   "title": "Space Launch System reference page",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/reference/space-launch-system/",
+   "read": "2026-12-24"
+  },
+  "nasa-sls-core": {
+   "title": "SLS core stage reference page",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/reference/sls-space-launch-system-core-stage",
+   "read": "2026-12-24"
+  },
+  "nasa-sls-rl10": {
+   "title": "SLS RL10 engine reference page",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/reference/space-launch-system-rl10-engine",
+   "read": "2026-12-24"
+  },
+  "ng-propulsion-catalog": {
+   "title": "Propulsion Products Catalog",
+   "publisher": "Northrop Grumman",
+   "url": "https://cdn.northropgrumman.com/-/media/wp-content/uploads/NG-Propulsion-Products-Catalog.pdf?v=1.0.0",
+   "read": "2026-12-24"
+  },
+  "ng-gem63-sheet": {
+   "title": "GEM 63 and GEM 63XL data sheet",
+   "publisher": "Northrop Grumman",
+   "url": "https://cdn.northropgrumman.com/-/media/wp-content/uploads/GEM-63-GEM-63XL-Datasheet.pdf?v=1.0.0",
+   "read": "2026-12-24"
+  },
+  "ula-vulcan-page": {
+   "title": "Vulcan Centaur",
+   "publisher": "United Launch Alliance",
+   "url": "https://www.ulalaunch.com/rockets/vulcan-centaur",
+   "read": "2026-12-24"
+  },
+  "ula-vulcan-guide-2023": {
+   "title": "Vulcan Launch Systems User's Guide, October 2023",
+   "publisher": "United Launch Alliance",
+   "url": "https://www.ulalaunch.com/docs/default-source/rockets/2023_vulcan_user_guide.pdf",
+   "read": "2026-12-24"
+  },
+  "ula-vulcan-sheet": {
+   "title": "Vulcan Centaur cutaway sheet, 2022",
+   "publisher": "United Launch Alliance",
+   "url": "https://www.ulalaunch.com/docs/default-source/rockets/vulcancentaur.pdf",
+   "read": "2026-12-24"
+  },
+  "ula-starliner-sheet": {
+   "title": "Atlas V Starliner cutaway sheet, 2022",
+   "publisher": "United Launch Alliance",
+   "url": "https://www.ulalaunch.com/docs/default-source/rockets/atlasvstarliner.pdf",
+   "read": "2026-12-24"
+  },
+  "ula-oft2-numbers": {
+   "title": "Atlas V Starliner OFT-2 by the numbers",
+   "publisher": "United Launch Alliance",
+   "url": "https://blog.ulalaunch.com/blog/atlas-v-starliner-oft-2-by-the-numbers",
+   "read": "2026-12-24"
+  },
+  "nse-vulcan-findings": {
+   "title": "ULA Vulcan fuel supply: preliminary findings, 19 November 2026",
+   "publisher": "New Space Economy",
+   "url": "https://newspaceeconomy.ca/2026/11/19/ula-vulcan-fuel-supply-preliminary-findings-november-2026",
+   "read": "2026-12-24"
+  },
+  "space-review-5153": {
+   "title": "Much needed cargo for the Moon",
+   "publisher": "The Space Review",
+   "url": "https://www.thespacereview.com/article/5153/1",
+   "read": "2026-12-24"
+  },
+  "w-de-new-glenn": {
+   "title": "New Glenn (German edition)",
+   "publisher": "Wikipedia",
+   "url": "https://de.wikipedia.org/wiki/New_Glenn",
+   "read": "2026-12-24"
+  },
+  "rocketlab-guide-8": {
+   "title": "Electron Payload User's Guide 8.0",
+   "publisher": "Rocket Lab",
+   "url": "https://rocketlabcorp.com/assets/Rocket-Lab-Electron-Payload-User-Guide-8.0.pdf",
+   "read": "2026-12-24"
+  },
+  "hackaday-electron": {
+   "title": "Smaller and smarter: the Electron rocket takes flight, 29 January 2018",
+   "publisher": "Hackaday",
+   "url": "https://hackaday.com/2018/01/29/smaller-and-smarter-the-electron-rocket-takes-flight",
+   "read": "2026-12-24"
+  },
+  "firefly-alpha-guide-5-3": {
+   "title": "Alpha Payload User's Guide 5.3, September 2026",
+   "publisher": "Firefly Aerospace",
+   "url": "https://fireflyspace.com/wp-content/uploads/2026/09/Alpha-PUG-5.3-1.pdf",
+   "read": "2026-12-24"
+  },
+  "firefly-alpha-guide-old": {
+   "title": "Alpha Payload User's Guide (earlier edition, copy)",
+   "publisher": "Firefly Aerospace, copy at Sky Brokers",
+   "url": "https://sky-brokers.com/wp-content/uploads/2025/05/Alpha-Payload-User-Guide.pdf",
+   "read": "2026-12-24"
+  },
+  "nse-firefly-2026": {
+   "title": "Firefly Aerospace's Alpha, Antares 330 and Eclipse launch programs, 14 November 2026",
+   "publisher": "New Space Economy",
+   "url": "https://newspaceeconomy.ca/2026/11/14/firefly-aerospace-s-alpha-antares-330-and-eclipse-launch-programs/",
+   "read": "2026-12-24"
+  },
+  "gunter-eclipse": {
+   "title": "Eclipse family",
+   "publisher": "Gunter's Space Page",
+   "url": "https://space.skyrocket.de/doc_lau_fam/eclipse.htm",
+   "read": "2026-12-24"
+  },
+  "nasa-sp4029-weights": {
+   "title": "Apollo by the Numbers: ground ignition weights",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-19_Ground_Ignition_Weights.htm",
+   "read": "2026-12-24"
+  },
+  "nasa-sp4029-propellant": {
+   "title": "Apollo by the Numbers: launch vehicle propellant use",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-23b_Launch_Vehicle_Propellant_Use.htm",
+   "read": "2026-12-24"
+  },
+  "nasa-sp4029-facts": {
+   "title": "Apollo by the Numbers: launch vehicle and spacecraft key facts",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-12_Launch_Vehicle-Spacecraft_Key_Facts.htm",
+   "read": "2026-12-24"
+  },
+  "l3harris-rocketdyne-sale": {
+   "title": "L3Harris completes sale of majority stake in commercial space propulsion, 4 August 2026",
+   "publisher": "L3Harris",
+   "url": "https://l3harris.com/newsroom/press-release/2026/08/l3harris-completes-sale-majority-stake-commercial-space-propulsion",
+   "read": "2026-12-24"
+  },
+  "relativity-terran-r": {
+   "title": "Terran R",
+   "publisher": "Relativity Space",
+   "url": "https://www.relativityspace.com/terran-r",
+   "read": "2026-12-24"
+  },
+  "stoke-nova": {
+   "title": "Nova",
+   "publisher": "Stoke Space",
+   "url": "https://www.stokespace.com/nova/",
+   "read": "2026-12-24"
+  },
+  "nasa-rl10-baumeister": {
+   "title": "RL10 engine ability to transition from Atlas to Shuttle/Centaur program",
+   "publisher": "NASA Glenn Research Center",
+   "url": "https://ntrs.nasa.gov/api/citations/20140011176/downloads/20140011176.pdf",
+   "read": "2026-12-24"
+  },
+  "w-rd-180": {
+   "title": "RD-180",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/RD-180",
+   "read": "2026-12-24"
+  }
+ },
+ "entries": [
+  {
+   "id": "sls-block-1",
+   "kind": "rocket",
+   "tier": "A",
+   "name": "Space Launch System Block 1",
+   "owner": "nasa",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Has launched twice, once with a crew, and both launches succeeded.",
+   "summary": "NASA's rocket for sending the Orion crew ship towards the Moon. Two solid boosters and a hydrogen core stage lift it; a small hydrogen upper stage, the ICPS, sends Orion on to the Moon.",
+   "now": "Two launches, both successful: 16 November 2022 (Artemis I) and 1 April 2026 (Artemis II, with a crew, around the Moon). In February 2026 NASA dropped the larger Blocks 1B and 2. The rocket for Artemis III is stacked at Kennedy Space Center without an upper stage; roll-out to the pad is planned for 28 December 2026 and the flight for 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-sls",
+    "w-artemis-iii",
+    "nasa-sls-reference",
+    "ng-propulsion-catalog",
+    "w-sls-srb",
+    "nasa-sls-core",
+    "w-rs-25",
+    "w-icps"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 98.146,
+     "basis": "published",
+     "source": "nasa-sls-reference",
+     "note": "322 ft"
+    },
+    "diameter_m": {
+     "value": 8.4,
+     "basis": "published",
+     "source": "w-sls",
+     "note": "Core stage; 27.6 ft"
+    },
+    "liftoff_mass_kg": {
+     "value": 2608156,
+     "basis": "published",
+     "source": "nasa-sls-reference",
+     "note": "5.75 million lb"
+    },
+    "liftoff_thrust_n": {
+     "value": 39144336,
+     "basis": "published",
+     "source": "nasa-sls-reference",
+     "note": "8.8 million lbf, the highest thrust"
+    },
+    "payload_leo_kg": {
+     "value": 95000,
+     "basis": "published",
+     "source": "w-sls",
+     "note": "To 200 km at 28.5 degrees. The rocket has never been used for this orbit."
+    },
+    "payload_moon_kg": {
+     "value": 27000,
+     "basis": "published",
+     "source": "nasa-sls-reference",
+     "note": "NASA says more than 27 t towards the Moon"
+    },
+    "flights": {
+     "value": 2,
+     "basis": "measured",
+     "source": "w-sls"
+    },
+    "successes": {
+     "value": 2,
+     "basis": "measured",
+     "source": "w-sls"
+    },
+    "flights_2026": {
+     "value": 1,
+     "basis": "measured",
+     "source": "w-sls"
+    }
+   },
+   "facts": {
+    "upper stage": "Interim Cryogenic Propulsion Stage (ICPS). Artemis I used an RL10B-2 engine, Artemis II an RL10C-2.",
+    "future upper stage": "Centaur V is chosen to replace the ICPS on later flights"
+   },
+   "stages": [
+    {
+     "name": "Five-segment solid booster",
+     "role": "booster",
+     "count": 2,
+     "engine": "srb-5-segment",
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 647642,
+       "basis": "published",
+       "source": "ng-propulsion-catalog",
+       "low": 628225,
+       "note": "1,427,807 lb. The maker's 2020 sheet says 1,385,000 lb are burned."
+      },
+      "dry_mass_kg": {
+       "value": 85419,
+       "basis": "published",
+       "source": "ng-propulsion-catalog",
+       "low": 71942,
+       "high": 91000,
+       "note": "Loaded mass 733,061 kg less propellant. The catalogue gives 71,942 kg after burn-out; an encyclopedia gives 91 t."
+      },
+      "thrust_sl_n": {
+       "value": 12410164,
+       "basis": "estimate",
+       "source": "ng-propulsion-catalog",
+       "high": 16013592,
+       "note": "Average thrust in vacuum less air pressure on the nozzle exit (3.80 m across)."
+      },
+      "thrust_vac_n": {
+       "value": 13559305,
+       "basis": "estimate",
+       "source": "ng-propulsion-catalog",
+       "high": 16000000,
+       "note": "Average over the burn, worked out as propellant (647,642 kg) x specific impulse (269 s) / burn time (126 s), so that thrust and time give the true impulse. The highest thrust during the burn is about 16.0 MN."
+      },
+      "isp_vac_s": {
+       "value": 269,
+       "basis": "published",
+       "source": "w-sls"
+      },
+      "burn_s": {
+       "value": 126,
+       "basis": "published",
+       "source": "w-sls",
+       "high": 132.8,
+       "note": "The maker's catalogue says 132.8 s"
+      },
+      "diameter_m": {
+       "value": 3.71,
+       "basis": "published",
+       "source": "w-sls-srb"
+      },
+      "length_m": {
+       "value": 54,
+       "basis": "published",
+       "source": "w-sls",
+       "note": "177 ft"
+      }
+     }
+    },
+    {
+     "name": "Core stage",
+     "role": "core",
+     "count": 1,
+     "engine": "rs-25",
+     "engines": 4,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 987471,
+       "basis": "published",
+       "source": "nasa-sls-core",
+       "note": "317,000 lb of hydrogen and 1.86 million lb of oxygen"
+      },
+      "dry_mass_kg": {
+       "value": 85275,
+       "basis": "published",
+       "source": "nasa-sls-core",
+       "high": 97940,
+       "note": "About 188,000 lb. An encyclopedia gives 97,940 kg."
+      },
+      "thrust_sl_n": {
+       "value": 7440000,
+       "basis": "published",
+       "source": "w-rs-25",
+       "note": "Four engines at 109 % power"
+      },
+      "thrust_vac_n": {
+       "value": 9116000,
+       "basis": "published",
+       "source": "w-rs-25",
+       "note": "Four engines at 109 % power"
+      },
+      "isp_sl_s": {
+       "value": 366,
+       "basis": "published",
+       "source": "w-sls"
+      },
+      "isp_vac_s": {
+       "value": 452.3,
+       "basis": "published",
+       "source": "w-rs-25"
+      },
+      "burn_s": {
+       "value": 480,
+       "basis": "published",
+       "source": "w-sls",
+       "high": 500,
+       "note": "NASA's page says about 500 s"
+      },
+      "diameter_m": {
+       "value": 8.4,
+       "basis": "published",
+       "source": "w-sls"
+      },
+      "length_m": {
+       "value": 64.6,
+       "basis": "published",
+       "source": "w-sls",
+       "note": "212 ft"
+      }
+     }
+    },
+    {
+     "name": "Interim Cryogenic Propulsion Stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "rl10b-2",
+     "engines": 1,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 28948,
+       "basis": "published",
+       "source": "w-icps",
+       "note": "Loaded mass 32,748 kg less empty mass"
+      },
+      "dry_mass_kg": {
+       "value": 3800,
+       "basis": "published",
+       "source": "w-icps",
+       "low": 3490,
+       "note": "Another table gives 3,490 kg"
+      },
+      "thrust_vac_n": {
+       "value": 110093,
+       "basis": "published",
+       "source": "nasa-sls-reference",
+       "note": "24,750 lbf"
+      },
+      "isp_vac_s": {
+       "value": 465.5,
+       "basis": "published",
+       "source": "w-sls"
+      },
+      "burn_s": {
+       "value": 1125,
+       "basis": "published",
+       "source": "w-icps"
+      },
+      "diameter_m": {
+       "value": 5,
+       "basis": "published",
+       "source": "w-sls"
+      },
+      "length_m": {
+       "value": 13.7,
+       "basis": "published",
+       "source": "w-sls"
+      }
+     }
+    }
+   ],
+   "links": [
+    "orion",
+    "artemis",
+    "rs-25",
+    "srb-5-segment",
+    "rl10b-2"
+   ]
+  },
+  {
+   "id": "falcon-9",
+   "kind": "rocket",
+   "tier": "A",
+   "name": "Falcon 9 Block 5",
+   "owner": "spacex",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "In regular service: 658 launches of this version by 19 December 2026.",
+   "summary": "The most used rocket in the world. Its first stage lands and flies again; the second stage is lost on each flight. It carries satellites, cargo and crews to low Earth orbit.",
+   "now": "Block 5 has launched 658 times with 657 successes, most recently on 19 December 2026. About 131 of these launches were in 2026. The most used booster has flown 37 times.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-falcon-9-block-5",
+    "w-falcon-9",
+    "w-2026-spaceflight",
+    "spacex-falcon-guide-2025"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 70,
+     "basis": "published",
+     "source": "spacex-falcon-guide-2025",
+     "high": 75.2,
+     "note": "75.2 m with the extended fairing"
+    },
+    "diameter_m": {
+     "value": 3.66,
+     "basis": "published",
+     "source": "spacex-falcon-guide-2025"
+    },
+    "liftoff_mass_kg": {
+     "value": 549000,
+     "basis": "published",
+     "source": "w-falcon-9-block-5",
+     "note": "The stage masses below add up to more than this figure once a payload is added; the published total is older than the stage estimates."
+    },
+    "liftoff_thrust_n": {
+     "value": 7605000,
+     "basis": "published",
+     "source": "spacex-falcon-guide-2025",
+     "high": 7686000,
+     "note": "Nine engines of 845 kN; the guide also gives 7,686 kN for the stage"
+    },
+    "payload_leo_kg": {
+     "value": 22800,
+     "basis": "published",
+     "source": "w-falcon-9-block-5",
+     "note": "First stage not recovered"
+    },
+    "payload_leo_reused_kg": {
+     "value": 18500,
+     "basis": "published",
+     "source": "w-falcon-9-block-5",
+     "low": 17400,
+     "note": "First stage lands on a ship; another page says at least 17,400 kg"
+    },
+    "payload_gto_kg": {
+     "value": 8300,
+     "basis": "published",
+     "source": "w-falcon-9",
+     "note": "Not recovered; 5,500 kg with recovery"
+    },
+    "payload_mars_kg": {
+     "value": 4020,
+     "basis": "published",
+     "source": "w-falcon-9"
+    },
+    "fairing_diameter_m": {
+     "value": 5.2,
+     "basis": "published",
+     "source": "spacex-falcon-guide-2025"
+    },
+    "fairing_length_m": {
+     "value": 13.2,
+     "basis": "published",
+     "source": "spacex-falcon-guide-2025",
+     "high": 18.7,
+     "note": "Extended fairing 18.7 m"
+    },
+    "fairing_mass_kg": {
+     "value": 1900,
+     "basis": "published",
+     "source": "w-falcon-9",
+     "note": "About"
+    },
+    "flights": {
+     "value": 658,
+     "basis": "measured",
+     "source": "w-falcon-9-block-5",
+     "as_of": "2026-12-19",
+     "note": "Block 5 only; the whole Falcon 9 family has 714"
+    },
+    "successes": {
+     "value": 657,
+     "basis": "measured",
+     "source": "w-falcon-9-block-5",
+     "as_of": "2026-12-19",
+     "note": "One failure, Starlink 9-3"
+    },
+    "flights_2026": {
+     "value": 131,
+     "basis": "measured",
+     "source": "w-2026-spaceflight",
+     "note": "Falcon Heavy counted apart"
+    }
+   },
+   "facts": {
+    "recovery": "First stage lands on legs, on land or on a ship; both halves of the fairing are recovered"
+   },
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "merlin-1d",
+     "engines": 9,
+     "propellants": "lox/rp1",
+     "figures": {
+      "thrust_sl_n": {
+       "value": 7605000,
+       "basis": "published",
+       "source": "spacex-falcon-guide-2025"
+      },
+      "thrust_vac_n": {
+       "value": 8227000,
+       "basis": "published",
+       "source": "w-falcon-9"
+      },
+      "burn_s": {
+       "value": 162,
+       "basis": "published",
+       "source": "w-falcon-9"
+      },
+      "propellant_kg": {
+       "value": 410900,
+       "basis": "estimate",
+       "source": "w-falcon-9-block-5",
+       "low": 395700,
+       "note": "SpaceX does not publish stage masses. An encyclopedia table for Block 5 (oxygen 287,400 kg and kerosene 123,500 kg). An older table gives 395,700 kg."
+      },
+      "dry_mass_kg": {
+       "value": 22200,
+       "basis": "estimate",
+       "source": "w-falcon-9-block-5",
+       "high": 25600,
+       "note": "SpaceX does not publish it. An encyclopedia table; an older one gives 25,600 kg."
+      },
+      "isp_sl_s": {
+       "value": 283,
+       "basis": "published",
+       "source": "w-falcon-9"
+      },
+      "isp_vac_s": {
+       "value": 312,
+       "basis": "published",
+       "source": "w-falcon-9"
+      },
+      "diameter_m": {
+       "value": 3.66,
+       "basis": "published",
+       "source": "spacex-falcon-guide-2025"
+      },
+      "length_m": {
+       "value": 42.6,
+       "basis": "published",
+       "source": "w-falcon-9-block-5",
+       "low": 41.2,
+       "note": "41.2 m in the text of the same page"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "merlin-1d-vacuum",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 107500,
+       "basis": "estimate",
+       "source": "w-falcon-9-block-5",
+       "low": 92670,
+       "note": "SpaceX does not publish it. An encyclopedia table (oxygen 75,200 kg and kerosene 32,300 kg); an older one gives 92,670 kg."
+      },
+      "dry_mass_kg": {
+       "value": 4000,
+       "basis": "estimate",
+       "source": "w-falcon-9-block-5",
+       "low": 3900,
+       "note": "SpaceX does not publish it. An encyclopedia table; an older one gives 3,900 kg."
+      },
+      "thrust_vac_n": {
+       "value": 981000,
+       "basis": "published",
+       "source": "spacex-falcon-guide-2025",
+       "low": 934000,
+       "note": "220,500 lbf. The encyclopedia gives 934 kN."
+      },
+      "isp_vac_s": {
+       "value": 348,
+       "basis": "published",
+       "source": "w-falcon-9"
+      },
+      "burn_s": {
+       "value": 397,
+       "basis": "published",
+       "source": "w-falcon-9"
+      },
+      "diameter_m": {
+       "value": 3.66,
+       "basis": "published",
+       "source": "spacex-falcon-guide-2025"
+      },
+      "length_m": {
+       "value": 13.8,
+       "basis": "published",
+       "source": "w-falcon-9-block-5",
+       "low": 12.6,
+       "note": "12.6 to 13.8 m on the same page"
+      }
+     }
+    }
+   ],
+   "links": [
+    "merlin-1d",
+    "merlin-1d-vacuum",
+    "crew-dragon",
+    "cargo-dragon",
+    "cygnus-xl"
+   ]
+  },
+  {
+   "id": "falcon-heavy",
+   "kind": "rocket",
+   "tier": "A",
+   "name": "Falcon Heavy",
+   "owner": "spacex",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "14 launches, all successful.",
+   "summary": "Three Falcon 9 first stages side by side under one Falcon 9 upper stage. It is used for heavy satellites and for flights beyond Earth orbit.",
+   "now": "14 launches, all successful. Three were in 2026: ViaSat-3 F3 on 29 April, the Roman Space Telescope on 30 August and NROL-97 on 2 October.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-falcon-heavy",
+    "spacex-falcon-guide-2025",
+    "w-falcon-9-block-5",
+    "w-falcon-9"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 70,
+     "basis": "published",
+     "source": "w-falcon-heavy"
+    },
+    "diameter_m": {
+     "value": 3.7,
+     "basis": "published",
+     "source": "w-falcon-heavy",
+     "note": "Each core; the three together are 12.2 m wide"
+    },
+    "liftoff_mass_kg": {
+     "value": 1420000,
+     "basis": "published",
+     "source": "w-falcon-heavy"
+    },
+    "liftoff_thrust_n": {
+     "value": 22819000,
+     "basis": "published",
+     "source": "spacex-falcon-guide-2025",
+     "note": "27 engines"
+    },
+    "payload_leo_kg": {
+     "value": 63800,
+     "basis": "published",
+     "source": "w-falcon-heavy",
+     "note": "Nothing recovered; no flight has carried a load near this"
+    },
+    "payload_leo_reused_kg": {
+     "value": 30000,
+     "basis": "published",
+     "source": "w-falcon-heavy",
+     "note": "Upper limit given for recovery of all three cores"
+    },
+    "payload_gto_kg": {
+     "value": 26700,
+     "basis": "published",
+     "source": "w-falcon-heavy",
+     "note": "Nothing recovered; 8,000 kg with all three cores recovered"
+    },
+    "payload_mars_kg": {
+     "value": 16800,
+     "basis": "published",
+     "source": "w-falcon-heavy"
+    },
+    "fairing_diameter_m": {
+     "value": 5.2,
+     "basis": "published",
+     "source": "w-falcon-heavy"
+    },
+    "fairing_length_m": {
+     "value": 13.2,
+     "basis": "published",
+     "source": "w-falcon-heavy"
+    },
+    "fairing_mass_kg": {
+     "value": 1700,
+     "basis": "published",
+     "source": "w-falcon-heavy"
+    },
+    "flights": {
+     "value": 14,
+     "basis": "measured",
+     "source": "w-falcon-heavy",
+     "as_of": "2026-12"
+    },
+    "successes": {
+     "value": 14,
+     "basis": "measured",
+     "source": "w-falcon-heavy",
+     "as_of": "2026-12"
+    },
+    "flights_2026": {
+     "value": 3,
+     "basis": "measured",
+     "source": "w-falcon-heavy"
+    }
+   },
+   "stages": [
+    {
+     "name": "Side booster",
+     "role": "booster",
+     "count": 2,
+     "engine": "merlin-1d",
+     "engines": 9,
+     "propellants": "lox/rp1",
+     "figures": {
+      "thrust_sl_n": {
+       "value": 7600000,
+       "basis": "published",
+       "source": "w-falcon-heavy"
+      },
+      "thrust_vac_n": {
+       "value": 8200000,
+       "basis": "published",
+       "source": "w-falcon-heavy"
+      },
+      "isp_sl_s": {
+       "value": 282,
+       "basis": "published",
+       "source": "w-falcon-heavy"
+      },
+      "isp_vac_s": {
+       "value": 311,
+       "basis": "published",
+       "source": "w-falcon-heavy"
+      },
+      "burn_s": {
+       "value": 154.3,
+       "basis": "published",
+       "source": "w-falcon-heavy"
+      },
+      "propellant_kg": {
+       "value": 410900,
+       "basis": "estimate",
+       "source": "w-falcon-heavy",
+       "low": 395700,
+       "note": "SpaceX does not publish it. An encyclopedia table: oxygen 287,400 kg and kerosene 123,500 kg."
+      },
+      "dry_mass_kg": {
+       "value": 22200,
+       "basis": "estimate",
+       "source": "w-falcon-heavy",
+       "high": 25600,
+       "note": "SpaceX does not publish it. An encyclopedia table gives the same mass for side boosters and centre core; the strengthened core and the nose cones must add to it."
+      },
+      "diameter_m": {
+       "value": 3.66,
+       "basis": "published",
+       "source": "spacex-falcon-guide-2025"
+      },
+      "length_m": {
+       "value": 42.6,
+       "basis": "published",
+       "source": "w-falcon-9-block-5",
+       "low": 41.2,
+       "note": "41.2 m in the text of the same page"
+      }
+     }
+    },
+    {
+     "name": "Centre core",
+     "role": "core",
+     "count": 1,
+     "engine": "merlin-1d",
+     "engines": 9,
+     "propellants": "lox/rp1",
+     "figures": {
+      "thrust_sl_n": {
+       "value": 7600000,
+       "basis": "published",
+       "source": "w-falcon-heavy",
+       "note": "Throttled down after lift-off so that it burns longer than the boosters"
+      },
+      "thrust_vac_n": {
+       "value": 8200000,
+       "basis": "published",
+       "source": "w-falcon-heavy"
+      },
+      "isp_sl_s": {
+       "value": 282,
+       "basis": "published",
+       "source": "w-falcon-heavy"
+      },
+      "isp_vac_s": {
+       "value": 311,
+       "basis": "published",
+       "source": "w-falcon-heavy"
+      },
+      "burn_s": {
+       "value": 187,
+       "basis": "published",
+       "source": "w-falcon-heavy"
+      },
+      "propellant_kg": {
+       "value": 410900,
+       "basis": "estimate",
+       "source": "w-falcon-heavy",
+       "low": 395700,
+       "note": "SpaceX does not publish it. An encyclopedia table: oxygen 287,400 kg and kerosene 123,500 kg."
+      },
+      "dry_mass_kg": {
+       "value": 22200,
+       "basis": "estimate",
+       "source": "w-falcon-heavy",
+       "high": 25600,
+       "note": "SpaceX does not publish it. An encyclopedia table gives the same mass for side boosters and centre core; the strengthened core and the nose cones must add to it."
+      },
+      "diameter_m": {
+       "value": 3.66,
+       "basis": "published",
+       "source": "spacex-falcon-guide-2025"
+      },
+      "length_m": {
+       "value": 42.6,
+       "basis": "published",
+       "source": "w-falcon-9-block-5",
+       "low": 41.2,
+       "note": "41.2 m in the text of the same page"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "merlin-1d-vacuum",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 107500,
+       "basis": "estimate",
+       "source": "w-falcon-heavy",
+       "low": 92670,
+       "note": "SpaceX does not publish it. An encyclopedia table: oxygen 75,200 kg and kerosene 32,300 kg."
+      },
+      "dry_mass_kg": {
+       "value": 4000,
+       "basis": "estimate",
+       "source": "w-falcon-heavy",
+       "low": 3900,
+       "note": "SpaceX does not publish it. An encyclopedia table."
+      },
+      "thrust_vac_n": {
+       "value": 981000,
+       "basis": "published",
+       "source": "spacex-falcon-guide-2025",
+       "low": 934000,
+       "note": "220,500 lbf. The encyclopedia gives 934 kN."
+      },
+      "isp_vac_s": {
+       "value": 348,
+       "basis": "published",
+       "source": "w-falcon-9"
+      },
+      "burn_s": {
+       "value": 397,
+       "basis": "published",
+       "source": "w-falcon-9"
+      },
+      "diameter_m": {
+       "value": 3.66,
+       "basis": "published",
+       "source": "spacex-falcon-guide-2025"
+      },
+      "length_m": {
+       "value": 13.8,
+       "basis": "published",
+       "source": "w-falcon-9-block-5",
+       "low": 12.6,
+       "note": "12.6 to 13.8 m on the same page"
+      }
+     }
+    }
+   ],
+   "links": [
+    "merlin-1d",
+    "merlin-1d-vacuum"
+   ]
+  },
+  {
+   "id": "starship-v3",
+   "kind": "rocket",
+   "tier": "A",
+   "name": "Starship V3 (Super Heavy and Ship)",
+   "owner": "spacex",
+   "country": "US",
+   "status": "flown",
+   "trl": 8,
+   "trl_note": "Estimate: complete vehicle flown to orbit with working satellites and both stages recovered once; still a test programme, and refuelling in orbit is not shown.",
+   "summary": "The largest rocket ever flown. Both stages are meant to return to the launch tower and fly again. It is to launch satellites, and as a lunar lander it is to carry Artemis crews to the Moon's surface.",
+   "now": "Version 3 first flew on 22 May 2026 and has flown five times, all counted as successes. Flight 14 on 28 September 2026 was the first to reach orbit. On flight 16, launched on 21 December 2026, the tower caught the booster and, on 22 December, the ship: the first recovery of both stages. A transfer of propellant between two ships in orbit is planned for early 2027 and has not been done.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-starship",
+    "w-starship-launches",
+    "w-starship-flight-16",
+    "satnews-starship-v3",
+    "nse-starship-v3",
+    "w-super-heavy",
+    "dlr-starship-2025",
+    "dlr-starship-2026"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 124.4,
+     "basis": "published",
+     "source": "w-starship"
+    },
+    "diameter_m": {
+     "value": 9,
+     "basis": "published",
+     "source": "w-starship"
+    },
+    "liftoff_mass_kg": {
+     "value": 5795000,
+     "basis": "estimate",
+     "source": "dlr-starship-2025",
+     "low": 5595000,
+     "note": "Not published. Sum of the stage figures below (3,650 + 319 + 1,600 + 126 t) and a payload of 100 t. The German Aerospace Center worked out 5,595 t without payload for a ship with 1,500 t of propellant."
+    },
+    "liftoff_thrust_n": {
+     "value": 80800000,
+     "basis": "published",
+     "source": "w-super-heavy",
+     "high": 81840000,
+     "note": "33 engines; the German Aerospace Center uses 81.84 MN"
+    },
+    "payload_leo_kg": {
+     "value": 100000,
+     "basis": "published",
+     "source": "satnews-starship-v3",
+     "note": "Company claim: more than 100 t with both stages returning; 200 t without recovery is named as a future figure. The heaviest load flown so far is estimated at 44 t."
+    },
+    "payload_leo_reused_kg": {
+     "value": 100000,
+     "basis": "published",
+     "source": "satnews-starship-v3",
+     "note": "Company claim, not yet shown. The heaviest load flown is estimated at 44 t; the German Aerospace Center calculates 100 to 115 t."
+    },
+    "flights": {
+     "value": 5,
+     "basis": "measured",
+     "source": "w-starship-launches",
+     "as_of": "2026-12-21",
+     "note": "Version 3 only; all versions together 16 launches with 11 successes"
+    },
+    "successes": {
+     "value": 5,
+     "basis": "measured",
+     "source": "w-starship-launches",
+     "as_of": "2026-12-21",
+     "note": "As counted by the encyclopedia; the boosters of flights 12 and 13 were lost on return"
+    },
+    "flights_2026": {
+     "value": 5,
+     "basis": "measured",
+     "source": "w-starship-launches"
+    }
+   },
+   "facts": {
+    "flights of version 3": "Flight 12 on 22 May, 13 on 24 July, 14 on 28 September, 15 on 13 November and 16 on 21 December 2026",
+    "recovery": "Both stages are caught by arms on the launch tower"
+   },
+   "stages": [
+    {
+     "name": "Super Heavy",
+     "role": "core",
+     "count": 1,
+     "engine": "raptor-3",
+     "engines": 33,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "value": 3650000,
+       "basis": "published",
+       "source": "w-super-heavy",
+       "note": "Part of it, about 250 t, is kept for the return when the booster is recovered"
+      },
+      "dry_mass_kg": {
+       "value": 319000,
+       "basis": "estimate",
+       "source": "dlr-starship-2025",
+       "low": 232000,
+       "high": 319000,
+       "note": "Not published. Peer-reviewed estimate, fitted to flight data, for a booster with 3,650 t of propellant. The low value is the 275 t given for the earlier booster less the 43 t said to have been saved by the redesign."
+      },
+      "thrust_sl_n": {
+       "value": 80800000,
+       "basis": "published",
+       "source": "w-super-heavy"
+      },
+      "thrust_vac_n": {
+       "value": 86229000,
+       "basis": "estimate",
+       "source": "dlr-starship-2026",
+       "note": "33 engines at the 2,613 kN in vacuum that the German Aerospace Center calculates for Raptor 3"
+      },
+      "isp_sl_s": {
+       "value": 329,
+       "basis": "estimate",
+       "source": "dlr-starship-2025",
+       "low": 327,
+       "note": "Calculated by the German Aerospace Center; an encyclopedia gives 327 s"
+      },
+      "isp_vac_s": {
+       "value": 348,
+       "basis": "estimate",
+       "source": "dlr-starship-2025",
+       "high": 350,
+       "note": "Calculated by the German Aerospace Center; an encyclopedia gives 350 s"
+      },
+      "burn_s": {
+       "value": 166,
+       "basis": "published",
+       "source": "w-super-heavy",
+       "note": "Given for the earlier Block 2 booster"
+      },
+      "diameter_m": {
+       "value": 9,
+       "basis": "published",
+       "source": "w-starship"
+      },
+      "length_m": {
+       "value": 72.3,
+       "basis": "published",
+       "source": "w-super-heavy"
+      }
+     }
+    },
+    {
+     "name": "Ship",
+     "role": "stage",
+     "count": 1,
+     "engine": "raptor-3-vacuum",
+     "engines": 6,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "value": 1600000,
+       "basis": "published",
+       "source": "w-starship",
+       "low": 1500000,
+       "note": "The German study uses 1,500 t"
+      },
+      "dry_mass_kg": {
+       "value": 126000,
+       "basis": "estimate",
+       "source": "dlr-starship-2025",
+       "low": 85000,
+       "high": 134000,
+       "note": "Not published. Peer-reviewed estimate, fitted to flight data, for a ship with 1,500 t of propellant. The low value is an unconfirmed 85 t in an encyclopedia; the high value is the study's ratio of dry mass to propellant, 8.4 %, applied to 1,600 t."
+      },
+      "thrust_vac_n": {
+       "value": 15828000,
+       "basis": "published",
+       "source": "w-starship",
+       "low": 15446000,
+       "high": 16100000,
+       "note": "Three vacuum engines and three sea-level engines"
+      },
+      "isp_vac_s": {
+       "value": 366,
+       "basis": "estimate",
+       "source": "dlr-starship-2025",
+       "high": 380,
+       "note": "Effective value for all six engines, calculated by the German Aerospace Center; the encyclopedia gives 380 s for the ship"
+      },
+      "diameter_m": {
+       "value": 9,
+       "basis": "published",
+       "source": "w-starship"
+      },
+      "length_m": {
+       "value": 52.1,
+       "basis": "estimate",
+       "source": "w-starship",
+       "high": 61,
+       "note": "Total height less the height of the booster. A table on the same page says 61 m, which does not fit the total."
+      }
+     }
+    }
+   ],
+   "more": [
+    {
+     "label": "Propellant kept by the booster for its return",
+     "value": 250000,
+     "unit": "kg",
+     "basis": "estimate",
+     "source": "dlr-starship-2025",
+     "note": "German Aerospace Center model of a booster returning to the launch site"
+    },
+    {
+     "label": "Propellant kept by the ship for its landing",
+     "value": 20000,
+     "unit": "kg",
+     "basis": "estimate",
+     "source": "dlr-starship-2025",
+     "note": "German Aerospace Center model"
+    },
+    {
+     "label": "Heaviest payload flown",
+     "value": 44000,
+     "unit": "kg",
+     "basis": "estimate",
+     "source": "w-starship-launches",
+     "note": "Estimated from the number and mass of the satellites on flights 14 and 15"
+    },
+    {
+     "label": "Ship engines",
+     "value": 6,
+     "unit": "",
+     "basis": "published",
+     "source": "w-starship",
+     "note": "Three Raptor 3 Vacuum and three sea-level Raptor 3"
+    }
+   ],
+   "links": [
+    "raptor-3",
+    "raptor-3-vacuum",
+    "starship-hls",
+    "starship-development"
+   ]
+  },
+  {
+   "id": "new-glenn",
+   "kind": "rocket",
+   "tier": "A",
+   "name": "New Glenn (7x2)",
+   "owner": "blue-origin",
+   "country": "US",
+   "status": "paused",
+   "trl": 8,
+   "trl_note": "Estimate: three flights, two of them successful, and two booster landings; no flight since the pad explosion of May 2026.",
+   "summary": "Blue Origin's large rocket. The methane-burning first stage lands on a ship and flies again; the hydrogen upper stage is lost. It is to launch Amazon's satellites and the Blue Moon landers.",
+   "now": "Three launches: 16 January 2025 and November 2025 succeeded; on 19 April 2026 the second stage left its satellite in too low an orbit. On 28 May 2026 the third booster exploded on the pad at Cape Canaveral during an engine test; the cause was the main oxygen valve of one BE-4. The next flight is planned for January 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-new-glenn",
+    "w-new-glenn-explosion",
+    "w-2026-spaceflight",
+    "w-vulcan",
+    "space-review-5153",
+    "w-de-new-glenn"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 98,
+     "basis": "published",
+     "source": "w-new-glenn"
+    },
+    "diameter_m": {
+     "value": 7,
+     "basis": "published",
+     "source": "w-new-glenn"
+    },
+    "liftoff_mass_kg": {
+     "value": 1429880,
+     "basis": "estimate",
+     "source": "w-new-glenn",
+     "note": "Blue Origin publishes no masses. Sum of the stage estimates below and a payload of 45 t, without fairing. Thrust is then 1.2 times weight."
+    },
+    "liftoff_thrust_n": {
+     "value": 17000000,
+     "basis": "published",
+     "source": "w-new-glenn",
+     "high": 19928000,
+     "note": "3.8 million lbf as flown; 19,928 kN is announced with upgraded engines"
+    },
+    "payload_leo_kg": {
+     "value": 45000,
+     "basis": "published",
+     "source": "w-new-glenn",
+     "note": "With the first stage recovered; Blue Origin gives no figure without recovery"
+    },
+    "payload_leo_reused_kg": {
+     "value": 45000,
+     "basis": "published",
+     "source": "w-new-glenn"
+    },
+    "payload_gto_kg": {
+     "value": 13600,
+     "basis": "published",
+     "source": "w-new-glenn"
+    },
+    "payload_moon_kg": {
+     "value": 7000,
+     "basis": "published",
+     "source": "w-new-glenn",
+     "note": "10,000 kg with the announced third stage"
+    },
+    "fairing_diameter_m": {
+     "value": 7,
+     "basis": "published",
+     "source": "w-new-glenn"
+    },
+    "flights": {
+     "value": 3,
+     "basis": "measured",
+     "source": "w-new-glenn"
+    },
+    "successes": {
+     "value": 2,
+     "basis": "measured",
+     "source": "w-new-glenn"
+    },
+    "flights_2026": {
+     "value": 1,
+     "basis": "measured",
+     "source": "w-2026-spaceflight"
+    }
+   },
+   "facts": {
+    "recovery": "The first stage lands on a ship and is designed for 25 flights; two of three landings succeeded",
+    "third stage": "GS3 with one BE-7 engine, announced on 5 November 2026"
+   },
+   "stages": [
+    {
+     "name": "First stage (GS1)",
+     "role": "core",
+     "count": 1,
+     "engine": "be-4",
+     "engines": 7,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "value": 1150000,
+       "basis": "estimate",
+       "source": "w-new-glenn",
+       "low": 1029276,
+       "high": 1270180,
+       "note": "Not published. Middle of two limits: thrust, specific impulse and 190 s of burning at full power give the low value; full tanks (850 m3 of oxygen at 1,141 kg/m3 and 710 m3 of methane at 423 kg/m3) give the high value."
+      },
+      "dry_mass_kg": {
+       "value": 81000,
+       "basis": "estimate",
+       "source": "w-new-glenn",
+       "low": 62132,
+       "high": 100507,
+       "note": "Not published. Middle of two limits: the ratio of dry mass to propellant of the Falcon 9 first stage (5.4 %) and of Super Heavy (8.7 %), both themselves estimates."
+      },
+      "thrust_sl_n": {
+       "value": 17000000,
+       "basis": "published",
+       "source": "w-new-glenn",
+       "high": 19928000,
+       "note": "As flown"
+      },
+      "thrust_vac_n": {
+       "value": 18062500,
+       "basis": "estimate",
+       "source": "w-new-glenn",
+       "note": "Thrust at sea level times 340/320, the ratio of the engine's specific impulses in vacuum and at sea level"
+      },
+      "isp_sl_s": {
+       "value": 320,
+       "basis": "published",
+       "source": "w-vulcan",
+       "note": "Given for the same engine on Vulcan"
+      },
+      "isp_vac_s": {
+       "value": 340,
+       "basis": "published",
+       "source": "w-new-glenn"
+      },
+      "burn_s": {
+       "value": 190,
+       "basis": "published",
+       "source": "w-new-glenn"
+      },
+      "diameter_m": {
+       "value": 7,
+       "basis": "published",
+       "source": "w-new-glenn"
+      },
+      "length_m": {
+       "value": 57.5,
+       "basis": "published",
+       "source": "w-new-glenn"
+      }
+     }
+    },
+    {
+     "name": "Second stage (GS2)",
+     "role": "stage",
+     "count": 1,
+     "engine": "be-3u",
+     "engines": 2,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 143380,
+       "basis": "estimate",
+       "source": "space-review-5153",
+       "note": "Not published. A model by an outside author, fitted to the published payload of 45 t."
+      },
+      "dry_mass_kg": {
+       "value": 10500,
+       "basis": "estimate",
+       "source": "space-review-5153",
+       "low": 10000,
+       "high": 12000,
+       "note": "Not published. The same outside model; its text gives 10 to 12 tons."
+      },
+      "thrust_vac_n": {
+       "value": 1556000,
+       "basis": "published",
+       "source": "w-de-new-glenn",
+       "low": 1423000,
+       "high": 1779000,
+       "note": "Two engines as flown; 1,779 kN is announced with upgraded engines"
+      },
+      "isp_vac_s": {
+       "value": 445,
+       "basis": "published",
+       "source": "w-new-glenn"
+      },
+      "burn_s": {
+       "value": 644,
+       "basis": "published",
+       "source": "w-new-glenn",
+       "note": "Does not fit the estimated propellant at full thrust, which would last about 400 s"
+      },
+      "diameter_m": {
+       "value": 7,
+       "basis": "published",
+       "source": "w-new-glenn"
+      },
+      "length_m": {
+       "value": 23.4,
+       "basis": "published",
+       "source": "w-new-glenn",
+       "high": 26.8,
+       "note": "With the engine nozzles; another figure on the page is 26.8 m"
+      }
+     }
+    }
+   ],
+   "links": [
+    "be-4",
+    "be-3u",
+    "be-7",
+    "blue-moon-mk1",
+    "blue-moon-mk2",
+    "blue-moon-development"
+   ]
+  },
+  {
+   "id": "vulcan-vc6",
+   "kind": "rocket",
+   "tier": "A",
+   "name": "Vulcan Centaur VC6",
+   "owner": "ula",
+   "country": "US",
+   "status": "flown",
+   "trl": 8,
+   "trl_note": "Estimate: the Vulcan family has flown five times with four successes; the only flight with six boosters failed.",
+   "summary": "United Launch Alliance's current rocket, here in its strongest form with six solid boosters. A methane core stage lifts it and a hydrogen Centaur V stage reaches orbit.",
+   "now": "The first and only flight with six boosters, on 15 November 2026 with 40 Amazon Leo satellites, did not reach orbit. The preliminary finding is that the vehicle did not supply enough fuel to the BE-4 engines. The FAA required an investigation; no date for the next flight was found. The Vulcan family has five launches and four successes.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-vulcan",
+    "nse-vulcan-findings",
+    "ula-vulcan-page",
+    "ng-propulsion-catalog",
+    "ula-vulcan-guide-2023",
+    "ula-vulcan-sheet",
+    "w-centaur",
+    "w-rl10"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 67.3,
+     "basis": "published",
+     "source": "w-vulcan",
+     "low": 61.6,
+     "note": "With the long fairing; 61.6 m with the standard one"
+    },
+    "diameter_m": {
+     "value": 5.4,
+     "basis": "published",
+     "source": "ula-vulcan-page"
+    },
+    "liftoff_mass_kg": {
+     "value": 887527,
+     "basis": "estimate",
+     "source": "ng-propulsion-catalog",
+     "note": "Not published for this version. Sum of six boosters, core, Centaur V and a payload of 27.2 t, without fairing. The 546,700 kg in encyclopedias names no version and cannot be this one."
+    },
+    "liftoff_thrust_n": {
+     "value": 14679126,
+     "basis": "published",
+     "source": "ula-vulcan-guide-2023",
+     "note": "The maker says over 3.3 million lbf"
+    },
+    "payload_leo_kg": {
+     "value": 27200,
+     "basis": "published",
+     "source": "ula-vulcan-page",
+     "note": "200 km at 28.7 degrees"
+    },
+    "payload_sso_kg": {
+     "value": 22300,
+     "basis": "published",
+     "source": "ula-vulcan-guide-2023"
+    },
+    "payload_gto_kg": {
+     "value": 14500,
+     "basis": "published",
+     "source": "ula-vulcan-page",
+     "low": 14400,
+     "note": "14,400 kg in the 2023 guide"
+    },
+    "payload_moon_kg": {
+     "value": 11500,
+     "basis": "published",
+     "source": "ula-vulcan-page",
+     "low": 11300,
+     "note": "11,300 kg in the 2023 guide"
+    },
+    "payload_mars_kg": {
+     "value": 7600,
+     "basis": "published",
+     "source": "ula-vulcan-guide-2023"
+    },
+    "fairing_diameter_m": {
+     "value": 5.4,
+     "basis": "published",
+     "source": "ula-vulcan-page"
+    },
+    "fairing_length_m": {
+     "value": 21.3,
+     "basis": "published",
+     "source": "ula-vulcan-page",
+     "low": 15.5,
+     "note": "Standard fairing 15.5 m"
+    },
+    "flights": {
+     "value": 1,
+     "basis": "measured",
+     "source": "w-vulcan",
+     "note": "With six boosters; the family has five launches"
+    },
+    "successes": {
+     "value": 0,
+     "basis": "measured",
+     "source": "w-vulcan",
+     "note": "The family has four successes"
+    },
+    "flights_2026": {
+     "value": 1,
+     "basis": "measured",
+     "source": "w-vulcan",
+     "note": "The family flew twice in 2026"
+    }
+   },
+   "stages": [
+    {
+     "name": "GEM 63XL booster",
+     "role": "booster",
+     "count": 6,
+     "engine": "gem-63xl",
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 47853,
+       "basis": "published",
+       "source": "ng-propulsion-catalog"
+      },
+      "dry_mass_kg": {
+       "value": 5181,
+       "basis": "published",
+       "source": "ng-propulsion-catalog",
+       "low": 4521,
+       "note": "Loaded mass less propellant; 4,521 kg after burn-out"
+      },
+      "thrust_sl_n": {
+       "value": 1316635,
+       "basis": "estimate",
+       "source": "ng-propulsion-catalog",
+       "note": "Average thrust in vacuum less air pressure on the nozzle exit (1.53 m across)"
+      },
+      "thrust_vac_n": {
+       "value": 1502925,
+       "basis": "published",
+       "source": "ng-propulsion-catalog",
+       "high": 2060633,
+       "note": "Average over the burn; the highest thrust is 2,060.6 kN"
+      },
+      "isp_vac_s": {
+       "value": 280.3,
+       "basis": "published",
+       "source": "ng-propulsion-catalog"
+      },
+      "burn_s": {
+       "value": 87.3,
+       "basis": "published",
+       "source": "ng-propulsion-catalog"
+      },
+      "diameter_m": {
+       "value": 1.62,
+       "basis": "published",
+       "source": "ng-propulsion-catalog"
+      },
+      "length_m": {
+       "value": 21.98,
+       "basis": "published",
+       "source": "ng-propulsion-catalog"
+      }
+     }
+    },
+    {
+     "name": "Vulcan core",
+     "role": "core",
+     "count": 1,
+     "engine": "be-4",
+     "engines": 2,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "value": 453592,
+       "basis": "published",
+       "source": "ula-vulcan-guide-2023",
+       "low": 353400,
+       "note": "The maker says over a million pounds. The encyclopedia's stage masses give only 353,400 kg."
+      },
+      "dry_mass_kg": {
+       "value": 28600,
+       "basis": "estimate",
+       "source": "w-vulcan",
+       "note": "The maker does not publish it; an encyclopedia's figure, whose origin is not given"
+      },
+      "thrust_sl_n": {
+       "value": 4893000,
+       "basis": "published",
+       "source": "ula-vulcan-guide-2023"
+      },
+      "thrust_vac_n": {
+       "value": 5198812,
+       "basis": "estimate",
+       "source": "ula-vulcan-guide-2023",
+       "note": "Thrust at sea level times 340/320, the ratio of specific impulses in vacuum and at sea level"
+      },
+      "isp_sl_s": {
+       "value": 320,
+       "basis": "published",
+       "source": "w-vulcan"
+      },
+      "isp_vac_s": {
+       "value": 340,
+       "basis": "published",
+       "source": "w-vulcan"
+      },
+      "burn_s": {
+       "value": 299,
+       "basis": "published",
+       "source": "w-vulcan"
+      },
+      "diameter_m": {
+       "value": 5.4,
+       "basis": "published",
+       "source": "ula-vulcan-sheet"
+      },
+      "length_m": {
+       "value": 33.3,
+       "basis": "published",
+       "source": "ula-vulcan-sheet"
+      }
+     }
+    },
+    {
+     "name": "Centaur V",
+     "role": "stage",
+     "count": 1,
+     "engine": "rl10c",
+     "engines": 2,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 54431,
+       "basis": "published",
+       "source": "ula-vulcan-sheet",
+       "low": 39000,
+       "note": "Capacity 120,000 lb. A shorter Centaur V holds 39,000 kg; the flight of November 2026 used a version for low orbit."
+      },
+      "dry_mass_kg": {
+       "value": 5500,
+       "basis": "estimate",
+       "source": "w-centaur",
+       "low": 4600,
+       "high": 6400,
+       "note": "Not published. Middle of two limits scaled from the two-engine Centaur III (2,462 kg empty, 20,830 kg of propellant): in proportion to tank surface 4,600 kg, in proportion to propellant 6,400 kg."
+      },
+      "thrust_vac_n": {
+       "value": 211960,
+       "basis": "published",
+       "source": "w-rl10",
+       "low": 203600,
+       "note": "Two RL10C-1-1; the Vulcan page gives 203.6 kN in one place"
+      },
+      "isp_vac_s": {
+       "value": 453.8,
+       "basis": "published",
+       "source": "w-rl10"
+      },
+      "burn_s": {
+       "value": 1077,
+       "basis": "published",
+       "source": "w-vulcan"
+      },
+      "diameter_m": {
+       "value": 5.4,
+       "basis": "published",
+       "source": "ula-vulcan-sheet"
+      },
+      "length_m": {
+       "value": 11.7,
+       "basis": "published",
+       "source": "ula-vulcan-sheet"
+      }
+     }
+    }
+   ],
+   "more": [
+    {
+     "label": "Launches of the whole Vulcan family",
+     "value": 5,
+     "unit": "",
+     "basis": "measured",
+     "source": "w-vulcan"
+    },
+    {
+     "label": "Successes of the whole Vulcan family",
+     "value": 4,
+     "unit": "",
+     "basis": "measured",
+     "source": "w-vulcan"
+    }
+   ],
+   "links": [
+    "be-4",
+    "gem-63xl",
+    "rl10c"
+   ]
+  },
+  {
+   "id": "atlas-v-n22",
+   "kind": "rocket",
+   "tier": "A",
+   "name": "Atlas V N22",
+   "owner": "ula",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Three launches of this version, all successful; the family has 109 successes in 110 launches.",
+   "summary": "The version of the Atlas V that carries Boeing's Starliner. It has no fairing, two solid boosters and a Centaur stage with two engines.",
+   "now": "Three launches, all successful: December 2019, 19 May 2022 and 5 June 2024 (with a crew). Production of the Atlas V has ended; the last six rockets are all kept for Starliner. The next, Starliner-1 without a crew, is planned for no earlier than 19 January 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-atlas-v",
+    "w-starliner-1",
+    "ula-starliner-sheet",
+    "ula-oft2-numbers",
+    "w-centaur"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 52.4,
+     "basis": "published",
+     "source": "ula-oft2-numbers",
+     "note": "172 ft with Starliner"
+    },
+    "diameter_m": {
+     "value": 3.81,
+     "basis": "published",
+     "source": "w-atlas-v",
+     "note": "Core stage"
+    },
+    "liftoff_mass_kg": {
+     "value": 444032,
+     "basis": "published",
+     "source": "ula-oft2-numbers",
+     "note": "978,924 lb on the flight of May 2022"
+    },
+    "liftoff_thrust_n": {
+     "value": 6927213,
+     "basis": "published",
+     "source": "ula-oft2-numbers",
+     "note": "Core engine 860,300 lbf and two boosters of 348,500 lbf"
+    },
+    "payload_leo_kg": {
+     "value": 13250,
+     "basis": "published",
+     "source": "ula-starliner-sheet",
+     "note": "To the station's orbit: 407 km at 51.6 degrees"
+    },
+    "flights": {
+     "value": 3,
+     "basis": "measured",
+     "source": "w-atlas-v",
+     "note": "This version only; the family has 110"
+    },
+    "successes": {
+     "value": 3,
+     "basis": "measured",
+     "source": "w-atlas-v"
+    },
+    "flights_2026": {
+     "value": 0,
+     "basis": "measured",
+     "source": "w-atlas-v",
+     "note": "Other versions flew four times in 2026"
+    }
+   },
+   "stages": [
+    {
+     "name": "AJ-60A booster",
+     "role": "booster",
+     "count": 2,
+     "engine": "aj-60a",
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 42630,
+       "basis": "published",
+       "source": "w-atlas-v"
+      },
+      "dry_mass_kg": {
+       "value": 4067,
+       "basis": "published",
+       "source": "w-atlas-v",
+       "note": "Loaded mass 46,697 kg less propellant"
+      },
+      "thrust_sl_n": {
+       "value": 1550205,
+       "basis": "published",
+       "source": "ula-oft2-numbers",
+       "note": "At lift-off"
+      },
+      "thrust_vac_n": {
+       "value": 1242164,
+       "basis": "estimate",
+       "source": "w-atlas-v",
+       "high": 1688400,
+       "note": "Average over the burn: propellant x specific impulse / 94 s. The highest thrust is 1,688.4 kN."
+      },
+      "isp_vac_s": {
+       "value": 279.3,
+       "basis": "published",
+       "source": "w-atlas-v"
+      },
+      "burn_s": {
+       "value": 94,
+       "basis": "published",
+       "source": "w-atlas-v"
+      },
+      "diameter_m": {
+       "value": 1.58,
+       "basis": "published",
+       "source": "ula-starliner-sheet"
+      },
+      "length_m": {
+       "value": 20,
+       "basis": "published",
+       "source": "ula-starliner-sheet",
+       "low": 17,
+       "note": "17 m in an encyclopedia"
+      }
+     }
+    },
+    {
+     "name": "Common Core Booster",
+     "role": "core",
+     "count": 1,
+     "engine": "rd-180",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 284089,
+       "basis": "published",
+       "source": "w-atlas-v"
+      },
+      "dry_mass_kg": {
+       "value": 21054,
+       "basis": "published",
+       "source": "w-atlas-v"
+      },
+      "thrust_sl_n": {
+       "value": 3827000,
+       "basis": "published",
+       "source": "ula-starliner-sheet"
+      },
+      "thrust_vac_n": {
+       "value": 4152000,
+       "basis": "published",
+       "source": "w-atlas-v"
+      },
+      "isp_sl_s": {
+       "value": 311.3,
+       "basis": "published",
+       "source": "w-atlas-v"
+      },
+      "isp_vac_s": {
+       "value": 337.8,
+       "basis": "published",
+       "source": "w-atlas-v"
+      },
+      "burn_s": {
+       "value": 269,
+       "basis": "published",
+       "source": "ula-oft2-numbers",
+       "note": "4 min 29 s on the flight of May 2022"
+      },
+      "diameter_m": {
+       "value": 3.81,
+       "basis": "published",
+       "source": "w-atlas-v"
+      },
+      "length_m": {
+       "value": 32.5,
+       "basis": "published",
+       "source": "ula-starliner-sheet"
+      }
+     }
+    },
+    {
+     "name": "Centaur III with two engines",
+     "role": "stage",
+     "count": 1,
+     "engine": "rl10a-4-2",
+     "engines": 2,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 20830,
+       "basis": "published",
+       "source": "w-centaur"
+      },
+      "dry_mass_kg": {
+       "value": 2462,
+       "basis": "published",
+       "source": "w-centaur"
+      },
+      "thrust_vac_n": {
+       "value": 198391,
+       "basis": "published",
+       "source": "ula-oft2-numbers"
+      },
+      "isp_vac_s": {
+       "value": 450.5,
+       "basis": "published",
+       "source": "w-atlas-v",
+       "high": 451,
+       "note": "Given for the same engine; 451 s on the engine's own page"
+      },
+      "burn_s": {
+       "value": 429,
+       "basis": "published",
+       "source": "ula-oft2-numbers",
+       "note": "7 min 9 s on the flight of May 2022, which leaves Starliner short of orbit"
+      },
+      "diameter_m": {
+       "value": 3.05,
+       "basis": "published",
+       "source": "w-centaur"
+      },
+      "length_m": {
+       "value": 12.7,
+       "basis": "published",
+       "source": "ula-starliner-sheet"
+      }
+     }
+    }
+   ],
+   "more": [
+    {
+     "label": "Launches of the whole Atlas V family",
+     "value": 110,
+     "unit": "",
+     "basis": "measured",
+     "source": "w-atlas-v",
+     "note": "109 successes and one partial failure"
+    },
+    {
+     "label": "Atlas V rockets left",
+     "value": 6,
+     "unit": "",
+     "basis": "measured",
+     "source": "w-atlas-v",
+     "note": "All for Starliner"
+    }
+   ],
+   "links": [
+    "starliner",
+    "rd-180",
+    "aj-60a",
+    "rl10a-4-2",
+    "commercial-crew"
+   ]
+  },
+  {
+   "id": "electron",
+   "kind": "rocket",
+   "tier": "A",
+   "name": "Electron",
+   "owner": "rocket-lab",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "In regular service: 104 launches by 23 December 2026.",
+   "summary": "A small rocket with a carbon-fibre body and engines whose pumps are driven by batteries. It puts satellites of up to 300 kg into low orbit, each into the orbit its owner wants. A version called HASTE flies hypersonic tests.",
+   "now": "104 launches with 100 successes, HASTE flights included. All 21 launches in 2026 succeeded; the latest was on 23 December 2026 from New Zealand.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-electron",
+    "w-electron-launches",
+    "rocketlab-guide-8",
+    "w-2026-spaceflight",
+    "hackaday-electron",
+    "w-rutherford",
+    "w-curie"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 18,
+     "basis": "published",
+     "source": "rocketlab-guide-8"
+    },
+    "diameter_m": {
+     "value": 1.2,
+     "basis": "published",
+     "source": "rocketlab-guide-8"
+    },
+    "liftoff_mass_kg": {
+     "value": 13000,
+     "basis": "published",
+     "source": "rocketlab-guide-8"
+    },
+    "liftoff_thrust_n": {
+     "value": 224190,
+     "basis": "published",
+     "source": "rocketlab-guide-8",
+     "note": "Nine engines of 5,600 lbf"
+    },
+    "payload_leo_kg": {
+     "value": 300,
+     "basis": "published",
+     "source": "rocketlab-guide-8"
+    },
+    "payload_sso_kg": {
+     "value": 200,
+     "basis": "published",
+     "source": "rocketlab-guide-8",
+     "note": "500 km"
+    },
+    "fairing_diameter_m": {
+     "value": 1.2,
+     "basis": "published",
+     "source": "rocketlab-guide-8"
+    },
+    "fairing_length_m": {
+     "value": 2.5,
+     "basis": "published",
+     "source": "rocketlab-guide-8"
+    },
+    "fairing_mass_kg": {
+     "value": 44,
+     "basis": "published",
+     "source": "rocketlab-guide-8"
+    },
+    "flights": {
+     "value": 104,
+     "basis": "measured",
+     "source": "w-electron",
+     "as_of": "2026-12-23",
+     "note": "HASTE flights included"
+    },
+    "successes": {
+     "value": 100,
+     "basis": "measured",
+     "source": "w-electron",
+     "as_of": "2026-12-23"
+    },
+    "flights_2026": {
+     "value": 21,
+     "basis": "measured",
+     "source": "w-2026-spaceflight"
+    }
+   },
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "rutherford",
+     "engines": 9,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 9516,
+       "basis": "estimate",
+       "source": "rocketlab-guide-8",
+       "note": "Not published. Lift-off mass 13,000 kg less second-stage propellant 2,000 kg, payload 200 kg, fairing 44 kg, empty kick stage 40 kg and 1,200 kg for the two empty stages."
+      },
+      "dry_mass_kg": {
+       "value": 1020,
+       "basis": "estimate",
+       "source": "hackaday-electron",
+       "note": "Not published. The chief executive said in 2018 that the empty rocket weighs less than a Mini Cooper; 1,200 kg is assumed for both stages. Nine engines of 35 kg are taken off and the rest is shared by stage length (12.1 m and 2.4 m)."
+      },
+      "thrust_sl_n": {
+       "value": 224190,
+       "basis": "published",
+       "source": "rocketlab-guide-8"
+      },
+      "thrust_vac_n": {
+       "value": 234000,
+       "basis": "published",
+       "source": "w-electron"
+      },
+      "isp_sl_s": {
+       "value": 311,
+       "basis": "published",
+       "source": "w-rutherford"
+      },
+      "isp_vac_s": {
+       "value": 311,
+       "basis": "published",
+       "source": "rocketlab-guide-8",
+       "note": "The maker gives one value, 311 s, without saying whether it is for sea level or vacuum"
+      },
+      "diameter_m": {
+       "value": 1.2,
+       "basis": "published",
+       "source": "w-electron"
+      },
+      "length_m": {
+       "value": 12.1,
+       "basis": "published",
+       "source": "w-electron"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "rutherford-vacuum",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 2000,
+       "basis": "published",
+       "source": "rocketlab-guide-8",
+       "note": "About"
+      },
+      "dry_mass_kg": {
+       "value": 180,
+       "basis": "estimate",
+       "source": "hackaday-electron",
+       "note": "Not published. The rest of the assumed 1,200 kg after the first stage; two batteries are dropped during the burn."
+      },
+      "thrust_vac_n": {
+       "value": 25800,
+       "basis": "published",
+       "source": "rocketlab-guide-8"
+      },
+      "isp_vac_s": {
+       "value": 343,
+       "basis": "published",
+       "source": "rocketlab-guide-8"
+      },
+      "burn_s": {
+       "value": 300,
+       "basis": "published",
+       "source": "rocketlab-guide-8",
+       "note": "About five minutes"
+      },
+      "diameter_m": {
+       "value": 1.2,
+       "basis": "published",
+       "source": "rocketlab-guide-8"
+      },
+      "length_m": {
+       "value": 2.4,
+       "basis": "published",
+       "source": "w-electron"
+      }
+     }
+    }
+   ],
+   "more": [
+    {
+     "label": "Empty mass of the kick stage",
+     "value": 40,
+     "unit": "kg",
+     "basis": "published",
+     "source": "rocketlab-guide-8",
+     "note": "A small third stage with one Curie engine places the satellites; it is counted as part of the load here"
+    },
+    {
+     "label": "Thrust of the kick stage",
+     "value": 120,
+     "unit": "N",
+     "basis": "published",
+     "source": "w-curie"
+    }
+   ],
+   "links": [
+    "rutherford",
+    "rutherford-vacuum",
+    "curie"
+   ]
+  },
+  {
+   "id": "firefly-alpha",
+   "kind": "rocket",
+   "tier": "A",
+   "name": "Firefly Alpha",
+   "owner": "firefly",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Estimate: seven launches, of which three fully succeeded.",
+   "summary": "A small rocket with a carbon-fibre body that puts about one tonne into low Earth orbit.",
+   "now": "Seven launches: three successes, two partial failures and two failures. The latest, on 12 March 2026, succeeded and was the last of the first version (Block I). The longer Block II is expected to fly first in the first quarter of 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-firefly-alpha",
+    "firefly-alpha-guide-5-3",
+    "nse-firefly-2026",
+    "firefly-alpha-guide-old"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 29.48,
+     "basis": "published",
+     "source": "firefly-alpha-guide-5-3",
+     "note": "Block II is to be 31.7 m long"
+    },
+    "diameter_m": {
+     "value": 2.2,
+     "basis": "published",
+     "source": "firefly-alpha-guide-5-3",
+     "note": "At the fairing; the body is 1.82 m"
+    },
+    "liftoff_mass_kg": {
+     "value": 54120,
+     "basis": "published",
+     "source": "firefly-alpha-guide-5-3"
+    },
+    "liftoff_thrust_n": {
+     "value": 758317,
+     "basis": "estimate",
+     "source": "firefly-alpha-guide-5-3",
+     "note": "Only the thrust in vacuum, 836.3 kN, is published. Reduced by 282/311, the ratio of sea-level to vacuum specific impulse of the Merlin engine, which burns the same propellants."
+    },
+    "payload_leo_kg": {
+     "value": 1030,
+     "basis": "published",
+     "source": "firefly-alpha-guide-5-3",
+     "note": "300 km"
+    },
+    "payload_sso_kg": {
+     "value": 630,
+     "basis": "published",
+     "source": "firefly-alpha-guide-5-3",
+     "note": "500 km"
+    },
+    "fairing_diameter_m": {
+     "value": 2.2,
+     "basis": "published",
+     "source": "firefly-alpha-guide-5-3"
+    },
+    "fairing_length_m": {
+     "value": 5,
+     "basis": "published",
+     "source": "firefly-alpha-guide-5-3"
+    },
+    "flights": {
+     "value": 7,
+     "basis": "measured",
+     "source": "w-firefly-alpha"
+    },
+    "successes": {
+     "value": 3,
+     "basis": "measured",
+     "source": "w-firefly-alpha",
+     "note": "Two partial failures left their satellites in the wrong orbit"
+    },
+    "flights_2026": {
+     "value": 1,
+     "basis": "measured",
+     "source": "w-firefly-alpha"
+    }
+   },
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "reaver-1",
+     "engines": 4,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 42356,
+       "basis": "estimate",
+       "source": "firefly-alpha-guide-old",
+       "low": 41400,
+       "note": "Not published. Lift-off mass 54,120 kg less both empty stages, a payload of 1,000 kg and the second-stage propellant. It still contains the fairing, whose mass is not published. Full thrust for 163 s would use 41,400 kg."
+      },
+      "dry_mass_kg": {
+       "value": 2895,
+       "basis": "published",
+       "source": "firefly-alpha-guide-old",
+       "note": "From an earlier edition of the maker's guide"
+      },
+      "thrust_sl_n": {
+       "value": 758317,
+       "basis": "estimate",
+       "source": "firefly-alpha-guide-5-3",
+       "note": "Thrust in vacuum times 282/311, as for the Merlin engine"
+      },
+      "thrust_vac_n": {
+       "value": 836300,
+       "basis": "published",
+       "source": "firefly-alpha-guide-5-3",
+       "low": 736000,
+       "note": "736 kN in earlier editions"
+      },
+      "isp_vac_s": {
+       "value": 296,
+       "basis": "published",
+       "source": "firefly-alpha-guide-5-3"
+      },
+      "burn_s": {
+       "value": 163,
+       "basis": "published",
+       "source": "firefly-alpha-guide-old",
+       "note": "Cut-off time in the earlier edition; shorter with the higher thrust"
+      },
+      "diameter_m": {
+       "value": 1.82,
+       "basis": "published",
+       "source": "w-firefly-alpha"
+      },
+      "length_m": {
+       "value": 18.9,
+       "basis": "published",
+       "source": "firefly-alpha-guide-5-3"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "lightning-1",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 6960,
+       "basis": "estimate",
+       "source": "firefly-alpha-guide-old",
+       "note": "Not published. Thrust 70 kN and 322 s for the 314 s between ignition (168 s) and cut-off (482 s) in the maker's timeline."
+      },
+      "dry_mass_kg": {
+       "value": 909,
+       "basis": "published",
+       "source": "firefly-alpha-guide-old",
+       "note": "From an earlier edition of the maker's guide"
+      },
+      "thrust_vac_n": {
+       "value": 73000,
+       "basis": "published",
+       "source": "firefly-alpha-guide-5-3"
+      },
+      "isp_vac_s": {
+       "value": 322,
+       "basis": "published",
+       "source": "firefly-alpha-guide-5-3"
+      },
+      "burn_s": {
+       "value": 314,
+       "basis": "published",
+       "source": "firefly-alpha-guide-old",
+       "note": "From the maker's timeline"
+      },
+      "diameter_m": {
+       "value": 1.82,
+       "basis": "published",
+       "source": "w-firefly-alpha"
+      },
+      "length_m": {
+       "value": 5.37,
+       "basis": "published",
+       "source": "firefly-alpha-guide-5-3"
+      }
+     }
+    }
+   ],
+   "links": [
+    "reaver-1",
+    "lightning-1"
+   ]
+  },
+  {
+   "id": "saturn-v",
+   "kind": "rocket",
+   "tier": "A",
+   "name": "Saturn V (Apollo 11)",
+   "owner": "nasa",
+   "country": "US",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "13 launches; it sent nine crews towards the Moon.",
+   "summary": "The rocket of the Apollo landings, kept here as a check: its masses and flight times are known to the pound and the second. Figures are for Apollo 11.",
+   "now": "Last flown on 14 May 1973 with the Skylab station. No rocket of this type can fly today.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-saturn-v",
+    "nasa-sp4029-weights",
+    "nasa-sp4029-facts",
+    "w-f-1",
+    "nasa-sp4029-propellant"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 111,
+     "basis": "published",
+     "source": "w-saturn-v"
+    },
+    "diameter_m": {
+     "value": 10.058,
+     "basis": "published",
+     "source": "nasa-sp4029-facts",
+     "note": "33 ft, first and second stage"
+    },
+    "liftoff_mass_kg": {
+     "value": 2938315,
+     "basis": "measured",
+     "source": "nasa-sp4029-weights",
+     "note": "Mass at ignition on the ground, 6,477,875 lb; part of the propellant burns before lift-off"
+    },
+    "liftoff_thrust_n": {
+     "value": 33850954,
+     "basis": "published",
+     "source": "nasa-sp4029-facts",
+     "note": "Rated thrust of five engines at sea level"
+    },
+    "payload_leo_kg": {
+     "value": 140000,
+     "basis": "published",
+     "source": "w-saturn-v",
+     "note": "Includes the third stage and its remaining propellant"
+    },
+    "payload_moon_kg": {
+     "value": 43500,
+     "basis": "published",
+     "source": "w-saturn-v",
+     "high": 45693,
+     "note": "The Apollo 11 spacecraft weighed 45,694 kg without its escape tower"
+    },
+    "flights": {
+     "value": 13,
+     "basis": "measured",
+     "source": "w-saturn-v"
+    },
+    "successes": {
+     "value": 12,
+     "basis": "measured",
+     "source": "w-saturn-v",
+     "note": "One partial failure, Apollo 6"
+    },
+    "flights_2026": {
+     "value": 0,
+     "basis": "measured",
+     "source": "w-saturn-v"
+    }
+   },
+   "stages": [
+    {
+     "name": "S-IC",
+     "role": "core",
+     "count": 1,
+     "engine": "f-1",
+     "engines": 5,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 2145798,
+       "basis": "measured",
+       "source": "nasa-sp4029-weights",
+       "note": "70,535 lb were left at cut-off"
+      },
+      "dry_mass_kg": {
+       "value": 135628,
+       "basis": "measured",
+       "source": "nasa-sp4029-weights",
+       "note": "Stage 287,531 lb and interstage to the S-II 11,477 lb"
+      },
+      "thrust_sl_n": {
+       "value": 33850954,
+       "basis": "published",
+       "source": "nasa-sp4029-facts"
+      },
+      "thrust_vac_n": {
+       "value": 38850000,
+       "basis": "published",
+       "source": "w-f-1"
+      },
+      "isp_sl_s": {
+       "value": 263,
+       "basis": "published",
+       "source": "w-f-1"
+      },
+      "isp_vac_s": {
+       "value": 304,
+       "basis": "published",
+       "source": "w-f-1"
+      },
+      "burn_s": {
+       "value": 168.03,
+       "basis": "measured",
+       "source": "nasa-sp4029-propellant",
+       "note": "From ignition 6.4 s before lift-off; the centre engine stopped earlier"
+      },
+      "diameter_m": {
+       "value": 10.058,
+       "basis": "published",
+       "source": "nasa-sp4029-facts"
+      },
+      "length_m": {
+       "value": 42.072,
+       "basis": "published",
+       "source": "nasa-sp4029-facts"
+      }
+     }
+    },
+    {
+     "name": "S-II",
+     "role": "stage",
+     "count": 1,
+     "engine": "j-2",
+     "engines": 5,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 443235,
+       "basis": "measured",
+       "source": "nasa-sp4029-weights",
+       "note": "14,354 lb were left at cut-off"
+      },
+      "dry_mass_kg": {
+       "value": 39821,
+       "basis": "measured",
+       "source": "nasa-sp4029-weights",
+       "note": "Stage 79,714 lb and interstage to the S-IVB 8,076 lb"
+      },
+      "thrust_vac_n": {
+       "value": 5141515,
+       "basis": "measured",
+       "source": "nasa-sp4029-facts",
+       "note": "Lower late in the burn, when the mixture ratio was cut from 5.18 to 4.41"
+      },
+      "isp_vac_s": {
+       "value": 424,
+       "basis": "published",
+       "source": "w-saturn-v"
+      },
+      "burn_s": {
+       "value": 384.22,
+       "basis": "measured",
+       "source": "nasa-sp4029-propellant"
+      },
+      "diameter_m": {
+       "value": 10.058,
+       "basis": "published",
+       "source": "nasa-sp4029-facts"
+      },
+      "length_m": {
+       "value": 24.841,
+       "basis": "published",
+       "source": "nasa-sp4029-facts"
+      }
+     }
+    },
+    {
+     "name": "S-IVB with instrument unit",
+     "role": "stage",
+     "count": 1,
+     "engine": "j-2",
+     "engines": 1,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 107095,
+       "basis": "measured",
+       "source": "nasa-sp4029-weights"
+      },
+      "dry_mass_kg": {
+       "value": 13212,
+       "basis": "measured",
+       "source": "nasa-sp4029-weights",
+       "note": "Stage 24,852 lb and instrument unit 4,275 lb"
+      },
+      "thrust_vac_n": {
+       "value": 901223,
+       "basis": "measured",
+       "source": "nasa-sp4029-facts",
+       "low": 894364,
+       "note": "First burn; 201,061 lbf in the second"
+      },
+      "isp_vac_s": {
+       "value": 424,
+       "basis": "published",
+       "source": "w-saturn-v"
+      },
+      "burn_s": {
+       "value": 493.96,
+       "basis": "measured",
+       "source": "nasa-sp4029-propellant",
+       "note": "147.13 s into Earth orbit and 346.83 s towards the Moon"
+      },
+      "diameter_m": {
+       "value": 6.604,
+       "basis": "published",
+       "source": "nasa-sp4029-facts"
+      },
+      "length_m": {
+       "value": 17.87,
+       "basis": "published",
+       "source": "nasa-sp4029-facts"
+      }
+     }
+    }
+   ],
+   "more": [
+    {
+     "label": "Apollo 11 spacecraft with escape tower",
+     "value": 49735,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "nasa-sp4029-weights"
+    },
+    {
+     "label": "Launch escape tower",
+     "value": 4042,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "nasa-sp4029-weights"
+    },
+    {
+     "label": "Lunar Module",
+     "value": 15095,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "nasa-sp4029-weights"
+    },
+    {
+     "label": "Command and Service Module",
+     "value": 28806,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "nasa-sp4029-weights"
+    },
+    {
+     "label": "Adapter around the Lunar Module",
+     "value": 1792,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "nasa-sp4029-weights"
+    }
+   ],
+   "links": [
+    "f-1",
+    "j-2",
+    "apollo-lm"
+   ]
+  },
+  {
+   "id": "merlin-1d",
+   "kind": "engine",
+   "tier": "A",
+   "name": "Merlin 1D",
+   "owner": "spacex",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Flies on every Falcon 9 and Falcon Heavy.",
+   "summary": "The kerosene engine of the Falcon first stages. Nine lift a Falcon 9 and 27 a Falcon Heavy. It restarts in flight for the landing.",
+   "now": "In regular use; Falcon 9 had flown 714 times by 19 December 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-merlin",
+    "spacex-falcon-guide-2025",
+    "w-falcon-9"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 845000,
+     "basis": "published",
+     "source": "spacex-falcon-guide-2025",
+     "note": "190,000 lbf"
+    },
+    "thrust_vac_n": {
+     "value": 914111,
+     "basis": "estimate",
+     "source": "w-falcon-9",
+     "high": 981000,
+     "note": "One ninth of the 8,227 kN given for the first stage. The engine's own encyclopedia page gives 981 kN, which is the figure of the vacuum version."
+    },
+    "isp_sl_s": {
+     "value": 282,
+     "basis": "published",
+     "source": "w-merlin"
+    },
+    "isp_vac_s": {
+     "value": 311,
+     "basis": "published",
+     "source": "w-merlin"
+    },
+    "chamber_bar": {
+     "value": 97,
+     "basis": "published",
+     "source": "w-merlin"
+    },
+    "mass_kg": {
+     "value": 470,
+     "basis": "published",
+     "source": "w-merlin"
+    },
+    "throttle_min_pct": {
+     "value": 57,
+     "basis": "published",
+     "source": "spacex-falcon-guide-2025",
+     "low": 40,
+     "note": "108,300 of 190,000 lbf; an encyclopedia says 40 %"
+    },
+    "expansion_ratio": {
+     "value": 16,
+     "basis": "published",
+     "source": "w-merlin"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and RP-1 kerosene",
+    "cycle": "gas generator"
+   },
+   "links": [
+    "falcon-9",
+    "falcon-heavy"
+   ]
+  },
+  {
+   "id": "merlin-1d-vacuum",
+   "kind": "engine",
+   "tier": "A",
+   "name": "Merlin 1D Vacuum",
+   "owner": "spacex",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Flies on every Falcon 9 and Falcon Heavy.",
+   "summary": "The Merlin with a large fixed nozzle for the upper stage of Falcon 9 and Falcon Heavy. It can restart in space.",
+   "now": "In regular use on both Falcon rockets.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-merlin",
+    "spacex-falcon-guide-2025"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 981000,
+     "basis": "published",
+     "source": "spacex-falcon-guide-2025",
+     "note": "220,500 lbf"
+    },
+    "isp_vac_s": {
+     "value": 348,
+     "basis": "published",
+     "source": "w-merlin"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published",
+     "note": "Only the first-stage version's pressure is given"
+    },
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "throttle_min_pct": {
+     "value": 64,
+     "basis": "published",
+     "source": "spacex-falcon-guide-2025",
+     "low": 39,
+     "note": "140,679 of 220,500 lbf; an encyclopedia says 39 %"
+    },
+    "expansion_ratio": {
+     "value": 165,
+     "basis": "published",
+     "source": "w-merlin"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and RP-1 kerosene",
+    "cycle": "gas generator"
+   },
+   "links": [
+    "falcon-9",
+    "falcon-heavy"
+   ]
+  },
+  {
+   "id": "raptor-3",
+   "kind": "engine",
+   "tier": "A",
+   "name": "Raptor 3",
+   "owner": "spacex",
+   "country": "US",
+   "status": "flown",
+   "trl": 8,
+   "trl_note": "Estimate: five flights since May 2026, on a vehicle still under test.",
+   "summary": "The methane engine of Starship V3. Thirty-three lift the booster; three more on the ship are used for ascent and landing.",
+   "now": "First flew on 22 May 2026 and has flown five times, last on 21 December 2026. On the first flight 20 of 28 engines relit for the return, most failed within seconds and the booster was lost; on 21 December a booster came back and was caught.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-raptor",
+    "satnews-starship-v3",
+    "w-starship-launches",
+    "w-starship-flight-12",
+    "dlr-starship-2026",
+    "dlr-starship-2025"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 2452000,
+     "basis": "published",
+     "source": "satnews-starship-v3",
+     "note": "250 tonnes-force, company figure"
+    },
+    "thrust_vac_n": {
+     "value": 2613000,
+     "basis": "estimate",
+     "source": "dlr-starship-2026",
+     "note": "Not published. Calculated by the German Aerospace Center for 350 bar and an area ratio of 32."
+    },
+    "isp_sl_s": {
+     "value": 329,
+     "basis": "estimate",
+     "source": "dlr-starship-2025",
+     "low": 327,
+     "note": "Calculated by the German Aerospace Center; an encyclopedia gives 327 s"
+    },
+    "isp_vac_s": {
+     "value": 348,
+     "basis": "estimate",
+     "source": "dlr-starship-2026",
+     "high": 350,
+     "note": "Calculated by the German Aerospace Center; an encyclopedia gives 350 s"
+    },
+    "chamber_bar": {
+     "value": 350,
+     "basis": "estimate",
+     "source": "dlr-starship-2026",
+     "note": "Used by the German Aerospace Center for Raptor 3; no figure of the maker was found on a page"
+    },
+    "mass_kg": {
+     "value": 1525,
+     "basis": "published",
+     "source": "satnews-starship-v3",
+     "note": "Engine alone"
+    },
+    "expansion_ratio": {
+     "value": 34.34,
+     "basis": "published",
+     "source": "w-raptor",
+     "low": 32,
+     "note": "32 in the German study"
+    },
+    "mixture_ratio": {
+     "value": 3.6,
+     "basis": "published",
+     "source": "w-raptor",
+     "note": "For the Raptor family"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and liquid methane",
+    "cycle": "full-flow staged combustion"
+   },
+   "links": [
+    "starship-v3"
+   ]
+  },
+  {
+   "id": "raptor-3-vacuum",
+   "kind": "engine",
+   "tier": "A",
+   "name": "Raptor 3 Vacuum",
+   "owner": "spacex",
+   "country": "US",
+   "status": "flown",
+   "trl": 8,
+   "trl_note": "Estimate: five flights since May 2026, on a vehicle still under test.",
+   "summary": "The Raptor with a large nozzle for use in space. The ship carries three.",
+   "now": "First flew on 22 May 2026, when one of the three stopped early. It flew again on the four flights that followed in 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-raptor",
+    "satnews-starship-v3",
+    "w-starship-launches",
+    "w-starship-flight-12",
+    "dlr-eucass-2025",
+    "dlr-starship-2026"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 2697000,
+     "basis": "published",
+     "source": "satnews-starship-v3",
+     "note": "275 tonnes-force, company figure"
+    },
+    "isp_vac_s": {
+     "value": 366,
+     "basis": "estimate",
+     "source": "dlr-eucass-2025",
+     "high": 380,
+     "note": "Calculated by the German Aerospace Center for an area ratio of 100. An encyclopedia gives 380 s for the ship without a version."
+    },
+    "chamber_bar": {
+     "value": 350,
+     "basis": "estimate",
+     "source": "dlr-starship-2026",
+     "note": "Taken as equal to the sea-level Raptor 3, whose combustion chamber it shares"
+    },
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "expansion_ratio": {
+     "value": 100,
+     "basis": "estimate",
+     "source": "dlr-starship-2026",
+     "note": "Worked out by the German Aerospace Center from the size of the nozzle"
+    },
+    "mixture_ratio": {
+     "value": 3.6,
+     "basis": "published",
+     "source": "w-raptor",
+     "note": "For the Raptor family"
+    },
+    "exit_diameter_m": {
+     "value": 2.3,
+     "basis": "estimate",
+     "source": "dlr-starship-2026",
+     "note": "Used by the German Aerospace Center"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and liquid methane",
+    "cycle": "full-flow staged combustion"
+   },
+   "links": [
+    "starship-v3"
+   ]
+  },
+  {
+   "id": "rs-25",
+   "kind": "engine",
+   "tier": "A",
+   "name": "RS-25",
+   "owner": "l3harris",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Flown on the Space Shuttle and on both SLS launches.",
+   "summary": "The hydrogen engine of the Space Shuttle, now used four at a time on the SLS core stage and thrown away after each flight.",
+   "now": "Flew on 1 April 2026 on Artemis II. The new-build version, RS-25E, was fired for 500 s at 111 % power on 21 October 2026 and for 200 s on 19 November 2026. The RS-25 stayed with L3Harris when its other space engines were sold in August 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-rs-25",
+    "l3harris-rocketdyne-sale",
+    "w-sls"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 1860000,
+     "basis": "published",
+     "source": "w-rs-25",
+     "note": "At 109 % power"
+    },
+    "thrust_vac_n": {
+     "value": 2279000,
+     "basis": "published",
+     "source": "w-rs-25",
+     "high": 2320000,
+     "note": "At 109 % power; 2,320 kN at 111 %"
+    },
+    "isp_sl_s": {
+     "value": 366,
+     "basis": "published",
+     "source": "w-rs-25"
+    },
+    "isp_vac_s": {
+     "value": 452.3,
+     "basis": "published",
+     "source": "w-rs-25"
+    },
+    "chamber_bar": {
+     "value": 206.4,
+     "basis": "published",
+     "source": "w-rs-25"
+    },
+    "mass_kg": {
+     "value": 3177,
+     "basis": "published",
+     "source": "w-rs-25"
+    },
+    "throttle_min_pct": {
+     "value": 67,
+     "basis": "published",
+     "source": "w-rs-25"
+    },
+    "expansion_ratio": {
+     "value": 69,
+     "basis": "published",
+     "source": "w-rs-25",
+     "high": 78,
+     "note": "In the text; the table on the same page says 78"
+    },
+    "mixture_ratio": {
+     "value": 6.03,
+     "basis": "published",
+     "source": "w-rs-25"
+    },
+    "exit_diameter_m": {
+     "value": 2.3,
+     "basis": "published",
+     "source": "w-rs-25"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and liquid hydrogen",
+    "cycle": "fuel-rich staged combustion"
+   },
+   "links": [
+    "sls-block-1"
+   ]
+  },
+  {
+   "id": "srb-5-segment",
+   "kind": "engine",
+   "tier": "A",
+   "name": "SLS five-segment solid rocket booster",
+   "owner": "northrop-grumman",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Four flown on two SLS launches.",
+   "summary": "The solid motor beside the SLS core stage, two per rocket: a Space Shuttle booster made longer by one segment. Once lit it cannot be stopped.",
+   "now": "Flew on both SLS launches, last on 1 April 2026. The pair for Artemis III was fully stacked by 13 October 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "ng-propulsion-catalog",
+    "w-sls",
+    "w-artemis-iii"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 12410164,
+     "basis": "estimate",
+     "source": "ng-propulsion-catalog",
+     "high": 16013592,
+     "note": "Average in vacuum less air pressure on the nozzle exit. The highest thrust is 14.6 to 16.0 MN."
+    },
+    "thrust_vac_n": {
+     "value": 13559305,
+     "basis": "estimate",
+     "source": "ng-propulsion-catalog",
+     "high": 16000000,
+     "note": "Average over the burn: propellant 647,642 kg x 269 s / 126 s. The catalogue's own average, 2,247,233 lbf, and total impulse, 298 million lbf s, do not fit its propellant mass (they would give 209 s) and were not used."
+    },
+    "isp_vac_s": {
+     "value": 269,
+     "basis": "published",
+     "source": "w-sls",
+     "low": 268,
+     "note": "268 s on another page"
+    },
+    "chamber_bar": {
+     "value": 39.438,
+     "basis": "published",
+     "source": "ng-propulsion-catalog",
+     "note": "Average, 572 psia"
+    },
+    "mass_kg": {
+     "value": 733061,
+     "basis": "published",
+     "source": "ng-propulsion-catalog",
+     "note": "Loaded motor, 1,616,123 lb"
+    },
+    "expansion_ratio": {
+     "value": 7.72,
+     "basis": "published",
+     "source": "ng-propulsion-catalog"
+    },
+    "exit_diameter_m": {
+     "value": 3.8,
+     "basis": "published",
+     "source": "ng-propulsion-catalog"
+    }
+   },
+   "facts": {
+    "propellants": "solid: ammonium perchlorate, aluminium and PBAN rubber"
+   },
+   "more": [
+    {
+     "label": "Propellant",
+     "value": 647642,
+     "unit": "kg",
+     "basis": "published",
+     "source": "ng-propulsion-catalog"
+    },
+    {
+     "label": "Burn time",
+     "value": 132.8,
+     "unit": "s",
+     "basis": "published",
+     "source": "ng-propulsion-catalog",
+     "low": 126,
+     "note": "126 s in an encyclopedia"
+    }
+   ],
+   "links": [
+    "sls-block-1"
+   ]
+  },
+  {
+   "id": "rl10b-2",
+   "kind": "engine",
+   "tier": "A",
+   "name": "RL10B-2",
+   "owner": "rocketdyne",
+   "country": "US",
+   "status": "flown",
+   "trl": 9,
+   "trl_note": "Flew on Delta rockets and on Artemis I.",
+   "summary": "A hydrogen upper-stage engine with a very large nozzle that slides out in space. It drove the upper stage of the first SLS flight.",
+   "now": "No longer made; the RL10C-2 took its place and flew on Artemis II on 1 April 2026. Since 4 August 2026 made by Rocketdyne, the company formed when L3Harris sold most of its space propulsion business to AE Industrial Partners.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-rl10",
+    "nasa-sls-rl10",
+    "l3harris-rocketdyne-sale",
+    "nasa-rl10-baumeister"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 110093,
+     "basis": "published",
+     "source": "nasa-sls-rl10",
+     "note": "24,750 lbf"
+    },
+    "isp_vac_s": {
+     "value": 465.5,
+     "basis": "published",
+     "source": "w-rl10"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published",
+     "note": "Not on any page read. NASA gives 474 psia (32.7 bar) for the much older RL10A-3-3A."
+    },
+    "mass_kg": {
+     "value": 301,
+     "basis": "published",
+     "source": "w-rl10"
+    },
+    "expansion_ratio": {
+     "value": 280,
+     "basis": "published",
+     "source": "w-rl10"
+    },
+    "mixture_ratio": {
+     "value": 5.88,
+     "basis": "published",
+     "source": "w-rl10"
+    },
+    "exit_diameter_m": {
+     "value": 2.15,
+     "basis": "published",
+     "source": "w-rl10"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and liquid hydrogen",
+    "cycle": "expander"
+   },
+   "links": [
+    "sls-block-1"
+   ]
+  },
+  {
+   "id": "rl10c",
+   "kind": "engine",
+   "tier": "A",
+   "name": "RL10C-1-1",
+   "owner": "rocketdyne",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Flown in pairs on Vulcan.",
+   "summary": "The hydrogen engine of the Centaur V. Two drive the upper stage of the Vulcan rocket.",
+   "now": "RL10C engines have flown on all five Vulcan launches; on the failed flight of 15 November 2026 the Centaur worked as intended. Since 4 August 2026 made by Rocketdyne, the company formed when L3Harris sold most of its space propulsion business to AE Industrial Partners.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-rl10",
+    "w-vulcan",
+    "l3harris-rocketdyne-sale",
+    "nasa-rl10-baumeister"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 105980,
+     "basis": "published",
+     "source": "w-rl10"
+    },
+    "isp_vac_s": {
+     "value": 453.8,
+     "basis": "published",
+     "source": "w-rl10"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published",
+     "note": "Not on any page read. NASA gives 474 psia (32.7 bar) for the much older RL10A-3-3A."
+    },
+    "mass_kg": {
+     "value": 188,
+     "basis": "published",
+     "source": "w-rl10"
+    },
+    "expansion_ratio": {
+     "value": 155,
+     "basis": "published",
+     "source": "w-rl10"
+    },
+    "mixture_ratio": {
+     "value": 5.5,
+     "basis": "published",
+     "source": "w-rl10"
+    },
+    "exit_diameter_m": {
+     "value": 1.57,
+     "basis": "published",
+     "source": "w-rl10"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and liquid hydrogen",
+    "cycle": "expander"
+   },
+   "links": [
+    "vulcan-vc6"
+   ]
+  },
+  {
+   "id": "be-4",
+   "kind": "engine",
+   "tier": "A",
+   "name": "BE-4",
+   "owner": "blue-origin",
+   "country": "US",
+   "status": "flown",
+   "trl": 9,
+   "trl_note": "Estimate: flown on New Glenn and Vulcan since 2024.",
+   "summary": "A large methane engine. Seven lift New Glenn and two lift Vulcan.",
+   "now": "An uprated version of 2,847 kN was announced in November 2025. The oxygen valve of one BE-4 caused the New Glenn explosion on the pad on 28 May 2026. In the Vulcan failure of 15 November 2026 the engines gave too little thrust because, by the first findings, the vehicle fed them too little fuel.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-be-4",
+    "w-new-glenn-explosion",
+    "nse-vulcan-findings",
+    "w-vulcan"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 2460000,
+     "basis": "published",
+     "source": "w-be-4",
+     "high": 2847000,
+     "note": "550,000 lbf; 2,847 kN uprated"
+    },
+    "thrust_vac_n": {
+     "value": 2613750,
+     "basis": "estimate",
+     "source": "w-be-4",
+     "note": "Not published. Thrust at sea level times 340/320, the ratio of specific impulses in vacuum and at sea level."
+    },
+    "isp_sl_s": {
+     "value": 320,
+     "basis": "published",
+     "source": "w-vulcan"
+    },
+    "isp_vac_s": {
+     "value": 340,
+     "basis": "published",
+     "source": "w-vulcan"
+    },
+    "chamber_bar": {
+     "value": 140,
+     "basis": "published",
+     "source": "w-be-4"
+    },
+    "mass_kg": {
+     "value": 5400,
+     "basis": "estimate",
+     "source": "w-be-4",
+     "note": "The maker does not publish it; an encyclopedia's figure"
+    },
+    "throttle_min_pct": {
+     "value": 40,
+     "basis": "published",
+     "source": "w-be-4"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and liquefied natural gas (methane)",
+    "cycle": "oxygen-rich staged combustion"
+   },
+   "links": [
+    "new-glenn",
+    "vulcan-vc6"
+   ]
+  },
+  {
+   "id": "be-3u",
+   "kind": "engine",
+   "tier": "A",
+   "name": "BE-3U",
+   "owner": "blue-origin",
+   "country": "US",
+   "status": "flown",
+   "trl": 8,
+   "trl_note": "Estimate: three flights in pairs on New Glenn, the last with a fault in the second stage.",
+   "summary": "The hydrogen engine of New Glenn's second stage. Two are used.",
+   "now": "Flown on three New Glenn launches. The third, on 19 April 2026, left its satellite too low because of a fault in the second stage. An uprated version has reached 941.5 kN on the test stand.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-be-3",
+    "w-new-glenn"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 778000,
+     "basis": "published",
+     "source": "w-be-3",
+     "low": 711500,
+     "high": 889500,
+     "note": "Stated in April 2025; 711.5 kN originally, 889.5 kN for the improved version"
+    },
+    "isp_vac_s": {
+     "value": 445,
+     "basis": "published",
+     "source": "w-be-3"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "mass_kg": {
+     "value": 806.142,
+     "basis": "estimate",
+     "source": "w-be-3",
+     "note": "From the original thrust of 711.5 kN and the stated thrust-to-weight ratio of 90"
+    },
+    "throttle_min_pct": {
+     "value": 75,
+     "basis": "published",
+     "source": "w-be-3"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and liquid hydrogen",
+    "cycle": "expander bleed"
+   },
+   "links": [
+    "new-glenn"
+   ]
+  },
+  {
+   "id": "be-7",
+   "kind": "engine",
+   "tier": "A",
+   "name": "BE-7",
+   "owner": "blue-origin",
+   "country": "US",
+   "status": "tested",
+   "trl": 6,
+   "trl_note": "Estimate: long firings on the ground and in a vacuum cell; not yet flown.",
+   "summary": "A small hydrogen engine that throttles deeply, made for landing on the Moon. One drives the Blue Moon Mark 1 lander and three the Mark 2.",
+   "now": "Not yet flown. Blue Origin announced a continuous firing of 72 minutes on 6 December 2026, after one of about 2,500 s on 17 June 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-be-7"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 44000,
+     "basis": "published",
+     "source": "w-be-7",
+     "note": "10,000 lbf"
+    },
+    "isp_vac_s": {
+     "value": 460,
+     "basis": "published",
+     "source": "w-be-7"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "throttle_min_pct": {
+     "value": 20,
+     "basis": "published",
+     "source": "w-be-7"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and liquid hydrogen",
+    "cycle": "dual expander"
+   },
+   "links": [
+    "blue-moon-mk1",
+    "blue-moon-mk2"
+   ]
+  },
+  {
+   "id": "gem-63xl",
+   "kind": "engine",
+   "tier": "A",
+   "name": "GEM 63XL",
+   "owner": "northrop-grumman",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Estimate: flown on Vulcan since January 2024; one motor damaged in October 2024 and one in February 2026.",
+   "summary": "The solid booster of the Vulcan rocket, with a wound graphite-fibre case. Two, four or six are used.",
+   "now": "First flew on 8 January 2024. A nozzle failed on 4 October 2024 and another motor misbehaved on 12 February 2026; both missions still reached orbit. After changes to the nozzle, six worked normally on 15 November 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "ng-propulsion-catalog",
+    "w-gem-63",
+    "w-vulcan",
+    "ng-gem63-sheet"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 1316635,
+     "basis": "estimate",
+     "source": "ng-propulsion-catalog",
+     "note": "Average in vacuum less air pressure on the nozzle exit"
+    },
+    "thrust_vac_n": {
+     "value": 1502925,
+     "basis": "published",
+     "source": "ng-propulsion-catalog",
+     "high": 2060633,
+     "note": "Average over the burn; highest 463,249 lbf (2,060.6 kN)"
+    },
+    "isp_vac_s": {
+     "value": 280.3,
+     "basis": "published",
+     "source": "ng-propulsion-catalog"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "mass_kg": {
+     "value": 53034,
+     "basis": "published",
+     "source": "ng-propulsion-catalog",
+     "note": "Loaded motor; 53,400 kg on the data sheet"
+    },
+    "exit_diameter_m": {
+     "value": 1.53,
+     "basis": "published",
+     "source": "ng-propulsion-catalog"
+    }
+   },
+   "facts": {
+    "propellants": "solid"
+   },
+   "more": [
+    {
+     "label": "Propellant",
+     "value": 47853,
+     "unit": "kg",
+     "basis": "published",
+     "source": "ng-propulsion-catalog"
+    },
+    {
+     "label": "Burn time",
+     "value": 87.3,
+     "unit": "s",
+     "basis": "published",
+     "source": "ng-gem63-sheet"
+    }
+   ],
+   "links": [
+    "vulcan-vc6"
+   ]
+  },
+  {
+   "id": "rutherford",
+   "kind": "engine",
+   "tier": "A",
+   "name": "Rutherford",
+   "owner": "rocket-lab",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Nine fly on every Electron.",
+   "summary": "A small kerosene engine, mostly printed in metal, whose pumps are driven by electric motors and batteries. Nine lift an Electron.",
+   "now": "In regular use: 104 Electron launches by 23 December 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-rutherford",
+    "rocketlab-guide-8",
+    "w-electron"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 24910,
+     "basis": "published",
+     "source": "rocketlab-guide-8",
+     "note": "5,600 lbf"
+    },
+    "thrust_vac_n": {
+     "value": 26000,
+     "basis": "published",
+     "source": "w-rutherford"
+    },
+    "isp_sl_s": {
+     "value": 311,
+     "basis": "published",
+     "source": "w-rutherford"
+    },
+    "isp_vac_s": {
+     "value": 311,
+     "basis": "published",
+     "source": "rocketlab-guide-8",
+     "note": "The maker gives one value for the first stage, 311 s, without naming the conditions"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "mass_kg": {
+     "value": 35,
+     "basis": "published",
+     "source": "w-rutherford"
+    },
+    "exit_diameter_m": {
+     "value": 0.25,
+     "basis": "published",
+     "source": "w-rutherford",
+     "note": "Diameter of the engine"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and kerosene",
+    "cycle": "electric pumps"
+   },
+   "links": [
+    "electron"
+   ]
+  },
+  {
+   "id": "rutherford-vacuum",
+   "kind": "engine",
+   "tier": "A",
+   "name": "Rutherford Vacuum",
+   "owner": "rocket-lab",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "One flies on every Electron.",
+   "summary": "The Rutherford with a larger nozzle, on Electron's second stage. It burns for about five minutes.",
+   "now": "In regular use: 104 Electron launches by 23 December 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "rocketlab-guide-8",
+    "w-electron"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 25800,
+     "basis": "published",
+     "source": "rocketlab-guide-8",
+     "note": "5,800 lbf"
+    },
+    "isp_vac_s": {
+     "value": 343,
+     "basis": "published",
+     "source": "rocketlab-guide-8"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published",
+     "note": "35 kg is given for the Rutherford without a version"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and kerosene",
+    "cycle": "electric pumps"
+   },
+   "links": [
+    "electron"
+   ]
+  },
+  {
+   "id": "reaver-1",
+   "kind": "engine",
+   "tier": "A",
+   "name": "Reaver 1",
+   "owner": "firefly",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Estimate: flown on seven Alpha launches.",
+   "summary": "The kerosene engine of the Firefly Alpha first stage; four are used. Hot gas tapped from the chamber drives the pump.",
+   "now": "Flown on all seven Alpha launches, last on 12 March 2026. The guide of September 2026 gives the four engines more thrust than before, 836 kN instead of 736 kN.",
+   "confirmed": "2026-12",
+   "sources": [
+    "firefly-alpha-guide-5-3",
+    "w-firefly",
+    "w-firefly-alpha"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 209075,
+     "basis": "published",
+     "source": "firefly-alpha-guide-5-3",
+     "low": 184000,
+     "note": "One quarter of the stage; 184 kN in earlier figures"
+    },
+    "isp_vac_s": {
+     "value": 296,
+     "basis": "published",
+     "source": "firefly-alpha-guide-5-3"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and RP-1 kerosene",
+    "cycle": "combustion tap-off"
+   },
+   "links": [
+    "firefly-alpha"
+   ]
+  },
+  {
+   "id": "lightning-1",
+   "kind": "engine",
+   "tier": "A",
+   "name": "Lightning 1",
+   "owner": "firefly",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Estimate: flown on Alpha's second stage.",
+   "summary": "The kerosene engine of the Firefly Alpha second stage; one is used.",
+   "now": "Last flown on 12 March 2026. On 29 April 2025 it was damaged at stage separation and the satellite was lost.",
+   "confirmed": "2026-12",
+   "sources": [
+    "firefly-alpha-guide-5-3",
+    "w-firefly",
+    "w-firefly-alpha"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 73000,
+     "basis": "published",
+     "source": "firefly-alpha-guide-5-3",
+     "low": 70100,
+     "note": "70.1 kN in earlier figures"
+    },
+    "isp_vac_s": {
+     "value": 322,
+     "basis": "published",
+     "source": "firefly-alpha-guide-5-3"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and RP-1 kerosene",
+    "cycle": "combustion tap-off"
+   },
+   "links": [
+    "firefly-alpha"
+   ]
+  },
+  {
+   "id": "f-1",
+   "kind": "engine",
+   "tier": "A",
+   "name": "F-1",
+   "owner": "rocketdyne",
+   "country": "US",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "Flown five at a time on every Saturn V.",
+   "summary": "The kerosene engine of the Saturn V first stage; five were used.",
+   "now": "Last flown on 14 May 1973. Not made any more.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-f-1",
+    "w-saturn-v",
+    "nasa-sp4029-facts"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 6770191,
+     "basis": "published",
+     "source": "nasa-sp4029-facts",
+     "note": "1,522,000 lbf"
+    },
+    "thrust_vac_n": {
+     "value": 7770000,
+     "basis": "published",
+     "source": "w-f-1"
+    },
+    "isp_sl_s": {
+     "value": 263,
+     "basis": "published",
+     "source": "w-f-1"
+    },
+    "isp_vac_s": {
+     "value": 304,
+     "basis": "published",
+     "source": "w-f-1"
+    },
+    "chamber_bar": {
+     "value": 70,
+     "basis": "published",
+     "source": "w-f-1"
+    },
+    "mass_kg": {
+     "value": 8400,
+     "basis": "published",
+     "source": "w-f-1"
+    },
+    "expansion_ratio": {
+     "value": 16,
+     "basis": "published",
+     "source": "w-f-1"
+    },
+    "mixture_ratio": {
+     "value": 2.27,
+     "basis": "published",
+     "source": "w-f-1",
+     "high": 2.32,
+     "note": "2.32 measured on Apollo 11"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and RP-1 kerosene",
+    "cycle": "gas generator"
+   },
+   "links": [
+    "saturn-v"
+   ]
+  },
+  {
+   "id": "j-2",
+   "kind": "engine",
+   "tier": "A",
+   "name": "J-2",
+   "owner": "rocketdyne",
+   "country": "US",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "Flown on every Saturn V.",
+   "summary": "The hydrogen engine of the Saturn V upper stages: five on the second and one on the third, which restarted in orbit to leave for the Moon.",
+   "now": "Flown with the Saturn rockets of the Apollo programme. Not made any more.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-j-2",
+    "w-saturn-v",
+    "nasa-sp4029-facts"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 486200,
+     "basis": "published",
+     "source": "w-j-2"
+    },
+    "thrust_vac_n": {
+     "value": 1033100,
+     "basis": "published",
+     "source": "w-j-2",
+     "low": 1023091,
+     "note": "230,000 lbf rated on Apollo 11"
+    },
+    "isp_sl_s": {
+     "value": 200,
+     "basis": "published",
+     "source": "w-j-2"
+    },
+    "isp_vac_s": {
+     "value": 421,
+     "basis": "published",
+     "source": "w-j-2",
+     "high": 424,
+     "note": "424 s on the Saturn V page"
+    },
+    "chamber_bar": {
+     "value": 52.6,
+     "basis": "published",
+     "source": "w-j-2"
+    },
+    "mass_kg": {
+     "value": 1788,
+     "basis": "published",
+     "source": "w-j-2",
+     "low": 1438,
+     "note": "1,438 kg in a table on the same page"
+    },
+    "expansion_ratio": {
+     "value": 27.5,
+     "basis": "published",
+     "source": "w-j-2"
+    },
+    "mixture_ratio": {
+     "value": 5.5,
+     "basis": "published",
+     "source": "w-j-2"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and liquid hydrogen",
+    "cycle": "gas generator"
+   },
+   "more": [
+    {
+     "label": "Thrust rated for Apollo 11",
+     "value": 1023091,
+     "unit": "N",
+     "basis": "published",
+     "source": "nasa-sp4029-facts"
+    }
+   ],
+   "links": [
+    "saturn-v"
+   ]
+  },
+  {
+   "id": "archimedes",
+   "kind": "engine",
+   "tier": "B",
+   "name": "Archimedes",
+   "owner": "rocket-lab",
+   "country": "US",
+   "status": "tested",
+   "trl": 6,
+   "trl_note": "Estimate: full-length firings on the ground; not flown.",
+   "summary": "The methane engine of Rocket Lab's Neutron: nine on the first stage and one on the second.",
+   "now": "First fired on 8 August 2024. A firing of full mission length was shown in August 2025. Neutron's first flight is planned for 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-archimedes",
+    "w-neutron"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 730000,
+     "basis": "published",
+     "source": "w-archimedes"
+    },
+    "thrust_vac_n": {
+     "value": 890000,
+     "basis": "published",
+     "source": "w-archimedes"
+    },
+    "isp_sl_s": {
+     "value": 329,
+     "basis": "published",
+     "source": "w-archimedes"
+    },
+    "isp_vac_s": {
+     "value": 365,
+     "basis": "published",
+     "source": "w-archimedes",
+     "high": 367,
+     "note": "Vacuum version; 367 s in the text"
+    },
+    "chamber_bar": {
+     "value": 100,
+     "basis": "published",
+     "source": "w-archimedes"
+    },
+    "throttle_min_pct": {
+     "value": 50,
+     "basis": "published",
+     "source": "w-archimedes"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and methane",
+    "cycle": "oxygen-rich staged combustion"
+   },
+   "links": [
+    "neutron"
+   ]
+  },
+  {
+   "id": "aeon-r",
+   "kind": "engine",
+   "tier": "B",
+   "name": "Aeon R",
+   "owner": "relativity",
+   "country": "US",
+   "status": "tested",
+   "trl": 6,
+   "trl_note": "Estimate: qualified on the ground in July 2025; not flown.",
+   "summary": "The methane engine of the Terran R first stage, which uses 13.",
+   "now": "Qualified in July 2025; more than 300 firings by March 2026. Terran R is to fly from 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-relativity",
+    "relativity-terran-r"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 1196571,
+     "basis": "published",
+     "source": "relativity-terran-r",
+     "note": "269,000 lbf"
+    },
+    "isp_vac_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and methane"
+   },
+   "links": [
+    "terran-r"
+   ]
+  },
+  {
+   "id": "zenith",
+   "kind": "engine",
+   "tier": "B",
+   "name": "Zenith",
+   "owner": "stoke-space",
+   "country": "US",
+   "status": "tested",
+   "trl": 5,
+   "trl_note": "Estimate: fired on the ground; not flown.",
+   "summary": "The methane engine of the first stage of Stoke Space's Nova, which uses seven.",
+   "now": "First fired in June 2024. Nova's first flight is planned for 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-nova",
+    "w-stoke",
+    "stoke-nova"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 445000,
+     "basis": "published",
+     "source": "w-nova",
+     "note": "100,000 lbf"
+    },
+    "thrust_vac_n": {
+     "value": 495714,
+     "basis": "estimate",
+     "source": "w-nova",
+     "note": "One seventh of the first stage's 3,470 kN"
+    },
+    "isp_sl_s": {
+     "value": 310,
+     "basis": "published",
+     "source": "w-nova"
+    },
+    "isp_vac_s": {
+     "value": 345,
+     "basis": "published",
+     "source": "stoke-nova"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and methane",
+    "cycle": "full-flow staged combustion"
+   },
+   "links": [
+    "nova"
+   ]
+  },
+  {
+   "id": "andromeda",
+   "kind": "engine",
+   "tier": "B",
+   "name": "Andromeda",
+   "owner": "stoke-space",
+   "country": "US",
+   "status": "tested",
+   "trl": 5,
+   "trl_note": "Estimate: fired on the ground, and an earlier version in a hop test in September 2023.",
+   "summary": "The hydrogen engine of Nova's second stage. The stage is meant to return from orbit and land.",
+   "now": "Fired in February 2024. Nova's first flight is planned for 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-nova",
+    "stoke-nova"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 111000,
+     "basis": "published",
+     "source": "w-nova",
+     "note": "25,000 lbf"
+    },
+    "isp_vac_s": {
+     "value": 430,
+     "basis": "published",
+     "source": "w-nova",
+     "low": 400,
+     "note": "The maker says more than 400 s"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and liquid hydrogen"
+   },
+   "links": [
+    "nova"
+   ]
+  },
+  {
+   "id": "northstar",
+   "kind": "engine",
+   "tier": "B",
+   "name": "Northstar",
+   "owner": "blue-origin",
+   "country": "US",
+   "status": "development",
+   "trl": 4,
+   "trl_note": "Estimate: announced in November 2026; no firing found on a page.",
+   "summary": "A larger engine related to the BE-4, announced for later New Glenn rockets.",
+   "now": "Announced on 5 November 2026 with a thrust of 3,180 kN. No date of first use is given.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-be-4",
+    "w-new-glenn"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 3180000,
+     "basis": "published",
+     "source": "w-be-4",
+     "note": "715,000 lbf; the page does not say for which air pressure"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and methane"
+   },
+   "links": [
+    "new-glenn",
+    "be-4"
+   ]
+  },
+  {
+   "id": "miranda",
+   "kind": "engine",
+   "tier": "B",
+   "name": "Miranda",
+   "owner": "firefly",
+   "country": "US",
+   "status": "tested",
+   "trl": 6,
+   "trl_note": "Estimate: more than 175 firings on the ground; not flown.",
+   "summary": "The kerosene engine of the common first stage of Antares 330 and Eclipse, which uses seven.",
+   "now": "More than 175 firings with over 4,200 s in total by November 2026, one of them 226 s long. Not flown.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-firefly",
+    "nse-firefly-2026"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 1023000,
+     "basis": "published",
+     "source": "w-firefly"
+    },
+    "isp_vac_s": {
+     "value": 305,
+     "basis": "published",
+     "source": "w-firefly"
+    },
+    "chamber_bar": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and RP-1 kerosene",
+    "cycle": "combustion tap-off"
+   },
+   "links": [
+    "antares-330",
+    "eclipse"
+   ]
+  },
+  {
+   "id": "aj-60a",
+   "kind": "engine",
+   "tier": "B",
+   "name": "AJ-60A",
+   "owner": "l3harris",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Flown on Atlas V.",
+   "summary": "The older solid booster of the Atlas V. Two are used on each Starliner launch.",
+   "now": "Last used on a Starliner launch on 5 June 2024. The remaining Starliner rockets use it.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-atlas-v",
+    "ula-oft2-numbers"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 1242164,
+     "basis": "estimate",
+     "source": "w-atlas-v",
+     "high": 1688400,
+     "note": "Average over the burn: propellant x specific impulse / 94 s; highest 1,688.4 kN"
+    },
+    "thrust_sl_n": {
+     "value": 1550205,
+     "basis": "published",
+     "source": "ula-oft2-numbers",
+     "note": "At lift-off"
+    },
+    "isp_vac_s": {
+     "value": 279.3,
+     "basis": "published",
+     "source": "w-atlas-v"
+    },
+    "mass_kg": {
+     "value": 46697,
+     "basis": "published",
+     "source": "w-atlas-v",
+     "note": "Loaded motor"
+    }
+   },
+   "facts": {
+    "propellants": "solid"
+   },
+   "links": [
+    "atlas-v-n22"
+   ]
+  },
+  {
+   "id": "rl10a-4-2",
+   "kind": "engine",
+   "tier": "B",
+   "name": "RL10A-4-2",
+   "owner": "rocketdyne",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Flown on Atlas rockets.",
+   "summary": "An older hydrogen upper-stage engine. Two drive the Centaur that carries Starliner.",
+   "now": "Last flown with a Starliner on 5 June 2024; kept for the last six Atlas V.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-rl10",
+    "ula-starliner-sheet"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 99000,
+     "basis": "published",
+     "source": "w-rl10"
+    },
+    "isp_vac_s": {
+     "value": 451,
+     "basis": "published",
+     "source": "w-rl10"
+    },
+    "mass_kg": {
+     "value": 170,
+     "basis": "published",
+     "source": "w-rl10"
+    },
+    "expansion_ratio": {
+     "value": 84,
+     "basis": "published",
+     "source": "w-rl10"
+    }
+   },
+   "facts": {
+    "propellants": "liquid oxygen and liquid hydrogen",
+    "cycle": "expander"
+   },
+   "links": [
+    "atlas-v-n22"
+   ]
+  },
+  {
+   "id": "curie",
+   "kind": "engine",
+   "tier": "B",
+   "name": "Curie",
+   "owner": "rocket-lab",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Flies on Electron's kick stage.",
+   "summary": "The small engine of the third stage that places Electron's satellites in their final orbits.",
+   "now": "In regular use on Electron.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-curie",
+    "rocketlab-guide-8"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 120,
+     "basis": "published",
+     "source": "w-curie"
+    },
+    "isp_vac_s": {
+     "value": 320,
+     "basis": "published",
+     "source": "w-curie",
+     "note": "About"
+    }
+   },
+   "facts": {
+    "propellants": "two liquid propellants which the maker does not name"
+   },
+   "links": [
+    "electron"
+   ]
+  },
+  {
+   "id": "castor-30xl",
+   "kind": "engine",
+   "tier": "B",
+   "name": "CASTOR 30XL",
+   "owner": "northrop-grumman",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Flown on Antares 200.",
+   "summary": "The solid motor of the Antares second stage.",
+   "now": "It is to be the second stage of Antares 330, whose first flight is listed for 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "ng-propulsion-catalog",
+    "w-antares"
+   ],
+   "figures": {
+    "thrust_vac_n": {
+     "value": 464172,
+     "basis": "published",
+     "source": "ng-propulsion-catalog",
+     "note": "Average, 104,350 lbf"
+    },
+    "isp_vac_s": {
+     "value": 294.4,
+     "basis": "published",
+     "source": "ng-propulsion-catalog"
+    },
+    "mass_kg": {
+     "value": 26407,
+     "basis": "published",
+     "source": "ng-propulsion-catalog",
+     "note": "Loaded motor"
+    }
+   },
+   "facts": {
+    "propellants": "solid"
+   },
+   "links": [
+    "antares-330"
+   ]
+  },
+  {
+   "id": "neutron",
+   "kind": "rocket",
+   "tier": "B",
+   "name": "Neutron",
+   "owner": "rocket-lab",
+   "country": "US",
+   "status": "development",
+   "trl": 6,
+   "trl_note": "Estimate: engine and structures tested on the ground; not flown.",
+   "summary": "Rocket Lab's medium rocket. The first stage, with the fairing halves hinged to it, is meant to land on a ship and fly again.",
+   "now": "Not flown. On 14 October 2026 Rocket Lab moved the first launch to 2027 after voids were found in the composite dome of a first-stage tank.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-neutron"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 42.8,
+     "basis": "published",
+     "source": "w-neutron"
+    },
+    "diameter_m": {
+     "value": 7,
+     "basis": "published",
+     "source": "w-neutron"
+    },
+    "liftoff_mass_kg": {
+     "value": 480000,
+     "basis": "published",
+     "source": "w-neutron"
+    },
+    "liftoff_thrust_n": {
+     "value": 6600000,
+     "basis": "published",
+     "source": "w-neutron",
+     "note": "Highest thrust of nine engines"
+    },
+    "payload_leo_kg": {
+     "value": 15000,
+     "basis": "published",
+     "source": "w-neutron",
+     "note": "Not recovered"
+    },
+    "payload_leo_reused_kg": {
+     "value": 13000,
+     "basis": "published",
+     "source": "w-neutron",
+     "low": 8500,
+     "note": "Landing on a ship; 8,500 kg when it returns to the launch site"
+    },
+    "payload_mars_kg": {
+     "value": 1500,
+     "basis": "published",
+     "source": "w-neutron"
+    },
+    "flights": {
+     "value": 0,
+     "basis": "measured",
+     "source": "w-neutron"
+    }
+   },
+   "links": [
+    "archimedes"
+   ]
+  },
+  {
+   "id": "antares-330",
+   "kind": "rocket",
+   "tier": "B",
+   "name": "Antares 330",
+   "owner": "northrop-grumman",
+   "country": "US",
+   "status": "development",
+   "trl": 6,
+   "trl_note": "Estimate: engine and stage tested on the ground; not flown.",
+   "summary": "The next version of Northrop Grumman's Antares, with a new first stage built by Firefly. It is to launch Cygnus cargo ships to the space station.",
+   "now": "Not flown. The encyclopedia lists its first flight, with a Cygnus, for 2027. The earlier Antares versions flew 18 times with 17 successes.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-antares",
+    "nse-firefly-2026"
+   ],
+   "figures": {
+    "diameter_m": {
+     "value": 3.9,
+     "basis": "published",
+     "source": "w-antares",
+     "note": "Given for the Antares family"
+    },
+    "liftoff_thrust_n": {
+     "value": 7200000,
+     "basis": "published",
+     "source": "w-antares",
+     "note": "Seven engines"
+    },
+    "payload_leo_kg": {
+     "value": 10500,
+     "basis": "published",
+     "source": "nse-firefly-2026",
+     "note": "To an orbit for reaching the station"
+    },
+    "fairing_diameter_m": {
+     "value": 3.9,
+     "basis": "published",
+     "source": "nse-firefly-2026"
+    },
+    "flights": {
+     "value": 0,
+     "basis": "measured",
+     "source": "w-antares"
+    }
+   },
+   "links": [
+    "miranda",
+    "castor-30xl",
+    "cygnus-xl"
+   ]
+  },
+  {
+   "id": "terran-r",
+   "kind": "rocket",
+   "tier": "B",
+   "name": "Terran R",
+   "owner": "relativity",
+   "country": "US",
+   "status": "development",
+   "trl": 6,
+   "trl_note": "Estimate: engine qualified on the ground; not flown.",
+   "summary": "Relativity Space's large rocket. The first stage is meant to land and fly again.",
+   "now": "Not flown. The maker plans launches from Cape Canaveral starting in 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "relativity-terran-r",
+    "w-terran-r"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 86.563,
+     "basis": "published",
+     "source": "relativity-terran-r",
+     "note": "284 ft"
+    },
+    "diameter_m": {
+     "value": 5.4,
+     "basis": "published",
+     "source": "relativity-terran-r"
+    },
+    "liftoff_thrust_n": {
+     "value": 15560000,
+     "basis": "published",
+     "source": "w-terran-r"
+    },
+    "payload_leo_kg": {
+     "value": 33500,
+     "basis": "published",
+     "source": "relativity-terran-r",
+     "note": "Not recovered"
+    },
+    "payload_leo_reused_kg": {
+     "value": 23500,
+     "basis": "published",
+     "source": "relativity-terran-r"
+    },
+    "payload_gto_kg": {
+     "value": 5500,
+     "basis": "published",
+     "source": "relativity-terran-r",
+     "note": "First stage recovered"
+    },
+    "liftoff_mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "flights": {
+     "value": 0,
+     "basis": "measured",
+     "source": "w-terran-r"
+    }
+   },
+   "links": [
+    "aeon-r"
+   ]
+  },
+  {
+   "id": "nova",
+   "kind": "rocket",
+   "tier": "B",
+   "name": "Nova Pathfinder",
+   "owner": "stoke-space",
+   "country": "US",
+   "status": "development",
+   "trl": 5,
+   "trl_note": "Estimate: engines fired and the second stage tested in a hop; not flown.",
+   "summary": "Stoke Space's rocket, of which both stages are meant to return and fly again.",
+   "now": "Not flown; the first flight is planned for 2027. A larger Block 2, announced on 8 September 2026, is planned for 2029.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-nova",
+    "stoke-nova"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 40.2,
+     "basis": "published",
+     "source": "w-nova"
+    },
+    "diameter_m": {
+     "value": 4.2,
+     "basis": "published",
+     "source": "w-nova"
+    },
+    "liftoff_mass_kg": {
+     "value": 227000,
+     "basis": "published",
+     "source": "w-nova"
+    },
+    "liftoff_thrust_n": {
+     "value": 3110000,
+     "basis": "published",
+     "source": "w-nova"
+    },
+    "payload_leo_kg": {
+     "value": 7000,
+     "basis": "published",
+     "source": "w-nova",
+     "note": "Not recovered"
+    },
+    "payload_leo_reused_kg": {
+     "value": 2500,
+     "basis": "published",
+     "source": "stoke-nova",
+     "high": 3000,
+     "note": "Both stages recovered; about 3,000 kg in an encyclopedia"
+    },
+    "flights": {
+     "value": 0,
+     "basis": "measured",
+     "source": "w-nova"
+    }
+   },
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "zenith",
+     "engines": 7,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "value": 183705,
+       "basis": "published",
+       "source": "w-nova"
+      },
+      "thrust_sl_n": {
+       "value": 3110000,
+       "basis": "published",
+       "source": "w-nova"
+      },
+      "thrust_vac_n": {
+       "value": 3470000,
+       "basis": "published",
+       "source": "w-nova"
+      },
+      "isp_sl_s": {
+       "value": 310,
+       "basis": "published",
+       "source": "w-nova"
+      },
+      "isp_vac_s": {
+       "value": 345,
+       "basis": "published",
+       "source": "w-nova"
+      },
+      "diameter_m": {
+       "value": 3.81,
+       "basis": "published",
+       "source": "w-nova"
+      },
+      "length_m": {
+       "value": 27.1,
+       "basis": "published",
+       "source": "w-nova"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "andromeda",
+     "engines": 1,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 18000,
+       "basis": "published",
+       "source": "w-nova"
+      },
+      "thrust_vac_n": {
+       "value": 111000,
+       "basis": "published",
+       "source": "w-nova"
+      },
+      "isp_vac_s": {
+       "value": 430,
+       "basis": "published",
+       "source": "w-nova"
+      },
+      "diameter_m": {
+       "value": 4.2,
+       "basis": "published",
+       "source": "w-nova"
+      },
+      "length_m": {
+       "value": 13.1,
+       "basis": "published",
+       "source": "w-nova"
+      }
+     }
+    }
+   ],
+   "links": [
+    "zenith",
+    "andromeda"
+   ]
+  },
+  {
+   "id": "eclipse",
+   "kind": "rocket",
+   "tier": "B",
+   "name": "Eclipse",
+   "owner": "firefly",
+   "country": "US",
+   "status": "development",
+   "trl": 6,
+   "trl_note": "Estimate: engine and tanks tested on the ground; not flown.",
+   "summary": "A medium rocket by Firefly and Northrop Grumman. It uses the same first stage as Antares 330.",
+   "now": "Not flown; the first flight is planned for no earlier than 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nse-firefly-2026",
+    "gunter-eclipse"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 59,
+     "basis": "published",
+     "source": "nse-firefly-2026"
+    },
+    "payload_leo_kg": {
+     "value": 16300,
+     "basis": "published",
+     "source": "nse-firefly-2026",
+     "note": "200 km"
+    },
+    "payload_gto_kg": {
+     "value": 3200,
+     "basis": "published",
+     "source": "nse-firefly-2026"
+    },
+    "payload_moon_kg": {
+     "value": 2300,
+     "basis": "published",
+     "source": "nse-firefly-2026"
+    },
+    "fairing_diameter_m": {
+     "value": 5.4,
+     "basis": "published",
+     "source": "nse-firefly-2026"
+    },
+    "liftoff_mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "flights": {
+     "value": 0,
+     "basis": "measured",
+     "source": "gunter-eclipse"
+    }
+   },
+   "more": [
+    {
+     "label": "First-stage thrust in vacuum",
+     "value": 7161000,
+     "unit": "N",
+     "basis": "published",
+     "source": "nse-firefly-2026"
+    },
+    {
+     "label": "Second-stage thrust in vacuum",
+     "value": 890000,
+     "unit": "N",
+     "basis": "published",
+     "source": "nse-firefly-2026",
+     "note": "One Vira engine"
+    }
+   ],
+   "links": [
+    "miranda"
+   ]
+  },
+  {
+   "id": "new-glenn-9x4",
+   "kind": "rocket",
+   "tier": "B",
+   "name": "New Glenn 9x4",
+   "owner": "blue-origin",
+   "country": "US",
+   "status": "development",
+   "trl": 4,
+   "trl_note": "Estimate: announced only; its engine types have flown on New Glenn.",
+   "summary": "A larger New Glenn with nine first-stage and four second-stage engines.",
+   "now": "Announced, not built. No date of first flight was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-new-glenn"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 120,
+     "basis": "published",
+     "source": "w-new-glenn",
+     "note": "About"
+    },
+    "diameter_m": {
+     "value": 7,
+     "basis": "published",
+     "source": "w-new-glenn"
+    },
+    "liftoff_thrust_n": {
+     "value": 25622000,
+     "basis": "published",
+     "source": "w-new-glenn"
+    },
+    "payload_leo_kg": {
+     "value": 70000,
+     "basis": "published",
+     "source": "w-new-glenn",
+     "note": "More than"
+    },
+    "payload_moon_kg": {
+     "value": 20000,
+     "basis": "published",
+     "source": "w-new-glenn",
+     "note": "More than"
+    },
+    "fairing_diameter_m": {
+     "value": 8.7,
+     "basis": "published",
+     "source": "w-new-glenn"
+    },
+    "flights": {
+     "value": 0,
+     "basis": "measured",
+     "source": "w-new-glenn"
+    }
+   },
+   "links": [
+    "be-4",
+    "be-3u",
+    "new-glenn"
+   ]
+  },
+  {
+   "id": "minotaur",
+   "kind": "rocket",
+   "tier": "B",
+   "name": "Minotaur IV",
+   "owner": "northrop-grumman",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Nine launches, all successful.",
+   "summary": "A solid rocket made from retired Peacekeeper missile stages. It may launch only for the United States government.",
+   "now": "Nine launches, all successful. The latest was on 7 April 2026 from Vandenberg.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-minotaur-iv"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 23.88,
+     "basis": "published",
+     "source": "w-minotaur-iv"
+    },
+    "diameter_m": {
+     "value": 2.34,
+     "basis": "published",
+     "source": "w-minotaur-iv"
+    },
+    "liftoff_mass_kg": {
+     "value": 86300,
+     "basis": "published",
+     "source": "w-minotaur-iv"
+    },
+    "payload_leo_kg": {
+     "value": 1591,
+     "basis": "published",
+     "source": "w-minotaur-iv",
+     "note": "200 km at 28.5 degrees"
+    },
+    "flights": {
+     "value": 9,
+     "basis": "measured",
+     "source": "w-minotaur-iv"
+    },
+    "successes": {
+     "value": 9,
+     "basis": "measured",
+     "source": "w-minotaur-iv"
+    },
+    "flights_2026": {
+     "value": 1,
+     "basis": "measured",
+     "source": "w-minotaur-iv"
+    }
+   },
+   "links": []
+  },
+  {
+   "id": "pegasus-xl",
+   "kind": "rocket",
+   "tier": "B",
+   "name": "Pegasus XL",
+   "owner": "northrop-grumman",
+   "country": "US",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "46 launches of the Pegasus family.",
+   "summary": "A small solid rocket with a wing, dropped from an aircraft in flight.",
+   "now": "The last one flew on 3 July 2026 and carried the craft sent to raise the orbit of the Swift telescope. No more are listed.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-pegasus"
+   ],
+   "figures": {
+    "height_m": {
+     "value": 17.6,
+     "basis": "published",
+     "source": "w-pegasus"
+    },
+    "diameter_m": {
+     "value": 1.28,
+     "basis": "published",
+     "source": "w-pegasus"
+    },
+    "liftoff_mass_kg": {
+     "value": 23130,
+     "basis": "published",
+     "source": "w-pegasus"
+    },
+    "payload_leo_kg": {
+     "value": 443,
+     "basis": "published",
+     "source": "w-pegasus",
+     "high": 450,
+     "note": "450 kg in the table on the same page"
+    },
+    "flights": {
+     "value": 46,
+     "basis": "measured",
+     "source": "w-pegasus",
+     "note": "All versions"
+    },
+    "successes": {
+     "value": 41,
+     "basis": "measured",
+     "source": "w-pegasus",
+     "note": "Three failures and two partial failures"
+    },
+    "flights_2026": {
+     "value": 1,
+     "basis": "measured",
+     "source": "w-pegasus"
+    }
+   },
+   "links": []
+  },
+  {
+   "id": "rd-180",
+   "kind": "engine",
+   "tier": "B",
+   "name": "RD-180",
+   "owner": "energomash",
+   "country": "RU",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Has flown on every Atlas III and Atlas V since May 2000.",
+   "summary": "The Russian kerosene engine under the Atlas V: one set of pumps feeds two chambers.",
+   "now": "Still flown on the last Atlas V rockets, from stock. Between them the Atlas III and the Atlas V have flown it on more than a hundred launches, with one non-critical fault in March 2016. By April 2021 Energomash had delivered 122 engines to the United States; Russia ended sales and support on 2 March 2022.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-rd-180",
+    "w-atlas-v"
+   ],
+   "figures": {
+    "thrust_sl_n": {
+     "value": 3830000,
+     "basis": "published",
+     "source": "w-rd-180"
+    },
+    "thrust_vac_n": {
+     "value": 4150000,
+     "basis": "published",
+     "source": "w-rd-180"
+    },
+    "isp_sl_s": {
+     "value": 311,
+     "basis": "published",
+     "source": "w-rd-180"
+    },
+    "isp_vac_s": {
+     "value": 338,
+     "basis": "published",
+     "source": "w-rd-180"
+    },
+    "chamber_bar": {
+     "value": 267,
+     "basis": "published",
+     "source": "w-rd-180",
+     "note": "26.7 MPa"
+    },
+    "mass_kg": {
+     "value": 5480,
+     "basis": "published",
+     "source": "w-rd-180"
+    },
+    "throttle_min_pct": {
+     "value": 47,
+     "basis": "published",
+     "source": "w-rd-180"
+    },
+    "expansion_ratio": {
+     "value": 36.87,
+     "basis": "published",
+     "source": "w-rd-180"
+    },
+    "mixture_ratio": {
+     "value": 2.72,
+     "basis": "published",
+     "source": "w-rd-180"
+    }
+   },
+   "facts": {
+    "cycle": "staged combustion",
+    "propellants": "liquid oxygen and kerosene (RP-1)"
+   },
+   "links": [
+    "atlas-v-n22"
+   ]
+  }
+ ]
+}

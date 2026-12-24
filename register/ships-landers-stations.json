@@ -1,0 +1,6588 @@
+{
+ "sources": {
+  "nasa-orion-numbers": {
+   "title": "Orion by the Numbers (2026)",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/wp-content/uploads/2026/01/orion-by-the-numbers-2026b.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-orion-guide": {
+   "title": "Orion Reference Guide",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/wp-content/uploads/2023/02/orion-reference-guide-111022.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-artemis3-hardware": {
+   "title": "NASA Joins Artemis III Orion Modules, Rocket Hardware Update (5 August 2026)",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/blogs/missions/2026/08/05/nasa-joins-artemis-iii-orion-modules-rocket-hardware-update/",
+   "read": "2026-12-24"
+  },
+  "wiki-orion": {
+   "title": "Orion (spacecraft) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Orion_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-esm": {
+   "title": "European Service Module (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/European_Service_Module",
+   "read": "2026-12-24"
+  },
+  "wiki-aj10": {
+   "title": "AJ10 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/AJ10",
+   "read": "2026-12-24"
+  },
+  "wiki-dragon-2": {
+   "title": "SpaceX Dragon 2 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Dragon_2",
+   "read": "2026-12-24"
+  },
+  "wiki-crew-13": {
+   "title": "SpaceX Crew-13 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Crew-13",
+   "read": "2026-12-24"
+  },
+  "wiki-crs-35": {
+   "title": "SpaceX CRS-35 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_CRS-35",
+   "read": "2026-12-24"
+  },
+  "wiki-crs-34": {
+   "title": "SpaceX CRS-34 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_CRS-34",
+   "read": "2026-12-24"
+  },
+  "wiki-starliner": {
+   "title": "Boeing Starliner (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Boeing_Starliner",
+   "read": "2026-12-24"
+  },
+  "wiki-starliner-1": {
+   "title": "Boeing Starliner-1 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Boeing_Starliner-1",
+   "read": "2026-12-24"
+  },
+  "nasa-starliner-dec-2026": {
+   "title": "NASA, Boeing Programs Evaluate Starliner Readiness During Review for Starliner-1 (17 December 2026)",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/blogs/commercialcrew/2026/12/17/nasa-boeing-programs-evaluate-starliner-readiness-during-review-for-starliner-1/",
+   "read": "2026-12-24"
+  },
+  "wiki-cygnus": {
+   "title": "Cygnus (spacecraft) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cygnus_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-ng-23": {
+   "title": "Cygnus NG-23 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cygnus_NG-23",
+   "read": "2026-12-24"
+  },
+  "wiki-ng-24": {
+   "title": "Cygnus NG-24 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cygnus_NG-24",
+   "read": "2026-12-24"
+  },
+  "wiki-ng-25": {
+   "title": "Cygnus NG-25 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Cygnus_NG-25",
+   "read": "2026-12-24"
+  },
+  "wiki-bt-4": {
+   "title": "BT-4 (rocket engine) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/BT-4_(rocket_engine)",
+   "read": "2026-12-24"
+  },
+  "wiki-soyuz-ms": {
+   "title": "Soyuz MS (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Soyuz_MS",
+   "read": "2026-12-24"
+  },
+  "wiki-soyuz-ms-29": {
+   "title": "Soyuz MS-29 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Soyuz_MS-29",
+   "read": "2026-12-24"
+  },
+  "wiki-s5-80": {
+   "title": "S5.80 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/S5.80",
+   "read": "2026-12-24"
+  },
+  "rsw-soyuz-ms": {
+   "title": "Soyuz MS spacecraft",
+   "publisher": "RussianSpaceWeb",
+   "url": "https://www.russianspaceweb.com/soyuz-ms.html",
+   "read": "2026-12-24"
+  },
+  "astronautix-soyuz-ms": {
+   "title": "Soyuz MS",
+   "publisher": "Encyclopedia Astronautica",
+   "url": "http://www.astronautix.com/s/soyuzms.html",
+   "read": "2026-12-24"
+  },
+  "astronautix-soyuz-tma": {
+   "title": "Soyuz TMA",
+   "publisher": "Encyclopedia Astronautica",
+   "url": "http://www.astronautix.com/s/soyuztma.html",
+   "read": "2026-12-24"
+  },
+  "wiki-progress-ms": {
+   "title": "Progress MS (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Progress_MS",
+   "read": "2026-12-24"
+  },
+  "rsw-progress-ms": {
+   "title": "Progress MS cargo ship",
+   "publisher": "RussianSpaceWeb",
+   "url": "https://www.russianspaceweb.com/progress-ms.html",
+   "read": "2026-12-24"
+  },
+  "astronautix-progress-m": {
+   "title": "Progress M",
+   "publisher": "Encyclopedia Astronautica",
+   "url": "http://www.astronautix.com/p/progressm.html",
+   "read": "2026-12-24"
+  },
+  "wiki-shenzhou": {
+   "title": "Shenzhou (spacecraft) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Shenzhou_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-shenzhou-24": {
+   "title": "Shenzhou 24 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Shenzhou_24",
+   "read": "2026-12-24"
+  },
+  "astronautix-shenzhou": {
+   "title": "Shenzhou",
+   "publisher": "Encyclopedia Astronautica",
+   "url": "http://www.astronautix.com/s/shenzhou.html",
+   "read": "2026-12-24"
+  },
+  "wiki-tianzhou": {
+   "title": "Tianzhou (spacecraft) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tianzhou_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-tianzhou-10": {
+   "title": "Tianzhou 10 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tianzhou_10",
+   "read": "2026-12-24"
+  },
+  "wiki-mengzhou": {
+   "title": "Mengzhou (spacecraft) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mengzhou_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "cis-mengzhou-lanyue": {
+   "title": "Mengzhou abort plans and Lanyue lander papers (21 March 2026)",
+   "publisher": "China in Space",
+   "url": "https://www.china-in-space.com/p/mengzhou-abort-plans-lanyue-lander",
+   "read": "2026-12-24"
+  },
+  "cis-mengzhou-wenchang": {
+   "title": "Wenchang gearing up for Mengzhou",
+   "publisher": "China in Space",
+   "url": "https://www.china-in-space.com/p/wenchang-gearing-up-for-mengzhou",
+   "read": "2026-12-24"
+  },
+  "wiki-gaganyaan": {
+   "title": "Gaganyaan (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gaganyaan",
+   "read": "2026-12-24"
+  },
+  "business-today-gaganyaan": {
+   "title": "When will Indians fly to space? ISRO's Gaganyaan mission may face another launch delay (23 November 2026)",
+   "publisher": "Business Today",
+   "url": "https://www.businesstoday.in/science/story/when-will-indians-fly-to-space-isros-gaganyaan-mission-may-face-another-launch-delay-568958-2026-11-23",
+   "read": "2026-12-24"
+  },
+  "jaxa-htv-x": {
+   "title": "HTV-X",
+   "publisher": "JAXA",
+   "url": "https://humans-in-space.jaxa.jp/en/htv-x/",
+   "read": "2026-12-24"
+  },
+  "jaxa-htv-x1-kit": {
+   "title": "HTV-X1 press kit (in Japanese)",
+   "publisher": "JAXA, copy kept by Jonathan McDowell",
+   "url": "https://planet4589.org/space/misc/htv/JAXA_htv-x1_presskit.pdf",
+   "read": "2026-12-24"
+  },
+  "wiki-htv-x": {
+   "title": "HTV-X (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/HTV-X",
+   "read": "2026-12-24"
+  },
+  "wiki-h3": {
+   "title": "H3 (rocket) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/H3_(rocket)",
+   "read": "2026-12-24"
+  },
+  "wiki-apollo-csm": {
+   "title": "Apollo command and service module (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Apollo_command_and_service_module",
+   "read": "2026-12-24"
+  },
+  "astronautix-apollo-csm": {
+   "title": "Apollo CSM",
+   "publisher": "Encyclopedia Astronautica",
+   "url": "http://www.astronautix.com/a/apollocsm.html",
+   "read": "2026-12-24"
+  },
+  "wiki-dream-chaser": {
+   "title": "Dream Chaser (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Dream_Chaser",
+   "read": "2026-12-24"
+  },
+  "wiki-nyx": {
+   "title": "Nyx (spacecraft) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Nyx_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-qingzhou": {
+   "title": "Qingzhou (spacecraft) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Qingzhou_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "chinadaily-qingzhou": {
+   "title": "Report on the Qingzhou prototype in orbit (16 April 2026)",
+   "publisher": "China Daily",
+   "url": "https://www.chinadailyhk.com/hk/article/632052",
+   "read": "2026-12-24"
+  },
+  "peoples-daily-haolong": {
+   "title": "Report on the Haolong cargo space shuttle (12 November 2024)",
+   "publisher": "People's Daily Online",
+   "url": "https://en.people.cn/n3/2024/1112/c90000-20240413.html",
+   "read": "2026-12-24"
+  },
+  "nasa-hls-iac-2026": {
+   "title": "Human Landing System presentation, International Astronautical Congress, October 2026",
+   "publisher": "NASA",
+   "url": "https://ntrs.nasa.gov/api/citations/20260009199/downloads/HLS%20IAC%202026%20Presentation%20FINAL.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-oig-hls-2026": {
+   "title": "NASA's Management of the Human Landing System Contracts (IG-26-004)",
+   "publisher": "NASA Office of Inspector General",
+   "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-hls-2028": {
+   "title": "NASA, Partners Accelerate Lander Development for 2028 Moon Missions",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/missions/artemis/nasa-partners-accelerate-lander-development-for-2028-moon-missions/",
+   "read": "2026-12-24"
+  },
+  "wiki-starship-hls": {
+   "title": "Starship HLS (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Starship_HLS",
+   "read": "2026-12-24"
+  },
+  "wiki-blue-moon": {
+   "title": "Blue Moon (spacecraft) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Blue_Moon_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-be-7": {
+   "title": "BE-7 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/BE-7",
+   "read": "2026-12-24"
+  },
+  "wiki-blue-moon-pathfinder-1": {
+   "title": "Blue Moon Pathfinder Mission 1 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Blue_Moon_Pathfinder_Mission_1",
+   "read": "2026-12-24"
+  },
+  "wiki-lanyue": {
+   "title": "Lanyue (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lanyue",
+   "read": "2026-12-24"
+  },
+  "wiki-nova-c": {
+   "title": "Nova-C (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Nova-C",
+   "read": "2026-12-24"
+  },
+  "wiki-im-1": {
+   "title": "IM-1 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/IM-1",
+   "read": "2026-12-24"
+  },
+  "wiki-im-2": {
+   "title": "IM-2 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/IM-2",
+   "read": "2026-12-24"
+  },
+  "wiki-im-3": {
+   "title": "IM-3 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/IM-3",
+   "read": "2026-12-24"
+  },
+  "firefly-blue-ghost": {
+   "title": "Blue Ghost",
+   "publisher": "Firefly Aerospace",
+   "url": "https://fireflyspace.com/blue-ghost/",
+   "read": "2026-12-24"
+  },
+  "firefly-bgm1": {
+   "title": "Blue Ghost Mission 1",
+   "publisher": "Firefly Aerospace",
+   "url": "https://fireflyspace.com/missions/blue-ghost-mission-1/",
+   "read": "2026-12-24"
+  },
+  "wiki-blue-ghost-1": {
+   "title": "Blue Ghost Mission 1 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Blue_Ghost_Mission_1",
+   "read": "2026-12-24"
+  },
+  "wiki-blue-ghost-2": {
+   "title": "Blue Ghost Mission 2 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Blue_Ghost_Mission_2",
+   "read": "2026-12-24"
+  },
+  "wiki-leros": {
+   "title": "LEROS (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/LEROS",
+   "read": "2026-12-24"
+  },
+  "astrobotic-griffin": {
+   "title": "Griffin lander",
+   "publisher": "Astrobotic",
+   "url": "https://www.astrobotic.com/lunar-delivery/landers/griffin-lander/",
+   "read": "2026-12-24"
+  },
+  "astrobotic-pug": {
+   "title": "Lunar Landers Payload User's Guide (January 2022)",
+   "publisher": "Astrobotic",
+   "url": "https://www.astrobotic.com/wp-content/uploads/2022/01/PUGLanders_011222.pdf",
+   "read": "2026-12-24"
+  },
+  "wiki-griffin-1": {
+   "title": "Griffin Mission 1 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Griffin_Mission_1",
+   "read": "2026-12-24"
+  },
+  "esa-argonaut": {
+   "title": "Argonaut",
+   "publisher": "ESA",
+   "url": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Exploration/Argonaut",
+   "read": "2026-12-24"
+  },
+  "esa-argonaut-contract": {
+   "title": "Argonaut: a first European lunar lander",
+   "publisher": "ESA",
+   "url": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Argonaut_a_first_European_lunar_lander",
+   "read": "2026-12-24"
+  },
+  "wiki-argonaut": {
+   "title": "Argonaut (lunar lander) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Argonaut_(lunar_lander)",
+   "read": "2026-12-24"
+  },
+  "wiki-apollo-lm": {
+   "title": "Apollo Lunar Module (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Apollo_Lunar_Module",
+   "read": "2026-12-24"
+  },
+  "apollo-by-the-numbers": {
+   "title": "Apollo by the Numbers (SP-2000-4029), tables of weights and propellant",
+   "publisher": "NASA",
+   "url": "https://history.nasa.gov/SP-4029/Apollo_18-37_Selected_Mission_Weights.htm",
+   "read": "2026-12-24"
+  },
+  "wiki-change-6": {
+   "title": "Chang'e 6 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chang%27e_6",
+   "read": "2026-12-24"
+  },
+  "wiki-change-7": {
+   "title": "Chang'e 7 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chang%27e_7",
+   "read": "2026-12-24"
+  },
+  "eoportal-change-5": {
+   "title": "Chang'e-5",
+   "publisher": "eoPortal",
+   "url": "https://www.eoportal.org/satellite-missions/chang-e-5",
+   "read": "2026-12-24"
+  },
+  "sciam-change-7": {
+   "title": "China delays ambitious Chang'e 7 moon mission until 2027",
+   "publisher": "Scientific American",
+   "url": "https://scientificamerican.com/article/china-delays-ambitious-change-7-moon-mission-until-2027",
+   "read": "2026-12-24"
+  },
+  "nsr-change-7": {
+   "title": "Paper on the scientific objectives and payloads of the Chang'e-7 mission",
+   "publisher": "National Science Review, PubMed Central",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10880881",
+   "read": "2026-12-24"
+  },
+  "isro-chandrayaan-3": {
+   "title": "Chandrayaan-3 details",
+   "publisher": "ISRO",
+   "url": "https://www.isro.gov.in/Chandrayaan3_Details.html",
+   "read": "2026-12-24"
+  },
+  "wiki-chandrayaan-3": {
+   "title": "Chandrayaan-3 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chandrayaan-3",
+   "read": "2026-12-24"
+  },
+  "jaxa-slim-kit": {
+   "title": "SLIM media kit (October 2023)",
+   "publisher": "JAXA",
+   "url": "https://global.jaxa.jp/countdown/slim/SLIM-mediakit-EN_2310.pdf",
+   "read": "2026-12-24"
+  },
+  "isas-slim-briefing": {
+   "title": "SLIM press briefing (26 December 2024)",
+   "publisher": "JAXA, Institute of Space and Astronautical Science",
+   "url": "https://www.isas.jaxa.jp/en/topics/files/SLIM-press-briefing-20241226.pdf",
+   "read": "2026-12-24"
+  },
+  "wiki-slim": {
+   "title": "Smart Lander for Investigating Moon (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Smart_Lander_for_Investigating_Moon",
+   "read": "2026-12-24"
+  },
+  "braun-manning-2007": {
+   "title": "Mars Exploration Entry, Descent and Landing Challenges (Braun and Manning, 2007), Table 1",
+   "publisher": "Journal of Spacecraft and Rockets, copy held by the California Institute of Technology",
+   "url": "https://authors.library.caltech.edu/records/hb8y4-mqn88/files/1.25116.pdf",
+   "read": "2026-12-24"
+  },
+  "nssdc-viking-1-lander": {
+   "title": "Viking 1 Lander",
+   "publisher": "NASA Space Science Data Coordinated Archive",
+   "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1975-075C",
+   "read": "2026-12-24"
+  },
+  "wiki-viking": {
+   "title": "Viking program (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Viking_program",
+   "read": "2026-12-24"
+  },
+  "wiki-viking-1": {
+   "title": "Viking 1 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Viking_1",
+   "read": "2026-12-24"
+  },
+  "nasa-phoenix-kit": {
+   "title": "Phoenix Landing: Mission to the Martian Polar North, press kit (May 2008)",
+   "publisher": "NASA Jet Propulsion Laboratory",
+   "url": "https://www.jpl.nasa.gov/news/press_kits/phoenix-landing.pdf",
+   "read": "2026-12-24"
+  },
+  "wiki-phoenix": {
+   "title": "Phoenix (spacecraft) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Phoenix_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "wiki-insight": {
+   "title": "InSight (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/InSight",
+   "read": "2026-12-24"
+  },
+  "wiki-msl": {
+   "title": "Mars Science Laboratory (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mars_Science_Laboratory",
+   "read": "2026-12-24"
+  },
+  "wiki-mars-2020": {
+   "title": "Mars 2020 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mars_2020",
+   "read": "2026-12-24"
+  },
+  "nasa-msl-kit": {
+   "title": "Mars Science Laboratory Landing, press kit (July 2012)",
+   "publisher": "NASA Jet Propulsion Laboratory",
+   "url": "https://www.jpl.nasa.gov/news/press_kits/MSLLanding.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-mars-2020-kit": {
+   "title": "Mars 2020 Perseverance Landing, press kit (January 2021)",
+   "publisher": "NASA Jet Propulsion Laboratory",
+   "url": "https://www.jpl.nasa.gov/news/press_kits/mars_2020/download/mars_2020_landing_press_kit.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-msl-aero": {
+   "title": "Paper on the entry aerodynamics of the Mars Science Laboratory (20130010088)",
+   "publisher": "NASA Technical Reports Server",
+   "url": "https://ntrs.nasa.gov/api/citations/20130010088/downloads/20130010088.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-msl-parachute": {
+   "title": "Paper on the flight performance of the Mars Science Laboratory parachute (20130012763)",
+   "publisher": "NASA Technical Reports Server",
+   "url": "https://ntrs.nasa.gov/api/citations/20130012763/downloads/20130012763.pdf",
+   "read": "2026-12-24"
+  },
+  "satcatalog-mr80b": {
+   "title": "MR-80B 3100N monopropellant thruster",
+   "publisher": "SatCatalog",
+   "url": "https://satcatalog.com/component/mr-80b-3100n",
+   "read": "2026-12-24"
+  },
+  "rao-tianwen-2022": {
+   "title": "Paper on the entry, descent and landing of Tianwen-1 (Rao and others, 2022, in Chinese)",
+   "publisher": "Scientia Sinica Technologica",
+   "url": "https://www.sciengine.com/doi/pdf/10B9FE4CFCE54ABEAF773586402EC438",
+   "read": "2026-12-24"
+  },
+  "wiki-tianwen-1": {
+   "title": "Tianwen-1 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tianwen-1",
+   "read": "2026-12-24"
+  },
+  "wiki-rosalind-franklin": {
+   "title": "Rosalind Franklin (rover) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Rosalind_Franklin_(rover)",
+   "read": "2026-12-24"
+  },
+  "esa-exomars-parachutes": {
+   "title": "ExoMars parachutes ready for martian deployment",
+   "publisher": "ESA",
+   "url": "https://www.esa.int/articles/exomars-parachutes-ready-for-martian-deployment",
+   "read": "2026-12-24"
+  },
+  "ukgov-rosalind-franklin": {
+   "title": "Landing on Mars is one step closer for British-built rover",
+   "publisher": "UK Government",
+   "url": "https://www.gov.uk/government/news/landing-on-mars-is-one-step-closer-for-british-built-rover",
+   "read": "2026-12-24"
+  },
+  "nasa-msl-2006": {
+   "title": "Paper on the entry, descent and landing performance of the Mars Science Laboratory (20090007730)",
+   "publisher": "NASA Technical Reports Server",
+   "url": "https://ntrs.nasa.gov/api/citations/20090007730/downloads/20090007730.pdf",
+   "read": "2026-12-24"
+  },
+  "wiki-peregrine-1": {
+   "title": "Peregrine Mission One (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Peregrine_Mission_One",
+   "read": "2026-12-24"
+  },
+  "astrobotic-peregrine": {
+   "title": "Peregrine lander",
+   "publisher": "Astrobotic",
+   "url": "https://www.astrobotic.com/lunar-delivery/landers/peregrine-lander/",
+   "read": "2026-12-24"
+  },
+  "wiki-hakuto-r-2": {
+   "title": "Hakuto-R Mission 2 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hakuto-R_Mission_2",
+   "read": "2026-12-24"
+  },
+  "wiki-hakuto-r": {
+   "title": "Hakuto-R (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hakuto-R",
+   "read": "2026-12-24"
+  },
+  "nse-ultra": {
+   "title": "ispace Completes ULTRA Design Review for Planned 2028 Lunar Mission (13 November 2026)",
+   "publisher": "New Space Economy",
+   "url": "https://newspaceeconomy.ca/2026/11/13/ispace-ultra-preliminary-design-review-2028/",
+   "read": "2026-12-24"
+  },
+  "wiki-tianwen-3": {
+   "title": "Tianwen-3 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tianwen-3",
+   "read": "2026-12-24"
+  },
+  "wiki-chandrayaan-4": {
+   "title": "Chandrayaan-4 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Chandrayaan-4",
+   "read": "2026-12-24"
+  },
+  "wiki-lupex": {
+   "title": "Lunar Polar Exploration Mission (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/LUPEX",
+   "read": "2026-12-24"
+  },
+  "wiki-impulse-space": {
+   "title": "Impulse Space (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Impulse_Space",
+   "read": "2026-12-24"
+  },
+  "techcrunch-impulse-moon": {
+   "title": "Impulse Space details plan to deliver up to 6 tons a year to the Moon (14 October 2025)",
+   "publisher": "TechCrunch",
+   "url": "https://techcrunch.com/2025/10/14/impulse-space-details-plan-to-deliver-up-to-6-tons-a-year-to-the-moon",
+   "read": "2026-12-24"
+  },
+  "nasa-iss-facts": {
+   "title": "Space Station Facts and Figures",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/international-space-station/space-station-facts-and-figures/",
+   "read": "2026-12-24"
+  },
+  "nasa-iss-water": {
+   "title": "NASA Achieves Water Recovery Milestone on International Space Station",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/missions/station/iss-research/nasa-achieves-water-recovery-milestone-on-international-space-station/",
+   "read": "2026-12-24"
+  },
+  "wiki-iss": {
+   "title": "International Space Station (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/International_Space_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-tiangong": {
+   "title": "Tiangong space station (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tiangong_space_station",
+   "read": "2026-12-24"
+  },
+  "peoples-daily-tiangong-water": {
+   "title": "China's space station drinking water more than 90 pct recycled (24 August 2022)",
+   "publisher": "People's Daily Online",
+   "url": "https://en.people.cn/n3/2022/0824/c90000-10138773.html",
+   "read": "2026-12-24"
+  },
+  "vast-haven-1": {
+   "title": "Haven-1",
+   "publisher": "Vast",
+   "url": "https://www.vastspace.com/haven-1",
+   "read": "2026-12-24"
+  },
+  "wiki-haven-1": {
+   "title": "Haven-1 (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Haven-1",
+   "read": "2026-12-24"
+  },
+  "wiki-vast": {
+   "title": "Vast (company) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vast_(company)",
+   "read": "2026-12-24"
+  },
+  "wiki-axiom-station": {
+   "title": "Axiom Station (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Axiom_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-starlab": {
+   "title": "Starlab (space station) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Starlab_(space_station)",
+   "read": "2026-12-24"
+  },
+  "wiki-gateway": {
+   "title": "Lunar Gateway (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Lunar_Gateway",
+   "read": "2026-12-24"
+  },
+  "wiki-halo": {
+   "title": "Habitation and Logistics Outpost (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Habitation_and_Logistics_Outpost",
+   "read": "2026-12-24"
+  },
+  "wiki-ppe": {
+   "title": "Power and Propulsion Element (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Power_and_Propulsion_Element",
+   "read": "2026-12-24"
+  },
+  "nasa-italian-habitat": {
+   "title": "NASA, Italian Space Agency Partner to Build, Launch Moon Base Habitat (8 December 2026)",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/news-release/nasa-italian-space-agency-partner-to-build-launch-moon-base-habitat",
+   "read": "2026-12-24"
+  },
+  "european-spaceflight-mph": {
+   "title": "ASI Awards New Lunar Habitat Contract to Thales Alenia Space",
+   "publisher": "European Spaceflight",
+   "url": "https://europeanspaceflight.com/asi-awards-new-lunar-habitat-contract-to-thales-alenia-space/",
+   "read": "2026-12-24"
+  },
+  "wiki-orbital-reef": {
+   "title": "Orbital Reef (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Orbital_Reef",
+   "read": "2026-12-24"
+  },
+  "wiki-ros": {
+   "title": "Russian Orbital Station (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Russian_Orbital_Station",
+   "read": "2026-12-24"
+  },
+  "wiki-bas": {
+   "title": "Bharatiya Antariksh Station (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Bharatiya_Antariksh_Station",
+   "read": "2026-12-24"
+  }
+ },
+ "entries": [
+  {
+   "id": "orion",
+   "kind": "ship",
+   "tier": "A",
+   "name": "Orion with the European Service Module",
+   "owner": "nasa",
+   "country": "US",
+   "status": "flown",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: carried a crew around the Moon and back in April 2026 (Artemis II).",
+   "summary": "NASA's ship for taking four people to the Moon and back. A conical crew module, built by Lockheed Martin, rides on a European Service Module that supplies the main engine, power, water and air.",
+   "now": "Orion has flown three times: an uncrewed test in 2014, the uncrewed Artemis I in 2022 and the crewed Artemis II in April 2026. The Artemis III crew and service modules were joined on 30 July 2026; that flight is planned for 2027 in low Earth orbit. European Service Modules 3 and 4 have been delivered; module 5 is due in 2028.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-orion",
+    "wiki-esm",
+    "nasa-artemis3-hardware",
+    "nasa-orion-numbers",
+    "wiki-aj10",
+    "nasa-orion-guide"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 26536,
+     "basis": "published",
+     "source": "nasa-orion-numbers",
+     "note": "At trans-lunar injection. After the injection NASA gives 25,854 kg.",
+     "low": 25854,
+     "high": 26536
+    },
+    "dry_mass_kg": {
+     "value": 15483,
+     "basis": "published",
+     "source": "wiki-orion"
+    },
+    "propellant_kg": {
+     "value": 8618,
+     "basis": "published",
+     "source": "nasa-orion-numbers",
+     "note": "Usable propellant (19,000 lb): monomethylhydrazine and mixed oxides of nitrogen."
+    },
+    "delta_v_ms": {
+     "value": 1050,
+     "basis": "published",
+     "source": "wiki-orion",
+     "note": "For a mass of 26,375 kg after separation. The full tanks and 316 s would give about 1,220 m/s; the published figure is lower."
+    },
+    "crew": {
+     "value": 4,
+     "basis": "published",
+     "source": "nasa-orion-numbers"
+    },
+    "endurance_days": {
+     "value": 21,
+     "basis": "published",
+     "source": "nasa-orion-numbers"
+    },
+    "docked_days": {
+     "value": 180,
+     "basis": "published",
+     "source": "wiki-orion",
+     "note": "The page says up to six months docked; written here as 180 days."
+    },
+    "habitable_m3": {
+     "value": 9.34,
+     "basis": "published",
+     "source": "nasa-orion-numbers",
+     "note": "Older pages give 8.9 to 8.95 cubic metres.",
+     "low": 8.9,
+     "high": 9.34
+    },
+    "pressurised_m3": {
+     "value": 19.56,
+     "basis": "published",
+     "source": "nasa-orion-numbers"
+    },
+    "diameter_m": {
+     "value": 5.03,
+     "basis": "published",
+     "source": "wiki-orion",
+     "note": "NASA's sheet gives 16.5 ft."
+    },
+    "length_m": {
+     "value": 7.9,
+     "basis": "published",
+     "source": "nasa-orion-numbers",
+     "note": "Crew module and service module together."
+    },
+    "main_thrust_n": {
+     "value": 26689,
+     "basis": "published",
+     "source": "nasa-orion-numbers",
+     "note": "6,000 lbf, one engine left over from the Space Shuttle."
+    },
+    "isp_s": {
+     "value": 316,
+     "basis": "published",
+     "source": "wiki-aj10",
+     "note": "AJ10-190 engine as flown on the Space Shuttle."
+    },
+    "power_w": {
+     "value": 11000,
+     "basis": "published",
+     "source": "nasa-orion-numbers",
+     "note": "Four solar wings."
+    },
+    "cargo_down_kg": {
+     "value": 100,
+     "basis": "published",
+     "source": "nasa-orion-numbers"
+    },
+    "flights": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-orion",
+     "as_of": "2026-12"
+    }
+   },
+   "facts": {
+    "propellants": "monomethylhydrazine and mixed oxides of nitrogen",
+    "service_module_maker": "Airbus for ESA",
+    "landing": "parachutes, in the Pacific Ocean"
+   },
+   "links": [
+    "sls-block-1",
+    "artemis",
+    "esa",
+    "airbus-defence",
+    "lockheed-martin",
+    "gateway"
+   ],
+   "more": [
+    {
+     "label": "Crew module mass at lift-off",
+     "value": 10387,
+     "unit": "kg",
+     "basis": "published",
+     "source": "nasa-orion-numbers"
+    },
+    {
+     "label": "Crew module mass at splashdown",
+     "value": 9299,
+     "unit": "kg",
+     "basis": "published",
+     "source": "nasa-orion-numbers"
+    },
+    {
+     "label": "Service module mass at lift-off",
+     "value": 15604,
+     "unit": "kg",
+     "basis": "published",
+     "source": "nasa-orion-numbers",
+     "note": "The encyclopedia page gives 15,461 kg.",
+     "low": 15461,
+     "high": 15604
+    },
+    {
+     "label": "Service module dry mass",
+     "value": 6185,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-esm"
+    },
+    {
+     "label": "Lift-off mass with the abort tower",
+     "value": 35380,
+     "unit": "kg",
+     "basis": "published",
+     "source": "nasa-orion-numbers"
+    },
+    {
+     "label": "Launch abort system mass",
+     "value": 7711,
+     "unit": "kg",
+     "basis": "published",
+     "source": "nasa-orion-numbers"
+    },
+    {
+     "label": "Abort motor thrust",
+     "value": 1779288,
+     "unit": "N",
+     "basis": "published",
+     "source": "nasa-orion-numbers",
+     "note": "400,000 lbf."
+    },
+    {
+     "label": "Auxiliary engines, thrust each (8)",
+     "value": 490,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-esm"
+    },
+    {
+     "label": "Service module attitude thrusters, thrust each (24)",
+     "value": 220,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-esm"
+    },
+    {
+     "label": "Crew module thrusters, thrust each (12)",
+     "value": 712,
+     "unit": "N",
+     "basis": "published",
+     "source": "nasa-orion-numbers",
+     "note": "160 lbf."
+    },
+    {
+     "label": "Water carried",
+     "value": 240,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-esm"
+    },
+    {
+     "label": "Oxygen carried",
+     "value": 90,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-esm"
+    },
+    {
+     "label": "Nitrogen carried",
+     "value": 30,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-esm"
+    },
+    {
+     "label": "Speed at entry from the Moon",
+     "value": 11176,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "nasa-orion-guide",
+     "note": "About 25,000 miles per hour."
+    },
+    {
+     "label": "Speed at splashdown",
+     "value": 7.6,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "nasa-orion-guide",
+     "note": "About 17 miles per hour."
+    }
+   ]
+  },
+  {
+   "id": "crew-dragon",
+   "kind": "ship",
+   "tier": "A",
+   "name": "Crew Dragon (Dragon 2)",
+   "owner": "spacex",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: regular crew flights since 2020.",
+   "summary": "SpaceX's reusable capsule for carrying people to low Earth orbit and back. It launches on Falcon 9, docks by itself and lands in the sea under parachutes.",
+   "now": "In regular use. Crew-13 is docked at the International Space Station and is to land no earlier than March 2027. The next flights are the private Axiom-5 in January 2027 and Crew-14 in March 2027. Thirteen Dragon 2 capsules have been built: seven for crew, three for cargo and three prototypes.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-dragon-2",
+    "wiki-crew-13"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 12500,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "About 27,600 lb when Endeavour undocked."
+    },
+    "dry_mass_kg": {
+     "value": 7700,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "The page does not say what is included."
+    },
+    "propellant_kg": {
+     "value": 2562,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "Includes the reserve for the abort engines."
+    },
+    "delta_v_ms": {
+     "value": 675,
+     "basis": "estimate",
+     "source": "wiki-dragon-2",
+     "note": "Upper limit from the rocket equation: 300 s, 12,500 kg, 2,562 kg of propellant. In use it is lower, because part of the propellant is kept for an abort and the thrusters are tilted."
+    },
+    "crew": {
+     "value": 4,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "NASA flights carry four; seven in an emergency."
+    },
+    "endurance_days": {
+     "value": 10,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "In free flight."
+    },
+    "docked_days": {
+     "value": 210,
+     "basis": "published",
+     "source": "wiki-dragon-2"
+    },
+    "habitable_m3": {
+     "value": 9.3,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "The page gives this as the pressurised volume; no separate habitable volume is published."
+    },
+    "pressurised_m3": {
+     "value": 9.3,
+     "basis": "published",
+     "source": "wiki-dragon-2"
+    },
+    "diameter_m": {
+     "value": 4.0,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "The page also gives a width of 3.7 m.",
+     "low": 3.7,
+     "high": 4.0
+    },
+    "length_m": {
+     "value": 8.1,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "With the trunk; the capsule alone is 4.5 m."
+    },
+    "isp_s": {
+     "value": 300,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "Draco thruster."
+    },
+    "power_w": {
+     "value": 2000,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "Solar cells on the trunk, 1.5 to 2 kW.",
+     "low": 1500,
+     "high": 2000
+    }
+   },
+   "facts": {
+    "propellants": "monomethylhydrazine and nitrogen tetroxide",
+    "landing": "four parachutes, in the sea"
+   },
+   "links": [
+    "falcon-9",
+    "iss",
+    "commercial-crew",
+    "cargo-dragon"
+   ],
+   "more": [
+    {
+     "label": "Draco thruster, thrust each (16)",
+     "value": 400,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-dragon-2"
+    },
+    {
+     "label": "SuperDraco abort engine, thrust each (8)",
+     "value": 71000,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-dragon-2"
+    },
+    {
+     "label": "Trunk volume, open to space",
+     "value": 37,
+     "unit": "m³",
+     "basis": "published",
+     "source": "wiki-dragon-2"
+    },
+    {
+     "label": "Largest hole the cabin air supply can make good during a return",
+     "value": 6.35,
+     "unit": "mm",
+     "basis": "published",
+     "source": "wiki-dragon-2"
+    },
+    {
+     "label": "Payload to orbit",
+     "value": 6000,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-dragon-2"
+    }
+   ]
+  },
+  {
+   "id": "cargo-dragon",
+   "kind": "ship",
+   "tier": "A",
+   "name": "Cargo Dragon (Dragon 2)",
+   "owner": "spacex",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: regular cargo flights since December 2020.",
+   "summary": "The cargo version of Dragon 2. It takes supplies to the International Space Station and is the American ship that brings heavy cargo back to Earth.",
+   "now": "In regular use since December 2020. The latest flight, CRS-35, was launched on 13 October 2026 with 2,868 kg of cargo, undocked on 20 November and splashed down on 21 November 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-dragon-2",
+    "wiki-crs-35",
+    "wiki-crs-34"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published",
+     "note": "The page read gives 12,500 kg for the crew version only."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "No crew."
+    },
+    "delta_v_ms": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "habitable_m3": {
+     "value": 9.3,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "Pressurised volume; the cabin holds cargo."
+    },
+    "pressurised_m3": {
+     "value": 9.3,
+     "basis": "published",
+     "source": "wiki-dragon-2"
+    },
+    "diameter_m": {
+     "value": 4.0,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "low": 3.7,
+     "high": 4.0
+    },
+    "length_m": {
+     "value": 8.1,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "With the trunk."
+    },
+    "isp_s": {
+     "value": 300,
+     "basis": "published",
+     "source": "wiki-dragon-2",
+     "note": "Draco thruster."
+    },
+    "cargo_up_kg": {
+     "value": 3307,
+     "basis": "published",
+     "source": "wiki-dragon-2"
+    },
+    "cargo_down_kg": {
+     "value": 2507,
+     "basis": "published",
+     "source": "wiki-dragon-2"
+    }
+   },
+   "facts": {
+    "differences_from_crew_dragon": "no SuperDraco abort engines, seats or crew controls"
+   },
+   "links": [
+    "falcon-9",
+    "iss",
+    "crew-dragon"
+   ],
+   "more": [
+    {
+     "label": "Waste disposed of with the trunk",
+     "value": 800,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-dragon-2"
+    },
+    {
+     "label": "Draco thruster, thrust each (16)",
+     "value": 400,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-dragon-2"
+    },
+    {
+     "label": "Cargo on CRS-35, pressurised",
+     "value": 1672,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-crs-35"
+    },
+    {
+     "label": "Cargo on CRS-35, in the open trunk",
+     "value": 1195,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-crs-35"
+    }
+   ]
+  },
+  {
+   "id": "starliner",
+   "kind": "ship",
+   "tier": "A",
+   "name": "Boeing CST-100 Starliner",
+   "owner": "boeing",
+   "country": "US",
+   "status": "flown",
+   "trl": 8,
+   "trl_note": "Estimate: a crewed test flight was made in 2024, but the ship is not yet certified for regular use.",
+   "summary": "Boeing's capsule for carrying crew to the space station. It lands on dry ground under parachutes and airbags.",
+   "now": "It has flown three times. The crewed test of June 2024 had thruster faults and helium leaks, and the ship came back empty on 7 September 2024. The next flight, Starliner-1, carries cargo only and is planned no earlier than 19 January 2027; its readiness review began on 16 December 2026. A crewed flight could follow in 2028.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-starliner",
+    "nasa-starliner-dec-2026",
+    "wiki-starliner-1"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 13000,
+     "basis": "published",
+     "source": "wiki-starliner-1",
+     "note": "Launch mass, about; Gunter's Space Page gives the same figure."
+    },
+    "crew": {
+     "value": 4,
+     "basis": "published",
+     "source": "wiki-starliner",
+     "note": "For NASA flights; the design allows up to seven."
+    },
+    "delta_v_ms": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "habitable_m3": {
+     "value": 11,
+     "basis": "published",
+     "source": "wiki-starliner"
+    },
+    "pressurised_m3": {
+     "value": 11,
+     "basis": "published",
+     "source": "wiki-starliner"
+    },
+    "diameter_m": {
+     "value": 4.56,
+     "basis": "published",
+     "source": "wiki-starliner"
+    },
+    "length_m": {
+     "value": 5.03,
+     "basis": "published",
+     "source": "wiki-starliner",
+     "note": "Capsule and service module."
+    },
+    "endurance_days": {
+     "value": 2.5,
+     "basis": "published",
+     "source": "wiki-starliner",
+     "note": "60 hours of free flight."
+    },
+    "docked_days": {
+     "value": 210,
+     "basis": "published",
+     "source": "wiki-starliner",
+     "note": "The page says seven months; written here as 210 days."
+    },
+    "flights": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-starliner",
+     "as_of": "2026-12"
+    }
+   },
+   "facts": {
+    "landing": "parachutes and airbags, on land in the western United States"
+   },
+   "links": [
+    "atlas-v-n22",
+    "iss",
+    "commercial-crew"
+   ],
+   "more": [
+    {
+     "label": "Orbital manoeuvring and attitude engines, thrust each (20)",
+     "value": 6700,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-starliner"
+    },
+    {
+     "label": "Service module reaction thrusters, thrust each (28)",
+     "value": 380,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-starliner"
+    },
+    {
+     "label": "Capsule reaction thrusters, thrust each (12)",
+     "value": 440,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-starliner"
+    },
+    {
+     "label": "Cargo carried with four crew",
+     "value": 100,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-starliner"
+    }
+   ]
+  },
+  {
+   "id": "cygnus-xl",
+   "kind": "ship",
+   "tier": "A",
+   "name": "Cygnus XL",
+   "owner": "northrop-grumman",
+   "country": "US",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: three Cygnus XL flights and more than twenty of earlier versions.",
+   "summary": "The longest version of Northrop Grumman's cargo ship for the International Space Station. The station's arm catches it; at the end of its stay it is filled with waste and burns up on entry.",
+   "now": "In regular use. The first Cygnus XL (NG-23) flew in September 2025. NG-24 stayed from 13 April to 9 October 2026. NG-25 was launched on 29 November 2026, was berthed on 1 December and is to stay until May 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-cygnus",
+    "wiki-ng-23",
+    "wiki-ng-24",
+    "wiki-ng-25",
+    "wiki-bt-4"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 10200,
+     "basis": "published",
+     "source": "wiki-ng-23",
+     "note": "Launch mass of NG-23."
+    },
+    "propellant_kg": {
+     "value": 800,
+     "basis": "published",
+     "source": "wiki-cygnus",
+     "note": "About."
+    },
+    "delta_v_ms": {
+     "value": 264,
+     "basis": "estimate",
+     "source": "wiki-bt-4",
+     "note": "Rocket equation: 329 s for the BT-4 main engine, 10,200 kg at launch and about 800 kg of propellant."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-cygnus",
+     "note": "No crew."
+    },
+    "habitable_m3": {
+     "value": 36,
+     "basis": "published",
+     "source": "wiki-cygnus",
+     "note": "Pressurised cargo volume."
+    },
+    "pressurised_m3": {
+     "value": 36,
+     "basis": "published",
+     "source": "wiki-cygnus"
+    },
+    "diameter_m": {
+     "value": 3.07,
+     "basis": "published",
+     "source": "wiki-cygnus"
+    },
+    "length_m": {
+     "value": 8,
+     "basis": "published",
+     "source": "wiki-cygnus"
+    },
+    "main_thrust_n": {
+     "value": 450,
+     "basis": "published",
+     "source": "wiki-bt-4",
+     "note": "One BT-4 engine in the Cygnus version."
+    },
+    "isp_s": {
+     "value": 329,
+     "basis": "published",
+     "source": "wiki-bt-4",
+     "note": "Hydrazine version of the 450 N engine."
+    },
+    "cargo_up_kg": {
+     "value": 5000,
+     "basis": "published",
+     "source": "wiki-cygnus"
+    },
+    "power_w": {
+     "value": 3500,
+     "basis": "published",
+     "source": "wiki-cygnus"
+    }
+   },
+   "facts": {
+    "propellants": "hydrazine and nitrogen tetroxide",
+    "design_life": "one week to two years"
+   },
+   "links": [
+    "falcon-9",
+    "antares-330",
+    "iss",
+    "thales-alenia"
+   ],
+   "more": [
+    {
+     "label": "Pressurised module, empty mass",
+     "value": 2300,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-cygnus"
+    },
+    {
+     "label": "Service module mass with propellant",
+     "value": 1800,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-cygnus"
+    }
+   ]
+  },
+  {
+   "id": "soyuz-ms",
+   "kind": "ship",
+   "tier": "A",
+   "name": "Soyuz MS",
+   "owner": "roscosmos",
+   "country": "RU",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: regular crew flights; the MS version since 2016.",
+   "summary": "Russia's three-seat crew ship. It has three modules: an orbital module, a descent module in which the crew returns, and an instrument module with the engines.",
+   "now": "In regular use to the International Space Station. Soyuz MS-29 was launched and docked on 14 July 2026 and is to land on 5 April 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-soyuz-ms",
+    "wiki-soyuz-ms-29",
+    "rsw-soyuz-ms",
+    "astronautix-soyuz-tma",
+    "astronautix-soyuz-ms",
+    "wiki-s5-80"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 7290,
+     "basis": "published",
+     "source": "rsw-soyuz-ms"
+    },
+    "dry_mass_kg": {
+     "value": 6390,
+     "basis": "estimate",
+     "source": "astronautix-soyuz-tma",
+     "note": "The Soyuz TMA figures are 7,220 kg full and 6,320 kg without propellant. The same 900 kg was taken off the 7,290 kg of Soyuz MS."
+    },
+    "propellant_kg": {
+     "value": 900,
+     "basis": "estimate",
+     "source": "astronautix-soyuz-tma",
+     "note": "Difference of the full and empty masses given for the earlier Soyuz TMA."
+    },
+    "delta_v_ms": {
+     "value": 390,
+     "basis": "published",
+     "source": "astronautix-soyuz-ms"
+    },
+    "crew": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-soyuz-ms"
+    },
+    "endurance_days": {
+     "value": 10,
+     "basis": "estimate",
+     "source": "wiki-soyuz-ms",
+     "note": "The page gives about 30 person-days of free flight, which is 10 days for three people."
+    },
+    "docked_days": {
+     "value": 240,
+     "basis": "published",
+     "source": "wiki-soyuz-ms"
+    },
+    "habitable_m3": {
+     "value": 9,
+     "basis": "published",
+     "source": "astronautix-soyuz-ms"
+    },
+    "pressurised_m3": {
+     "value": 10,
+     "basis": "published",
+     "source": "wiki-soyuz-ms",
+     "note": "Descent module 4, orbital module 6 cubic metres."
+    },
+    "diameter_m": {
+     "value": 2.72,
+     "basis": "published",
+     "source": "wiki-soyuz-ms"
+    },
+    "main_thrust_n": {
+     "value": 2950,
+     "basis": "published",
+     "source": "wiki-s5-80",
+     "note": "S5.80 engine. Encyclopedia Astronautica gives 3,920 N for Soyuz TMA.",
+     "low": 2950,
+     "high": 3920
+    },
+    "isp_s": {
+     "value": 302,
+     "basis": "published",
+     "source": "wiki-s5-80",
+     "note": "Encyclopedia Astronautica gives 305 s for Soyuz TMA.",
+     "low": 302,
+     "high": 305
+    },
+    "cabin_pressure_pa": {
+     "value": 101325,
+     "basis": "published",
+     "source": "wiki-soyuz-ms",
+     "note": "The page says ordinary air at sea-level pressure; written here as the standard atmosphere."
+    },
+    "cargo_up_kg": {
+     "value": 170,
+     "basis": "published",
+     "source": "rsw-soyuz-ms",
+     "note": "With three crew."
+    },
+    "cargo_down_kg": {
+     "value": 60,
+     "basis": "published",
+     "source": "rsw-soyuz-ms",
+     "note": "With three crew."
+    },
+    "power_w": {
+     "value": 700,
+     "basis": "published",
+     "source": "astronautix-soyuz-ms",
+     "note": "Average."
+    },
+    "flights": {
+     "value": 29,
+     "basis": "published",
+     "source": "wiki-soyuz-ms",
+     "as_of": "2026-07-14"
+    }
+   },
+   "facts": {
+    "propellants": "unsymmetrical dimethylhydrazine and nitrogen tetroxide",
+    "landing": "one main parachute and braking rockets, on the steppe of Kazakhstan"
+   },
+   "links": [
+    "iss",
+    "progress-ms",
+    "energia"
+   ],
+   "more": [
+    {
+     "label": "Descent module mass",
+     "value": 2950,
+     "unit": "kg",
+     "basis": "published",
+     "source": "rsw-soyuz-ms"
+    },
+    {
+     "label": "Span with solar wings open",
+     "value": 10.7,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-soyuz-ms"
+    }
+   ]
+  },
+  {
+   "id": "progress-ms",
+   "kind": "ship",
+   "tier": "A",
+   "name": "Progress MS",
+   "owner": "roscosmos",
+   "country": "RU",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: regular cargo flights; the MS version since 2015.",
+   "summary": "Russia's cargo ship, built from the design of Soyuz. It brings dry cargo, water, gas and propellant, can raise the orbit of the station, and burns up at the end.",
+   "now": "In regular use to the International Space Station. By 22 March 2026 thirty-three had been launched, of which one was lost.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-progress-ms",
+    "rsw-progress-ms",
+    "astronautix-progress-m",
+    "wiki-s5-80"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 7440,
+     "basis": "published",
+     "source": "wiki-progress-ms"
+    },
+    "propellant_kg": {
+     "value": 870,
+     "basis": "published",
+     "source": "rsw-progress-ms",
+     "note": "At most, in the ship's own tanks."
+    },
+    "delta_v_ms": {
+     "value": 382,
+     "basis": "estimate",
+     "source": "astronautix-progress-m",
+     "note": "Rocket equation: 900 kg of propellant (7,450 kg full and 6,550 kg empty, given for the earlier Progress M), 7,440 kg at launch and 302 s for the S5.80 engine."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-progress-ms",
+     "note": "No crew."
+    },
+    "endurance_days": {
+     "value": 30,
+     "basis": "published",
+     "source": "wiki-progress-ms"
+    },
+    "docked_days": {
+     "value": 240,
+     "basis": "published",
+     "source": "wiki-progress-ms"
+    },
+    "habitable_m3": {
+     "value": 7,
+     "basis": "published",
+     "source": "wiki-progress-ms",
+     "note": "Volume of the cargo section."
+    },
+    "diameter_m": {
+     "value": 2.7,
+     "basis": "published",
+     "source": "wiki-progress-ms"
+    },
+    "length_m": {
+     "value": 7.4,
+     "basis": "published",
+     "source": "wiki-progress-ms"
+    },
+    "main_thrust_n": {
+     "value": 2942,
+     "basis": "published",
+     "source": "wiki-progress-ms"
+    },
+    "isp_s": {
+     "value": 302,
+     "basis": "published",
+     "source": "wiki-s5-80",
+     "note": "S5.80 engine."
+    },
+    "cargo_up_kg": {
+     "value": 2600,
+     "basis": "published",
+     "source": "wiki-progress-ms",
+     "low": 2300,
+     "high": 2600
+    },
+    "flights": {
+     "value": 33,
+     "basis": "published",
+     "source": "wiki-progress-ms",
+     "as_of": "2026-03-22"
+    }
+   },
+   "facts": {
+    "propellants": "unsymmetrical dimethylhydrazine and nitrogen tetroxide"
+   },
+   "links": [
+    "soyuz-2-1b",
+    "iss",
+    "soyuz-ms",
+    "energia"
+   ],
+   "more": [
+    {
+     "label": "Propellant for refuelling the station, at most",
+     "value": 1700,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-progress-ms"
+    },
+    {
+     "label": "Propellant for raising the station's orbit",
+     "value": 250,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-progress-ms"
+    },
+    {
+     "label": "Water, at most",
+     "value": 420,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-progress-ms"
+    },
+    {
+     "label": "Gases, at most",
+     "value": 50,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-progress-ms"
+    },
+    {
+     "label": "Dry cargo, at most",
+     "value": 1800,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-progress-ms"
+    },
+    {
+     "label": "Waste disposed of",
+     "value": 2140,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-progress-ms"
+    }
+   ]
+  },
+  {
+   "id": "shenzhou",
+   "kind": "ship",
+   "tier": "A",
+   "name": "Shenzhou",
+   "owner": "cmsa",
+   "country": "CN",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: regular crew flights to Tiangong.",
+   "summary": "China's three-seat crew ship for low Earth orbit. It has an orbital module, a return module and a propulsion module, and it lands on dry ground.",
+   "now": "In regular use to the Tiangong station; twenty-four have been launched. Shenzhou-24 was launched and docked on 25 November 2026 and is to land in May 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-shenzhou",
+    "wiki-shenzhou-24",
+    "astronautix-shenzhou"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 7840,
+     "basis": "published",
+     "source": "wiki-shenzhou",
+     "note": "The same page also gives 8,000 kg.",
+     "low": 7840,
+     "high": 8000
+    },
+    "dry_mass_kg": {
+     "value": 6840,
+     "basis": "estimate",
+     "source": "wiki-shenzhou",
+     "note": "7,840 kg less 1,000 kg of propellant, both from the same page."
+    },
+    "propellant_kg": {
+     "value": 1000,
+     "basis": "published",
+     "source": "wiki-shenzhou"
+    },
+    "delta_v_ms": {
+     "value": 380,
+     "basis": "published",
+     "source": "astronautix-shenzhou"
+    },
+    "crew": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-shenzhou"
+    },
+    "endurance_days": {
+     "value": 7,
+     "basis": "published",
+     "source": "wiki-shenzhou",
+     "note": "In free flight."
+    },
+    "docked_days": {
+     "value": 270,
+     "basis": "published",
+     "source": "wiki-shenzhou",
+     "note": "About; longest so far."
+    },
+    "habitable_m3": {
+     "value": 14,
+     "basis": "published",
+     "source": "wiki-shenzhou"
+    },
+    "diameter_m": {
+     "value": 2.8,
+     "basis": "published",
+     "source": "wiki-shenzhou"
+    },
+    "length_m": {
+     "value": 9.25,
+     "basis": "published",
+     "source": "wiki-shenzhou"
+    },
+    "main_thrust_n": {
+     "value": 10000,
+     "basis": "published",
+     "source": "wiki-shenzhou",
+     "note": "Four engines of 2,500 N."
+    },
+    "isp_s": {
+     "value": 290,
+     "basis": "published",
+     "source": "astronautix-shenzhou"
+    },
+    "cargo_down_kg": {
+     "value": 100,
+     "basis": "published",
+     "source": "wiki-shenzhou",
+     "note": "More than, since Shenzhou-22."
+    },
+    "power_w": {
+     "value": 1800,
+     "basis": "published",
+     "source": "wiki-shenzhou",
+     "note": "More than."
+    },
+    "flights": {
+     "value": 24,
+     "basis": "published",
+     "source": "wiki-shenzhou",
+     "as_of": "2026-12"
+    }
+   },
+   "facts": {
+    "landing": "one main parachute and four braking rockets, in Inner Mongolia"
+   },
+   "links": [
+    "long-march-2f",
+    "tiangong",
+    "casc"
+   ],
+   "more": [
+    {
+     "label": "Orbital module mass",
+     "value": 1500,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-shenzhou"
+    },
+    {
+     "label": "Return module mass",
+     "value": 3240,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-shenzhou"
+    },
+    {
+     "label": "Propulsion module mass",
+     "value": 3000,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-shenzhou"
+    },
+    {
+     "label": "Heat shield mass",
+     "value": 450,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-shenzhou"
+    },
+    {
+     "label": "Braking rockets at landing, thrust each (4)",
+     "value": 29000,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-shenzhou"
+    },
+    {
+     "label": "Abort motor thrust",
+     "value": 730000,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-shenzhou"
+    },
+    {
+     "label": "Span with solar wings open",
+     "value": 17,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-shenzhou"
+    }
+   ]
+  },
+  {
+   "id": "tianzhou",
+   "kind": "ship",
+   "tier": "A",
+   "name": "Tianzhou",
+   "owner": "cmsa",
+   "country": "CN",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: regular cargo flights to Tiangong.",
+   "summary": "China's cargo ship for the Tiangong station. It brings supplies and propellant, can raise the orbit of the station, and burns up at the end.",
+   "now": "In regular use; ten have been launched. Tianzhou-10 was launched and docked on 11 May 2026 and is still docked. Tianzhou-9 left the station on 6 May 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-tianzhou",
+    "wiki-tianzhou-10"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 14000,
+     "basis": "published",
+     "source": "wiki-tianzhou",
+     "note": "Improved version; the first version was 13,500 kg.",
+     "low": 13500,
+     "high": 14000
+    },
+    "delta_v_ms": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-tianzhou",
+     "note": "No crew."
+    },
+    "habitable_m3": {
+     "value": 40,
+     "basis": "published",
+     "source": "wiki-tianzhou",
+     "note": "Cargo volume."
+    },
+    "diameter_m": {
+     "value": 3.35,
+     "basis": "published",
+     "source": "wiki-tianzhou"
+    },
+    "length_m": {
+     "value": 10.6,
+     "basis": "published",
+     "source": "wiki-tianzhou"
+    },
+    "main_thrust_n": {
+     "value": 1960,
+     "basis": "estimate",
+     "source": "wiki-tianzhou",
+     "note": "Four engines of 490 N."
+    },
+    "cargo_up_kg": {
+     "value": 7400,
+     "basis": "published",
+     "source": "wiki-tianzhou",
+     "note": "Improved version; the first version carried 6,900 kg.",
+     "low": 6900,
+     "high": 7400
+    },
+    "flights": {
+     "value": 10,
+     "basis": "published",
+     "source": "wiki-tianzhou",
+     "as_of": "2026-12"
+    }
+   },
+   "links": [
+    "long-march-7",
+    "tiangong",
+    "casc"
+   ],
+   "more": [
+    {
+     "label": "Span with solar wings open",
+     "value": 14.9,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-tianzhou"
+    }
+   ]
+  },
+  {
+   "id": "mengzhou",
+   "kind": "ship",
+   "tier": "A",
+   "name": "Mengzhou",
+   "owner": "cmsa",
+   "country": "CN",
+   "status": "development",
+   "trl": 7,
+   "trl_note": "Estimate: a test ship returned from a high orbit in 2020 and the abort system was tested in flight in February 2026; the final ship has not flown.",
+   "summary": "China's new crew ship, to replace Shenzhou. One version serves low Earth orbit; a heavier one is to carry three people to lunar orbit and back.",
+   "now": "It has not yet flown in its final form. A test ship flew in May 2020; the abort system was tested from the pad in 2025 and in flight on 11 February 2026. The first orbital flight, on Long March 10A, is planned for the first half of 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-mengzhou",
+    "cis-mengzhou-wenchang",
+    "cis-mengzhou-lanyue"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 21600,
+     "basis": "published",
+     "source": "wiki-mengzhou",
+     "note": "Lunar version. The low Earth orbit version is 14,000 kg. The page also names a maximum of 23,000 kg and 26,000 kg for a new version.",
+     "low": 14000,
+     "high": 26000
+    },
+    "delta_v_ms": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "crew": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-mengzhou",
+     "note": "Six to seven in low Earth orbit, or three with 500 kg of cargo."
+    },
+    "endurance_days": {
+     "value": 21,
+     "basis": "published",
+     "source": "wiki-mengzhou"
+    },
+    "habitable_m3": {
+     "value": 13,
+     "basis": "published",
+     "source": "wiki-mengzhou"
+    },
+    "diameter_m": {
+     "value": 4.5,
+     "basis": "published",
+     "source": "wiki-mengzhou"
+    },
+    "length_m": {
+     "value": 8.8,
+     "basis": "published",
+     "source": "wiki-mengzhou",
+     "note": "Lunar version; the low Earth orbit version is 7.23 m.",
+     "low": 7.23,
+     "high": 8.8
+    },
+    "cargo_up_kg": {
+     "value": 4000,
+     "basis": "published",
+     "source": "wiki-mengzhou",
+     "note": "Low Earth orbit version."
+    },
+    "cargo_down_kg": {
+     "value": 2500,
+     "basis": "published",
+     "source": "wiki-mengzhou"
+    }
+   },
+   "facts": {
+    "landing": "parachutes and six airbags"
+   },
+   "links": [
+    "long-march-10",
+    "long-march-10a",
+    "lanyue",
+    "china-crewed-moon",
+    "casc"
+   ],
+   "more": [
+    {
+     "label": "Crew module mass at landing",
+     "value": 5600,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-mengzhou",
+     "note": "A March 2026 report gives 6,000 kg after the heat shield is dropped.",
+     "low": 5600,
+     "high": 6000
+    },
+    {
+     "label": "Main engines",
+     "value": 4,
+     "unit": "number",
+     "basis": "published",
+     "source": "cis-mengzhou-lanyue"
+    },
+    {
+     "label": "Highest point of the 2020 test flight",
+     "value": 8000,
+     "unit": "km",
+     "basis": "published",
+     "source": "wiki-mengzhou",
+     "note": "About."
+    }
+   ]
+  },
+  {
+   "id": "gaganyaan",
+   "kind": "ship",
+   "tier": "A",
+   "name": "Gaganyaan orbital module",
+   "owner": "isro",
+   "country": "IN",
+   "status": "development",
+   "trl": 6,
+   "trl_note": "Estimate: abort test flight, drop tests and ground tests are done; no orbital flight yet.",
+   "summary": "India's first crew ship, for three people in low Earth orbit. It has a crew module and a service module and lands in the sea.",
+   "now": "Not yet flown. The first uncrewed flight, G1, is to carry the robot Vyommitra and is planned no earlier than February 2027; in November 2026 about 80 per cent of the work for it was reported done. Drop tests were made on 24 August 2025 and 10 April 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-gaganyaan",
+    "business-today-gaganyaan"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 8200,
+     "basis": "published",
+     "source": "wiki-gaganyaan",
+     "note": "Crew module and service module."
+    },
+    "delta_v_ms": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "crew": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-gaganyaan"
+    },
+    "endurance_days": {
+     "value": 7,
+     "basis": "published",
+     "source": "wiki-gaganyaan"
+    },
+    "habitable_m3": {
+     "value": 8,
+     "basis": "published",
+     "source": "wiki-gaganyaan"
+    },
+    "diameter_m": {
+     "value": 3.5,
+     "basis": "published",
+     "source": "wiki-gaganyaan"
+    },
+    "main_thrust_n": {
+     "value": 2200,
+     "basis": "published",
+     "source": "wiki-gaganyaan",
+     "note": "Five engines of 440 N."
+    }
+   },
+   "facts": {
+    "propellants": "monomethylhydrazine and mixed oxides of nitrogen",
+    "landing": "three main parachutes, in the sea"
+   },
+   "links": [
+    "lvm3",
+    "gaganyaan-programme"
+   ],
+   "more": [
+    {
+     "label": "Crew module mass",
+     "value": 5300,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "label": "Service module mass",
+     "value": 2900,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "label": "Crew module height",
+     "value": 3.58,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "label": "Planned orbit height",
+     "value": 400,
+     "unit": "km",
+     "basis": "published",
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "label": "Main parachute diameter, each (3)",
+     "value": 25,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "label": "Drogue parachute diameter, each (2)",
+     "value": 5.8,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-gaganyaan"
+    },
+    {
+     "label": "Attitude thrusters, thrust each (16)",
+     "value": 100,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-gaganyaan"
+    }
+   ]
+  },
+  {
+   "id": "htv-x",
+   "kind": "ship",
+   "tier": "A",
+   "name": "HTV-X",
+   "owner": "jaxa",
+   "country": "JP",
+   "status": "operating",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: one complete and successful flight.",
+   "summary": "Japan's new cargo ship for the International Space Station, successor to the HTV Kounotori. After leaving the station it can fly on alone for months as a platform for experiments.",
+   "now": "The first ship, HTV-X1, was launched on 26 October 2025, was berthed from 30 October 2025 to 6 March 2026 and re-entered on 26 May 2026. The second is listed for the second quarter of 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-htv-x",
+    "wiki-h3",
+    "jaxa-htv-x",
+    "jaxa-htv-x1-kit"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 16000,
+     "basis": "published",
+     "source": "jaxa-htv-x",
+     "note": "At launch."
+    },
+    "dry_mass_kg": {
+     "value": 7600,
+     "basis": "estimate",
+     "source": "jaxa-htv-x1-kit",
+     "note": "About 3.8 t for the service module and 3.8 t for the pressurised module, without cargo, propellant or gas."
+    },
+    "propellant_kg": {
+     "value": 2400,
+     "basis": "published",
+     "source": "jaxa-htv-x1-kit",
+     "note": "About; includes the pressurising gas."
+    },
+    "delta_v_ms": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "jaxa-htv-x",
+     "note": "No crew."
+    },
+    "endurance_days": {
+     "value": 540,
+     "basis": "published",
+     "source": "jaxa-htv-x",
+     "note": "The page says up to 18 months after leaving the station; written here as 540 days."
+    },
+    "docked_days": {
+     "value": 180,
+     "basis": "published",
+     "source": "jaxa-htv-x",
+     "note": "The page says up to six months; written here as 180 days."
+    },
+    "habitable_m3": {
+     "value": 39.6,
+     "basis": "published",
+     "source": "wiki-htv-x",
+     "note": "Pressurised volume; it holds cargo."
+    },
+    "pressurised_m3": {
+     "value": 39.6,
+     "basis": "published",
+     "source": "wiki-htv-x"
+    },
+    "diameter_m": {
+     "value": 4.4,
+     "basis": "published",
+     "source": "jaxa-htv-x"
+    },
+    "length_m": {
+     "value": 8.0,
+     "basis": "published",
+     "source": "jaxa-htv-x"
+    },
+    "cargo_up_kg": {
+     "value": 5820,
+     "basis": "estimate",
+     "source": "jaxa-htv-x",
+     "note": "4,070 kg inside and 1,750 kg outside."
+    },
+    "power_w": {
+     "value": 3000,
+     "basis": "published",
+     "source": "jaxa-htv-x1-kit",
+     "note": "Average over an orbit."
+    },
+    "flights": {
+     "value": 1,
+     "basis": "published",
+     "source": "wiki-htv-x",
+     "as_of": "2026-12"
+    }
+   },
+   "facts": {
+    "engines": "no main engine; small thrusters only"
+   },
+   "links": [
+    "h3-24l",
+    "iss",
+    "mitsubishi-heavy"
+   ],
+   "more": [
+    {
+     "label": "Span with solar wings open",
+     "value": 18.2,
+     "unit": "m",
+     "basis": "published",
+     "source": "jaxa-htv-x1-kit"
+    }
+   ]
+  },
+  {
+   "id": "apollo-csm",
+   "kind": "ship",
+   "tier": "A",
+   "name": "Apollo command and service module",
+   "owner": "nasa",
+   "country": "US",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: nine crewed flights to the Moon.",
+   "summary": "The ship that carried three astronauts to lunar orbit and back between 1968 and 1972. It is kept here as a reference and a check case, because its figures are complete.",
+   "now": "Out of use since 1975. It flew 19 times, with and without crew.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-apollo-csm",
+    "astronautix-apollo-csm"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 28800,
+     "basis": "published",
+     "source": "wiki-apollo-csm",
+     "note": "Lunar flights; 14,690 kg for flights in Earth orbit.",
+     "low": 14690,
+     "high": 28800
+    },
+    "dry_mass_kg": {
+     "value": 11900,
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    "propellant_kg": {
+     "value": 18584,
+     "basis": "estimate",
+     "source": "wiki-apollo-csm",
+     "note": "Sum of the four tanks of the main engine: 6,315 and 5,118 kg of oxidiser, 3,950 and 3,201 kg of fuel. This is the tank capacity; the difference of the two masses above is less."
+    },
+    "delta_v_ms": {
+     "value": 2804,
+     "basis": "published",
+     "source": "astronautix-apollo-csm"
+    },
+    "crew": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    "endurance_days": {
+     "value": 14,
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    "habitable_m3": {
+     "value": 6.2,
+     "basis": "published",
+     "source": "wiki-apollo-csm",
+     "note": "The page also gives 5.9.",
+     "low": 5.9,
+     "high": 6.2
+    },
+    "pressurised_m3": {
+     "value": 10.4,
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    "diameter_m": {
+     "value": 3.9,
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    "length_m": {
+     "value": 11.0,
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    "main_thrust_n": {
+     "value": 91190,
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    "isp_s": {
+     "value": 314.5,
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    "power_w": {
+     "value": 6300,
+     "basis": "published",
+     "source": "astronautix-apollo-csm",
+     "note": "Average."
+    },
+    "flights": {
+     "value": 19,
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    }
+   },
+   "facts": {
+    "propellants": "Aerozine 50 and nitrogen tetroxide",
+    "landing": "three parachutes, in the sea"
+   },
+   "links": [
+    "apollo-lm"
+   ],
+   "more": [
+    {
+     "label": "Command module mass",
+     "value": 5560,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    {
+     "label": "Heat shield mass",
+     "value": 848,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    {
+     "label": "Main parachute diameter, each (3)",
+     "value": 25.5,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    {
+     "label": "Drogue parachute diameter, each (2)",
+     "value": 5.0,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    {
+     "label": "Fuel cells, power each (3)",
+     "value": 1400,
+     "unit": "W",
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    },
+    {
+     "label": "Longest total burn of the main engine",
+     "value": 750,
+     "unit": "s",
+     "basis": "published",
+     "source": "wiki-apollo-csm"
+    }
+   ]
+  },
+  {
+   "id": "dream-chaser",
+   "kind": "ship",
+   "tier": "B",
+   "name": "Dream Chaser",
+   "owner": "sierra-space",
+   "country": "US",
+   "status": "development",
+   "trl": 6,
+   "trl_note": "Estimate: glide tests and ground tests are done; no space flight yet.",
+   "summary": "A small winged ship that is to launch on a rocket and land on a runway. The first version carries cargo and has no crew.",
+   "now": "The first ship, Tenacity, is built but has not flown in space. NASA announced in September 2025 that the first flight will not go to the International Space Station and that the seven contracted supply flights are no longer due. The encyclopedia page gives a first flight no earlier than the second quarter of 2027 in one place and late 2027 in another.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-dream-chaser"
+   ],
+   "figures": {
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-dream-chaser",
+     "note": "Cargo version."
+    },
+    "cargo_up_kg": {
+     "value": 5500,
+     "basis": "published",
+     "source": "wiki-dream-chaser",
+     "note": "5,000 kg inside and 500 kg outside."
+    },
+    "cargo_down_kg": {
+     "value": 1750,
+     "basis": "published",
+     "source": "wiki-dream-chaser"
+    },
+    "power_w": {
+     "value": 6000,
+     "basis": "published",
+     "source": "wiki-dream-chaser",
+     "note": "Solar panels on the Shooting Star module, at most."
+    }
+   },
+   "links": [
+    "vulcan-vc6"
+   ],
+   "more": [
+    {
+     "label": "Highest load on the cargo during entry",
+     "value": 1.5,
+     "unit": "g",
+     "basis": "published",
+     "source": "wiki-dream-chaser"
+    }
+   ]
+  },
+  {
+   "id": "nyx",
+   "kind": "ship",
+   "tier": "B",
+   "name": "Nyx",
+   "country": "EU",
+   "status": "development",
+   "trl": 5,
+   "trl_note": "Estimate: pressure and wind-tunnel tests of models are done; the full ship is not yet built.",
+   "summary": "A reusable cargo capsule being developed by The Exploration Company, with support from the European Space Agency, for space stations in low Earth orbit.",
+   "now": "In development. A structural test model passed its pressure tests in March 2025. The first flight is planned for 2028.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-nyx"
+   ],
+   "figures": {},
+   "facts": {
+    "maker": "The Exploration Company"
+   },
+   "links": [
+    "ariane-64",
+    "esa"
+   ]
+  },
+  {
+   "id": "qingzhou",
+   "kind": "ship",
+   "tier": "B",
+   "name": "Qingzhou",
+   "owner": "cas-space",
+   "country": "CN",
+   "status": "development",
+   "trl": 7,
+   "trl_note": "Estimate: a prototype has worked in orbit; it has not docked with the station.",
+   "summary": "A Chinese cargo ship for the Tiangong station, designed by an institute of the Chinese Academy of Sciences as a cheaper addition to Tianzhou.",
+   "now": "A prototype of 4.2 tonnes was launched on 30 March 2026 on the rocket Kinetica-2, moved to an orbit 600 km high and was working there in April 2026. The first ship for the station is still to fly.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-qingzhou",
+    "chinadaily-qingzhou"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 5000,
+     "basis": "published",
+     "source": "wiki-qingzhou",
+     "note": "The ship for the station; the prototype was 4,200 kg."
+    },
+    "dry_mass_kg": {
+     "value": 3200,
+     "basis": "published",
+     "source": "wiki-qingzhou"
+    },
+    "cargo_up_kg": {
+     "value": 1800,
+     "basis": "published",
+     "source": "wiki-qingzhou"
+    },
+    "cargo_down_kg": {
+     "value": 2000,
+     "basis": "published",
+     "source": "wiki-qingzhou",
+     "note": "Waste, which burns up with the ship."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-qingzhou",
+     "note": "No crew."
+    },
+    "pressurised_m3": {
+     "value": 27,
+     "basis": "published",
+     "source": "wiki-qingzhou"
+    },
+    "length_m": {
+     "value": 5,
+     "basis": "published",
+     "source": "wiki-qingzhou"
+    },
+    "diameter_m": {
+     "value": 3.3,
+     "basis": "published",
+     "source": "wiki-qingzhou"
+    },
+    "flights": {
+     "value": 1,
+     "basis": "published",
+     "source": "wiki-qingzhou",
+     "note": "The prototype."
+    }
+   },
+   "links": [
+    "tiangong"
+   ]
+  },
+  {
+   "id": "haolong",
+   "kind": "ship",
+   "tier": "B",
+   "name": "Haolong",
+   "country": "CN",
+   "status": "development",
+   "trl": 4,
+   "trl_note": "Estimate: a design with a contract for a trial flight; no tests were found.",
+   "summary": "A winged Chinese cargo ship for the Tiangong station that is to land on a runway and fly again.",
+   "now": "In development since it won a contract in October 2024. No flight has been announced, and no newer report was found.",
+   "confirmed": "2026-12",
+   "sources": [
+    "peoples-daily-haolong",
+    "wiki-qingzhou"
+   ],
+   "figures": {
+    "length_m": {
+     "value": 10,
+     "basis": "published",
+     "source": "peoples-daily-haolong",
+     "note": "About."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "peoples-daily-haolong",
+     "note": "No crew."
+    }
+   },
+   "facts": {
+    "maker": "Chengdu Aircraft Design and Research Institute"
+   },
+   "links": [
+    "tiangong"
+   ],
+   "more": [
+    {
+     "label": "Wing span",
+     "value": 8,
+     "unit": "m",
+     "basis": "published",
+     "source": "peoples-daily-haolong",
+     "note": "About."
+    }
+   ]
+  },
+  {
+   "id": "starship-hls",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Starship Human Landing System",
+   "owner": "spacex",
+   "country": "US",
+   "status": "development",
+   "trl": 5,
+   "trl_note": "Estimate: engines, airlock and elevator parts have been tested on the ground; the lander itself and propellant transfer have not flown.",
+   "summary": "A version of the Starship upper stage that is to land people and cargo on the Moon. It has no heat shield or flaps, because it never returns to Earth, and an elevator takes the crew from the cabin to the ground.",
+   "now": "Not yet flown. Fabrication of a flight cabin began in September 2026. NASA's plan of October 2026 has the first transfer of propellant between two Starships in the first quarter of 2027, a docking test with Orion in low Earth orbit during Artemis III in 2027, and an uncrewed landing on the Moon to follow. More than ten tanker flights are needed to fill it for one landing.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-hls-iac-2026",
+    "wiki-starship-hls",
+    "nasa-oig-hls-2026",
+    "nasa-hls-2028"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "dry_mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "propellant_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "payload_down_kg": {
+     "value": 15000,
+     "basis": "published",
+     "source": "nasa-hls-iac-2026",
+     "note": "Cargo version, about 33,000 lb. SpaceX's own claim, quoted by the encyclopedia page, is up to 100,000 kg.",
+     "low": 15000,
+     "high": 100000
+    },
+    "crew": {
+     "value": 2,
+     "basis": "published",
+     "source": "nasa-hls-2028",
+     "note": "For the first landings; the encyclopedia page gives two to four.",
+     "low": 2,
+     "high": 4
+    },
+    "main_thrust_n": {
+     "value": null,
+     "basis": "not_published",
+     "note": "Six Raptor engines: three for sea level and three for vacuum. The thrust used for landing is not published."
+    },
+    "engines": {
+     "value": 6,
+     "basis": "published",
+     "source": "nasa-hls-iac-2026"
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": 52,
+     "basis": "published",
+     "source": "nasa-hls-iac-2026"
+    },
+    "width_m": {
+     "value": 9,
+     "basis": "published",
+     "source": "wiki-starship-hls",
+     "note": "Diameter of the body, without the legs."
+    },
+    "pressurised_m3": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "facts": {
+    "propellants": "liquid methane and liquid oxygen",
+    "launch_sites": "Starbase, Texas, and Launch Complex 39A, Florida"
+   },
+   "links": [
+    "raptor-3",
+    "raptor-3-vacuum",
+    "starship-v3",
+    "artemis",
+    "starship-development",
+    "orion"
+   ],
+   "more": [
+    {
+     "label": "Height of the elevator door above the ground",
+     "value": 35,
+     "unit": "m",
+     "basis": "published",
+     "source": "nasa-oig-hls-2026",
+     "note": "About 115 feet."
+    },
+    {
+     "label": "Longest wait in space before landing",
+     "value": 100,
+     "unit": "days",
+     "basis": "published",
+     "source": "nasa-oig-hls-2026"
+    },
+    {
+     "label": "Greatest tilt after landing allowed for crew work",
+     "value": 8,
+     "unit": "deg",
+     "basis": "published",
+     "source": "nasa-oig-hls-2026"
+    },
+    {
+     "label": "Slopes expected near the south pole, up to",
+     "value": 20,
+     "unit": "deg",
+     "basis": "published",
+     "source": "nasa-oig-hls-2026"
+    }
+   ]
+  },
+  {
+   "id": "blue-moon-mk1",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Blue Moon Mark 1",
+   "owner": "blue-origin",
+   "country": "US",
+   "status": "development",
+   "trl": 6,
+   "trl_note": "Estimate: the first flight lander has been through environmental testing; it has not flown.",
+   "summary": "Blue Origin's uncrewed cargo lander for the Moon. It is launched on New Glenn without refuelling, flies on one hydrogen engine and stays where it lands.",
+   "now": "Not yet flown. The first one, Endurance, is planned to land at Shackleton crater near the lunar south pole; its launch is listed for no earlier than the first quarter of 2027. The BE-7 engine ran for about 2,500 seconds without a stop on 17 June 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-blue-moon-pathfinder-1",
+    "wiki-blue-moon",
+    "wiki-be-7"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 21350,
+     "basis": "published",
+     "source": "wiki-blue-moon",
+     "note": "With propellant."
+    },
+    "dry_mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "payload_down_kg": {
+     "value": 3000,
+     "basis": "published",
+     "source": "wiki-blue-moon"
+    },
+    "payload_up_kg": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-blue-moon",
+     "note": "It does not take off again."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-blue-moon",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 44482,
+     "basis": "published",
+     "source": "wiki-be-7",
+     "note": "10,000 lbf, one BE-7."
+    },
+    "engines": {
+     "value": 1,
+     "basis": "published",
+     "source": "wiki-blue-moon"
+    },
+    "isp_s": {
+     "value": 460,
+     "basis": "published",
+     "source": "wiki-be-7"
+    },
+    "height_m": {
+     "value": 8.05,
+     "basis": "published",
+     "source": "wiki-blue-moon"
+    },
+    "width_m": {
+     "value": 3.08,
+     "basis": "published",
+     "source": "wiki-blue-moon",
+     "note": "Diameter of the body, without the legs."
+    },
+    "landing_accuracy_m": {
+     "value": 100,
+     "basis": "published",
+     "source": "wiki-blue-moon-pathfinder-1",
+     "note": "Aim of the first flight: within 100 m."
+    }
+   },
+   "facts": {
+    "propellants": "liquid hydrogen and liquid oxygen"
+   },
+   "links": [
+    "be-7",
+    "new-glenn",
+    "clps",
+    "moon-base",
+    "blue-moon-development"
+   ],
+   "more": [
+    {
+     "label": "Lowest thrust of the engine",
+     "value": 8896,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-be-7",
+     "note": "2,000 lbf, a fifth of full thrust."
+    }
+   ]
+  },
+  {
+   "id": "blue-moon-mk2",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Blue Moon Mark 2",
+   "owner": "blue-origin",
+   "country": "US",
+   "status": "development",
+   "trl": 5,
+   "trl_note": "Estimate: engine and cabin tests on the ground; no flight.",
+   "summary": "Blue Origin's crewed lunar lander, the second one ordered by NASA. The crew cabin is at the bottom, close to the ground, and the lander is meant to be refuelled and used again.",
+   "now": "Not yet flown. NASA's plan of October 2026 has the qualification of its engine finished about the second quarter of 2027 and an uncrewed demonstration in the first quarter of 2028. For the earliest crewed landing in 2028 a simpler arrangement, Mark 2 Alpha, is planned.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-blue-moon",
+    "nasa-hls-iac-2026",
+    "nasa-hls-2028",
+    "wiki-be-7",
+    "nasa-oig-hls-2026"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 45000,
+     "basis": "published",
+     "source": "wiki-blue-moon",
+     "note": "More than 45,000 kg."
+    },
+    "dry_mass_kg": {
+     "value": 16000,
+     "basis": "published",
+     "source": "wiki-blue-moon"
+    },
+    "payload_down_kg": {
+     "value": 20000,
+     "basis": "published",
+     "source": "wiki-blue-moon",
+     "note": "Cargo version that is used again; 30,000 kg for a one-way flight. NASA asks about 15,000 kg of the cargo versions.",
+     "low": 15000,
+     "high": 30000
+    },
+    "crew": {
+     "value": 4,
+     "basis": "published",
+     "source": "wiki-blue-moon"
+    },
+    "main_thrust_n": {
+     "value": 133447,
+     "basis": "estimate",
+     "source": "wiki-be-7",
+     "note": "Three BE-7 engines, 10,000 lbf each at full thrust."
+    },
+    "engines": {
+     "value": 3,
+     "basis": "published",
+     "source": "nasa-hls-iac-2026"
+    },
+    "isp_s": {
+     "value": 460,
+     "basis": "published",
+     "source": "wiki-be-7"
+    },
+    "height_m": {
+     "value": 16,
+     "basis": "published",
+     "source": "nasa-hls-iac-2026"
+    },
+    "surface_days": {
+     "value": 30,
+     "basis": "published",
+     "source": "wiki-blue-moon"
+    },
+    "pressurised_m3": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "facts": {
+    "propellants": "liquid hydrogen and liquid oxygen, kept near 20 K by coolers driven by solar power"
+   },
+   "links": [
+    "be-7",
+    "new-glenn",
+    "artemis",
+    "blue-moon-development",
+    "blue-moon-mk1",
+    "orion"
+   ],
+   "more": [
+    {
+     "label": "Height of the cabin stairs",
+     "value": 1.8,
+     "unit": "m",
+     "basis": "published",
+     "source": "nasa-oig-hls-2026",
+     "note": "About 6 feet above the ground."
+    },
+    {
+     "label": "Greatest tilt after landing allowed for crew work",
+     "value": 8,
+     "unit": "deg",
+     "basis": "published",
+     "source": "nasa-oig-hls-2026"
+    }
+   ]
+  },
+  {
+   "id": "lanyue",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Lanyue",
+   "owner": "cmsa",
+   "country": "CN",
+   "status": "development",
+   "trl": 5,
+   "trl_note": "Estimate: a full-size test model has landed and taken off in a rig on Earth; nothing has flown.",
+   "summary": "China's lunar lander for two people. A separate propulsion module does most of the braking, is dropped shortly before landing and hits the Moon; the lander then comes down on its own four engines and later takes the crew back to lunar orbit.",
+   "now": "Not yet flown. The separation of the modules was tested on 29 October 2024, and a full landing and take-off test on Earth was announced on 7 August 2025. The order of flights stated on 31 October 2026 is: an uncrewed landing and return, a rehearsal with two launches, then a crewed landing before 2030.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-lanyue",
+    "cis-mengzhou-lanyue"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 26000,
+     "basis": "published",
+     "source": "cis-mengzhou-lanyue",
+     "note": "About, with the propulsion module."
+    },
+    "dry_mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "propellant_kg": {
+     "value": 6000,
+     "basis": "published",
+     "source": "cis-mengzhou-lanyue",
+     "note": "About, in the landing module only."
+    },
+    "payload_down_kg": {
+     "value": null,
+     "basis": "not_published",
+     "note": "A rover of about 200 kg is to be carried."
+    },
+    "crew": {
+     "value": 2,
+     "basis": "published",
+     "source": "wiki-lanyue"
+    },
+    "main_thrust_n": {
+     "value": 29969,
+     "basis": "estimate",
+     "source": "cis-mengzhou-lanyue",
+     "note": "Four YF-36 engines of about 764 kgf (7,492 N) each."
+    },
+    "engines": {
+     "value": 4,
+     "basis": "published",
+     "source": "cis-mengzhou-lanyue"
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "surface_days": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-lanyue"
+    },
+    "landing_accuracy_m": {
+     "value": 100,
+     "basis": "published",
+     "source": "cis-mengzhou-lanyue",
+     "note": "In simulations, within 100 m."
+    }
+   },
+   "facts": {
+    "propellants": "monomethylhydrazine and nitrogen tetroxide",
+    "power": "solar"
+   },
+   "links": [
+    "long-march-10",
+    "mengzhou",
+    "tansuo",
+    "china-crewed-moon",
+    "casc"
+   ],
+   "more": [
+    {
+     "label": "Change of speed, both modules together",
+     "value": 5100,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "cis-mengzhou-lanyue"
+    },
+    {
+     "label": "Thrust of the propulsion module",
+     "value": 78453,
+     "unit": "N",
+     "basis": "published",
+     "source": "cis-mengzhou-lanyue",
+     "note": "YF-58-1 engine, 8 tonnes-force."
+    },
+    {
+     "label": "Supplies used by the crew in a day",
+     "value": 25,
+     "unit": "kg",
+     "basis": "published",
+     "source": "cis-mengzhou-lanyue"
+    },
+    {
+     "label": "Supplies carried on the first missions",
+     "value": 200,
+     "unit": "kg",
+     "basis": "published",
+     "source": "cis-mengzhou-lanyue"
+    },
+    {
+     "label": "Rover to be carried",
+     "value": 200,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-lanyue",
+     "note": "About."
+    }
+   ]
+  },
+  {
+   "id": "nova-c",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Nova-C",
+   "owner": "intuitive-machines",
+   "country": "US",
+   "status": "flown",
+   "trl": 8,
+   "trl_note": "Estimate: two landers reached the surface and worked in part, but neither stayed upright.",
+   "summary": "A small uncrewed lunar lander that burns liquid methane and liquid oxygen. It carries instruments for NASA and other customers.",
+   "now": "It has flown twice, and both landers tipped over. Odysseus landed on 22 February 2024, broke a leg and worked for about six days. Athena came down on its side on 6 March 2025 and worked for a few hours. The third, Trinity (mission IM-3), is to land at Reiner Gamma; its launch is listed for no earlier than the first quarter of 2027.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-nova-c",
+    "wiki-im-1",
+    "wiki-im-2",
+    "wiki-im-3"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 1908,
+     "basis": "published",
+     "source": "wiki-nova-c",
+     "note": "First lander; the second was 2,120 kg.",
+     "low": 1900,
+     "high": 2120
+    },
+    "dry_mass_kg": {
+     "value": 675,
+     "basis": "published",
+     "source": "wiki-nova-c"
+    },
+    "propellant_kg": {
+     "value": 1233,
+     "basis": "estimate",
+     "source": "wiki-nova-c",
+     "note": "Launch mass 1,908 kg less dry mass 675 kg, both from this page; payload may be counted in either."
+    },
+    "payload_down_kg": {
+     "value": 130,
+     "basis": "published",
+     "source": "wiki-nova-c",
+     "note": "The page gives both 100 kg and more than 130 kg.",
+     "low": 100,
+     "high": 130
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-nova-c",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 3100,
+     "basis": "published",
+     "source": "wiki-nova-c",
+     "note": "One VR900 engine."
+    },
+    "engines": {
+     "value": 1,
+     "basis": "published",
+     "source": "wiki-nova-c"
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": 4.3,
+     "basis": "published",
+     "source": "wiki-nova-c"
+    },
+    "width_m": {
+     "value": 1.57,
+     "basis": "published",
+     "source": "wiki-nova-c",
+     "note": "Body only, without the legs."
+    },
+    "surface_days": {
+     "value": 14,
+     "basis": "published",
+     "source": "wiki-nova-c",
+     "note": "Design life after landing: one lunar day."
+    },
+    "power_w": {
+     "value": 200,
+     "basis": "published",
+     "source": "wiki-nova-c"
+    }
+   },
+   "facts": {
+    "propellants": "liquid methane and liquid oxygen",
+    "legs": "six"
+   },
+   "links": [
+    "falcon-9",
+    "clps",
+    "moon-base"
+   ],
+   "more": [
+    {
+     "label": "Slope on which it was designed to stay upright, at least",
+     "value": 10,
+     "unit": "deg",
+     "basis": "published",
+     "source": "wiki-im-1"
+    }
+   ]
+  },
+  {
+   "id": "blue-ghost",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Blue Ghost",
+   "owner": "firefly",
+   "country": "US",
+   "status": "flown",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: one complete and successful landing in 2025.",
+   "summary": "An uncrewed lunar lander, wide and low so that it stays upright. It carries instruments for NASA and other customers.",
+   "now": "Blue Ghost Mission 1 landed in Mare Crisium on 2 March 2025, the first fully successful landing by a company, and worked until 16 March 2025. Mission 2, to the far side of the Moon, has moved to 2027; in October 2026 its lander still lacked its engines.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-blue-ghost-1",
+    "wiki-blue-ghost-2",
+    "firefly-blue-ghost",
+    "wiki-leros",
+    "firefly-bgm1"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 1517,
+     "basis": "published",
+     "source": "wiki-blue-ghost-1",
+     "note": "At launch; 1,469 kg at the beginning of its life in space."
+    },
+    "dry_mass_kg": {
+     "value": 469,
+     "basis": "published",
+     "source": "wiki-blue-ghost-1"
+    },
+    "propellant_kg": {
+     "value": 1048,
+     "basis": "estimate",
+     "source": "wiki-blue-ghost-1",
+     "note": "Launch mass 1,517 kg less dry mass 469 kg, both from this page; payload may be counted in either."
+    },
+    "payload_down_kg": {
+     "value": 240,
+     "basis": "published",
+     "source": "firefly-blue-ghost",
+     "note": "At most. Mission 1 carried about 94 kg."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "firefly-blue-ghost",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 1310,
+     "basis": "published",
+     "source": "wiki-leros",
+     "note": "LEROS 4-ET. The maker of the lander says more than 1,000 N. The final landing is made on eight smaller thrusters.",
+     "low": 1000,
+     "high": 1310
+    },
+    "engines": {
+     "value": 1,
+     "basis": "published",
+     "source": "firefly-bgm1",
+     "note": "One main engine and eight landing thrusters."
+    },
+    "isp_s": {
+     "value": 323,
+     "basis": "published",
+     "source": "wiki-leros",
+     "note": "LEROS 4-ET main engine."
+    },
+    "height_m": {
+     "value": 2.0,
+     "basis": "published",
+     "source": "firefly-bgm1"
+    },
+    "width_m": {
+     "value": 3.5,
+     "basis": "published",
+     "source": "firefly-bgm1"
+    },
+    "surface_days": {
+     "value": 14,
+     "basis": "published",
+     "source": "wiki-blue-ghost-1",
+     "note": "From landing on 2 March to last contact on 16 March 2025."
+    },
+    "power_w": {
+     "value": 400,
+     "basis": "published",
+     "source": "firefly-bgm1",
+     "note": "At most."
+    }
+   },
+   "facts": {
+    "propellants": "monomethylhydrazine and mixed oxides of nitrogen",
+    "legs": "four"
+   },
+   "links": [
+    "falcon-9",
+    "clps"
+   ],
+   "more": [
+    {
+     "label": "Thrust of the eight landing thrusters together",
+     "value": 1600,
+     "unit": "N",
+     "basis": "published",
+     "source": "firefly-bgm1"
+    },
+    {
+     "label": "Payload of Mission 1",
+     "value": 94,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-blue-ghost-1"
+    }
+   ]
+  },
+  {
+   "id": "griffin",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Griffin",
+   "owner": "astrobotic",
+   "country": "US",
+   "status": "development",
+   "trl": 7,
+   "trl_note": "Estimate: the flight lander has finished its environmental tests but has not flown.",
+   "summary": "Astrobotic's larger uncrewed lunar lander, with ramps so that a rover can drive off.",
+   "now": "Not yet flown. The first one, Griffin Mission One, finished its environmental tests on 13 October 2026. It is to be launched on Falcon Heavy no earlier than January 2027 and to land near Nobile crater, close to the lunar south pole, with the FLIP rover.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-griffin-1",
+    "astrobotic-griffin",
+    "astrobotic-pug"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published",
+     "note": "The encyclopedia page gives 1,265 kg without saying whether propellant is included, so it is not used here."
+    },
+    "dry_mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "payload_down_kg": {
+     "value": 625,
+     "basis": "published",
+     "source": "astrobotic-griffin"
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "astrobotic-griffin",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 15569,
+     "basis": "estimate",
+     "source": "astrobotic-pug",
+     "note": "Five engines of 700 lbf (3,114 N) each, from the 2022 guide. The maker's page now says seven main engines and gives no thrust."
+    },
+    "engines": {
+     "value": 7,
+     "basis": "published",
+     "source": "astrobotic-griffin",
+     "note": "The 2022 guide said five."
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "surface_days": {
+     "value": 14,
+     "basis": "published",
+     "source": "astrobotic-pug",
+     "note": "Up to 14 days."
+    },
+    "landing_accuracy_m": {
+     "value": 100,
+     "basis": "published",
+     "source": "astrobotic-griffin"
+    }
+   },
+   "facts": {
+    "propellants": "M20 hydrazine fuel and mixed oxides of nitrogen",
+    "legs": "four"
+   },
+   "links": [
+    "falcon-heavy",
+    "flip",
+    "clps",
+    "moon-base"
+   ],
+   "more": [
+    {
+     "label": "Mass given by the encyclopedia page, with or without propellant not stated",
+     "value": 1265,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-griffin-1"
+    },
+    {
+     "label": "Payload of the first mission, more than",
+     "value": 445,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-griffin-1"
+    },
+    {
+     "label": "Attitude thrusters, thrust each (12)",
+     "value": 111,
+     "unit": "N",
+     "basis": "published",
+     "source": "astrobotic-pug",
+     "note": "25 lbf."
+    },
+    {
+     "label": "Smallest obstacle its sensors can see",
+     "value": 0.15,
+     "unit": "m",
+     "basis": "published",
+     "source": "astrobotic-griffin"
+    }
+   ]
+  },
+  {
+   "id": "argonaut",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Argonaut",
+   "owner": "esa",
+   "country": "EU",
+   "status": "development",
+   "trl": 5,
+   "trl_note": "Estimate: engine and mock-up tests; the lander is not yet built.",
+   "summary": "ESA's uncrewed cargo lander for the Moon, built by a group led by Thales Alenia Space in Italy. It is meant to land by day or night and to go on supplying power and communication on the surface for years.",
+   "now": "In development. The contract for the lander was signed on 30 January 2025. The first mission is planned for the end of 2030 on a four-booster Ariane 6, to the south polar region.",
+   "confirmed": "2026-12",
+   "sources": [
+    "esa-argonaut",
+    "wiki-argonaut",
+    "esa-argonaut-contract"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 9900,
+     "basis": "published",
+     "source": "wiki-argonaut",
+     "note": "At launch."
+    },
+    "dry_mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "payload_down_kg": {
+     "value": 1500,
+     "basis": "published",
+     "source": "esa-argonaut"
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "esa-argonaut",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 18000,
+     "basis": "estimate",
+     "source": "wiki-argonaut",
+     "note": "Three RELIANCE engines of 6,000 N each; they can be turned down to half."
+    },
+    "engines": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-argonaut"
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": 6,
+     "basis": "published",
+     "source": "wiki-argonaut"
+    },
+    "width_m": {
+     "value": 4.5,
+     "basis": "published",
+     "source": "wiki-argonaut",
+     "note": "Diameter."
+    },
+    "surface_days": {
+     "value": 1825,
+     "basis": "published",
+     "source": "esa-argonaut",
+     "note": "Designed for five years on the surface; written here as 1,825 days."
+    },
+    "landing_accuracy_m": {
+     "value": 250,
+     "basis": "published",
+     "source": "esa-argonaut",
+     "note": "For the first flight; 50 m is the aim for the third.",
+     "low": 50,
+     "high": 250
+    }
+   },
+   "facts": {
+    "propellants": "monomethylhydrazine and mixed oxides of nitrogen, fed by electric pumps"
+   },
+   "links": [
+    "ariane-64",
+    "thales-alenia"
+   ],
+   "more": [
+    {
+     "label": "Attitude thrusters",
+     "value": 24,
+     "unit": "number",
+     "basis": "published",
+     "source": "wiki-argonaut"
+    }
+   ]
+  },
+  {
+   "id": "apollo-lm",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Apollo Lunar Module",
+   "owner": "nasa",
+   "country": "US",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: six successful landings.",
+   "summary": "The two-stage lander that took two astronauts to the lunar surface and back six times between 1969 and 1972. It is kept here as a reference and a check case, because its masses were recorded at every step.",
+   "now": "Out of use since 1972. The descent stages are still on the Moon.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-apollo-lm",
+    "apollo-by-the-numbers",
+    "nasa-oig-hls-2026"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 15200,
+     "basis": "published",
+     "source": "wiki-apollo-lm",
+     "note": "Standard version; the extended version of Apollo 15 to 17 was 16,400 kg.",
+     "low": 15200,
+     "high": 16400
+    },
+    "dry_mass_kg": {
+     "value": 4280,
+     "basis": "published",
+     "source": "wiki-apollo-lm",
+     "note": "Standard version; 4,920 kg for the extended version.",
+     "low": 4280,
+     "high": 4920
+    },
+    "propellant_kg": {
+     "value": 10553,
+     "basis": "estimate",
+     "source": "wiki-apollo-lm",
+     "note": "8,200 kg in the descent stage and 2,353 kg in the ascent stage."
+    },
+    "payload_down_kg": {
+     "value": null,
+     "basis": "not_published",
+     "note": "The equipment carried is not given separately on the pages read."
+    },
+    "crew": {
+     "value": 2,
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    "main_thrust_n": {
+     "value": 45040,
+     "basis": "published",
+     "source": "wiki-apollo-lm",
+     "note": "Descent engine at full thrust."
+    },
+    "engines": {
+     "value": 1,
+     "basis": "published",
+     "source": "wiki-apollo-lm",
+     "note": "One for the descent; a second one for the ascent."
+    },
+    "isp_s": {
+     "value": 311,
+     "basis": "published",
+     "source": "wiki-apollo-lm",
+     "note": "Both engines."
+    },
+    "height_m": {
+     "value": 7.04,
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    "width_m": {
+     "value": 9.4,
+     "basis": "published",
+     "source": "wiki-apollo-lm",
+     "note": "Across the legs; 4.22 m without them."
+    },
+    "surface_days": {
+     "value": 3.125,
+     "basis": "published",
+     "source": "wiki-apollo-lm",
+     "note": "75 hours, extended version."
+    },
+    "pressurised_m3": {
+     "value": 6.7,
+     "basis": "published",
+     "source": "wiki-apollo-lm",
+     "note": "Habitable 4.5 cubic metres."
+    }
+   },
+   "facts": {
+    "propellants": "Aerozine 50 and nitrogen tetroxide",
+    "legs": "four"
+   },
+   "links": [
+    "apollo-csm"
+   ],
+   "more": [
+    {
+     "label": "Descent stage, mass with propellant",
+     "value": 10334,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Descent stage, propellant",
+     "value": 8200,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Descent stage, change of speed",
+     "value": 2500,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Descent engine, lowest thrust in steady use",
+     "value": 10,
+     "unit": "% of full thrust",
+     "basis": "published",
+     "source": "wiki-apollo-lm",
+     "note": "It could be varied between 10 and 60 per cent."
+    },
+    {
+     "label": "Descent stage, height",
+     "value": 3.231,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Ascent stage, mass with propellant",
+     "value": 4700,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Ascent stage, dry mass",
+     "value": 2150,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Ascent stage, propellant",
+     "value": 2353,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Ascent engine thrust",
+     "value": 16000,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Ascent stage, change of speed",
+     "value": 2220,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Ascent stage, height",
+     "value": 2.832,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Attitude thrusters, thrust each (16)",
+     "value": 440,
+     "unit": "N",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Attitude thrusters, specific impulse",
+     "value": 290,
+     "unit": "s",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Attitude propellant",
+     "value": 287,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Cabin pressure, pure oxygen",
+     "value": 33000,
+     "unit": "Pa",
+     "basis": "published",
+     "source": "wiki-apollo-lm"
+    },
+    {
+     "label": "Apollo 11: mass at separation for the landing",
+     "value": 15278.6,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "apollo-by-the-numbers",
+     "note": "33,683.5 lb."
+    },
+    {
+     "label": "Apollo 11: mass at landing",
+     "value": 7327.0,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "apollo-by-the-numbers",
+     "note": "16,153.2 lb."
+    },
+    {
+     "label": "Apollo 11: descent propellant used",
+     "value": 7898.9,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "apollo-by-the-numbers",
+     "note": "17,414 lb of 18,184 lb loaded."
+    },
+    {
+     "label": "Apollo 11: ascent stage at lift-off from the Moon",
+     "value": 4888.2,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "apollo-by-the-numbers",
+     "note": "10,776.6 lb."
+    },
+    {
+     "label": "Apollo 11: ascent stage on reaching orbit",
+     "value": 2689.2,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "apollo-by-the-numbers",
+     "note": "5,928.6 lb."
+    },
+    {
+     "label": "Apollo 17: mass at separation for the landing",
+     "value": 16679.0,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "apollo-by-the-numbers",
+     "note": "36,771 lb."
+    },
+    {
+     "label": "Apollo 17: mass at landing",
+     "value": 8303.0,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "apollo-by-the-numbers",
+     "note": "18,305 lb."
+    },
+    {
+     "label": "Apollo 17: descent propellant used",
+     "value": 8277.6,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "apollo-by-the-numbers",
+     "note": "18,248.9 lb of 19,564.2 lb loaded."
+    },
+    {
+     "label": "Apollo 17: ascent stage at lift-off from the Moon",
+     "value": 4988.2,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "apollo-by-the-numbers",
+     "note": "10,997 lb."
+    },
+    {
+     "label": "Apollo 17: ascent stage on reaching orbit",
+     "value": 2740.6,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "apollo-by-the-numbers",
+     "note": "6,042 lb."
+    },
+    {
+     "label": "Apollo 12: distance from its target at landing",
+     "value": 163,
+     "unit": "m",
+     "basis": "measured",
+     "source": "nasa-oig-hls-2026"
+    }
+   ]
+  },
+  {
+   "id": "change-6",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Chang'e-6 lander and ascender",
+   "owner": "cnsa",
+   "country": "CN",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: landed and returned samples in 2024.",
+   "summary": "The uncrewed Chinese lander that took the first samples from the far side of the Moon. A small ascender on its top carried the samples back to lunar orbit.",
+   "now": "Mission complete. It landed in the Apollo basin on 1 June 2024, the ascender left on 3 June, and the capsule with 1,935.3 grams of samples landed in Inner Mongolia on 25 June 2024.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-change-6",
+    "eoportal-change-5"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 3900,
+     "basis": "estimate",
+     "source": "wiki-change-6",
+     "note": "Sum of the page's estimates for the lander (3,200 kg) and the ascender (about 700 kg). For the sister craft Chang'e-5 eoPortal gives a lander of up to 3,800 kg with propellant."
+    },
+    "dry_mass_kg": {
+     "value": 1000,
+     "basis": "estimate",
+     "source": "eoportal-change-5",
+     "note": "Lander only, for the sister craft Chang'e-5: over one tonne."
+    },
+    "payload_down_kg": {
+     "value": 700,
+     "basis": "published",
+     "source": "wiki-change-6",
+     "note": "The ascender, about."
+    },
+    "payload_up_kg": {
+     "value": 1.9353,
+     "basis": "measured",
+     "source": "wiki-change-6",
+     "note": "Samples brought back."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-change-6",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 7500,
+     "basis": "estimate",
+     "source": "eoportal-change-5",
+     "note": "Same type of engine on the sister craft Chang'e-5; it can be varied from 1,500 to 7,500 N."
+    },
+    "engines": {
+     "value": 1,
+     "basis": "published",
+     "source": "eoportal-change-5"
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "facts": {
+    "legs": "four"
+   },
+   "links": [
+    "long-march-5",
+    "queqiao-2",
+    "change-programme"
+   ],
+   "more": [
+    {
+     "label": "Mass of the whole spacecraft at launch",
+     "value": 8350,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-change-6"
+    },
+    {
+     "label": "Lowest thrust of the engine",
+     "value": 1500,
+     "unit": "N",
+     "basis": "published",
+     "source": "eoportal-change-5",
+     "note": "Chang'e-5."
+    },
+    {
+     "label": "Height at which the engine is cut off before touchdown",
+     "value": 4,
+     "unit": "m",
+     "basis": "published",
+     "source": "eoportal-change-5",
+     "note": "Chang'e-5, about."
+    }
+   ]
+  },
+  {
+   "id": "change-7",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Chang'e-7 lander",
+   "owner": "cnsa",
+   "country": "CN",
+   "status": "planned",
+   "trl": 8,
+   "trl_note": "Estimate: built, tested and moved to the launch pad in August 2026, on the design of landers that have flown; not launched.",
+   "summary": "The lander of China's next lunar mission. It is to land near Shackleton crater at the south pole with a rover and a small hopping craft that will look for water ice in shadowed ground.",
+   "now": "Not launched. The launch planned for 24 August 2026 was called off the day before, in bad weather probably linked to a typhoon, and the mission has moved to 2027. No new date has been announced.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-change-7",
+    "sciam-change-7",
+    "nsr-change-7"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published",
+     "note": "Only the mass of the whole spacecraft, 8,200 kg, is given."
+    },
+    "dry_mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "payload_down_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-change-7",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "links": [
+    "long-march-5",
+    "queqiao-2",
+    "change-programme",
+    "ilrs"
+   ],
+   "more": [
+    {
+     "label": "Mass of the whole spacecraft at launch",
+     "value": 8200,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-change-7"
+    },
+    {
+     "label": "Scientific instruments on the lander",
+     "value": 4,
+     "unit": "number",
+     "basis": "published",
+     "source": "nsr-change-7"
+    }
+   ]
+  },
+  {
+   "id": "chandrayaan-3",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Chandrayaan-3 Vikram lander",
+   "owner": "isro",
+   "country": "IN",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: landed successfully in 2023.",
+   "summary": "The uncrewed Indian lander that made the first landing in the south polar region of the Moon, with the small rover Pragyan.",
+   "now": "Mission complete. It landed on 23 August 2023, made a short hop on its engines on 3 September 2023, and was not heard from after the lunar night.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-chandrayaan-3",
+    "isro-chandrayaan-3"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 1752,
+     "basis": "published",
+     "source": "isro-chandrayaan-3",
+     "note": "With the 26 kg rover."
+    },
+    "dry_mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "payload_down_kg": {
+     "value": 26,
+     "basis": "published",
+     "source": "isro-chandrayaan-3",
+     "note": "The rover; the instruments of the lander are not counted."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "isro-chandrayaan-3",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 3200,
+     "basis": "estimate",
+     "source": "isro-chandrayaan-3",
+     "note": "Four engines of 800 N; their thrust can be varied."
+    },
+    "engines": {
+     "value": 4,
+     "basis": "published",
+     "source": "isro-chandrayaan-3"
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "surface_days": {
+     "value": 14,
+     "basis": "published",
+     "source": "isro-chandrayaan-3",
+     "note": "Design life: one lunar day, about 14 Earth days."
+    },
+    "power_w": {
+     "value": 738,
+     "basis": "published",
+     "source": "isro-chandrayaan-3"
+    }
+   },
+   "facts": {
+    "propellants": "monomethylhydrazine and mixed oxides of nitrogen",
+    "legs": "four"
+   },
+   "links": [
+    "lvm3",
+    "pragyan"
+   ],
+   "more": [
+    {
+     "label": "Vertical speed allowed at touchdown, at most",
+     "value": 2,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "isro-chandrayaan-3"
+    },
+    {
+     "label": "Sideways speed allowed at touchdown, at most",
+     "value": 0.5,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "isro-chandrayaan-3"
+    },
+    {
+     "label": "Slope allowed at touchdown, at most",
+     "value": 12,
+     "unit": "deg",
+     "basis": "published",
+     "source": "isro-chandrayaan-3"
+    },
+    {
+     "label": "Attitude thrusters, thrust each (8)",
+     "value": 58,
+     "unit": "N",
+     "basis": "published",
+     "source": "isro-chandrayaan-3"
+    },
+    {
+     "label": "Height at which braking began",
+     "value": 30,
+     "unit": "km",
+     "basis": "published",
+     "source": "wiki-chandrayaan-3"
+    }
+   ]
+  },
+  {
+   "id": "slim",
+   "kind": "lander",
+   "tier": "A",
+   "name": "SLIM",
+   "owner": "jaxa",
+   "country": "JP",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: landed in 2024 within its stated accuracy, though not upright.",
+   "summary": "A small uncrewed Japanese lander built to show a landing within 100 metres of a chosen point, by comparing pictures of craters with a map.",
+   "now": "Mission complete. It landed on 19 January 2024 (Universal Time) and met its aim for accuracy, but came to rest on its nose, so that its solar cells faced the wrong way. The last contact was on 29 April 2024 and the end was declared on 23 August 2024.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-slim",
+    "isas-slim-briefing",
+    "jaxa-slim-kit"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 715,
+     "basis": "published",
+     "source": "isas-slim-briefing",
+     "note": "At launch, about. The encyclopedia page gives 590 kg.",
+     "low": 590,
+     "high": 730
+    },
+    "dry_mass_kg": {
+     "value": 200,
+     "basis": "published",
+     "source": "isas-slim-briefing",
+     "note": "About. The encyclopedia page gives 120 kg.",
+     "low": 120,
+     "high": 200
+    },
+    "propellant_kg": {
+     "value": 515,
+     "basis": "estimate",
+     "source": "isas-slim-briefing",
+     "note": "Launch mass of about 715 kg less dry mass of about 200 kg."
+    },
+    "payload_down_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "jaxa-slim-kit",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 1000,
+     "basis": "published",
+     "source": "jaxa-slim-kit",
+     "note": "Two engines of the 500 N class."
+    },
+    "engines": {
+     "value": 2,
+     "basis": "published",
+     "source": "jaxa-slim-kit"
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": 2.4,
+     "basis": "published",
+     "source": "jaxa-slim-kit",
+     "note": "Size given as 2.4 m x 1.7 m x 2.7 m."
+    },
+    "width_m": {
+     "value": 2.7,
+     "basis": "published",
+     "source": "jaxa-slim-kit"
+    },
+    "landing_accuracy_m": {
+     "value": 10,
+     "basis": "measured",
+     "source": "isas-slim-briefing",
+     "note": "About 10 m or better, judged at a height of 50 m, before it began to avoid obstacles. The aim was 100 m. It then drifted east after a fault in its engines.",
+     "low": 10,
+     "high": 100
+    }
+   },
+   "more": [
+    {
+     "label": "Attitude thrusters, thrust each (12)",
+     "value": 22,
+     "unit": "N",
+     "basis": "published",
+     "source": "jaxa-slim-kit"
+    }
+   ]
+  },
+  {
+   "id": "viking",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Viking landers",
+   "owner": "nasa",
+   "country": "US",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: two landings, both successful.",
+   "summary": "The first two landers to work on Mars. Both used a heat shield, one parachute and three engines, the pattern most later landers have followed. They were too early to pick a landing place by camera and landed blind.",
+   "now": "Both missions are over. Viking 1 landed on 20 July 1976 and worked until November 1982. Viking 2 landed on 3 September 1976.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nssdc-viking-1-lander",
+    "wiki-viking",
+    "wiki-viking-1",
+    "braun-manning-2007"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 657,
+     "basis": "published",
+     "source": "nssdc-viking-1-lander",
+     "note": "The lander with 85 kg of propellant, without its capsule. With heat shield and parachute it entered the atmosphere at 992 kg."
+    },
+    "dry_mass_kg": {
+     "value": 572,
+     "basis": "published",
+     "source": "wiki-viking-1"
+    },
+    "propellant_kg": {
+     "value": 85,
+     "basis": "published",
+     "source": "nssdc-viking-1-lander"
+    },
+    "payload_down_kg": {
+     "value": 91,
+     "basis": "published",
+     "source": "nssdc-viking-1-lander",
+     "note": "Scientific instruments, about."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "nssdc-viking-1-lander",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 8001,
+     "basis": "estimate",
+     "source": "nssdc-viking-1-lander",
+     "note": "Three engines of 2,667 N each at full thrust; each could be turned down to 276 N."
+    },
+    "engines": {
+     "value": 3,
+     "basis": "published",
+     "source": "nssdc-viking-1-lander"
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "power_w": {
+     "value": 60,
+     "basis": "estimate",
+     "source": "nssdc-viking-1-lander",
+     "note": "Two radioisotope generators of 30 W each."
+    }
+   },
+   "facts": {
+    "propellants": "hydrazine, one liquid that breaks down over a catalyst",
+    "legs": "three"
+   },
+   "more": [
+    {
+     "label": "Mass entering the atmosphere",
+     "value": 992,
+     "unit": "kg",
+     "basis": "published",
+     "source": "braun-manning-2007"
+    },
+    {
+     "label": "Entry speed",
+     "value": 4700,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Measured against the stars, from Mars orbit."
+    },
+    {
+     "label": "Entry angle",
+     "value": -17,
+     "unit": "deg",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Below the horizontal."
+    },
+    {
+     "label": "Heat shield diameter",
+     "value": 3.5,
+     "unit": "m",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Cone with a half-angle of 70 degrees."
+    },
+    {
+     "label": "Ballistic coefficient",
+     "value": 64,
+     "unit": "kg/m²",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Mass divided by drag coefficient times area."
+    },
+    {
+     "label": "Lift-to-drag ratio",
+     "value": 0.18,
+     "unit": "ratio",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Lift divided by drag; a pure number."
+    },
+    {
+     "label": "Highest heating",
+     "value": 260000,
+     "unit": "W/m²",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "26 W per square centimetre."
+    },
+    {
+     "label": "Parachute diameter",
+     "value": 16,
+     "unit": "m",
+     "basis": "published",
+     "source": "braun-manning-2007"
+    },
+    {
+     "label": "Parachute drag coefficient",
+     "value": 0.67,
+     "unit": "ratio",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Drag coefficient of the parachute, a pure number."
+    },
+    {
+     "label": "Parachute opening height",
+     "value": 5.79,
+     "unit": "km",
+     "basis": "published",
+     "source": "braun-manning-2007"
+    },
+    {
+     "label": "Parachute opening speed",
+     "value": 1.1,
+     "unit": "Mach",
+     "basis": "published",
+     "source": "braun-manning-2007"
+    },
+    {
+     "label": "Mass at touchdown",
+     "value": 590,
+     "unit": "kg",
+     "basis": "published",
+     "source": "braun-manning-2007"
+    },
+    {
+     "label": "Vertical speed at touchdown",
+     "value": 2.4,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "braun-manning-2007"
+    },
+    {
+     "label": "Landing ellipse, length",
+     "value": 280,
+     "unit": "km",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "By 100 km wide."
+    }
+   ]
+  },
+  {
+   "id": "phoenix",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Phoenix",
+   "owner": "nasa",
+   "country": "US",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: landed and worked in 2008.",
+   "summary": "A NASA lander that dug into the ground of the Martian north polar plain and touched water ice. It landed on pulsed engines after a heat shield and a parachute.",
+   "now": "Mission over. It landed on 25 May 2008 and worked for 157 Martian days, longer than the 90 planned, until the polar winter took its power.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-phoenix-kit",
+    "wiki-phoenix",
+    "braun-manning-2007"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 410,
+     "basis": "published",
+     "source": "nasa-phoenix-kit",
+     "note": "The lander with 67 kg of fuel, without its capsule. With heat shield and parachute it entered the atmosphere at about 600 kg."
+    },
+    "dry_mass_kg": {
+     "value": 343,
+     "basis": "estimate",
+     "source": "nasa-phoenix-kit",
+     "note": "410 kg less 67 kg of fuel, both from the press kit. The encyclopedia page gives a landing mass of 350 kg."
+    },
+    "propellant_kg": {
+     "value": 67,
+     "basis": "published",
+     "source": "nasa-phoenix-kit"
+    },
+    "payload_down_kg": {
+     "value": 59,
+     "basis": "published",
+     "source": "nasa-phoenix-kit",
+     "note": "Scientific instruments."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "nasa-phoenix-kit",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 3516,
+     "basis": "estimate",
+     "source": "nasa-phoenix-kit",
+     "note": "Twelve thrusters of 293 N each."
+    },
+    "engines": {
+     "value": 12,
+     "basis": "published",
+     "source": "nasa-phoenix-kit"
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": 2.2,
+     "basis": "published",
+     "source": "nasa-phoenix-kit",
+     "note": "To the top of the weather mast."
+    },
+    "width_m": {
+     "value": 5.52,
+     "basis": "published",
+     "source": "nasa-phoenix-kit",
+     "note": "Across the open solar arrays; the deck is 1.5 m across."
+    }
+   },
+   "facts": {
+    "propellants": "hydrazine, one liquid that breaks down over a catalyst",
+    "legs": "three"
+   },
+   "more": [
+    {
+     "label": "Mass at launch, with cruise stage and capsule",
+     "value": 664,
+     "unit": "kg",
+     "basis": "published",
+     "source": "nasa-phoenix-kit"
+    },
+    {
+     "label": "Mass entering the atmosphere",
+     "value": 600,
+     "unit": "kg",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Value planned before the flight."
+    },
+    {
+     "label": "Entry speed",
+     "value": 5700,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "nasa-phoenix-kit",
+     "note": "The 2007 paper gives 5,590 m/s, planned.",
+     "low": 5590,
+     "high": 5700
+    },
+    {
+     "label": "Entry angle",
+     "value": -13,
+     "unit": "deg",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Below the horizontal; planned."
+    },
+    {
+     "label": "Heat shield diameter",
+     "value": 2.65,
+     "unit": "m",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Cone with a half-angle of 70 degrees."
+    },
+    {
+     "label": "Mass of the heat shield",
+     "value": 62,
+     "unit": "kg",
+     "basis": "published",
+     "source": "nasa-phoenix-kit"
+    },
+    {
+     "label": "Mass of the back shell",
+     "value": 110,
+     "unit": "kg",
+     "basis": "published",
+     "source": "nasa-phoenix-kit"
+    },
+    {
+     "label": "Ballistic coefficient",
+     "value": 65,
+     "unit": "kg/m²",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Mass divided by drag coefficient times area; planned."
+    },
+    {
+     "label": "Highest heating",
+     "value": 470000,
+     "unit": "W/m²",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "47 W per square centimetre; planned."
+    },
+    {
+     "label": "Parachute diameter",
+     "value": 11.7,
+     "unit": "m",
+     "basis": "published",
+     "source": "braun-manning-2007"
+    },
+    {
+     "label": "Parachute drag coefficient",
+     "value": 0.62,
+     "unit": "ratio",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Drag coefficient of the parachute, a pure number."
+    },
+    {
+     "label": "Parachute opening height",
+     "value": 12.6,
+     "unit": "km",
+     "basis": "published",
+     "source": "nasa-phoenix-kit"
+    },
+    {
+     "label": "Speed on leaving the parachute",
+     "value": 56,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "nasa-phoenix-kit",
+     "note": "About 1 km above the ground."
+    },
+    {
+     "label": "Vertical speed at touchdown",
+     "value": 2.4,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "nasa-phoenix-kit"
+    },
+    {
+     "label": "Landing ellipse, length",
+     "value": 100,
+     "unit": "km",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "By 21 km wide; planned."
+    }
+   ]
+  },
+  {
+   "id": "insight",
+   "kind": "lander",
+   "tier": "A",
+   "name": "InSight",
+   "owner": "nasa",
+   "country": "US",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: landed in 2018 and worked for four years.",
+   "summary": "A NASA lander built on the design of Phoenix. It listened for marsquakes and measured the inside of the planet.",
+   "now": "Mission over. It landed in Elysium Planitia on 26 November 2018. Dust on its solar arrays took its power, and NASA ended the mission on 21 December 2022.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-insight"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 425,
+     "basis": "estimate",
+     "source": "wiki-insight",
+     "note": "The lander, 358 kg, plus 67 kg of propellant and gas, without the capsule."
+    },
+    "dry_mass_kg": {
+     "value": 358,
+     "basis": "published",
+     "source": "wiki-insight",
+     "note": "Listed apart from the propellant; the listed parts add up to the launch mass only in that way."
+    },
+    "propellant_kg": {
+     "value": 67,
+     "basis": "published",
+     "source": "wiki-insight",
+     "note": "Including the gas that pushes it."
+    },
+    "payload_down_kg": {
+     "value": 50,
+     "basis": "published",
+     "source": "wiki-insight",
+     "note": "Instruments, about."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-insight",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": 1.08,
+     "basis": "published",
+     "source": "wiki-insight",
+     "note": "Height of the deck above the ground, between 0.83 and 1.08 m.",
+     "low": 0.83,
+     "high": 1.08
+    },
+    "width_m": {
+     "value": 6.0,
+     "basis": "published",
+     "source": "wiki-insight",
+     "note": "Across the open solar arrays; the deck is 1.56 m across."
+    },
+    "power_w": {
+     "value": 600,
+     "basis": "published",
+     "source": "wiki-insight"
+    }
+   },
+   "facts": {
+    "legs": "three"
+   },
+   "more": [
+    {
+     "label": "Mass at launch, with cruise stage and capsule",
+     "value": 694,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-insight"
+    },
+    {
+     "label": "Mass entering the atmosphere",
+     "value": 608,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-insight"
+    },
+    {
+     "label": "Entry speed",
+     "value": 5500,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "wiki-insight",
+     "note": "19,800 km/h."
+    },
+    {
+     "label": "Heat shield diameter",
+     "value": 2.64,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-insight"
+    },
+    {
+     "label": "Mass of heat shield and back shell",
+     "value": 189,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-insight"
+    },
+    {
+     "label": "Parachute opening height",
+     "value": 11.1,
+     "unit": "km",
+     "basis": "published",
+     "source": "wiki-insight"
+    },
+    {
+     "label": "Parachute opening speed",
+     "value": 385,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "wiki-insight"
+    },
+    {
+     "label": "Speed on leaving the parachute",
+     "value": 60,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "wiki-insight",
+     "note": "1,100 m above the ground."
+    },
+    {
+     "label": "Vertical speed at touchdown",
+     "value": 2.2,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "wiki-insight",
+     "note": "About 8 km/h."
+    }
+   ]
+  },
+  {
+   "id": "msl-skycrane",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Sky crane landing system of Curiosity and Perseverance",
+   "owner": "nasa",
+   "country": "US",
+   "status": "flown",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: two landings, both successful.",
+   "summary": "The system that set NASA's two largest rovers on Mars: a heat shield 4.5 m across, a supersonic parachute, and a rocket stage that hovers and lowers the rover on cords, then flies off and crashes at a distance.",
+   "now": "Used twice, both times with success: Curiosity on 6 August 2012 (Universal Time) and Perseverance on 18 February 2021. The figures are for Curiosity unless the note says otherwise.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-msl",
+    "wiki-mars-2020",
+    "nasa-msl-kit",
+    "nasa-mars-2020-kit",
+    "nasa-msl-aero",
+    "nasa-msl-parachute",
+    "braun-manning-2007",
+    "satcatalog-mr80b",
+    "nasa-msl-2006"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 3152.5,
+     "basis": "measured",
+     "source": "nasa-msl-aero",
+     "note": "Entering the atmosphere: heat shield, back shell, parachute, descent stage and rover."
+    },
+    "dry_mass_kg": {
+     "value": 670,
+     "basis": "estimate",
+     "source": "wiki-mars-2020",
+     "note": "The descent stage alone, for Perseverance: 1,070 kg with fuel, less 400 kg of propellant."
+    },
+    "propellant_kg": {
+     "value": 390,
+     "basis": "published",
+     "source": "wiki-msl",
+     "note": "For the landing; 400 kg for Perseverance.",
+     "low": 390,
+     "high": 400
+    },
+    "payload_down_kg": {
+     "value": 1025,
+     "basis": "published",
+     "source": "nasa-mars-2020-kit",
+     "note": "Perseverance; Curiosity was 899 kg.",
+     "low": 899,
+     "high": 1025
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "nasa-msl-kit",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 24800,
+     "basis": "estimate",
+     "source": "wiki-msl",
+     "note": "Eight engines of up to 3,100 N each; each can be turned down to 400 N."
+    },
+    "engines": {
+     "value": 8,
+     "basis": "published",
+     "source": "wiki-msl"
+    },
+    "isp_s": {
+     "value": 225,
+     "basis": "estimate",
+     "source": "satcatalog-mr80b",
+     "note": "At full thrust, for the engine type MR-80B; 200 s at low thrust. The page does not name the missions that used it, so take the link to this lander as unconfirmed.",
+     "low": 200,
+     "high": 225
+    },
+    "height_m": {
+     "value": 3,
+     "basis": "published",
+     "source": "nasa-msl-kit",
+     "note": "The capsule with cruise stage, about."
+    },
+    "width_m": {
+     "value": 4.5,
+     "basis": "published",
+     "source": "nasa-msl-kit",
+     "note": "Diameter of the capsule."
+    },
+    "landing_accuracy_m": {
+     "value": 40,
+     "basis": "published",
+     "source": "wiki-mars-2020",
+     "note": "Perseverance: how well it knew its own position with the help of a camera and a map."
+    }
+   },
+   "facts": {
+    "propellants": "hydrazine, one liquid that breaks down over a catalyst",
+    "heat_shield_material": "PICA, tiles of carbon fibre filled with resin"
+   },
+   "links": [
+    "curiosity",
+    "perseverance"
+   ],
+   "more": [
+    {
+     "label": "Entry speed, Curiosity",
+     "value": 5900,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "nasa-msl-kit"
+    },
+    {
+     "label": "Entry speed, Perseverance",
+     "value": 5417,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "nasa-mars-2020-kit",
+     "note": "19,500 km/h."
+    },
+    {
+     "label": "Entry angle",
+     "value": -15.2,
+     "unit": "deg",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Below the horizontal; planned."
+    },
+    {
+     "label": "Heat shield diameter",
+     "value": 4.5,
+     "unit": "m",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Cone with a half-angle of 70 degrees."
+    },
+    {
+     "label": "Area used in drag calculations",
+     "value": 15.904,
+     "unit": "m²",
+     "basis": "published",
+     "source": "nasa-msl-aero"
+    },
+    {
+     "label": "Ballistic coefficient",
+     "value": 135,
+     "unit": "kg/m²",
+     "basis": "estimate",
+     "source": "nasa-msl-2006",
+     "note": "The paper gives about 140 for a capsule of 3,257 kg; scaled here to the 3,152.5 kg that flew. The 2007 paper planned 115 for 2,920 kg.",
+     "low": 115,
+     "high": 140
+    },
+    {
+     "label": "Lift-to-drag ratio",
+     "value": 0.24,
+     "unit": "ratio",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "Lift divided by drag; a pure number."
+    },
+    {
+     "label": "Highest heating, less than",
+     "value": 2100000,
+     "unit": "W/m²",
+     "basis": "published",
+     "source": "braun-manning-2007",
+     "note": "210 W per square centimetre; planned."
+    },
+    {
+     "label": "Mass of heat shield, Perseverance",
+     "value": 440,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-mars-2020"
+    },
+    {
+     "label": "Mass of back shell, Perseverance",
+     "value": 575,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-mars-2020"
+    },
+    {
+     "label": "Parachute diameter, Curiosity",
+     "value": 21.35,
+     "unit": "m",
+     "basis": "published",
+     "source": "nasa-msl-parachute",
+     "note": "Nominal diameter, worked out from the cloth area."
+    },
+    {
+     "label": "Parachute diameter, Perseverance",
+     "value": 21.5,
+     "unit": "m",
+     "basis": "published",
+     "source": "nasa-mars-2020-kit"
+    },
+    {
+     "label": "Parachute drag coefficient",
+     "value": 0.624,
+     "unit": "ratio",
+     "basis": "measured",
+     "source": "nasa-msl-parachute",
+     "note": "Found from the flight, below Mach 0.6."
+    },
+    {
+     "label": "Highest parachute force",
+     "value": 153800,
+     "unit": "N",
+     "basis": "measured",
+     "source": "nasa-msl-parachute"
+    },
+    {
+     "label": "Mass when the parachute opened",
+     "value": 2925,
+     "unit": "kg",
+     "basis": "measured",
+     "source": "nasa-msl-parachute"
+    },
+    {
+     "label": "Parachute opening height, Perseverance",
+     "value": 11,
+     "unit": "km",
+     "basis": "published",
+     "source": "nasa-mars-2020-kit"
+    },
+    {
+     "label": "Parachute opening speed, Perseverance",
+     "value": 420,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "nasa-mars-2020-kit",
+     "note": "1,512 km/h."
+    },
+    {
+     "label": "Height at which the engines take over, Perseverance",
+     "value": 2100,
+     "unit": "m",
+     "basis": "published",
+     "source": "nasa-mars-2020-kit"
+    },
+    {
+     "label": "Speed at which the engines take over, Perseverance",
+     "value": 85,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "nasa-mars-2020-kit",
+     "note": "306 km/h."
+    },
+    {
+     "label": "Height of the hover, Perseverance",
+     "value": 20,
+     "unit": "m",
+     "basis": "published",
+     "source": "nasa-mars-2020-kit"
+    },
+    {
+     "label": "Vertical speed at touchdown",
+     "value": 0.75,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "nasa-msl-kit"
+    },
+    {
+     "label": "Landing ellipse of Curiosity, length",
+     "value": 20,
+     "unit": "km",
+     "basis": "published",
+     "source": "wiki-msl",
+     "note": "By 7 km wide."
+    },
+    {
+     "label": "Landing ellipse of Perseverance, length",
+     "value": 7.7,
+     "unit": "km",
+     "basis": "published",
+     "source": "wiki-mars-2020",
+     "note": "By 6.6 km wide."
+    }
+   ]
+  },
+  {
+   "id": "tianwen-1-lander",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Tianwen-1 lander",
+   "owner": "cnsa",
+   "country": "CN",
+   "status": "ended",
+   "trl": 9,
+   "trl_note": "Estimate from flight history: landed successfully at the first attempt.",
+   "summary": "The lander that put the Chinese rover Zhurong on Mars. It used a heat shield, one parachute and a single engine whose thrust can be varied, and hovered at 100 m to choose a clear spot.",
+   "now": "Mission complete. It landed in southern Utopia Planitia on 14 May 2021 (Universal Time), and the rover drove off its ramp on 22 May 2021.",
+   "confirmed": "2026-12",
+   "sources": [
+    "rao-tianwen-2022",
+    "wiki-tianwen-1"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 1285,
+     "basis": "estimate",
+     "source": "wiki-tianwen-1",
+     "note": "The whole spacecraft, 5,000 kg, less the orbiter, 3,715 kg. This is the capsule with heat shield, parachute, lander and rover."
+    },
+    "dry_mass_kg": {
+     "value": null,
+     "basis": "not_published",
+     "note": "The paper gives only that the landed mass was 60.7 per cent of the entry mass."
+    },
+    "payload_down_kg": {
+     "value": 240,
+     "basis": "published",
+     "source": "wiki-tianwen-1",
+     "note": "The rover Zhurong."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-tianwen-1",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 7500,
+     "basis": "published",
+     "source": "rao-tianwen-2022",
+     "note": "One engine with variable thrust."
+    },
+    "engines": {
+     "value": 1,
+     "basis": "published",
+     "source": "rao-tianwen-2022"
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "landing_accuracy_m": {
+     "value": 3100,
+     "basis": "measured",
+     "source": "rao-tianwen-2022",
+     "note": "Distance along the flight path from the target; 0.2 km to the side. The design allowed an area of 50 km by 20 km."
+    }
+   },
+   "links": [
+    "tianwen-1",
+    "zhurong",
+    "long-march-5"
+   ],
+   "more": [
+    {
+     "label": "Landed mass as a share of entry mass",
+     "value": 60.7,
+     "unit": "%",
+     "basis": "published",
+     "source": "rao-tianwen-2022"
+    },
+    {
+     "label": "Entry speed",
+     "value": null,
+     "unit": "m/s",
+     "basis": "not_published"
+    },
+    {
+     "label": "Heat shield diameter",
+     "value": null,
+     "unit": "m",
+     "basis": "not_published"
+    },
+    {
+     "label": "Entry angle",
+     "value": -11.6,
+     "unit": "deg",
+     "basis": "published",
+     "source": "rao-tianwen-2022",
+     "note": "Below the horizontal."
+    },
+    {
+     "label": "Parachute area",
+     "value": 200,
+     "unit": "m²",
+     "basis": "published",
+     "source": "rao-tianwen-2022",
+     "note": "Nominal."
+    },
+    {
+     "label": "Parachute diameter",
+     "value": 15.96,
+     "unit": "m",
+     "basis": "estimate",
+     "source": "rao-tianwen-2022",
+     "note": "Diameter of a circle of 200 square metres."
+    },
+    {
+     "label": "Parachute drag coefficient",
+     "value": 0.56,
+     "unit": "ratio",
+     "basis": "measured",
+     "source": "rao-tianwen-2022",
+     "note": "Found from the flight.",
+     "low": 0.51,
+     "high": 0.61
+    },
+    {
+     "label": "Parachute opening speed",
+     "value": 1.8,
+     "unit": "Mach",
+     "basis": "published",
+     "source": "rao-tianwen-2022"
+    },
+    {
+     "label": "Parachute opening height",
+     "value": 13,
+     "unit": "km",
+     "basis": "published",
+     "source": "rao-tianwen-2022",
+     "note": "About."
+    },
+    {
+     "label": "Highest parachute force",
+     "value": 98000,
+     "unit": "N",
+     "basis": "measured",
+     "source": "rao-tianwen-2022",
+     "low": 90500,
+     "high": 105500
+    },
+    {
+     "label": "Height on leaving the parachute",
+     "value": 1.3,
+     "unit": "km",
+     "basis": "published",
+     "source": "rao-tianwen-2022",
+     "note": "About, at 61 m/s."
+    },
+    {
+     "label": "Height of the hover",
+     "value": 100,
+     "unit": "m",
+     "basis": "published",
+     "source": "rao-tianwen-2022"
+    },
+    {
+     "label": "Vertical speed at touchdown",
+     "value": 1.5,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "rao-tianwen-2022",
+     "note": "About."
+    },
+    {
+     "label": "Time from entry to touchdown",
+     "value": 537,
+     "unit": "s",
+     "basis": "measured",
+     "source": "rao-tianwen-2022"
+    }
+   ]
+  },
+  {
+   "id": "rosalind-franklin-lander",
+   "kind": "lander",
+   "tier": "A",
+   "name": "Rosalind Franklin landing platform",
+   "owner": "esa",
+   "country": "EU",
+   "status": "development",
+   "trl": 6,
+   "trl_note": "Estimate: the parachutes have passed their tests from high altitude; the new platform has not flown.",
+   "summary": "The European platform that is to land the Rosalind Franklin rover on Mars. It replaces the Russian platform Kazachok, which was dropped in 2022. Airbus builds it in Stevenage, England, and NASA supplies the braking engines.",
+   "now": "In development. Launch is planned for late 2028 on Falcon Heavy and landing for November 2030 at Oxia Planum. NASA approved its part of the work on 16 April 2026.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-rosalind-franklin",
+    "esa-exomars-parachutes",
+    "ukgov-rosalind-franklin"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "dry_mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "payload_down_kg": {
+     "value": 310,
+     "basis": "published",
+     "source": "wiki-rosalind-franklin",
+     "note": "The rover."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-rosalind-franklin",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": null,
+     "basis": "not_published",
+     "note": "Engines supplied by NASA, with variable thrust."
+    },
+    "isp_s": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "height_m": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "links": [
+    "rosalind-franklin",
+    "falcon-heavy",
+    "airbus-defence",
+    "thales-alenia",
+    "nasa"
+   ],
+   "more": [
+    {
+     "label": "Entry speed",
+     "value": 5833,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "esa-exomars-parachutes",
+     "note": "21,000 km/h."
+    },
+    {
+     "label": "Heat shield diameter",
+     "value": 3.8,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-rosalind-franklin"
+    },
+    {
+     "label": "First parachute, diameter",
+     "value": 15,
+     "unit": "m",
+     "basis": "published",
+     "source": "ukgov-rosalind-franklin",
+     "note": "Opens above the speed of sound."
+    },
+    {
+     "label": "Second parachute, diameter",
+     "value": 35,
+     "unit": "m",
+     "basis": "published",
+     "source": "ukgov-rosalind-franklin",
+     "note": "Opens below the speed of sound."
+    },
+    {
+     "label": "Second parachute, mass",
+     "value": 74,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-rosalind-franklin"
+    },
+    {
+     "label": "Speed when the engines start",
+     "value": 45,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "wiki-rosalind-franklin"
+    },
+    {
+     "label": "Vertical speed at touchdown, less than",
+     "value": 3,
+     "unit": "m/s",
+     "basis": "published",
+     "source": "wiki-rosalind-franklin"
+    },
+    {
+     "label": "Time from entry to touchdown",
+     "value": 360,
+     "unit": "s",
+     "basis": "published",
+     "source": "esa-exomars-parachutes",
+     "note": "About six minutes."
+    }
+   ]
+  },
+  {
+   "id": "peregrine",
+   "kind": "lander",
+   "tier": "B",
+   "name": "Peregrine",
+   "owner": "astrobotic",
+   "country": "US",
+   "status": "ended",
+   "trl": 7,
+   "trl_note": "Estimate: flown in space, but it never attempted a landing.",
+   "summary": "Astrobotic's small lunar lander. It flew once and did not reach the Moon.",
+   "now": "Launched on 8 January 2024. A propellant leak began about seven hours later, a landing became impossible, and the craft burned up over the Pacific Ocean on 18 January 2024. The company now works on the larger Griffin.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-peregrine-1",
+    "astrobotic-peregrine"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 1283,
+     "basis": "published",
+     "source": "wiki-peregrine-1"
+    },
+    "payload_down_kg": {
+     "value": 90,
+     "basis": "published",
+     "source": "wiki-peregrine-1"
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-peregrine-1",
+     "note": "No crew."
+    },
+    "main_thrust_n": {
+     "value": 3300,
+     "basis": "published",
+     "source": "astrobotic-peregrine",
+     "note": "Five engines together."
+    },
+    "engines": {
+     "value": 5,
+     "basis": "published",
+     "source": "astrobotic-peregrine"
+    },
+    "height_m": {
+     "value": 1.9,
+     "basis": "published",
+     "source": "wiki-peregrine-1"
+    },
+    "width_m": {
+     "value": 2.5,
+     "basis": "published",
+     "source": "wiki-peregrine-1"
+    }
+   },
+   "facts": {
+    "propellants": "monomethylhydrazine and mixed oxides of nitrogen"
+   },
+   "links": [
+    "griffin",
+    "clps"
+   ]
+  },
+  {
+   "id": "hakuto-r",
+   "kind": "lander",
+   "tier": "B",
+   "name": "Hakuto-R lander",
+   "owner": "ispace-japan",
+   "country": "JP",
+   "status": "ended",
+   "trl": 7,
+   "trl_note": "Estimate: reached lunar orbit twice; neither landing succeeded.",
+   "summary": "The first lunar lander of the Japanese company ispace. It was flown twice.",
+   "now": "Both landers were lost at the last step. The first crashed in April 2023. The second, Resilience, crashed on 5 June 2025 after a fault in its laser range finder, the instrument that measures height. The company has moved on to a larger lander, ULTRA.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-hakuto-r-2",
+    "wiki-hakuto-r"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 1000,
+     "basis": "published",
+     "source": "wiki-hakuto-r-2",
+     "note": "About, at launch."
+    },
+    "dry_mass_kg": {
+     "value": 340,
+     "basis": "published",
+     "source": "wiki-hakuto-r-2"
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-hakuto-r-2",
+     "note": "No crew."
+    },
+    "height_m": {
+     "value": 2.3,
+     "basis": "published",
+     "source": "wiki-hakuto-r-2"
+    },
+    "width_m": {
+     "value": 2.5,
+     "basis": "published",
+     "source": "wiki-hakuto-r-2"
+    }
+   },
+   "links": [
+    "ultra",
+    "falcon-9"
+   ]
+  },
+  {
+   "id": "ultra",
+   "kind": "lander",
+   "tier": "B",
+   "name": "ULTRA",
+   "owner": "ispace-japan",
+   "country": "JP",
+   "status": "development",
+   "trl": 5,
+   "trl_note": "Estimate: at the stage of preliminary design.",
+   "summary": "The larger lunar lander with which ispace continues after its two crashes.",
+   "now": "Its preliminary design review was completed on 13 November 2026. The first flight, Mission 3, is planned for 2028.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nse-ultra"
+   ],
+   "figures": {
+    "dry_mass_kg": {
+     "value": 1000,
+     "basis": "published",
+     "source": "nse-ultra",
+     "note": "About."
+    },
+    "payload_down_kg": {
+     "value": 200,
+     "basis": "published",
+     "source": "nse-ultra",
+     "note": "About."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "nse-ultra",
+     "note": "No crew."
+    },
+    "height_m": {
+     "value": 3.6,
+     "basis": "published",
+     "source": "nse-ultra",
+     "note": "About."
+    },
+    "width_m": {
+     "value": 3.3,
+     "basis": "published",
+     "source": "nse-ultra",
+     "note": "About."
+    }
+   },
+   "links": [
+    "hakuto-r",
+    "h3-22s"
+   ]
+  },
+  {
+   "id": "blue-moon-mk2-alpha",
+   "kind": "lander",
+   "tier": "B",
+   "name": "Blue Moon Mark 2 Alpha",
+   "owner": "blue-origin",
+   "country": "US",
+   "status": "planned",
+   "trl": 4,
+   "trl_note": "Estimate: a new arrangement of parts that are themselves still being tested.",
+   "summary": "A simpler form of Blue Origin's crewed lander, meant for a crewed landing in 2028 without any refuelling in space. Three transfer stages, made from parts of Mark 1 and Mark 2, push it to lunar orbit and drop off one by one.",
+   "now": "Announced by NASA on 23 October 2026. An uncrewed flight of the whole mission is to come first. NASA has not said which company makes which landing.",
+   "confirmed": "2026-12",
+   "sources": [
+    "nasa-hls-2028"
+   ],
+   "figures": {
+    "crew": {
+     "value": 2,
+     "basis": "published",
+     "source": "nasa-hls-2028"
+    }
+   },
+   "links": [
+    "blue-moon-mk2",
+    "blue-moon-mk1",
+    "be-7",
+    "artemis"
+   ],
+   "more": [
+    {
+     "label": "Transfer stages",
+     "value": 3,
+     "unit": "number",
+     "basis": "published",
+     "source": "nasa-hls-2028"
+    }
+   ]
+  },
+  {
+   "id": "tianwen-3-lander",
+   "kind": "lander",
+   "tier": "B",
+   "name": "Tianwen-3 lander",
+   "owner": "cnsa",
+   "country": "CN",
+   "status": "planned",
+   "trl": 4,
+   "trl_note": "Estimate: in development; the take-off from Mars has never been done by anyone.",
+   "summary": "The lander of China's mission to bring soil and rock from Mars. A small rocket on it is to carry the samples to an orbiter for the trip home.",
+   "now": "Planned for launch in 2028 on two Long March 5 rockets, with the samples back on Earth by 2031.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-tianwen-3"
+   ],
+   "figures": {
+    "payload_up_kg": {
+     "value": 0.5,
+     "basis": "published",
+     "source": "wiki-tianwen-3",
+     "note": "At least 500 g of samples."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-tianwen-3",
+     "note": "No crew."
+    }
+   },
+   "links": [
+    "long-march-5",
+    "tianwen-1-lander"
+   ]
+  },
+  {
+   "id": "chandrayaan-4",
+   "kind": "lander",
+   "tier": "B",
+   "name": "Chandrayaan-4 lander",
+   "owner": "isro",
+   "country": "IN",
+   "status": "planned",
+   "trl": 4,
+   "trl_note": "Estimate: approved and in design.",
+   "summary": "The lander of India's mission to bring samples from the Moon. Five modules go up on two rockets and are joined in Earth orbit.",
+   "now": "Approved on 18 September 2024 and planned for 2028.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-chandrayaan-4"
+   ],
+   "figures": {
+    "payload_up_kg": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-chandrayaan-4",
+     "note": "Up to 3 kg of samples."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-chandrayaan-4",
+     "note": "No crew."
+    }
+   },
+   "links": [
+    "lvm3",
+    "chandrayaan-3"
+   ],
+   "more": [
+    {
+     "label": "Mass of all modules together",
+     "value": 9600,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-chandrayaan-4"
+    }
+   ]
+  },
+  {
+   "id": "lupex-lander",
+   "kind": "lander",
+   "tier": "B",
+   "name": "LUPEX (Chandrayaan-5) lander",
+   "owner": "isro",
+   "country": "IN",
+   "status": "development",
+   "trl": 4,
+   "trl_note": "Estimate: in design, on the experience of Chandrayaan-3.",
+   "summary": "The Indian lander of a joint mission with Japan that is to look for water near the lunar south pole. Japan supplies the rover and the rocket.",
+   "now": "In development. Launch is planned for 2028 or 2029 on the H3 rocket.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-lupex"
+   ],
+   "figures": {
+    "payload_down_kg": {
+     "value": 420,
+     "basis": "published",
+     "source": "wiki-lupex",
+     "note": "With the rover."
+    },
+    "crew": {
+     "value": 0,
+     "basis": "published",
+     "source": "wiki-lupex",
+     "note": "No crew."
+    }
+   },
+   "links": [
+    "lupex-rover",
+    "h3-24l",
+    "jaxa",
+    "chandrayaan-3"
+   ],
+   "more": [
+    {
+     "label": "Mass of the whole spacecraft at launch",
+     "value": 6650,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-lupex"
+    }
+   ]
+  },
+  {
+   "id": "impulse-mars-lander",
+   "kind": "lander",
+   "tier": "B",
+   "name": "Impulse Space Mars lander",
+   "owner": "impulse-space",
+   "country": "US",
+   "status": "planned",
+   "trl": 3,
+   "trl_note": "Estimate: only an engine is known to have been tested.",
+   "summary": "A private Mars lander announced with Relativity Space in July 2022. Impulse is to build the lander, the cruise stage and the capsule, and Relativity is to launch it on Terran R.",
+   "now": "The launch was later moved to 2026. No report of a launch and no newer date was found. The rocket engine meant for it, Rigel, has been tested on the ground.",
+   "confirmed": "2026-12",
+   "sources": [
+    "wiki-impulse-space"
+   ],
+   "figures": {},
+   "links": [
+    "relativity"
+   ]
+  },
+  {
+   "id": "impulse-lunar-lander",
+   "kind": "lander",
+   "tier": "B",
+   "name": "Impulse Space lunar lander",
+   "owner": "impulse-space",
+   "country": "US",
+   "status": "planned",
+   "trl": 3,
+   "trl_note": "Estimate: announced; no tests of the lander were found.",
+   "summary": "A cargo lander for the Moon that is to be carried there by the company's Helios stage, without refuelling in space.",
+   "now": "Announced on 14 October 2025, with flights from 2028.",
+   "confirmed": "2026-12",
+   "sources": [
+    "techcrunch-impulse-moon"
+   ],
+   "figures": {
+    "payload_down_kg": {
+     "value": 3000,
+     "basis": "estimate",
+     "source": "techcrunch-impulse-moon",
+     "note": "The page gives up to 6 tons over two missions; shared equally and read as metric tonnes."
+    }
+   }
+  },
+  {
+   "id": "iss",
+   "kind": "station",
+   "tier": "A",
+   "name": "International Space Station",
+   "country": "international",
+   "status": "operating",
+   "summary": "The largest structure in space, a laboratory in low Earth orbit where people have lived without a break since November 2000. It is run by the agencies of the United States, Russia, Europe, Japan and Canada.",
+   "now": "In use, with a crew of seven (Expedition 75, commanded by Pyotr Dubrov). It is to be used until the end of 2030 and then brought down over the ocean by a special vehicle.",
+   "confirmed": "2026-12",
+   "orbit": {
+    "body": "earth",
+    "periapsis_km": 413,
+    "apoapsis_km": 423,
+    "inclination_deg": 51.63,
+    "period_h": 1.548,
+    "basis": "published",
+    "source": "wiki-iss",
+    "note": "On 2 December 2026; period 92.9 minutes."
+   },
+   "sources": [
+    "nasa-iss-facts",
+    "wiki-iss",
+    "nasa-iss-water"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 419725,
+     "basis": "published",
+     "source": "nasa-iss-facts",
+     "note": "Without visiting ships; about 450,000 kg with them and propellant."
+    },
+    "pressurised_m3": {
+     "value": 1005,
+     "basis": "published",
+     "source": "nasa-iss-facts"
+    },
+    "habitable_m3": {
+     "value": 388,
+     "basis": "published",
+     "source": "nasa-iss-facts",
+     "note": "Without visiting ships."
+    },
+    "crew": {
+     "value": 7,
+     "basis": "published",
+     "source": "wiki-iss"
+    },
+    "power_w": {
+     "value": 90000,
+     "basis": "published",
+     "source": "nasa-iss-facts",
+     "note": "75,000 to 90,000 W from eight solar arrays.",
+     "low": 75000,
+     "high": 90000
+    },
+    "pressure_pa": {
+     "value": 101300,
+     "basis": "published",
+     "source": "wiki-iss",
+     "note": "79 per cent nitrogen, 21 per cent oxygen."
+    },
+    "length_m": {
+     "value": 109,
+     "basis": "published",
+     "source": "nasa-iss-facts",
+     "note": "End to end; 73 m the other way."
+    },
+    "water_recovery_pct": {
+     "value": 98,
+     "basis": "measured",
+     "source": "nasa-iss-water",
+     "note": "Reached in a demonstration on the American side, with the brine processor."
+    }
+   },
+   "facts": {
+    "first_module": "20 November 1998",
+    "partners": "NASA, Roscosmos, ESA, JAXA, CSA"
+   },
+   "links": [
+    "nasa",
+    "roscosmos",
+    "esa",
+    "jaxa",
+    "csa",
+    "crew-dragon",
+    "cargo-dragon",
+    "soyuz-ms",
+    "progress-ms",
+    "cygnus-xl",
+    "htv-x",
+    "starliner"
+   ],
+   "more": [
+    {
+     "label": "Length of the main truss",
+     "value": 94,
+     "unit": "m",
+     "basis": "published",
+     "source": "nasa-iss-facts"
+    },
+    {
+     "label": "Height lost in a month",
+     "value": 2,
+     "unit": "km",
+     "basis": "published",
+     "source": "wiki-iss",
+     "note": "About, without a boost."
+    }
+   ]
+  },
+  {
+   "id": "tiangong",
+   "kind": "station",
+   "tier": "A",
+   "name": "Tiangong",
+   "owner": "cmsa",
+   "country": "CN",
+   "status": "operating",
+   "summary": "China's space station in low Earth orbit: a core module, Tianhe, and two laboratory modules, Wentian and Mengtian, in the shape of a T.",
+   "now": "In use, with a crew of three (Shenzhou-24), and six when crews change over. China plans to enlarge it to six modules, beginning in 2027.",
+   "confirmed": "2026-12",
+   "orbit": {
+    "body": "earth",
+    "periapsis_km": 386.4,
+    "apoapsis_km": 391.8,
+    "inclination_deg": 41.47,
+    "period_h": 1.538,
+    "basis": "published",
+    "source": "wiki-tiangong",
+    "note": "Figures of 25 April 2024; period 92.3 minutes."
+   },
+   "sources": [
+    "wiki-tiangong",
+    "peoples-daily-tiangong-water"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 100000,
+     "basis": "published",
+     "source": "wiki-tiangong",
+     "note": "About."
+    },
+    "pressurised_m3": {
+     "value": 340,
+     "basis": "published",
+     "source": "wiki-tiangong"
+    },
+    "habitable_m3": {
+     "value": 122,
+     "basis": "published",
+     "source": "wiki-tiangong"
+    },
+    "crew": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-tiangong",
+     "note": "Six during a change of crew."
+    },
+    "power_w": {
+     "value": null,
+     "basis": "not_published",
+     "note": "No figure for the whole station was found on the pages read."
+    },
+    "length_m": {
+     "value": 55.6,
+     "basis": "published",
+     "source": "wiki-tiangong",
+     "note": "About; 39 m the other way."
+    },
+    "design_years": {
+     "value": 10,
+     "basis": "published",
+     "source": "wiki-tiangong",
+     "note": "Its solar arrays are designed to last up to 15 years."
+    },
+    "water_recovery_pct": {
+     "value": 90,
+     "basis": "published",
+     "source": "peoples-daily-tiangong-water",
+     "note": "More than 90 per cent of the drinking water comes from recycling.",
+     "as_of": "2022-08"
+    }
+   },
+   "facts": {
+    "first_module": "29 April 2021",
+    "complete": "31 October 2022"
+   },
+   "links": [
+    "shenzhou",
+    "tianzhou",
+    "mengzhou",
+    "qingzhou",
+    "long-march-5b",
+    "casc"
+   ]
+  },
+  {
+   "id": "haven-1",
+   "kind": "station",
+   "tier": "A",
+   "name": "Haven-1",
+   "owner": "vast",
+   "country": "US",
+   "status": "development",
+   "summary": "A small private station of one module, launched whole on one Falcon 9. Crews come in a Crew Dragon, which stays docked and shares the work of keeping them alive.",
+   "now": "Built and being fitted out since 20 January 2026. Launch is planned for no earlier than the first quarter of 2027. Four crews of four people are planned over about three years, each staying 10 to 30 days.",
+   "confirmed": "2026-12",
+   "orbit": {
+    "body": "earth",
+    "periapsis_km": 425,
+    "apoapsis_km": 425,
+    "inclination_deg": 51.6,
+    "period_h": 1.551,
+    "basis": "published",
+    "source": "wiki-haven-1",
+    "note": "Planned; the period is worked out from the height."
+   },
+   "sources": [
+    "vast-haven-1",
+    "wiki-haven-1"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 14600,
+     "basis": "published",
+     "source": "vast-haven-1",
+     "note": "The encyclopedia page gives about 14,000 kg.",
+     "low": 14000,
+     "high": 14600
+    },
+    "pressurised_m3": {
+     "value": 80,
+     "basis": "published",
+     "source": "vast-haven-1"
+    },
+    "habitable_m3": {
+     "value": 45,
+     "basis": "published",
+     "source": "vast-haven-1"
+    },
+    "crew": {
+     "value": 4,
+     "basis": "published",
+     "source": "vast-haven-1"
+    },
+    "power_w": {
+     "value": 13200,
+     "basis": "published",
+     "source": "vast-haven-1",
+     "note": "Twelve solar wings of up to 1,100 W each."
+    },
+    "length_m": {
+     "value": 10.1,
+     "basis": "published",
+     "source": "vast-haven-1"
+    },
+    "diameter_m": {
+     "value": 4.4,
+     "basis": "published",
+     "source": "vast-haven-1"
+    },
+    "design_years": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-haven-1",
+     "note": "About."
+    }
+   },
+   "links": [
+    "falcon-9",
+    "crew-dragon",
+    "commercial-stations"
+   ],
+   "more": [
+    {
+     "label": "Diameter of the window",
+     "value": 1.1,
+     "unit": "m",
+     "basis": "published",
+     "source": "vast-haven-1"
+    }
+   ]
+  },
+  {
+   "id": "axiom-station",
+   "kind": "station",
+   "tier": "A",
+   "name": "Axiom Station",
+   "owner": "axiom-space",
+   "country": "US",
+   "status": "development",
+   "summary": "A private station to be built from several modules. The first, a power and heat-control module, is to dock with the International Space Station first and leave it to join the second, Habitat One.",
+   "now": "The first module is in final assembly. On 21 October 2026 the company set its launch for 2028 and the joining with Habitat One for 2029. The rocket has not been chosen.",
+   "confirmed": "2026-12",
+   "orbit": {
+    "text": "Low Earth orbit; it starts from the orbit of the International Space Station."
+   },
+   "sources": [
+    "wiki-axiom-station"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "pressurised_m3": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "crew": {
+     "value": 4,
+     "basis": "published",
+     "source": "wiki-axiom-station",
+     "note": "With Habitat One; eight with Habitat Two.",
+     "low": 4,
+     "high": 8
+    },
+    "power_w": {
+     "value": null,
+     "basis": "not_published"
+    }
+   },
+   "links": [
+    "iss",
+    "thales-alenia",
+    "commercial-stations"
+   ]
+  },
+  {
+   "id": "starlab",
+   "kind": "station",
+   "tier": "A",
+   "name": "Starlab",
+   "owner": "starlab-space",
+   "country": "US",
+   "status": "development",
+   "summary": "A private station to be launched whole on one Starship. It has one very wide module for living and research and a service module for power and propulsion. Voyager Technologies and Airbus lead it.",
+   "now": "In development. Its critical design review with NASA was completed in February 2026. Launch is planned for no earlier than 2029.",
+   "confirmed": "2026-12",
+   "orbit": {
+    "text": "Low Earth orbit; height and inclination were not found."
+   },
+   "sources": [
+    "wiki-starlab"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "pressurised_m3": {
+     "value": 450,
+     "basis": "published",
+     "source": "wiki-starlab"
+    },
+    "crew": {
+     "value": 4,
+     "basis": "published",
+     "source": "wiki-starlab"
+    },
+    "power_w": {
+     "value": 60000,
+     "basis": "published",
+     "source": "wiki-starlab"
+    },
+    "diameter_m": {
+     "value": 8,
+     "basis": "published",
+     "source": "wiki-starlab"
+    }
+   },
+   "links": [
+    "starship-v3",
+    "airbus-defence",
+    "commercial-stations"
+   ]
+  },
+  {
+   "id": "gateway",
+   "kind": "station",
+   "tier": "A",
+   "name": "Lunar Gateway",
+   "owner": "nasa",
+   "country": "US",
+   "status": "paused",
+   "summary": "A small station that was to circle the Moon as a stopping point for crews. NASA set it aside in March 2026 to put the money into a base on the surface.",
+   "now": "Paused since March 2026 and not formally cancelled. Its power module is to become the propulsion module of the nuclear spacecraft Space Reactor-1 Freedom. Its living module, HALO, has corrosion in its structure; Northrop Grumman told its contractors to stop work in June 2026, and no new use has been announced. In December 2026 ESA said it would move its Gateway money to other programmes.",
+   "confirmed": "2026-12",
+   "orbit": {
+    "text": "Never launched. It was planned for a near-rectilinear halo orbit of the Moon, from about 1,500 to 70,000 km, once round in about 7 days."
+   },
+   "sources": [
+    "wiki-gateway",
+    "wiki-halo",
+    "wiki-ppe"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 63000,
+     "basis": "published",
+     "source": "wiki-gateway",
+     "note": "As planned, complete."
+    },
+    "pressurised_m3": {
+     "value": 125,
+     "basis": "published",
+     "source": "wiki-gateway",
+     "note": "As planned, at least."
+    },
+    "crew": {
+     "value": 4,
+     "basis": "published",
+     "source": "wiki-gateway",
+     "note": "As planned."
+    },
+    "power_w": {
+     "value": 60000,
+     "basis": "published",
+     "source": "wiki-ppe",
+     "note": "The power module."
+    },
+    "design_years": {
+     "value": 15,
+     "basis": "published",
+     "source": "wiki-gateway",
+     "note": "As planned."
+    }
+   },
+   "links": [
+    "northrop-grumman",
+    "thales-alenia",
+    "esa",
+    "jaxa",
+    "csa",
+    "uae-space-agency",
+    "artemis",
+    "moon-base",
+    "italian-habitat"
+   ],
+   "more": [
+    {
+     "label": "HALO: pressurised volume",
+     "value": 41.1,
+     "unit": "m³",
+     "basis": "published",
+     "source": "wiki-halo"
+    },
+    {
+     "label": "HALO: length",
+     "value": 6.1,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-halo"
+    },
+    {
+     "label": "HALO: diameter",
+     "value": 3,
+     "unit": "m",
+     "basis": "published",
+     "source": "wiki-halo"
+    },
+    {
+     "label": "Power module: mass at launch",
+     "value": 5000,
+     "unit": "kg",
+     "basis": "published",
+     "source": "wiki-ppe",
+     "note": "About half of it propellant."
+    },
+    {
+     "label": "Planned orbit: lowest height, over the north pole",
+     "value": 1500,
+     "unit": "km",
+     "basis": "published",
+     "source": "wiki-gateway",
+     "note": "The same page also gives 3,000 km in its table.",
+     "low": 1500,
+     "high": 3000
+    },
+    {
+     "label": "Planned orbit: greatest height, over the south pole",
+     "value": 70000,
+     "unit": "km",
+     "basis": "published",
+     "source": "wiki-gateway"
+    }
+   ]
+  },
+  {
+   "id": "italian-habitat",
+   "kind": "station",
+   "tier": "A",
+   "name": "Multi-Purpose Habitation module",
+   "owner": "asi",
+   "country": "IT",
+   "status": "development",
+   "summary": "An Italian pressurised module on wheels in which astronauts are to live on the surface of the Moon. It is the first home ordered for NASA's Moon Base.",
+   "now": "In preliminary design at Thales Alenia Space. NASA and the Italian Space Agency signed the agreement on 8 December 2026: Italy builds it, NASA launches and lands it, and Italy receives two astronaut flights. A launch in 2033 was proposed.",
+   "confirmed": "2026-12",
+   "orbit": {
+    "text": "To stand on the surface of the Moon."
+   },
+   "sources": [
+    "nasa-italian-habitat",
+    "european-spaceflight-mph"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 15000,
+     "basis": "published",
+     "source": "european-spaceflight-mph",
+     "note": "About."
+    },
+    "pressurised_m3": {
+     "value": null,
+     "basis": "not_published",
+     "note": "A plain cylinder of its outer size would hold about 42 cubic metres; the real volume is less and is not stated."
+    },
+    "crew": {
+     "value": 2,
+     "basis": "published",
+     "source": "european-spaceflight-mph",
+     "note": "More people for a short time in an emergency."
+    },
+    "power_w": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "length_m": {
+     "value": 6,
+     "basis": "published",
+     "source": "european-spaceflight-mph"
+    },
+    "diameter_m": {
+     "value": 3,
+     "basis": "published",
+     "source": "european-spaceflight-mph",
+     "note": "Width."
+    },
+    "design_years": {
+     "value": 10,
+     "basis": "published",
+     "source": "european-spaceflight-mph",
+     "note": "About."
+    }
+   },
+   "links": [
+    "nasa",
+    "thales-alenia",
+    "moon-base",
+    "artemis"
+   ],
+   "more": [
+    {
+     "label": "Longest stay of a crew",
+     "value": 30,
+     "unit": "days",
+     "basis": "published",
+     "source": "nasa-italian-habitat"
+    }
+   ]
+  },
+  {
+   "id": "orbital-reef",
+   "kind": "station",
+   "tier": "B",
+   "name": "Orbital Reef",
+   "country": "US",
+   "status": "cancelled",
+   "summary": "A large private station planned by Blue Origin and Sierra Space since 2021.",
+   "now": "Blue Origin announced in November 2026 that it was ending its part, to put its people and money into work on the Moon. No module was launched.",
+   "confirmed": "2026-12",
+   "orbit": {
+    "text": "Never launched; planned for low Earth orbit."
+   },
+   "sources": [
+    "wiki-orbital-reef"
+   ],
+   "figures": {
+    "pressurised_m3": {
+     "value": 830,
+     "basis": "published",
+     "source": "wiki-orbital-reef",
+     "note": "As planned."
+    },
+    "crew": {
+     "value": 10,
+     "basis": "published",
+     "source": "wiki-orbital-reef",
+     "note": "As planned; six at the start.",
+     "low": 6,
+     "high": 10
+    }
+   },
+   "facts": {
+    "partners": "Blue Origin, Sierra Space, Boeing and others"
+   },
+   "links": [
+    "blue-origin",
+    "sierra-space",
+    "boeing",
+    "commercial-stations"
+   ]
+  },
+  {
+   "id": "ros",
+   "kind": "station",
+   "tier": "B",
+   "name": "Russian Orbital Station (ROS)",
+   "owner": "roscosmos",
+   "country": "RU",
+   "status": "planned",
+   "summary": "The station with which Russia means to follow the International Space Station.",
+   "now": "Since December 2025 the plan is to assemble its first modules at the International Space Station and separate them later. The full plan was shown on 8 April 2026: the first new module late in 2028, the power module in 2029, completion by 2035.",
+   "confirmed": "2026-12",
+   "orbit": {
+    "body": "earth",
+    "periapsis_km": 400,
+    "apoapsis_km": 400,
+    "inclination_deg": 51.6,
+    "period_h": 1.543,
+    "basis": "published",
+    "source": "wiki-ros",
+    "note": "Planned; the period is worked out from the height, which the page gives for an earlier plan."
+   },
+   "sources": [
+    "wiki-ros"
+   ],
+   "figures": {
+    "crew": {
+     "value": 3,
+     "basis": "published",
+     "source": "wiki-ros",
+     "note": "Three or more."
+    }
+   },
+   "links": [
+    "iss",
+    "energia",
+    "soyuz-2-1b",
+    "proton-m",
+    "angara-a5"
+   ]
+  },
+  {
+   "id": "bharatiya-antariksh-station",
+   "kind": "station",
+   "tier": "B",
+   "name": "Bharatiya Antariksh Station",
+   "owner": "isro",
+   "country": "IN",
+   "status": "planned",
+   "summary": "India's own space station, planned with five modules.",
+   "now": "The first module was approved on 18 September 2024 and is planned for launch in 2028 on an LVM3 rocket. The station is to be complete in 2035.",
+   "confirmed": "2026-12",
+   "orbit": {
+    "body": "earth",
+    "periapsis_km": 400,
+    "apoapsis_km": 450,
+    "inclination_deg": 51.5,
+    "period_h": 1.551,
+    "basis": "published",
+    "source": "wiki-bas",
+    "note": "Planned: a circle at a height between 400 and 450 km; the period is worked out for 425 km."
+   },
+   "sources": [
+    "wiki-bas"
+   ],
+   "figures": {
+    "mass_kg": {
+     "value": 52000,
+     "basis": "published",
+     "source": "wiki-bas",
+     "note": "About; the same page also gives 54 tonnes.",
+     "low": 52000,
+     "high": 54000
+    },
+    "pressurised_m3": {
+     "value": 265,
+     "basis": "published",
+     "source": "wiki-bas",
+     "note": "About."
+    },
+    "habitable_m3": {
+     "value": 105,
+     "basis": "published",
+     "source": "wiki-bas",
+     "note": "About."
+    },
+    "crew": {
+     "value": 4,
+     "basis": "published",
+     "source": "wiki-bas",
+     "note": "Three to four; six for short times.",
+     "low": 3,
+     "high": 6
+    },
+    "length_m": {
+     "value": 27,
+     "basis": "published",
+     "source": "wiki-bas",
+     "note": "By 20 m."
+    }
+   },
+   "links": [
+    "lvm3",
+    "gaganyaan",
+    "gaganyaan-programme"
+   ]
+  },
+  {
+   "id": "haven-2",
+   "kind": "station",
+   "tier": "B",
+   "name": "Haven-2",
+   "owner": "vast",
+   "country": "US",
+   "status": "planned",
+   "summary": "The larger station that Vast plans after Haven-1, as a successor to the International Space Station.",
+   "now": "Planned. The first module is to be 16 m long, with two docking ports, and to fly on Falcon Heavy in 2028; three more are to follow by 2030 and a wide core module later on Starship.",
+   "confirmed": "2026-12",
+   "orbit": {
+    "text": "Low Earth orbit, planned."
+   },
+   "sources": [
+    "wiki-vast"
+   ],
+   "figures": {
+    "length_m": {
+     "value": 16,
+     "basis": "published",
+     "source": "wiki-vast",
+     "note": "The first module."
+    }
+   },
+   "links": [
+    "haven-1",
+    "falcon-heavy",
+    "starship-v3",
+    "commercial-stations"
+   ]
+  }
+ ]
+}

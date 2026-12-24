@@ -35,6 +35,7 @@ interface Game {
   making: Making | null;
   placing: Placing | null;
   flight: { show: FlightShow; test: Test } | null;
+  trip: { name: string; depart: number; arrive: number } | null; // a journey shown on its own time
   testId: string | null;
   missionId: string | null;
   workshop: string | null;
@@ -44,6 +45,7 @@ interface Game {
   compareSites: string[];
   launch: { siteId?: string; version?: string; hangar?: string; cargo?: string } | null;
   clock: { playing: boolean; rate: number };
+  night: boolean; // on Earth
   clouds: { day: string; exact: boolean } | null;
   toasts: Toast[];
   set: (s: Partial<Game>) => void;
@@ -54,8 +56,8 @@ interface Game {
 let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
-  engine: null, status: null, mode: "explore", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, missionId: null,
-  workshop: null, works: null, settings: null, photo: false, compareSites: [], launch: null, clock: { playing: true, rate: 1 }, clouds: null, toasts: [],
+  engine: null, status: null, mode: "explore", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, trip: null, testId: null, missionId: null,
+  workshop: null, works: null, settings: null, photo: false, compareSites: [], launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {
     const id = next++;

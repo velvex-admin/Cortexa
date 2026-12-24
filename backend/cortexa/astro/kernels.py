@@ -35,71 +35,11 @@ def install(datasets: Path, *, optional: bool = True, report: Report = lambda *_
             report(base + f * share, title)
 
         target = out / e["file"]
-        if e.get("excerpt"):
-            sha = _excerpt(e, target, step)
-        else:
-            sha = downloads.fetch(e["url"], target, expected=e.get("sha256"), progress=step)
+        sha = downloads.fetch(e["url"], target, expected=e["sha256"], progress=step)
         catalogue.note_installed(datasets, e["id"], file=e["file"], sha256=sha, bytes=target.stat().st_size,
                                  retrieved_at=now_iso())
         done += share
         report(done, e["title"])
-
-
-def _excerpt(e: dict[str, Any], target: Path, step: Callable[[float], None]) -> str:
-    """Cut a span of years for named bodies out of a large kernel, fetching only that part."""
-    from jplephem.daf import DAF
-    from jplephem.excerpter import write_excerpt
-    from jplephem.spk import SPK
-
-    recipe, got = e["excerpt"], 0
-
-    def count(n: int) -> None:
-        nonlocal got
-        got += n
-        step(min(0.99, got / e["bytes"]))
-
-    part = target.with_name(target.name + ".part")
-    with downloads.RangeFile(e["url"], progress=count) as remote:
-        spk = SPK(DAF(remote))
-        bodies = set(recipe["bodies"])
-        keep = [s for s, seg in zip(spk.daf.summaries(), spk.segments, strict=True) if seg.target in bodies]
-        with part.open("w+b") as f:
-            write_excerpt(spk, f, recipe["start_jd"], recipe["end_jd"], keep)
-            # CSPICE reads whole 1024-byte records; the excerpt tool leaves the last one short
-            f.seek(0, 2)
-            f.write(b"\0" * (-f.tell() % 1024))
-        _true_coverage(part)
-    part.replace(target)
-    return downloads.sha256(target)
-
-
-def _true_coverage(file: Path) -> None:
-    """Make every segment claim only the dates its own numbers cover.
-
-    The excerpt tool stamps the requested span on all segments, even one that really ends in 2022. The NASA
-    library then reads past its end and returns nonsense for Pluto and Saturn's moons (found 23 December 2026).
-    """
-    import struct
-
-    with file.open("r+b") as f:
-        head = f.read(1024)
-        nd, ni = struct.unpack("<ii", head[8:16])
-        step, record = nd + (ni + 1) // 2, struct.unpack("<i", head[76:80])[0]
-        while record:
-            base = (record - 1) * 1024
-            f.seek(base)
-            following, _, count = struct.unpack("<ddd", f.read(24))
-            for i in range(int(count)):
-                at = base + 24 + i * step * 8
-                f.seek(at)
-                raw = f.read(step * 8)
-                start, end = struct.unpack("<dd", raw[:16])
-                last = struct.unpack(f"<{ni}i", raw[nd * 8:nd * 8 + ni * 4])[-1]
-                f.seek((last - 4) * 8)
-                first, each, _, n = struct.unpack("<dddd", f.read(32))
-                f.seek(at)
-                f.write(struct.pack("<dd", max(start, first), min(end, first + each * n)))
-            record = int(following)
 
 
 def present(datasets: Path) -> list[Path]:
@@ -110,7 +50,36 @@ def missing_core(datasets: Path) -> list[str]:
     return [e["file"] for e in wanted(optional=False) if not (folder(datasets) / e["file"]).exists()]
 
 
+# What was found on the last look at each file: size, time of change, fingerprint. Reading 150 MB takes a moment, so a file
+# is read again only when the disk says that it has changed.
+_seen: dict[Path, tuple[int, int, str]] = {}
+
+
+def fingerprint(file: Path) -> str:
+    """Of the bytes that are on the disk now, not of what was once written there."""
+    s = file.stat()
+    if (known := _seen.get(file)) and known[:2] == (s.st_size, s.st_mtime_ns):
+        return known[2]
+    sha = downloads.sha256(file)
+    _seen[file] = (s.st_size, s.st_mtime_ns, sha)
+    return sha
+
+
+def touched(datasets: Path) -> bool:
+    """Has any file changed since it was last read?"""
+    return any((_seen.get(p) or (0, 0))[:2] != (p.stat().st_size, p.stat().st_mtime_ns) for p in present(datasets))
+
+
+def set_damaged_aside(datasets: Path) -> list[str]:
+    """Files whose content is not what the catalogue demands are renamed, never used and never deleted."""
+    out = []
+    for e in wanted():
+        p = folder(datasets) / e["file"]
+        if p.exists() and fingerprint(p) != e["sha256"]:
+            p.replace(p.with_name(p.name + ".broken"))
+            out.append(e["title"])
+    return out
+
+
 def manifest_hash(datasets: Path) -> str:
-    known = catalogue.installed(datasets)
-    return digest([[e["file"], known.get(e["id"], {}).get("sha256", "unrecorded")] for e in wanted()
-                   if (folder(datasets) / e["file"]).exists()])
+    return digest([[p.name, fingerprint(p)] for p in present(datasets)])

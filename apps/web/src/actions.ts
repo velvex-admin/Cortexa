@@ -1,9 +1,9 @@
-/** The verbs of the game. Components call these; they talk to the server and to the engine. */
+/** What the owner can do. Components call these; they talk to the server and to the engine. */
 
 import type { FlightFile, FlightShow } from "@cortexa/engine";
 import { AIRS } from "@cortexa/engine";
 import { QueryClient } from "@tanstack/react-query";
-import { type AppState, type Eclipse, type HangarItem, type Holdings, type Job, type NamedPlace, type Properties, type SiteRow, type StructureRow, type Test, get, patch, post, query, remove, shape } from "./api";
+import { type AppState, type HangarItem, type Holdings, type Job, type NamedPlace, type Properties, type SiteRow, type StructureRow, type Test, get, patch, post, query, remove, shape } from "./api";
 import { type Making, game } from "./store";
 import type { WorldInfo } from "./worlds";
 
@@ -28,26 +28,31 @@ export const refresh = (...keys: string[]): Promise<unknown> => Promise.all(keys
 
 // -- travelling ------------------------------------------------------------------------------------------
 
+/** Seen from the Sun's surroundings: how the three worlds are held. Only for journeys and for those who ask for the Sun. */
+const FROM_AFAR = { range: 8.6e11 };
+
 export function travel(id: string): void {
   const { engine, set } = game();
   const w = world(id);
   if (!engine || !w) return;
   leaveFlight();
   set({ selection: { type: "world", id } });
-  if (id === "sun") void engine.view.go({ body: "sun", ...engine.against("sun", 289, -50), range: 8.6e11 });
+  if (id === "sun") void engine.view.go({ body: "sun", ...engine.against("sun", 289, -50), ...FROM_AFAR });
+  else if (id === "earth") void engine.view.go({ body: "earth", ...HOME, range: w.radii[0] * 2.9 }); // always daylight here
   else {
     // arrive over the sunlit side
     const s = engine.sunlit(id);
-    void engine.view.go({ body: id, lat: clampLat(s.lat + 12), lon: s.lon - 28, range: w.radii[0] * (id === "saturn" ? 5.2 : 2.9) });
+    void engine.view.go({ body: id, lat: clampLat(s.lat + 12), lon: s.lon - 28, range: w.radii[0] * 2.9 });
   }
 }
 const clampLat = (v: number): number => Math.max(-70, Math.min(70, v));
+export const HOME = { lat: 27, lon: -62 };
 
 export function home(): void {
   const { engine, set } = game();
   leaveFlight();
   set({ selection: null });
-  if (engine) void engine.view.go({ body: "sun", ...engine.against("sun", 289, -50), range: 8.6e11 });
+  if (engine) void engine.view.go({ body: "earth", ...HOME, range: 1.9e7, heading: 0, tilt: 0 });
 }
 
 export function visit(body: string, lat: number, lon: number, range: number, tilt = 55): void {
@@ -62,35 +67,8 @@ export function goSite(id: string, range = 700): void {
   leaveFlight();
   void game().engine?.view.go({ body: s.body, lat: s.latitude, lon: s.longitude, range, tilt: 62 }).then((ok) => ok && setTimeout(() => {
     const { status, say } = game();
-    if (status && status.body === s.body && status.range < 5e4 && status.sunHeight < -3) say(`It is night at ${s.name}.`, "plain", { label: "Bring the morning", run: () => void morning() });
+    if (status && status.body === s.body && s.body !== "earth" && status.range < 5e4 && status.sunHeight < -1) say(`It is night at ${s.name}.`, "plain", { label: "Set its clock to noon", run: () => void setHour(12) });
   }, 400));
-}
-
-/** The first visit to a base: arrive in the warm light two hours before its next sunset. */
-export async function visitInDaylight(id: string, range: number): Promise<void> {
-  const s = sites().find((x) => x.id === id);
-  const { engine } = game();
-  if (!s || !engine) return;
-  if (engine.sunFrom(s.body, s.latitude, s.longitude).height < 12) {
-    const r = await get<{ et: number }>(`/sunrise?${query({ body: s.body, lat: s.latitude, lon: s.longitude, et: engine.clock.now, setting: true })}`).catch(() => null);
-    if (r) {
-      setTime(r.et - 2 * 3600);
-      setClock(1, true);
-    }
-  }
-  goSite(id, range);
-}
-
-/** Go to the next time the Sun stands well up here. */
-export async function morning(): Promise<void> {
-  const { engine } = game();
-  if (!engine) return;
-  const t = engine.view.target();
-  const r = await attempt(() => get<{ et: number }>(`/sunrise?${query({ body: t.body, lat: t.lat, lon: t.lon, et: engine.clock.now })}`));
-  if (!r) return;
-  const day = Math.abs(world(t.body)?.day ?? 86400);
-  setTime(r.et + Math.min(day * 0.11, 20 * 86400));
-  setClock(1, true);
 }
 
 export async function goPlace(id: number): Promise<void> {
@@ -261,7 +239,7 @@ export async function runTest(path: string, body: unknown): Promise<string | nul
   return (await attempt(async () => {
     const { job_id } = await post<{ job_id: string }>(path, body);
     const j = await finished(job_id);
-    await refresh("tests", "missions", "mission", "chronicle", "holdings", "fleet", "frontier");
+    await refresh("tests", "missions", "mission", "chronicle", "holdings", "fleet");
     if (!j.experiment_id) throw new Error(j.message ?? "It did not finish.");
     game().set({ testId: j.experiment_id });
     return j.experiment_id;
@@ -274,7 +252,7 @@ export async function playFlight(id: string): Promise<void> {
   await attempt(async () => {
     const t = await get<Test>(`/tests/${id}`);
     const file = t.files["flight.json"];
-    if (!file) throw new Error("There is no flight to show; the attempt ended before liftoff.");
+    if (!file) throw new Error("There is no flight to show: the attempt ended before lift-off.");
     const f = await get<FlightFile & { impossible?: string }>(`/files/${file}`);
     if (!f.path_fixed) throw new Error(f.impossible ?? "It never left the ground.");
     const version = t.lock.vehicle.version_id as string;
@@ -284,35 +262,39 @@ export async function playFlight(id: string): Promise<void> {
       stages: (v.properties.facts.stages ?? []).map((s) => ({ top: s.separates_at_m ?? 0, boosters: s.drops ? (s.each ?? 0) : 0, ring: s.ring_m ?? 0, wide: s.wide_m ?? 0 })),
       core: v.properties.facts.core_m, noseFrom: v.properties.facts.nose_from_m,
     };
-    set({ flight: { show, test: t }, selection: null, open: false });
-    engine.clock.set(show.liftoff - 9);
+    set({ flight: { show, test: t }, trip: null, selection: null, open: false });
+    engine.setJourneys([]);
+    engine.clock.leave(show.liftoff - 9);
     setClock(1, true);
     await engine.showFlight(show);
     if (AIRS[show.body] === undefined) say("There is no air here: no smoke, no sound, just dust.");
   });
 }
 
+/** End what is being shown on its own time, a flight or a journey; the world stands again as it stood. */
 export function leaveFlight(): void {
-  const { engine, flight, set } = game();
-  if (!flight) return;
-  void engine?.showFlight(null);
+  const { engine, flight, trip, set } = game();
+  if (!flight && !trip) return;
+  if (flight) void engine?.showFlight(null);
+  engine?.setJourneys([]);
+  engine?.clock.back();
   setClock(1, true);
-  set({ flight: null });
+  set({ flight: null, trip: null });
 }
 
 export async function showJourney(t: Test): Promise<void> {
-  const { engine, say } = game();
+  const { engine } = game();
   const file = t.files["journey.json"];
   if (!engine || !file) return;
   const j = await attempt(() => get<{ centre: string; depart_et: number; arrive_et: number; path: [number, number, number][]; origin: string }>(`/files/${file}`));
   if (!j) return;
   leaveFlight();
   engine.setJourneys([{ id: t.id, name: t.lock.vehicle?.name ?? "Ship", centre: j.centre, depart: j.depart_et, arrive: j.arrive_et, path: j.path }]);
-  engine.clock.set(j.depart_et);
+  engine.clock.leave(j.depart_et);
+  game().set({ trip: { name: t.title, depart: j.depart_et, arrive: j.arrive_et }, open: false, selection: null });
   const far = Math.max(...j.path.map((p) => Math.hypot(...p)));
-  setClock(Math.max(3600, (j.arrive_et - j.depart_et) / 45), true);
+  setClock(Math.max(600, (j.arrive_et - j.depart_et) / 45), true);
   void engine.view.go({ body: j.centre, lat: 48, range: far * 2.7 });
-  say(`Leaving ${new Date(t.metrics.depart_utc).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Time is running fast so you can watch the trip.`, "plain", { label: "Stop showing it", run: () => engine.setJourneys([]) });
 }
 
 // -- time -----------------------------------------------------------------------------------------------------------------
@@ -324,49 +306,42 @@ export function setClock(rate: number, playing: boolean): void {
   set({ clock: { rate, playing } });
 }
 
-export function setTime(et: number): void {
+/** Move within the flight or journey that is being shown. */
+export function seek(et: number): void {
   const { engine } = game();
-  engine?.clock.set(et);
-  engine?.wake(20);
+  if (!engine?.clock.free) return;
+  engine.clock.leave(et);
+  engine.wake(20);
 }
 
-export async function sun(setting: boolean): Promise<void> {
-  const { engine, say } = game();
-  if (!engine) return;
-  const t = engine.view.target();
-  const r = await attempt(() => get<{ et: number; utc: string }>(`/sunrise?${query({ body: t.body, lat: t.lat, lon: t.lon, et: engine.clock.now, setting })}`));
-  if (!r) return;
-  setClock(60, true);
-  setTime(r.et - (setting ? 1500 : 900));
-  say(setting ? "Sunset is on its way." : "Sunrise is on its way.");
+/** The button for Earth, where it is otherwise always broad daylight. */
+export function setNight(on: boolean): void {
+  const { engine, set } = game();
+  if (engine) engine.night = on;
+  set({ night: on });
 }
 
-/** Stand in the Moon's shadow a minute before the Sun goes out, looking up. */
-export function watchEclipse(e: Eclipse): void {
-  const { engine, say } = game();
-  if (!engine) return;
-  leaveFlight();
-  if (e.latitude === undefined || e.longitude === undefined) {
-    setTime(e.et - 1800);
-    setClock(60, true);
-    const s = engine.sunlit("earth");
-    void engine.view.go({ body: "earth", lat: s.lat, lon: s.lon, range: 1.5e7 });
-    say("This one is only partial. Watch the Moon's shadow brush past the Earth.");
-    return;
+let wished: number | null = null;
+let turning = false;
+
+/** On the Moon and on Mars: make it this hour, in local solar time, at the place in the middle of the view. The date stays. */
+export async function setHour(hour: number): Promise<void> {
+  wished = hour;
+  if (turning) return; // the hour wished last is the one that counts
+  turning = true;
+  while (wished !== null) {
+    const { engine } = game();
+    const h: number = wished;
+    wished = null;
+    if (!engine || engine.clock.free) break;
+    const t = engine.view.target();
+    if (engine.clock.of(t.body) !== engine.clock.world) break;
+    const r = await attempt(() => get<{ elapsed: number; et: number }>(`/clock?${query({ body: t.body, lon: t.lon, hour: h })}`));
+    if (!r) break;
+    engine.clock.turn(r.elapsed);
+    engine.wake(20);
   }
-  const { latitude: lat, longitude: lon } = e;
-  setTime(e.et - 150);
-  setClock(1, true);
-  void engine.view.go({ body: "earth", lat, lon, range: 300, tilt: 70 }).then((ok) => {
-    if (!ok) return;
-    setTime(e.et - 140);
-    engine.view.gravity = world("earth")?.surface_gravity ?? 9.81;
-    engine.view.startWalk(lat, lon);
-    game().set({ open: false, selection: null });
-    const s = engine.sunFrom("earth", lat, lon);
-    if (engine.view.walk) Object.assign(engine.view.walk, { heading: s.heading, pitch: Math.min(80, s.height - 6) });
-    say(e.kind === "total" ? "Look up. In a little over two minutes the Moon covers the Sun." : "Look up. The Moon will leave a ring of the Sun showing.");
-  });
+  turning = false;
 }
 
 export async function saveState(): Promise<void> {

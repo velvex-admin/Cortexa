@@ -16,8 +16,6 @@ uniform float uSunAngle;      // angular radius of the Sun
 uniform vec4 uBlock[4];       // other worlds that may cast a shadow: centre and radius
 uniform int uBlocks;
 uniform vec3 uBlockTint;      // light bent through Earth's air onto an eclipsed Moon
-uniform sampler2D uRing;
-uniform vec4 uRingSpan;       // inner, outer radius, on/off, strength
 
 vec3 eclipse(vec3 p){
   float open = 1.0;
@@ -32,17 +30,6 @@ vec3 eclipse(vec3 p){
     open *= 1.0 - hidden * min(1.0, (moon * moon) / (uSunAngle * uSunAngle));
   }
   return mix(uBlockTint, vec3(1.0), open);
-}
-
-float ringShadow(vec3 p){
-  if (uRingSpan.z < 0.5 || abs(uSun.z) < 1e-4) return 1.0;
-  float t = -p.z / uSun.z;
-  if (t < 0.0) return 1.0;
-  float r = length(p.xy + uSun.xy * t);
-  if (r < uRingSpan.x || r > uRingSpan.y) return 1.0;
-  float a = texture(uRing, vec2((r - uRingSpan.x) / (uRingSpan.y - uRingSpan.x), 0.5)).r;
-  float slant = clamp(1.0 / max(0.12, abs(uSun.z)), 1.0, 4.0);
-  return pow(max(1e-3, 1.0 - a), slant) * 0.9 + 0.1 * (1.0 - a);
 }
 `;
 
@@ -105,15 +92,14 @@ uniform sampler2D uNight; uniform vec4 uNightAt; uniform float uHasNight;
 uniform sampler2D uClouds; uniform float uHasClouds; uniform vec4 uBox; // west, north, wide, tall
 uniform sampler2D uNoise; uniform vec3 uEast; uniform vec3 uNorth; uniform float uDetail;
 uniform vec3 uAloft;           // straight up at the anchor
-uniform highp sampler2DArray uSoil; uniform vec4 uSoilMean[7]; uniform float uHasSoil; uniform vec4 uFace; // the drawn face of a world without measured heights: ridges, craters, unevenness, relief read from the picture
-uniform vec3 uDark; uniform vec3 uPale; uniform vec3 uTinge; // colours of dark and bright ground on a world mapped in black and white; from and to which brightness; how much
+uniform highp sampler2DArray uSoil; uniform vec4 uSoilMean[7]; uniform float uHasSoil; uniform vec4 uFace; // the drawn face of a world without measured heights: nothing, craters, unevenness, relief read from the picture
 uniform vec2 uGrain; // metres one screen pixel covers at one metre, radius in metres
 uniform float uPix; // metres per pixel of the sharpest picture there is here
 uniform float uFine; // 1: the picture is an aerial photograph sharp enough to stand on its own
 uniform float uSoilSize; uniform float uThrift; // 1: as few readings as possible
 uniform vec3 uYards[10]; uniform vec4 uRoads[10]; uniform vec3 uWorks; // how many yards and roads, and 1 asphalt / 2 tracks / 3 packed snow
 uniform vec3 uSoilWay;        // relief, own colour, 1 where snow is to be expected
-uniform float uKind;          // 0 bare, 1 with air, 2 cloud tops, 3 ice
+uniform float uKind;          // 0 bare, 1 with air
 uniform vec3 uTau;            // how strongly the air reddens low sunlight
 uniform vec3 uSkyLight;
 uniform float uGain;
@@ -123,7 +109,6 @@ uniform float uGlim;           // starlight, so that a night on the ground is no
 uniform vec4 uFire;           // a burning engine: where, from the anchor, and how bright
 uniform vec4 uPart;           // refining: share of sunlight and of skylight in this pass, and 1 when the shadow is that of one patch of sky
 uniform vec3 uPatch;          // towards that patch
-uniform vec4 uVeil;           // colour of a closed cloud deck, and how closed it is
 
 float bright(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 /** Which way a scan leans, its brightness and its warmth, both relative to its own mean: all in one reading. */
@@ -161,19 +146,6 @@ vec3 pit(vec2 q, float size, float many){
 }
 #ifdef FACED // only worlds without measured heights pay for what is drawn on them
 float toss(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-/** One family of cracks with raised double rims, as on Europa: circles cut into the globe by parallel planes. Slope in xyz, stain in w. */
-vec4 rims(vec3 d, vec3 e, float size, float seed, float many, float sway){
-  // whole numbers and small remainders are kept apart: far from the globe's middle a single number is too coarse
-  float far = dot(uCentre, d) / size, whole = floor(far), at = dot(uCentre + vAt, e) / size;
-  float s = far - whole + dot(vAt, d) / size + 0.45 * sin(at * 0.21 + seed * 7.0) + 0.16 * sin(dot(uCentre + vAt, e.yzx) / size * 0.83 + seed * 3.0) + sway;
-  float near = floor(s + 0.5), id = whole + near, h = toss(vec2(id, seed));
-  if (h > many) return vec4(0.0);
-  float h2 = toss(vec2(id + 17.0, seed)), along = at * (0.06 + 0.12 * h2) + h2 * 40.0;
-  float part = ramp(0.30, 0.42, toss(vec2(floor(along), id))) * ramp(0.0, 0.12, fract(along)) * ramp(1.0, 0.88, fract(along)); // they begin and end
-  float x = s - near - (h2 - 0.5) * 0.5, wide = 0.018 + 0.05 * h2 * h2, u = (abs(x) - wide) / (0.6 * wide);
-  float rise = -2.0 * u * exp(-u * u) * sign(x) * 0.85;
-  return vec4(d * rise, exp(-x * x / (5.0 * wide * wide)) * h2) * part;
-}
 /** Uneven ground: slope in xyz, light and dark in w. Laid on from three sides, so that it fits a ball without seams. */
 vec4 hills(vec3 n, float period, float lod){
   vec3 w = pow(abs(n), vec3(6.0)); w /= w.x + w.y + w.z;
@@ -209,8 +181,6 @@ void main(){
   vec3 color = texture(uColor, uColorAt.xy + vGrid * uColorAt.zw).rgb;
   vec2 sAt = uSlopeAt.xy + vGrid * uSlopeAt.zw;
   vec2 slope = uHasSlope > 0.5 ? texture(uSlope, sAt).rg : vec2(0.0);
-  color = mix(color, uVeil.rgb, uVeil.a);
-  slope *= 1.0 - uVeil.a;
   float water = uHasWater > 0.5 ? texture(uWater, sAt).r : 0.0;
   if (water > 0.0 && water < 0.99) { // "perhaps": where the survey is unsure, the colour of the picture decides
     float blue = ramp(0.55, 0.8, color.b / (color.g + 4e-4)) * ramp(1.1, 1.6, color.b / (color.r + 4e-4));
@@ -227,43 +197,29 @@ void main(){
     vec2 d = vec2(bright(texture(uColor, at + vec2(way.x, 0.0)).rgb), bright(texture(uColor, at + vec2(0.0, way.y)).rgb)) - m;
     slope += clamp(d * sign(way) * vec2(1.0, -1.0) / max(m, 0.02) * uFace.w, -0.5, 0.5) * ramp(uPix * 6.0, uPix * 2.0, foot);
   }
-  if (uFace.x + uFace.y > 0.0 && foot < uPix * 0.9) {
+  if (uFace.y > 0.0 && foot < uPix * 0.9) {
     // Between the sharpest map and the ground at one's feet nothing is photographed: drawn in the manner of this world (illustrative)
     vec3 ball = normalize(uCentre + vAt); float lat = asin(clamp(ball.z, -1.0, 1.0)), lon = atan(ball.y, ball.x), size = uPix * 22.0;
-    vec3 rise = vec3(0.0), sway = vec3(0.0); vec2 sunk = vec2(0.0);
-    if (uFace.x > 0.0) sway = vec3(hills(ball, uPix * 60.0, max(0.0, log2(foot * 4.3 / uPix))).w, hills(ball, uPix * 9.6, max(0.0, log2(foot * 27.0 / uPix))).w, hills(ball, uPix * 1.54, max(0.0, log2(foot * 166.0 / uPix))).w);
+    vec3 rise = vec3(0.0); vec2 sunk = vec2(0.0);
     for (int i = 0; i < 4; i++) { // the general unevenness
       if (uFace.z <= 0.0 || (uThrift > 0.5 && i > 1)) break;
       float period = uPix * 60.0 * pow(0.16, float(i)), lod = log2(foot * 256.0 / period);
       if (lod > 5.0) break;
       vec4 h = hills(ball, period, max(lod, 0.0)) * uFace.z * ramp(5.0, 2.5, lod) * ramp(uPix * 0.9, uPix * 0.35, foot);
-      rise += h.xyz * 2.4; tone += h.w * (uFace.x > 0.3 ? 0.8 : 0.5);
+      rise += h.xyz * 2.4; tone += h.w * 0.5;
     }
     for (int i = 0; i < 6; i++) {
-      float seen = ramp(uFace.x > 0.0 ? 22.0 : 14.0, uFace.x > 0.0 ? 60.0 : 40.0, size / foot) * ramp(uPix * 0.9, uPix * 0.35, foot); // too small to be drawn, or still in the map
+      float seen = ramp(14.0, 40.0, size / foot) * ramp(uPix * 0.9, uPix * 0.35, foot); // too small to be drawn, or still in the map
       if (seen <= 0.0) break;
       float k = float(i);
-      if (uFace.y > 0.0) {
-        vec3 c = holes(lat, lon, size, uFace.y, k * 13.0) + holes(lat + 0.5 * size / uGrain.y, lon + 0.37 * size / uGrain.y, size * 0.61, uFace.y, k * 13.0 + 5.0);
-        sunk += c.xy * seen; tone -= 0.09 * c.z * seen;
-      }
-      if (uFace.x > 0.0) {
-        float many = i < 2 ? uFace.x : uFace.x * 0.42; // the small ones are fewer, else they stand in rows
-        float bent = i < 2 ? sway.x * 1.1 : (i < 4 ? sway.y * 0.8 : sway.z * 0.8);
-        vec4 r = rims(vec3(0.267, 0.535, 0.802), vec3(0.873, -0.436, 0.0), size, k + 0.1, many, bent) + rims(vec3(-0.802, 0.267, 0.535), vec3(0.0, 0.894, -0.447), size / 1.17, k + 0.3, many, bent);
-        if (uThrift < 0.5 || i < 3) r += rims(vec3(0.535, -0.802, 0.267), vec3(0.447, 0.0, -0.894), size / 0.83, k + 0.5, many, bent) + rims(vec3(0.707, 0.707, 0.05), vec3(-0.707, 0.707, 0.1), size / 1.41, k + 0.7, many, bent);
-        rise += r.xyz * seen; tone -= 0.45 * r.w * seen;
-      }
+      vec3 c = holes(lat, lon, size, uFace.y, k * 13.0) + holes(lat + 0.5 * size / uGrain.y, lon + 0.37 * size / uGrain.y, size * 0.61, uFace.y, k * 13.0 + 5.0);
+      sunk += c.xy * seen; tone -= 0.09 * c.z * seen;
       size *= 0.31;
     }
     slope += sunk + vec2(dot(rise, east), dot(rise, north));
     tone = clamp(tone, -0.62, 0.6);
   }
-  if (uTinge.z > 0.0) { // what is darker is also browner: salts and dust on the ice
-    float here = 0.45 * step(2.5, uKind) * uDetail * ramp(80.0, 4.0, length(vRel) * 0.02), m = mix(bright(color), uTinge.y, here) * (1.0 + tone); // at one's feet it is ice first of all
-    vec3 c = mix(uDark, uPale, ramp(uTinge.x, uTinge.y, m));
-    color = mix(color * (1.0 + tone), m * c / bright(c), uTinge.z);
-  } else color *= 1.0 + tone;
+  color *= 1.0 + tone;
   #endif
 
   // close to the ground no photograph is sharp enough: a drawn grain takes over (illustrative)
@@ -280,7 +236,7 @@ void main(){
     #endif
     if (uHasSoil < 0.5) {
       color *= 1.0 + a.r * 0.8 * f1 + b.r * 0.75 * f2 + c.r * 0.5 * near;
-      slope += (a.gb * 0.9 * f1 + b.gb * 0.6 * f2 + c.gb * 0.3 * near) * (uKind < 0.5 || uKind > 2.5 ? 0.38 : 1.0);
+      slope += (a.gb * 0.9 * f1 + b.gb * 0.6 * f2 + c.gb * 0.3 * near) * (uKind < 0.5 ? 0.38 : 1.0);
     } else {
       // which ground this is, read from the picture's colour and from how steep it is
       float lum = bright(color), top = max(color.r, max(color.g, color.b)), low = min(color.r, min(color.g, color.b));
@@ -288,7 +244,7 @@ void main(){
       float steep = ramp(0.42, 0.85, length(firm) + (b.r + a.r * 0.5) * 0.25);
       float w0, w1, w2, w4;
       float patches = clamp(0.5 + b.r * 1.5 + c.r * 1.1, 0.0, 1.0);
-      if (uKind > 0.5 && uKind < 1.5 && uSoilWay.y > 0.3) { // a living world
+      if (uKind > 0.5 && uSoilWay.y > 0.3) { // a living world
         float green = ramp(0.02, 0.22, (color.g - max(color.r, color.b * 1.1)) / max(top, 1e-3) + (0.05 - lum) * 1.2);
         w4 = ramp(0.42, 0.62, lum) * ramp(0.72, 0.88, grey) * uSoilWay.z;
         w2 = ramp(0.16, 0.30, lum) * (1.0 - w4) * (1.0 - green);
@@ -317,7 +273,7 @@ void main(){
         vec2 side = abs(firm.x) > abs(firm.y) ? vec2(q.y, h) : vec2(q.x, h);
         lay(3, side, dFdx(side), dFdy(side), 1.0, mixer, own, lean, steep * close); lay(3, side, dFdx(side), dFdy(side), 0.13, 0.0, own, lean, steep * (1.0 - close) );
       }
-      float rocky = clamp(steep + (uKind > 0.5 && uKind < 1.5 ? w1 * 0.35 : patches * 0.5), 0.0, 1.0);
+      float rocky = clamp(steep + (uKind > 0.5 ? w1 * 0.35 : patches * 0.5), 0.0, 1.0);
       rocky = uThrift > 0.5 ? step(0.5, rocky) : ramp(0.3, 0.7, rocky);
       if (uThrift > 0.5 && close > 0.93) air = vec3(1.0);
       else { lay(5, q, qx, qy, 1.0, mixer, air, leanAir, 1.0 - rocky); lay(6, q, qx, qy, 1.0, mixer, air, leanAir, rocky); }
@@ -329,7 +285,7 @@ void main(){
       float shade = pow(max(bright(own), 0.02), 1.0 + 0.55 * ramp(8.0, 90.0, dist));
       vec3 mean = uSoilMean[0].rgb * w0 + uSoilMean[1].rgb * w1 + uSoilMean[2].rgb * w2 + uSoilMean[4].rgb * w4;
       mean = mix(mean, uSoilMean[3].rgb, steep);
-      if (uKind > 0.5 && uKind < 1.5 && uSoilWay.y > 0.3) { // bright ground in a warm land is sand, not snow: less glaring, and warmer
+      if (uKind > 0.5 && uSoilWay.y > 0.3) { // bright ground in a warm land is sand, not snow: less glaring, and warmer
         float sand = ramp(0.15, 0.30, lum) * (1.0 - uSoilWay.z) * near * (1.0 - uFine);
         vec3 dry = vec3(1.18, 1.0, 0.74) * (min(lum, 0.24) + max(0.0, lum - 0.24) * 0.42);
         color = mix(color, dry, sand * 0.72); lum = bright(color);
@@ -380,19 +336,18 @@ void main(){
   vec3 n = normalize(up - east * slope.x - north * slope.y);
   float mu0 = max(0.0, dot(n, uSun));
   float mu = max(0.02, dot(n, view));
-  vec3 open = eclipse(vP) * ringShadow(vP);
+  vec3 open = eclipse(vP);
   float shadow = 1.0;
   #ifdef USE_SHADOWMAP
     shadow = getShadowMask();
   #endif
   vec3 light;
-  float kind = uVeil.a > 0.5 ? 2.0 : uKind;
-  if (kind < 0.5 || kind > 2.5) {
+  if (uKind < 0.5) {
     // bare rock scatters light back evenly across the disc, unlike paper
     float ls = 2.0 * mu0 / (mu0 + mu);
     light = vec3(mix(ls * 0.62, mu0 * 1.25, 0.45)) * ramp(-0.012, 0.012, level) * shadow;
     light += 0.0035 + 0.011 * uDetail * ramp(-0.05, 0.05, level) * (0.6 + 0.4 * dot(n, up)); // what sunlit ground nearby sends back
-  } else if (kind < 1.5) {
+  } else {
     float s = max(level, 0.0);
     float air = 1.0 / (s + 0.15 * pow(max(0.02, 93.885 - degrees(acos(clamp(s, 0.0, 1.0)))), -1.253));
     vec3 direct = exp(-uTau * min(air, 38.0));
@@ -407,8 +362,6 @@ void main(){
     vec3 soft = uSkyLight * ramp(-0.16, 0.35, level) * (1.0 - 0.35 * cloud);
     light = direct * mu0 * (uPart.z > 0.5 ? 1.0 : shadow) * (1.0 - 0.72 * cloud) * 1.12 * uPart.x
           + soft * uPart.y * (uPart.z > 0.5 ? 2.0 * max(0.0, dot(n, uPatch)) * shadow : 0.72 + 0.28 * dot(n, up));
-  } else {
-    light = vec3(pow(mu0, 0.86) * pow(mu, 0.16) * 1.12);
   }
   light = light * open + uFill + uGlim * vec3(0.7, 0.85, 1.2) * (0.6 + 0.4 * dot(n, up));
   if (uFire.w > 0.0) { // a burning engine lights the ground around it
@@ -425,7 +378,7 @@ void main(){
     vec3 h = normalize(view + uSun);
     float f = 0.02 + 0.98 * pow(max(0.0, 1.0 - max(0.0, dot(wn, view))), 5.0);
     float rough = mix(0.34, 0.16, calm);
-    float spec = ggx(max(0.0, dot(wn, h)), rough) * f * max(0.0, level) * (uPart.z > 0.5 ? 1.0 : shadow) * uPart.x;
+    float spec = ggx(max(0.0, dot(wn, h)), rough) * f * max(0.0, level) * (uPart.z > 0.5 ? 1.0 : shadow) * uPart.x * mix(1.0, 0.16, ramp(2.0e5, 4.0e6, far)); // seen from space the waves scatter it widely
     outc += water * (spec * exp(-uTau * 2.0) * open * 1.7 + f * uSkyLight * 0.9 * ramp(-0.05, 0.3, level) * open);
   }
   if (uHasNight > 0.5) {
@@ -818,41 +771,6 @@ void main(){
 export const PLAIN_VERT = /* glsl */ `
 varying vec2 vAt;
 void main(){ vAt = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0) * 1.0e-6; }
-`;
-
-export const RING_VERT = /* glsl */ `
-#include <common>
-#include <logdepthbuf_pars_vertex>
-varying vec3 vP;
-void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  #include <logdepthbuf_vertex>
-  gl_Position *= 1.0e-6; // same picture, but products of huge distances stay within 32 bits
-}
-`;
-export const RING_FRAG = /* glsl */ `${RAMP}
-#include <common>
-#include <logdepthbuf_pars_fragment>
-varying vec3 vP; uniform sampler2D uRing; uniform vec4 uRingSpan; uniform vec3 uSun; uniform vec3 uEye; uniform float uA; uniform float uFlat;
-void main(){
-  #include <logdepthbuf_fragment>
-  float r = length(vP.xy);
-  float u = (r - uRingSpan.x) / (uRingSpan.y - uRingSpan.x);
-  if (u < 0.0 || u > 1.0) discard;
-  float a = texture(uRing, vec2(u, 0.5)).r;
-  // the planet's own shadow
-  vec3 s = vec3(uSun.xy, uSun.z * uFlat), p = vec3(vP.xy, vP.z * uFlat);
-  float b = dot(p, s) / dot(s, s);
-  float miss = length(p - s * b);
-  float shade = b < 0.0 ? ramp(uA * 0.985, uA * 1.012, miss) : 1.0;
-  vec3 v = normalize(uEye - vP);
-  bool same = v.z * uSun.z > 0.0;
-  float seen = 1.0 - pow(max(1e-3, 1.0 - a), clamp(0.6 / max(0.06, abs(v.z)), 0.7, 5.0));
-  vec3 tan_ = mix(vec3(0.70, 0.62, 0.50), vec3(1.0, 0.90, 0.74), ramp(0.1, 0.8, a));
-  float light = same ? 1.05 : 0.34 * (1.0 - a) + 0.05;
-  float fine = fwidth(u);
-  seen *= clamp(u / fine, 0.0, 1.0) * clamp((1.0 - u) / fine, 0.0, 1.0);
-  gl_FragColor = vec4(tan_ * light * shade + tan_ * 0.012, seen);
-}
 `;
 
 export const DOT_VERT = /* glsl */ `

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { Fleet } from "./fleet";
 import { len } from "./math";
 import { Pace, STEPS } from "./pace";
-import { tinged } from "./soils";
 
 const run = (p: Pace, ms: number, n: number): void => { for (let i = 0; i < n; i++) p.feed(ms); };
 
@@ -45,15 +44,5 @@ describe("things in orbit", () => {
     const a = Fleet.at(c, 1000 + 77).p;
     const b = Fleet.at(c, 1000 + 77 + 5800 * 12).p;
     expect(len([a[0] - b[0], a[1] - b[1], a[2] - b[2]])).toBeLessThan(1);
-  });
-});
-
-describe("worlds mapped in black and white", () => {
-  it("dark ground turns brown, bright ground stays pale", () => {
-    const dark = tinged("europa", [0.02, 0.02, 0.02]);
-    const pale = tinged("europa", [0.6, 0.6, 0.6]);
-    expect(dark[0] / dark[2]).toBeGreaterThan(1.3);
-    expect(pale[0] / pale[2]).toBeLessThan(1.1);
-    expect(tinged("mars", [0.3, 0.2, 0.1])).toEqual([0.3, 0.2, 0.1]);
   });
 });

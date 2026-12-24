@@ -123,37 +123,6 @@ export function Row({ name, children, label }: { name: string; children: ReactNo
   );
 }
 
-/** One measure against time, with a readout under the pointer. */
-export function Line({ title, unit, x, y, at, format, xLabel }: { title: string; unit: string; x: number[]; y: number[]; at?: number | null; format: (v: number) => string; xLabel: (v: number) => string }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const W = 300;
-  const H = 84;
-  const x1 = x.at(-1) || 1;
-  const low = Math.min(0, ...y);
-  const high = Math.max(...y) || 1;
-  const px = (v: number): number => (v / x1) * W;
-  const py = (v: number): number => H - 6 - ((v - low) / (high - low || 1)) * (H - 12);
-  const step = Math.max(1, Math.floor(x.length / 240));
-  const d = x.map((v, i) => (i % step === 0 || i === x.length - 1 ? `${i ? "L" : "M"}${px(v).toFixed(1)},${py(y[i]!).toFixed(1)}` : "")).join("");
-  const show = hover ?? at ?? null;
-  const i = show === null ? -1 : Math.max(0, x.findIndex((v) => v >= show));
-  return (
-    <figure className="line">
-      <figcaption>
-        <span>{title}</span>
-        <b>{i >= 0 ? `${format(y[i]!)} ${unit}` : `up to ${format(high)} ${unit}`}</b>
-        <small>{i >= 0 ? xLabel(x[i]!) : xLabel(x1)}</small>
-      </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title} during the flight, reaching ${format(high)} ${unit}`} preserveAspectRatio="none"
-        onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHover(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * x1); }} onPointerLeave={() => setHover(null)}>
-        <line x1={0} x2={W} y1={py(0)} y2={py(0)} className="base" />
-        <path d={d} className="curve" vectorEffect="non-scaling-stroke" />
-        {i >= 0 ? <line x1={px(x[i]!)} x2={px(x[i]!)} y1={0} y2={H} className="cross" vectorEffect="non-scaling-stroke" /> : null}
-      </svg>
-    </figure>
-  );
-}
-
 /** Closes a menu when the owner clicks elsewhere or presses Escape. */
 export function useAway(onAway: () => void): React.RefObject<HTMLDivElement | null> {
   const box = useRef<HTMLDivElement>(null);

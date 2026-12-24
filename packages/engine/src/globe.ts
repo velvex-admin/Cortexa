@@ -1,9 +1,9 @@
 /** One world's surface: a quadtree of tiles that refines where the camera looks (D-54). */
 
-import { FACES, TINGES, tinged } from "./soils";
+import { FACES } from "./soils";
 import * as THREE from "three";
 import { Shape, locate, normal, place } from "./geo";
-import { V3, clamp, len, sub } from "./math";
+import { RAD, V3, clamp, len, sub } from "./math";
 import { GROUND_FRAG, GROUND_VERT } from "./shaders";
 import { Box, box, kids } from "./tiling";
 import { Got, Role, TileLoader } from "./tiles";
@@ -297,7 +297,7 @@ export class Globe {
   ) {
     this.group.matrixAutoUpdate = false;
     const deepest = Math.ceil(Math.log2((Math.PI * shape.a) / 1400));
-    this.faced = surface.height < 0 && (id in FACES || id in TINGES);
+    this.faced = surface.height < 0 && id in FACES;
     this.deepest = clamp(Math.max(surface.height + 1, deepest), 0, 17);
     this.shared = {
       uAxes: { value: new THREE.Vector3(1 / shape.a ** 2, 1 / shape.a ** 2, 1 / shape.b ** 2) },
@@ -306,8 +306,6 @@ export class Globe {
       uBlock: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) },
       uBlocks: { value: 0 },
       uBlockTint: { value: new THREE.Vector3() },
-      uRing: { value: null },
-      uRingSpan: { value: new THREE.Vector4() },
       uEye: { value: new THREE.Vector3() },
       uClouds: { value: null },
       uHasClouds: { value: 0 },
@@ -322,9 +320,6 @@ export class Globe {
       uHasSoil: { value: 0 },
       uThrift: { value: 0 },
       uFace: { value: new THREE.Vector4() },
-      uDark: { value: new THREE.Vector3(1, 1, 1) },
-      uPale: { value: new THREE.Vector3(1, 1, 1) },
-      uTinge: { value: new THREE.Vector3() },
       uGrain: { value: new THREE.Vector2(1e-3, 1e6) },
       uSoilSize: { value: 1024 },
       uYards: { value: Array.from({ length: 10 }, () => new THREE.Vector3(0, 0, -1)) },
@@ -341,7 +336,6 @@ export class Globe {
       uTime: { value: 0 },
       uFill: { value: 0 },
       uGlim: { value: 0 },
-      uVeil: { value: new THREE.Vector4(0, 0, 0, 0) },
     };
     this.tint = flat(tint);
   }
@@ -600,7 +594,7 @@ export class Globe {
     const t = f.node.tone!;
     const w = Math.sqrt(t.length / 4);
     const o = (Math.min(w - 1, Math.floor(f.v * w)) * w + Math.min(w - 1, Math.floor(f.u * w))) * 4;
-    return tinged(this.id, [LIGHT[t[o]!]!, LIGHT[t[o + 1]!]!, LIGHT[t[o + 2]!]!]);
+    return [LIGHT[t[o]!]!, LIGHT[t[o + 1]!]!, LIGHT[t[o + 2]!]!];
   }
 
   /** Is there open water within a few hundred metres? */
@@ -649,7 +643,8 @@ export class Globe {
     // arrives. So a journey from orbit to a street does not wait for every level in between.
     const visit = (n: Node): void => {
       n.used = this.frame;
-      const size = ((n.box.tall * Math.PI) / 180) * this.shape.a;
+      // the side of a square as large as the tile, for tiles near the poles are narrower or wider than tall
+      const size = ((n.box.tall * Math.PI) / 180) * this.shape.a * Math.sqrt((n.box.wide / n.box.tall) * Math.cos((n.box.north - n.box.tall / 2) * RAD));
       const far = Math.max(above, len(sub(n.centre, l.eye)) - n.radius);
       const pixels = (size / far) * l.focal;
       if (pixels > l.detail && (n.z < this.deepest || (n.z < 17 && n.photo >= 0 && n.color !== null && n.color !== "none" && n.finest() > n.z))) {

@@ -46,14 +46,13 @@ class Feed:
     highest: float  # bar
     keeps: float  # share of the ideal exhaust speed that is left
     weight: float
-    risk: float  # chance that an untried engine fails in a full burn at 60% of the highest pressure
     tank: float  # pressure in the tanks, bar
 
 
 FEEDS: dict[str, Feed] = {
-    "none": Feed("No pump", 25, 0.94, 1.15, 0.008, 0),
-    "simple": Feed("Simple pump", 130, 0.945, 0.95, 0.030, 3),
-    "strong": Feed("High-pressure pump", 330, 0.975, 1.25, 0.060, 4),
+    "none": Feed("No pump", 25, 0.94, 1.15, 0),
+    "simple": Feed("Simple pump", 130, 0.945, 0.95, 3),
+    "strong": Feed("High-pressure pump", 330, 0.975, 1.25, 4),
 }
 
 
@@ -112,24 +111,10 @@ def figures(e: dict[str, Any]) -> dict[str, Any]:
         "exit_m": 2 * math.sqrt(out_area / math.pi), "exit_bar": pe * e["pressure_bar"],
         # a bell is about four fifths as long as a 15° cone of the same opening
         "length_m": 0.8 * (math.sqrt(e["nozzle"]) - 1) * e["throat_m"] / 2 / math.tan(math.radians(15)) + 1.6 * e["throat_m"] + 0.25,
-        "untried": untried(e),
     }
 
 
-# -- how far an engine can be trusted: a rule of the game, not a prediction (illustrative) ------------------------------
-
-def untried(e: dict[str, Any]) -> float:
-    """Chance that this engine fails in one full burn before anything is known about it."""
-    feed = FEEDS[e["feed"]]
-    return min(0.5, feed.risk * 2 ** ((e["pressure_bar"] / feed.highest - 0.6) / 0.2))
-
-
-def risk(start: float, burns: float, failures: float) -> float:
-    """Every good burn shows a little; every failure, once understood, removes its cause."""
-    return max(0.0008, start * 0.025, start * 0.8**burns * 0.5**failures)
-
-
-# Ready-made engines. They count as well tried.
+# Ready-made engines
 READY: list[dict[str, Any]] = [
     {"id": "kerosene-medium", "name": "Kerosene, medium", "fuel": "kerosene", "feed": "simple", "pressure_bar": 97, "throat_m": 0.262, "nozzle": 16},
     {"id": "kerosene-space", "name": "Kerosene, medium, for space", "fuel": "kerosene", "feed": "simple", "pressure_bar": 97, "throat_m": 0.258, "nozzle": 150},

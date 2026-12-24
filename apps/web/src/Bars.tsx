@@ -2,14 +2,14 @@
 
 import type { FlightShow } from "@cortexa/engine";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Footprints, Home, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, Sunrise, Sunset, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Footprints, Home, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, Moon, Sun, X, ZoomIn, ZoomOut } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, setClock, setTime, sun, travel, watchEclipse, world } from "./actions";
-import { type Eclipse, type Found, type Project, get, post, query } from "./api";
-import { RATES, distance, num, place, span, speed, toDate, toEt } from "./format";
+import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, seek, setClock, setHour, setNight, travel, world } from "./actions";
+import { type Found, type Project, get, post, query } from "./api";
+import { FASTEST, RATES, distance, hour, num, place, span, speed } from "./format";
 import { game, useGame } from "./store";
 import { Ask, Button, IconButton, useAway } from "./ui";
-import { useAppState } from "./worlds";
+import { useAppState, useStanding } from "./worlds";
 
 export function TopBar() {
   const { data } = useAppState();
@@ -19,7 +19,7 @@ export function TopBar() {
   const active = data?.projects.find((p) => p.id === project);
   return (
     <header className="top">
-      <button type="button" className="brand" onClick={home} title="Your solar system">
+      <button type="button" className="brand" onClick={home} title="Back to Earth">
         <Mark />Cortexa
       </button>
       <div className="project">
@@ -34,7 +34,7 @@ export function TopBar() {
       <SearchBox />
       <div className="tools">
         {data && !data.online ? <span className="chip still" title="Only what is stored on this computer is shown"><CloudOff size={14} />Offline</span> : null}
-        <IconButton label="Home: your solar system" onClick={home}><Home size={18} /></IconButton>
+        <IconButton label="Home: Earth" onClick={home}><Home size={18} /></IconButton>
         <IconButton label="Take a picture" onClick={() => game().set({ photo: true })}><Camera size={18} /></IconButton>
         <IconButton label="Settings" onClick={() => game().set({ settings: "display" })}><Settings size={18} /></IconButton>
       </div>
@@ -91,52 +91,70 @@ function SearchBox() {
   );
 }
 
+/** The clock of the world in view. The date never changes (D-79). */
 export function TimeBar() {
   const status = useGame((s) => s.status);
   const { playing, rate } = useGame((s) => s.clock);
-  const [picking, setPicking] = useState(false);
-  if (!status) return null;
-  const at = RATES.findIndex((r) => r.rate >= Math.abs(rate));
-  const i = at < 0 ? RATES.length - 1 : at;
-  const d = toDate(status.time);
-  const faster = (by: number): void => {
-    const n = Math.max(0, Math.min(RATES.length - 1, i + by));
-    setClock(RATES[n]!.rate * Math.sign(rate || 1), true);
-  };
-  const live = Math.abs(status.time - toEt(new Date())) < 90 && rate === 1;
+  const night = useGame((s) => s.night);
+  const trip = useGame((s) => s.trip);
+  const { data: held } = useStanding();
+  if (!status || !held) return null;
+  const clock = trip ? "trip" : (held.kept_by[status.body] ?? "earth");
+  const top = trip ? RATES.at(-1)!.rate : (FASTEST[clock] ?? 3600);
+  const rates = RATES.filter((r) => r.rate <= top);
+  const at = rates.findIndex((r) => r.rate >= rate * 0.99);
+  const i = at < 0 ? rates.length - 1 : at;
+  const step = (by: number): void => setClock(rates[Math.max(0, Math.min(rates.length - 1, i + by))]!.rate, true);
+  const pace = status.waiting ? "Working out positions" : !playing ? "Paused" : (rates.find((r) => r.rate === rate)?.label ?? `${span(rate)} a second`);
+  const day = new Date(`${held.date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const speeds = (
+    <>
+      <IconButton label="Slower" disabled={i === 0 && playing} onClick={() => step(-1)}><Rewind size={17} /></IconButton>
+      <IconButton label={playing ? "Pause" : "Play"} onClick={() => setClock(rate, !playing)}>{playing ? <Pause size={18} /> : <Play size={18} />}</IconButton>
+      <IconButton label="Faster" disabled={i === rates.length - 1 && playing} onClick={() => step(1)}><FastForward size={17} /></IconButton>
+    </>
+  );
+  if (trip) {
+    const gone = Math.max(0, Math.min(trip.arrive - trip.depart, status.time - trip.depart));
+    const all = trip.arrive - trip.depart;
+    return (
+      <div className="time trip">
+        {speeds}
+        <div className="date"><b>{trip.name}</b><span>{gone >= all ? "Arrived" : `${span(gone)} of ${span(all)}`}</span><small>{pace}</small></div>
+        <input type="range" aria-label="Time of the journey" min={0} max={all} step={all / 1000} value={gone} style={{ "--at": `${(gone / all) * 100}%` } as React.CSSProperties} onChange={(e) => seek(trip.depart + +e.target.value)} />
+        <Button small kind="quiet" onClick={() => { leaveFlight(); home(); }}>End the journey</Button>
+      </div>
+    );
+  }
   return (
     <div className="time">
-      <IconButton label={rate < 0 ? "Slower backwards" : "Slower"} onClick={() => (rate <= 1 ? setClock(-Math.max(60, Math.abs(rate) * (rate < 0 ? 10 : 1)), true) : faster(-1))}><Rewind size={17} /></IconButton>
-      <IconButton label={playing ? "Pause" : "Play"} onClick={() => setClock(rate, !playing)}>{playing ? <Pause size={18} /> : <Play size={18} />}</IconButton>
-      <IconButton label="Faster" onClick={() => (rate < 0 ? setClock(1, true) : faster(1))}><FastForward size={17} /></IconButton>
-      <button type="button" className="date" onClick={() => setPicking(!picking)} title="Go to another date">
-        <b>{d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</b>
-        <span>{d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>
-        <small>{status.waiting ? "Working out positions" : !playing ? "Paused" : live ? "Now" : `${rate < 0 ? "Backwards, " : ""}${RATES[i]!.label.toLowerCase()}`}</small>
-      </button>
-      {!live ? <Button small kind="quiet" onClick={() => { setTime(toEt(new Date())); setClock(1, true); }}>Now</Button> : null}
-      {picking ? <DateMenu onClose={() => setPicking(false)} /> : null}
+      {speeds}
+      <div className="date" title={held.note}>
+        <b>{day}</b>
+        <span>{clock === "earth" ? (night ? "Night" : "Daylight") : hour(status.hour)}</span>
+        <small>{clock === "earth" ? pace : `${pace}, local solar time`}</small>
+      </div>
+      {clock === "earth" ? (
+        <div className="seg" role="group" aria-label="Light on Earth">
+          <button type="button" aria-pressed={!night} onClick={() => setNight(false)}><Sun size={15} />Day</button>
+          <button type="button" aria-pressed={night} onClick={() => setNight(true)}><Moon size={15} />Night</button>
+        </div>
+      ) : <Hours body={status.body} at={status.hour} length={held.lengths[clock]!} />}
     </div>
   );
 }
 
-function DateMenu({ onClose }: { onClose: () => void }) {
-  const box = useAway(onClose);
-  const status = useGame((s) => s.status)!;
-  const { data } = useQuery({ queryKey: ["eclipses", Math.round(status.time / 86400)], queryFn: () => get<Eclipse[]>(`/eclipses?et=${status.time}&days=900`), staleTime: Infinity });
-  const d = toDate(status.time);
-  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+const TIMES = [["Morning", 7.5], ["Noon", 12], ["Evening", 16.8], ["Midnight", 0]] as const;
+
+/** Turn the clock of the Moon or of Mars, by the local solar time in the middle of the view. */
+function Hours({ body, at, length }: { body: string; at: number; length: number }) {
+  const [held, setHeld] = useState<number | null>(null);
+  const shown = held ?? at;
+  const w = world(body)?.name ?? "";
   return (
-    <div className="menu up" ref={box}>
-      <label className="field">Date and time<input type="datetime-local" min="2000-01-02T00:00" max="2049-12-30T00:00" defaultValue={local} onChange={(e) => e.target.value && setTime(toEt(new Date(e.target.value)))} /></label>
-      {status.body !== "sun" && status.range < 3e7 ? <div className="pair"><Button small onClick={() => (void sun(false), onClose())}><Sunrise size={15} />Next sunrise</Button><Button small onClick={() => (void sun(true), onClose())}><Sunset size={15} />Next sunset</Button></div> : null}
-      <h3>Coming eclipses</h3>
-      {data?.slice(0, 5).map((e) => (
-        <button type="button" key={e.et} onClick={() => { onClose(); watchEclipse(e); }}>
-          {new Date(e.utc).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
-          <small>{{ total: "Total", annular: "Ring of fire", partial: "Partial" }[e.kind]}{e.latitude !== undefined ? `, longest at ${place(e.latitude, e.longitude ?? 0, 0)}` : ""}</small>
-        </button>
-      )) ?? <span className="spin" />}
+    <div className="hours" title={`A day on ${body === "moon" ? "the Moon" : "Mars"} lasts ${span(length)}. It is divided here into 24 hours of local solar time, for the middle of the view.`}>
+      <input type="range" aria-label={`Local solar time on ${w}`} min={0} max={23.99} step={0.05} value={shown} onChange={(e) => { setHeld(+e.target.value); void setHour(+e.target.value); }} onPointerUp={() => setTimeout(() => setHeld(null), 300)} onKeyUp={() => setHeld(null)} onBlur={() => setHeld(null)} />
+      <div className="seg" role="group" aria-label="Time of day">{TIMES.map(([n, h]) => <button type="button" key={n} aria-pressed={Math.abs(((at - h + 36) % 24) - 12) < 0.4} onClick={() => void setHour(h)}>{n}</button>)}</div>
     </div>
   );
 }
@@ -169,7 +187,7 @@ const PHASE = { waiting: "On the pad", climbing: "Climbing", coasting: "Coasting
 function lately(show: FlightShow, t: number): string {
   const f = show.file, first = show.stages?.[0]?.boosters ? 1 : 0;
   const all: [number, string][] = (f.dropped ?? []).map((d) => [d.t0, d.part === "nose" ? "Nose open" : first && d.part === 0 ? "Boosters away" : `Stage ${d.part + 1 - first} away`]);
-  if (f.mishap) all.push([f.mishap.t, { engine_out: "An engine stopped", explosion: "It exploded", breakup: "It broke up" }[f.mishap.kind]]);
+  if (f.mishap) all.push([f.mishap.t, "An engine stopped"]);
   return all.filter(([at]) => at <= t).sort((a, b) => b[0] - a[0])[0]?.[1] ?? "";
 }
 
@@ -199,7 +217,7 @@ export function FlightBar() {
         </dl>
         <IconButton label="Leave the flight" onClick={() => { leaveFlight(); game().set({ mode: "test", open: true, testId: flight.test.id }); }}><X size={18} /></IconButton>
       </div>
-      <input className="scrub" type="range" aria-label="Flight time" min={-10} max={end} step={0.5} value={Math.min(end, t)} style={{ "--at": `${((Math.min(end, t) + 10) / (end + 10)) * 100}%` } as React.CSSProperties} onChange={(e) => setTime(flight.show.liftoff + +e.target.value)} />
+      <input className="scrub" type="range" aria-label="Flight time" min={-10} max={end} step={0.5} value={Math.min(end, t)} style={{ "--at": `${((Math.min(end, t) + 10) / (end + 10)) * 100}%` } as React.CSSProperties} onChange={(e) => seek(flight.show.liftoff + +e.target.value)} />
       <div className="flight-foot">
         <IconButton label={playing ? "Pause" : "Play"} onClick={() => setClock(rate, !playing)}>{playing ? <Pause size={18} /> : <Play size={18} />}</IconButton>
         <span className="clock">{t < 0 ? "Lift-off in" : "After lift-off"} {span(Math.abs(t))}</span>
@@ -235,7 +253,7 @@ export function Where() {
       {s.missing ? <span className="chip still bad">{s.missing}</span> : null}
       {s.enlarged ? <span className="chip still" title="At true size every world would be a speck. Settings can switch this off.">Worlds drawn larger</span> : null}
       {s.drawnDetail ? <span className="chip still" title="No picture of the ground is this sharp. The fine grain is drawn.">Fine ground is drawn</span> : null}
-      {s.body === "earth" && clouds && s.range < 5e7 ? <span className="chip still" title="From NASA's daily satellite pictures">Clouds of {new Date(clouds.day).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span> : null}
+      {s.body === "earth" && clouds && s.range < 5e7 ? <span className="chip still" title="One real satellite picture of NASA: that of 31 December 2026 once it exists, else the newest">Clouds of {new Date(clouds.day).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span> : null}
       </div>
       <button type="button" className="fix" onClick={() => game().set({ selection: { type: "world", id: s.body } })}>
         <b>{w?.name}</b>
