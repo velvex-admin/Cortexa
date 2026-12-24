@@ -154,8 +154,8 @@ def sides(r: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def spot(world: str, r: np.ndarray) -> tuple[float, float]:
-    """Geographic latitude and longitude."""
-    a, b = SHAPE[world]
+    """Latitude and longitude as the maps of that world mean them (D-61)."""
+    a, b = SHAPE[world] if world == "earth" else (1.0, 1.0)
     return math.degrees(math.atan2(r[2] * (a / b) ** 2, math.hypot(r[0], r[1]))), math.degrees(math.atan2(r[1], r[0]))
 
 
@@ -310,7 +310,7 @@ def steer(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tupl
     goal = site.place / np.linalg.norm(site.place)
     start = state[:3] / np.linalg.norm(state[:3])
     axis = np.cross(start, goal)
-    axis /= np.linalg.norm(axis)
+    axis /= np.linalg.norm(axis) * (1.0 if float(axis @ np.cross(start, state[3:6])) >= 0 else -1.0)
     along = np.cross(axis, goal)
     big = float(np.linalg.norm(site.place))
 
@@ -468,7 +468,7 @@ class Descent:
                     push = (k1[1] - g)[:, 0]
                     up = r[:, 0] / math.sqrt(r[:, 0] @ r[:, 0])
                     rows.append((float(clock[0]), r[:, 0].copy(), v[:, 0].copy(), float(m[0]), float(k1[4][0]), math.degrees(math.acos(max(-1, min(1, push @ up / max(np.linalg.norm(push), 1e-9))))),
-                                 push / max(float(np.linalg.norm(push)), 1e-9)))
+                                 push / max(float(np.linalg.norm(push)), 1e-9), float(np.linalg.norm(push))))
                 r = r + dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
                 v = v + dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
                 m = m + dt / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2])

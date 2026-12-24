@@ -1,8 +1,8 @@
 export { Engine } from "./engine";
-export type { JourneyShow, Options, Place, Placing, RealPlace, Status, Tap, World } from "./engine";
+export type { Options, Place, Placing, RealPlace, Status, Tap, World } from "./engine";
 export type { Site, Structure } from "./builds";
 export type { Craft } from "./fleet";
-export type { FlightFile, FlightNow, FlightShow } from "./flights";
+export type { FlightEvent, FlightFile, FlightNow, FlightShow, Outfit, Stretch } from "./flights";
 export type { Quality } from "./finish";
 export type { Pose } from "./view";
 export type { Held } from "./standing";

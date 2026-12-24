@@ -36,8 +36,10 @@ class Part:
     from_rocket: bool = False
     stays: bool = False  # stands below an engine that pushes it along (the trunk of a Dragon), instead of being left behind
     look: str = ""  # how it is drawn: stage, service, capsule, cone, lander, ascent, probe, station
+    tower: float = 0.0  # escape tower and covers that are let go during the climb, on top of the empty mass
     used: float = 0.0
     note: str = ""
+    model: str = ""  # whose shape it has: a part of the register or a design of the owner's
 
     @property
     def left(self) -> float:
@@ -74,7 +76,8 @@ class Part:
 
         p = Part(name, n("dry_kg", 1, 2e6, "the empty mass (kg)"), n("propellant_kg", 0, 6e6, "the propellant (kg)"), n("thrust_n", 0, 1e9, "the thrust (N)"),
                  n("isp_s", 0, 1200, "the specific impulse (s)"), n("least", 0, 1, "the lowest throttle") or 0.1, str(d.get("shell") or ""), n("diameter_m", 0, 30, "the diameter (m)"),
-                 str(d.get("basis") or "entered"), stays=bool(d.get("stays")), look=str(d.get("look") or "")[:20])
+                 str(d.get("basis") or "entered"), stays=bool(d.get("stays")), look=str(d.get("look") or "")[:20], tower=n("tower_kg", 0, 1e5, "the escape tower (kg)"),
+                 model=str(d.get("model") or "")[:80])
         if p.propellant and not (p.thrust and p.isp):
             raise CortexaError(f"{name}: propellant needs an engine: give its thrust and specific impulse.")
         if p.shell not in ("", "capsule", "cone"):
@@ -85,7 +88,7 @@ class Part:
 
     def as_dict(self) -> dict[str, Any]:
         return {"name": self.name, "dry_kg": self.dry, "propellant_kg": self.propellant, "thrust_n": self.thrust, "isp_s": self.isp, "least": self.least, "shell": self.shell,
-                "diameter_m": self.diameter, "basis": self.basis, "stays": self.stays, "look": self.look}
+                "diameter_m": self.diameter, "basis": self.basis, "stays": self.stays, "look": self.look, "tower_kg": self.tower, "model": self.model}
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,7 +114,7 @@ def entry(world: str, part: Part, mass: float) -> Entry:
             return Chute(name, feet * FT * k, ((0, share), (1, share)), n, height=height, opens=opens)
 
         return Entry(shell, (round_("Drogue parachutes", 16.5, 114, 2, 24000 * FT, 1.0), round_("Main parachutes", 83.5, 4200, 3, 10500 * FT, 8.0)), (), -6.48, True, 0.0,
-                     ("It enters like the capsule of Apollo 11, whose lift and drag were measured, at its own size and mass.", "The parachutes are sized so that it reaches the water as fast as Apollo did."))
+                     ("It enters like the capsule of Apollo 11, whose lift and drag were measured, at its own size and mass.", "The parachutes are sized so that it comes down as fast as the capsule of Apollo did."))
     if part.shell == "cone" and world == "mars":
         wide = M20_CHUTE * math.sqrt(mass / M20_MASS)
         return Entry(cone70(wide=part.diameter), (Chute("Parachute", wide, DISK_GAP_BAND, mach=1.8, opens=0.7),),

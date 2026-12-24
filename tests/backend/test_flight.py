@@ -1,22 +1,28 @@
-"""Flights: textbook answers, sensible differences between places, honest failures (A14, A23)."""
+"""Rockets of the owner's own make with the flight core: sensible differences between places, honest failures (A14, A23)."""
 
 from __future__ import annotations
 
+import math
+
 import pytest
-from conftest import needs_data
+
+from cortexa.core import geo
+from cortexa.flight.ascent import SHAPE, Goal, Pad, climb
+from cortexa.flight.landing import spot
+from cortexa.flight.plan import rocket
+from cortexa.flight.vehicle import G0, timetable
 from cortexa.geometry import recipe
 from cortexa.geometry.designs import Designs
+from cortexa.rocketry import rockets
 from cortexa.simulation import verify
-from cortexa.simulation.flight import run
 
-EARTH = {"id": "earth", "equatorial_radius": 6378136.6, "polar_radius": 6356751.9, "gm": 3.986004355e14, "spin_rate": 7.2921159e-5}
-LEVEL = [[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0]]
+LOW = {"earth": 200e3, "moon": 60e3, "mars": 250e3}
 
 
-def launch(lat: float, payload: float | None = None, **more):
-    facts = recipe.facts(Designs.hangar_item("two-stage-rocket")["recipe"])
-    return run.fly({"body": EARTH, "vehicle": facts, "payload_kg": payload, "rotation": LEVEL,
-                    "site": {"latitude": lat, "longitude": 0.0, "elevation": 0.0}, **more}, lambda *_: None)
+def launch(world: str, lat: float, load: float, key: str = "two-stage-rocket", **more):
+    facts = recipe.facts(Designs.hangar_item(key)["recipe"])
+    v = rocket({"facts": facts, "name": key, **more}, load, fairing=world == "earth")
+    return climb(v, Pad(world, lat, 0.0, 0.0), Goal(LOW[world]), again=True)
 
 
 def test_every_textbook_example_is_reproduced():
@@ -25,32 +31,49 @@ def test_every_textbook_example_is_reproduced():
 
 
 def test_the_equator_helps_and_the_pole_does_not():
-    margins = [launch(lat)["margin"] for lat in (0, 45, 75, 89.9)]
+    margins = [launch("earth", lat, 5000).margin_ms for lat in (0.5, 45, 80)]
     assert margins == sorted(margins, reverse=True) and margins[-1] > 0
-    # the ground moves at 465 m/s at the equator; needing less speed also means a shorter, cheaper burn
-    assert 465 < margins[0] - margins[-1] < 620
+    # the ground moves at 465 m/s at the equator and at 81 m/s at 80 degrees
+    assert 340 < margins[0] - margins[-1] < 520
 
 
 def test_the_same_inputs_give_the_same_flight():
-    a, b = launch(28.6), launch(28.6)
-    assert a["margin"] == b["margin"] and a["path_fixed"] == b["path_fixed"]
+    a, b = launch("earth", 28.6, 5000), launch("earth", 28.6, 5000)
+    assert a.margin_ms == b.margin_ms and a.mass == b.mass
 
 
-def test_too_much_cargo_fails_without_an_error():
-    f = launch(28.6, 60000)
-    assert not f["reached"]
+def test_too_much_cargo_falls_short_and_far_too_much_does_not_rise():
+    short, heavy = launch("earth", 28.6, 30000), launch("earth", 28.6, 900000)
+    assert not short.ok and short.kind == "short" and "kg" in short.why
+    assert not heavy.ok and heavy.kind == "lift"
 
 
-def test_a_rocket_too_heavy_to_lift_says_so():
-    f = launch(28.6, 900000)
-    assert f["impossible"] and not f["reached"]
+@pytest.mark.parametrize(("world", "lat", "lon"), [("earth", 28.6, -80.6), ("mars", 18.38, 77.58), ("mars", -60, 10), ("moon", -85, 31)])
+def test_a_place_of_a_flight_is_the_place_on_the_map(world, lat, lon):
+    """On Mars the two meanings of latitude lie up to 20 km apart (D-61)."""
+    p = Pad(world, lat, lon, 1200.0)
+    assert p.place == pytest.approx(geo.place(world, *SHAPE[world], lat, lon, 1200.0), abs=0.01)
+    assert spot(world, p.place) == pytest.approx((lat, lon), abs=2e-3)
+    assert float(p.up @ p.place) / math.hypot(*p.place) > 0.9999
 
 
-@needs_data
-def test_mars_window_of_late_2026(shared):
-    j = run.journey({"origin": "earth", "target": "mars", "earliest_et": shared.astro.et("2026-06-01")}, shared.astro, lambda *_: None)
-    assert shared.astro.utc(j["depart_et"])[:7] in ("2026-10", "2026-11")
-    assert 3400 < j["first_burn"] < 3800
+@pytest.mark.parametrize("kind", ["solid", "liquid"])
+def test_the_core_of_an_own_rocket_burns_on_when_its_boosters_go(kind):
+    s = rockets.start()
+    s["boosters"] = {"kind": kind, "count": 2, "propellant_kg": 130e3, "diameter": 2.0 if kind == "solid" else 3.0, "engine": s["stages"][0]["engine"] if kind == "liquid" else None, "engines": 4}
+    f = rockets.work_out(s)
+    v = rocket({"facts": rockets.facts(s, f), "name": "Own"}, 5000.0, fairing=True)
+    b, core = v.stages[:2]
+    given = f["boosters"]
+    assert (b.role, b.count, core.role, b.solid) == ("booster", 2, "core", kind == "solid")
+    for mine, theirs in ((b.thrust, given["thrust_vac_n"]), (b.isp, given["isp_vac_s"]), (b.dry, given["dry_kg"]), (b.propellant, 130e3), (core.propellant, f["stages"][0]["propellant_kg"])):
+        assert mine == pytest.approx(theirs, rel=1e-6)
+    assert v.mass == pytest.approx(f["liftoff_kg"] - f["payload_kg"] + 5000)
+    t = timetable(v)
+    off = next(e for e in t.events if e["kind"] == "boosters off")
+    assert off["t"] == pytest.approx(130e3 / (given["thrust_vac_n"] / (given["isp_vac_s"] * G0)), rel=0.01)
+    after = t.thrust[(t.at > off["t"] + 0.5) & (t.at < off["t"] + 8)]
+    assert len(after) and after.min() > 0.3 * core.thrust
 
 
 @pytest.mark.parametrize("key", ["two-stage-rocket", "cargo-lander", "space-tug"])
@@ -59,66 +82,11 @@ def test_flying_things_have_engine_figures(key):
     assert f["stages"] and all(s["isp_vac_s"] > 100 for s in f["stages"])
 
 
-MOON = {"id": "moon", "equatorial_radius": 1737400.0, "polar_radius": 1737400.0, "gm": 4.9028e12, "spin_rate": 2.6617e-6}
-MARS = {"id": "mars", "equatorial_radius": 3396190.0, "polar_radius": 3376200.0, "gm": 4.282837e13, "spin_rate": 7.088218e-5}
-ENCELADUS = {"id": "enceladus", "equatorial_radius": 256600.0, "polar_radius": 248300.0, "gm": 7.2027e9, "spin_rate": 5.3073e-5}
-DEIMOS = {"id": "deimos", "equatorial_radius": 8000.0, "polar_radius": 5100.0, "gm": 9.6e4, "spin_rate": 5.7596e-5}
-
-
-@pytest.mark.parametrize(("body", "key"), [(MOON, "two-stage-rocket"), (MOON, "cargo-lander"), (ENCELADUS, "two-stage-rocket"), (DEIMOS, "space-tug")])
-def test_small_worlds_are_easy_to_leave(body, key):
-    """These once failed with full tanks. The margin must come close to the ideal speed less the speed of the orbit."""
-    facts = recipe.facts(Designs.hangar_item(key)["recipe"])
-    f = run.fly({"body": body, "vehicle": facts, "rotation": LEVEL, "site": {"latitude": -10.0, "longitude": 0.0, "elevation": 0.0}}, lambda *_: None)
-    assert f["reached"] and not f["gave_up"]
-    r = body["equatorial_radius"]
-    orbit = (body["gm"] / (r + f["altitude_m"])) ** 0.5
-    best = f["ideal_speed"] - orbit
-    assert best - 0.12 * orbit - 60 < f["margin"] < best + 0.02 * orbit + 12
-    # what is drawn after the burn begins where the burn ends and rises to the wanted height
-    end, coast = f["path_inertial"][-1], f["coast"]
-    assert sum((a - b) ** 2 for a, b in zip(end, coast[0], strict=True)) ** 0.5 < 0.01 * r
-    top = sum(x * x for x in coast[-1]) ** 0.5
-    assert abs(top - (r + f["altitude_m"])) < 0.05 * r
-
-
-def test_mars_lets_the_first_stage_go_early():
-    facts = recipe.facts(Designs.hangar_item("two-stage-rocket")["recipe"])
-    f = run.fly({"body": MARS, "vehicle": facts, "rotation": LEVEL, "site": {"latitude": 0.0, "longitude": 0.0, "elevation": 0.0}}, lambda *_: None)
-    assert f["reached"] and f["margin"] > 2000 and f["steering"]["first_stage_burnt"] < 1
-
-
-def test_a_path_not_found_is_no_verdict_on_the_rocket(monkeypatch):
-    """With propellant left, the answer is 'no answer', never 'falls short'."""
-    from cortexa.simulation.flight import ascent
-
-    monkeypatch.setattr(ascent, "_search_hop", lambda *a, **k: ascent.Flight(False, margin=-1e9))
-    real = ascent._search
-    monkeypatch.setattr(ascent, "_search", lambda rocket, *a, **k: ascent.replace(real(rocket, *a, **k), reached=False))
-    facts = recipe.facts(Designs.hangar_item("two-stage-rocket")["recipe"])
-    f = run.fly({"body": MOON, "vehicle": facts, "rotation": LEVEL, "site": {"latitude": 0.0, "longitude": 0.0, "elevation": 0.0}}, lambda *_: None)
-    assert not f["reached"] and f["gave_up"]
-
-
-@needs_data
-def test_the_way_back_starts_where_the_moon_is(shared):
-    import numpy as np
-
-    j = run.journey({"origin": "moon", "target": "earth", "earliest_et": shared.astro.et("2026-12-24")}, shared.astro, lambda *_: None)
-    moon = shared.astro.state("moon", j["depart_et"], "earth")
-    path, times = np.array(j["path"]), np.array(j["path_times"])
-    assert np.linalg.norm(path[0] - moon[:3]) < 1e5
-    leaving = (path[1] - path[0]) / (times[1] - times[0]) - moon[3:]
-    assert 600 < np.linalg.norm(leaving) < 1100  # it was drawn at 63 degrees from the Moon before
-    assert 6.4e6 < np.linalg.norm(path[-1]) < 6.8e6
-    assert 750 < j["first_burn"] < 1000 and 3050 < j["second_burn"] < 3250
-
-
-@needs_data
-def test_from_the_standing_day_mars_and_the_moon_are_left_for_at_once(shared):
-    from cortexa.astro import frozen
-
-    start = shared.astro.et(frozen.ARRANGEMENT)
-    for target, days in (("mars", (150, 420)), ("moon", (2, 6))):
-        j = run.journey({"origin": "earth", "target": target, "earliest_et": start, "span_s": 3 * 86400.0}, shared.astro, lambda *_: None)
-        assert 0 <= j["depart_et"] - start <= 3 * 86400 and days[0] < j["flight_s"] / 86400 < days[1], target
+@pytest.mark.parametrize(("world", "key", "load"), [("moon", "cargo-lander", 500), ("mars", "two-stage-rocket", 2000), ("moon", "two-stage-rocket", 20000)])
+def test_the_moon_and_mars_are_easier_to_leave(world, key, load):
+    c = launch(world, 0.67, load, key)
+    assert c.ok, c.why
+    gm, r = {"moon": (4.9028e12, 1737.4e3), "mars": (4.282837e13, 3396.19e3)}[world]
+    orbit = math.sqrt(gm / (r + LOW[world]))
+    assert orbit * 0.93 < c.losses["ideal"] + c.second < orbit * 1.45  # the speed of the orbit, and what weight, air and steering take
+    assert bool(c.note) == (key == "two-stage-rocket")  # made for the Earth: it flies with less propellant and less thrust, and says so

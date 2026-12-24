@@ -20,6 +20,7 @@ from typing import Any
 import numpy as np
 from scipy.optimize import minimize
 
+from cortexa.core import geo
 from cortexa.environment import atmosphere
 from cortexa.flight.gravity import field as gravity
 from cortexa.flight.vehicle import G0, Piece, Timetable, Vehicle, timetable
@@ -35,22 +36,22 @@ SHAPE = {"earth": (6378137.0, 6356752.314), "mars": (3396190.0, 3376200.0), "moo
 @dataclass(frozen=True, slots=True)
 class Pad:
     world: str
-    latitude: float  # geographic, degrees
+    latitude: float  # as the maps of that world mean it (D-61): geodetic on Earth, from the centre elsewhere
     longitude: float
     height: float = 0.0  # of the ground above the sea or the reference surface, metres
 
     @property
     def place(self) -> np.ndarray:
-        a, b = SHAPE[self.world]
-        la, lo = math.radians(self.latitude), math.radians(self.longitude)
-        n = a * a / math.sqrt((a * math.cos(la)) ** 2 + (b * math.sin(la)) ** 2)
-        return np.array([(n + self.height) * math.cos(la) * math.cos(lo), (n + self.height) * math.cos(la) * math.sin(lo),
-                         ((b / a) ** 2 * n + self.height) * math.sin(la)])
+        return geo.place(self.world, *SHAPE[self.world], self.latitude, self.longitude, self.height)
 
     @property
     def up(self) -> np.ndarray:
-        la, lo = math.radians(self.latitude), math.radians(self.longitude)
-        return np.array([math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)])
+        """What a plumb line points away from, near enough: the normal of the ellipsoid."""
+        a, b = SHAPE[self.world]
+        if self.world == "earth":
+            return geo.up(self.world, self.latitude, self.longitude)
+        n = geo.up(self.world, self.latitude, self.longitude) / np.array([a * a, a * a, b * b])
+        return n / np.linalg.norm(n)
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +86,8 @@ class Climb:
     peak_g: float = 0.0
     inclination: float = 0.0
     rounds: int = 0
+    note: str = ""
+    fitted: Vehicle | None = None  # the rocket as it flew, if it had to be adapted to the world
 
 
 class Air:
@@ -494,6 +497,41 @@ def _by_steps(p: Problem, rocket: Vehicle, pad: Pad, goal: Goal, k: dict[str, An
     return x, 0.0, used
 
 
+def fitted(rocket: Vehicle, world: str, need: float) -> tuple[Vehicle, str] | None:
+    """A rocket made for the Earth is too strong and too full for the Moon and Mars: it would be in orbit before its first stage is empty.
+    Its lower stages then get less propellant, and their engines run slower, as an operator would do."""
+    lower = rocket.stages[:-1]
+    if not lower:
+        return None
+
+    def fill(share: float) -> Vehicle:
+        return replace(rocket, stages=(*(replace(s, propellant=s.kept + s.usable * share) for s in lower), rocket.last), fitted=True)
+
+    def early(share: float) -> float:
+        t = timetable(fill(share))
+        lit = next(e["t"] for e in t.events if e["kind"] == "lit" and e["stage"] == len(rocket.stages) - 1)
+        return float(np.interp(lit, t.at, t.ideal))
+
+    share = 1.0
+    if early(1.0) > 0.55 * need:
+        lo, hi = 0.02, 1.0
+        for _ in range(12):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if early(mid) < 0.45 * need else (lo, mid)
+        share = lo
+    v = fill(share)
+    weight = v.mass * WEIGHT[world] / SHAPE[world][0] ** 2
+    first = sum(s.thrust * s.count for s in v.stages if s.role in ("booster", "core")) or v.stages[0].thrust * v.stages[0].count
+    push = min(1.0, 2.2 * weight / first)
+    top = v.last.dry + v.last.propellant + v.payload
+    push2 = min(1.0, 1.6 * top * WEIGHT[world] / SHAPE[world][0] ** 2 / (v.last.thrust * v.last.count))
+    if share > 0.98 and push > 0.95 and push2 > 0.95:
+        return None
+    v = replace(v, stages=(*(replace(s, thrust=s.thrust * push, thrust_sea=s.thrust_sea * push) for s in v.stages[:-1]), replace(v.last, thrust=v.last.thrust * push2, thrust_sea=v.last.thrust_sea * push2)))
+    return v, (f"This rocket is made for the Earth and is too strong for this world. It flies with its lower stages filled to {share * 100:.0f} percent, their engines at {push * 100:.0f} percent of their thrust "
+               f"and the last stage at {push2 * 100:.0f} percent. Whether its engines can run so slowly is not examined; lighting only some of them has the same effect.")
+
+
 def climb(rocket: Vehicle, pad: Pad, goal: Goal, *, again: bool = True, start: np.ndarray | None = None, bucket: tuple[float, float, float] | None = None,
           core_throttle: float = 1.0, full: bool = True) -> Climb:
     """The whole way to orbit. `start` is the answer of a similar flight and saves the search."""
@@ -516,6 +554,12 @@ def climb(rocket: Vehicle, pad: Pad, goal: Goal, *, again: bool = True, start: n
         got = None
     if got is None and full:
         got = _by_steps(p, rocket, pad, goal, {"bucket": bucket, "core_throttle": core_throttle, "again": again})
+    if got is None and full and pad.world != "earth" and not rocket.fitted:
+        fit = fitted(rocket, pad.world, need)
+        if fit:
+            c = climb(fit[0], pad, goal, again=again, bucket=bucket, core_throttle=core_throttle)
+            c.note, c.fitted = fit[1], fit[0]
+            return c
     if got is None:
         return Climb(False, "No path was found. This says nothing about the rocket.", "path")
     x, _f, used = got

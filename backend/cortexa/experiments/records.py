@@ -1,4 +1,4 @@
-"""The permanent record of every launch, journey and stress test (D-37)."""
+"""The permanent record of every flight, stress test and trial (D-37)."""
 
 from __future__ import annotations
 

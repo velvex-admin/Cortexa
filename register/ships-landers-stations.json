@@ -785,6 +785,174 @@
    "publisher": "Wikipedia",
    "url": "https://en.wikipedia.org/wiki/Bharatiya_Antariksh_Station",
    "read": "2026-12-24"
+  },
+  "nasa-orion-quick": {
+   "title": "Orion Quick Facts (fact sheet FS-2014-08-004, edition of 2022)",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/wp-content/uploads/2015/06/fs-2014-08-004-jsc-orion_quickfacts-web.pdf",
+   "read": "2026-12-24"
+  },
+  "faa-dragon-gulf": {
+   "title": "Environmental assessment for landing and recovery of Dragon in the Gulf of Mexico (August 2018)",
+   "publisher": "US Federal Aviation Administration",
+   "url": "https://www.faa.gov/sites/faa.gov/files/space/environmental/nepa_docs/Final_EA_and_FONSI_SpaceX_Dragon_Gulf_Landing.pdf",
+   "read": "2026-12-24"
+  },
+  "faa-dragon-abort": {
+   "title": "Environmental assessment for the in-flight abort test of Dragon (August 2019)",
+   "publisher": "US Federal Aviation Administration",
+   "url": "https://www.faa.gov/sites/faa.gov/files/space/environmental/nepa_docs/Final_EA_and_FONSI_for_SpaceX_In-flight_Dragon_Abort_508_A.pdf",
+   "read": "2026-12-24"
+  },
+  "gcat-aux": {
+   "title": "General Catalog of Artificial Space Objects, parts of spacecraft (auxcat.tsv, 24 December 2026)",
+   "publisher": "Jonathan McDowell",
+   "url": "https://planet4589.org/space/gcat/tsv/cat/auxcat.tsv",
+   "read": "2026-12-24"
+  },
+  "gcat-sat": {
+   "title": "General Catalog of Artificial Space Objects, satellites (satcat.tsv, 24 December 2026)",
+   "publisher": "Jonathan McDowell",
+   "url": "https://planet4589.org/space/gcat/tsv/cat/satcat.tsv",
+   "read": "2026-12-24"
+  },
+  "sfn-dragon": {
+   "title": "Dragon by the numbers",
+   "publisher": "Spaceflight Now",
+   "url": "https://spaceflightnow.com/falcon9/013/dragon.html",
+   "read": "2026-12-24"
+  },
+  "wiki-soyuz": {
+   "title": "Soyuz (spacecraft) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Soyuz_(spacecraft)",
+   "read": "2026-12-24"
+  },
+  "airtech-shenzhou": {
+   "title": "Shenzhou Spacecraft Programme",
+   "publisher": "Airport Technology",
+   "url": "https://www.airport-technology.com/projects/shenzhou-spacecraft-programme-china/",
+   "read": "2026-12-24"
+  },
+  "nasa-sp4029": {
+   "title": "Apollo by the Numbers, SP-4029",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-a11-report": {
+   "title": "Apollo 11 Mission Report, MSC-00171 (November 1969)",
+   "publisher": "NASA",
+   "url": "https://ntrs.nasa.gov/api/citations/19700008096/downloads/19700008096.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-a11-kit": {
+   "title": "Apollo 11 Press Kit (July 1969)",
+   "publisher": "NASA",
+   "url": "https://ntrs.nasa.gov/api/citations/19690022248/downloads/19690022248.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-aps-7400": {
+   "title": "Apollo Experience Report: Ascent Propulsion System, TN D-7400",
+   "publisher": "NASA",
+   "url": "https://ntrs.nasa.gov/api/citations/19740005391/downloads/19740005391.pdf",
+   "read": "2026-12-24"
+  },
+  "cssmt-mengzhou-bags": {
+   "title": "Landing airbags of a crewed return capsule, Chinese Space Science and Technology, March 2026",
+   "publisher": "China Academy of Space Technology",
+   "url": "https://journal26.magtechjournal.com/kjkxjs/CN/10.16708/j.cnki.1000-758X.2026.0026",
+   "read": "2026-12-24"
+  },
+  "cssmt-lanyue-engine": {
+   "title": "Gu Shuaihua and others: propulsion of the lunar module, Chinese Space Science and Technology 46(2), March 2026",
+   "publisher": "China Academy of Space Technology",
+   "url": "https://journal26.magtechjournal.com/kjkxjs/CN/10.16708/j.cnki.1000-758X.2026.0028",
+   "read": "2026-12-24"
+  },
+  "cssmt-lanyue-design": {
+   "title": "Wang Xiang and others: design of the crewed lunar lander, Chinese Space Science and Technology 46(2), March 2026",
+   "publisher": "China Academy of Space Technology",
+   "url": "https://journal26.magtechjournal.com/kjkxjs/CN/10.16708/j.cnki.1000-758X.2026.0019",
+   "read": "2026-12-24"
+  },
+  "jpl-m20-propulsion": {
+   "title": "Performance of the landing engines of Mars 2020 (2023)",
+   "publisher": "Jet Propulsion Laboratory",
+   "url": "https://dataverse.jpl.nasa.gov/api/access/datafile/87844",
+   "read": "2026-12-24"
+  },
+  "jpl-m20-asflown": {
+   "title": "Mars 2020 entry, descent and landing: as-flown report (March 2023)",
+   "publisher": "Jet Propulsion Laboratory",
+   "url": "https://dataverse.jpl.nasa.gov/api/access/datafile/70483",
+   "read": "2026-12-24"
+  },
+  "nasa-viking-parachute": {
+   "title": "Viking lander: mass by phase, RP-1027, table 4",
+   "publisher": "NASA",
+   "url": "https://ntrs.nasa.gov/api/citations/19810001592/downloads/19810001592.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-viking-shell": {
+   "title": "Viking entry vehicle (NTRS 19840027185)",
+   "publisher": "NASA",
+   "url": "https://ntrs.nasa.gov/api/citations/19840027185/downloads/19840027185.pdf",
+   "read": "2026-12-24"
+  },
+  "nasa-phoenix-entry": {
+   "title": "Phoenix entry, descent and landing, TM-2019-220282",
+   "publisher": "NASA",
+   "url": "https://ntrs.nasa.gov/api/citations/20190026499/downloads/20190026499.pdf",
+   "read": "2026-12-24"
+  },
+  "jpl-insight-nav": {
+   "title": "Navigation of InSight, AAS 19-204",
+   "publisher": "Jet Propulsion Laboratory",
+   "url": "https://dataverse.jpl.nasa.gov/api/access/datafile/52949",
+   "read": "2026-12-24"
+  },
+  "nasa-insight-kit": {
+   "title": "InSight launch press kit: spacecraft",
+   "publisher": "NASA",
+   "url": "https://www.jpl.nasa.gov/news/press_kits/insight/launch/mission/spacecraft/",
+   "read": "2026-12-24"
+  },
+  "han-tianwen-2022": {
+   "title": "Han and others: propulsion of the Tianwen-1 lander, Scientia Sinica Technologica 52(2), 2022",
+   "publisher": "Science China Press",
+   "url": "https://www.sciengine.com/doi/pdf/DEC3ABD5057348C3A07F99BE865EE13C",
+   "read": "2026-12-24"
+  },
+  "huanqiu-tianwen": {
+   "title": "The heat shield of Tianwen-1",
+   "publisher": "Huanqiu",
+   "url": "https://tech.huanqiu.com/article/439gsX3NjUO",
+   "read": "2026-12-24"
+  },
+  "atlantis-change3": {
+   "title": "Simulation of the powered descent of Chang'e-3 (2015)",
+   "publisher": "Atlantis Press",
+   "url": "https://www.atlantis-press.com/article/25759.pdf",
+   "read": "2026-12-24"
+  },
+  "firefly-ghost": {
+   "title": "Blue Ghost Mission 1",
+   "publisher": "Firefly Aerospace",
+   "url": "https://fireflyspace.com/missions/blue-ghost-mission-1/",
+   "read": "2026-12-24"
+  },
+  "thepaper-change5": {
+   "title": "The ascent of Chang'e-5 from the Moon",
+   "publisher": "The Paper",
+   "url": "https://m.thepaper.cn/newsDetail_forward_10250852",
+   "read": "2026-12-24"
+  },
+  "wiki-gaganyaan-parts": {
+   "title": "Gaganyaan (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gaganyaan",
+   "read": "2026-12-24"
   }
  },
  "entries": [
@@ -807,7 +975,8 @@
     "nasa-artemis3-hardware",
     "nasa-orion-numbers",
     "wiki-aj10",
-    "nasa-orion-guide"
+    "nasa-orion-guide",
+    "nasa-orion-quick"
    ],
    "figures": {
     "mass_kg": {
@@ -1032,6 +1201,66 @@
      "source": "nasa-orion-guide",
      "note": "About 17 miles per hour."
     }
+   ],
+   "parts": [
+    {
+     "name": "European Service Module",
+     "look": "service",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 6940,
+       "basis": "estimate",
+       "source": "nasa-orion-quick",
+       "note": "Artemis II: 34,300 lb at lift-off less 19,000 lb of usable propellant. With the adapter to the capsule, water, gases and propellant that cannot be used."
+      },
+      "propellant_kg": {
+       "value": 8618,
+       "basis": "published",
+       "source": "nasa-orion-quick",
+       "note": "Usable, Artemis II (19,000 lb); 16,000 lb for Artemis I."
+      },
+      "thrust_n": {
+       "value": 26689,
+       "basis": "published",
+       "source": "nasa-orion-numbers"
+      },
+      "isp_s": {
+       "value": 316,
+       "basis": "published",
+       "source": "wiki-aj10"
+      },
+      "diameter_m": {
+       "value": 5.03,
+       "basis": "published",
+       "source": "wiki-orion"
+      },
+      "tower_kg": {
+       "value": 8165,
+       "basis": "published",
+       "source": "nasa-orion-quick",
+       "note": "Launch abort system of Artemis II (17,000 lb) and the three covers of the service module (1,000 lb), let go during the climb."
+      }
+     }
+    },
+    {
+     "name": "Orion crew module",
+     "look": "capsule",
+     "shell": "capsule",
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 10387,
+       "basis": "published",
+       "source": "nasa-orion-quick",
+       "note": "At lift-off, Artemis II (22,900 lb), with everything on board."
+      },
+      "diameter_m": {
+       "value": 5.03,
+       "basis": "published",
+       "source": "wiki-orion"
+      }
+     }
+    }
    ]
   },
   {
@@ -1049,7 +1278,11 @@
    "confirmed": "2026-12",
    "sources": [
     "wiki-dragon-2",
-    "wiki-crew-13"
+    "wiki-crew-13",
+    "gcat-aux",
+    "faa-dragon-gulf",
+    "faa-dragon-abort",
+    "sfn-dragon"
    ],
    "figures": {
     "mass_kg": {
@@ -1178,6 +1411,65 @@
      "unit": "kg",
      "basis": "published",
      "source": "wiki-dragon-2"
+    }
+   ],
+   "parts": [
+    {
+     "name": "Dragon trunk",
+     "look": "trunk",
+     "stays": true,
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 2300,
+       "basis": "estimate",
+       "source": "gcat-aux",
+       "note": "One expert's catalogue, itself marked as uncertain by about 20 percent. SpaceX publishes no figure."
+      },
+      "diameter_m": {
+       "value": 3.7,
+       "basis": "estimate",
+       "source": "gcat-aux",
+       "note": "Same catalogue."
+      }
+     }
+    },
+    {
+     "name": "Dragon capsule",
+     "look": "capsule",
+     "shell": "capsule",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 7700,
+       "basis": "published",
+       "source": "faa-dragon-gulf",
+       "note": "16,976 lb without cargo."
+      },
+      "propellant_kg": {
+       "value": 2563,
+       "basis": "published",
+       "source": "faa-dragon-abort",
+       "note": "About 5,650 lb. Most of it is the reserve of the abort engines, which the small engines can use up on the way home."
+      },
+      "thrust_n": {
+       "value": 1600,
+       "basis": "estimate",
+       "source": "sfn-dragon",
+       "note": "Four Draco engines of 400 N at the nose, the ones used to leave orbit."
+      },
+      "isp_s": {
+       "value": 300,
+       "basis": "published",
+       "source": "wiki-dragon-2",
+       "note": "Draco engine."
+      },
+      "diameter_m": {
+       "value": 3.7,
+       "basis": "estimate",
+       "source": "gcat-aux",
+       "note": "Diameter of the trunk it stands on; the encyclopedia page gives 4.0 m at the widest point."
+      }
+     }
     }
    ]
   },
@@ -1311,7 +1603,8 @@
    "sources": [
     "wiki-starliner",
     "nasa-starliner-dec-2026",
-    "wiki-starliner-1"
+    "wiki-starliner-1",
+    "gcat-sat"
    ],
    "figures": {
     "mass_kg": {
@@ -1406,6 +1699,54 @@
      "unit": "kg",
      "basis": "published",
      "source": "wiki-starliner"
+    }
+   ],
+   "parts": [
+    {
+     "name": "Starliner service module",
+     "look": "service",
+     "figures": {
+      "dry_mass_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "propellant_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "thrust_n": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "isp_s": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 4.56,
+       "basis": "published",
+       "source": "wiki-starliner"
+      }
+     }
+    },
+    {
+     "name": "Starliner crew module",
+     "look": "capsule",
+     "shell": "capsule",
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 8000,
+       "basis": "estimate",
+       "source": "gcat-sat",
+       "note": "One expert's catalogue. NASA gives less than 7,260 kg at landing, after the heat shields have been dropped."
+      },
+      "diameter_m": {
+       "value": 4.56,
+       "basis": "published",
+       "source": "wiki-starliner"
+      }
+     }
     }
    ]
   },
@@ -1544,7 +1885,9 @@
     "rsw-soyuz-ms",
     "astronautix-soyuz-tma",
     "astronautix-soyuz-ms",
-    "wiki-s5-80"
+    "wiki-s5-80",
+    "gcat-aux",
+    "wiki-soyuz"
    ],
    "figures": {
     "mass_kg": {
@@ -1671,6 +2014,77 @@
      "unit": "m",
      "basis": "published",
      "source": "wiki-soyuz-ms"
+    }
+   ],
+   "parts": [
+    {
+     "name": "Soyuz service module",
+     "look": "service",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 2125,
+       "basis": "estimate",
+       "source": "gcat-aux",
+       "note": "One expert's catalogue, for Soyuz MS-29."
+      },
+      "propellant_kg": {
+       "value": 875,
+       "basis": "estimate",
+       "source": "gcat-aux",
+       "note": "The same catalogue: 3,000 kg full less 2,125 kg empty. Tanks of about 900 kg."
+      },
+      "thrust_n": {
+       "value": 2950,
+       "basis": "published",
+       "source": "wiki-s5-80"
+      },
+      "isp_s": {
+       "value": 302,
+       "basis": "published",
+       "source": "wiki-s5-80"
+      },
+      "diameter_m": {
+       "value": 2.72,
+       "basis": "published",
+       "source": "wiki-soyuz-ms"
+      }
+     }
+    },
+    {
+     "name": "Soyuz descent module",
+     "look": "capsule",
+     "shell": "capsule",
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 2950,
+       "basis": "published",
+       "source": "rsw-soyuz-ms"
+      },
+      "diameter_m": {
+       "value": 2.17,
+       "basis": "published",
+       "source": "wiki-soyuz"
+      }
+     }
+    },
+    {
+     "name": "Soyuz orbital module",
+     "look": "service",
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 1300,
+       "basis": "published",
+       "source": "gcat-aux",
+       "note": "The guide of the International Space Station gives the same figure."
+      },
+      "diameter_m": {
+       "value": 2.26,
+       "basis": "published",
+       "source": "wiki-soyuz"
+      }
+     }
     }
    ]
   },
@@ -1838,7 +2252,8 @@
    "sources": [
     "wiki-shenzhou",
     "wiki-shenzhou-24",
-    "astronautix-shenzhou"
+    "astronautix-shenzhou",
+    "airtech-shenzhou"
    ],
    "figures": {
     "mass_kg": {
@@ -1985,6 +2400,77 @@
      "basis": "published",
      "source": "wiki-shenzhou"
     }
+   ],
+   "parts": [
+    {
+     "name": "Shenzhou propulsion module",
+     "look": "service",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 2000,
+       "basis": "estimate",
+       "source": "airtech-shenzhou",
+       "note": "3,000 kg with 1,000 kg of propellant."
+      },
+      "propellant_kg": {
+       "value": 1000,
+       "basis": "published",
+       "source": "airtech-shenzhou"
+      },
+      "thrust_n": {
+       "value": 10000,
+       "basis": "published",
+       "source": "wiki-shenzhou"
+      },
+      "isp_s": {
+       "value": 290,
+       "basis": "published",
+       "source": "astronautix-shenzhou"
+      },
+      "diameter_m": {
+       "value": 2.8,
+       "basis": "published",
+       "source": "airtech-shenzhou",
+       "note": "At the base."
+      }
+     }
+    },
+    {
+     "name": "Shenzhou return module",
+     "look": "capsule",
+     "shell": "capsule",
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 3240,
+       "basis": "published",
+       "source": "airtech-shenzhou"
+      },
+      "diameter_m": {
+       "value": 2.52,
+       "basis": "published",
+       "source": "airtech-shenzhou"
+      }
+     }
+    },
+    {
+     "name": "Shenzhou orbital module",
+     "look": "service",
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 1500,
+       "basis": "published",
+       "source": "airtech-shenzhou",
+       "note": "Newer ships carry more in it."
+      },
+      "diameter_m": {
+       "value": 2.25,
+       "basis": "published",
+       "source": "airtech-shenzhou"
+      }
+     }
+    }
    ]
   },
   {
@@ -2091,7 +2577,8 @@
    "sources": [
     "wiki-mengzhou",
     "cis-mengzhou-wenchang",
-    "cis-mengzhou-lanyue"
+    "cis-mengzhou-lanyue",
+    "cssmt-mengzhou-bags"
    ],
    "figures": {
     "mass_kg": {
@@ -2183,6 +2670,54 @@
      "source": "wiki-mengzhou",
      "note": "About."
     }
+   ],
+   "parts": [
+    {
+     "name": "Mengzhou service module",
+     "look": "service",
+     "figures": {
+      "dry_mass_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "propellant_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "thrust_n": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "isp_s": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 4.5,
+       "basis": "published",
+       "source": "wiki-mengzhou"
+      }
+     }
+    },
+    {
+     "name": "Mengzhou return capsule",
+     "look": "capsule",
+     "shell": "capsule",
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 6000,
+       "basis": "estimate",
+       "source": "cssmt-mengzhou-bags",
+       "note": "The mass used by the designers of the landing airbags; a test capsule of 2020 landed at 5.6 t."
+      },
+      "diameter_m": {
+       "value": 4.5,
+       "basis": "published",
+       "source": "wiki-mengzhou"
+      }
+     }
+    }
    ]
   },
   {
@@ -2200,7 +2735,8 @@
    "confirmed": "2026-12",
    "sources": [
     "wiki-gaganyaan",
-    "business-today-gaganyaan"
+    "business-today-gaganyaan",
+    "wiki-gaganyaan-parts"
    ],
    "figures": {
     "mass_kg": {
@@ -2297,6 +2833,56 @@
      "unit": "N",
      "basis": "published",
      "source": "wiki-gaganyaan"
+    }
+   ],
+   "parts": [
+    {
+     "name": "Gaganyaan service module",
+     "look": "service",
+     "figures": {
+      "dry_mass_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "propellant_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "thrust_n": {
+       "value": 2200,
+       "basis": "published",
+       "source": "wiki-gaganyaan",
+       "note": "Five engines of 440 N."
+      },
+      "isp_s": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 3.5,
+       "basis": "published",
+       "source": "wiki-gaganyaan"
+      }
+     }
+    },
+    {
+     "name": "Gaganyaan crew module",
+     "look": "capsule",
+     "shell": "capsule",
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 5300,
+       "basis": "estimate",
+       "source": "wiki-gaganyaan-parts",
+       "note": "An encyclopedia page that quotes a talk of 2020. ISRO publishes no figure for the flight article."
+      },
+      "diameter_m": {
+       "value": 3.5,
+       "basis": "published",
+       "source": "wiki-gaganyaan"
+      }
+     }
     }
    ]
   },
@@ -2433,7 +3019,10 @@
    "confirmed": "2026-12",
    "sources": [
     "wiki-apollo-csm",
-    "astronautix-apollo-csm"
+    "astronautix-apollo-csm",
+    "nasa-a11-report",
+    "nasa-sp4029",
+    "nasa-a11-kit"
    ],
    "figures": {
     "mass_kg": {
@@ -2564,6 +3153,67 @@
      "unit": "s",
      "basis": "published",
      "source": "wiki-apollo-csm"
+    }
+   ],
+   "parts": [
+    {
+     "name": "Service module",
+     "look": "service",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 4736,
+       "basis": "estimate",
+       "source": "nasa-a11-report",
+       "note": "Apollo 11: 51,243 lb at launch less 40,803 lb of propellant for the main engine. With water, oxygen and the propellant of the small thrusters."
+      },
+      "propellant_kg": {
+       "value": 18508,
+       "basis": "measured",
+       "source": "nasa-a11-report",
+       "note": "Loaded on Apollo 11: 40,803 lb."
+      },
+      "thrust_n": {
+       "value": 91190,
+       "basis": "published",
+       "source": "wiki-apollo-csm"
+      },
+      "isp_s": {
+       "value": 314.5,
+       "basis": "published",
+       "source": "wiki-apollo-csm",
+       "note": "NASA's report of 1973 gives an average of 309 s in flight."
+      },
+      "diameter_m": {
+       "value": 3.91,
+       "basis": "published",
+       "source": "nasa-sp4029"
+      },
+      "tower_kg": {
+       "value": 4042,
+       "basis": "published",
+       "source": "nasa-sp4029",
+       "note": "Launch escape system, 8,910 lb. The panels around the lunar module (3,951 lb) are not counted."
+      }
+     }
+    },
+    {
+     "name": "Command module",
+     "look": "capsule",
+     "shell": "capsule",
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 5557,
+       "basis": "published",
+       "source": "nasa-a11-kit",
+       "note": "Apollo 11 at launch: 12,250 lb."
+      },
+      "diameter_m": {
+       "value": 3.91,
+       "basis": "published",
+       "source": "nasa-sp4029"
+      }
+     }
     }
    ]
   },
@@ -2964,6 +3614,11 @@
      "basis": "published",
      "source": "wiki-blue-moon-pathfinder-1",
      "note": "Aim of the first flight: within 100 m."
+    },
+    "throttle_min_pct": {
+     "value": 20,
+     "basis": "published",
+     "source": "wiki-be-7"
     }
    },
    "facts": {
@@ -3061,6 +3716,11 @@
     "pressurised_m3": {
      "value": null,
      "basis": "not_published"
+    },
+    "throttle_min_pct": {
+     "value": 20,
+     "basis": "published",
+     "source": "wiki-be-7"
     }
    },
    "facts": {
@@ -3107,7 +3767,9 @@
    "confirmed": "2026-12",
    "sources": [
     "wiki-lanyue",
-    "cis-mengzhou-lanyue"
+    "cis-mengzhou-lanyue",
+    "cssmt-lanyue-design",
+    "cssmt-lanyue-engine"
    ],
    "figures": {
     "mass_kg": {
@@ -3148,8 +3810,10 @@
      "source": "cis-mengzhou-lanyue"
     },
     "isp_s": {
-     "value": null,
-     "basis": "not_published"
+     "value": 313,
+     "basis": "measured",
+     "source": "cssmt-lanyue-engine",
+     "note": "More than 313 s at full thrust, engines of the lunar module."
     },
     "height_m": {
      "value": null,
@@ -3215,6 +3879,66 @@
      "basis": "published",
      "source": "wiki-lanyue",
      "note": "About."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Lanyue propulsion module",
+     "look": "service",
+     "figures": {
+      "dry_mass_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "propellant_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "thrust_n": {
+       "value": 78450,
+       "basis": "estimate",
+       "source": "cssmt-lanyue-design",
+       "note": "One engine of the 8-tonne class."
+      },
+      "isp_s": {
+       "value": null,
+       "basis": "not_published"
+      }
+     }
+    },
+    {
+     "name": "Lanyue lunar module",
+     "look": "lander",
+     "figures": {
+      "dry_mass_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "propellant_kg": {
+       "value": 6000,
+       "basis": "published",
+       "source": "cssmt-lanyue-engine",
+       "note": "More than 6 t."
+      },
+      "thrust_n": {
+       "value": 29969,
+       "basis": "estimate",
+       "source": "cis-mengzhou-lanyue",
+       "note": "Four engines of about 764 kgf."
+      },
+      "isp_s": {
+       "value": 313,
+       "basis": "measured",
+       "source": "cssmt-lanyue-engine",
+       "note": "More than 313 s at full thrust; about 295 s at half thrust."
+      },
+      "throttle_min_pct": {
+       "value": 20,
+       "basis": "published",
+       "source": "cssmt-lanyue-engine",
+       "note": "Five to one. The same engines land and take off."
+      }
+     }
     }
    ]
   },
@@ -3346,7 +4070,8 @@
     "wiki-blue-ghost-2",
     "firefly-blue-ghost",
     "wiki-leros",
-    "firefly-bgm1"
+    "firefly-bgm1",
+    "firefly-ghost"
    ],
    "figures": {
     "mass_kg": {
@@ -3443,6 +4168,42 @@
      "unit": "kg",
      "basis": "published",
      "source": "wiki-blue-ghost-1"
+    }
+   ],
+   "parts": [
+    {
+     "name": "Blue Ghost lander",
+     "look": "lander",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 469,
+       "basis": "published",
+       "source": "wiki-blue-ghost-1"
+      },
+      "propellant_kg": {
+       "value": 1048,
+       "basis": "estimate",
+       "source": "wiki-blue-ghost-1",
+       "note": "Launch mass 1,517 kg less dry mass 469 kg."
+      },
+      "thrust_n": {
+       "value": 2910,
+       "basis": "estimate",
+       "source": "firefly-ghost",
+       "note": "Main engine of 1,310 N (LEROS 4-ET) and eight thrusters with 1,600 N together, which hold and throttle the lander in the last part of the landing."
+      },
+      "isp_s": {
+       "value": 323,
+       "basis": "published",
+       "source": "wiki-leros",
+       "note": "Main engine; the thrusters need a little more propellant."
+      },
+      "diameter_m": {
+       "value": 3.5,
+       "basis": "published",
+       "source": "firefly-bgm1"
+      }
+     }
     }
    ]
   },
@@ -3673,7 +4434,11 @@
    "sources": [
     "wiki-apollo-lm",
     "apollo-by-the-numbers",
-    "nasa-oig-hls-2026"
+    "nasa-oig-hls-2026",
+    "nasa-a11-kit",
+    "nasa-a11-report",
+    "nasa-sp4029",
+    "nasa-aps-7400"
    ],
    "figures": {
     "mass_kg": {
@@ -3951,6 +4716,81 @@
      "basis": "measured",
      "source": "nasa-oig-hls-2026"
     }
+   ],
+   "parts": [
+    {
+     "name": "Descent stage",
+     "look": "lander",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 2033,
+       "basis": "published",
+       "source": "nasa-a11-kit",
+       "note": "Apollo 11: 4,483 lb."
+      },
+      "propellant_kg": {
+       "value": 8248,
+       "basis": "measured",
+       "source": "nasa-a11-report",
+       "note": "Loaded on Apollo 11: 18,184 lb, of which 770 lb were left on the Moon."
+      },
+      "thrust_n": {
+       "value": 45040,
+       "basis": "published",
+       "source": "wiki-apollo-lm"
+      },
+      "isp_s": {
+       "value": 311,
+       "basis": "published",
+       "source": "wiki-apollo-lm",
+       "note": "Measured on Apollo 12: 304.5 s."
+      },
+      "diameter_m": {
+       "value": 4.22,
+       "basis": "published",
+       "source": "wiki-apollo-lm",
+       "note": "Without the legs."
+      },
+      "throttle_min_pct": {
+       "value": 10,
+       "basis": "published",
+       "source": "nasa-sp4029"
+      }
+     }
+    },
+    {
+     "name": "Ascent stage",
+     "look": "ascent",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 2467,
+       "basis": "estimate",
+       "source": "nasa-a11-report",
+       "note": "Apollo 11: 4,804 lb empty with water and oxygen, and 634 lb of propellant for the small thrusters. Without the two people."
+      },
+      "propellant_kg": {
+       "value": 2376,
+       "basis": "measured",
+       "source": "nasa-a11-report",
+       "note": "Loaded on Apollo 11: 5,238 lb."
+      },
+      "thrust_n": {
+       "value": 15569,
+       "basis": "published",
+       "source": "nasa-aps-7400"
+      },
+      "isp_s": {
+       "value": 309.7,
+       "basis": "published",
+       "source": "nasa-aps-7400"
+      },
+      "diameter_m": {
+       "value": 4.22,
+       "basis": "published",
+       "source": "wiki-apollo-lm"
+      }
+     }
+    }
    ]
   },
   {
@@ -3968,7 +4808,9 @@
    "confirmed": "2026-12",
    "sources": [
     "wiki-change-6",
-    "eoportal-change-5"
+    "eoportal-change-5",
+    "atlantis-change3",
+    "thepaper-change5"
    ],
    "figures": {
     "mass_kg": {
@@ -4013,8 +4855,10 @@
      "source": "eoportal-change-5"
     },
     "isp_s": {
-     "value": null,
-     "basis": "not_published"
+     "value": 300,
+     "basis": "estimate",
+     "source": "atlantis-change3",
+     "note": "2,940 m/s in a study of the landing of Chang'e-3, which used the same type of engine."
     },
     "height_m": {
      "value": null,
@@ -4052,6 +4896,67 @@
      "basis": "published",
      "source": "eoportal-change-5",
      "note": "Chang'e-5, about."
+    }
+   ],
+   "parts": [
+    {
+     "name": "Chang'e-6 lander",
+     "look": "lander",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 1000,
+       "basis": "estimate",
+       "source": "eoportal-change-5",
+       "note": "For the sister craft Chang'e-5: over one tonne."
+      },
+      "propellant_kg": {
+       "value": 2200,
+       "basis": "estimate",
+       "source": "wiki-change-6",
+       "note": "3,200 kg for the lander less one tonne."
+      },
+      "thrust_n": {
+       "value": 7500,
+       "basis": "estimate",
+       "source": "eoportal-change-5",
+       "note": "Same type of engine on Chang'e-5."
+      },
+      "isp_s": {
+       "value": 300,
+       "basis": "estimate",
+       "source": "atlantis-change3",
+       "note": "2,940 m/s in a study of the landing of Chang'e-3, which used the same type of engine. A popular article gives 308 s."
+      },
+      "throttle_min_pct": {
+       "value": 20,
+       "basis": "published",
+       "source": "eoportal-change-5"
+      }
+     }
+    },
+    {
+     "name": "Chang'e-6 ascender",
+     "look": "ascent",
+     "figures": {
+      "dry_mass_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "propellant_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "thrust_n": {
+       "value": 3000,
+       "basis": "estimate",
+       "source": "thepaper-change5",
+       "note": "The ascender of Chang'e-5."
+      },
+      "isp_s": {
+       "value": null,
+       "basis": "not_published"
+      }
+     }
     }
    ]
   },
@@ -4359,7 +5264,9 @@
     "nssdc-viking-1-lander",
     "wiki-viking",
     "wiki-viking-1",
-    "braun-manning-2007"
+    "braun-manning-2007",
+    "nasa-viking-parachute",
+    "nasa-viking-shell"
    ],
    "figures": {
     "mass_kg": {
@@ -4527,6 +5434,46 @@
      "source": "braun-manning-2007",
      "note": "By 100 km wide."
     }
+   ],
+   "parts": [
+    {
+     "name": "Viking capsule with lander",
+     "look": "cone",
+     "shell": "cone",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 893,
+       "basis": "estimate",
+       "source": "nasa-viking-parachute",
+       "note": "977 kg at the entry less 84 kg of propellant."
+      },
+      "propellant_kg": {
+       "value": 83.9,
+       "basis": "published",
+       "source": "nasa-viking-parachute"
+      },
+      "thrust_n": {
+       "value": 8001,
+       "basis": "estimate",
+       "source": "nssdc-viking-1-lander",
+       "note": "Three engines of 2,667 N."
+      },
+      "isp_s": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 3.5,
+       "basis": "published",
+       "source": "nasa-viking-shell"
+      },
+      "throttle_min_pct": {
+       "value": 10,
+       "basis": "published",
+       "source": "nssdc-viking-1-lander"
+      }
+     }
+    }
    ]
   },
   {
@@ -4545,7 +5492,8 @@
    "sources": [
     "nasa-phoenix-kit",
     "wiki-phoenix",
-    "braun-manning-2007"
+    "braun-manning-2007",
+    "nasa-phoenix-entry"
    ],
    "figures": {
     "mass_kg": {
@@ -4726,6 +5674,53 @@
      "source": "braun-manning-2007",
      "note": "By 21 km wide; planned."
     }
+   ],
+   "parts": [
+    {
+     "name": "Cruise stage",
+     "look": "service",
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 82,
+       "basis": "published",
+       "source": "nasa-phoenix-kit"
+      }
+     }
+    },
+    {
+     "name": "Phoenix capsule with lander",
+     "look": "cone",
+     "shell": "cone",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 506,
+       "basis": "estimate",
+       "source": "nasa-phoenix-entry",
+       "note": "572.7 kg at the entry less 67 kg of fuel."
+      },
+      "propellant_kg": {
+       "value": 67,
+       "basis": "published",
+       "source": "nasa-phoenix-kit"
+      },
+      "thrust_n": {
+       "value": 3516,
+       "basis": "estimate",
+       "source": "nasa-phoenix-kit",
+       "note": "Twelve engines of 293 N."
+      },
+      "isp_s": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 2.65,
+       "basis": "published",
+       "source": "nasa-phoenix-entry"
+      }
+     }
+    }
    ]
   },
   {
@@ -4742,7 +5737,10 @@
    "now": "Mission over. It landed in Elysium Planitia on 26 November 2018. Dust on its solar arrays took its power, and NASA ended the mission on 21 December 2022.",
    "confirmed": "2026-12",
    "sources": [
-    "wiki-insight"
+    "wiki-insight",
+    "jpl-insight-nav",
+    "nasa-insight-kit",
+    "nasa-phoenix-entry"
    ],
    "figures": {
     "mass_kg": {
@@ -4776,8 +5774,10 @@
      "note": "No crew."
     },
     "main_thrust_n": {
-     "value": null,
-     "basis": "not_published"
+     "value": 3624,
+     "basis": "estimate",
+     "source": "nasa-insight-kit",
+     "note": "Twelve engines of 302 N."
     },
     "isp_s": {
      "value": null,
@@ -4873,6 +5873,55 @@
      "source": "wiki-insight",
      "note": "About 8 km/h."
     }
+   ],
+   "parts": [
+    {
+     "name": "Cruise stage",
+     "look": "service",
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 79.4,
+       "basis": "published",
+       "source": "jpl-insight-nav"
+      }
+     }
+    },
+    {
+     "name": "InSight capsule with lander",
+     "look": "cone",
+     "shell": "cone",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 545.9,
+       "basis": "estimate",
+       "source": "jpl-insight-nav",
+       "note": "605.6 kg at the entry less 59.7 kg of propellant."
+      },
+      "propellant_kg": {
+       "value": 59.7,
+       "basis": "published",
+       "source": "jpl-insight-nav",
+       "note": "Left at the entry; 66.1 kg were loaded."
+      },
+      "thrust_n": {
+       "value": 3624,
+       "basis": "estimate",
+       "source": "nasa-insight-kit",
+       "note": "Twelve engines of 302 N."
+      },
+      "isp_s": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 2.65,
+       "basis": "published",
+       "source": "nasa-phoenix-entry",
+       "note": "The same shell as Phoenix."
+      }
+     }
+    }
    ]
   },
   {
@@ -4897,7 +5946,9 @@
     "nasa-msl-parachute",
     "braun-manning-2007",
     "satcatalog-mr80b",
-    "nasa-msl-2006"
+    "nasa-msl-2006",
+    "jpl-m20-asflown",
+    "jpl-m20-propulsion"
    ],
    "figures": {
     "mass_kg": {
@@ -4946,12 +5997,10 @@
      "source": "wiki-msl"
     },
     "isp_s": {
-     "value": 225,
-     "basis": "estimate",
-     "source": "satcatalog-mr80b",
-     "note": "At full thrust, for the engine type MR-80B; 200 s at low thrust. The page does not name the missions that used it, so take the link to this lander as unconfirmed.",
-     "low": 200,
-     "high": 225
+     "value": 222,
+     "basis": "measured",
+     "source": "jpl-m20-propulsion",
+     "note": "At 1,500 N, for the engines of Perseverance: 222.1 to 223.5 s."
     },
     "height_m": {
      "value": 3,
@@ -5156,6 +6205,63 @@
      "source": "wiki-mars-2020",
      "note": "By 6.6 km wide."
     }
+   ],
+   "parts": [
+    {
+     "name": "Cruise stage",
+     "look": "service",
+     "passive": true,
+     "figures": {
+      "dry_mass_kg": {
+       "value": 539,
+       "basis": "published",
+       "source": "nasa-msl-kit",
+       "note": "With its fuel. Its small thrusters only correct the course; they are not calculated."
+      }
+     }
+    },
+    {
+     "name": "Capsule with descent stage and rover",
+     "look": "cone",
+     "shell": "cone",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 2766,
+       "basis": "estimate",
+       "source": "jpl-m20-asflown",
+       "note": "3,153 kg at the entry of Curiosity less 387 kg of propellant."
+      },
+      "propellant_kg": {
+       "value": 387,
+       "basis": "published",
+       "source": "nasa-msl-kit",
+       "note": "Usable; Perseverance carried 401 kg."
+      },
+      "thrust_n": {
+       "value": 24480,
+       "basis": "estimate",
+       "source": "jpl-m20-propulsion",
+       "note": "Eight engines of up to 3,060 N."
+      },
+      "isp_s": {
+       "value": 222,
+       "basis": "measured",
+       "source": "jpl-m20-propulsion",
+       "note": "Between 222.1 and 223.5 s at 1,500 N, for the engines of Perseverance."
+      },
+      "diameter_m": {
+       "value": 4.5,
+       "basis": "published",
+       "source": "nasa-msl-kit"
+      },
+      "throttle_min_pct": {
+       "value": 13,
+       "basis": "published",
+       "source": "jpl-m20-propulsion",
+       "note": "400 of 3,060 N."
+      }
+     }
+    }
    ]
   },
   {
@@ -5173,7 +6279,9 @@
    "confirmed": "2026-12",
    "sources": [
     "rao-tianwen-2022",
-    "wiki-tianwen-1"
+    "wiki-tianwen-1",
+    "han-tianwen-2022",
+    "huanqiu-tianwen"
    ],
    "figures": {
     "mass_kg": {
@@ -5211,8 +6319,10 @@
      "source": "rao-tianwen-2022"
     },
     "isp_s": {
-     "value": null,
-     "basis": "not_published"
+     "value": 298,
+     "basis": "measured",
+     "source": "han-tianwen-2022",
+     "note": "Better than 298 s at 7,500 N."
     },
     "height_m": {
      "value": null,
@@ -5223,6 +6333,11 @@
      "basis": "measured",
      "source": "rao-tianwen-2022",
      "note": "Distance along the flight path from the target; 0.2 km to the side. The design allowed an area of 50 km by 20 km."
+    },
+    "propellant_kg": {
+     "value": 170,
+     "basis": "published",
+     "source": "han-tianwen-2022"
     }
    },
    "links": [
@@ -5337,6 +6452,48 @@
      "unit": "s",
      "basis": "measured",
      "source": "rao-tianwen-2022"
+    }
+   ],
+   "parts": [
+    {
+     "name": "Tianwen-1 capsule with rover",
+     "look": "cone",
+     "shell": "cone",
+     "figures": {
+      "dry_mass_kg": {
+       "value": 1115,
+       "basis": "estimate",
+       "source": "wiki-tianwen-1",
+       "note": "1,285 kg (whole spacecraft less orbiter) less 170 kg of propellant. Another paper speaks of 1.6 t."
+      },
+      "propellant_kg": {
+       "value": 170,
+       "basis": "published",
+       "source": "han-tianwen-2022"
+      },
+      "thrust_n": {
+       "value": 7500,
+       "basis": "published",
+       "source": "rao-tianwen-2022"
+      },
+      "isp_s": {
+       "value": 298,
+       "basis": "measured",
+       "source": "han-tianwen-2022",
+       "note": "Better than 298 s at 7,500 N."
+      },
+      "diameter_m": {
+       "value": 3.4,
+       "basis": "published",
+       "source": "huanqiu-tianwen",
+       "note": "About."
+      },
+      "throttle_min_pct": {
+       "value": 20,
+       "basis": "published",
+       "source": "han-tianwen-2022"
+      }
+     }
     }
    ]
   },

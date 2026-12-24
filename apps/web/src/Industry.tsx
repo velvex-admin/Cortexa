@@ -1,14 +1,15 @@
 /** The real space industry as it stood on 31 December 2026: the list, one entry, and entries side by side. */
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Globe2, Scale, X } from "lucide-react";
+import { ChevronRight, Globe2, Rocket, Scale, X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { showEntry, visitPlace, world } from "./actions";
+import { leaveFlight, showEntry, visitPlace, world } from "./actions";
 import { type EntryBrief, type EntryFull, type EntryLink, type Figure, get, query } from "./api";
+import { useShelf } from "./Fly";
 import { game, useGame } from "./store";
 import { Term } from "./terms";
 import { Button, Dialog, Empty } from "./ui";
-import { useIndustry } from "./worlds";
+import { useIndustry, useStations } from "./worlds";
 
 const HARDWARE = ["rocket", "engine", "ship", "lander", "rover", "suit", "station", "power", "spacecraft", "technology"];
 
@@ -86,6 +87,11 @@ function Line({ e, on, chosen }: { e: EntryBrief; on: boolean; chosen: string[] 
 export function Entry({ id, tab, tabs }: { id: string; tab: "details" | "sources"; tabs: ReactNode }) {
   const { data: e, error } = useQuery({ queryKey: ["industry", "one", id], queryFn: () => get<EntryFull>(`/industry/${id}`), staleTime: Infinity });
   const chosen = useGame((s) => s.compareEntries);
+  const { data: shelf } = useShelf();
+  const { data: stations } = useStations();
+  const rocket = shelf?.rockets.find((r) => r.id === id);
+  const craft = shelf?.craft.find((c) => c.id === id);
+  const aloft = stations?.find((s) => s.entry === id);
   if (error) return <p className="note bad">{error.message}</p>;
   if (!e) return <span className="spin" />;
   const inside = chosen.includes(id);
@@ -107,8 +113,11 @@ export function Entry({ id, tab, tabs }: { id: string; tab: "details" | "sources
           {e.trl_note ? <p className="muted">Readiness level {e.trl}: {e.trl_note}</p> : null}
           <div className="actions">
             {e.body && e.lat !== undefined ? <Button kind="main" onClick={() => visitPlace(e)}><Globe2 size={15} />Go there</Button> : null}
+            {aloft ? <Button kind="main" onClick={() => { leaveFlight(); game().engine?.visitCraft(aloft.id); }}><Globe2 size={15} />Fly beside it</Button> : null}
+            {(rocket && !rocket.problem) || craft?.parts.length ? <Button kind="main" onClick={() => game().set({ mode: "test", open: true, testId: null, launch: rocket ? { rocket: id } : { craft: id } })}><Rocket size={15} />Fly it</Button> : null}
             {HARDWARE.includes(e.kind) ? <Button onClick={() => game().set({ compareEntries: inside ? chosen.filter((x) => x !== id) : [...chosen, id].slice(-6) })}><Scale size={15} />{inside ? "Out of the comparison" : "Compare"}</Button> : null}
           </div>
+          {rocket?.problem ? <p className="muted">It cannot be flown in Cortexa yet. {rocket.problem}</p> : null}
           {e.date ? <p className="muted">{[e.mission, e.date, e.outcome].filter(Boolean).join(" · ")}</p> : null}
           {e.steps?.length ? <Ladder e={e} /> : null}
           <Figures title="Figures" list={e.figures} />
@@ -117,6 +126,8 @@ export function Entry({ id, tab, tabs }: { id: string; tab: "details" | "sources
           {e.facts && !Array.isArray(e.facts) ? <dl className="words">{Object.entries(e.facts).map(([k, v]) => <div key={k}><dt>{k.replace(/_/g, " ")}</dt><dd>{String(v)}</dd></div>)}</dl> : null}
           {Array.isArray(e.facts) ? e.facts.map((f) => <p className="muted" key={f}>{f}</p>) : null}
           {e.stages.map((s, i) => <details key={i} className="stage"><summary>{s.name}{s.count > 1 ? `, ${s.count} of them` : ""}<small>{s.engines ? `${s.engines} × ` : ""}{s.engine_name ?? ""}</small></summary>{s.engine ? <button type="button" className="inline" onClick={() => showEntry(s.engine!)}>{s.engine_name}</button> : null}<Figures list={s.figures} /></details>)}
+          {e.parts.length ? <h3>Parts, from the lowest to the highest</h3> : null}
+          {e.parts.map((s) => <details key={s.name} className="stage"><summary>{s.name}<small>{s.passive ? "no engine that is calculated" : ""}</small></summary><Figures list={s.figures} /></details>)}
           {e.pads.length ? <><h3>Pads</h3><div className="list">{e.pads.map((p) => <button type="button" className="link" key={p.id} onClick={() => visitPlace({ id: e.id, body: e.body!, lat: p.lat, lon: p.lon, type: "pad" })}>{p.name}<small>{p.rockets.map((r) => r.name).join(", ") || p.status}</small></button>)}</div></> : null}
           {e.evidence?.length ? <><h3>Evidence</h3><ul className="proofs">{e.evidence.map((v, i) => <li key={i}><b>{v.date}</b>{v.what} {v.result}</li>)}</ul></> : null}
           {e.unproven ? <p><b>Not proven.</b> {[e.unproven].flat().join(" ")}</p> : null}

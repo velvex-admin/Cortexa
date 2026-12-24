@@ -19,7 +19,8 @@ from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad
 from cortexa.flight.craft import Part
 from cortexa.flight.gravity import field
 from cortexa.flight.sky import FRAMES, gm
-from cortexa.flight.vehicle import Stage, Vehicle, from_register
+from cortexa.flight.space import lean
+from cortexa.flight.vehicle import G0, Stage, Vehicle, from_register
 from cortexa.flight.voyage import DAY, EQUATOR, NAMES, Pilot, Short, Voyage, finish
 
 Progress = Callable[[float, str], None]
@@ -57,17 +58,37 @@ def ground(p: dict[str, Any]) -> Pad:
 
 
 def works(facts: dict[str, Any], payload: float, name: str) -> Vehicle:
-    """A rocket from the owner's own works: its stages burn one after the other; boosters are already counted into the first."""
-    stages = []
-    for i, s in enumerate(facts.get("stages") or []):
+    """A rocket from the owner's own works. Its design counts boosters and the core beside them as one step; here they are two again:
+    the core burns on without a pause when the boosters go."""
+    stages, beside = [], 1.0
+    given = list(facts.get("stages") or [])
+    if len(given) > 1 and given[0].get("drops") == "boosters":
+        both, core = given[0], given[1]
+        n, low, mid = int(both.get("each") or 2), float(both.get("held_back") or 1.0), float(core["thrust_vac_n"])
+        flow_c = low * mid / (float(core["isp_vac_s"]) * G0)
+        flow = float(both["thrust_vac_n"]) / (float(both["isp_vac_s"]) * G0) - flow_c
+        push = float(both["thrust_vac_n"]) - low * mid
+        used = flow_c * float(both["propellant_kg"]) / (flow + flow_c)
+        stages.append(Stage(str(both.get("name") or "Boosters"), float(both["dry_kg"]) / n, (float(both["propellant_kg"]) - used) / n, push / n, push / (flow * G0),
+                            max(float(both.get("thrust_sea_n") or 0.0) - low * float(core.get("thrust_sea_n") or 0.0), 0.0) / n, count=n, role="booster", solid=not both.get("engine"),
+                            throttle=1.0, basis="entered", engines=max(1, int(both.get("engines") or n) // n)))
+        given = [{**core, "propellant_kg": float(core["propellant_kg"]) + used}, *given[2:]]
+        beside = low
+    for i, s in enumerate(given):
         try:
             stages.append(Stage(str(s.get("name") or f"Stage {i + 1}"), float(s["dry_kg"]), float(s["propellant_kg"]), float(s["thrust_vac_n"]), float(s["isp_vac_s"]), float(s.get("thrust_sea_n") or 0.0),
-                                role="core" if i == 0 else "stage", pause=float(s.get("pause_s") or 3.0), basis="entered", engines=int(s.get("engines") or 1)))
+                                role="core" if i == 0 else "stage", pause=float(s.get("pause_s") or 3.0), basis="entered", engines=int(s.get("engines") or 1), throttle=min(0.6, beside)))
         except KeyError as e:
             raise CortexaError("That design has no complete engine figures, so it cannot fly.") from e
     if not stages:
         raise CortexaError("That design has no engine figures, so it cannot fly.")
-    return Vehicle(name, tuple(stages), payload, float(facts.get("core_m") or facts["diameter_m"]), drag=max(1.0, float(facts.get("drag_factor") or 1.0) / 1.1), basis="entered")
+    nose = float(facts.get("fairing_kg") or 0.0)
+    if 0 < nose < stages[-1].dry:
+        stages[-1] = replace(stages[-1], dry=stages[-1].dry - nose)
+    else:
+        nose = 0.0
+    drag = 1.0 if stages[0].role == "booster" else max(1.0, float(facts.get("drag_factor") or 1.0) / 1.1)  # boosters are looked at on their own
+    return Vehicle(name, tuple(stages), payload, float(facts.get("core_m") or facts["diameter_m"]), fairing=nose, drag=drag, basis="entered", beside=beside)
 
 
 def rocket(spec: dict[str, Any], payload: float, *, fairing: bool) -> Vehicle:
@@ -125,6 +146,15 @@ def _craft(c: dict[str, Any]) -> dict[str, Any]:
     return out | {"fixed": c["fixed"]}
 
 
+def _apart(c: dict[str, Any], taken: set[str], owner: str) -> dict[str, Any]:
+    """No two parts of a flight have the same name, or a step could not say which it means."""
+    for q in c["parts"]:
+        if q.name in taken:
+            q.name = f"{q.name} of {owner}"[:60]
+        taken.add(q.name)
+    return c
+
+
 def _number(s: dict[str, Any], key: str, low: float, high: float, word: str, otherwise: float | None = None) -> float | None:
     v = s.get(key)
     if v is None or v == "":
@@ -164,8 +194,9 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
         raise CortexaError("Two parts have the same name. Give each its own.")
     tick(0.02, "Reading the positions of the worlds")
     p = Pilot(astro, start, length(plan), tick)
+    taken = set(names)
     for name, c in (plan.get("waiting") or {}).items():
-        p.expect(name, _craft(c))
+        p.expect(name, _apart(_craft(c), taken, name))
     if plan.get("resume"):
         first = _craft(plan["resume"])
         p.resume(first)
@@ -174,10 +205,23 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
         load = sum(x.mass for x in parts) if parts else float(plan.get("payload_kg") or 0.0)
         shell = any(x.shell == "capsule" for x in parts)
         v = rocket(plan["rocket"], load, fairing=bool(plan.get("fairing", not shell)))
+        tower = sum(x.tower for x in parts)
+        if tower:
+            v = replace(v, fairing=v.fairing + tower)
+            for x in parts:
+                x.tower = 0.0
         pad = ground(plan["pad"])
         height = _number(o, "height_km", {"earth": 150, "moon": 15, "mars": 120}[pad.world], 2000, "The height of the orbit (km)", {"earth": 200.0, "moon": 60.0, "mars": 250.0}[pad.world])
         assert height
-        goal = Goal(height * 1000, _number(o, "inclination", 0, 180, "The inclination (degrees)"), bool(o.get("south")))
+        inclination = _number(o, "inclination", 0, 180, "The inclination (degrees)")
+        way = next((s for s in steps if s.get("do") != "cast"), {})
+        if inclination is None and pad.world == "earth" and way.get("do") in ("leave", "around"):
+            target = str(way.get("world") or "moon")
+            points = lean(p.sky, target, 0.0, float(way.get("days") or DAYS.get(target, 3))) if target in DAYS else 0.0
+            if abs(points) + 0.8 > abs(pad.latitude):
+                inclination = round(abs(points) + 1.2, 1)
+                p.out.notes.append(f"The orbit is inclined {inclination:.1f}°, more than a launch due east gives: the way to {NAMES[target]} points {abs(points):.1f}° {'north' if points > 0 else 'south'} of the equator, and an orbit inclined less never points there.")
+        goal = Goal(height * 1000, inclination, bool(o.get("south")))
         fault = plan["rocket"].get("fault")
         if fault:
             i, share = int(fault.get("stage", 0)), float(fault.get("share", 0.5))
@@ -228,6 +272,8 @@ def step(p: Pilot, s: dict[str, Any]) -> None:
         p.stop(height=height * 1000 if height else None, high=far)
     elif do == "rest":
         p.rest((_number(s, "hours", 0, 1000 * 24, "The stay (hours)", 0.0) or 0.0) * 3600)
+    elif do == "turn":
+        p.turn([str(x) for x in s["parts"]])
     elif do == "split":
         p.split([str(x) for x in s["parts"]], str(s.get("keep") or "Ship in orbit"))
     elif do == "land":
@@ -301,7 +347,7 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
         assert o.rocket and o.pad
         out["climb"] = _climb(p, o)
         out["stretches"] = [out["climb"].pop("stretch"), *o.stretches]
-        out["events"] = sorted([*_climb_events(c.events), *o.events], key=lambda e: e["t"])
+        out["events"] = sorted([*_climb_events(c.events, any(x.get("tower_kg") for x in plan.get("craft") or [])), *o.events], key=lambda e: e["t"])
     out["left"] = {k: _keep(x) for k, x in p.left().items()} if o.ok or o.stretches else {}
     out["others"] = [_other(x, o.lift_off) for x in o.others]
     out["parts"] = [{**q.as_dict(), "left_kg": round(q.left, 1), "from_rocket": q.from_rocket} for q in p.stack]
@@ -343,7 +389,8 @@ def _other(x: dict[str, Any], lift_off: float) -> dict[str, Any]:
     end = float(leg.times[-1])
     begin = max(float(leg.times[0]), end - 2 * DAY)
     t = np.linspace(begin, end, 1200)
-    return {"name": x["name"], "world": x["world"], "t": np.round(t - lift_off, 1).tolist(), "path": np.round(np.array([leg.solution(float(u))[:3] for u in t]), 1).tolist()}
+    s = np.array([leg.solution(float(u))[:6] for u in t])
+    return {"name": x["name"], "world": x["world"], "t": np.round(t - lift_off, 4).tolist(), "path": np.round(s[:, :3], 1).tolist(), "v": np.round(s[:, 3:], 2).tolist()}
 
 
 def _ring(p: Pilot) -> dict[str, Any] | None:
@@ -361,12 +408,12 @@ SAID = {"lost": "falls back", "lit": "lights", "burnt out": "has burnt out", "dr
         "engine out": "one engine stops: the failure chosen for this test"}
 
 
-def _climb_events(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _climb_events(events: list[dict[str, Any]], tower: bool = False) -> list[dict[str, Any]]:
     out = [{"t": 0.0, "kind": "lift_off", "what": "Lift-off."}]
     for e in events:
         if e["kind"] == "fairing kept" or e["kind"] == "lit" and e["t"] == 0 or e["kind"] == "burnt out" and any(x["kind"] == "dropped" and x["stage"] == e["stage"] for x in events):
             continue
-        w = SAID.get(e["kind"], e["kind"])
+        w = "The escape tower is let go: the air no longer matters" if tower and e["kind"] == "fairing off" else SAID.get(e["kind"], e["kind"])
         what = f"{w}." if e["kind"] in ("boosters off", "fairing off") else f"{e['name']}: {w}." if e["kind"] == "engine out" else f"{e['name']} {w}."
         out.append({"t": e["t"], "kind": e["kind"], "what": what, "stage": e["stage"], "mass_kg": round(e["mass_kg"]), "dropped_kg": round(e["dropped_kg"])})
     return out
@@ -409,8 +456,7 @@ def _falling(c: Any, v: Vehicle, pad: Pad) -> list[dict[str, Any]]:
     for e in c.events:
         if e["kind"] not in ("dropped", "boosters off", "fairing off", "lost"):
             continue
-        i = min(int(np.searchsorted(s["t"], e["t"])), len(s["t"]) - 1)
-        r, w = s["r"][i].copy(), s["v"][i].copy()
+        r, w = (np.array([np.interp(e["t"], s["t"], s[k][:, i]) for i in range(3)]) for k in ("r", "v"))
         st = v.stages[e["stage"]] if e["stage"] is not None else None
         if e["kind"] == "lost":
             area, mass = 1.1 * v.diameter**2 * 2.0, float(e["mass_kg"])

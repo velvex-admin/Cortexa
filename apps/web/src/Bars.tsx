@@ -1,11 +1,11 @@
 /** Everything along the edges: search, projects, time, and the controls that appear while placing or flying. */
 
-import type { FlightShow } from "@cortexa/engine";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Footprints, Home, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, Moon, Sun, X, ZoomIn, ZoomOut } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, seek, setClock, setHour, setNight, showEntry, travel, world } from "./actions";
+import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Footprints, Home, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, Moon, SkipBack, SkipForward, Sun, X, ZoomIn, ZoomOut } from "lucide-react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, seek, setAuto, setClock, setHour, setNight, showEntry, travel, world } from "./actions";
 import { type Found, type Project, get, post, query } from "./api";
+import { since } from "./Fly";
 import { FASTEST, RATES, distance, hour, num, place, span, speed } from "./format";
 import { game, useGame } from "./store";
 import { Term } from "./terms";
@@ -98,11 +98,10 @@ export function TimeBar() {
   const status = useGame((s) => s.status);
   const { playing, rate } = useGame((s) => s.clock);
   const night = useGame((s) => s.night);
-  const trip = useGame((s) => s.trip);
   const { data: held } = useStanding();
   if (!status || !held) return null;
-  const clock = trip ? "trip" : (held.kept_by[status.body] ?? "earth");
-  const top = trip ? RATES.at(-1)!.rate : (FASTEST[clock] ?? 3600);
+  const clock = held.kept_by[status.body] ?? "earth";
+  const top = FASTEST[clock] ?? 3600;
   const rates = RATES.filter((r) => r.rate <= top);
   const at = rates.findIndex((r) => r.rate >= rate * 0.99);
   const i = at < 0 ? rates.length - 1 : at;
@@ -116,18 +115,6 @@ export function TimeBar() {
       <IconButton label="Faster" disabled={i === rates.length - 1 && playing} onClick={() => step(1)}><FastForward size={17} /></IconButton>
     </>
   );
-  if (trip) {
-    const gone = Math.max(0, Math.min(trip.arrive - trip.depart, status.time - trip.depart));
-    const all = trip.arrive - trip.depart;
-    return (
-      <div className="time trip">
-        {speeds}
-        <div className="date"><b>{trip.name}</b><span>{gone >= all ? "Arrived" : `${span(gone)} of ${span(all)}`}</span><small>{pace}</small></div>
-        <input type="range" aria-label="Time of the journey" min={0} max={all} step={all / 1000} value={gone} style={{ "--at": `${(gone / all) * 100}%` } as React.CSSProperties} onChange={(e) => seek(trip.depart + +e.target.value)} />
-        <Button small kind="quiet" onClick={() => { leaveFlight(); home(); }}>End the journey</Button>
-      </div>
-    );
-  }
   return (
     <div className="time">
       {speeds}
@@ -183,61 +170,96 @@ export function PlacingBar() {
   );
 }
 
-const PHASE = { waiting: "On the pad", climbing: "Climbing", coasting: "Coasting up", orbit: "In orbit", down: "Back down" };
-
-/** What has happened so far on this flight: the last thing, in a few words. */
-function lately(show: FlightShow, t: number): string {
-  const f = show.file, first = show.stages?.[0]?.boosters ? 1 : 0;
-  const all: [number, string][] = (f.dropped ?? []).map((d) => [d.t0, d.part === "nose" ? "Nose open" : first && d.part === 0 ? "Boosters away" : `Stage ${d.part + 1 - first} away`]);
-  if (f.mishap) all.push([f.mishap.t, "An engine stopped"]);
-  return all.filter(([at]) => at <= t).sort((a, b) => b[0] - a[0])[0]?.[1] ?? "";
-}
+/** How much room a piece of the way gets on the bar: a burn of seconds and a way of months must both be found. */
+const ROOM: Record<string, number> = { climb: 3, burn: 0.7, coast: 1.2, wait: 0.8, entry: 2, descent: 2, ascent: 1.6, ground: 0.6 };
+type Views = "auto" | "beside" | "path" | "start";
+const RATE: [number, string][] = [[1, "1×"], [10, "10×"], [100, "100×"], [1000, "1,000×"], [10000, "10,000×"], [100000, "100,000×"]];
 
 export function FlightBar() {
   const flight = useGame((s) => s.flight);
   const now = useGame((s) => s.status?.flight);
-  const following = useGame((s) => s.status?.following);
-  const { playing, rate } = useGame((s) => s.clock);
+  const { playing, rate, auto } = useGame((s) => s.clock);
   const engine = useGame((s) => s.engine);
-  if (!flight || !engine) return null;
-  const f = flight.show.file;
-  const climb = f.series.t.at(-1)!;
-  const end = climb + (f.coast_seconds ?? 0) + (f.orbit_seconds ? f.orbit_seconds * 0.6 : 0);
+  const [watch, setWatch] = useState<Views>("auto");
+  const [list, setList] = useState(false);
+  const f = flight?.show.file;
+  const pieces = useMemo(() => {
+    let at = 0;
+    return (f?.stretches ?? []).map((s) => { const from = at; at += ROOM[s.kind] ?? 1; return { s, from, to: at }; });
+  }, [f]);
+  const ready = !!flight?.ready;
+  const stretch = now?.stretch ?? 0;
+  const begun = f?.stretches[stretch]?.t[0] ?? 0;
+  const long = !!now && now.lasts > 10800 && ["coast", "wait"].includes(now.phase) && now.t > begun + 45;
+  // by itself the camera stays beside the craft, and stands back on the long ways between
+  useEffect(() => {
+    if (!engine || !ready || watch !== "auto") return;
+    if (long) engine.viewPath();
+    else if (!engine.view.follow) engine.followFlight();
+  }, [engine, ready, watch, stretch, long]);
+  if (!flight || !engine || !f) return null;
+  const whole = pieces.at(-1)?.to ?? 1;
+  const [first, end] = [Math.min(f.stretches[0]!.t[0]!, f.stretches[0]!.kind === "climb" ? -9 : Infinity), Math.max(...f.stretches.map((s) => s.t.at(-1)!))];
   const t = now?.t ?? 0;
-  const stage = now && f.series.stage.length ? Math.max(1, now.stage + (flight.show.stages?.[0]?.boosters ? 0 : 1)) : 1;
-  const news = now ? lately(flight.show, t) : "";
+  const toBar = (v: number): number => {
+    const p = pieces.find((x) => v < x.s.t.at(-1)!) ?? pieces.at(-1)!;
+    const [a, b] = [Math.min(p.s.t[0]!, p === pieces[0] ? first : Infinity), p.s.t.at(-1)!];
+    return p.from + Math.max(0, Math.min(1, (v - a) / (b - a || 1))) * (p.to - p.from);
+  };
+  const toTime = (x: number): number => {
+    const p = pieces.find((q) => x < q.to) ?? pieces.at(-1)!;
+    const [a, b] = [Math.min(p.s.t[0]!, p === pieces[0] ? first : Infinity), p.s.t.at(-1)!];
+    return a + ((x - p.from) / (p.to - p.from)) * (b - a);
+  };
+  const jump = (v: number): void => { seek(flight.show.liftoff + v); };
+  const past = f.events.filter((e) => e.t <= t);
+  const news = past.at(-1);
+  const next = f.events.find((e) => e.t > t + 1);
+  const before = f.events.filter((e) => e.t < t - 8).at(-1);
+  const site = flight.test.lock.site;
+  const look = (v: Views): void => {
+    setWatch(v);
+    if (v === "beside" || (v === "auto" && !long)) engine.followFlight();
+    else if (v === "path" || v === "auto") engine.viewPath();
+    else { engine.view.follow = null; void engine.view.go({ body: site.body, lat: site.latitude, lon: site.longitude, range: 900, tilt: 84, heading: engine.view.pose.heading }); }
+  };
+  const names = { sun: "the Sun", earth: "the Earth", moon: "the Moon", mars: "Mars" } as Record<string, string>;
+  const near = now && Math.abs(now.shown) < 1e9;
   return (
     <div className="flight">
       <div className="flight-head">
-        <div><b>{flight.show.name}</b><small>{flight.test.lock.site.name} · {!flight.ready ? "Preparing the view" : now ? PHASE[now.phase] : ""}{flight.ready ? "" : <span className="spin" />}</small>{news ? <small className="news" role="status">{news}</small> : null}</div>
+        <div><b title={flight.show.name}>{now?.craft ?? flight.show.name}</b><small>{!ready ? <>Preparing the view<span className="spin" /></> : (now?.name || "On the pad")}</small></div>
         <dl>
-          <div><dt>{now?.phase === "climbing" || now?.phase === "waiting" ? <Term id="abovepad">Height above pad</Term> : <Term id="altitude" />}</dt><dd>{distance(now?.shown ?? 0)}</dd></div>
-          <div><dt><Term id="inertial">Speed, inertial</Term></dt><dd>{speed(now?.speed ?? 0)}</dd></div>
-          <div><dt><Term id="airspeed">Speed in the air</Term></dt><dd>{now?.air == null ? "–" : speed(now.air)}</dd></div>
-          <div><dt><Term id="load">Acceleration</Term></dt><dd>{num(now?.g ?? 0, 1)} g</dd></div>
-          <div><dt><Term id="downrange">Downrange</Term></dt><dd>{distance(now?.downrange ?? 0)}</dd></div>
-          <div><dt>Stage</dt><dd>{stage}</dd></div>
+          <div><dt>{now?.phase === "climb" || now?.phase === "waiting" ? <Term id="abovepad">Height above pad</Term> : now?.phase === "ground" ? "Above ground" : now?.phase === "descent" ? "Above the landing place" : now?.phase === "ascent" ? "Above the starting place" : now?.world === "sun" ? "From the Sun" : now && now.world !== "earth" ? `Above ${names[now.world] ?? now.world}` : <Term id="altitude" />}</dt><dd>{distance(now?.shown ?? 0)}</dd></div>
+          <div><dt><Term id="inertial">{now?.world === "sun" ? "Speed round the Sun" : "Speed"}</Term></dt><dd>{speed(now?.speed ?? 0)}</dd></div>
+          {now?.air != null ? <div><dt><Term id="airspeed">In the air</Term></dt><dd>{speed(now.air)}</dd></div> : null}
+          <div><dt><Term id="load">Acceleration</Term></dt><dd>{now?.g == null ? "–" : `${num(now.g, now.g > 0 && now.g < 0.1 ? 3 : 1)} g`}</dd></div>
+          {now?.phase === "climb" && near ? <div><dt><Term id="downrange">Downrange</Term></dt><dd>{distance(now.downrange)}</dd></div> : null}
         </dl>
         <IconButton label="Leave the flight" onClick={() => { leaveFlight(); game().set({ mode: "test", open: true, testId: flight.test.id }); }}><X size={18} /></IconButton>
       </div>
-      <input className="scrub" type="range" aria-label="Flight time" min={-10} max={end} step={0.5} value={Math.min(end, t)} style={{ "--at": `${((Math.min(end, t) + 10) / (end + 10)) * 100}%` } as React.CSSProperties} onChange={(e) => seek(flight.show.liftoff + +e.target.value)} />
-      <div className="flight-foot">
-        <IconButton label={playing ? "Pause" : "Play"} disabled={!flight.ready} onClick={() => setClock(rate, !playing)}>{playing ? <Pause size={18} /> : <Play size={18} />}</IconButton>
-        <span className="clock">{t < 0 ? "Lift-off in" : "After lift-off"} {span(Math.abs(t))}</span>
-        <div className="seg" role="group" aria-label="Speed of time">{[1, 5, 20, 100].map((r) => <button type="button" key={r} aria-pressed={rate === r} onClick={() => setClock(r, true)}>{r}×</button>)}</div>
-        <div className="seg" role="group" aria-label="Where to watch from">
-          <button type="button" aria-pressed={!!following && (engine.view.pose.range < 3000)} onClick={() => engine.followFlight()}>Beside it</button>
-          <button type="button" aria-pressed={!!following && engine.view.pose.range >= 3000} onClick={() => engine.followFlight(60000)}>From afar</button>
-          <button type="button" aria-pressed={!following && engine.view.pose.range < 1e5} onClick={() => { engine.view.follow = null; visitPad(); }}>The pad</button>
-          <button type="button" aria-pressed={!following && engine.view.pose.range >= 1e5} onClick={() => { engine.view.follow = null; const w = world(flight.show.body)!; const g = engine.view.target(); void engine.view.go({ body: flight.show.body, lat: g.lat, lon: g.lon, range: w.radii[0] * 2.4 }); }}>From space</button>
-        </div>
+      {news ? <p className="news" role="status"><time>{since(news.t)}</time>{news.what}</p> : null}
+      <div className="way">
+        <div className="pieces" aria-hidden="true">{pieces.map((p, i) => <i key={i} className={`${p.s.kind} ${i === stretch ? "on" : ""}`} title={`${p.s.name}, ${span(p.s.t.at(-1)! - p.s.t[0]!)}`} style={{ flexGrow: p.to - p.from }} />)}</div>
+        <input className="scrub" type="range" aria-label="Time of the flight" min={0} max={whole} step={whole / 4000} value={toBar(Math.min(end, t))} style={{ "--at": `${(toBar(Math.min(end, t)) / whole) * 100}%` } as React.CSSProperties} onChange={(e) => jump(toTime(+e.target.value))} />
       </div>
+      <div className="flight-foot">
+        <IconButton label="To the event before" disabled={!ready || !before} onClick={() => before && jump(before.t - 4)}><SkipBack size={16} /></IconButton>
+        <IconButton label={playing ? "Pause" : "Play"} disabled={!ready} onClick={() => (auto ? setAuto(!playing) : setClock(rate, !playing))}>{playing ? <Pause size={18} /> : <Play size={18} />}</IconButton>
+        <IconButton label="To the next event" disabled={!ready || !next} onClick={() => next && jump(next.t - 4)}><SkipForward size={16} /></IconButton>
+        <button type="button" className="clock" aria-expanded={list} title="Everything that happens" onClick={() => setList(!list)}>{since(t)}</button>
+        <label className="pick">Time<select value={auto ? "auto" : rate} onChange={(e) => (e.target.value === "auto" ? setAuto() : setClock(+e.target.value, true))}><option value="auto">By itself</option>{RATE.map(([r, n]) => <option key={r} value={r}>{n}</option>)}{auto || RATE.some(([r]) => r === rate) ? null : <option value={rate}>{num(rate)}×</option>}</select></label>
+        <div className="seg" role="group" aria-label="Where to watch from">
+          <button type="button" aria-pressed={watch === "auto"} onClick={() => look("auto")}>By itself</button>
+          <button type="button" aria-pressed={watch === "beside"} onClick={() => look("beside")}>Beside it</button>
+          <button type="button" aria-pressed={watch === "path"} onClick={() => look("path")}>The whole way</button>
+          {site ? <button type="button" aria-pressed={watch === "start"} onClick={() => look("start")}>The pad</button> : null}
+        </div>
+        {auto && playing && engine.clock.rate > 1.5 ? <small className="faint">{num(engine.clock.rate)}× real time</small> : null}
+      </div>
+      {list ? <ol className="events">{f.events.map((e, i) => <li key={i} className={e === news ? "on" : ""}><button type="button" onClick={() => { jump(e.t - 4); setList(false); }}><time>{since(e.t)}</time><span>{e.what}</span></button></li>)}</ol> : null}
     </div>
   );
-  function visitPad(): void {
-    const s = flight!.test.lock.site;
-    void engine!.view.go({ body: s.body, lat: s.latitude, lon: s.longitude, range: 900, tilt: 84, heading: engine!.view.pose.heading });
-  }
 }
 
 /** Bottom right: where the camera is and how sharp the ground picture can get here. */

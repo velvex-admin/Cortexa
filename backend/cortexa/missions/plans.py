@@ -71,6 +71,14 @@ def _latest_run(tx: Tx, kind: str, asset_id: str, **match: Any) -> dict[str, Any
     return rows[0] if rows else None
 
 
+def _goes_to(e: dict[str, Any]) -> set[str]:
+    """The worlds a flight went to, beyond the one it started from."""
+    out = set()
+    for s in (e["setup"].get("plan") or {}).get("steps") or []:
+        out |= {s["world"]} if s.get("world") else {"moon"} if s.get("do") == "around" else {"earth"} if s.get("do") == "home" else set()
+    return out
+
+
 def evaluate(tx: Tx, id: str) -> dict[str, Any]:
     """Work out every link's status from what is recorded. Nothing recorded is altered."""
     m = tx.need("mission", id)
@@ -110,7 +118,7 @@ def _status(tx: Tx, d: dict[str, Any], a: dict[str, Any], b: dict[str, Any], nod
     if d["kind"] == "launches_from":
         if not v or not b["site_id"]:
             return say("incomplete", "Choose a vehicle and a site")
-        run = _latest_run(tx, "launch", v["asset_id"], site=lambda e: e["site_id"] == b["site_id"])
+        run = _latest_run(tx, "flight", v["asset_id"], site=lambda e: e["site_id"] == b["site_id"])
         if run is None:
             return fall_back("Not flown from here yet")
         if run["lock"]["vehicle"]["version_id"] != v["id"]:
@@ -135,15 +143,14 @@ def _status(tx: Tx, d: dict[str, Any], a: dict[str, Any], b: dict[str, Any], nod
         homes = [nodes[x["target_id"]] for x in links if x["kind"] == "launches_from" and x["source_id"] == a["id"]]
         home = tx.get("site", homes[0]["site_id"]) if homes and homes[0]["site_id"] else None
         origin = home["body"] if home else None
-        run = _latest_run(tx, "journey", v["asset_id"], target=lambda e: e["setup"]["target"] == site["body"],
-                             origin=lambda e: origin is None or e["setup"]["origin"] == origin)
+        run = _latest_run(tx, "flight", v["asset_id"], target=lambda e: site["body"] in _goes_to(e), origin=lambda e: origin is None or e["lock"].get("site", {}).get("body") == origin)
         if run is None:
-            return fall_back("No journey planned there with this vehicle yet")
+            return fall_back("No flight there with this vehicle yet")
         if run["lock"]["vehicle"]["version_id"] != v["id"]:
-            return say("stale", "Last planned with another version of the vehicle", run)
+            return say("stale", "Last flown there with another version of the vehicle", run)
         if run["verdict"] == "no_answer":
             return say("incomplete", "The last attempt gave no answer", run)
-        if short := too_light((run["setup"].get("ship") or {}).get("payload_kg"), run, "planned"):
+        if short := too_light(run["setup"].get("payload_kg"), run, "flown there"):
             return short
         return say("satisfied" if run["verdict"] == "holds" else "violated", run["assessment"]["summary"], run)
     return fall_back("Nothing backs this up yet")

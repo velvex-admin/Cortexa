@@ -10,7 +10,6 @@ pytestmark = needs_data
 
 def test_from_an_idea_to_something_in_orbit(client):
     p = ok(client.post("/api/projects", json={"name": "Works"}))
-    et = ok(client.get("/api/time", params={"utc": "2026-12-25T15:00:00"}))["et"]
     kit = ok(client.get("/api/works"))
     assert {"start", "engines", "fuels", "feeds", "metals", "coats"} <= set(kit)
     spec = kit["start"]
@@ -32,16 +31,18 @@ def test_from_an_idea_to_something_in_orbit(client):
     two = ok(client.post("/api/works/save", json={"project_id": p["id"], "spec": {**spec, "coat": "orange"}, "name": "First", "asset_id": one["asset_id"]}))
     assert (one["number"], two["number"]) == (1, 2) and two["recipe"]["works"]["coat"] == "orange"
     s = ok(client.post("/api/sites", json={"project_id": p["id"], "name": "Cape", "body": "earth", "latitude": 28.6, "longitude": -80.6}))
-    j = wait(client, ok(client.post("/api/flights/launch", json={"site_id": s["id"], "version_id": two["id"], "et": et, "cargo_hangar_key": "satellite"}))["job_id"])
+    satellite = ok(client.post("/api/hangar/satellite/version", json={"sizes": {}}))["id"]
+    plan = {"rocket": {"version": two["id"]}, "pad": {"site": s["id"]}, "craft": [{"version": satellite}], "steps": [{"do": "cast", "parts": [two["recipe"]["works"]["stages"][-1].get("name", "Stage 2")]}]}
+    j = wait(client, ok(client.post("/api/flights/fly", json={"project_id": p["id"], "plan": plan}))["job_id"])
     t = ok(client.get(f"/api/tests/{j['experiment_id']}"))
-    assert t["verdict"] == "holds" and t["setup"]["payload_kg"] == 2600
-    craft = next(c for c in ok(client.get("/api/fleet", params={"project_id": p["id"]})) if c["id"] == t["id"])
-    assert craft["name"] == "Satellite" and craft["body"] == "earth" and len(craft["path"]) == 120
-    assert client.get(f"/api/fleet/{t['id']}/model").content[:4] == b"glTF"
-    ok(client.patch(f"/api/fleet/{t['id']}", json={"name": "Eye"}))
+    assert t["verdict"] == "holds", t["assessment"]["summary"]
+    assert t["setup"]["payload_kg"] == 2600 and next(iter(t["lock"]["designs"].values()))["version_id"] == satellite
+    craft = next(c for c in ok(client.get("/api/fleet", params={"project_id": p["id"]})) if c["flight"] == t["id"])
+    assert craft["name"] == "Satellite" and craft["body"] == "earth" and len(craft["path"]) == 180 and craft["parts"][0]["model"] == f"design.{satellite}"
+    ok(client.patch(f"/api/fleet/{craft['id']}", json={"name": "Eye"}))
     assert any(c["name"] == "Eye" for c in ok(client.get("/api/fleet")))
-    ok(client.patch(f"/api/fleet/{t['id']}", json={"retired": True}))
-    assert not any(c["id"] == t["id"] for c in ok(client.get("/api/fleet")))
+    ok(client.patch(f"/api/fleet/{craft['id']}", json={"retired": True}))
+    assert not any(c["id"] == craft["id"] for c in ok(client.get("/api/fleet")))
 
 
 def test_a_rocket_that_cannot_be_built_is_not_saved(client):

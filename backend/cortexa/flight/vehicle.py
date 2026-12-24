@@ -70,9 +70,11 @@ class Vehicle:
     fairing: float = 0.0
     most_g: float = 5.0
     drag: float = 1.0
+    beside: float = 1.0  # how hard the middle burns while boosters stand beside it
     basis: str = "published"
     notes: tuple[str, ...] = ()
     entry: str = ""
+    fitted: bool = False  # already adapted to a world with less weight
 
     @property
     def mass(self) -> float:
@@ -183,7 +185,7 @@ def timetable(v: Vehicle, *, core_throttle: float = 1.0, fairing_at: float | Non
                 share = 1.0
                 if not s.solid:
                     if burning:
-                        share = max(core_throttle, s.throttle)
+                        share = max(min(core_throttle, v.beside), s.throttle)
                     if bucket and bucket[0] <= t < bucket[1] and k == 0:
                         share = min(share, max(bucket[2], s.throttle))
                     room = v.most_g * G0 * m - f_side

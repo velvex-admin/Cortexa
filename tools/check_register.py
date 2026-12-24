@@ -29,7 +29,8 @@ VOCABULARY: dict[str, tuple[str, ...]] = {
     "ship": ("mass_kg", "dry_mass_kg", "propellant_kg", "delta_v_ms", "crew", "endurance_days", "docked_days", "habitable_m3", "pressurised_m3", "diameter_m",
              "length_m", "main_thrust_n", "isp_s", "cabin_pressure_pa", "cargo_up_kg", "cargo_down_kg", "power_w", "flights"),
     "lander": ("mass_kg", "dry_mass_kg", "propellant_kg", "payload_down_kg", "payload_up_kg", "crew", "main_thrust_n", "engines", "isp_s", "height_m", "width_m",
-               "surface_days", "power_w", "pressurised_m3", "landing_accuracy_m"),
+               "surface_days", "power_w", "pressurised_m3", "landing_accuracy_m", "throttle_min_pct"),
+    "part": ("dry_mass_kg", "propellant_kg", "thrust_n", "isp_s", "diameter_m", "throttle_min_pct", "tower_kg"),
     "rover": ("mass_kg", "payload_kg", "crew", "wheels", "wheel_diameter_m", "wheel_width_m", "wheel_load_limit_n", "length_m", "width_m", "height_m", "clearance_m",
               "wheelbase_m", "track_m", "top_speed_ms", "range_km", "driven_km", "power_w", "battery_wh", "panel_m2", "max_slope_deg", "life_days", "rotor_diameter_m"),
     "suit": ("mass_kg", "pressure_pa", "eva_hours", "oxygen_kg", "co2_capacity_kg", "cooling_water_kg", "cooling_w", "power_w", "battery_wh", "metabolic_w", "life_years",
@@ -45,6 +46,7 @@ VOCABULARY: dict[str, tuple[str, ...]] = {
     "organisation": ("people", "founded", "budget_usd"),
     "programme": (),
 }
+LOOKS, SHELLS = {"service", "trunk", "capsule", "cone", "lander", "ascent", "sail"}, {"", "capsule", "cone"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
@@ -127,6 +129,12 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
                     for n in ("propellant_kg", "dry_mass_kg", "thrust_vac_n", "isp_vac_s"):
                         if n not in s.get("figures", {}):
                             out.append(f"{sw}: {n} is missing (say not_published if it is)")
+        for s in e.get("parts", []):
+            sw = f"{w}/{s.get('name')}"
+            if not s.get("name") or s.get("look") not in LOOKS or s.get("shell", "") not in SHELLS or "dry_mass_kg" not in s.get("figures", {}):
+                out.append(f"{sw}: name, look, shell or dry_mass_kg")
+            for n, v in s.get("figures", {}).items():
+                figure(sw, n, v, sources, VOCABULARY["part"], out)
         if k == "place":
             if e.get("type") not in PLACES or e.get("body") not in BODIES:
                 out.append(f"{w}: type or body")

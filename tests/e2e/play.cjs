@@ -12,6 +12,15 @@ const only = process.argv[3];
 const shots = process.env.SHOTS;
 const mark = Date.now().toString(36).slice(-5); // so that the same server can be played on twice
 
+/** Choose in a list by the beginning of what it says. */
+async function choose(within, label, says) {
+  const list = within.locator("label.field").filter({ hasText: new RegExp(`^${label}`) }).locator("select").first();
+  await list.waitFor({ timeout: 15000 });
+  const value = await list.evaluate((e, [src, flags]) => [...e.options].find((o) => new RegExp(src, flags).test(o.textContent.trim()))?.value, [says.source, says.flags]);
+  assert.ok(value !== undefined, `${label}: nothing like ${says}`);
+  await list.selectOption(value);
+}
+
 const parts = {
   async explore({ p, state, say }) {
     await p.locator(".world button").filter({ hasText: /^Mars/ }).first().click();
@@ -113,24 +122,35 @@ const parts = {
     await p.waitForFunction(async (want) => (await (await fetch("/api/structures")).json()).length === want, n + 1, { timeout: 10000 });
     say("removed it and put it back");
   },
+  /** A real rocket to orbit, watched, repeated and compared. */
   async fly({ p, say }) {
     await p.locator(".rail button").filter({ hasText: "Test" }).click();
-    await p.locator(".starts button").filter({ hasText: "Launch" }).click();
-    await p.locator(".field select").first().selectOption({ label: "Test pad, Earth" });
-    await p.getByRole("button", { name: "Launch", exact: true }).click();
-    await p.locator(".flight").waitFor({ timeout: 45000 });
-    say("launched");
-    await p.waitForFunction(() => cortexa.engine.probe.status.flight?.phase === "climbing", null, { timeout: 40000 });
-    await p.locator(".seg button").filter({ hasText: "20×" }).click();
+    await p.locator(".starts button").filter({ hasText: "Flight" }).click();
+    const form = p.locator(".panel");
+    await choose(form, "Kind of flight", /^To Earth orbit/);
+    await choose(form, "Which", /^Falcon 9 Block 5/);
+    await choose(form, "From", /^Test pad/);
+    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
+    assert.ok((await p.locator(".events li").count()) >= 5);
+    await p.locator(".chart svg").first().waitFor();
+    say("calculated a flight to orbit and read the result");
+    await p.getByRole("button", { name: "Watch it" }).click();
+    await p.waitForFunction(() => cortexa.engine.probe.status.flight?.phase === "climb", null, { timeout: 60000 });
+    await p.locator(".flight .pick select").selectOption({ label: "10×" });
     await p.waitForFunction(() => cortexa.engine.probe.status.flight?.height > 3000, null, { timeout: 40000 });
     if (shots) await p.screenshot({ path: `${shots}/fly.png` });
+    await p.getByLabel("To the next event").click();
+    await p.locator(".flight .clock").click();
+    await p.locator(".flight li button").filter({ hasText: "First stage has burnt out" }).click();
+    await p.waitForFunction(() => { const f = cortexa.game().flight.show.file; const e = f.events.find((x) => x.kind === "dropped"); return cortexa.engine.probe.status.flight.t > e.t + 1; }, null, { timeout: 40000 });
+    say("watched it climb and drop its first stage");
     await p.getByLabel("Leave the flight").click();
     await p.locator(".outcome").waitFor();
-    await p.locator(".chart svg").first().waitFor();
-    say("watched it climb and read the result");
-    await p.getByRole("button", { name: "Do it again" }).click();
+    assert.ok(await p.evaluate(() => !cortexa.engine.probe.status.free));
+    await p.getByRole("button", { name: "Calculate it again" }).click();
     await p.waitForTimeout(500);
-    await p.waitForFunction(() => !document.querySelector(".panel .btn[aria-busy=true]"), null, { timeout: 45000 });
+    await p.waitForFunction(() => !document.querySelector(".panel .btn[aria-busy=true]"), null, { timeout: 60000 });
     await p.locator(".back").click();
     const boxes = p.locator(".run input");
     await boxes.nth(0).check();
@@ -139,20 +159,31 @@ const parts = {
     await p.locator(".panel table tr").nth(3).waitFor();
     say("flew it again and compared the two");
   },
+  /** To the surface of Mars, from the entry in the register to the lander that stands there afterwards. */
   async journey({ p, state, say }) {
-    await p.locator(".rail button").filter({ hasText: "Test" }).click();
-    await p.locator(".starts button").filter({ hasText: "Journey" }).click();
-    await p.getByRole("button", { name: "Plan the journey" }).click();
-    await p.locator(".outcome").waitFor({ timeout: 60000 });
-    await p.locator("dt").filter({ hasText: "Leaves" }).locator("xpath=following-sibling::dd").filter({ hasText: "At once" }).waitFor({ timeout: 10000 });
+    await p.evaluate(() => cortexa.game().set({ selection: { type: "industry", id: "falcon-heavy" } }));
+    await p.locator(".card").getByRole("button", { name: "Fly it" }).click();
+    const form = p.locator(".panel");
+    await choose(form, "Kind of flight", /^A landing on Mars/);
+    await choose(form, "Landing place", /^Jezero/);
+    await p.waitForFunction(() => !document.querySelector(".panel .actions .btn")?.disabled, null, { timeout: 15000 });
+    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 110000 });
     say("Mars can be left for at once");
     const stood = (await state()).time;
-    await p.getByRole("button", { name: "Watch the trip" }).click();
-    await p.waitForFunction((t) => cortexa.engine.probe.status.free && cortexa.engine.probe.status.time > t + 5 * 86400, stood, { timeout: 25000 });
+    await p.getByRole("button", { name: "Watch it" }).click();
+    await p.waitForFunction(() => cortexa.game().flight?.ready, null, { timeout: 60000 });
+    await p.locator(".flight .clock").click();
+    await p.locator(".flight li button").filter({ hasText: "Parachute opens" }).click();
+    await p.waitForFunction(() => cortexa.engine.probe.status.free && cortexa.engine.player.world === "mars" && cortexa.engine.view.pose.body === "mars", null, { timeout: 40000 });
     if (shots) await p.screenshot({ path: `${shots}/journey.png` });
-    await p.getByRole("button", { name: "End the journey" }).click();
+    await p.getByLabel("Leave the flight").click();
     await p.waitForFunction((t) => !cortexa.engine.probe.status.free && Math.abs(cortexa.engine.probe.status.time - t) < 600, stood, { timeout: 25000 });
-    say("the journey ran on its own time; afterwards the world stands as it stood");
+    say("the flight ran on its own time; afterwards the world stands as it stood");
+    await p.locator(".panel .link").filter({ hasText: "on Mars" }).first().click();
+    await p.locator(".card .over").filter({ hasText: "Standing on Mars" }).waitFor({ timeout: 15000 });
+    await p.waitForFunction(() => cortexa.engine.fleet.near && !cortexa.engine.view.travelling, null, { timeout: 60000 });
+    say("the lander stands on Mars");
   },
   async plan({ p, say }) {
     await p.locator(".rail button").filter({ hasText: "Test" }).click();
@@ -246,21 +277,18 @@ const parts = {
     say("saved it");
     // fly it with something that stays up there
     await p.getByRole("button", { name: "Launch it" }).click();
-    await p.locator(".panel h2").filter({ hasText: "Launch" }).waitFor({ timeout: 15000 });
-    await p.locator(".panel label.field").filter({ hasText: /^From/ }).locator("select").selectOption({ label: "Test pad, Earth" });
-    await p.locator(".panel label.field").filter({ hasText: /^Cargo/ }).locator("select").selectOption({ index: 1 });
-    await p.getByRole("button", { name: "Launch", exact: true }).click();
-    await p.locator(".flight").waitFor({ timeout: 60000 });
-    await p.waitForFunction(() => cortexa.engine.player?.ready, null, { timeout: 30000 });
-    const parts = await p.evaluate(() => { const f = cortexa.game().flight.show.file; return f.dropped.map((d) => d.part); });
-    assert.deepEqual(parts, [0, 1, "nose"]);
-    await p.evaluate(() => { const g = cortexa.game(); cortexa.engine.clock.leave(g.flight.show.liftoff + g.flight.show.file.dropped[0].t0 + 4); cortexa.engine.wake(4); });
+    const form = p.locator(".panel");
+    await form.locator("h2").filter({ hasText: "Flight" }).waitFor({ timeout: 15000 });
+    await choose(form, "From", /^Test pad/);
+    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
+    await p.getByRole("button", { name: "Watch it" }).click();
+    await p.waitForFunction(() => cortexa.game().flight?.ready, null, { timeout: 60000 });
+    await p.evaluate(() => { const g = cortexa.game(); const e = g.flight.show.file.events.find((x) => x.kind === "boosters off"); cortexa.engine.clock.leave(g.flight.show.liftoff + e.t + 4); cortexa.engine.wake(4); });
     await p.waitForFunction(() => cortexa.engine.player.pieces.filter((x) => x.group.visible).length === 2, null, { timeout: 10000 });
     say("the boosters fell away");
-    await p.evaluate(() => { const g = cortexa.game(); const f = g.flight.show.file; cortexa.engine.clock.leave(g.flight.show.liftoff + f.series.t.at(-1) + f.coast_seconds + 300); });
     await p.getByLabel("Leave the flight").click();
-    await p.locator(".rail button").filter({ hasText: "Explore" }).click();
-    await p.locator(".list .link").filter({ hasText: "Satellite" }).first().click();
+    await p.locator(".panel .link").filter({ hasText: "above the Earth" }).first().click();
     await p.locator(".card .over").filter({ hasText: "In orbit around Earth" }).waitFor({ timeout: 15000 });
     await p.waitForFunction(() => cortexa.engine.fleet.near && cortexa.engine.probe.status.following, null, { timeout: 30000 });
     say("flew beside the satellite");

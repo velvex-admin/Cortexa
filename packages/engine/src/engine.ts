@@ -16,9 +16,9 @@ import { Surround } from "./surround";
 import { Anchor, Litter, Road, Yard } from "./litter";
 import { FACES, SoilMaps, soilOf, stack } from "./soils";
 import { LabelKind, Labels, Mark } from "./labels";
-import { DEG, Q4, V3, add, clamp, conj, cross, dot, len, lerp, mul, rotate, smooth, sub, unit } from "./math";
+import { DEG, Q4, V3, add, clamp, conj, cross, dot, len, lerp, mul, rotate, smooth, sub, unit, wrap180 } from "./math";
 import { makeNoise } from "./noise";
-import { Dots, OrbitPath, Sky, Track, orbitTrack } from "./sky";
+import { Dots, OrbitPath, Sky, orbitTrack } from "./sky";
 import { Clock, Held, daylight, towards } from "./standing";
 import { TileLoader } from "./tiles";
 import { Pose, View } from "./view";
@@ -77,15 +77,6 @@ export interface Placing {
   slope: number;
   ok: boolean;
   set: boolean;
-}
-
-export interface JourneyShow {
-  id: string;
-  name: string;
-  centre: string;
-  depart: number;
-  arrive: number;
-  path: V3[];
 }
 
 export interface Status {
@@ -167,7 +158,7 @@ export class Engine {
   private placing: { state: Placing; ghost: Standing; model: Model; material: THREE.MeshBasicMaterial; width: number; maxSlope: number; hide: string | null } | null = null;
   private player: FlightPlayer | null = null;
   private fleet!: Fleet;
-  private journeys: { show: JourneyShow; track: Track }[] = [];
+  private tallSeen = 0; // how long what flies looked to the camera, so that it can come closer when little is left
   private names: { key: string; body: string; list: Place[]; at: number } = { key: "", body: "", list: [], at: 0 };
   private pin: { body: string; lat: number; lon: number } | null = null;
   private cloud: Cloud | null = null;
@@ -223,7 +214,7 @@ export class Engine {
     this.skins.onArrive = wake;
     this.skins.size = SKIN[this.quality.id];
     this.models = new Models(this.skins);
-    this.fleet = new Fleet(this.scene, this.models, wake);
+    this.fleet = new Fleet(this.scene, this.models, this.o.api, (b) => this.shapes.get(b), wake, (b, lat, lon) => this.globes.get(b)?.standAt(lat, lon) ?? null);
     void this.skins.dress(BANK);
     this.litter = new Litter(this.skins);
     this.litter.amount = LITTER[this.quality.id];
@@ -485,8 +476,7 @@ export class Engine {
       }
     }
     this.lastFrame = now;
-    this.steady = this.clock.steady;
-    this.player?.move(this.et, this.turnOf(this.player.show.body)); // first the rocket, then the camera beside it
+    if (this.player) this.fly(this.player); // first the rocket, then the camera beside it
     this.view.step();
     this.paint(now);
     this.loader.pump();
@@ -522,8 +512,6 @@ export class Engine {
 
   // -- the Sun ---------------------------------------------------------------------------------------------
 
-  /** Continuing time in this frame: what is in orbit goes by it. */
-  private steady = 0;
   private dark = false;
   private dusk = 0; // 0 day, 1 night, in between while the button takes effect
   private duskAt = 0;
@@ -682,7 +670,7 @@ export class Engine {
     this.sky.show(starry, px);
     this.paintLights(focus, eye, starry, px, seen, marks, project);
     this.paintSun(sunAt, sunDir, seen, focal, dpr, time, air && inside > 0.02 ? sunlight(mul(air.tau, inside) as V3, sunHere) : null);
-    this.paintOrbits(eye, focus, wide, project);
+    this.paintOrbits(eye, focus, wide);
     this.paintFleet(focus, focusAt, eye, focal, marks, project, seen);
     this.paintBuilds(focus, focusAt, eye, target, sunHere, inside, air, marks, project, focal);
     this.paintFlight(focus, focusAt, eye, time, marks, project);
@@ -979,7 +967,7 @@ export class Engine {
     return this.hillsHide;
   }
 
-  private paintOrbits(eye: V3, focus: string, wide: number, project: (p: V3) => { x: number; y: number } | null): void {
+  private paintOrbits(eye: V3, focus: string, wide: number): void {
     const v = this.view;
     const parent = this.worlds.get(focus)?.parent;
     for (const w of this.worlds.values()) {
@@ -1026,25 +1014,7 @@ export class Engine {
       if (typeof have !== "object") continue;
       have.track.set(sub(root!, eye), show, (this.et - have.start) / (have.end - have.start));
     }
-    for (const j of this.journeys) {
-      const root = this.centre(j.show.centre);
-      if (!root) continue;
-      const f = (this.et - j.show.depart) / (j.show.arrive - j.show.depart);
-      j.track.set(sub(root, eye), 0.95, clamp(f, 0, 1));
-      const n = j.show.path.length - 1;
-      const x = clamp(f, 0, 1) * n;
-      const i = Math.min(n - 1, Math.floor(x));
-      const a = j.show.path[i]!;
-      const b = j.show.path[i + 1]!;
-      const p = add(sub(root, eye), add(a, mul(sub(b, a), x - i)));
-      if (f >= 0 && f <= 1) this.dots.add(p, 0xffd9a0, 6, 2.5);
-      const at = project(p);
-      if (at) this.extra.push({ id: `craft:${j.show.id}`, kind: "craft", text: j.show.name, x: at.x, y: at.y - 4, weight: 200 });
-    }
-    if (this.journeys.length) this.dots.end();
   }
-
-  private extra: Mark[] = [];
 
   private paintBuilds(focus: string, focusAt: V3, eye: V3, target: { lat: number; lon: number }, sunHere: number, inside: number, air: Air | undefined, marks: Mark[], project: (p: V3) => { x: number; y: number } | null, focal: number): void {
     const g = this.globes.get(focus);
@@ -1152,7 +1122,7 @@ export class Engine {
       const s = air ? air.sky : ([0, 0, 0] as V3);
       const floor: V3 = [tone[0] * (day * tint[0] + s[0] * soft), tone[1] * (day * tint[1] + s[1] * soft), tone[2] * (day * tint[2] + s[2] * soft)];
       const rim: V3 = [(s[0] * 1.7 + 0.16 * tint[0]) * soft, (s[1] * 1.6 + 0.16 * tint[1]) * soft, (s[2] * 1.35 + 0.15 * tint[2]) * soft];
-      const least = 0.004;
+      const least = this.player && v.follow && !air ? 0.035 : this.player && v.follow ? 0.012 : 0.004; // a craft in the shadow of a world must still be seen
       this.scene.environment = this.surround.look(air ? mul(s, 0.9 * soft + least) : [least, least, least], air ? add(rim, [least, least, least]) : [least, least, least], add(floor, [least, least, least]), mul(tint, air ? 0.55 * lit : 0), sun, up, this.full || this.pass ? 0 : 900);
       this.scene.environmentIntensity = 1;
       const k = 0.85;
@@ -1303,14 +1273,14 @@ export class Engine {
 
   private paintFleet(focus: string, focusAt: V3, eye: V3, focal: number, marks: Mark[], project: (p: V3) => { x: number; y: number } | null, seen: { id: string; at: V3; r: number }[]): void {
     const w = this.worlds.get(focus)!;
-    const flown = this.player?.show.id;
-    this.fleet.paint(this.steady, focus, focusAt, eye, this.view.pose.range, w.radii[0], focal, this.settings.labels && !this.view.walk, marks, project,
-      (p, size) => this.dots.add(p, 0x9ff0d4, size * this.renderer.getPixelRatio(), 2.2),
+    this.fleet.real = this.settings.industry;
+    this.fleet.paint(this.turnOf(focus), focus, focusAt, eye, this.view.pose.range, w.radii[0], focal, this.settings.labels && !this.view.walk, marks, project,
+      (p, size, real) => this.dots.add(p, real ? 0xcfdcf2 : 0x9ff0d4, size * this.renderer.getPixelRatio(), 2.2),
       (p) => {
         const d = len(p);
         const dir = unit(p);
         return seen.some((s) => { const along = dot(s.at, dir); return along > 0 && along < d && len(sub(s.at, mul(dir, along))) < s.r; });
-      }, flown);
+      }, this.player !== null); // during a flight the time runs, and only what takes part in it is known
     this.dots.end();
   }
 
@@ -1330,26 +1300,27 @@ export class Engine {
     this.fleet.chosen = id;
     // how far away to stop depends on how large it is, which its shape tells
     void this.fleet.load(id).then(() => {
-      if (this.fleet.chosen === id) this.ride(c.body, () => Fleet.fixed(c, this.steady, this.turnOf(c.body)), () => clamp(this.fleet.size(id) * 1.7, 14, 600));
+      if (this.fleet.chosen === id) this.ride(() => c.body, () => this.fleet.at(c) ?? [0, 0, 1], () => clamp(this.fleet.size(id) * 1.7, 14, 600));
     });
   }
 
   private paintFlight(focus: string, focusAt: V3, eye: V3, time: number, marks: Mark[], project: (p: V3) => { x: number; y: number } | null): void {
     const p = this.player;
     if (!p) return;
-    const body = p.show.body;
-    const c = body === focus ? focusAt : this.centre(body);
-    if (!c) return;
-    const g = this.globe(body);
-    const q = this.turnOf(body);
-    const at = sub(c, eye);
-    const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...q));
-    p.update(this.et, g, q, turn, at, this.sunOf(body), time, this.pass?.seed ?? 0);
-    g.shared.uFire!.value.set(...p.blazeAt, p.blaze * p.width ** 2 * 260);
+    const from = (w: string): V3 | null => {
+      const c = w === focus ? focusAt : (this.centre(w) ?? this.lastGood.get(w)?.p);
+      return c ? sub(c, eye) : null;
+    };
+    const body = p.world;
+    const at = from(body);
+    const shape = this.shapes.get(body);
+    if (!at || !shape) return;
+    p.update(this.et, shape, (w) => this.turnOf(w), from, this.sunOf(body), time, this.pass?.seed ?? 0);
+    this.globes.get(body)?.shared.uFire!.value.set(...p.blazeAt, p.blaze * p.width ** 2 * 260);
     if (p.group.parent !== this.scene) this.scene.add(p.group);
-    const where = add(rotate(q, p.local), at);
+    const where = add(rotate(this.turnOf(body), p.focus), at);
     const s = project(where);
-    if (s && len(where) > 2500 && p.now.phase !== "down") marks.push({ id: `craft:${p.show.id}`, kind: "craft", text: p.show.name, x: s.x, y: s.y - 6, weight: 300 });
+    if (s && len(where) > 2500 && len(where) > p.tall * 25) marks.push({ id: `craft:${p.show.id}`, kind: "craft", text: p.now.craft, x: s.x, y: s.y - 6, weight: 300 });
   }
 
   private paintAir(a: { id: string; at: V3 } | null, dpr: number, focal: number): void {
@@ -1440,8 +1411,6 @@ export class Engine {
         }
       }
     }
-    marks.push(...this.extra);
-    this.extra = [];
     this.labels.draw(marks);
   }
 
@@ -1671,7 +1640,7 @@ export class Engine {
   // -- flights ------------------------------------------------------------------------------------------------------------------------
 
   async showFlight(f: FlightShow | null, follow = true): Promise<void> {
-    if (this.player) this.globes.get(this.player.show.body)?.shared.uFire!.value.set(0, 0, 0, 0);
+    if (this.player) this.globes.get(this.player.world)?.shared.uFire!.value.set(0, 0, 0, 0);
     this.player?.free();
     this.player = null;
     if (!f) {
@@ -1682,13 +1651,20 @@ export class Engine {
       this.wake();
       return;
     }
-    const airless = !AIRS[f.body];
-    const p = new FlightPlayer(f, airless, this.noise, TINTS[f.body] ?? 0x888888);
+    const p = new FlightPlayer(f, (w) => !AIRS[w], this.noise, (w) => TINTS[w] ?? 0x888888);
     this.player = p;
+    p.offset = (w, at) => {
+      const s = this.shapes.get(w);
+      const g = this.globes.get(w);
+      if (!s || !g) return 0;
+      const q = locate(s, at);
+      const h = g.standAt(q.lat, q.lon);
+      return h === null ? 0 : h - q.height;
+    };
     this.fetchAhead(p);
-    const m = await this.models.get(f.url);
+    this.tallSeen = 0;
+    await p.wear(this.models, this.o.api, (x) => this.skins.copy(x));
     if (this.player !== p) return;
-    p.wear(m, (x) => this.skins.copy(x));
     // every drawing program is made ready before the clock starts, not in the middle of the flight
     await Promise.race([this.skins.settled(), new Promise((r) => setTimeout(r, 5000))]);
     if (this.player !== p) return;
@@ -1746,9 +1722,12 @@ export class Engine {
 
   /** Ask the server to have the maps along the way ready: some come from far and slowly, and the flight passes over them in seconds. */
   private fetchAhead(p: FlightPlayer): void {
-    const g = this.globe(p.show.body);
-    const want = new Set<string>();
-    for (const [lat, lon, height] of p.places()) {
+    const want = new Map<string, Set<string>>();
+    for (const [world, lat, lon, height] of p.places()) {
+      const g = this.globe(world);
+      const mine = want.get(world) ?? new Set<string>();
+      want.set(world, mine);
+      if (mine.size > 900) continue;
       const size = Math.max(200, height * 0.7);
       const z = clamp(Math.floor(Math.log2((Math.PI * g.shape.a) / size)), 3, Math.max(g.surface.color, g.surface.height, 3));
       const y = Math.min(2 ** z - 1, Math.floor(((90 - lat) / 180) * 2 ** z));
@@ -1757,29 +1736,74 @@ export class Engine {
         const x = Math.floor((((lon + 540) % 360) / 360) * n);
         for (let i = x - 1; i <= x + 1; i++)
           for (const role of ["c", "h"] as const)
-            if (z <= (role === "c" ? g.surface.color : g.surface.height)) want.add(`${role}.${z}.${((i % n) + n) % n}.${j}`);
+            if (z <= (role === "c" ? g.surface.color : g.surface.height)) mine.add(`${role}.${z}.${((i % n) + n) % n}.${j}`);
       }
-      if (want.size > 900) break;
     }
-    if (want.size) void fetch(`${this.o.api}/tiles/${p.show.body}/ahead`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ want: [...want] }) }).catch(() => {});
+    for (const [world, mine] of want) if (mine.size) void fetch(`${this.o.api}/tiles/${world}/ahead`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ want: [...mine] }) }).catch(() => {});
+  }
+
+  /** The time of the flight runs by itself at the speed that suits what happens. */
+  auto = false;
+  private paced = 0;
+  private faced = NaN; // the docking to which the camera has already turned; from then on it is the owner's
+
+  /** The camera stands off so far that the whole of the present way is seen. */
+  viewPath(): void {
+    const p = this.player;
+    if (!p) return;
+    this.view.follow = null;
+    this.view.pose.lift = 0;
+    void this.view.go(p.outlook((w) => this.turnOf(w)));
+  }
+
+  /** Move what flies to the present moment; the camera beside it changes worlds with it and stays as near as its size asks. */
+  private fly(p: FlightPlayer): void {
+    const old = p.world;
+    p.move(this.et, (w) => this.turnOf(w));
+    if (this.auto && this.clock.playing) {
+      const now = performance.now();
+      const frame = clamp((now - this.paced) / 1000, 0.016, 1.5);
+      this.paced = now;
+      const rate = this.view.travelling ? 1 : p.pace(frame);
+      if (Math.abs(rate / this.clock.rate - 1) > 0.02) this.clock.change(rate, true);
+    }
+    if (old !== p.world) this.globes.get(old)?.shared.uFire!.value.set(0, 0, 0, 0);
+    const v = this.view;
+    if (!v.follow || v.travelling) {
+      this.tallSeen = p.tall;
+      return;
+    }
+    if (v.pose.body !== p.world && this.shapes.has(p.world)) v.pose = { ...v.pose, body: p.world };
+    const look = p.facing(rotate(conj(this.turnOf(p.world)), unit(this.sunOf(p.world))));
+    if (look && this.faced !== look.id) {
+      const by = wrap180(look.heading - v.pose.heading);
+      v.pose.heading += by * 0.08;
+      if (Math.abs(by) < 2) this.faced = look.id;
+    } else if (!look) this.faced = NaN;
+    if (!this.tallSeen) this.tallSeen = p.tall;
+    const next = lerp(this.tallSeen, p.tall, 0.06);
+    if (Math.abs(next / this.tallSeen - 1) > 1e-4 && v.pose.range < 3000) v.zoom(Math.max(next / this.tallSeen, Math.min(1, 13 / v.pose.range)));
+    this.tallSeen = next;
   }
 
   followFlight(range?: number): void {
     const p = this.player;
     if (!p) return;
-    this.ride(p.show.body, () => p.local, () => range ?? clamp(p.height * 4.2, 60, 900), p.height * 0.5, () => this.player === p);
+    this.view.sink = 0.13;
+    this.ride(() => p.world, () => p.focus, () => range ?? clamp(p.tall * 2.6, 14, 900), () => this.player === p);
   }
 
   /** Go beside something that moves, and move with it. */
-  private ride(body: string, where: () => V3, near: () => number, middle = 0, still: () => boolean = () => true): void {
+  private ride(world: () => string, where: () => V3, near: () => number, still: () => boolean = () => true): void {
     const v = this.view;
-    const s = this.shapes.get(body)!;
+    const body = world();
     const at = (): { lat: number; lon: number; height: number } => {
+      const s = this.shapes.get(world())!;
       const l = where();
       const n = len(l);
       const lat = s.id === "earth" ? locateLat(s, l) : Math.asin(l[2] / n) * DEG;
       const lon = Math.atan2(l[1], l[0]) * DEG;
-      return { lat, lon, height: heightOf(s, l) + middle };
+      return { lat, lon, height: heightOf(s, l) };
     };
     const go = (): void => {
       v.follow = at;
@@ -1801,16 +1825,6 @@ export class Engine {
     const t = this.view.target();
     this.view.follow = null;
     void this.view.go({ ...t, range: Math.max(this.view.pose.range, 400), tilt: Math.min(60, this.view.pose.tilt), heading: this.view.pose.heading }, 0.6);
-  }
-
-  setJourneys(list: JourneyShow[]): void {
-    for (const j of this.journeys) j.track.free();
-    this.journeys = list.map((show) => {
-      const track = new Track(show.path.flat(), 0xffc27a, -1);
-      this.scene.add(track.line);
-      return { show, track };
-    });
-    this.wake();
   }
 
   // -- pictures and reports ---------------------------------------------------------------------------------------------------------------

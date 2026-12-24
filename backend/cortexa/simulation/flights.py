@@ -1,37 +1,38 @@
-"""Sets up launches and journeys, and files their results as permanent records."""
+"""Takes a flight plan, looks up everything it names, has it calculated, and files the result as a permanent record (D-83)."""
 
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 from cortexa import __version__
 from cortexa.astro import frozen
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError
-from cortexa.environment.provider import Environment, duration
+from cortexa.core.ids import now_iso
+from cortexa.core.jsonio import digest
+from cortexa.environment.provider import Environment
 from cortexa.experiments import records
+from cortexa.flight import plan as plans
+from cortexa.flight.ascent import SHAPE, SPIN
+from cortexa.flight.gravity import field
+from cortexa.flight.landing import spot
+from cortexa.flight.voyage import EQUATOR, NAMES
+from cortexa.industry.register import register
 from cortexa.registry import assets, projects
 from cortexa.registry.db import Database, Tx
 from cortexa.registry.store import BlobStore
-from cortexa.simulation.flight.ascent import Rocket
-from cortexa.simulation.flight.run import low_orbit
+from cortexa.simulation import stations, verify
+from cortexa.simulation.fleet import Fleet
 from cortexa.simulation.jobs import Kind, Supervisor, python_worker
 
-LAUNCH_ASSUMPTIONS = [
-    "The rocket is treated as a single point with mass, thrust and drag.",
-    "Air is the average for the height; no wind or weather.",
-    "Drag follows a generic curve for slender rockets.",
-    "Engines run at full power until a stage is empty.",
-]
-LIMITS = ["Steering errors, heating and bending are not considered.",
-          "Results are for study and comparison inside Cortexa, not for real launches."]
-JOURNEY_ASSUMPTIONS = [
-    "Both ends are low circular orbits; launch and landing are separate.",
-    "Burns are instant. Between burns only the central body pulls on the ship.",
-    "Positions of the worlds come from NASA ephemerides.",
-]
+LOW = {"earth": 12e3, "moon": 14e3, "mars": 25e3}  # no mountain reaches higher
+CLEAR = 60.0  # metres by which a path may dip under the map before it counts: maps are coarse
+NEAR = 1500.0  # metres around the pad and the landing place within which the ground belongs to the site itself
 
 
 def version_lock(tx: Tx, version_id: str) -> dict[str, Any]:
@@ -49,189 +50,273 @@ def evidence(tx: Tx, area: str) -> str:
 
 
 class Flights:
-    def __init__(self, db: Database, store: BlobStore, jobs: Supervisor, astro: Astronomy, environment: Environment,
-                 datasets: Path) -> None:
-        self.db, self.store, self.jobs, self.astro, self.environment, self.datasets = db, store, jobs, astro, environment, datasets
-        jobs.register("launch", Kind(python_worker("flight"), timeout=180, needs_mb=250, finish=self._finish))
-        jobs.register("journey", Kind(python_worker("flight"), timeout=300, needs_mb=300, finish=self._finish))
+    def __init__(self, db: Database, store: BlobStore, jobs: Supervisor, astro: Astronomy, environment: Environment, fleet: Fleet, datasets: Path) -> None:
+        self.db, self.store, self.jobs, self.astro, self.environment, self.fleet, self.datasets = db, store, jobs, astro, environment, fleet, datasets
+        jobs.register("flight", Kind(python_worker("flight"), timeout=1200, needs_mb=450, finish=self._finish))
+        jobs.register("reference", Kind(python_worker("flight"), timeout=1200, needs_mb=300, finish=self._checked))
 
-    # -- launches -----------------------------------------------------------------
-    def launch(self, *, site_id: str, version_id: str, et: float, payload_kg: float | None = None,
-               altitude_m: float | None = None, inclination_deg: float | None = None, parent_id: str | None = None,
-               mission_id: str | None = None, fault: dict[str, Any] | None = None, cargo_version_id: str | None = None) -> str:
-        with self.db.begin() as tx:
-            site = tx.need("site", site_id)
-            v = tx.need("asset_version", version_id)
-            facts = v["properties"].get("facts", {})
-            lock = {"vehicle": version_lock(tx, version_id)}
-            if cargo_version_id:
-                lock["cargo"] = version_lock(tx, cargo_version_id)
-                aboard = tx.need("asset_version", cargo_version_id)["properties"].get("facts", {}).get("mass_kg")
-                payload_kg = float(aboard) if aboard else payload_kg
-        if not facts.get("stages"):
-            raise CortexaError("That design has no engine figures, so it cannot fly.")
-        Rocket.from_facts(facts, payload_kg)  # checks the figures are all there
-        fault = _fault(fault, facts["stages"])
-        body = site["body"]
-        c = self.astro.constants(body)
-        snapshot = self.environment.report(body, site["latitude"], site["longitude"],
-                                           frozen.ground_time(self.astro, body, et, site["longitude"]), full=False)
-        lock |= {
-            "site": {k: site[k] for k in ("id", "name", "body", "latitude", "longitude", "elevation", "frame")},
-            "environment": snapshot.as_dict(), "kernels": self.astro.proven(),
-        }
-        setup = {"et": et, "utc": self.astro.utc(et),
-                 "payload_kg": facts["payload_kg"] if payload_kg is None else payload_kg,
-                 "altitude_m": altitude_m or low_orbit(body, c["equatorial_radius"])[1], "inclination_deg": inclination_deg,
-                 "fault": fault, "arrangement": frozen.ARRANGEMENT}
-        inputs = {
-            "kind": "launch", "body": {"id": body, **c}, "vehicle": facts, "rotation": self.astro.rotation(body, et).tolist(),
-            "site": {"latitude": site["latitude"], "longitude": site["longitude"], "elevation": site["elevation"] or 0.0},
-            "payload_kg": setup["payload_kg"], "altitude_m": setup["altitude_m"], "inclination_deg": inclination_deg, "mishap": fault,
-            "record": {"lock": lock, "setup": setup, "parent_id": parent_id, "mission_id": mission_id,
-                       "body_name": self.astro.body(body).name, "facts": {k: facts.get(k) for k in ("stages",)}},
-        }
-        return self.jobs.submit("launch", f"{lock['vehicle']['name']} from {site['name']}", inputs, project_id=site["project_id"])
-
-    # -- journeys -------------------------------------------------------------------
-    def journey(self, *, project_id: str, origin: str, target: str, version_id: str | None = None,
-                payload_kg: float | None = None, parent_id: str | None = None, mission_id: str | None = None) -> str:
-        a, b = self.astro.body(origin), self.astro.body(target)
-        if origin == target:
-            raise CortexaError("Choose two different worlds.")
+    # -- asking for one ----------------------------------------------------------------------------------------------------
+    def fly(self, *, project_id: str, plan: dict[str, Any], et: float | None = None, parent_id: str | None = None, mission_id: str | None = None) -> str:
+        """`plan` names things (a rocket of the register, a pad, a craft in orbit); here they are looked up and written out in full."""
         with self.db.begin() as tx:
             tx.need("project", project_id)
-        lock: dict[str, Any] = {"kernels": self.astro.proven()}
-        earliest_et = self.astro.et(frozen.ARRANGEMENT)
-        # from the standing arrangement the Moon and Mars are left for at once; the way home from Mars waits for its real window
-        span_s = None if origin == "mars" and target == "earth" else 3 * 86400.0
-        ship = None
-        if version_id:
-            with self.db.begin() as tx:
-                facts = tx.need("asset_version", version_id)["properties"].get("facts", {})
-                lock["vehicle"] = version_lock(tx, version_id)
+            full, lock, uses = self._look_up(tx, plan)
+        site = lock.get("site")
+        world = site["body"] if site else full["resume"]["world"]
+        start = self.astro.et(frozen.ARRANGEMENT)
+        if world != "earth" and et is not None:  # the Moon and Mars have clocks of their own; the Earth stands
+            if not start - 1.0 <= et <= start + 40 * 86400:
+                raise CortexaError("That moment does not belong to the world of 31 December 2026.")
+            start = et
+        if site:
+            snapshot = self.environment.report(world, site["latitude"], site["longitude"], frozen.ground_time(self.astro, world, start, site["longitude"]), full=False)
+            lock["environment"] = snapshot.as_dict()
+        lock["kernels"] = self.astro.proven()
+        title = str(plan.get("name") or "").strip()[:80] or f"{lock['vehicle']['name']} from {site['name'] if site else NAMES[world]}"
+        setup = {"plan": plan, "et": start, "uses": uses, "arrangement": frozen.ARRANGEMENT, "payload_kg": sum(float(p.get("dry_kg") or 0) + float(p.get("propellant_kg") or 0) for p in full["craft"]) if full.get("craft") else full.get("payload_kg")}
+        inputs = {"kind": "flight", "datasets": str(self.datasets), "start_et": start, "plan": full, "record": {"lock": lock, "setup": setup, "parent_id": parent_id, "mission_id": mission_id}}
+        return self.jobs.submit("flight", title, inputs, project_id=project_id)
+
+    def _look_up(self, tx: Tx, plan: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
+        full: dict[str, Any] = {"steps": [], "craft": [], "payload_kg": plan.get("payload_kg"), "orbit": plan.get("orbit") or {}}
+        if plan.get("fairing") is not None:
+            full["fairing"] = bool(plan["fairing"])
+        lock: dict[str, Any] = {}
+        uses: list[str] = []
+        for part in plan.get("craft") or []:
+            if part.get("version"):
+                part, made = self._design(tx, part)
+                lock.setdefault("designs", {})[part["name"]] = made
+            full["craft"].append(dict(part))
+        if plan.get("resume"):
+            c = self.fleet.craft(tx, str(plan["resume"]))
+            uses.append(c["id"])
+            full["resume"] = c["craft"]
+            lock["vehicle"] = {"name": c["name"], "craft": c["id"]}
+        else:
+            full["rocket"], lock["vehicle"] = self._rocket(tx, plan.get("rocket") or {})
+            pad = self.place(tx, plan.get("pad") or {})
+            full["pad"] = pad
+            lock["site"] = {"id": pad.get("site"), "name": pad["name"], "body": pad["world"], "latitude": pad["latitude"], "longitude": pad["longitude"], "elevation": pad["height"],
+                            "place": pad.get("place"), "pad": pad.get("pad")}
+        waiting = {}
+        for w in plan.get("waiting") or []:
+            if w.get("station"):  # a real one: it is there for every flight, and no flight uses it up
+                made = stations.craft(str(w["station"]))
+                name = made["parts"][0]["name"]
+                lock.setdefault("stations", {})[name] = w["station"]
+            else:
+                c = self.fleet.craft(tx, str(w["craft"]))
+                made, name = c["craft"], str(w.get("name") or c["name"])
+                if c["id"] in uses:
+                    raise CortexaError(f"{name} appears twice in this plan.")
+                uses.append(c["id"])
+            if name in waiting:
+                raise CortexaError(f"{name} appears twice in this plan.")
+            waiting[name] = made
+        if waiting:
+            full["waiting"] = waiting
+        for s in plan.get("steps") or []:
+            s = {k: v for k, v in s.items() if v is not None and v != ""}
+            if s.get("site"):
+                s["site"] = self.place(tx, s["site"])
+            full["steps"].append(s)
+        return full, lock, uses
+
+    @staticmethod
+    def _design(tx: Tx, part: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+        """A design of the owner's as part of a craft: what the plan does not state is taken from the design."""
+        v = tx.need("asset_version", str(part["version"]))
+        lock, facts = version_lock(tx, v["id"]), v["properties"].get("facts", {})
+        stages = facts.get("stages") or []
+        if len(stages) > 1:
+            raise CortexaError(f"{lock['name']} is a rocket of several stages. Launch it as a rocket.")
+        s = stages[0] if stages else {}
+        whole, fuel = float(facts.get("mass_kg") or v["properties"].get("mass_kg") or 0.0), float(s.get("propellant_kg") or 0.0)
+        given = {"name": lock["name"], "dry_kg": float(s["dry_kg"]) if s.get("dry_kg") else whole - fuel, "propellant_kg": fuel, "thrust_n": s.get("thrust_vac_n"), "isp_s": s.get("isp_vac_s"),
+                 "diameter_m": facts.get("diameter_m"), "look": "probe", "model": f"design.{v['id']}"}
+        return given | {k: x for k, x in part.items() if x is not None and k != "version"}, lock
+
+    @staticmethod
+    def _rocket(tx: Tx, spec: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+        out: dict[str, Any] = {}
+        if spec.get("version"):
+            v = tx.need("asset_version", str(spec["version"]))
+            facts = v["properties"].get("facts", {})
+            lock = version_lock(tx, v["id"])
             if not facts.get("stages"):
                 raise CortexaError("That design has no engine figures, so it cannot fly.")
-            ship = {"speed": Rocket.from_facts(facts, payload_kg).ideal_speed(),
-                    "payload_kg": facts["payload_kg"] if payload_kg is None else payload_kg}
-        setup = {"origin": origin, "target": target, "earliest_et": earliest_et, "earliest_utc": self.astro.utc(earliest_et),
-                 "ship": ship, "arrangement": frozen.ARRANGEMENT}
-        inputs = {"kind": "journey", "origin": origin, "target": target, "earliest_et": earliest_et, "span_s": span_s,
-                  "datasets": str(self.datasets),
-                  "record": {"lock": lock, "setup": setup, "parent_id": parent_id, "mission_id": mission_id,
-                             "names": [a.name, b.name]}}
-        return self.jobs.submit("journey", f"{a.name} to {b.name}", inputs, project_id=project_id)
+            out = {"facts": facts, "name": lock["name"], "version": v["id"]}
+        elif spec.get("register"):
+            r = register()
+            e = r.get(str(spec["register"]))
+            if e["kind"] != "rocket":
+                raise CortexaError(f"{e['name']} is not a rocket.")
+            engines = {s["engine"]: r.get(s["engine"]) for s in e.get("stages", []) if s.get("engine")}
+            out = {"entry": e, "engines": engines}
+            lock = {"name": e["name"], "register": e["id"], "fingerprint": digest(e)}
+        else:
+            raise CortexaError("Choose a rocket.")
+        if spec.get("fault"):
+            out["fault"] = {"stage": int(spec["fault"].get("stage", 0)), "share": float(spec["fault"].get("share", 0.5))}
+        return out, lock
 
-    # -- filing the result ----------------------------------------------------------------
+    def place(self, tx: Tx, p: dict[str, Any]) -> dict[str, Any]:
+        """A pad or a landing place: one of the owner's sites, a place of the register, or bare coordinates. The height is that of the map."""
+        out: dict[str, Any]
+        if p.get("site"):
+            s = tx.need("site", str(p["site"]))
+            out = {"site": s["id"], "name": s["name"], "world": s["body"], "latitude": s["latitude"], "longitude": s["longitude"], "height": s["elevation"]}
+        elif p.get("place"):
+            e = register().get(str(p["place"]))
+            if "lat" not in e:
+                raise CortexaError(f"{e['name']} is not a place.")
+            out = {"place": e["id"], "name": e["name"], "world": e["body"], "latitude": e["lat"], "longitude": e["lon"], "height": None}
+            if p.get("pad"):
+                pad = next((x for x in e.get("pads", []) if x["id"] == p["pad"]), None)
+                if pad is None or "lat" not in pad:
+                    raise CortexaError(f"The position of that pad at {e['name']} is not known.")
+                out |= {"pad": pad["id"], "name": pad["name"], "latitude": pad["lat"], "longitude": pad["lon"]}
+        else:
+            try:
+                lat, lon = float(p["latitude"]), float(p["longitude"])
+                world = str(p.get("world") or p["body"])
+            except (KeyError, TypeError, ValueError) as e:
+                raise CortexaError("Choose a place.") from e
+            if not (-90 <= lat <= 90 and -360 <= lon <= 360 and world in SHAPE):
+                raise CortexaError("That is not a place on the Earth, the Moon or Mars.")
+            name = f"{abs(lat):.3f}° {'north' if lat >= 0 else 'south'}, {abs((lon + 180) % 360 - 180):.3f}° {'east' if (lon + 180) % 360 >= 180 else 'west'}"
+            out = {"name": str(p.get("name") or name)[:80], "world": world, "latitude": lat, "longitude": (lon + 180) % 360 - 180, "height": None}
+        if out["world"] not in SHAPE:
+            raise CortexaError("Flights go to and from the Earth, the Moon and Mars.")
+        if out["height"] is None:
+            g = self.environment.ground(out["world"], out["latitude"], out["longitude"])
+            out["height"] = round(g["height"], 1) if g else 0.0
+        return out
+
+    # -- filing it ------------------------------------------------------------------------------------------------------------
     def _finish(self, id: str, state: str, result: dict[str, Any] | None, folder: Path) -> None:
         spec = json.loads((folder / "job.json").read_text())
         i, rec = spec["inputs"], spec["inputs"]["record"]
-        launch = i["kind"] == "launch"
+        f = (result or {}).get("flight") if state == "succeeded" else None
+        warnings: list[str] = []
+        if f:
+            outcome, summary = result["outcome"], result["summary"]  # type: ignore[index]
+            struck = self.under_ground(f) if f["ok"] else ""
+            if struck:
+                outcome, summary, f["ok"], f["why"], f["kind"] = "exceeds_limit", struck, False, struck, "ground"
+            warnings = f["notes"]
         with self.db.begin() as tx:
             job = tx.need("job", id)
+            site = rec["lock"].get("site")
             common: dict[str, Any] = {
-                "project_id": job["project_id"], "kind": i["kind"], "title": spec["title"], "lock": rec["lock"],
-                "setup": rec["setup"], "fidelity": "L1", "evidence": evidence(tx, "flight"), "parent_id": rec["parent_id"],
-                "mission_id": rec["mission_id"], "execution": {"solver": "Cortexa flight", "job": id, "state": state},
-                "assumptions": LAUNCH_ASSUMPTIONS if launch else JOURNEY_ASSUMPTIONS, "limits": LIMITS,
-                "site_id": rec["lock"]["site"]["id"] if launch else None,
+                "project_id": job["project_id"], "kind": "flight", "title": spec["title"], "lock": rec["lock"], "setup": rec["setup"], "fidelity": "L1", "evidence": evidence(tx, "flight"),
+                "parent_id": rec["parent_id"], "mission_id": rec["mission_id"], "execution": {"solver": "Cortexa flight core", "job": id, "state": state},
+                "assumptions": plans.ASSUMED, "limits": plans.LIMITS, "site_id": site["id"] if site else None,
             }
-            if state != "succeeded" or not result:
+            if f is None:
                 outcome = (result or {}).get("outcome") or records.JOB_TO_OUTCOME.get(state, "unclassified_failure")
-                row = records.create(tx, **common, metrics={"headline": {}}, outcome=outcome,
-                                     summary=(result or {}).get("message", ""))
-            elif launch:
-                row = self._file_launch(tx, common, rec, result["flight"])
+                row = records.create(tx, **common, metrics={"headline": {}}, outcome=outcome, summary=(result or {}).get("message", ""))
             else:
-                row = self._file_journey(tx, common, rec, result["journey"])
+                body = site["body"] if site else i["plan"]["resume"]["world"]
+                row = records.create(
+                    tx, **common, warnings=warnings, outcome=outcome, summary=summary, files=self._attach(tx, {"flight.json": f, "plan.json": i["plan"]}),
+                    metrics={"headline": headline(f, rec["setup"]), "orbit": f.get("orbit") and {k: v for k, v in f["orbit"].items() if k != "path"}, "marks": f["marks"], "steps": [f["steps_done"], len(i["plan"]["steps"])],
+                             "left": [{"name": k, **v} for k, v in f["left"].items()] if f["ok"] else []},
+                    event=("flight.flown", {"body": body, "body_name": self.astro.body(body).name, "site": site["name"] if site else NAMES[body], "site_id": site["id"] if site else None, "vehicle": rec["lock"]["vehicle"]["name"]}))
             tx.update("job", id, experiment_id=row["id"])
 
-    def _attach(self, tx: Tx, name: str, data: Any) -> dict[str, str]:
-        blob = self.store.put(tx, json.dumps(data, separators=(",", ":")).encode(), "application/json")
-        return {name: blob}
+    def _attach(self, tx: Tx, files: dict[str, Any]) -> dict[str, str]:
+        return {name: self.store.put(tx, json.dumps(data, separators=(",", ":")).encode(), "application/json") for name, data in files.items()}
 
-    def _file_launch(self, tx: Tx, common: dict[str, Any], rec: dict[str, Any], f: dict[str, Any]) -> dict[str, Any]:
-        head: dict[str, Any] = {"boost": f["ground_speed"], "liftoff_mass": f["liftoff_mass"], "ideal_speed": f["ideal_speed"],
-                                "thrust_to_weight": f["thrust_to_weight"], "payload_kg": rec["setup"]["payload_kg"]}
-        if f["impossible"]:
-            summary = f["impossible"]
-        else:
-            head |= {"margin": f["margin"], "max_q": f["max_q"], "max_g": f["max_g"], "duration": f["duration"],
-                     "propellant_left": f["propellant_left"], **{f"loss_{k}": v for k, v in f["losses"].items()}}
-            km = rec["setup"]["altitude_m"] / 1000
-            summary = (f"Reaches a {km:.0f} km orbit with {f['margin']:,.0f} m/s to spare" if f["reached"]
-                       else "No path was found, although the rocket still had propellant. That is a limit of this calculation, not of the rocket"
-                       if f.get("gave_up") else f"Falls short of orbit by about {-f['margin']:,.0f} m/s")
-            if m := f.get("mishap"):
-                summary = _tell(m, rec["facts"]["stages"], summary)
-        body = rec["lock"]["site"]["body"]
-        early = (f.get("steering") or {}).get("first_stage_burnt")
-        notes = [f"The first stage was let go with {(1 - early) * 100:.0f}% of its propellant unused; burning it all would have thrown the rocket too high."] if early else []
-        return records.create(
-            tx, **common, warnings=notes, metrics={"headline": head, "orbit": f.get("orbit"), "steering": f.get("steering"), "mishap": f.get("mishap")},
-            outcome="within_limits" if f["reached"] else "not_converged" if f.get("gave_up") else "exceeds_limit", summary=summary,
-            files=self._attach(tx, "flight.json", f),
-            event=("flight.flown", {"body": body, "body_name": rec["body_name"], "site": rec["lock"]["site"]["name"],
-                                    "site_id": rec["lock"]["site"]["id"], "vehicle": rec["lock"]["vehicle"]["name"]}))
+    def under_ground(self, f: dict[str, Any]) -> str:
+        """Does the path run through a mountain? The calculation knows a smooth world only; here it is laid over the map of heights."""
+        worst: tuple[float, float, str, float, float] | None = None
+        for s in f["stretches"]:
+            world = s["world"]
+            if s["kind"] not in ("climb", "ascent", "descent", "entry") or world not in SHAPE or not self.environment.heights.sources(world):
+                continue
+            p = np.array(s["path"], float)
+            r = np.linalg.norm(p, axis=1)
+            p = p[r < SHAPE[world][0] + LOW[world]]
+            if len(p) < 2:
+                continue
+            ends = [np.array(s["path"][i], float) for i in ((0,) if s["kind"] in ("climb", "ascent") else (-1,))]
+            p = p[np.linspace(0, len(p) - 1, min(len(p), 260)).astype(int)]
+            at = np.array([spot(world, x) for x in p])
+            radius = np.linalg.norm(p, axis=1)
+            zero = np.array([field(world).level(x / d, SPIN[world], EQUATOR[world]) for x, d in zip(p, radius, strict=True)]) if world in EQUATOR else np.full(len(p), SHAPE[world][0])
+            ground = self._ground(world, at)
+            away = np.min([np.linalg.norm(p - e, axis=1) for e in ends], axis=0)
+            clear = np.where(np.isfinite(ground) & (away > NEAR), radius - zero - ground, np.inf)
+            k = int(np.argmin(clear))
+            if clear[k] < -CLEAR and (worst is None or clear[k] < worst[0]):
+                worst = float(clear[k]), float(away[k]), s["kind"], float(at[k, 0]), float(at[k, 1])
+        if worst is None:
+            return ""
+        depth, away_m, kind, lat, lon = worst
+        where = f"{away_m / 1000:,.0f} km {'after the start' if kind in ('climb', 'ascent') else 'before the landing place'}"
+        return (f"The path runs {-depth:,.0f} m below the top of the ground, {where}, at {abs(lat):.2f}° {'north' if lat >= 0 else 'south'}, {abs(lon):.2f}° {'east' if lon >= 0 else 'west'}: "
+                "the craft would strike the ground there. Choose another place, or another direction.")
 
-    def _file_journey(self, tx: Tx, common: dict[str, Any], rec: dict[str, Any], j: dict[str, Any]) -> dict[str, Any]:
-        ship, need = rec["setup"]["ship"], j["first_burn"] + j["second_burn"]
-        head = {"first_burn": j["first_burn"], "second_burn": j["second_burn"], "total": need, "flight_s": j["flight_s"]}
-        leave, arrive = self.astro.utc(j["depart_et"]), self.astro.utc(j["arrive_et"])
-        summary = f"Leave {day(leave)}, arrive {day(arrive)}: {duration(j['flight_s'])}"
-        outcome = "within_limits"
-        if ship:
-            head |= {"ship_speed": ship["speed"], "margin": ship["speed"] - need}
-            if ship["speed"] < need:
-                outcome = "exceeds_limit"
-                summary = f"The ship is {need - ship['speed']:,.0f} m/s short of what the trip needs"
-            else:
-                summary += f", with {ship['speed'] - need:,.0f} m/s to spare"
-        return records.create(
-            tx, **common, outcome=outcome, summary=summary, files=self._attach(tx, "journey.json", j),
-            metrics={"headline": head, "depart_utc": leave, "arrive_utc": arrive, "depart_et": j["depart_et"], "arrive_et": j["arrive_et"]},
-            event=("transfer.planned", {"origin": j["origin"], "target": j["target"], "target_name": rec["names"][1],
-                                        "origin_name": rec["names"][0]}))
+    def _ground(self, world: str, at: np.ndarray) -> np.ndarray:
+        """Heights under a path. Where the fine map cannot be reached, a coarser one stands in."""
+        heights = self.environment.heights
+        out = np.full(len(at), np.nan)
+        for level in (9 if world == "moon" else 10, 8, 6, 5, 4, 3):
+            open_ = np.isnan(out)
+            if open_.any() and level <= heights.max_level(world):
+                out[open_] = heights.scattered(world, at[open_, 0], at[open_, 1], level)
+        return out
 
+    # -- again ------------------------------------------------------------------------------------------------------------------
     def repeat(self, experiment_id: str, *, newest: bool, overrides: dict[str, Any]) -> str:
-        """Fly it again: with exactly the same things, or with the newest version of the vehicle."""
+        """Fly it again: with exactly the same things, or with the newest version of the vehicle and of the register."""
         with self.db.begin() as tx:
-            e = tx.need("experiment", experiment_id)
-            vehicle = e["lock"].get("vehicle")
-            version = vehicle["version_id"] if vehicle else None
-            if newest and vehicle:
-                version = assets.newest_like(tx, vehicle["version_id"])["id"]
-        s = e["setup"]
-        if e["kind"] == "launch":
-            return self.launch(site_id=overrides.get("site_id") or e["site_id"], version_id=version, et=overrides.get("et") or s["et"],
-                               payload_kg=overrides.get("payload_kg", s["payload_kg"]), altitude_m=overrides.get("altitude_m", s["altitude_m"]),
-                               inclination_deg=overrides.get("inclination_deg", s["inclination_deg"]), parent_id=experiment_id,
-                               mission_id=e["mission_id"], fault=s.get("fault"), cargo_version_id=(e["lock"].get("cargo") or {}).get("version_id"))
-        if e["kind"] == "journey":
-            return self.journey(project_id=e["project_id"], origin=s["origin"], target=s["target"], version_id=version,
-                                payload_kg=(s["ship"] or {}).get("payload_kg"), parent_id=experiment_id, mission_id=e["mission_id"])
-        raise CortexaError("This kind of test is repeated from its own page.")
+            e = records.get(tx, experiment_id)
+            if e["kind"] in ("launch", "journey"):
+                raise CortexaError("This flight was calculated with the old method of version 2.0. Plan it anew: the old figures cannot be carried over.")
+            if e["kind"] != "flight":
+                raise CortexaError("This kind of test is repeated from its own page.")
+            plan = {**e["setup"]["plan"], **overrides}
+            if newest and (plan.get("rocket") or {}).get("version"):
+                plan["rocket"] = {**plan["rocket"], "version": assets.newest_like(tx, plan["rocket"]["version"])["id"]}
+        if newest or overrides or "plan.json" not in e["files"]:
+            return self.fly(project_id=e["project_id"], plan=plan, et=e["setup"]["et"], parent_id=experiment_id, mission_id=e["mission_id"])
+        full = json.loads(self.store.read(e["files"]["plan.json"]))
+        lock = {k: v for k, v in e["lock"].items() if k != "kernels"} | {"kernels": self.astro.proven()}
+        inputs = {"kind": "flight", "datasets": str(self.datasets), "start_et": e["setup"]["et"], "plan": full, "record": {"lock": lock, "setup": e["setup"], "parent_id": experiment_id, "mission_id": e["mission_id"]}}
+        return self.jobs.submit("flight", e["title"], inputs, project_id=e["project_id"])
+
+    # -- the comparison with real flights -----------------------------------------------------------------------------------------
+    def compare(self) -> str:
+        """Textbook examples and real flights, calculated on this computer. Only when all agree do results count as checked."""
+        return self.jobs.submit("reference", "Comparison with real flights", {"kind": "reference", "datasets": str(self.datasets)})
+
+    def _checked(self, id: str, state: str, result: dict[str, Any] | None, folder: Path) -> None:
+        cases = (result or {}).get("cases") if state == "succeeded" else None
+        books = verify.run()
+        with self.db.begin() as tx:
+            v = projects.get_setting(tx, "verification", {})
+            if v.get("program") != __version__:
+                v = {"program": __version__}
+            v |= {"flight": bool(cases) and all(c["agrees"] for c in cases or []) and all(b["ok"] for b in books), "flight_results": books, "flight_cases": cases or [],
+                  "flight_problem": "" if cases else (result or {}).get("message") or "The comparison did not finish.", "at": now_iso()}
+            projects.set_setting(tx, "verification", v)
 
 
-def _fault(f: dict[str, Any] | None, stages: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """A failure the owner has chosen to test: one engine of one stage stops part of the way through its burn."""
-    if not f:
-        return None
-    stage, share = int(f.get("stage", 0)), float(f.get("share", 0.5))
-    if not 0 <= stage < len(stages) or not 0.01 <= share <= 0.99:
-        raise CortexaError("Choose a stage of this rocket and a moment within its burn for the engine to stop.")
-    return {"kind": "engine_out", "stage": stage, "share": share}
-
-
-def _tell(m: dict[str, Any], stages: list[dict[str, Any]], otherwise: str) -> str:
-    """What the chosen failure led to."""
-    name = stages[m["stage"]].get("name", "The rocket")
-    rest = "no engine was left" if not m["left"] else "one engine was left" if m["left"] == 1 else f"{m['left']} engines carried on"
-    return f"Chosen failure: one engine of {name[0].lower() + name[1:]} stops {m['t']:.0f} s after lift-off; {rest}. {otherwise}"
-
-
-def day(iso: str) -> str:
-    """2026-12-29T... as 29 December 2026."""
-    y, m, d = iso[:10].split("-")
-    months = "January February March April May June July August September October November December".split()
-    return f"{int(d)} {months[int(m) - 1]} {y}"
+def headline(f: dict[str, Any], setup: dict[str, Any]) -> dict[str, Any]:
+    """The figures that are compared from flight to flight."""
+    out: dict[str, Any] = {}
+    if r := f.get("rocket"):
+        out |= {"liftoff_mass": r["mass_kg"], "payload_kg": r["payload_kg"], "ideal_speed": r["ideal_ms"], "thrust_to_weight": r["push"]}
+    if c := f.get("climb"):
+        out |= {"margin": c["margin_ms"], "propellant_left": c["margin_kg"], "max_q": c["peak_q"], "max_g": c["peak_g"], "climb_s": c["seconds"], **{f"loss_{k}": v for k, v in c["losses"].items() if k != "ideal"}}
+    if f["ledger"]:
+        out |= {"burns": len(f["ledger"]), "burnt_speed": round(sum(x["speed_ms"] for x in f["ledger"]), 1), "burnt_kg": round(sum(x["burnt_kg"] for x in f["ledger"]), 1)}
+    if e := f["marks"].get("entry"):
+        out |= {"entry_speed": e["speed_ms"], "entry_slope": e["slope_deg"], "entry_g": e["peak_g"]}
+    if p := f["marks"].get("landing"):
+        out |= {k: v for k, v in (("touch_speed", p.get("speed_ms")), ("miss", p.get("miss_m")), ("landing_spare", p.get("spare_kg"))) if v is not None}
+    out["took_s"] = f["took_s"]
+    return {k: v for k, v in out.items() if not isinstance(v, float) or math.isfinite(v)}

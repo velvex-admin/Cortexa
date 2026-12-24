@@ -19,7 +19,7 @@ function words(e: Event): string {
     case "asset.created": return `New design begun: ${p.name}`;
     case "asset.imported": return `${p.name} brought in from a file`;
     case "version.saved": case "version.committed": return `${p.name ?? "Design"} saved as version ${p.number ?? p.version_number ?? ""}${p.message ? `: ${p.message}` : ""}`;
-    case "flight.flown": return `${p.vehicle} launched from ${p.site}. ${p.summary}`;
+    case "flight.flown": return `${p.vehicle}, from ${p.site}. ${p.summary}`;
     case "transfer.planned": return `Journey planned from ${p.origin_name} to ${p.target_name}. ${p.summary}`;
     case "stress.tested": return `${p.title} tested. ${p.summary}`;
     case "mission.created": return `Mission planned: ${p.name}`;

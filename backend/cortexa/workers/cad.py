@@ -7,6 +7,7 @@ process is lost; the back end starts another.
 from __future__ import annotations
 
 import json
+import re
 import math
 import os
 import sys
@@ -123,7 +124,7 @@ def _weight(mesh: tuple[np.ndarray, ...]) -> float:
     return float(np.sqrt(area / 4))
 
 
-COMES_OFF = ("booster_", "nose_", "cargo_")  # parts of a rocket that leave it on the way
+COMES_OFF = re.compile(r"(stage\d+|booster|nose|cargo|wing|leg|tower|shield|back|inner)_")  # parts that leave or unfold on the way
 
 
 def _groups(parts: list[tuple[str, str, Any]], size: float) -> dict[Any, Any]:
@@ -132,8 +133,8 @@ def _groups(parts: list[tuple[str, str, Any]], size: float) -> dict[Any, Any]:
     by: dict[Any, list[Any]] = {}
     known: dict[int, Any] = {}
     for id, look, s in parts:
-        apart = next((c[:-1] for c in COMES_OFF if id.startswith(c)), None)
-        by.setdefault((look, apart) if apart else look, []).append(_mesh(s, tolerance, known))
+        apart = COMES_OFF.match(id)
+        by.setdefault((look, apart[1]) if apart else look, []).append(_mesh(s, tolerance, known))
     out = {}
     for look, ms in by.items():
         ms = sorted(((_weight(m), m) for m in ms), key=lambda x: -x[0])

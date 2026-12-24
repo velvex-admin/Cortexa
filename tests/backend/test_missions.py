@@ -14,7 +14,7 @@ def _thing(tx, store, project, name, origin="owner", sizes=None, **facts):
 
 
 def _flown(tx, project, vehicle, site, payload):
-    return records.create(tx, project_id=project["id"], kind="launch", title="t", lock={"vehicle": {"asset_id": vehicle["asset_id"], "version_id": vehicle["id"]}},
+    return records.create(tx, project_id=project["id"], kind="flight", title="t", lock={"vehicle": {"asset_id": vehicle["asset_id"], "version_id": vehicle["id"]}},
                           setup={"payload_kg": payload}, execution={}, metrics={"headline": {}}, outcome="within_limits", summary="Reaches orbit", fidelity="L1",
                           evidence="E1", assumptions=[], limits=[], site_id=site["id"])
 

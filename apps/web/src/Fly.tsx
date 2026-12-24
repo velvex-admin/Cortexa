@@ -1,0 +1,447 @@
+/** A flight from the first choice to its record: what flies, from where, what it carries, the steps, and what came of it (D-83). */
+
+import { useQuery } from "@tanstack/react-query";
+import { ArrowDown, ArrowUp, Play, Plus, RotateCw, Trash2 } from "lucide-react";
+import type { FlightFile } from "@cortexa/engine";
+import { useEffect, useMemo, useState } from "react";
+import { attempt, playFlight, refresh, runTest, visit } from "./actions";
+import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, get, post } from "./api";
+import { Chart, ticks } from "./charts";
+import { distance, hour, mass, moment, num, place, span } from "./format";
+import { type Launch, game, useGame } from "./store";
+import { Term } from "./terms";
+import { Button, IconButton, Label, Slider } from "./ui";
+import { useDesigns, useFleet, useHoldings, useWorlds } from "./worlds";
+
+export const useShelf = () => useQuery({ queryKey: ["shelf"], queryFn: () => get<Shelf>("/flights/shelf"), staleTime: Number.POSITIVE_INFINITY });
+
+const BASIS: Record<string, string> = { published: "Published", measured: "Measured", estimate: "Estimate", not_published: "Not published", entered: "Entered" };
+const STATE: Record<string, string> = { operating: "operating", flown: "flown", tested: "tested", development: "in development", planned: "planned", paused: "paused", ended: "ended" };
+const NUMBERS: { key: "dry_kg" | "propellant_kg" | "thrust_n" | "isp_s" | "diameter_m"; name: string; unit: string }[] = [
+  { key: "dry_kg", name: "Empty mass", unit: "kg" }, { key: "propellant_kg", name: "Propellant", unit: "kg" }, { key: "thrust_n", name: "Thrust in vacuum", unit: "N" }, { key: "isp_s", name: "Specific impulse", unit: "s" }, { key: "diameter_m", name: "Diameter", unit: "m" },
+];
+const FIELD: Record<string, { name: string; unit: string }> = {
+  days: { name: "Time on the way", unit: "days" }, height_km: { name: "Height", unit: "km" }, high_km: { name: "Far side of the orbit", unit: "km" }, inclination: { name: "Inclination there", unit: "°" },
+  hours: { name: "How long", unit: "hours" }, patience_h: { name: "Longest wait for the meeting", unit: "hours" },
+};
+const FOLD = "moon-return";
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/** A number that may be left empty. */
+function Num({ label, unit, value, onChange, hint, bad }: { label: React.ReactNode; unit: string; value: number | null | undefined; onChange: (v: number | null) => void; hint?: string; bad?: boolean }) {
+  const [text, setText] = useState<string | null>(null);
+  return (
+    <label className={`num ${bad ? "lacks" : ""}`}>
+      <span>{label}</span>
+      <input type="number" step="any" placeholder={hint ?? "not known"} value={text ?? (value ?? "")} onChange={(e) => { setText(e.target.value); onChange(e.target.value === "" ? null : +e.target.value); }} onBlur={() => setText(null)} />
+      <span>{unit}</span>
+    </label>
+  );
+}
+
+/** A place: of the register, one of the owner's sites, or bare coordinates. */
+function PlaceField({ label, worlds, value, onChange, pads, first, empty }: { label: string; worlds: string[]; value: PlaceRef | null; onChange: (v: PlaceRef | null) => void; pads?: boolean; first?: string[]; empty?: string }) {
+  const { data: shelf } = useShelf();
+  const { data: held } = useHoldings();
+  const { data: names = [] } = useWorlds();
+  const key = (r: PlaceRef | null): string => (!r ? "" : r.latitude !== undefined ? "free" : JSON.stringify(r));
+  const own = (held?.places ?? []).filter((s) => worlds.includes(s.body));
+  const all = (shelf?.pads ?? []).map((p) => ({ v: { place: p.place, pad: p.pad } as PlaceRef, name: `${p.name}, ${p.at}`, mine: first?.includes(`${p.place}/${p.pad}`) }));
+  const name = (w: string): string => names.find((x) => x.id === w)?.name ?? w;
+  return (
+    <>
+      <label className="field">{label}
+        <select value={key(value)} onChange={(e) => onChange(e.target.value === "" ? null : e.target.value === "free" ? { world: worlds[0]!, latitude: 0, longitude: 0 } : (JSON.parse(e.target.value) as PlaceRef))}>
+          {empty !== undefined || !value ? <option value="">{empty ?? "Choose"}</option> : null}
+          {pads ? (
+            <>
+              {first?.length ? <optgroup label="Pads of this rocket">{all.filter((p) => p.mine).map((p) => <option key={key(p.v)} value={key(p.v)}>{p.name}</option>)}</optgroup> : null}
+              {own.length ? <optgroup label="Your sites">{own.map((s) => <option key={s.id} value={key({ site: s.id })}>{s.name}, {name(s.body)}</option>)}</optgroup> : null}
+              <optgroup label="Other launch pads">{all.filter((p) => !p.mine).map((p) => <option key={key(p.v)} value={key(p.v)}>{p.name}</option>)}</optgroup>
+            </>
+          ) : (
+            <>
+              {own.length ? <optgroup label="Your sites">{own.map((s) => <option key={s.id} value={key({ site: s.id })}>{s.name}</option>)}</optgroup> : null}
+              {(["candidate", "landing"] as const).map((k) => {
+                const rows = (shelf?.places ?? []).filter((p) => worlds.includes(p.body) && p.type === k);
+                return rows.length ? <optgroup key={k} label={k === "candidate" ? "Candidate regions" : "Landing sites so far"}>{rows.map((p) => <option key={p.id} value={key({ place: p.id })}>{p.name}</option>)}</optgroup> : null;
+              })}
+            </>
+          )}
+          <option value="free">Coordinates…</option>
+        </select>
+      </label>
+      {value && value.latitude !== undefined ? (
+        <div className="triple">
+          {worlds.length > 1 ? <label className="field">World<select value={value.world} onChange={(e) => onChange({ ...value, world: e.target.value })}>{worlds.map((w) => <option key={w} value={w}>{name(w)}</option>)}</select></label> : null}
+          <Num label="Latitude, north positive" unit="°" value={value.latitude} onChange={(v) => onChange({ ...value, latitude: v ?? 0 })} />
+          <Num label="Longitude, east positive" unit="°" value={value.longitude} onChange={(v) => onChange({ ...value, longitude: v ?? 0 })} />
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+const lacks = (p: CraftPart): string[] => NUMBERS.filter((n) => p.missing?.includes(n.key) && (p[n.key] === null || p[n.key] === undefined)).map((n) => n.name.toLowerCase());
+
+/** The parts of the craft from the top of the stack to its foot, each with figures that can be changed. */
+function Parts({ parts, onChange, crafts, designs }: { parts: CraftPart[]; onChange: (p: CraftPart[]) => void; crafts: Shelf["craft"]; designs: { id: string; name: string; kg: number }[] }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const put = (i: number, change: Partial<CraftPart>): void => onChange(parts.map((p, k) => (k === i ? { ...p, ...change } : p)));
+  const unique = (name: string): string => { let n = name; for (let k = 2; parts.some((p) => p.name === n); k++) n = `${name} ${k}`; return n; };
+  const add = (v: string): void => {
+    const [kind, id] = [v.slice(0, v.indexOf(":")), v.slice(v.indexOf(":") + 1)];
+    if (kind === "own") onChange([...parts, { name: unique("Own part"), shell: "", look: "probe", stays: false, least: 0.1, dry_kg: null, propellant_kg: null, thrust_n: null, isp_s: null, diameter_m: null, basis: "entered", missing: ["dry_kg"] }]);
+    else if (kind === "design") {
+      const d = designs.find((x) => x.id === id)!;
+      onChange([...parts, { name: unique(d.name), version: d.id, look: "probe", basis: "entered" } as CraftPart]);
+    } else {
+      const c = crafts.find((x) => x.id === id)!;
+      const rows = c.parts.map((p) => ({ ...p, name: unique(p.name) }));
+      onChange(c.kind === "lander" ? [...rows, ...parts] : [...parts, ...rows]); // a lander stands below the ship
+    }
+  };
+  const swap = (i: number, by: number): void => { const n = [...parts]; [n[i], n[i + by]] = [n[i + by]!, n[i]!]; onChange(n); setOpen(null); };
+  return (
+    <>
+      <div className="stack">
+        {parts.map((p, i) => ({ p, i })).reverse().map(({ p, i }) => {
+          const gaps = lacks(p);
+          return (
+            <div key={i} className={`piece ${open === i ? "on" : ""}`}>
+              <button type="button" className="part-head" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
+                <b>{p.name}</b><small>{gaps.length ? `Missing: ${gaps.join(", ")}` : p.version && p.dry_kg == null ? "Your design" : `${mass((p.dry_kg ?? 0) + (p.propellant_kg ?? 0))}${p.propellant_kg ? `, ${mass(p.propellant_kg)} of it propellant` : ""}`}</small>
+                <Label kind={BASIS[p.basis ?? "entered"] ?? "Entered"} />
+              </button>
+              {open === i ? (
+                <div className="part-body">
+                  <label className="field">Name<input value={p.name} maxLength={60} onChange={(e) => put(i, { name: e.target.value })} /></label>
+                  {NUMBERS.map((n) => <Num key={n.key} label={n.name} unit={n.unit} value={p[n.key]} bad={gaps.includes(n.name.toLowerCase())} hint={p.version ? "of the design" : p.missing?.includes(n.key) ? "not published" : "none"} onChange={(v) => put(i, { [n.key]: v, basis: "entered" })} />)}
+                  <label className="field">What brings it through air
+                    <select value={p.shell ?? ""} onChange={(e) => put(i, { shell: e.target.value })}><option value="">Nothing: it stays in space</option><option value="capsule">A capsule with heat shield and parachutes</option><option value="cone">A cone-shaped shell, as every Mars lander had</option></select>
+                  </label>
+                  {p.notes?.map((n) => <p key={n} className="muted">{n}</p>)}
+                  <div className="actions">
+                    <IconButton label="Further up" disabled={i === parts.length - 1} onClick={() => swap(i, 1)}><ArrowUp size={15} /></IconButton>
+                    <IconButton label="Further down" disabled={i === 0} onClick={() => swap(i, -1)}><ArrowDown size={15} /></IconButton>
+                    <Button small kind="quiet" onClick={() => { setOpen(null); onChange(parts.filter((_, k) => k !== i)); }}><Trash2 size={14} />Take it off</Button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+      <select value="" aria-label="Add a part" onChange={(e) => add(e.target.value)}>
+        <option value="">Add…</option>
+        <option value="own:">A part with my own figures</option>
+        {designs.length ? <optgroup label="Your designs">{designs.map((d) => <option key={d.id} value={`design:${d.id}`}>{d.name}, {mass(d.kg)}</option>)}</optgroup> : null}
+        {(["ship", "lander"] as const).map((k) => <optgroup key={k} label={k === "ship" ? "Ships" : "Landers"}>{crafts.filter((c) => c.kind === k).map((c) => <option key={c.id} value={`craft:${c.id}`}>{c.name} ({STATE[c.status ?? ""] ?? c.status}{c.parts.some((p) => p.missing?.length) ? ", figures missing" : ""})</option>)}</optgroup>)}
+      </select>
+    </>
+  );
+}
+
+/** The steps after lift-off, each with its choices. */
+function Steps({ steps, onChange, shelf, names, others }: { steps: PlanStep[]; onChange: (s: PlanStep[]) => void; shelf: Shelf; names: string[]; others: string[] }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const kind = (s: PlanStep): Shelf["steps"][number] | undefined => shelf.steps.find((k) => k.do === s.do);
+  const put = (i: number, change: Partial<PlanStep>): void => onChange(steps.map((s, k) => (k === i ? { ...s, ...change } : s)));
+  const world = (i: number): string => { // where the craft is when this step begins
+    let w = "earth";
+    for (const s of steps.slice(0, i)) { if (s.do === "leave") w = String(s.world); if (s.do === "home") w = "earth"; }
+    return w;
+  };
+  const waits = [...others, ...steps.filter((s) => s.do === "split").map((s) => String(s.keep ?? "Ship in orbit"))];
+  const text = (s: PlanStep): string => {
+    const site = s.site as PlaceRef | null | undefined;
+    const where = site ? (site.place ? shelf.places.find((p) => p.id === site.place)?.name : site.latitude !== undefined ? place(site.latitude, site.longitude ?? 0) : "your site") : "";
+    return [s.parts?.length ? s.parts.join(", ") : "", s.world && s.do === "leave" ? { moon: "to the Moon", mars: "to Mars" }[String(s.world)] : "", s.days ? `${s.days} days` : "", s.height_km ? `${num(+s.height_km)} km` : "", s.high_km ? `to ${num(+s.high_km)} km` : "", s.hours ? `${s.hours} hours` : "", s.name, s.to ? `to ${s.to}` : "", where].filter(Boolean).join(" · ");
+  };
+  return (
+    <>
+      <ol className="planned">
+        {steps.map((s, i) => {
+          const k = kind(s);
+          const fields = k?.fields ?? [];
+          return (
+            <li key={i} className={open === i ? "on" : ""}>
+              <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}><b>{k?.name ?? s.do}</b><small>{text(s)}</small></button>
+              {open === i ? (
+                <div className="part-body">
+                  <p className="muted">{k?.about}</p>
+                  {fields.includes("world") ? <label className="field">To<select value={String(s.world ?? "moon")} onChange={(e) => put(i, { world: e.target.value, days: e.target.value === "mars" ? 300 : 4, site: null })}><option value="moon">The Moon</option><option value="mars">Mars</option></select></label> : null}
+                  {fields.includes("parts") ? <fieldset><legend>Which parts</legend>{names.map((n) => <label key={n} className="tick"><input type="checkbox" checked={s.parts?.includes(n) ?? false} onChange={(e) => put(i, { parts: e.target.checked ? names.filter((x) => x === n || s.parts?.includes(x)) : (s.parts ?? []).filter((x) => x !== n) })} />{n}</label>)}</fieldset> : null}
+                  {fields.includes("name") ? <label className="field">With<select value={String(s.name ?? "")} onChange={(e) => put(i, { name: e.target.value })}><option value="">Choose</option>{waits.map((n) => <option key={n} value={n}>{n}</option>)}</select></label> : null}
+                  {fields.includes("to") ? <label className="field">To<select value={String(s.to ?? "")} onChange={(e) => put(i, { to: e.target.value })}><option value="">An orbit of its own</option>{waits.map((n) => <option key={n} value={n}>{n}</option>)}</select></label> : null}
+                  {fields.includes("keep") ? <label className="field">What stays is called<input value={String(s.keep ?? "")} maxLength={60} onChange={(e) => put(i, { keep: e.target.value })} /></label> : null}
+                  {fields.filter((f) => FIELD[f]).map((f) => <Num key={f} label={FIELD[f]!.name} unit={FIELD[f]!.unit} value={s[f] as number | null} hint="usual" onChange={(v) => put(i, { [f]: v })} />)}
+                  {fields.includes("site") ? <PlaceField label="Place" worlds={[s.do === "leave" ? String(s.world ?? "moon") : s.do === "home" ? "earth" : world(i)]} value={(s.site as PlaceRef | null) ?? null} empty={s.do === "leave" ? "None: only the orbit counts" : world(i) === "earth" || s.do === "home" ? "Where the return comes down, at sea" : "Choose"} onChange={(site) => put(i, { site })} /> : null}
+                  {fields.includes("straight") ? <label className="tick"><input type="checkbox" checked={!!s.straight} onChange={(e) => put(i, { straight: e.target.checked })} />Aim straight into the air, without an orbit</label> : null}
+                  {fields.includes("land") ? <label className="tick"><input type="checkbox" checked={s.land !== false} onChange={(e) => put(i, { land: e.target.checked })} />Enter the air and land</label> : null}
+                  {fields.includes("storm") && world(i) === "mars" ? <label className="tick"><input type="checkbox" checked={!!s.storm} onChange={(e) => put(i, { storm: e.target.checked })} />During a dust storm like that of 2018</label> : null}
+                  <div className="actions">
+                    <IconButton label="Earlier" disabled={i === 0} onClick={() => { const n = [...steps]; [n[i - 1], n[i]] = [n[i]!, n[i - 1]!]; onChange(n); setOpen(i - 1); }}><ArrowUp size={15} /></IconButton>
+                    <IconButton label="Later" disabled={i === steps.length - 1} onClick={() => { const n = [...steps]; [n[i + 1], n[i]] = [n[i]!, n[i + 1]!]; onChange(n); setOpen(i + 1); }}><ArrowDown size={15} /></IconButton>
+                    <Button small kind="quiet" onClick={() => { setOpen(null); onChange(steps.filter((_, x) => x !== i)); }}><Trash2 size={14} />Remove</Button>
+                  </div>
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+      <select value="" aria-label="Add a step" onChange={(e) => { onChange([...steps, { do: e.target.value, ...(e.target.value === "leave" ? { world: "moon", days: 4, height_km: 100 } : {}) }]); setOpen(steps.length); }}>
+        <option value="">Add a step…</option>
+        {shelf.steps.map((k) => <option key={k.do} value={k.do}>{k.name}</option>)}
+      </select>
+    </>
+  );
+}
+
+const NONE: Launch = {};
+
+export function FlightForm({ onBack }: { onBack: () => void }) {
+  const preset = useGame((s) => s.launch) ?? NONE;
+  const { data: shelf } = useShelf();
+  const { data: held } = useHoldings();
+  if (!shelf || !held) return <span className="spin" />;
+  return <Form key={JSON.stringify(preset)} shelf={shelf} preset={preset} onBack={onBack} />;
+}
+
+function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack: () => void }) {
+  const old = preset.plan;
+  const project = useGame((s) => s.project);
+  const engine = useGame((s) => s.engine);
+  const night = useGame((s) => s.night);
+  const { data: held } = useHoldings();
+  const { data: fleet = [] } = useFleet();
+  const { data: designs = [] } = useDesigns(project);
+  const usable = (id: string | undefined): string | undefined => shelf.rockets.find((r) => r.id === id && !r.problem)?.id;
+  const partsOf = (ids: string[]): CraftPart[] => ids.flatMap((id) => shelf.craft.find((c) => c.id === id)?.parts ?? []);
+  const usual = (id: string): CraftPart[] => {
+    const p = shelf.profiles.find((x) => x.id === id);
+    return !p?.ships.length ? [] : id === FOLD ? partsOf([...p.ships].reverse()) : partsOf(p.ships.slice(0, 1));
+  };
+  const begin = preset.craft ? (shelf.profiles.find((p) => p.ships.includes(preset.craft!))?.id ?? "orbit") : (preset.profile ?? "orbit");
+
+  const [name, setName] = useState(old?.name ?? "");
+  const [profile, setProfile] = useState(old ? "own" : begin);
+  const [resume, setResume] = useState(old?.resume ?? preset.resume ?? "");
+  const [ship, setShip] = useState(old?.rocket?.version ? `version:${old.rocket.version}` : old?.rocket?.register ? `register:${old.rocket.register}` : preset.version ? `version:${preset.version}` : `register:${usable(preset.rocket) ?? usable(shelf.profiles.find((p) => p.id === begin)?.rocket) ?? "falcon-9"}`);
+  const rocket = ship.startsWith("register:") ? shelf.rockets.find((r) => r.id === ship.slice(9)) : undefined;
+  const own = ship.startsWith("version:") ? designs.find((d) => d.latest?.id === ship.slice(8)) : undefined;
+  const home = (id: string | undefined): PlaceRef | null => { const p = shelf.rockets.find((r) => r.id === id)?.pads[0]; return p ? { place: p.split("/")[0]!, pad: p.split("/")[1]! } : { place: "ksc", pad: "lc-39a" }; };
+  const [pad, setPad] = useState<PlaceRef | null>(old?.pad ?? (preset.siteId ? { site: preset.siteId } : preset.pad ?? (rocket ? home(rocket.id) : held?.places[0] ? { site: held.places.find((s) => s.project_id === project)?.id ?? held.places[0].id } : home(undefined))));
+  const [weight, setWeight] = useState<number>((old?.payload_kg ?? 1000) / 1000);
+  const [parts, setParts] = useState<CraftPart[]>(old ? (old.craft ?? []) : preset.cargo ? [{ name: preset.cargoName ?? "Cargo", version: preset.cargo, look: "probe", basis: "entered" } as CraftPart] : preset.craft ? partsOf([preset.craft]) : usual(begin));
+  const [target, setTarget] = useState("iss");
+  const [site, setSite] = useState<PlaceRef | null>(preset.landing ?? null);
+  const [others, setOthers] = useState<string[]>((old?.waiting ?? []).map((w) => (w.station ? `station:${w.station}` : `craft:${w.craft}`)));
+  const [orbit, setOrbit] = useState<Record<string, number | null>>((old?.orbit as Record<string, number | null>) ?? {});
+  const [steps, setSteps] = useState<PlanStep[]>(old?.steps ?? []);
+  const [touched, setTouched] = useState(!!old);
+  const [fault, setFault] = useState<number | null>(old?.rocket?.fault?.stage ?? null);
+  const [share, setShare] = useState((old?.rocket?.fault?.share ?? 0.5) * 100);
+  const [busy, setBusy] = useState(false);
+
+  const kind = shelf.profiles.find((p) => p.id === profile)!;
+  const from = fleet.find((c) => c.id === resume);
+  const stages = rocket ? rocket.stages.filter((s) => s.role !== "booster").map((s) => s.name) : ((own?.latest?.properties.facts.stages ?? []).map((s, i) => s.name ?? `Stage ${i + 1}`));
+  const all = rocket ? rocket.stages.map((s) => s.name) : stages;
+  const last = resume ? "" : (stages.at(-1) ?? "");
+  const goal = kind.needs.includes("target") ? (target.includes(".") ? `craft:${target}` : `station:${target}`) : "";
+  const waiting = [...new Set([...(goal ? [goal] : []), ...others])];
+  const nameOf = (w: string): string => (w.startsWith("station:") ? shelf.stations.find((s) => s.id === w.slice(8))?.name : fleet.find((c) => c.id === w.slice(6))?.name) ?? "";
+  const partsAt = (w: string): string[] => (w.startsWith("craft:") ? (fleet.find((c) => c.id === w.slice(6))?.parts.map((p) => p.name) ?? []) : [nameOf(w)]);
+  const names = [...(last ? [last] : []), ...(from ? from.parts.map((p) => p.name) : parts.length ? parts.map((p) => p.name) : ["Cargo"]), ...waiting.flatMap(partsAt)];
+  const world = from?.body ?? (pad?.site ? held?.places.find((s) => s.id === pad.site)?.body : pad?.latitude !== undefined ? pad.world : "earth") ?? "earth";
+  const lander = others.find((o) => o.startsWith("craft:") && fleet.find((c) => c.id === o.slice(6))?.body === "moon");
+
+  // the usual steps are proposed anew after every change, until the owner takes them in hand
+  const ask = { profile, craft: from ? from.parts : parts, last_stage: last, site, ...(goal ? (goal.startsWith("station:") ? { station: goal.slice(8) } : { target: goal.slice(6) }) : {}), ...(profile === FOLD && lander ? { waiting: lander.slice(6) } : {}) };
+  const { data: draft, error } = useQuery({ queryKey: ["draft", ask], queryFn: () => post<{ orbit: Record<string, number>; steps: PlanStep[]; say: string[] }>("/flights/draft", ask), enabled: profile !== "own", staleTime: Number.POSITIVE_INFINITY, placeholderData: (o) => o });
+  useEffect(() => {
+    if (!draft || touched || profile === "own") return;
+    setSteps((s) => (same(s, draft.steps) ? s : draft.steps));
+    setOrbit((o) => (same(o, draft.orbit) ? o : draft.orbit));
+  }, [draft, touched, profile]);
+
+  const choose = (id: string): void => {
+    setProfile(id);
+    setTouched(id === "own");
+    if (id === "own") return;
+    const p = shelf.profiles.find((x) => x.id === id)!;
+    if (p.ships.length || p.needs.includes("craft")) setParts(usual(id));
+    else setParts([]);
+    const r = usable(p.rocket);
+    if (r && ship.startsWith("register:")) { setShip(`register:${r}`); setPad(home(r)); setFault(null); }
+    setSite(null);
+  };
+  const pick = (v: string): void => {
+    setShip(v);
+    setFault(null);
+    if (v.startsWith("register:") && !pad?.site && pad?.latitude === undefined) setPad(home(v.slice(9)));
+  };
+  const gaps = resume ? [] : parts.filter((p) => lacks(p).length);
+  const say = [...(profile === "own" ? [] : (draft?.say ?? [])), ...(kind.needs.includes("site") && !site && !touched ? ["Choose the landing place."] : [])];
+  const load = parts.length ? parts.reduce((s, p) => s + (p.dry_kg ?? designs.find((d) => d.latest?.id === p.version)?.latest?.properties.facts.mass_kg ?? 0) + (p.propellant_kg ?? 0), 0) : weight * 1000;
+  const ready = !gaps.length && (resume || pad) && !(kind.needs.includes("site") && !site && !touched);
+
+  const go = async (): Promise<void> => {
+    setBusy(true);
+    const plan: PlanSpec = {
+      name: name.trim() || undefined, steps, waiting: waiting.map((w) => (w.startsWith("station:") ? { station: w.slice(8) } : { craft: w.slice(6) })),
+      ...(resume ? { resume } : {
+        rocket: { ...(ship.startsWith("version:") ? { version: ship.slice(8) } : { register: ship.slice(9) }), ...(fault !== null ? { fault: { stage: fault, share: share / 100 } } : {}) },
+        pad: pad!, orbit: Object.fromEntries(Object.entries(orbit).filter(([, v]) => v !== null)) as Record<string, number>, ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }),
+      }),
+    };
+    const id = await runTest("/flights/fly", { project_id: project, plan, et: world !== "earth" && engine ? engine.clock.at(world) : null });
+    setBusy(false);
+    if (id) game().set({ launch: null });
+  };
+  return (
+    <>
+      <button type="button" className="back" onClick={onBack}>← Test</button>
+      <h2>Flight</h2>
+      <label className="field">Kind of flight<select value={profile} onChange={(e) => choose(e.target.value)}>{shelf.profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      <p className="muted">{kind.about}</p>
+
+      {fleet.length ? <label className="field">It begins<select value={resume} onChange={(e) => { setResume(e.target.value); if (e.target.value) { setProfile("own"); setTouched(true); } }}><option value="">On a launch pad</option>{fleet.map((c) => <option key={c.id} value={c.id}>With {c.name}, {c.ground ? "standing on" : "in orbit around"} {c.body === "earth" ? "the Earth" : c.body === "moon" ? "the Moon" : "Mars"}</option>)}</select></label> : null}
+
+      {!resume ? (
+        <>
+          <h3>Rocket</h3>
+          <label className="field">Which<select value={ship} onChange={(e) => pick(e.target.value)}>
+            {designs.some((d) => d.latest?.properties.facts.stages) || !rocket ? <optgroup label="Your designs">{designs.filter((d) => d.latest?.properties.facts.stages && !d.latest.properties.facts.space_only).map((d) => <option key={d.id} value={`version:${d.latest!.id}`}>{d.name}, version {d.latest!.number}</option>)}{!rocket && !own ? <option value={ship}>The one standing there</option> : null}</optgroup> : null}
+            <optgroup label="Real rockets">{shelf.rockets.filter((r) => !r.problem).map((r) => <option key={r.id} value={`register:${r.id}`}>{r.name} ({STATE[r.status ?? ""] ?? r.status})</option>)}</optgroup>
+            <optgroup label="Too little is published to fly these">{shelf.rockets.filter((r) => r.problem).map((r) => <option key={r.id} disabled value={`register:${r.id}`}>{r.name}</option>)}</optgroup>
+          </select></label>
+          {rocket ? (
+            <p className="muted">{[rocket.who, rocket.height_m && `${num(rocket.height_m, 1)} m tall`, rocket.payload_leo_kg ? `${mass(rocket.payload_leo_kg)} to low orbit as published` : "payload not published"].filter(Boolean).join(" · ")}. Stage figures: <Label kind={BASIS[rocket.basis ?? "not_published"] ?? "Estimate"} /> <button type="button" className="textlink" onClick={() => game().set({ selection: { type: "industry", id: rocket.id } })}>See its entry</button></p>
+          ) : null}
+          <PlaceField label="From" pads worlds={["earth", "moon", "mars"]} first={rocket?.pads} value={pad} onChange={setPad} />
+          <When world={world} pad={pad} night={night} />
+
+          <h3>It carries</h3>
+          {parts.length ? null : <Slider label="A weight without form" unit="t" value={weight} min={0} max={Math.max(20, Math.ceil(((rocket?.payload_leo_kg ?? 20000) * 1.5) / 1000))} step={0.5} onChange={setWeight} />}
+          <Parts parts={parts} onChange={setParts} crafts={shelf.craft} designs={designs.filter((d) => d.latest && !d.latest.properties.facts.own_works && d.latest.properties.facts.mass_kg).map((d) => ({ id: d.latest!.id, name: d.name, kg: d.latest!.properties.facts.mass_kg! }))} />
+          <p className="muted">{mass(load)} on top of the rocket.{gaps.length ? " Figures that nobody has published stay empty. Enter a value of your own to fly it; it is marked Entered." : ""}</p>
+        </>
+      ) : null}
+
+      {kind.needs.includes("target") ? <label className="field">Dock with<select value={target} onChange={(e) => setTarget(e.target.value)}>{shelf.stations.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}{fleet.filter((c) => c.body === "earth" && c.path).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label> : null}
+      {kind.needs.includes("site") ? <PlaceField label="Landing place" worlds={[kind.world]} value={site} onChange={setSite} /> : null}
+
+      <h3>Steps after lift-off</h3>
+      {!resume ? <div className="part-body"><Num label="First orbit, height" unit="km" value={orbit.height_km} hint="usual" onChange={(v) => { setTouched(true); setOrbit({ ...orbit, height_km: v }); }} /><Num label={<Term id="inclination">Inclination</Term>} unit="°" value={orbit.inclination} hint="lowest" onChange={(v) => { setTouched(true); setOrbit({ ...orbit, inclination: v }); }} /></div> : null}
+      <Steps steps={steps} shelf={shelf} names={names} others={waiting.map(nameOf)} onChange={(s) => { setTouched(true); setSteps(s); }} />
+      {touched && profile !== "own" ? <Button small kind="quiet" onClick={() => setTouched(false)}>Propose the usual steps again</Button> : null}
+      {error ? <p className="note bad">{error.message}</p> : null}
+      {say.map((x) => <p key={x} className="hint">{x}</p>)}
+
+      <details>
+        <summary>More</summary>
+        <div className="part-body">
+          <label className="field">Name of this flight<input value={name} maxLength={80} placeholder="Given by itself" onChange={(e) => setName(e.target.value)} /></label>
+          {fleet.length || shelf.stations.length ? <label className="field">Others that take part<select value="" onChange={(e) => e.target.value && setOthers([...new Set([...others, e.target.value])])}><option value="">Add…</option>{shelf.stations.map((s) => <option key={s.id} value={`station:${s.id}`}>{s.name}</option>)}{fleet.filter((c) => c.id !== resume).map((c) => <option key={c.id} value={`craft:${c.id}`}>{c.name}</option>)}</select></label> : null}
+          {others.map((o) => <div key={o} className="run"><span>{nameOf(o)}</span><IconButton label={`Leave out ${nameOf(o)}`} onClick={() => setOthers(others.filter((x) => x !== o))}><Trash2 size={14} /></IconButton></div>)}
+          {!resume ? <label className="field">Failure to test<select value={fault ?? ""} onChange={(e) => setFault(e.target.value === "" ? null : +e.target.value)}><option value="">None</option>{all.map((n, i) => ((rocket?.stages[i]?.role ?? (own?.latest?.properties.facts.stages?.[i]?.drops === "boosters" ? "booster" : "")) === "booster" ? null : <option key={n} value={i}>One engine stops: {n}</option>))}</select></label> : null}
+          {fault !== null ? <Slider label="It stops after this much of the burn" unit="%" value={share} min={1} max={99} step={1} onChange={setShare} /> : null}
+        </div>
+      </details>
+      <div className="actions sticky"><Button kind="main" busy={busy} disabled={!ready} onClick={() => void go()}>{busy ? "Calculating the flight" : "Calculate the flight"}</Button></div>
+      {busy ? <p className="muted">From a few seconds to a minute. You can go on looking around.</p> : null}
+    </>
+  );
+}
+
+/** The hour at which it leaves: the Earth stands in daylight, the Moon and Mars go by their own clocks. */
+function When({ world, pad, night }: { world: string; pad: PlaceRef | null; night: boolean }) {
+  const engine = useGame((s) => s.engine);
+  const { data: held } = useHoldings();
+  const lon = pad?.longitude ?? held?.places.find((s) => s.id === pad?.site)?.longitude ?? 0;
+  const et = engine?.clock.at(world) ?? 0;
+  const { data } = useQuery({ queryKey: ["hour", world, lon.toFixed(3), Math.round(et / 60)], queryFn: () => get<{ hour: number }>(`/clock?body=${world}&lon=${lon}&et=${et}`), placeholderData: (o) => o, enabled: world !== "earth" });
+  return <p className="muted">{world === "earth" ? `31 December 2026, by ${night ? "night" : "day"}. The night button is at the bottom.` : `31 December 2026${data ? `, ${hour(data.hour)} local solar time. To leave at another hour, go there and turn the clock at the bottom.` : ""}`}</p>;
+}
+
+// -- what came of it ---------------------------------------------------------------------------------------------------------------------
+
+type Full = FlightFile & { ledger: { what: string; part: string; speed_ms: number; burnt_kg: number; seconds: number; t: number; left_kg: number; spare_ms: number }[]; notes: string[]; turn?: unknown };
+const WORLDS: Record<string, string> = { earth: "the Earth", moon: "the Moon", mars: "Mars", sun: "the Sun" };
+/** Time since lift-off, as mission control says it. */
+export const since = (t: number): string => {
+  const a = Math.abs(Math.round(t));
+  const d = Math.floor(a / 86400);
+  const two = (v: number): string => String(v).padStart(2, "0");
+  return `T${t < 0 ? "−" : "+"}${d ? `${d} d ` : ""}${two(Math.floor((a % 86400) / 3600))}:${two(Math.floor((a % 3600) / 60))}:${two(a % 60)}`;
+};
+const clock = (t: number[]): { at: number[]; text: (v: number) => string; name: string } => {
+  const long = (t.at(-1) ?? 1) - (t[0] ?? 0);
+  const one = long < 180 ? 1 : long < 10800 ? 60 : 3600;
+  return { at: ticks((t[0] ?? 0) / one, (t.at(-1) ?? 1) / one, 6).map((v) => v * one), text: (v) => num(v / one, 1), name: one === 1 ? "seconds" : one === 60 ? "minutes" : "hours" };
+};
+
+export function FlightResult({ t }: { t: Test }) {
+  const file = t.files["flight.json"];
+  const { data: f } = useQuery({ queryKey: ["file", file], queryFn: () => get<Full>(`/files/${file}`), enabled: !!file, staleTime: Infinity });
+  const { data: asides = [] } = useQuery({ queryKey: ["tests", "aside"], queryFn: () => get<string[]>("/flights/aside") });
+  const { data: fleet = [] } = useFleet();
+  const [busy, setBusy] = useState("");
+  const off = asides.includes(t.id);
+  const again = async (body: object, tag: string): Promise<void> => {
+    setBusy(tag);
+    await runTest(`/tests/${t.id}/again`, body);
+    setBusy("");
+  };
+  const plays = useMemo(() => (f?.stretches ?? []).filter((s) => s.height && s.t.length > 3 && ["climb", "ascent", "descent", "entry"].includes(s.kind)), [f]);
+  const left = fleet.filter((c) => c.flight === t.id);
+  const watch = async (at?: number): Promise<void> => { await playFlight(t.id, at); };
+  return (
+    <>
+      {f?.stretches.length ? <Button kind="main" className="wide" onClick={() => void watch()}><Play size={16} />Watch it</Button> : null}
+      {t.assessment.warnings.length ? <details open={t.verdict !== "holds"}><summary>Notes of the calculation</summary><ul>{t.assessment.warnings.map((w) => <li key={w}>{w}</li>)}</ul></details> : null}
+      {f?.ledger.length ? (
+        <section>
+          <h3>Burns in space</h3>
+          <ul className="ledger">{f.ledger.map((b, i) => <li key={i}><button type="button" title="Watch from here" onClick={() => void watch(b.t - 6)}><b>{b.what}</b><small>{b.part}, {since(b.t)}</small><dl><div><dt><abbr title="Change of speed">Δv</abbr></dt><dd>{num(b.speed_ms, b.speed_ms < 100 ? 1 : 0)} m/s</dd></div><div><dt>Lasts</dt><dd>{span(b.seconds)}</dd></div><div><dt>Used</dt><dd>{mass(b.burnt_kg)}</dd></div><div><dt>Spare</dt><dd>{num(b.spare_ms)} m/s</dd></div></dl></button></li>)}</ul>
+          <p className="muted"><Term id="dv">Δv</Term> is the change of speed; Spare is what the remaining propellant would still give. <Label kind="Calculated" /></p>
+        </section>
+      ) : null}
+      {f?.events.length ? (
+        <section>
+          <h3>What happened, and when</h3>
+          <ol className="events">{f.events.map((e, i) => <li key={i}><button type="button" title="Watch from here" onClick={() => void watch(Math.max(-9, e.t - 6))}><time>{since(e.t)}</time><span>{e.what}</span></button></li>)}</ol>
+        </section>
+      ) : null}
+      {plays.map((s, i) => (
+        <section key={i}>
+          <h3>{s.name}</h3>
+          <Chart title={s.kind === "climb" ? "Height above the pad" : `Height above ${WORLDS[s.world]}`} unit="km" x={s.t} courses={[{ name: "Height", y: s.height!.map((v) => (v - (s.kind === "climb" ? s.height![0]! : 0)) / 1000) }]} along={(v) => `at ${since(v)}`} times={clock(s.t)} />
+          <Chart title={s.frame === "stars" || s.kind === "climb" ? "Speed relative to the stars" : "Speed over the ground"} unit="km/s" x={s.t} courses={[{ name: "Speed", y: s.speed.map((v) => v / 1000) }]} along={(v) => `at ${since(v)}`} times={clock(s.t)} />
+          {s.g ? <Chart title="Acceleration felt on board" unit="g" x={s.t} courses={[{ name: "Acceleration", y: s.g }]} along={(v) => `at ${since(v)}`} times={clock(s.t)} /> : null}
+          {s.q && Math.max(...s.q) > 100 ? <Chart title="Dynamic pressure" unit="kPa" x={s.t} courses={[{ name: "Pressure", y: s.q.map((v) => v / 1000) }]} along={(v) => `at ${since(v)}`} times={clock(s.t)} /> : null}
+          {s.heat ? <Chart title="Heat flow at the nose" unit="kW/m²" x={s.t} courses={[{ name: "Heat", y: s.heat.map((v) => v / 1000) }]} along={(v) => `at ${since(v)}`} times={clock(s.t)} /> : null}
+        </section>
+      ))}
+      {left.length ? (
+        <section>
+          <h3>What remains</h3>
+          {left.map((c) => <button type="button" key={c.id} className="link" onClick={() => { if (c.ground) visit(c.body, c.ground.lat, c.ground.lon, 120, 60); else game().engine?.visitCraft(c.id); game().set({ selection: { type: "craft", id: c.id } }); }}>{c.name}<small>{c.ground ? `on ${WORLDS[c.body]}` : `${distance(c.orbit!.low_m)} by ${distance(c.orbit!.high_m)} above ${WORLDS[c.body]}`}</small></button>)}
+          <p className="muted">It is really there from now on, and later flights can use it.</p>
+        </section>
+      ) : null}
+      <div className="actions">
+        <Button kind="quiet" onClick={() => game().set({ testId: null, launch: { plan: t.setup.plan as PlanSpec } })}><Plus size={15} />Change something</Button>
+        <Button kind="quiet" busy={busy === "same"} onClick={() => void again({}, "same")}><RotateCw size={15} />Calculate it again</Button>
+        {t.lock.vehicle?.version_id ? <Button kind="quiet" busy={busy === "new"} onClick={() => void again({ newest: true }, "new")}>With the newest version</Button> : null}
+        {t.verdict === "holds" ? <Button kind="quiet" title="A flight set aside was only a trial: what it left does not count, and what it used is there again" onClick={() => void attempt(async () => { await post(`/tests/${t.id}/aside`, { aside: !off }); await refresh("tests", "fleet"); })}>{off ? "Let it count again" : "Set it aside as a trial"}</Button> : null}
+      </div>
+      {off ? <p className="hint">This flight is set aside. What it left behind does not count.</p> : null}
+    </>
+  );
+}
+
+export const flightOver = (t: Test): string => `Flight · ${t.lock.site ? t.lock.site.name : t.lock.vehicle?.name} · ${moment(t.created_at)}`;

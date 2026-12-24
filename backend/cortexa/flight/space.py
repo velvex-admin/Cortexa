@@ -39,6 +39,40 @@ class Engine:
     def after(self, mass: float, speed: float) -> float:
         return mass * math.exp(-abs(speed) / (self.isp * G0))
 
+    def push(self, mass: float, t: float) -> tuple[float, float]:
+        """Thrust, and what is left of `mass`, after `t` seconds."""
+        return self.thrust, mass - self.flow * t
+
+
+@dataclass(frozen=True, slots=True)
+class Team:
+    """Two stages that share one burn: the first runs until it is empty and is left behind, the second goes on at once."""
+
+    first: Engine
+    propellant: float
+    shed: float  # what is left behind with the first
+    second: Engine
+
+    def _first(self, mass: float) -> float:
+        return self.first.isp * G0 * math.log(mass / (mass - self.propellant))
+
+    def seconds(self, mass: float, speed: float) -> float:
+        own = self._first(mass)
+        if abs(speed) <= own:
+            return self.first.seconds(mass, speed)
+        return self.propellant / self.first.flow + self.second.seconds(mass - self.propellant - self.shed, abs(speed) - own)
+
+    def after(self, mass: float, speed: float) -> float:
+        own = self._first(mass)
+        return self.first.after(mass, speed) if abs(speed) <= own else self.second.after(mass - self.propellant - self.shed, abs(speed) - own)
+
+    def push(self, mass: float, t: float) -> tuple[float, float]:
+        empty = self.propellant / self.first.flow
+        return self.first.push(mass, t) if t <= empty else self.second.push(mass - self.propellant - self.shed, t - empty)
+
+
+Power = Engine | Team
+
 
 @dataclass(slots=True)
 class Burn:
@@ -47,6 +81,12 @@ class Burn:
     seconds: float
     before: float
     after: float
+    engine: Power
+
+    def felt(self, t: float) -> float:
+        """Acceleration on board at the moment `t`, m/s²."""
+        force, left = self.engine.push(self.before, t - float(self.leg.times[0]))
+        return force / left
 
 
 def along(r: np.ndarray, v: np.ndarray, back: bool, yaw: float) -> np.ndarray:
@@ -57,20 +97,21 @@ def along(r: np.ndarray, v: np.ndarray, back: bool, yaw: float) -> np.ndarray:
     return -w if back else w
 
 
-def burn(sky: Sky, middle: str, state: np.ndarray, t: float, mass: float, engine: Engine, speed: float, *, back: bool = False, yaw: float = 0.0,
+def burn(sky: Sky, middle: str, state: np.ndarray, t: float, mass: float, engine: Power, speed: float, *, back: bool = False, yaw: float = 0.0,
          fixed: np.ndarray | None = None) -> Burn:
     """The engine runs along the flight (or against it) until the craft has gained `speed`, counted as the rocket equation does.
     `yaw` turns the push out of the plane; `fixed` holds one direction among the stars instead."""
-    seconds = engine.seconds(mass, speed)
-    flow = engine.flow
+    seconds = max(engine.seconds(mass, speed), 1e-6)
 
     def f(now: float, y: np.ndarray) -> np.ndarray:
         r, v = y[:3], y[3:]
         w = fixed if fixed is not None else along(r, v, back, yaw)
-        return np.concatenate([v, pull(sky, middle, now, r) + engine.thrust / (mass - flow * (now - t)) * w])
+        force, left = engine.push(mass, now - t)
+        return np.concatenate([v, pull(sky, middle, now, r) + force / left * w])
 
-    s = solve_ivp(f, (t, t + max(seconds, 1e-6)), state, method="DOP853", rtol=1e-10, atol=[1e-4] * 3 + [1e-7] * 3, dense_output=True)
-    return Burn(Leg(middle, s.t, s.y.T, s.sol, "burn"), abs(speed), seconds, mass, engine.after(mass, speed))
+    step = seconds / 8 if isinstance(engine, Team) else np.inf  # the change from one stage to the next must not be stepped over
+    s = solve_ivp(f, (t, t + seconds), state, method="DOP853", rtol=1e-10, atol=[1e-4] * 3 + [1e-7] * 3, dense_output=True, max_step=step)
+    return Burn(Leg(middle, s.t, s.y.T, s.sol, "burn"), abs(speed), seconds, mass, engine.after(mass, speed), engine)
 
 
 def pole(sky: Sky, world: str, t: float) -> np.ndarray:
@@ -241,7 +282,7 @@ def _solve(run: Callable[[np.ndarray], np.ndarray], x: np.ndarray, steps: np.nda
     raise CortexaError("The way there was not found: the search did not settle.")
 
 
-def leave(sky: Sky, world: str, target: str, start: Start, mass: float, engine: Engine, guess: tuple[float, float, float, float], arrive: float, *,
+def leave(sky: Sky, world: str, target: str, start: Start, mass: float, engine: Power, guess: tuple[float, float, float, float], arrive: float, *,
           aim: Aim, ground: bool, craft: Craft | None = None, draft_only: bool = False,
           straight: bool = False) -> Leave | np.ndarray:
     """From a parking orbit around `world` past `target`, whose lowest point is reached at the moment `arrive`.
@@ -325,7 +366,56 @@ def _wrap(a: float) -> float:
     return a % (2 * math.pi)
 
 
-def draft(sky: Sky, world: str, start: Start, mass: float, engine: Engine, ahead: np.ndarray, angle: float, speed_low: float, *, ground: bool,
+def spiral(g: float, r0: float, mass: float, engine: Power, energy: float) -> tuple[float, float, float, float]:
+    """A long burn along the flight, out of a round orbit: how much speed it takes to reach this energy, how far around the lowest point of
+    the new path lies from where the burn began, and the shape of that path (parameter, eccentricity). A weak engine climbs while it pushes."""
+    v0 = math.sqrt(g / r0)
+    speed = math.sqrt(2 * (energy + g / r0)) - v0
+
+    def run(speed: float) -> tuple[float, np.ndarray]:
+        n = 240
+        dt = engine.seconds(mass, speed) / n
+        y = np.array([r0, 0.0, 0.0, v0])
+
+        def f(t: float, y: np.ndarray) -> np.ndarray:
+            force, left = engine.push(mass, t)
+            a = force / left / math.hypot(y[2], y[3])
+            d = -g / math.hypot(y[0], y[1]) ** 3
+            return np.array([y[2], y[3], d * y[0] + a * y[2], d * y[1] + a * y[3]])
+
+        for i in range(n):
+            t = i * dt
+            k1 = f(t, y)
+            k2 = f(t + dt / 2, y + dt / 2 * k1)
+            k3 = f(t + dt / 2, y + dt / 2 * k2)
+            y = y + dt / 6 * (k1 + 2 * k2 + 2 * k3 + f(t + dt, y + dt * k3))
+        return float(y[2:] @ y[2:]) / 2 - g / math.hypot(y[0], y[1]), y
+
+    for _ in range(8):
+        e, y = run(speed)
+        if abs(e - energy) < 10:
+            break
+        speed += (energy - e) / math.hypot(y[2], y[3])
+    h = y[0] * y[3] - y[1] * y[2]
+    ex, ey = y[3] * h / g - y[0] / math.hypot(y[0], y[1]), -y[2] * h / g - y[1] / math.hypot(y[0], y[1])
+    return speed, math.atan2(ey, ex), h * h / g, math.hypot(ex, ey)
+
+
+def lean(sky: Sky, target: str, t: float, days: float) -> float:
+    """How far north or south of the equator the way to the Moon or Mars points (degrees): the least inclination of an orbit from which
+    one burn leads there."""
+    if target == "moon":
+        far = sky.relative("moon", "earth", t + days * DAY)
+    else:
+        a, b = sky.state("earth", "sun", t), sky.state("mars", "sun", t + days * DAY)
+        v1, _ = orbits.lambert(gm("sun"), a[:3], b[:3], np.array([days * DAY]))
+        far = v1[0] - a[3:]
+        if not np.isfinite(far).all():
+            raise CortexaError("No path to Mars takes that many days.")
+    return math.degrees(math.asin(float(far @ pole(sky, "earth", t)) / float(np.linalg.norm(far))))
+
+
+def draft(sky: Sky, world: str, start: Start, mass: float, engine: Power, ahead: np.ndarray, angle: float, speed_low: float, *, ground: bool,
           rest: float = 900.0, turns: int = 0) -> list[tuple[float, float, float, float]]:
     """Where and when to fire so that the craft leaves towards `ahead` (a direction in J2000), which it reaches `angle` radians after the
     lowest point, where it needs `speed_low`. One answer for each time of the day at which the orbit points there."""
@@ -351,7 +441,10 @@ def draft(sky: Sky, world: str, start: Start, mass: float, engine: Engine, ahead
                     else:
                         b = c
                 delays.append(a)
-        if not delays:  # the direction is too far north or south for this orbit: go as near as can be
+        if not delays:
+            near = float(np.min(np.abs(miss)))
+            if near > 0.01:
+                raise CortexaError(f"The way points {math.degrees(math.asin(min(1.0, near))):.1f}° too far north or south for this orbit. Incline the orbit by that much more, and one degree in reserve.")
             delays = [float(times[int(np.argmin(np.abs(miss)))])]
     else:
         delays = [0.0]
@@ -359,13 +452,14 @@ def draft(sky: Sky, world: str, start: Start, mass: float, engine: Engine, ahead
         _, r, v, n = look(d)
         flat = ahead - (ahead @ n) * n
         flat /= np.linalg.norm(flat)
-        low = math.cos(angle) * flat - math.sin(angle) * np.cross(n, flat)
         rn = float(np.linalg.norm(r))
-        phase = _wrap(math.atan2(float(np.cross(r, low) @ n), float(r @ low)))
+        speed, turned, wide, bent = spiral(g, rn, mass, engine, speed_low**2 / 2 - g / rn)
+        h = rn * speed_low
+        far = (1 + (h * h / (g * rn) - 1) * math.cos(angle)) / (h * h / g)  # one over the distance at which it is to pass `ahead`
+        swing = math.acos(max(-1.0, min(1.0, (far * wide - 1) / bent)))
+        low = math.cos(swing) * flat - math.sin(swing) * np.cross(n, flat)
         pace = math.sqrt(g / rn**3)
-        speed = speed_low - math.sqrt(g / rn)
-        seconds = engine.seconds(mass, speed)
-        coast = phase / pace - seconds * 0.5
+        coast = _wrap(math.atan2(float(np.cross(r, low) @ n), float(r @ low)) - turned) / pace
         while coast < rest:
             coast += 2 * math.pi / pace
         coast += turns * 2 * math.pi / pace
@@ -374,7 +468,7 @@ def draft(sky: Sky, world: str, start: Start, mass: float, engine: Engine, ahead
     return out
 
 
-def _best(sky: Sky, target: str, start: Start, mass: float, engine: Engine, guesses: list[tuple[tuple[float, float, float, float], float]], **k: Any) -> Leave:
+def _best(sky: Sky, target: str, start: Start, mass: float, engine: Power, guesses: list[tuple[tuple[float, float, float, float], float]], **k: Any) -> Leave:
     """Every first draft is corrected roughly; the one that needs the least speed is worked out in full."""
     drafts, why = [], None
     for pick, arrive in guesses:
@@ -394,7 +488,7 @@ def _best(sky: Sky, target: str, start: Start, mass: float, engine: Engine, gues
     raise why or CortexaError("No way there was found.")
 
 
-def to_moon(sky: Sky, start: Start, mass: float, engine: Engine, *, days: float, aim: Aim,
+def to_moon(sky: Sky, start: Start, mass: float, engine: Power, *, days: float, aim: Aim,
             ground: bool = True, craft: Craft | None = None, rest: float = 900.0) -> Leave:
     """From a parking orbit around Earth to the lowest point above the Moon, `days` after the burn."""
     t0, s = start(0.0)
@@ -416,7 +510,7 @@ def to_moon(sky: Sky, start: Start, mass: float, engine: Engine, *, days: float,
     return _best(sky, "moon", start, mass, engine, guesses if ground else guesses[:1], aim=aim, ground=ground, craft=craft)
 
 
-def to_mars(sky: Sky, start: Start, mass: float, engine: Engine, *, days: float, aim: Aim,
+def to_mars(sky: Sky, start: Start, mass: float, engine: Power, *, days: float, aim: Aim,
             ground: bool = True, craft: Craft | None = None, rest: float = 900.0) -> Leave:
     t0, s = start(0.0)
     r0 = float(np.linalg.norm(s[:3]))
@@ -450,7 +544,7 @@ def to_mars(sky: Sky, start: Start, mass: float, engine: Engine, *, days: float,
 
 # -- arriving ------------------------------------------------------------------------------------------------------------------
 
-def _push(sky: Sky, middle: str, at: Callable[[float], np.ndarray], when: float, mass: float, engine: Engine, first: float, *, back: bool,
+def _push(sky: Sky, middle: str, at: Callable[[float], np.ndarray], when: float, mass: float, engine: Power, first: float, *, back: bool,
           miss: Callable[[np.ndarray], float]) -> Burn:
     """A burn whose middle lies at the moment `when`, as strong as it must be for `miss` to become zero."""
 
@@ -474,7 +568,7 @@ def _push(sky: Sky, middle: str, at: Callable[[float], np.ndarray], when: float,
     return b1
 
 
-def capture(sky: Sky, world: str, way: Leg, when: float, mass: float, engine: Engine, high: float) -> Burn:
+def capture(sky: Sky, world: str, way: Leg, when: float, mass: float, engine: Power, high: float) -> Burn:
     """Braking at the lowest point, so that the craft stays: `high` is the far end of the orbit, from the centre."""
     assert way.solution
     g = gm(world)
@@ -491,7 +585,7 @@ def capture(sky: Sky, world: str, way: Leg, when: float, mass: float, engine: En
     return _push(sky, world, lambda t: way.solution(t), when, mass, engine, speed, back=True, miss=miss)  # type: ignore[misc]
 
 
-def sinking(world: str, low: float, fast: float, high: float, mass: float, engine: Engine) -> tuple[float, float]:
+def sinking(world: str, low: float, fast: float, high: float, mass: float, engine: Power) -> tuple[float, float]:
     """How long the braking takes and how much deeper the near end of the orbit then lies, for a craft that comes from far away with the
     speed `fast` and passes at `low`. Ball-shaped world; it is only used to aim higher from the start."""
     g = gm(world)
@@ -502,7 +596,8 @@ def sinking(world: str, low: float, fast: float, high: float, mass: float, engin
     def f(t: float, y: np.ndarray, push: float) -> list[float]:
         r3 = math.hypot(y[0], y[1]) ** 3
         w = math.hypot(y[2], y[3])
-        a = push * engine.thrust / (mass - engine.flow * t) / w
+        force, left = engine.push(mass, t)
+        a = push * force / left / w
         return [y[2], y[3], -g * y[0] / r3 - a * y[2], -g * y[1] / r3 - a * y[3]]
 
     back = solve_ivp(f, (0, -seconds / 2), [low, 0, 0, v], args=(0.0,), rtol=1e-8, atol=1e-2).y[:, -1]
@@ -511,7 +606,7 @@ def sinking(world: str, low: float, fast: float, high: float, mass: float, engin
     return seconds, low - p["low"]
 
 
-def shape(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine: Engine, other: float, *, at: str = "lowest", after: float = 0.0) -> tuple[Leg, Burn]:
+def shape(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine: Power, other: float, *, at: str = "lowest", after: float = 0.0) -> tuple[Leg, Burn]:
     """At the next lowest (or highest) point: a burn that moves the opposite end of the orbit to the distance `other`."""
     g = gm(world)
     now = path(g, state[:3], state[3:], np.array([0.0, 0.0, 1.0]))
@@ -549,7 +644,7 @@ def _slant(direction: np.ndarray, axis: np.ndarray, inclination: float, north: b
     return c * k + math.sqrt(1 - c * c) * (-1 if north else 1) * np.cross(direction, k)  # the same "north" as in orbits.aim_for
 
 
-def home(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine: Engine, *, days: float, aim: Aim,
+def home(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine: Power, *, days: float, aim: Aim,
          rest: float = 600.0, search: float = 0.0, craft: Craft | None = None) -> Leave:
     """From an orbit around the Moon or Mars back to Earth, `days` long. `search`: the craft may wait up to this many seconds for the
     orbit to point the right way."""

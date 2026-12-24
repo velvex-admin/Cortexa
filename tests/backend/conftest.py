@@ -11,6 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 os.environ["CORTEXA_SEEDS"] = "0"
+os.environ["CORTEXA_COMPARE"] = "0"
 DATA = Path(os.environ.get("CORTEXA_TEST_DATA", Path.home() / "CortexaData")) / "datasets"
 needs_data = pytest.mark.skipif(not (DATA / "kernels" / "de442s.bsp").exists(), reason="no downloaded data")
 

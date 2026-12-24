@@ -1,9 +1,9 @@
 /** What the owner can do. Components call these; they talk to the server and to the engine. */
 
-import type { FlightFile, FlightShow } from "@cortexa/engine";
+import type { FlightFile, FlightShow, Outfit } from "@cortexa/engine";
 import { AIRS } from "@cortexa/engine";
 import { QueryClient } from "@tanstack/react-query";
-import { type AppState, type HangarItem, type Holdings, type Job, type NamedPlace, type Properties, type SiteRow, type StructureRow, type Test, get, patch, post, query, remove, shape } from "./api";
+import { type AppState, type FleetRow, type HangarItem, type Holdings, type Job, type NamedPlace, type Properties, type SiteRow, type StructureRow, type Test, get, patch, post, query, remove, shape } from "./api";
 import { type Making, game } from "./store";
 import type { WorldInfo } from "./worlds";
 
@@ -58,6 +58,15 @@ export function home(): void {
 export function visit(body: string, lat: number, lon: number, range: number, tilt = 55): void {
   leaveFlight();
   void game().engine?.view.go({ body, lat, lon, range, tilt });
+}
+
+/** Go beside a craft, in orbit or where it stands. */
+export function beside(c: FleetRow): void {
+  if (c.ground) visit(c.body, c.ground.lat, c.ground.lon, 60, 70);
+  else {
+    leaveFlight();
+    game().engine?.visitCraft(c.id);
+  }
 }
 
 /** An entry of the register, shown in the card. */
@@ -168,7 +177,7 @@ export async function beginPlacing(m: Making): Promise<void> {
       model = `/api/files/${d.latest.display}`;
       p = d.latest.properties;
     }
-    if (p?.facts.space_only) throw new Error("This is made for space and cannot stand on the ground. Use it for journeys, under Test.");
+    if (p?.facts.space_only) throw new Error("This is made for space and cannot stand on the ground. Send it up with a rocket, under Test.");
     set({ making: m, selection: null });
     await engine.beginPlacing({
       site, model, maxSlope: p?.facts.max_slope_deg ?? 10,
@@ -258,70 +267,63 @@ export async function runTest(path: string, body: unknown): Promise<string | nul
   })) ?? null;
 }
 
-export async function playFlight(id: string): Promise<void> {
+/** Show a recorded flight; `from`: seconds after lift-off at which to begin. */
+export async function playFlight(id: string, from?: number): Promise<void> {
   const { engine, set, say } = game();
   if (!engine) return;
   await attempt(async () => {
     const t = await get<Test>(`/tests/${id}`);
     const file = t.files["flight.json"];
     if (!file) throw new Error("There is no flight to show: the attempt ended before lift-off.");
-    const f = await get<FlightFile & { impossible?: string }>(`/files/${file}`);
-    if (!f.path_fixed) throw new Error(f.impossible ?? "It never left the ground.");
-    const version = t.lock.vehicle.version_id as string;
-    const v = await get<{ display: string; properties: Properties; name: string }>(`/versions/${version}`);
-    const show: FlightShow = {
-      id, name: t.lock.vehicle.name, body: t.lock.site.body, liftoff: t.setup.et, url: `/api/files/${v.display}`, file: f,
-      stages: (v.properties.facts.stages ?? []).map((s) => ({ top: s.separates_at_m ?? 0, boosters: s.drops ? (s.each ?? 0) : 0, ring: s.ring_m ?? 0, wide: s.wide_m ?? 0 })),
-      core: v.properties.facts.core_m, noseFrom: v.properties.facts.nose_from_m,
-    };
-    set({ flight: { show, test: t, ready: false }, trip: null, selection: null, open: false });
-    engine.setJourneys([]);
-    engine.clock.leave(show.liftoff - 9);
+    if (t.kind !== "flight") throw new Error("This flight was calculated with the method of version 2.0, which was replaced because of its errors. Plan it anew to watch it.");
+    const [f, outfit] = await Promise.all([get<FlightFile & { lift_off_et: number }>(`/files/${file}`), get<Outfit>(`/flights/${id}/shapes`)]);
+    if (!f.stretches.length) throw new Error(t.assessment.summary);
+    const show: FlightShow = { id, name: t.lock.vehicle?.name ?? t.title, liftoff: f.lift_off_et, file: f, outfit };
+    const start = from ?? (f.stretches[0]!.kind === "climb" ? -9 : f.stretches[0]!.t[0]!);
+    set({ flight: { show, test: t, ready: false }, selection: null, open: false });
+    engine.auto = false;
+    engine.clock.leave(show.liftoff + start);
     setClock(1, false); // the clock starts once everything to be seen on the way has been prepared
     await engine.showFlight(show);
     if (game().flight?.test.id !== id) return;
     set({ flight: { show, test: t, ready: true } });
-    setClock(1, true);
-    if (AIRS[show.body] === undefined) say("There is no air here: no smoke, no sound, just dust.");
+    setAuto();
+    if (AIRS[f.stretches[0]!.world] === undefined && f.stretches[0]!.kind === "climb") say("There is no air here: no smoke, no sound, just dust.");
   });
 }
 
-/** End what is being shown on its own time, a flight or a journey; the world stands again as it stood. */
+/** End the flight that is being shown; the world stands again as it stood. */
 export function leaveFlight(): void {
-  const { engine, flight, trip, set } = game();
-  if (!flight && !trip) return;
-  if (flight) void engine?.showFlight(null);
-  engine?.setJourneys([]);
+  const { engine, flight, set } = game();
+  if (!flight) return;
+  void engine?.showFlight(null);
+  if (engine) engine.auto = false;
   engine?.clock.back();
   setClock(1, true);
-  set({ flight: null, trip: null });
-}
-
-export async function showJourney(t: Test): Promise<void> {
-  const { engine } = game();
-  const file = t.files["journey.json"];
-  if (!engine || !file) return;
-  const j = await attempt(() => get<{ centre: string; depart_et: number; arrive_et: number; path: [number, number, number][]; origin: string }>(`/files/${file}`));
-  if (!j) return;
-  leaveFlight();
-  engine.setJourneys([{ id: t.id, name: t.lock.vehicle?.name ?? "Ship", centre: j.centre, depart: j.depart_et, arrive: j.arrive_et, path: j.path }]);
-  engine.clock.leave(j.depart_et);
-  game().set({ trip: { name: t.title, depart: j.depart_et, arrive: j.arrive_et }, open: false, selection: null });
-  const far = Math.max(...j.path.map((p) => Math.hypot(...p)));
-  setClock(Math.max(600, (j.arrive_et - j.depart_et) / 45), true);
-  void engine.view.go({ body: j.centre, lat: 48, range: far * 2.7 });
+  set({ flight: null });
 }
 
 // -- time -----------------------------------------------------------------------------------------------------------------
 
 export function setClock(rate: number, playing: boolean): void {
   const { engine, set } = game();
+  if (engine) engine.auto = false;
   engine?.clock.change(rate, playing);
   engine?.wake();
   set({ clock: { rate, playing } });
 }
 
-/** Move within the flight or journey that is being shown. */
+/** During a flight: let the time run by itself, slowly where much happens and fast on the way. */
+export function setAuto(playing = true): void {
+  const { engine, set } = game();
+  if (!engine) return;
+  engine.clock.change(playing ? 1 : engine.clock.rate, playing);
+  engine.auto = true;
+  engine.wake();
+  set({ clock: { rate: 1, playing, auto: true } });
+}
+
+/** Move within the flight that is being shown. */
 export function seek(et: number): void {
   const { engine } = game();
   if (!engine?.clock.free) return;

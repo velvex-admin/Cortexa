@@ -16,6 +16,7 @@ run interface   web
 run registry    py tests/backend/test_registry.py tests/backend/test_storage.py tests/backend/test_twins.py tests/backend/test_remote.py tests/backend/test_missions.py
 run jobs        py tests/backend/test_jobs.py
 run flight      py tests/backend/test_flight.py
+run flights     py tests/backend/test_flights.py
 run reference   py tests/backend/test_flight_reference.py
 run voyages     py tests/backend/test_voyage.py -k "load or failed or missing or mars"
 run missions    py tests/backend/test_voyage.py -k "two or down_up or round_the"
@@ -30,7 +31,7 @@ run api         py tests/backend/test_api.py
 run drive       py tests/backend/test_drive.py
 run upkeep      py tests/backend/test_upkeep.py tests/backend/test_memory.py
 run proving     py tests/backend/test_proving.py tests/backend/test_proving_reference.py
-run industry    py tests/backend/test_industry.py
+run industry    py tests/backend/test_industry.py tests/backend/test_shapes.py
 bad=0
 for i in "${!names[@]}"; do
   if wait "${pids[$i]}" && grep -q ' skipped' "$out/${names[$i]}"; then

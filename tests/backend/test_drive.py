@@ -24,7 +24,7 @@ class Computer:
             s.bind(("127.0.0.1", 0))
             self.port = s.getsockname()[1]
         env = {**os.environ, "PYTHONPATH": str(BACKEND), "CORTEXA_DATA": str(root), "CORTEXA_PORT": str(self.port), "CORTEXA_DRIVES": str(drives),
-               "CORTEXA_SEEDS": "0"}
+               "CORTEXA_SEEDS": "0", "CORTEXA_COMPARE": "0"}
         self.process = subprocess.Popen([sys.executable, "-m", "cortexa.api.app"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.enter()
 
@@ -200,7 +200,7 @@ def test_two_clicks_on_the_icon_make_one_server(tmp_path):
     drives.mkdir()
     a = Computer(tmp_path / "a", drives)
     key, pid = (a.root / "launch.url").read_text(), (a.root / "server.pid").read_text()
-    env = {**os.environ, "PYTHONPATH": str(BACKEND), "CORTEXA_DATA": str(a.root), "CORTEXA_PORT": str(a.port), "CORTEXA_SEEDS": "0"}
+    env = {**os.environ, "PYTHONPATH": str(BACKEND), "CORTEXA_DATA": str(a.root), "CORTEXA_PORT": str(a.port), "CORTEXA_SEEDS": "0", "CORTEXA_COMPARE": "0"}
     again = subprocess.run([sys.executable, "-m", "cortexa.api.app"], env=env, capture_output=True, timeout=20)
     assert again.returncode == 75
     assert (a.root / "launch.url").read_text() == key and (a.root / "server.pid").read_text() == pid

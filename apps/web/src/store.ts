@@ -2,7 +2,7 @@
 
 import type { Engine, FlightShow, Placing, Status } from "@cortexa/engine";
 import { create } from "zustand";
-import type { HangarItem, NamedPlace, StructureRow, Test } from "./api";
+import type { HangarItem, NamedPlace, PlaceRef, PlanSpec, StructureRow, Test } from "./api";
 
 export type Mode = "explore" | "industry" | "build" | "missions" | "test" | "proving" | "chronicle";
 export type Selection =
@@ -13,6 +13,9 @@ export type Selection =
   | { type: "structure"; id: string }
   | { type: "craft"; id: string }
   | { type: "industry"; id: string };
+
+/** What a new flight begins with: a whole plan, or a single thing chosen elsewhere. */
+export interface Launch { plan?: PlanSpec; siteId?: string; version?: string; rocket?: string; pad?: PlaceRef; craft?: string; cargo?: string; cargoName?: string; resume?: string; profile?: string; landing?: PlaceRef }
 
 export interface Making {
   /** What is being placed: a Hangar item, a version of a design, or something already standing. */
@@ -36,7 +39,6 @@ interface Game {
   making: Making | null;
   placing: Placing | null;
   flight: { show: FlightShow; test: Test; ready: boolean } | null; // ready: everything to be seen has been prepared
-  trip: { name: string; depart: number; arrive: number } | null; // a journey shown on its own time
   testId: string | null;
   missionId: string | null;
   workshop: string | null;
@@ -48,8 +50,8 @@ interface Game {
   industry: { text: string; kind: string; region: string; status: string; near: boolean }; // what is looked for in the register
   compareEntries: string[]; // entries of the register chosen for the comparison
   comparing: boolean;
-  launch: { siteId?: string; version?: string; hangar?: string; cargo?: string } | null;
-  clock: { playing: boolean; rate: number };
+  launch: Launch | null;
+  clock: { playing: boolean; rate: number; auto?: boolean };
   night: boolean; // on Earth
   clouds: { day: string; exact: boolean } | null;
   toasts: Toast[];
@@ -61,7 +63,7 @@ interface Game {
 let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
-  engine: null, status: null, mode: "explore", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, trip: null, testId: null, missionId: null,
+  engine: null, status: null, mode: "explore", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, missionId: null,
   workshop: null, works: null, proving: null, settings: null, photo: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {

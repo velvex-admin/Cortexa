@@ -13,7 +13,6 @@ import numpy as np
 
 from cortexa.environment import atmosphere, gravity
 from cortexa.flight import orbits
-from cortexa.simulation.flight.ascent import Pad, Rocket, Stage, launch
 
 GM = 398600.4418e9
 
@@ -53,16 +52,6 @@ def _weight() -> tuple[float, float]:
     return gravity.surface("earth", {}, 45.0, 0.0), 9.806197769
 
 
-def _launch() -> tuple[float, float]:
-    # Energy bookkeeping of a flight in vacuum: ideal speed = orbital speed + losses + what is left
-    r = Rocket((Stage(4e3, 9e3, 90e3, 320),), 2e3, 4)
-    pad = Pad("moon", 4.9028e12, 1737.4e3, 0.0, 4.6)
-    f = launch(r, pad, altitude=60e3, level_out=15e3)
-    assert f.first_orbit
-    speed = math.sqrt(4.9028e12 * (2 / f.first_orbit.periapsis - 1 / f.first_orbit.a))
-    return speed - 4.6 + sum(f.losses.values()) + f.margin + f.steering["round_off"], r.ideal_speed()
-
-
 # name, source, unit, digits shown, calculation, allowed share of error
 BENCHMARKS: list[tuple[str, str, str, int, Callable[[], tuple[float, ...]], float]] = [
     ("Rocket equation, 300 s, mass ratio e", "Sutton and Biblarz, closed form", "m/s", 3, _rocket, 1e-9),
@@ -71,7 +60,6 @@ BENCHMARKS: list[tuple[str, str, str, int, Callable[[], tuple[float, ...]], floa
     ("Motion along an orbit, distance after 40 minutes", "Vallado, example 2-4", "m", 0, _kepler, 1e-4),
     ("Air density at 11,019 m", "U.S. Standard Atmosphere 1976, table I", "kg/m³", 6, _air, 1e-3),
     ("Gravity at 45° latitude", "WGS 84", "m/s²", 6, _weight, 1e-6),
-    ("Energy bookkeeping of a launch from the Moon", "conservation of energy; compares Cortexa with itself", "m/s", 1, _launch, 1e-2),
 ]
 
 

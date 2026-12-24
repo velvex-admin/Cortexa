@@ -20,7 +20,7 @@ import type { AppState, Job } from "./api";
 import { get, post, put } from "./api";
 import { type Mode, game, useGame } from "./store";
 import { Button, Guard } from "./ui";
-import { useAppState, useFleet, useHoldings, useIndustry, useStanding, useStructures, useWorlds } from "./worlds";
+import { useAppState, useFleet, useHoldings, useIndustry, useStanding, useStations, useStructures, useWorlds } from "./worlds";
 
 const MODES: { id: Mode; name: string; icon: typeof Compass }[] = [
   { id: "explore", name: "Explore", icon: Compass }, { id: "industry", name: "Industry", icon: Factory }, { id: "build", name: "Build", icon: Hammer }, { id: "missions", name: "Missions", icon: Route }, { id: "test", name: "Test", icon: FlaskConical }, { id: "proving", name: "Proving", icon: Lightbulb }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
@@ -59,11 +59,12 @@ export function App() {
   const { data: held } = useHoldings();
   const { data: built } = useStructures();
   const { data: fleet } = useFleet();
+  const { data: stations } = useStations();
   const { data: industry } = useIndustry();
   const engine = useGame((s) => s.engine);
   const [life, setLife] = useState(0); // a new canvas for a new engine, after the computer took the drawing context away
   const resume = useRef<Pose | null>(null);
-  const { mode, open, photo, flight, trip, making, missionId, workshop, works, proving } = useGame();
+  const { mode, open, photo, flight, making, missionId, workshop, works, proving } = useGame();
   const [bare, setBare] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const playable = state?.setup.playable;
@@ -146,8 +147,8 @@ export function App() {
     engine.setReal(industry.entries.filter((e) => e.body && e.lat !== undefined && e.lon !== undefined).map((e) => ({ id: e.id, name: e.name, body: e.body!, lat: e.lat!, lon: e.lon!, weight: (order[e.type ?? ""] ?? 0) + (e.tier === "A" ? 6 : 0), pads: e.pads ?? [] })));
   }, [engine, industry]);
   useEffect(() => {
-    engine?.setFleet((fleet ?? []).map((c) => ({ id: c.id, name: c.name, body: c.body, since: c.since_et, period: c.period_s, path: c.path, url: `/api/fleet/${c.cargo_version_id ? c.id : "plain"}/model` })));
-  }, [engine, fleet]);
+    engine?.setFleet([...(fleet ?? []).map((c) => ({ id: c.id, name: c.name, body: c.body, path: c.path, ground: c.ground, parts: c.shapes })), ...(stations ?? []).map((c) => ({ id: c.id, name: c.name, body: c.body, path: c.path, parts: c.shapes, real: true }))]);
+  }, [engine, fleet, stations]);
   useEffect(() => {
     if (!engine || !built) return;
     engine.setStructures(built.map((s) => ({ id: s.id, siteId: s.site_id, name: s.name, url: `/api/files/${s.display}`, east: s.east, north: s.north, heading: s.heading, lift: s.lift })));
@@ -197,7 +198,7 @@ export function App() {
         else if (g.making) cancelPlacing();
         else if (g.missionId) g.set({ missionId: null });
         else if (g.engine?.view.walk) g.engine.view.endWalk();
-        else if (g.flight || g.trip) leaveFlight();
+        else if (g.flight) leaveFlight();
         else { g.set({ selection: null }); g.engine?.setPin(null); }
         setBare(false);
       } else if (e.key === "p") setClock(g.clock.rate, !g.clock.playing);
@@ -216,7 +217,7 @@ export function App() {
   if (!playable) return <main className="full"><Setup s={state.setup} /><Toasts /></main>;
   const chrome = !photo && !bare;
   return (
-    <main className={`app ${mode} ${chrome ? "" : "bare"} ${making ? "is-placing" : ""} ${flight ? "is-flying" : trip ? "is-travelling" : ""}`}>
+    <main className={`app ${mode} ${chrome ? "" : "bare"} ${making ? "is-placing" : ""} ${flight ? "is-flying" : ""}`}>
       <canvas key={life} ref={canvas} className="space" tabIndex={-1} />
       <div ref={labels} className="labels" />
       {chrome ? (

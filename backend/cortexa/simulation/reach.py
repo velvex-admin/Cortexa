@@ -1,7 +1,7 @@
 """How far a rocket gets: the largest cargo it could take to low orbit, the Moon and Mars.
 
 An estimate from the rocket equation, typical losses on the way up and the cheapest ordinary transfer between round
-orbits. Real positions make single journeys dearer or cheaper; "Launch" and "Journey" work those out properly.
+orbits. Real positions make single flights dearer or cheaper; "Flight" works those out properly.
 """
 
 from __future__ import annotations
@@ -11,11 +11,11 @@ from typing import Any
 
 from cortexa.astro.service import Astronomy
 from cortexa.flight import orbits
-from cortexa.simulation.flight.run import low_orbit
 
 G0 = 9.80665
 FROM_EARTH = ("moon", "mars")
 SPARE = 1.02
+LOW = {"earth": 200e3, "moon": 60e3, "mars": 250e3}
 
 
 def _speed(phases: list[dict[str, Any]], payload: float) -> float:
@@ -51,9 +51,9 @@ class Reach:
     def _trip(self, target: str) -> dict[str, Any]:
         c, b = self.astro.constants, self.astro.body(target)
         gm = c("earth")["gm"]
-        r0 = c("earth")["equatorial_radius"] + low_orbit("earth", c("earth")["equatorial_radius"])[1]
+        r0 = c("earth")["equatorial_radius"] + LOW["earth"]
         low = c(target)["equatorial_radius"]
-        low += low_orbit(target, low)[1]
+        low += LOW[target]
         if b.parent == "earth":
             one, two, time = orbits.hohmann(gm, r0, b.orbit)
             stay = float(orbits.burn_from_parking(c(target)["gm"], low, two))

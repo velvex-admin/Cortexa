@@ -1,0 +1,128 @@
+"""Flights: what they are put together from, the plan, and the craft they leave behind (D-83)."""
+
+from __future__ import annotations
+
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Request
+from pydantic import BaseModel, Field
+
+from cortexa.api.services import Services
+from cortexa.geometry.industry_shape import dressed
+from cortexa.registry import projects
+from cortexa.simulation import stations
+from cortexa.simulation.profiles import draft
+from cortexa.simulation.shelf import shelf
+
+router = APIRouter()
+
+
+def S(r: Request) -> Services:
+    return r.app.state.services
+
+
+@router.get("/flights/shelf")
+def on_the_shelf() -> dict[str, Any]:
+    return shelf()
+
+
+class Draft(BaseModel):
+    profile: str = Field(max_length=30)
+    craft: list[dict[str, Any]] = Field([], max_length=20)
+    last_stage: str = Field("", max_length=80)
+    site: dict[str, Any] | None = None
+    station: str | None = None  # a real station
+    target: str | None = None  # a craft of the owner's
+    waiting: str | None = None  # a lander of the owner's, at the Moon
+
+
+@router.post("/flights/draft")
+def make_draft(r: Request, b: Draft) -> dict[str, Any]:
+    """The usual steps of a flight of this kind, as a proposal."""
+    s, target, there = S(r), None, []
+    if b.station:
+        c = stations.craft(b.station)
+        target = {"name": c["parts"][0]["name"], **c["orbit"]}
+    with s.db.begin() as tx:
+        if b.target:
+            c = s.fleet.craft(tx, b.target)
+            target = {"name": c["name"], **c["orbit"]}
+        if b.waiting:
+            c = s.fleet.craft(tx, b.waiting)
+            there = [{"name": c["name"], "parts": [p["name"] for p in c["craft"]["parts"]]}]
+    return draft(b.profile, b.craft, last_stage=b.last_stage, site=b.site, target=target, waiting=there)
+
+
+class Plan(BaseModel):
+    name: str = Field("", max_length=80)
+    rocket: dict[str, Any] | None = None
+    pad: dict[str, Any] | None = None
+    fairing: bool | None = None
+    payload_kg: float | None = Field(None, ge=0, le=1e7)
+    craft: list[dict[str, Any]] = Field([], max_length=20)
+    orbit: dict[str, Any] = {}
+    waiting: list[dict[str, Any]] = Field([], max_length=6)
+    resume: str | None = Field(None, max_length=60)
+    steps: list[dict[str, Any]] = Field([], max_length=24)
+
+
+class Flight(BaseModel):
+    project_id: str
+    plan: Plan
+    et: Annotated[float, Field(ge=-3.2e9, le=3.2e9)] | None = None
+    mission_id: str | None = None
+
+
+@router.post("/flights/fly")
+def fly(r: Request, b: Flight) -> dict[str, str]:
+    return {"job_id": S(r).flights.fly(project_id=b.project_id, plan=b.plan.model_dump(exclude_none=True), et=b.et, mission_id=b.mission_id)}
+
+
+class Aside(BaseModel):
+    aside: bool
+
+
+@router.get("/flights/aside")
+def asides(r: Request) -> list[str]:
+    """The flights that were set aside as mere trials."""
+    with S(r).db.begin() as tx:
+        return list(projects.get_setting(tx, "flights_aside", []))
+
+
+@router.post("/tests/{id}/aside")
+def aside(r: Request, id: str, b: Aside) -> dict[str, bool]:
+    S(r).fleet.aside(id, b.aside)
+    S(r).bus.publish("changed", what="fleet")
+    return {"ok": True}
+
+
+# -- what is up there --------------------------------------------------------------------
+
+@router.get("/fleet")
+def fleet(r: Request, project_id: str | None = None) -> list[dict[str, Any]]:
+    return [{**c, "shapes": dressed(c["parts"])} for c in S(r).fleet.listing(project_id)]
+
+
+@router.get("/fleet/stations")
+def fleet_stations(r: Request) -> list[dict[str, Any]]:
+    """The real stations that circle the Earth."""
+    out = []
+    for id in stations.known():
+        c = stations.craft(id)
+        out.append({"id": f"real:{id}", "entry": id, "name": c["parts"][0]["name"], "body": c["world"], "orbit": c["orbit"], "path": S(r).fleet.ring(f"real:{id}", c), "shapes": dressed(c["parts"])})
+    return out
+
+
+class Craft(BaseModel):
+    name: str | None = Field(None, max_length=60)
+    retired: bool | None = None
+
+
+@router.patch("/fleet/{id}")
+def fleet_change(r: Request, id: str, b: Craft) -> dict[str, bool]:
+    f = S(r).fleet
+    if b.name is not None:
+        f.rename(id, b.name)
+    if b.retired is not None:
+        f.retire(id, back=not b.retired)
+    return {"ok": True}

@@ -77,6 +77,10 @@ function Item({ item, onBack, onDesign }: { item: HangarItem; onBack: () => void
     await beginPlacing({ name: item.name, item, sizes });
     setBusy(false);
   };
+  const carry = async (): Promise<void> => {
+    const v = await attempt(() => post<{ id: string }>(`/hangar/${item.key}/version`, { sizes }));
+    if (v) game().set({ mode: "test", testId: null, launch: { cargo: v.id, cargoName: item.name } });
+  };
   return (
     <section className="item">
       <button type="button" className="back" onClick={onBack}>← The Hangar</button>
@@ -86,9 +90,9 @@ function Item({ item, onBack, onDesign }: { item: HangarItem; onBack: () => void
       <p className="muted">
         {[f.mass_kg && `${mass(f.mass_kg)} at the standard size`, f.people && `room for ${num(f.people)}`, f.makes_kw && `${num(f.makes_kw)} kW`, f.max_slope_deg && !f.space_only && `stands on slopes up to ${f.max_slope_deg}°`].filter(Boolean).join(" · ")}
       </p>
-      {f.space_only ? <p className="hint">{f.stages ? "Made for space: use it for journeys, under Test." : "Made for orbit: load it as cargo when you launch."}</p> : null}
+      {f.space_only ? <p className="hint">Made for space: a rocket has to carry it up.</p> : null}
       <div className="actions">
-        {!f.space_only ? <Button kind="main" busy={busy} disabled={!allSites().length} onClick={() => void place()}>Place it</Button> : !f.stages ? <Button kind="main" onClick={() => game().set({ mode: "test", testId: null, launch: { cargo: `hangar:${item.key}` } })}>Launch it into orbit</Button> : null}
+        {!f.space_only ? <Button kind="main" busy={busy} disabled={!allSites().length} onClick={() => void place()}>Place it</Button> : !f.stages ? <Button kind="main" onClick={() => void carry()}>Launch it into orbit</Button> : null}
         <Button onClick={() => onDesign(sizes)}><Pencil size={15} />Change its shape</Button>
       </div>
     </section>

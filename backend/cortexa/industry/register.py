@@ -36,7 +36,7 @@ BASIS = {
 FIGURES: dict[str, tuple[str, str]] = {
     "height_m": ("Height", "m"), "length_m": ("Length", "m"), "width_m": ("Width", "m"), "depth_m": ("Depth", "m"), "diameter_m": ("Diameter", "m"),
     "liftoff_mass_kg": ("Lift-off mass", "kg"), "mass_kg": ("Mass", "kg"), "dry_mass_kg": ("Dry mass", "kg"), "propellant_kg": ("Propellant", "kg"),
-    "liftoff_thrust_n": ("Thrust at lift-off", "N"), "thrust_sl_n": ("Thrust at sea level", "N"), "thrust_vac_n": ("Thrust in vacuum", "N"), "main_thrust_n": ("Main engine thrust", "N"),
+    "liftoff_thrust_n": ("Thrust at lift-off", "N"), "thrust_sl_n": ("Thrust at sea level", "N"), "thrust_vac_n": ("Thrust in vacuum", "N"), "main_thrust_n": ("Main engine thrust", "N"), "thrust_n": ("Thrust in vacuum", "N"), "tower_kg": ("Escape tower, let go during the climb", "kg"),
     "isp_sl_s": ("Specific impulse at sea level", "s"), "isp_vac_s": ("Specific impulse in vacuum", "s"), "isp_s": ("Specific impulse", "s"), "burn_s": ("Burn time", "s"),
     "payload_leo_kg": ("Payload to low Earth orbit", "kg"), "payload_leo_reused_kg": ("Payload to low Earth orbit, recovering the booster", "kg"),
     "payload_sso_kg": ("Payload to Sun-synchronous orbit", "kg"), "payload_gto_kg": ("Payload to geostationary transfer orbit", "kg"), "payload_moon_kg": ("Payload towards the Moon", "kg"),
@@ -202,7 +202,7 @@ class Register:
         e = self.get(id)
         own = [x for x in self._points(e) if x in self.entries and x != e.get("owner")]
         back = [x for x in self.towards.get(id, []) if x not in own]
-        out = {k: v for k, v in e.items() if k not in ("figures", "more", "stages", "limits", "links", "sources", "pads")}
+        out = {k: v for k, v in e.items() if k not in ("figures", "more", "stages", "parts", "limits", "links", "sources", "pads")}
         used = list(dict.fromkeys([*e["sources"], *self._cited(e)]))
         return out | {
             "regions": regions(e["country"]), "kind_name": KINDS[e["kind"]][1], "type_name": TYPES.get(e.get("type", "")), "who": self.link(e["owner"]) if e.get("owner") in self.entries else None,
@@ -210,6 +210,7 @@ class Register:
             "limits": self.figures(e.get("limits", {})),
             "stages": [{k: v for k, v in s.items() if k != "figures"} | {"figures": self.figures(s.get("figures", {})), "engine_name": self.entries[s["engine"]]["name"] if s.get("engine") in self.entries else None}
                        for s in e.get("stages", [])],
+            "parts": [{"name": s["name"], "passive": bool(s.get("passive")), "stays": bool(s.get("stays")), "figures": self.figures(s["figures"])} for s in e.get("parts", [])],
             "pads": [p | {"rockets": [self.link(r) for r in p.get("rockets", []) if r in self.entries]} for p in e.get("pads", [])],
             "links": [self.link(x) for x in own], "named_by": [self.link(x) for x in back],
             "sources": [{"id": s, **self.sources[s]} for s in used if s in self.sources],
@@ -217,7 +218,7 @@ class Register:
 
     @staticmethod
     def _cited(e: dict[str, Any]) -> list[str]:
-        groups = [e.get("figures", {}), e.get("limits", {}), *[s.get("figures", {}) for s in e.get("stages", [])]]
+        groups = [e.get("figures", {}), e.get("limits", {}), *[s.get("figures", {}) for s in [*e.get("stages", []), *e.get("parts", [])]]]
         out = [f.get("source") for g in groups for f in g.values()] + [m.get("source") for m in e.get("more", [])]
         out += [s.get("source") for s in [*e.get("steps", []), *e.get("evidence", [])]]
         return [s for s in out if s]

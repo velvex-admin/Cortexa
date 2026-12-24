@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, MapPin, Satellite } from "lucide-react";
 import { useState } from "react";
-import { goPlace, goSite, travel } from "./actions";
+import { beside, goPlace, goSite, travel } from "./actions";
 import { type NamedPlace, get } from "./api";
 import { Empty } from "./ui";
-import { distance } from "./format";
+import { distance, place } from "./format";
 import { game, useGame } from "./store";
 import { SWATCH, useFleet, useHoldings, useWorlds } from "./worlds";
 
@@ -39,12 +39,12 @@ export function Explore() {
           );
         })}
       </ul>
-      {fleet.length ? (
-        <>
-          <h3>In orbit</h3>
-          <div className="list">{fleet.map((c) => <button type="button" key={c.id} className="link" onClick={() => { game().engine?.visitCraft(c.id); game().set({ selection: { type: "craft", id: c.id } }); }}><Satellite size={15} />{c.name}<small>{worlds.find((w) => w.id === c.body)?.name}, {distance(c.altitude_m)} up</small></button>)}</div>
-        </>
-      ) : null}
+      {[{ title: "In orbit", list: fleet.filter((c) => c.orbit) }, { title: "Landed", list: fleet.filter((c) => !c.orbit) }].map(({ title, list }) => list.length ? (
+        <section key={title}>
+          <h3>{title}</h3>
+          <div className="list">{list.map((c) => <button type="button" key={c.id} className="link" onClick={() => { beside(c); game().set({ selection: { type: "craft", id: c.id } }); }}><Satellite size={15} />{c.name}<small>{worlds.find((w) => w.id === c.body)?.name}, {c.orbit ? `${distance(c.orbit.low_m)} up` : place(c.ground!.lat, c.ground!.lon)}</small></button>)}</div>
+        </section>
+      ) : null)}
       <h3>Sites in this project</h3>
       {mine.length ? <div className="list">{mine.map((s) => <button type="button" key={s.id} className="link" onClick={() => goSite(s.id)}><MapPin size={15} />{s.name}<small>{worlds.find((w) => w.id === s.body)?.name}</small></button>)}</div>
         : <Empty title="No sites yet"><p>Go to a world, come close and click the ground to claim it.</p></Empty>}

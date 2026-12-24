@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from conftest import needs_data
 
+from cortexa.astro import frozen
 from cortexa.core.errors import CortexaError
+from cortexa.flight import plan
 from cortexa.geometry import recipe, rocket_shape
 from cortexa.rocketry import engines, rockets
 from cortexa.simulation import trials
-from cortexa.simulation.flight import run
-
-EARTH = {"id": "earth", "equatorial_radius": 6378136.6, "polar_radius": 6356751.9, "gm": 3.986004418e14, "spin_rate": 7.2921150e-5}
 # published figures: chamber pressure (bar), nozzle, seconds in vacuum and at sea level
 REAL = [
     ("Merlin 1D", "kerosene", "simple", 97, 16, 311, 282), ("Merlin Vacuum", "kerosene", "simple", 97, 165, 348, None), ("F-1", "kerosene", "simple", 70, 16, 304, 263),
@@ -87,30 +87,31 @@ def test_every_rocket_has_a_shape_that_matches_its_figures(spec):
     assert any(p["id"].startswith("booster_") for p in parts) == bool(spec["boosters"])
 
 
-def fly(spec, mishap=None):
-    f = rockets.work_out(spec)
-    facts = rockets.facts(spec, f)
-    return run.fly({"body": EARTH, "site": {"latitude": 28.6, "longitude": -80.6, "elevation": 3.0}, "vehicle": facts, "rotation": np.eye(3).tolist(), "payload_kg": None,
-                    "altitude_m": 200e3, "inclination_deg": None, "mishap": mishap}, lambda *_: None)
+def fly(shared, spec, load=5000.0, fault=None):
+    return plan.fly(shared.astro, shared.astro.et(frozen.ARRANGEMENT), {"rocket": {"facts": rockets.facts(spec, rockets.work_out(spec)), "name": "Own rocket", **({"fault": fault} if fault else {})},
+                    "pad": {"world": "earth", "latitude": 28.6, "longitude": -80.6, "height": 3.0}, "payload_kg": load, "steps": []})
 
 
-def test_what_is_let_go_comes_down_and_the_nose_opens_above_the_air():
-    o = fly(boosted())
-    assert o["reached"] and [d["part"] for d in o["dropped"]] == [0, 1, "nose"]
-    for d in o["dropped"]:
-        assert d["lands"] and len(d["t"]) == len(d["path_fixed"])
-        i = int(np.argmin(np.abs(np.subtract(o["series"]["t"], d["t0"]))))
-        assert np.linalg.norm(np.subtract(d["path_fixed"][0], o["path_fixed"][i])) < 5  # it starts where the rocket is
-    i = next(k for k, t in enumerate(o["series"]["t"]) if t >= o["nose_off_s"])
-    assert 80e3 < o["series"]["height"][i] < 140e3
+@needs_data
+def test_what_is_let_go_comes_down_and_the_nose_opens_above_the_air(shared):
+    o = fly(shared, boosted())
+    assert o["ok"], o["why"]
+    c, up = o["climb"], o["stretches"][0]
+    assert [d["part"] for d in c["dropped"]] == [0, 1, "fairing"] and all(d["lands"] for d in c["dropped"][:2])
+    for d in c["dropped"]:
+        assert len(d["t"]) == len(d["path"])
+        here = [np.interp(d["t0"], up["t"], axis) for axis in zip(*up["path"], strict=True)]
+        assert np.linalg.norm(np.subtract(d["path"][0], here)) < 1e3  # it starts where the rocket is
+    i = next(k for k, t in enumerate(up["t"]) if t >= c["nose_off_s"])
+    assert 80e3 < up["height"][i] < 160e3
 
 
-def test_one_engine_of_nine_can_be_spared_and_the_only_one_cannot():
-    whole, hurt = fly(rockets.start()), fly(rockets.start(), {"kind": "engine_out", "stage": 0, "share": 0.4})
-    assert hurt["reached"] and hurt["margin"] < whole["margin"] and hurt["mishap"]["left"] == 8
-    assert set(hurt["series"]["stage"]) <= {0, 1}  # still two stages, although one burns in two ways
-    alone = fly(rockets.start(), {"kind": "engine_out", "stage": 1, "share": 0.4})
-    assert not alone["reached"] and alone["mishap"]["left"] == 0
+@needs_data
+def test_one_engine_of_nine_can_be_spared_and_the_only_one_cannot(shared):
+    whole, hurt = fly(shared, rockets.start()), fly(shared, rockets.start(), fault={"stage": 0, "share": 0.4})
+    assert whole["ok"] and hurt["ok"] and hurt["climb"]["margin_ms"] < whole["climb"]["margin_ms"]
+    alone = fly(shared, rockets.start(), fault={"stage": 1, "share": 0.4})
+    assert not alone["ok"] and alone["why"]
 
 
 def test_the_same_trial_always_gives_the_same_answer_and_names_its_limit(db, store, project):

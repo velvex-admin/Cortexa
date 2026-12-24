@@ -199,8 +199,7 @@ def perseverance() -> list[Case]:
     big, lat, lon = 3391936.53, math.radians(18.44462715), 77.45088572
     p = big * np.array([math.cos(lat) * math.cos(math.radians(lon)), math.cos(lat) * math.sin(math.radians(lon)), math.sin(lat)])
     a, b = SHAPE["mars"]
-    geo = math.degrees(math.atan2(p[2] * (a / b) ** 2, math.hypot(p[0], p[1])))
-    site = Pad("mars", geo, lon, big - float(np.linalg.norm(Pad("mars", geo, lon, 0.0).place)))
+    site = Pad("mars", math.degrees(lat), lon, big - float(np.linalg.norm(Pad("mars", math.degrees(lat), lon, 0.0).place)))
     off = site.height - M20_AREOID
     # the last state found from the ground before entry, carried on to 540.14 s after the reference moment
     w, x, y, z = 0.49902685255, -0.087190880612, 0.30617747138, -0.80599336647

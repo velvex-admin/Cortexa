@@ -4,14 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import json
-import math
 import struct
 from collections.abc import AsyncIterator
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-import numpy as np
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
@@ -204,8 +202,9 @@ def _memory() -> dict[str, int]:
 
 
 @router.post("/verify")
-def verify_now(r: Request) -> dict[str, Any]:
-    return S(r).verify_flight()
+def verify_now(r: Request) -> dict[str, str]:
+    """Textbook examples and real flights, calculated anew on this computer."""
+    return {"job_id": S(r).flights.compare()}
 
 
 @router.get("/sources")
@@ -646,7 +645,7 @@ def install(r: Request, b: Install) -> dict[str, Any]:
         a = tx.need("asset", v["asset_id"])
     facts = v["properties"].get("facts", {})
     if facts.get("space_only"):
-        raise CortexaError("This is made for space and cannot stand on the ground. Use it for journeys.")
+        raise CortexaError("This is made for space and cannot stand on the ground. Send it up with a rocket, under Test.")
     slope = None
     try:
         lat, lon = geo.offset(s.astro.constants(site_row["body"])["equatorial_radius"], site_row["latitude"], site_row["longitude"], b.east, b.north)
@@ -982,55 +981,6 @@ def stored(r: Request, hash: str) -> Response:
 
 
 # -- flights and tests --------------------------------------------------------------------------------------------------
-
-class Launch(BaseModel):
-    site_id: str
-    hangar_key: str | None = None
-    sizes: dict[str, float] = {}
-    version_id: str | None = None
-    et: Annotated[float, Field(ge=-3.2e9, le=3.2e9)]
-    payload_kg: float | None = Field(None, ge=0, le=1e7)
-    altitude_m: float | None = Field(None, gt=0, le=5e6)
-    inclination_deg: float | None = Field(None, ge=0, le=180)
-    mission_id: str | None = None
-    fault: dict[str, float] | None = None  # a failure to test: {"stage": 0, "share": 0.5}
-    cargo_version_id: str | None = None
-    cargo_hangar_key: str | None = None
-
-
-def _vehicle(s: Services, key: str | None, sizes: dict[str, float], version_id: str | None) -> str | None:
-    return s.designs.hangar_version(key, sizes)["id"] if key else version_id
-
-
-@router.post("/flights/launch")
-def launch(r: Request, b: Launch) -> dict[str, str]:
-    s = S(r)
-    version = _vehicle(s, b.hangar_key, b.sizes, b.version_id)
-    if not version:
-        raise CortexaError("Choose a rocket.")
-    cargo = _vehicle(s, b.cargo_hangar_key, {}, b.cargo_version_id)
-    return {"job_id": s.flights.launch(site_id=b.site_id, version_id=version, et=b.et, payload_kg=b.payload_kg, altitude_m=b.altitude_m,
-                                       inclination_deg=b.inclination_deg, mission_id=b.mission_id, fault=b.fault, cargo_version_id=cargo)}
-
-
-class Journey(BaseModel):
-    project_id: str
-    origin: str
-    target: str
-    hangar_key: str | None = None
-    sizes: dict[str, float] = {}
-    version_id: str | None = None
-    payload_kg: float | None = Field(None, ge=0, le=1e7)
-    mission_id: str | None = None
-
-
-@router.post("/flights/journey")
-def journey(r: Request, b: Journey) -> dict[str, str]:
-    s = S(r)
-    return {"job_id": s.flights.journey(project_id=b.project_id, origin=b.origin, target=b.target,
-                                        version_id=_vehicle(s, b.hangar_key, b.sizes, b.version_id), payload_kg=b.payload_kg,
-                                        mission_id=b.mission_id)}
-
 
 class Again(BaseModel):
     newest: bool = False

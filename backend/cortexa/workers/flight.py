@@ -1,4 +1,4 @@
-"""Launches and journeys, each in its own process."""
+"""One flight from its plan to its end, or the comparison with real flights, in a process of its own (D-07, D-83)."""
 
 from __future__ import annotations
 
@@ -7,18 +7,20 @@ from typing import Any
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.simulation.flight import run
+from cortexa.flight import plan, reference
 from cortexa.workers.harness import Job, Refused, main
 
 
 def work(job: Job) -> dict[str, Any]:
     i = job.inputs
     try:
-        if i["kind"] == "launch":
-            return {"flight": run.fly(i, job.progress)}
         astro = Astronomy(Path(i["datasets"]))
         try:
-            return {"journey": run.journey(i, astro, job.progress)}
+            if i["kind"] == "reference":
+                return {"cases": [c.as_dict() for c in reference.cases(astro, job.progress)]}
+            f = plan.fly(astro, i["start_et"], i["plan"], job.progress)
+            outcome, summary = plan.summary(f, i["plan"])
+            return {"flight": f, "outcome": outcome, "summary": summary}
         finally:
             astro.close()
     except NoData as e:

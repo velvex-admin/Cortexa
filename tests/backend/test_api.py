@@ -40,15 +40,15 @@ def test_strangers_are_turned_away(client):
 def test_a_whole_evening(client):
     """Claim, build, move, launch, compare, plan, look back."""
     p = ok(client.post("/api/projects", json={"name": "Evening"}))
-    et = ok(client.get("/api/time", params={"utc": "2026-12-25T15:00:00"}))["et"]
     s = ok(client.post("/api/sites", json={"project_id": p["id"], "name": "Base", "body": "moon", "latitude": 0.67, "longitude": 23.4}))
     pad = ok(client.post("/api/structures", json={"site_id": s["id"], "hangar_key": "landing-pad", "east": 0, "north": 0, "heading": 90}))
     assert pad["display"] and client.get(f"/api/files/{pad['display']}").content[:4] == b"glTF"
     moved = ok(client.patch(f"/api/structures/{pad['id']}", json={"east": 30, "north": -4, "heading": 10}))
     assert moved["east"] == 30
-    lander = {"site_id": s["id"], "hangar_key": "cargo-lander", "et": et}
-    one = wait(client, ok(client.post("/api/flights/launch", json={**lander, "payload_kg": 500}))["job_id"])
-    two = wait(client, ok(client.post("/api/flights/launch", json={**lander, "payload_kg": 1500}))["job_id"])
+    lander = ok(client.post("/api/structures", json={"site_id": s["id"], "hangar_key": "cargo-lander", "east": 80, "north": 0, "heading": 0}))
+    up = {"rocket": {"version": lander["version_id"]}, "pad": {"site": s["id"]}, "steps": []}
+    one = wait(client, ok(client.post("/api/flights/fly", json={"project_id": p["id"], "plan": {**up, "payload_kg": 500}}))["job_id"])
+    two = wait(client, ok(client.post("/api/flights/fly", json={"project_id": p["id"], "plan": {**up, "payload_kg": 1500}}))["job_id"])
     a, b = (ok(client.get(f"/api/tests/{j['experiment_id']}")) for j in (one, two))
     assert a["metrics"]["headline"]["margin"] > b["metrics"]["headline"]["margin"]
     diff = ok(client.get("/api/tests/compare", params={"ids": [a["id"], b["id"]]}))
@@ -70,7 +70,7 @@ def test_a_whole_evening(client):
 
 @pytest.mark.parametrize(("path", "body", "status"), [
     ("/api/sites", {"project_id": "nope", "name": "x", "body": "jupiter", "latitude": 0, "longitude": 0}, (400, 404, 422)),
-    ("/api/sites", {"name": "x"}, (422,)), ("/api/flights/journey", {"project_id": "x", "origin": "earth", "target": "earth", "earliest_et": 0}, (200, 400, 404)),
+    ("/api/sites", {"name": "x"}, (422,)), ("/api/flights/fly", {"project_id": "x", "plan": {"steps": []}}, (400, 404)), ("/api/flights/draft", {"profile": "warp"}, (400,)),
     ("/api/shape", {"recipe": {"features": []}}, (400, 422))])
 def test_mistakes_get_a_plain_answer(client, path, body, status):
     r = client.post(path, json=body)

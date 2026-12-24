@@ -599,6 +599,15 @@ export class Globe {
     return [mixed(0), mixed(1), mixed(2)];
   }
 
+  /** The height at which something stands here: on the ground as it is drawn, or as the map knows it; null as long as only a coarse map has arrived. */
+  standAt(lat: number, lon: number): number | null {
+    const drawn = this.find(lat, lon, (n) => !!n.mesh?.parent);
+    const at = drawn && drawn.node.z >= this.deepest - 1 && drawn.node.height ? this.surfaceAt(lat, lon) : null;
+    if (at) return locate(this.shape, at).height;
+    const f = this.find(lat, lon, (n) => n.height !== null && n.height !== "none");
+    return f && f.node.z >= 6 ? Globe.sample(f.node.height as Heights, f.u, f.v) : null;
+  }
+
   /** Is this place under open water, as far as the loaded map knows? */
   wetAt(lat: number, lon: number, memo?: Memo): boolean {
     const f = this.find(lat, lon, (n) => n.height !== null && n.height !== "none", memo);

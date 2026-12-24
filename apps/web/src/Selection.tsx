@@ -3,10 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Eye, Footprints, GitCompareArrows, Hammer, MapPin, Move, Rocket, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { attempt, beginPlacing, claim, demolish, goSite, refresh, release, rename, startBuilding, travel, visit, walk } from "./actions";
+import { attempt, beginPlacing, beside, claim, demolish, goSite, refresh, release, rename, startBuilding, travel, visit, walk } from "./actions";
 import { type Fitness, type NamedPlace, type Report, type Series, type StructureRow, get, patch, post, query } from "./api";
 import { Chart, Skyline } from "./charts";
-import { distance, mass, num, place, span, speed } from "./format";
+import { distance, mass, num, place, span } from "./format";
 import { Entry } from "./Industry";
 import { type Selection as Sel, game, useGame } from "./store";
 import { Term } from "./terms";
@@ -55,7 +55,7 @@ function Body({ selection, ...tabs }: { selection: Sel } & TabProps) {
   }
 }
 
-/** Something of the owner's that circles a world. */
+/** Something of the owner's that a flight left behind, in orbit or on the ground. */
 function Craft({ id }: { id: string }) {
   const { data = [] } = useFleet();
   const { data: worlds = [] } = useWorlds();
@@ -64,25 +64,28 @@ function Craft({ id }: { id: string }) {
   useEffect(() => () => engine?.chooseCraft(null), [engine, id]);
   if (!c) return null;
   const world = worlds.find((w) => w.id === c.body);
+  const o = c.orbit;
   const change = (body: object): Promise<unknown> => attempt(async () => { await patch(`/fleet/${id}`, body); await refresh("fleet"); });
   return (
     <>
-      <p className="over">In orbit around {world?.name}</p>
+      <p className="over">{o ? "In orbit around" : "Standing on"} {world?.name}</p>
       <Rename value={c.name} onSave={(name) => void change({ name })} />
       <dl>
-        <Row name="Height" label="Calculated">{distance(c.altitude_m)}</Row>
-        <Row name="Once around" label="Calculated">{span(c.period_s)}</Row>
-        <Row name={<Term id="inertial">Speed</Term>} label="Calculated">{speed((2 * Math.PI * ((world?.radii[0] ?? 0) + c.altitude_m)) / c.period_s)}</Row>
-        {c.inclination_deg !== null ? <Row name="Tilt of the orbit">{num(c.inclination_deg, 1)}°</Row> : null}
-        <Row name={<Term id="mass" />}>{mass(c.payload_kg)}</Row>
-        <Row name="Brought by">{c.vehicle}, from {c.from}</Row>
+        {o ? <Row name="Orbit" label="Calculated">{distance(o.low_m)} by {distance(o.high_m)}</Row> : null}
+        {o ? <Row name={<Term id="inclination" />}>{num(o.inclination_deg, 1)}°</Row> : null}
+        {o ? <Row name="Once around">{span(o.period_s)}</Row> : null}
+        {c.ground ? <Row name="Place" label="Calculated">{place(c.ground.lat, c.ground.lon)}</Row> : null}
+        <Row name={<Term id="mass" />}>{mass(c.mass_kg)}</Row>
+        {c.parts.map((p) => <Row key={p.name} name={p.name}>{p.propellant_kg ? `${mass(p.propellant_kg)} of propellant left` : mass(p.dry_kg ?? 0)}</Row>)}
+        <Row name="Left by">{c.title}</Row>
       </dl>
       <div className="actions">
-        <Button kind="main" onClick={() => engine?.visitCraft(id)}>Fly beside it</Button>
-        <Button onClick={() => game().set({ mode: "test", open: true, testId: id })}>See its launch</Button>
-        <Button kind="quiet" onClick={() => void change({ retired: true }).then(() => { game().set({ selection: null }); game().say(`${c.name} is out of orbit. The record of its launch stays.`, "plain", { label: "Undo", run: () => void change({ retired: false }) }); })}>Take it out of orbit</Button>
+        <Button kind="main" onClick={() => beside(c)}>{o ? "Fly beside it" : "Go there"}</Button>
+        {c.parts.some((p) => p.thrust_n && p.propellant_kg) ? <Button onClick={() => game().set({ mode: "test", open: true, testId: null, launch: { resume: id, profile: "own" } })}>Fly on with it</Button> : null}
+        <Button kind="quiet" onClick={() => game().set({ mode: "test", open: true, testId: c.flight })}>See its flight</Button>
+        <Button kind="quiet" onClick={() => void change({ retired: true }).then(() => { game().set({ selection: null }); game().say(`${c.name} is out of sight. The record of its flight stays.`, "plain", { label: "Undo", run: () => void change({ retired: false }) }); })}>Take it away</Button>
       </div>
-      <p className="muted">Its path is that of the launch, repeated. Small drifts over weeks and the last traces of air are left out.</p>
+      {o ? <p className="muted">The day stands still, and so does the craft: always above the same ground.</p> : null}
     </>
   );
 }

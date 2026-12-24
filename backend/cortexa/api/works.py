@@ -159,37 +159,3 @@ class Squeeze(BaseModel):
 @router.post("/works/squeeze")
 def squeeze(r: Request, b: Squeeze) -> dict[str, Any]:
     return r.app.state.services.trials.squeeze(project_id=b.project_id, name=b.name, spec=b.spec.plain())
-
-
-# -- what is up there --------------------------------------------------------------------
-
-@router.get("/fleet")
-def fleet(r: Request, project_id: str | None = None) -> list[dict[str, Any]]:
-    return r.app.state.services.fleet.listing(project_id)
-
-
-@router.get("/fleet/{id}/model")
-def fleet_model(r: Request, id: str) -> Response:
-    """The shape of what circles there: the thing that was carried, or a plain satellite where only a mass was."""
-    s = r.app.state.services
-    with s.db.begin() as tx:
-        cargo = None if id == "plain" else (tx.need("experiment", id)["lock"].get("cargo") or {}).get("version_id")
-    version = cargo or s.designs.hangar_version("satellite")["id"]
-    with s.db.begin() as tx:
-        blob = next(f["blob_hash"] for f in tx.rows("version_file", version_id=version, role="display"))
-    return Response(s.store.read(blob), media_type="model/gltf-binary", headers={"cache-control": "max-age=3600"})
-
-
-class Craft(BaseModel):
-    name: str | None = None
-    retired: bool | None = None
-
-
-@router.patch("/fleet/{id}")
-def fleet_change(r: Request, id: str, b: Craft) -> dict[str, bool]:
-    f = r.app.state.services.fleet
-    if b.name is not None:
-        f.rename(id, b.name)
-    if b.retired is not None:
-        f.retire(id, back=not b.retired)
-    return {"ok": True}

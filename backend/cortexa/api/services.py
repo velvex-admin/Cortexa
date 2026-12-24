@@ -44,7 +44,6 @@ from cortexa.geometry.designs import Designs
 from cortexa.registry import backup, projects
 from cortexa.registry.db import Database
 from cortexa.registry.store import BlobStore
-from cortexa.simulation import verify
 from cortexa.simulation.fleet import Fleet
 from cortexa.simulation.flights import Flights
 from cortexa.simulation.jobs import ACTIVE, Supervisor
@@ -81,11 +80,11 @@ class Services:
         self.kernel = GeometryClient(self.paths.logs)
         self.designs = Designs(self.db, self.store, self.kernel)
         self.jobs = Supervisor(self.db, self.paths.runs, self.bus)
-        self.flights = Flights(self.db, self.store, self.jobs, self.astro, self.environment, d)
+        self.fleet = Fleet(self.db)
+        self.flights = Flights(self.db, self.store, self.jobs, self.astro, self.environment, self.fleet, d)
         self.stress = StressTests(self.db, self.store, self.jobs)
         self.proving = Proving(self.environment, {k: e for k, e in register().entries.items() if e.get("type") == "test_facility"})
         self.jobs.recover()  # only now: what was cut off is filed as an attempt that was lost
-        self.fleet = Fleet(self.db, self.store)
         self.trials, self.reach = Trials(self.db, self.store), Reach(self.astro)
         self.setup = Setup(self)
         self.drives = Drives(self)
@@ -156,18 +155,9 @@ class Services:
     def _after_start(self) -> None:
         with self.db.begin() as tx:
             known = projects.get_setting(tx, "verification", {})
-        if known.get("program") != __version__:
-            self.verify_flight()
-
-    def verify_flight(self) -> dict[str, Any]:
-        results = verify.run()
-        with self.db.begin() as tx:
-            v = projects.get_setting(tx, "verification", {})
-            if v.get("program") != __version__:
-                v = {"program": __version__}
-            v |= {"flight": all(r["ok"] for r in results), "flight_results": results, "at": now_iso()}
-            projects.set_setting(tx, "verification", v)
-        return v
+        old = known.get("program") != __version__ or "flight_cases" not in known
+        if old and os.environ.get("CORTEXA_COMPARE", "1") == "1" and not kernels.missing_core(self.paths.datasets):
+            self.flights.compare()
 
     def restart(self) -> None:
         self.wants_restart = True

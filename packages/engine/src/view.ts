@@ -54,6 +54,8 @@ export class View {
   pose: Pose = { body: "earth", lat: 20, lon: 30, range: 2.2e7, heading: 0, tilt: 0, lift: 0 };
   walk: Walk | null = null;
   /** Follow something that moves, such as a rocket; gives its place in the world's own axes. */
+  /** How far below the thing followed the view points, in shares of the distance: it then stands above the controls at the foot of the picture. */
+  sink = 0;
   follow: (() => { lat: number; lon: number; height: number } | null) | null = null;
   gravity = 9.81;
   fov = FOV;
@@ -403,6 +405,7 @@ export class View {
     const off = sub(mul(u, Math.cos(t)), mul(ahead, Math.sin(t)));
     let at = add(place(s, p.lat, p.lon, lift), mul(off, p.range));
     const up = add(mul(u, Math.sin(t)), mul(ahead, Math.cos(t)));
+    if (this.follow && this.sink) at = add(at, mul(up, -this.sink * p.range));
     const own = (d: V3): V3 => (this.frozen ? rotate(conj(this.stage.turn(p.body)), rotate(this.frozen, d)) : d);
     const spot = locate(s, own(at));
     this.above = spot.height - this.stage.ground(p.body, spot.lat, spot.lon);

@@ -5,7 +5,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Globe } from "./globe";
 import { Shape, eastNorthUp, offset, place } from "./geo";
 import { Skins, unroll } from "./skins";
-import { Q4, RAD, V3, add, basis, len, mul, sub } from "./math";
+import { Q4, RAD, V3, add, basis, cross, len, mul, sub, unit } from "./math";
 
 export interface Site {
   id: string;
@@ -29,6 +29,14 @@ export interface Structure {
 export interface Model {
   scene: THREE.Group;
   box: THREE.Box3;
+  /** What the server says about the shape: where a rocket comes apart, where the next part stands. */
+  facts?: ShapeFacts;
+}
+
+export interface StackRow { id: string; stage: number; booster: boolean; count?: number; low: number; high: number; radius: number; ring?: number; engines: number; nozzle: number; rings: [number, number][]; jet: number }
+export interface ShapeFacts {
+  stack?: { parts: StackRow[]; nose: { low: number; high: number; radius: number; floor: number } | null; top: number; ring?: number };
+  part?: { high: number; tower: number; radius: number; port?: { at: V3; ahead: V3; across: V3 } | null };
 }
 
 export class Models {
@@ -40,7 +48,12 @@ export class Models {
   get(url: string): Promise<Model> {
     let m = this.known.get(url);
     if (!m) {
-      m = this.loader.loadAsync(url).then((g) => this.dress(g.scene));
+      m = fetch(url).then(async (r) => {
+        if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { message?: string }).message ?? "A shape could not be read.");
+        const said = r.headers.get("x-properties");
+        const model = await this.parse(await r.arrayBuffer());
+        return said ? { ...model, facts: JSON.parse(said) as ShapeFacts } : model;
+      });
       m.catch(() => this.known.delete(url));
       this.known.set(url, m);
     }
@@ -66,6 +79,51 @@ export class Models {
     scene.updateMatrixWorld(true);
     return { scene, box: new THREE.Box3().setFromObject(scene) };
   }
+}
+
+/** One part of a craft: its shape and what kind of thing it is. */
+export interface PartShow { name?: string; url: string; look: string }
+
+/** The workshop's axes to those of the picture. */
+export const flat = (v: V3): V3 => [v[0], v[2], -v[1]];
+
+/** Parts of a craft one above the other, unfolded as they fly free. A craft that has come down through air has shed its shell. */
+export function stacked(parts: { model: Model; look: string }[], landed = false): { group: THREE.Group; high: number; radius: number; port: { at: V3; ahead: V3; across: V3 } | null } {
+  const group = new THREE.Group();
+  let y = 0;
+  let radius = 1;
+  let port = null as { at: V3; ahead: V3; across: V3 } | null;
+  for (const { model, look } of parts) {
+    const g = model.scene.clone(true);
+    let bare = false;
+    let foot = Infinity;
+    g.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const b = (o.geometry as THREE.BufferGeometry).userData.belongs as string | undefined;
+      if (b === "tower" || (look === "cone" && (b === "inner" ? !landed : (b === "shield" || b === "back") && landed))) o.visible = false;
+      else {
+        bare ||= look === "cone" && landed && b === "inner";
+        const mesh = o.geometry as THREE.BufferGeometry;
+        if (!mesh.boundingBox) mesh.computeBoundingBox();
+        foot = Math.min(foot, mesh.boundingBox!.min.y + o.position.y);
+      }
+    });
+    g.position.y = y - (bare && Number.isFinite(foot) ? foot : 0); // what came out of its shell stands on its own feet
+    group.add(g);
+    const p = model.facts?.part;
+    if (p?.port) port = { at: flat(p.port.at), ahead: flat(p.port.ahead), across: flat(p.port.across) };
+    y += p?.high ?? model.box.max.y;
+    radius = Math.max(radius, p?.port ? 45 : (p?.radius ?? 1));
+  }
+  return { group, high: y, radius, port };
+}
+
+/** How a station is turned: its port looks ahead, the side it is told lies across the way. */
+export function level(port: { ahead: V3; across: V3 }, dir: V3, up: V3): THREE.Matrix4 {
+  const across = unit(cross(dir, up));
+  const to = new THREE.Matrix4().makeBasis(new THREE.Vector3(...dir), new THREE.Vector3(...across), new THREE.Vector3(...cross(dir, across)));
+  const from = new THREE.Matrix4().makeBasis(new THREE.Vector3(...port.ahead), new THREE.Vector3(...port.across), new THREE.Vector3(...cross(port.ahead, port.across)));
+  return to.multiply(from.transpose());
 }
 
 const SLAB = new THREE.MeshStandardMaterial({ color: 0x77746d, roughness: 0.95 });

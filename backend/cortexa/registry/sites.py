@@ -131,5 +131,5 @@ def holdings(tx: Tx) -> dict[str, Any]:
         if r["site_id"] in on:
             per[on[r["site_id"]]]["structures"] += 1
     flights = tx.sql("""SELECT count(*) AS n FROM experiment e JOIN project p ON p.id=e.project_id
-                        WHERE e.kind='launch' AND p.status!='archived'""")[0]["n"]
+                        WHERE e.kind IN ('flight','launch') AND p.status!='archived'""")[0]["n"]
     return {"sites": len(places), "structures": sum(p["structures"] for p in per.values()), "flights": flights, "worlds": per, "places": places}
