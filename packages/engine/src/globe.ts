@@ -12,6 +12,8 @@ const APRON = POSTS + 2;
 
 export interface Surface {
   color: number; // finest level of the pictures, -1 when there are none
+  /** Areas (south, west, north, east) with finer pictures, and how fine. */
+  near: { box: [number, number, number, number]; level: number }[];
   height: number;
   night: number;
 }
@@ -127,7 +129,7 @@ export class Node {
         else this.retry = performance.now() + 8000; // asked again a little later
       });
     };
-    want("c", surface.color, "color", async (b) => {
+    want("c", this.finest(), "color", async (b) => {
       const { map, tone } = await picture(b, this.z > 10 ? 128 : this.z > 3 ? 32 : 0);
       this.tone = tone;
       this.color = map;
@@ -138,6 +140,16 @@ export class Node {
       this.rise();
       this.globe.grown++;
     });
+  }
+
+  /** The finest level of pictures to be expected here. */
+  finest(): number {
+    const { surface } = this.globe;
+    if (this.z < 13) return surface.color;
+    const { north, west, tall, wide } = this.box;
+    let best = surface.color;
+    for (const { box: [s, w, n, e], level } of surface.near) if (level > best && north > s && north - tall < n && west < e && west + wide > w) best = level;
+    return best;
   }
 
   /** Build (or rebuild, once finer heights are known) the mesh and point its material at the best pictures. */
@@ -174,6 +186,7 @@ export class Node {
       u.uColor!.value = c.map;
       const f = this.within(c.from.box);
       u.uColorAt!.value.set(f.x, f.y, f.w, f.h);
+      u.uFine!.value = c.from.z >= 14 && c.from.finest() > this.globe.surface.color ? 1 : 0;
     }
     const n = this.nearest("night");
     if (n && u.uNight!.value !== n.map) {
@@ -333,6 +346,7 @@ export class Globe {
         uCentre: { value: new THREE.Vector3() },
         uColor: { value: this.tint },
         uColorAt: { value: new THREE.Vector4(0, 0, 1, 1) },
+        uFine: { value: 0 },
         uSlope: { value: null },
         uSlopeAt: { value: new THREE.Vector4(0, 0, 1, 1) },
         uHasSlope: { value: 0 },
@@ -618,7 +632,7 @@ export class Globe {
       const size = ((n.box.tall * Math.PI) / 180) * this.shape.a;
       const far = Math.max(above, len(sub(n.centre, l.eye)) - n.radius);
       const pixels = (size / far) * l.focal;
-      if (pixels > l.detail && n.z < this.deepest) {
+      if (pixels > l.detail && (n.z < this.deepest || (n.z < 17 && n.color !== null && n.color !== "none" && n.finest() > n.z))) {
         if (!n.children) {
           n.children = kids(n.z, n.x, n.y).map(([z, x, y]) => new Node(this, z, x, y, n));
           this.count += n.children.length;

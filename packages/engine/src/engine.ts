@@ -33,7 +33,7 @@ export interface World {
   orbit_radius: number;
   orbit_period: number;
   day: number;
-  surface: { color?: { max_level: number }; night?: { max_level: number }; clouds?: unknown };
+  surface: { color?: { max_level: number; near?: { box: [number, number, number, number]; level: number }[] }; night?: { max_level: number }; clouds?: unknown };
   height_levels: number;
 }
 
@@ -350,7 +350,7 @@ export class Engine {
     let g = this.globes.get(id);
     if (!g) {
       const w = this.worlds.get(id)!;
-      const s: Surface = { color: w.surface.color?.max_level ?? -1, height: w.height_levels, night: w.surface.night?.max_level ?? -1 };
+      const s: Surface = { color: w.surface.color?.max_level ?? -1, near: w.surface.color?.near ?? [], height: w.height_levels, night: w.surface.night?.max_level ?? -1 };
       g = new Globe(id, this.shapes.get(id)!, s, this.loader, TINTS[id] ?? 0x888888, this.quality.quads, this.noise);
       const u = g.shared;
       const air = AIRS[id];

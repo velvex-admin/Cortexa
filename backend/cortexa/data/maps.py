@@ -7,9 +7,11 @@ own arrangement is. Every answer names the catalogue entry it came from (A7).
 from __future__ import annotations
 
 import io
+import math
 import threading
 import warnings
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -52,6 +54,7 @@ class Maps:
         self.datasets, self.cache, self.remote = datasets, cache, remote
         self._packs: dict[str, TilePack] = {}
         self._alone, self._making_clouds, self._guard = Alone(), Alone(150), threading.Lock()
+        self._cutters = ThreadPoolExecutor(8, thread_name_prefix="cutters")
 
     # -- the layers of a world -----------------------------------------------------
     @staticmethod
@@ -63,7 +66,8 @@ class Maps:
         out: dict[str, Any] = {}
         for role in ("color", "night", "clouds"):
             if ls := self.layers(body, role):
-                out[role] = {"max_level": max(e["levels"][1] for e in ls), "layers": [
+                out[role] = {"max_level": max(e["levels"][1] for e in ls if "areas" not in e),
+                             "near": [{"box": a, "level": e["levels"][1]} for e in ls for a in e.get("areas", [])], "layers": [
                     {k: e.get(k) for k in ("id", "title", "attribution", "licence", "landing", "period", "notes",
                                            "resolution_m", "levels", "product_type", "publisher", "retrieved")}
                     | {"class": catalogue.PRODUCT_TYPES[e["product_type"]], "ready": self._ready(e)} for e in ls]}
@@ -82,7 +86,11 @@ class Maps:
         """JPEG bytes and the catalogue entry; None when nothing finer exists."""
         if not tiling.exists(z, x, y):
             raise NotFound("There is no such tile.")
-        entry = next((e for e in self.layers(body, role) if e["levels"][0] <= z <= e["levels"][1]), None)
+        able = [e for e in self.layers(body, role) if e["levels"][0] <= z <= e["levels"][1]]
+        for e in able:  # photographs from aircraft, where a country gives them away
+            if "areas" in e and any(tiling.meets(z, x, y, a) for a in e["areas"]) and (data := self._streamed(e, z, x, y)):
+                return data, e["id"]
+        entry = next((e for e in able if "areas" not in e), None)
         if entry is None:
             return None
         if entry.get("local") or (entry.get("base_levels") and z <= entry["base_levels"][1]):
@@ -142,7 +150,85 @@ class Maps:
         top = (y - ((y >> up) << up)) * share
         return joined.resize((PX, PX), Image.Resampling.BILINEAR, box=(0, top, w * n, top + share))
 
+    # -- photographs from aircraft --------------------------------------------------------
+    def _mercator(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
+        """One of our tiles from a provider that cuts the world the way web maps do. Unphotographed parts are left clear."""
+        north, west, tall, wide = tiling.box(z, x, y)
+        m = z + 1  # the same number of pixels per degree of longitude
+        left, right = ((lon + 180) / 360 * 2**m for lon in (west, west + wide))
+        top, bottom = ((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * 2**m for lat in (north, north - tall))
+        x0, x1, y0, y1 = int(left), math.ceil(right - 1e-9), int(top), math.ceil(bottom - 1e-9)
+        cells = [(i, j) for j in range(y0, y1) for i in range(x0, x1)]
+
+        def one(c: tuple[int, int]) -> Image.Image | None:
+            try:
+                return open_image(self.remote.get(e["source"]["url"].format(z=m, x=c[0], y=c[1])).content).convert("RGBA")
+            except Missing:
+                return None
+
+        out = Image.new("RGBA", ((x1 - x0) * PX, (y1 - y0) * PX), (0, 0, 0, 0))
+        found = False
+        for (i, j), im in zip(cells, self._cutters.map(one, cells), strict=True):
+            if im is None:
+                continue
+            a = np.asarray(im).copy()
+            rgb = a[..., :3]
+            empty = (rgb.min(-1) >= 254) | (rgb.max(-1) <= 1)
+            a[empty, 3] = 0
+            if empty.mean() > 0.98:
+                continue
+            found = True
+            out.paste(Image.fromarray(a).resize((PX, PX)) if im.size != (PX, PX) else Image.fromarray(a), ((i - x0) * PX, (j - y0) * PX))
+        if not found:
+            return None
+        # within one tile the curvature of that projection is far below a pixel
+        return out.resize((PX, PX), Image.Resampling.LANCZOS, box=((left - x0) * PX, (top - y0) * PX, (right - x0) * PX, (bottom - y0) * PX))
+
+    def _aerial(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
+        im = self._mercator(e, z, x, y)
+        if im is None:
+            return None
+        under = self._under(e["body"], z, x, y, e["levels"][0] - 1)
+        if under is None:
+            return None
+        a = np.asarray(im, "f4")
+        rgb = np.clip(a[..., :3] * self._tones(e, z, x, y), 0, 255)
+        share = (a[..., 3:] / 255) ** 2
+        return Image.fromarray((rgb * share + np.asarray(under, "f4") * (1 - share)).astype("u1"))
+
+    def _tones(self, e: dict[str, Any], z: int, x: int, y: int) -> np.ndarray | float:
+        """How much brighter and redder the satellite picture is than the photographs, some hundred metres around."""
+        base = e["levels"][0] - 2
+        ax, ay = self._up(z, x, y, z - base)
+        key = ("tones", e["id"], ax, ay)
+        with self._guard:
+            keep = getattr(self, "_toned", None)
+            if keep is None:
+                keep = self._toned = {}
+            got = keep.get(key)
+        if got is None:
+            photo, seen = self._mercator(e, base, ax, ay), self._under(e["body"], base, ax, ay, base)
+            if photo is None or seen is None:
+                return 1.0
+            p = np.asarray(photo, "f4")
+            w = p[..., 3:] / 255
+
+            def soft(v: np.ndarray) -> np.ndarray:
+                return np.dstack([np.asarray(Image.fromarray(v[..., c]).resize((24, 24), Image.Resampling.BOX).resize((PX, PX), Image.Resampling.BICUBIC)) for c in range(v.shape[2])])
+
+            cover = np.maximum(soft(w), 0.02)
+            mine, theirs = soft(p[..., :3] * w) / cover, soft(np.asarray(seen, "f4") * w) / cover
+            got = np.where(cover > 0.1, 1 + (np.clip((theirs + 8) / (mine + 8), 0.55, 1.7) - 1) * 0.8, 1.0).astype("f4")
+            with self._guard:
+                if len(keep) > 60:
+                    keep.clear()
+                keep[key] = got
+        box = self._crop(z, x, y, base, ax, ay)
+        return np.dstack([np.asarray(Image.fromarray(got[..., c]).resize((PX, PX), Image.Resampling.BICUBIC, box=box)) for c in range(3)])
+
     def _fine(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
+        if e["source"]["type"] == "mercator":
+            return self._aerial(e, z, x, y)
         im = self._window(e, z, x, y)
         if im is None:
             return None

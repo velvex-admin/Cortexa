@@ -50,6 +50,240 @@
    "period": "2024 composite"
   },
   {
+   "id": "earth-aerial-ch",
+   "kind": "imagery",
+   "body": "earth",
+   "role": "color",
+   "levels": [
+    14,
+    17
+   ],
+   "title": "SWISSIMAGE aerial photographs",
+   "product_type": "processed composite",
+   "attribution": "© swisstopo",
+   "source": {
+    "type": "mercator",
+    "url": "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg"
+   },
+   "areas": [
+    [
+     45.8,
+     5.9,
+     47.85,
+     10.5
+    ]
+   ],
+   "resolution_m": 0.6,
+   "publisher": "swisstopo",
+   "licence": "Free use with attribution (swisstopo open government data)",
+   "landing": "https://www.swisstopo.admin.ch/en/orthoimage-swissimage-10",
+   "retrieved": "2026-12-24",
+   "period": "Newest flight of each area",
+   "notes": "Brightness and colour are matched to the satellite picture around it; the detail is unchanged."
+  },
+  {
+   "id": "earth-aerial-nl",
+   "kind": "imagery",
+   "body": "earth",
+   "role": "color",
+   "levels": [
+    14,
+    17
+   ],
+   "title": "Aerial photographs of the Netherlands",
+   "product_type": "processed composite",
+   "attribution": "PDOK / Beeldmateriaal Nederland, CC BY 4.0",
+   "source": {
+    "type": "mercator",
+    "url": "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg"
+   },
+   "areas": [
+    [
+     50.7,
+     3.3,
+     53.6,
+     7.25
+    ]
+   ],
+   "resolution_m": 0.6,
+   "publisher": "PDOK, Beeldmateriaal Nederland",
+   "licence": "CC BY 4.0",
+   "landing": "https://www.pdok.nl/introductie/-/article/pdok-luchtfoto-rgb-open-",
+   "retrieved": "2026-12-24",
+   "period": "Newest flight of each area",
+   "notes": "Brightness and colour are matched to the satellite picture around it; the detail is unchanged."
+  },
+  {
+   "id": "earth-aerial-es",
+   "kind": "imagery",
+   "body": "earth",
+   "role": "color",
+   "levels": [
+    14,
+    17
+   ],
+   "title": "PNOA aerial photographs of Spain",
+   "product_type": "processed composite",
+   "attribution": "PNOA, scne.es, CC BY 4.0",
+   "source": {
+    "type": "mercator",
+    "url": "https://www.ign.es/wmts/pnoa-ma?layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}"
+   },
+   "areas": [
+    [
+     35.9,
+     -9.4,
+     43.85,
+     4.4
+    ],
+    [
+     27.6,
+     -18.2,
+     29.5,
+     -13.4
+    ]
+   ],
+   "resolution_m": 0.6,
+   "publisher": "Instituto Geográfico Nacional de España",
+   "licence": "CC BY 4.0",
+   "landing": "https://pnoa.ign.es/",
+   "retrieved": "2026-12-24",
+   "period": "Newest flight of each area",
+   "notes": "Brightness and colour are matched to the satellite picture around it; the detail is unchanged."
+  },
+  {
+   "id": "earth-aerial-fr",
+   "kind": "imagery",
+   "body": "earth",
+   "role": "color",
+   "levels": [
+    14,
+    17
+   ],
+   "title": "BD ORTHO aerial photographs of France and French Guiana",
+   "product_type": "processed composite",
+   "attribution": "IGN-F/Géoportail, Licence Ouverte 2.0",
+   "source": {
+    "type": "mercator",
+    "url": "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg"
+   },
+   "areas": [
+    [
+     41.3,
+     -5.2,
+     51.1,
+     9.6
+    ],
+    [
+     2.1,
+     -54.7,
+     5.8,
+     -51.6
+    ],
+    [
+     -21.45,
+     55.2,
+     -20.8,
+     55.9
+    ],
+    [
+     14.3,
+     -61.9,
+     16.6,
+     -60.8
+    ]
+   ],
+   "resolution_m": 0.6,
+   "publisher": "IGN France",
+   "licence": "Licence Ouverte / Open Licence 2.0 (Etalab)",
+   "landing": "https://geoservices.ign.fr/bdortho",
+   "retrieved": "2026-12-24",
+   "period": "Newest flight of each area",
+   "notes": "Brightness and colour are matched to the satellite picture around it; the detail is unchanged."
+  },
+  {
+   "id": "earth-aerial-jp",
+   "kind": "imagery",
+   "body": "earth",
+   "role": "color",
+   "levels": [
+    14,
+    17
+   ],
+   "title": "Seamless aerial photographs of Japan",
+   "product_type": "processed composite",
+   "attribution": "GSI Tiles (seamlessphoto), Geospatial Information Authority of Japan",
+   "source": {
+    "type": "mercator",
+    "url": "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg"
+   },
+   "areas": [
+    [
+     24.0,
+     122.9,
+     45.6,
+     146.0
+    ]
+   ],
+   "resolution_m": 0.6,
+   "publisher": "Geospatial Information Authority of Japan",
+   "licence": "GSI Tiles terms: free use with attribution",
+   "landing": "https://maps.gsi.go.jp/development/ichiran.html",
+   "retrieved": "2026-12-24",
+   "period": "Newest flight of each area",
+   "notes": "Brightness and colour are matched to the satellite picture around it; the detail is unchanged."
+  },
+  {
+   "id": "earth-aerial-us",
+   "kind": "imagery",
+   "body": "earth",
+   "role": "color",
+   "levels": [
+    14,
+    15
+   ],
+   "title": "The National Map aerial photographs of the United States",
+   "product_type": "processed composite",
+   "attribution": "USDA, USGS The National Map: Orthoimagery",
+   "source": {
+    "type": "mercator",
+    "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}"
+   },
+   "areas": [
+    [
+     24.4,
+     -125.0,
+     49.4,
+     -66.9
+    ],
+    [
+     18.8,
+     -160.4,
+     22.4,
+     -154.7
+    ],
+    [
+     17.8,
+     -67.4,
+     18.6,
+     -65.2
+    ],
+    [
+     51.0,
+     -170.0,
+     71.5,
+     -129.9
+    ]
+   ],
+   "resolution_m": 2.4,
+   "publisher": "USGS and USDA",
+   "licence": "Public domain",
+   "landing": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer",
+   "retrieved": "2026-12-24",
+   "period": "Newest flight of each area",
+   "notes": "Brightness and colour are matched to the satellite picture around it; the detail is unchanged."
+  },
+  {
    "id": "earth-black-marble",
    "kind": "imagery",
    "body": "earth",

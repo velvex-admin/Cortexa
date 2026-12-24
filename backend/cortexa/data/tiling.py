@@ -40,6 +40,13 @@ def box(z: int, x: int, y: int) -> tuple[float, float, float, float]:
     return 90 - y * tall, -180 + x * wide, tall, wide
 
 
+def meets(z: int, x: int, y: int, area: list[float]) -> bool:
+    """Does the tile touch the area (south, west, north, east)?"""
+    north, west, tall, wide = box(z, x, y)
+    s, w, n, e = area
+    return north > s and north - tall < n and west < e and west + wide > w
+
+
 def at(z: int, lat: float, lon: float) -> tuple[int, int]:
     """Column and row of the tile holding a place."""
     y = min(2**z - 1, max(0, int((90 - lat) / 180 * 2**z)))

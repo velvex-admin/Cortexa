@@ -95,7 +95,8 @@ uniform sampler2D uNight; uniform vec4 uNightAt; uniform float uHasNight;
 uniform sampler2D uClouds; uniform float uHasClouds; uniform vec4 uBox; // west, north, wide, tall
 uniform sampler2D uNoise; uniform vec3 uEast; uniform vec3 uNorth; uniform float uDetail;
 uniform vec3 uAloft;           // straight up at the anchor
-uniform highp sampler2DArray uSoil; uniform vec4 uSoilMean[7]; uniform float uHasSoil; uniform float uSoilSize; uniform float uThrift; // 1: as few readings as possible
+uniform highp sampler2DArray uSoil; uniform vec4 uSoilMean[7]; uniform float uHasSoil; uniform float uFine; // 1: the picture is an aerial photograph sharp enough to stand on its own
+uniform float uSoilSize; uniform float uThrift; // 1: as few readings as possible
 uniform vec3 uYards[10]; uniform vec4 uRoads[10]; uniform vec3 uWorks; // how many yards and roads, and 1 asphalt / 2 tracks / 3 packed snow
 uniform vec3 uSoilWay;        // relief, own colour, 1 where snow is to be expected
 uniform float uKind;          // 0 bare, 1 with air, 2 cloud tops, 3 ice
@@ -172,7 +173,7 @@ void main(){
     vec3 a = texture(uNoise, q / 9.0).rgb - 0.5, b = texture(uNoise, q / 61.0 + 0.37).rgb - 0.5, c = texture(uNoise, q / 420.0 + 0.71).rgb - 0.5;
     float f1 = near * (1.0 - ramp(25.0, 220.0, length(vRel))), f2 = near * (1.0 - ramp(250.0, 1700.0, length(vRel)));
     // ragged instead of blurred edges between the picture's own pixels
-    vec2 stray = (c.gb * 2.0 + b.gb * 1.6) * near / 256.0;
+    vec2 stray = (c.gb * 2.0 + b.gb * 1.6) * near * (1.0 - uFine) / 256.0;
     vec3 loose = texture(uColor, uColorAt.xy + vGrid * uColorAt.zw + stray).rgb;
     color = mix(color, loose, 0.8 * near);
     if (uHasSoil < 0.5) {
@@ -227,13 +228,17 @@ void main(){
       vec3 mean = uSoilMean[0].rgb * w0 + uSoilMean[1].rgb * w1 + uSoilMean[2].rgb * w2 + uSoilMean[4].rgb * w4;
       mean = mix(mean, uSoilMean[3].rgb, steep);
       if (uKind > 0.5 && uKind < 1.5 && uSoilWay.y > 0.3) { // bright ground in a warm land is sand, not snow: less glaring, and warmer
-        float sand = ramp(0.15, 0.30, lum) * (1.0 - uSoilWay.z) * near;
+        float sand = ramp(0.15, 0.30, lum) * (1.0 - uSoilWay.z) * near * (1.0 - uFine);
         vec3 dry = vec3(1.18, 1.0, 0.74) * (min(lum, 0.24) + max(0.0, lum - 0.24) * 0.42);
         color = mix(color, dry, sand * 0.72); lum = bright(color);
       }
       vec3 tinted = own * mean * (lum / max(bright(mean), 1e-3));
       vec3 made = mix(color * clamp(shade, 0.12, 2.6), tinted, uSoilWay.y * ramp(900.0, 60.0, dist) * ramp(0.32, 0.12, lum));
-      color = mix(color * (1.0 + c.r * 0.35 * near), made * (1.0 + c.r * 0.3), keep);
+      // a photograph from an aircraft keeps its own colours and edges; the scan only roughens it where even that turns soft
+      vec3 photo = color * mix(1.0, clamp(shade, 0.35, 1.9), ramp(170.0, 12.0, dist) * 0.75);
+      photo = mix(photo, made, 0.55 * ramp(45.0, 6.0, dist));
+      color = mix(mix(color * (1.0 + c.r * 0.35 * near), made * (1.0 + c.r * 0.3), keep), photo, uFine);
+      keep *= mix(1.0, ramp(260.0, 20.0, dist), uFine);
       if (uWorks.x > 0.5) { // ground people have worked on: yards round what is built, and ways between
         float ragged = (b.r * 9.0 + a.r * 2.0), yard = -1e3, road = 1e3;
         for (int i = 0; i < 10; i++) {
@@ -244,6 +249,8 @@ void main(){
           }
         }
         float worn = ramp(-9.0, 5.0, yard + ragged), paved = ramp(4.6, 4.1, road + a.r * 0.5), bank = ramp(9.5, 4.5, road + ragged * 0.35);
+        float trust = 1.0 - 0.7 * uFine; // real roads are in the photograph
+        worn *= trust; paved *= trust; bank *= trust;
         if (uWorks.z < 1.5) {
           float gs = uSoilMean[1].w * 0.8, grit = scan(vec3(q * gs, 1.0), qx * gs, qy * gs).z;
           color = mix(color, vec3(0.255, 0.232, 0.198) * grit * (1.0 + b.r * 0.35 + c.r * 0.3), max(worn, bank) * 0.9 * near);
