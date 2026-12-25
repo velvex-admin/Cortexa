@@ -665,6 +665,18 @@
    "publisher": "Sina Finance",
    "url": "https://finance.sina.cn/2026-07-10/detail-inihhzry7092748.d.html",
    "read": "2026-12-24"
+  },
+  "wiki-rd-253": {
+   "title": "RD-253",
+   "publisher": "Wikipedia (encyclopedia)",
+   "url": "https://en.wikipedia.org/wiki/RD-253",
+   "read": "2026-12-25"
+  },
+  "wiki-rd-0110": {
+   "title": "RD-0110",
+   "publisher": "Wikipedia (encyclopedia)",
+   "url": "https://en.wikipedia.org/wiki/RD-0110",
+   "read": "2026-12-25"
   }
  },
  "entries": [
@@ -3612,10 +3624,10 @@
        "high": 5150000
       },
       "thrust_peak_sl_n": {
-        "value": 5150000,
-        "basis": "published",
-        "source": "wiki-lvm3",
-        "note": "Development paper of ISRO (IAC-16,C4,2,2): over 6,000 kN, in vacuum or for another mixture; not stated."
+       "value": 5150000,
+       "basis": "published",
+       "source": "wiki-lvm3",
+       "note": "Development paper of ISRO (IAC-16,C4,2,2): over 6,000 kN, in vacuum or for another mixture; not stated."
       },
       "thrust_vac_n": {
        "value": 4311000,
@@ -8095,7 +8107,8 @@
    "confirmed": "2026-12",
    "sources": [
     "wiki-soyuz-5",
-    "wiki-2026-in-spaceflight"
+    "wiki-2026-in-spaceflight",
+    "wiki-rd-170"
    ],
    "figures": {
     "height_m": {
@@ -8111,7 +8124,8 @@
     "liftoff_mass_kg": {
      "value": 530000,
      "basis": "published",
-     "source": "wiki-soyuz-5"
+     "source": "wiki-soyuz-5",
+     "note": "Does not agree with the stages: they and the payload add up to 474 t. One of the published figures must be wrong."
     },
     "liftoff_thrust_n": {
      "value": 7257000,
@@ -8150,38 +8164,113 @@
    "facts": {
     "propellants": "liquid oxygen and kerosene"
    },
-   "more": [
-    {
-     "label": "First stage: propellant",
-     "value": 363000,
-     "unit": "kg",
-     "basis": "published",
-     "source": "wiki-soyuz-5"
-    },
-    {
-     "label": "First stage: empty mass",
-     "value": 27700,
-     "unit": "kg",
-     "basis": "published",
-     "source": "wiki-soyuz-5"
-    },
-    {
-     "label": "Second stage: propellant",
-     "value": 59000,
-     "unit": "kg",
-     "basis": "published",
-     "source": "wiki-soyuz-5"
-    },
-    {
-     "label": "Second stage: empty mass",
-     "value": 5900,
-     "unit": "kg",
-     "basis": "published",
-     "source": "wiki-soyuz-5"
-    }
-   ],
    "links": [
     "rd-171mv"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "rd-171mv",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 363000,
+       "basis": "published",
+       "source": "wiki-soyuz-5"
+      },
+      "dry_mass_kg": {
+       "value": 27700,
+       "basis": "published",
+       "source": "wiki-soyuz-5"
+      },
+      "thrust_sl_n": {
+       "value": 7257000,
+       "basis": "published",
+       "source": "wiki-soyuz-5"
+      },
+      "thrust_vac_n": {
+       "value": 7900000,
+       "basis": "estimate",
+       "source": "wiki-rd-170",
+       "note": "Figure of the RD-170, from which the engine comes."
+      },
+      "isp_sl_s": {
+       "value": 309,
+       "basis": "published",
+       "source": "wiki-soyuz-5"
+      },
+      "isp_vac_s": {
+       "value": 337,
+       "basis": "estimate",
+       "source": "wiki-rd-170",
+       "note": "Figure of the RD-170, from which the engine comes."
+      },
+      "burn_s": {
+       "value": 179,
+       "basis": "published",
+       "source": "wiki-soyuz-5"
+      },
+      "diameter_m": {
+       "value": 4.1,
+       "basis": "published",
+       "source": "wiki-soyuz-5"
+      },
+      "length_m": {
+       "value": 37.14,
+       "basis": "published",
+       "source": "wiki-soyuz-5"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 59000,
+       "basis": "published",
+       "source": "wiki-soyuz-5"
+      },
+      "dry_mass_kg": {
+       "value": 5900,
+       "basis": "published",
+       "source": "wiki-soyuz-5"
+      },
+      "thrust_vac_n": {
+       "value": 588600,
+       "basis": "published",
+       "source": "wiki-soyuz-5",
+       "note": "RD-0124MS: twice the thrust of the RD-0124 on Soyuz-2.1b."
+      },
+      "isp_vac_s": {
+       "value": 359,
+       "basis": "published",
+       "source": "wiki-soyuz-5"
+      },
+      "burn_s": {
+       "value": 393,
+       "basis": "published",
+       "source": "wiki-soyuz-5",
+       "note": "At this thrust the propellant lasts 353 s; the engine must run at less than full thrust for part of the time."
+      },
+      "diameter_m": {
+       "value": 4.1,
+       "basis": "published",
+       "source": "wiki-soyuz-5"
+      },
+      "length_m": {
+       "value": 7.77,
+       "basis": "published",
+       "source": "wiki-soyuz-5"
+      }
+     }
+    }
    ]
   },
   {
@@ -8199,7 +8288,8 @@
    "confirmed": "2026-12",
    "sources": [
     "wiki-proton-m",
-    "wiki-2026-in-spaceflight"
+    "wiki-2026-in-spaceflight",
+    "wiki-rd-253"
    ],
    "figures": {
     "height_m": {
@@ -8255,10 +8345,161 @@
     }
    },
    "facts": {
-    "propellants": "nitrogen tetroxide and UDMH"
+    "propellants": "nitrogen tetroxide and UDMH",
+    "upper_stage_option": "Briz-M: 19,800 kg of propellant, 2,370 kg empty, 19.62 kN, 326 s; it carries satellites on from low orbit and is not among the stages, because flights to low orbit go without it"
    },
    "links": [
     "angara-a5"
+   ],
+   "stages": [
+    {
+     "name": "First stage (8S810K)",
+     "role": "core",
+     "count": 1,
+     "engines": 6,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 428300,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "dry_mass_kg": {
+       "value": 30600,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "thrust_sl_n": {
+       "value": 10026000,
+       "basis": "published",
+       "source": "wiki-rd-253",
+       "note": "Six engines of 1,671 kN. The page of the rocket gives 10,532 kN and does not say where."
+      },
+      "thrust_vac_n": {
+       "value": 10992000,
+       "basis": "published",
+       "source": "wiki-rd-253",
+       "note": "Six engines of 1,832 kN."
+      },
+      "isp_sl_s": {
+       "value": 288,
+       "basis": "published",
+       "source": "wiki-rd-253",
+       "note": "The page of the rocket gives 285 s."
+      },
+      "isp_vac_s": {
+       "value": 315.8,
+       "basis": "published",
+       "source": "wiki-rd-253"
+      },
+      "burn_s": {
+       "value": 108,
+       "basis": "published",
+       "source": "wiki-proton-m",
+       "note": "The propellant lasts about 121 s at full thrust; the two published figures do not agree."
+      },
+      "diameter_m": {
+       "value": 7.4,
+       "basis": "published",
+       "source": "wiki-proton-m",
+       "note": "Across the six fuel tanks; the core is 4.1 m wide."
+      },
+      "length_m": {
+       "value": 21.18,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      }
+     }
+    },
+    {
+     "name": "Second stage (8S811K)",
+     "role": "stage",
+     "count": 1,
+     "engines": 4,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 157300,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "dry_mass_kg": {
+       "value": 11000,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "thrust_vac_n": {
+       "value": 2399000,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "isp_vac_s": {
+       "value": 327,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "burn_s": {
+       "value": 206,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "diameter_m": {
+       "value": 4.1,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "length_m": {
+       "value": 17.05,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      }
+     }
+    },
+    {
+     "name": "Third stage (8S812)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 46562,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "dry_mass_kg": {
+       "value": 3500,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "thrust_vac_n": {
+       "value": 613800,
+       "basis": "published",
+       "source": "wiki-proton-m",
+       "note": "Main engine and four small steering chambers."
+      },
+      "isp_vac_s": {
+       "value": 325,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "burn_s": {
+       "value": 238,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "diameter_m": {
+       "value": 4.1,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      },
+      "length_m": {
+       "value": 4.11,
+       "basis": "published",
+       "source": "wiki-proton-m"
+      }
+     }
+    }
    ]
   },
   {
@@ -8877,7 +9118,9 @@
    "confirmed": "2026-12",
    "sources": [
     "wiki-soyuz-2",
-    "wiki-2026-in-spaceflight"
+    "wiki-2026-in-spaceflight",
+    "soyuz-csg-users-manual",
+    "wiki-rd-0110"
    ],
    "figures": {
     "height_m": {
@@ -8886,10 +9129,10 @@
      "source": "wiki-soyuz-2"
     },
     "diameter_m": {
-     "value": 10.3,
+     "value": 2.95,
      "basis": "published",
      "source": "wiki-soyuz-2",
-     "note": "Across the boosters."
+     "note": "Core; 10.3 m across the boosters."
     },
     "liftoff_mass_kg": {
      "value": 312000,
@@ -8922,15 +9165,201 @@
      "basis": "published",
      "source": "wiki-2026-in-spaceflight",
      "as_of": "2026-12-24"
+    },
+    "fairing_diameter_m": {
+     "value": 4.11,
+     "basis": "published",
+     "source": "soyuz-csg-users-manual",
+     "note": "The ST fairing of the version 2.1b. Crews fly under a smaller one with an escape tower."
+    },
+    "fairing_length_m": {
+     "value": 11.433,
+     "basis": "published",
+     "source": "soyuz-csg-users-manual",
+     "note": "The ST fairing of the version 2.1b. Crews fly under a smaller one with an escape tower."
+    },
+    "fairing_mass_kg": {
+     "value": 1700,
+     "basis": "published",
+     "source": "soyuz-csg-users-manual",
+     "note": "The ST fairing of the version 2.1b. Crews fly under a smaller one with an escape tower."
+    },
+    "liftoff_thrust_n": {
+     "value": 4146500,
+     "basis": "estimate",
+     "source": "soyuz-csg-users-manual",
+     "note": "Four boosters at 838.5 kN and the core at 792.5 kN, at sea level."
     }
    },
    "facts": {
-    "propellants": "liquid oxygen and kerosene"
+    "propellants": "liquid oxygen and kerosene",
+    "third_stage_engine": "RD-0110: one pump feeds four main and four small steering chambers"
    },
    "links": [
     "soyuz-2-1b",
     "rd-107a",
     "rd-108a"
+   ],
+   "stages": [
+    {
+     "name": "Boosters",
+     "role": "booster",
+     "count": 4,
+     "engine": "rd-107a",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 39160,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual",
+       "note": "27,900 kg of oxygen and 11,260 kg of kerosene."
+      },
+      "dry_mass_kg": {
+       "value": 3784,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "thrust_sl_n": {
+       "value": 838500,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "thrust_vac_n": {
+       "value": 1021300,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "isp_sl_s": {
+       "value": 262,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "isp_vac_s": {
+       "value": 319,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "burn_s": {
+       "value": 118,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "diameter_m": {
+       "value": 2.68,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "length_m": {
+       "value": 19.6,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      }
+     }
+    },
+    {
+     "name": "Core stage",
+     "role": "core",
+     "count": 1,
+     "engine": "rd-108a",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 90100,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual",
+       "note": "63,800 kg of oxygen and 26,300 kg of kerosene."
+      },
+      "dry_mass_kg": {
+       "value": 6545,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "thrust_sl_n": {
+       "value": 792500,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "thrust_vac_n": {
+       "value": 990200,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "isp_sl_s": {
+       "value": 255,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "isp_vac_s": {
+       "value": 319,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "burn_s": {
+       "value": 286,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "diameter_m": {
+       "value": 2.95,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      },
+      "length_m": {
+       "value": 27.1,
+       "basis": "published",
+       "source": "soyuz-csg-users-manual"
+      }
+     }
+    },
+    {
+     "name": "Third stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "value": 25400,
+       "basis": "published",
+       "source": "wiki-soyuz-2",
+       "note": "17,800 kg of oxygen and 7,600 kg of kerosene. The page gives one figure for versions 2.1a and 2.1b."
+      },
+      "dry_mass_kg": {
+       "value": 2355,
+       "basis": "published",
+       "source": "wiki-soyuz-2",
+       "note": "The page gives one figure for versions 2.1a and 2.1b, although the engines differ."
+      },
+      "thrust_vac_n": {
+       "value": 298030,
+       "basis": "published",
+       "source": "wiki-soyuz-2",
+       "note": "RD-0110 with its four small steering chambers."
+      },
+      "isp_vac_s": {
+       "value": 325,
+       "basis": "published",
+       "source": "wiki-soyuz-2"
+      },
+      "burn_s": {
+       "value": 250,
+       "basis": "published",
+       "source": "wiki-soyuz-2"
+      },
+      "diameter_m": {
+       "value": 2.66,
+       "basis": "published",
+       "source": "wiki-soyuz-2"
+      },
+      "length_m": {
+       "value": 6.7,
+       "basis": "published",
+       "source": "wiki-soyuz-2"
+      }
+     }
+    }
    ]
   },
   {

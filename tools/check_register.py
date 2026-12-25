@@ -71,6 +71,24 @@ def figure(where: str, name: str, f: Any, sources: set[str], allowed: tuple[str,
         out.append(f"{where}: {name} is an estimate without a note on how it was made")
 
 
+def agree(e: dict[str, Any]) -> list[str]:
+    """Do the figures of a rocket agree with each other? The calculation of a flight takes both the whole and the stages."""
+    def v(figures: dict[str, Any], name: str) -> float:
+        return (figures.get(name) or {}).get("value") or 0.0
+
+    out, stages, all_ = [], e.get("stages") or [], e.get("figures", {})
+    wide = [v(s["figures"], "diameter_m") for s in stages if s["role"] != "booster"]
+    if wide and min(wide) and v(all_, "diameter_m") > 1.05 * max([*wide, v(all_, "fairing_diameter_m")]):
+        out.append("diameter_m is wider than every stage and the fairing; the width across the boosters belongs in the note")
+    masses = [(v(s["figures"], "propellant_kg"), v(s["figures"], "dry_mass_kg"), s["count"]) for s in stages]
+    whole = all_.get("liftoff_mass_kg") or {}
+    if masses and whole.get("value") and all(a and b for a, b, _ in masses):
+        total = sum(n * (a + b) for a, b, n in masses) + v(all_, "payload_leo_kg") + v(all_, "fairing_mass_kg")
+        if abs(total / whole["value"] - 1) > 0.05 and not whole.get("note"):
+            out.append(f"the stages add up to {total:,.0f} kg, liftoff_mass_kg says {whole['value']:,.0f}; correct it or say so in its note")
+    return out
+
+
 def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
     out: list[str] = []
     data = {f: json.loads(f.read_text()) for f in files}
@@ -131,6 +149,7 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
                     for n in ("propellant_kg", "dry_mass_kg", "thrust_vac_n", "isp_vac_s"):
                         if n not in s.get("figures", {}):
                             out.append(f"{sw}: {n} is missing (say not_published if it is)")
+            out.extend(f"{w}: {x}" for x in agree(e))
         for s in e.get("parts", []):
             sw = f"{w}/{s.get('name')}"
             if not s.get("name") or s.get("look") not in LOOKS or s.get("shell", "") not in SHELLS or "dry_mass_kg" not in s.get("figures", {}):

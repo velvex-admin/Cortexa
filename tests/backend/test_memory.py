@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import io
+import re
+import struct
 
 import numpy as np
+import pytest
 from PIL import Image
 
-from cortexa.data import catalogue, tiling
+from cortexa.core.errors import Unavailable
+from cortexa.data import catalogue, downloads, tiling
 from cortexa.data.heights import MOST_PIECES, Heights
 from cortexa.data.remote import Answer
 from cortexa.data.tilecache import TileCache
@@ -79,3 +83,32 @@ def test_maps_along_a_way_are_fetched_beforehand_and_a_new_way_replaces_the_old(
     a._pool.shutdown(wait=True)
     assert sum(b == "earth" for b, _ in got) <= 4  # only what was already under way
     assert {p for b, p in got if b == "mars"} == {("h", 3, 1, 1), ("c", 4, 1, 1)}  # one failure does not stop the rest
+
+
+def test_earths_heights_arrive_in_pieces_and_an_interruption_loses_none(tmp_path, monkeypatch):
+    """The server's answer to one request for all rows takes minutes; hundred rows at a time show progress and can be taken up again."""
+    entry = catalogue.entry("earth-etopo-greenland")
+    s = entry["source"]
+    asked, broken = [], {4}
+
+    def fetch(url, target, **_):
+        a, step, b = (int(x) for x in re.search(r"z\[(\d+):(\d+):(\d+)\]", url).groups())
+        rows = np.arange(a, b + 1, step)
+        asked.append(len(rows))
+        if len(asked) in broken:
+            raise Unavailable("The line was cut.")
+        grid = np.repeat(rows[:, None], s["cols"], axis=1).astype(">f4")
+        target.write_bytes(b"Dataset {}\nData:\n" + struct.pack(">II", grid.size, grid.size) + grid.tobytes())
+
+    monkeypatch.setattr(downloads, "fetch", fetch)
+    heights = Heights(tmp_path, TileCache(tmp_path / "maps.db", 10**8), Counting())
+    heights.folder.mkdir(exist_ok=True)
+    with pytest.raises(Unavailable):
+        heights.install(entry)
+    assert not heights.local_path(entry).exists()
+    shares = []
+    heights.install(entry, shares.append)
+    grid = np.load(heights.local_path(entry))
+    assert len(asked) == 9 and max(asked) == 100  # eight pieces, one of them twice
+    assert grid.shape == (s["rows"], s["cols"]) and grid[0, 0] == 10438 and grid[-1, 0] == 8940  # north first
+    assert shares[-1] == 1 and shares == sorted(shares) and not list(heights.folder.glob("*.raw*"))

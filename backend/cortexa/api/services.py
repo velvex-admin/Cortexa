@@ -398,8 +398,7 @@ class Setup:
             report(sum(shares.values()) / len(shares), (moving or waiting or [""])[-1])
 
         def one(e: dict[str, Any]) -> None:
-            slow = e.get("source", {}).get("type") == "opendap"
-            going[e["id"]] = "Waiting for NOAA to prepare Earth's heights. This can take minutes." if slow else e["title"]
+            going[e["id"]] = e["title"]
             tell()
 
             def step(f: float) -> None:

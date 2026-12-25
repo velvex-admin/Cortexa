@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import io
 import math
+import re
 import struct
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -34,6 +35,7 @@ N = 65
 GRID = N + 2
 ICE_ZOOM = 11  # from this level on the web source shows the surface of the ice
 MOST_PIECES = 64  # of a source, for one tile
+ROWS = 100  # asked for at once from NOAA's server
 STRIP = 8  # tiles fetched together from a row-by-row archive file: same requests, eight times the ground
 
 
@@ -102,17 +104,12 @@ class Heights:
         if out.exists():
             return
         s = entry["source"]
-        raw = out.with_suffix(".raw")
-        sha = downloads.fetch(s["url"], raw, progress=progress, expected=entry.get("sha256"),
-                              patience=600 if s["type"] == "opendap" else 60)
-        data = raw.read_bytes()
         if s["type"] == "opendap":
-            body = data[data.index(b"\nData:\n") + 7:]
-            count = struct.unpack_from(">I", body)[0]
-            if count != s["rows"] * s["cols"]:
-                raise Unavailable("The terrain file arrived incomplete.")
-            grid = np.frombuffer(body, ">f4", count, 8).reshape(s["rows"], s["cols"])[::-1]  # south first in the file
-        elif s["type"] == "polar":
+            return self._in_pieces(entry, out, progress)
+        raw = out.with_suffix(".raw")
+        sha = downloads.fetch(s["url"], raw, progress=progress, expected=entry.get("sha256"), patience=60)
+        data = raw.read_bytes()
+        if s["type"] == "polar":
             grid = np.frombuffer(data, s["dtype"]).reshape(s["size"], s["size"])  # kept in the steps of the file
         else:
             grid = np.frombuffer(data, s["dtype"]).reshape(s["rows"], s["cols"]) * s["scale"]
@@ -121,6 +118,31 @@ class Heights:
         raw.unlink()
         catalogue.note_installed(self.folder.parent, entry["id"], file=f"terrain/{out.name}", sha256=sha,
                                  bytes=out.stat().st_size)
+
+    def _in_pieces(self, entry: dict[str, Any], out: Path, progress: downloads.Progress) -> None:
+        """NOAA's server reads the rows from its own large file before it sends anything, which takes minutes for all of them at once. A
+        hundred rows take seconds; what has arrived stays when the rest is interrupted."""
+        s, parts = entry["source"], []
+        first, step, last = (int(x) for x in re.search(r"\?z\[(\d+):(\d+):(\d+)\]", s["url"]).groups())  # type: ignore[union-attr]
+        starts = range(0, s["rows"], ROWS)
+        for i, row in enumerate(starts):
+            rows = min(ROWS, s["rows"] - row)
+            begin = first + row * step
+            url = re.sub(r"\?z\[\d+:\d+:\d+\]", f"?z[{begin}:{step}:{min(begin + rows * step - 1, last)}]", s["url"])
+            raw = out.with_suffix(f".raw{i}")
+            if not raw.exists():
+                downloads.fetch(url, raw, progress=lambda f, i=i: progress((i + f) / len(starts)), patience=300)
+            data = raw.read_bytes()
+            mark = data.find(b"\nData:\n")
+            if mark < 0 or len(data) < mark + 15 + 4 * rows * s["cols"] or struct.unpack_from(">I", data, mark + 7)[0] != rows * s["cols"]:
+                raw.unlink()
+                raise Unavailable("The terrain file arrived incomplete.")
+            parts.append(np.frombuffer(data, ">f4", rows * s["cols"], mark + 15).reshape(rows, s["cols"]))
+            progress((i + 1) / len(starts))
+        write_whole(out, lambda f: np.save(f, np.concatenate(parts)[::-1].astype("<f4")))  # south first in the file
+        for i in range(len(starts)):
+            out.with_suffix(f".raw{i}").unlink(missing_ok=True)
+        catalogue.note_installed(self.folder.parent, entry["id"], file=f"terrain/{out.name}", sha256=downloads.sha256(out), bytes=out.stat().st_size)
 
     def forget(self) -> None:
         """Look at the files afresh: one of them was set aside or replaced."""
