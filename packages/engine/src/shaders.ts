@@ -858,7 +858,10 @@ void main(){
     float beads = 1.0 + 1.3 * (1.0 - uThin) * pow(0.5 + 0.5 * cos(y * uSize.y / uSize.x * 2.6), 4.0) * ramp(0.4, 0.05, y) * core;
     sum += (outer * body * 0.9 + inner * core * 3.2 * beads * ramp(1.0, 0.15, y)) * fade * thick;
   }
-  gl_FragColor = vec4(sum * uShow * mix(6.0 * uStuff.x, 0.9 * uStuff.y, uThin), 1.0);
+  vec3 light = sum * uShow * mix(6.0 * uStuff.x, 0.9 * uStuff.y, uThin);
+  // a bright flame with soot in it also hides what lies behind it; one of hydrogen, or one that has spread out, hardly does
+  float hides = (1.0 - exp(-0.55 * dot(light, vec3(0.4, 0.4, 0.2)))) * mix(0.85, 0.25, uThin);
+  gl_FragColor = vec4(light, hides);
 }
 `;
 

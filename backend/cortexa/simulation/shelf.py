@@ -34,7 +34,8 @@ def shelf() -> dict[str, Any]:
             problem = x.message
         f = e.get("figures", {})
         rockets.append({**r.brief(e), "problem": problem, "basis": basis, "height_m": _of(f, "height_m"), "diameter_m": _of(f, "diameter_m"), "payload_leo_kg": _of(f, "payload_leo_kg"),
-                        "stages": [{"name": s["name"], "role": s["role"], "engines": s.get("engines") or 1} for s in e.get("stages", [])],
+                        "back": [{"stage": x["stage"], "to": [t for t in x["to"] if t == "pad" or e["stages"][x["stage"]].get("count", 1) == 1], "by": x["by"], "note": x["note"], "basis": x["basis"]} for x in e.get("return") or []],
+                        "stages": [{"name": s["name"], "solid": s["propellants"] == "solid", "role": s["role"], "engines": s.get("engines") or 1} for s in e.get("stages", [])],
                         "pads": [f"{p['place']}/{p['pad']}" for p in pads if e["id"] in p["rockets"]]})
     craft = [{**r.brief(e), "kind": e["kind"], "crew": _of(e.get("figures", {}), "crew"), "parts": parts(e), "profile": _usual(e.get("way") or {}), "rocket": (e.get("way") or {}).get("rocket")} for e in r.entries.values() if e["kind"] in ("ship", "lander") and e.get("status") != "cancelled"]
     places = [{"id": e["id"], "name": e["name"], "type": e["type"], "body": e["body"], "lat": e["lat"], "lon": e["lon"], "status": e.get("status")}

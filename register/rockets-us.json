@@ -34,7 +34,7 @@
    "title": "SpaceX Super Heavy",
    "publisher": "Wikipedia",
    "url": "https://en.wikipedia.org/wiki/SpaceX_Super_Heavy",
-   "read": "2026-12-24"
+   "read": "2026-12-25"
   },
   "w-starship-flight-16": {
    "title": "Starship flight 16",
@@ -472,6 +472,18 @@
    "title": "Eclipse (rocket)",
    "publisher": "Wikipedia (encyclopedia)",
    "url": "https://en.wikipedia.org/wiki/Eclipse_(rocket)",
+   "read": "2026-12-25"
+  },
+  "dlr-sada-2017": {
+   "title": "Aerothermal Analysis of Re-usable First Stage during Rocket Retro-propulsion (thesis, table 1.1)",
+   "publisher": "German Aerospace Center (DLR)",
+   "url": "https://elib.dlr.de/119265/1/SADA_ITLR.pdf",
+   "read": "2026-12-25"
+  },
+  "nasa-crs-30-timeline": {
+   "title": "NASA’s SpaceX CRS-30: Launch Coverage Underway (timeline)",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/blogs/commercialresupply/2024/03/21/nasas-spacex-crs-30-launch-coverage-underway/",
    "read": "2026-12-25"
   }
  },
@@ -973,6 +985,22 @@
     "crew-dragon",
     "cargo-dragon",
     "cygnus-xl"
+   ],
+   "return": [
+    {
+     "stage": 0,
+     "to": [
+      "pad",
+      "sea"
+     ],
+     "back": 3,
+     "brake": 3,
+     "land": 1,
+     "by": "legs",
+     "source": "dlr-sada-2017",
+     "basis": "estimate",
+     "note": "Three of nine engines burn for the push back and the braking burn, one for the landing, as the German Aerospace Center describes it."
+    }
    ]
   },
   {
@@ -1254,6 +1282,35 @@
    "links": [
     "merlin-1d",
     "merlin-1d-vacuum"
+   ],
+   "return": [
+    {
+     "stage": 0,
+     "to": [
+      "pad",
+      "sea"
+     ],
+     "back": 3,
+     "brake": 3,
+     "land": 1,
+     "by": "legs",
+     "source": "dlr-sada-2017",
+     "basis": "estimate",
+     "note": "As on Falcon 9, whose first stage the boosters are."
+    },
+    {
+     "stage": 1,
+     "to": [
+      "sea"
+     ],
+     "back": 3,
+     "brake": 3,
+     "land": 1,
+     "by": "legs",
+     "source": "dlr-sada-2017",
+     "basis": "estimate",
+     "note": "As on Falcon 9."
+    }
    ]
   },
   {
@@ -1498,6 +1555,22 @@
     "raptor-3-vacuum",
     "starship-hls",
     "starship-development"
+   ],
+   "return": [
+    {
+     "stage": 0,
+     "to": [
+      "pad"
+     ],
+     "back": 13,
+     "brake": 0,
+     "land": 5,
+     "first": 13,
+     "by": "tower",
+     "source": "w-super-heavy",
+     "basis": "published",
+     "note": "The push back begins with 33 engines and goes on with 13; the landing begins with 13, goes on with 5 and ends with 3. Cortexa uses 13 for the push back, and 13 and then 5 for the landing. There is no braking burn."
+    }
    ]
   },
   {
@@ -1721,6 +1794,21 @@
     "blue-moon-mk1",
     "blue-moon-mk2",
     "blue-moon-development"
+   ],
+   "return": [
+    {
+     "stage": 0,
+     "to": [
+      "sea"
+     ],
+     "back": 3,
+     "brake": 3,
+     "land": 1,
+     "by": "legs",
+     "source": "w-new-glenn",
+     "basis": "estimate",
+     "note": "How many engines burn on the way back is not published; the numbers are chosen by Cortexa."
+    }
    ]
   },
   {

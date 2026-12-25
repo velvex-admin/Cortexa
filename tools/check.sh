@@ -18,6 +18,7 @@ run registry    py tests/backend/test_registry.py tests/backend/test_storage.py 
 run jobs        py tests/backend/test_jobs.py
 run flight      py tests/backend/test_flight.py
 run swift       py tests/backend/test_swift.py
+run return      py tests/backend/test_recover.py
 run flights     py tests/backend/test_flights.py
 run export      py tests/backend/test_export.py
 run reference   py tests/backend/test_flight_reference.py
@@ -43,6 +44,7 @@ run ground      py tests/backend/test_fine_ground.py
 run proving     py tests/backend/test_proving.py tests/backend/test_proving_reference.py
 run industry    py tests/backend/test_industry.py tests/backend/test_shapes.py
 bad=0
+for f in tests/backend/test_*.py; do grep -q "^run .*$f" tools/check.sh || { bad=1; echo "FAILED  $f belongs to no group of tools/check.sh"; }; done
 for i in "${!names[@]}"; do
   if wait "${pids[$i]}" && grep -q ' skipped' "$out/${names[$i]}"; then
     bad=1; printf 'SKIPPED %-10s %s\n' "${names[$i]}" "set CORTEXA_TEST_DATA to a folder that holds datasets/; without it this proves nothing"

@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 25 December 2026. Version 2.9.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) on 25 December. The owner has installed 2.8.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
+Updated 25 December 2026. Version 2.10.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) and 2.10.0 (first stages that come back and land) on 25 December. The owner has installed 2.8.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
 
 ## In one paragraph
 
@@ -18,15 +18,16 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | 5 Programmes | Built (D-87). 16 real programmes with 204 steps, 100 of them done before the freeze. 41 steps are flown (60 flights, 59 with a prepared plan), 57 are work on the ground that the owner takes as done. A step before its turn is always refused, with the reason. Programmes of the owner's own go through the reviews NASA prescribes, and an invention that was used reaches readiness 9. The direction of a launch and the usual December weather are judged where rules are published |
 | 6 Proving ground, second part | Built (D-88). Beside the suit, five more kinds of invention: rover, habitat, power station, oxygen plant and relay satellite. Each is calculated, tested and reviewed on the same ladder, and compared with real ones where these are published |
 | 7 Operating day by day | Built (D-89), under Operate: a base or a machine through up to 1,500 days on Mars or the Moon, with seasons, dust, nights, stores, deliveries, walks, drives and contact with real ground stations; named faults; a search for the cause in the measured values. A base runs through a full Martian year and one on the Moon through 365 days with closed books |
-| 8 Evidence book | Built (D-90), under Evidence: all 100 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
+| 8 Evidence book | Built (D-90), under Evidence: all 109 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
 | Open parts (asked for by the owner, D-92, D-93) | Built, under Industry, "Open parts": 41 rockets, 19 landers, 8 ships and 7 suits whose figures are partly not published can be completed with recommendations, compared with the published facts, tested in full, saved and used in flights, programmes and the proving ground. The page says how often a false part goes unnoticed, measured on real ones whose parts are known |
 | Quality for a stronger computer (asked for by the owner, D-94) | Built. The picture level "Full" and an automatic choice; searches and flights side by side; the finest measured ground of 35 places on the Moon, 10 on Mars and both lunar poles, read piece by piece or fetched whole; the light of the day taken out of the photographs. Settings, "This computer", says what is held back. Never seen on a real graphics card |
 | Speed and films (D-95, D-96) | Built. The longest sums of a flight also in C, three to eight times faster; a flight can be drawn picture by picture as a film |
+| First stages that come back (asked for by the owner, D-97) | Built. In the form of a flight, under the rocket: the stage lands near its pad, on a ship, or down-range. Calculated from separation to the ground, drawn, watched and filmed. In the register: Falcon 9, Falcon Heavy, Starship, New Glenn, Zhuque-3, Long March 10A and 10B; also rockets of the owner's own |
 | 9 Software that researches by itself | First part built (D-91), under Proving, "Search": from a saved version Cortexa changes sizes and parts, calculates every design through the tests, and proposes the best one that holds in 95 of 100 combinations of what is uncertain. It also shows where an improvement would pay. A proposal passes the same gates as the owner's own design. Not built: an assistant that proposes concepts; it would need a service outside the computer and a decision of the owner |
 
 ## What was compared with outside data
 
-All 100 cases stand in the program under Evidence. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
+All 109 cases stand in the program under Evidence. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
 
 | What | Compared with | Remaining difference |
 |---|---|---|
@@ -83,6 +84,9 @@ Three published problems with a known best answer are found by the search within
 | Perseverance | Greatest load; height of the parachute; fuel | 10.7 g; 10.0 km; 298 kg | 10.7 g; 8.9 km; 283 kg |
 | Starshine 1, 2, 3 | Days until the air brought them down | 258; 131; 478 | 173; 107; 454 |
 | Apollo 11; Mars 2028 | Speed to leave the Earth for the Moon; energy to leave for Mars | 3,159 m/s; 9.3 km²/s² | 3,167 m/s; 9.1 km²/s² |
+| Falcon 9, first stage of CRS-30 | Braking burn; landing burn; on the ground | T+380 s; 446 s; 470 s | T+369 s; 445 s; 465 s |
+| Falcon 9, first stage of CRS-22 (ship) | On the ship | T+461 s | T+469 s |
+| Falcon 9, landing on a ship | Payload to low orbit against that without a landing | 81 % | 85 % |
 
 ## Known limits, stated plainly
 
@@ -94,7 +98,7 @@ Three published problems with a known best answer are found by the search within
 - **Work on the ground is not calculated.** Assembly, qualification and certification are taken as done by the owner. Every later step shows that it rests on them.
 - **Plans of the real flights rest partly on assumptions,** which are listed beside each. For the Mars Telecommunications Orbiter too little is published for a plan.
 - **A tanker campaign is calculated once** and counted as often as it would be flown.
-- **Boosters that come back** are not calculated: a rocket is flown to its end without recovery.
+- **First stages that come back** fall without wind and without the lift of body and fins. To high orbits the payload that a return costs is calculated too small (Falcon 9: 21 % against 34 %). Starship's booster needs too much propellant for its last burn. Whether legs, net or tower hold is not calculated. Halves of the fairing are not recovered.
 - **The last part of a docking** is not calculated; the way ends between a few metres and some hundred metres beside the other craft, at rest against it.
 - **The orbit of the real plan at the Moon** (nearly rectilinear, up to 70,000 km from the Moon) cannot be calculated yet. Artemis IV uses a low orbit instead. Artemis V uses one of 100 by 8,000 km, and the return of its crew to the Earth is not calculated: from that orbit it needs more than Orion has left. The step says so.
 - **Lifetimes of low orbits** are right to about a third, and only for the activity of the Sun of autumn 2026.
@@ -120,7 +124,7 @@ Three published problems with a known best answer are found by the search within
 
 ## Next
 
-1. The owner's impression of 2.9.0 on the Chromebook: is the resting picture sharp, how long does the flight to the station take, how long a film.
+1. The owner's impression of 2.10.0 on the Chromebook: is the resting picture sharp, how long does the flight to the station take, how long a film.
 2. What is open in the register (Stage 2): the owner of two Chinese spacecraft, events of 25 to 31 December 2026, and gaps of spacecraft that orbit or drive.
 3. For a strong computer, each a part of its own with its own published cases, only when the owner asks for it: flowing gas in and behind a nozzle, single grains of soil under a wheel or a foot, particle radiation through walls and suits, wrinkling fabric.
 4. Whether an assistant shall propose concepts (Stage 9, second part): a decision of the owner, because it would need a service outside the computer.

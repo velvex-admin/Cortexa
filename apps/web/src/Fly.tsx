@@ -221,6 +221,22 @@ function Steps({ steps, onChange, shelf, names, others }: { steps: PlanStep[]; o
 
 const NONE: Launch = {};
 
+const LANDS: Record<string, [string, string]> = {
+  pad: ["Lands back at the launch site", "It turns round, burns back and lands on land near its pad. This costs the most payload."],
+  sea: ["Lands on a ship at sea", "It flies on and lands on a ship that waits where it comes down. This costs less payload."],
+  far: ["Lands on land down-range", "It flies on and lands where it comes down."],
+};
+/** How a stage usually comes back: to the pad while the load is light, else to a ship. `far`: beyond low orbits, where a return to the pad takes too much. */
+const usualWay = (r: Shelf["rockets"][number] | undefined, load: number, far: boolean): Record<string, string> => {
+  const out: Record<string, string> = {};
+  if (far && load > 0.25 * (r?.payload_leo_kg ?? Infinity)) return out;
+  for (const b of r?.back ?? []) {
+    if (r!.id === "falcon-heavy" && b.stage === 1) continue; // its middle stage has been given up since 2019
+    out[b.stage] = b.to.includes("pad") && (b.to.length === 1 || (!far && load <= 0.62 * (r!.payload_leo_kg ?? 0))) ? "pad" : (b.to.find((x) => x !== "pad") ?? b.to[0]!);
+  }
+  return out;
+};
+
 /** From a flight back to the step of the programme for which it was made. */
 export function toProgramme(mission: string): void {
   const [a, b, c] = mission.split("#")[0]!.split("/");
@@ -279,6 +295,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const [fault, setFault] = useState<number | null>(old?.rocket?.fault?.stage ?? null);
   const [share, setShare] = useState((old?.rocket?.fault?.share ?? 0.5) * 100);
   const [busy, setBusy] = useState(false);
+  const [homing, setHoming] = useState<Record<string, string> | null>(old?.rocket ? (old.rocket.back ?? {}) : null); // null: as usual for this rocket and this load
 
   const kind = shelf.profiles.find((p) => p.id === profile)!;
   const from = fleet.find((c) => c.id === resume);
@@ -321,11 +338,19 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const pick = (v: string): void => {
     setShip(v);
     setFault(null);
+    setHoming(null);
     if (!v.startsWith("version:") && !pad?.site && pad?.latitude === undefined) setPad(home(v.split(":")[1]));
   };
   const gaps = resume ? [] : parts.filter((p) => lacks(p).length);
   const say = [...(profile === "own" ? [] : (draft?.say ?? [])), ...(kind.needs.includes("site") && !site && !touched ? ["Choose the landing place."] : [])];
   const load = parts.length ? parts.reduce((s, p) => s + (p.dry_kg ?? designs.find((d) => d.latest?.id === p.version)?.latest?.properties.facts.mass_kg ?? 0) + (p.propellant_kg ?? 0), 0) : weight * 1000;
+  const back = fault !== null || world !== "earth" || resume ? {} : (homing ?? usualWay(rocket, load, !(["orbit", "station"].includes(profile) && (orbit.height_km ?? 400) <= 2000)));
+  const mayLand: { stage: number; to: ("pad" | "sea" | "far")[]; by: string; note: string; name: string }[] = rocket
+    ? rocket.back.map((b) => ({ ...b, name: rocket.stages[b.stage]!.name }))
+    : (own?.latest?.properties.facts.stages ?? []).slice(0, -1).flatMap((s, i) => (!s.engine || (s.each ?? 1) > 2 ? [] : [{
+      stage: i, to: (s.each ?? 1) > 1 ? ["pad"] : ["pad", "sea"], by: "legs", name: s.name ?? `Stage ${i + 1}`,
+      note: "A third of its engines push back and brake, and as few as can stop it land it. That they can be lit again in flight, and the mass of legs and fins, are taken for granted.",
+    }]));
   const ready = !gaps.length && (resume || pad) && !(kind.needs.includes("site") && !site && !touched);
 
   const go = async (): Promise<void> => {
@@ -334,7 +359,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
       name: name.trim() || undefined, steps, waiting: waiting.map((w) => (w.startsWith("station:") ? { station: w.slice(8) } : { craft: w.slice(6), ...(called.has(w) ? { name: called.get(w) } : {}) })),
       ...(crew ? { crew } : {}), ...(old?.assumed?.length ? { assumed: old.assumed } : {}),
       ...(resume ? { resume } : {
-        rocket: { ...(ship.startsWith("version:") ? { version: ship.slice(8) } : mine ? { register: mine.rocket, completion: mine.id } : { register: ship.slice(9), ...Object.fromEntries(Object.entries(shaped).filter(([, v]) => v)) }), ...(fault !== null ? { fault: { stage: fault, share: share / 100 } } : {}) },
+        rocket: { ...(ship.startsWith("version:") ? { version: ship.slice(8) } : mine ? { register: mine.rocket, completion: mine.id } : { register: ship.slice(9), ...Object.fromEntries(Object.entries(shaped).filter(([, v]) => v)) }), ...(Object.keys(back).length ? { back } : {}), ...(fault !== null ? { fault: { stage: fault, share: share / 100 } } : {}) },
         pad: pad!, orbit: Object.fromEntries(Object.entries(orbit).filter(([, v]) => v !== null)) as Record<string, number>, ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }),
       }),
     };
@@ -365,6 +390,14 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
           {rocket ? (
             <p className="muted">{[rocket.who, rocket.height_m && `${num(rocket.height_m, 1)} m tall`, rocket.payload_leo_kg ? `${mass(rocket.payload_leo_kg)} to low orbit as published` : "payload not published"].filter(Boolean).join(" · ")}. Stage figures: <Label kind={mine ? "Entered" : (BASIS[rocket.basis ?? "not_published"] ?? "Estimate")} />{mine ? <> partly by you. <button type="button" className="textlink" onClick={() => game().set({ completing: rocket.id })}>See its parts</button></> : null} <button type="button" className="textlink" onClick={() => game().set({ selection: { type: "industry", id: rocket.id } })}>See its entry</button></p>
           ) : null}
+          {mayLand.length && world === "earth" ? mayLand.map((b) => (
+            <div key={b.stage}>
+              <label className="field">{b.name} afterwards<select value={back[b.stage] ?? ""} disabled={fault !== null} onChange={(e) => { const n = { ...back }; if (e.target.value) n[b.stage] = e.target.value; else delete n[b.stage]; setHoming(n); }}>
+                {b.to.map((x) => <option key={x} value={x}>{b.by === "tower" ? "Is caught by the launch tower" : b.by === "net" ? "Is caught by a net on a ship" : LANDS[x]![0]}</option>)}<option value="">Is used up and falls back</option>
+              </select></label>
+              <p className="muted">{back[b.stage] ? `${b.by === "legs" ? LANDS[back[b.stage]!]![1] : ""} ${b.note}` : "All its propellant goes into the climb."} {back[b.stage] ? <Label kind="Calculated" /> : null}</p>
+            </div>
+          )) : null}
           <PlaceField label="From" pads worlds={["earth", "moon", "mars"]} first={rocket?.pads} value={pad} onChange={setPad} />
           <When world={world} pad={pad} night={night} />
 
@@ -476,6 +509,25 @@ export function FlightResult({ t }: { t: Test }) {
           <ol className="events">{f.events.map((e, i) => <li key={i}><button type="button" title="Watch from here" onClick={() => void watch(Math.max(-9, e.t - 6))}><time>{since(e.t)}</time><span>{e.what}</span></button></li>)}</ol>
         </section>
       ) : null}
+      {(f?.climb?.dropped ?? []).filter((d) => d.home).map((d) => {
+        const h = d.home!;
+        const x = d.t.map((v) => v + d.t0);
+        return (
+          <section key={`${d.part}-${d.which}`}>
+            <h3>{h.stage}, on its way back</h3>
+            <div className="facts"><dl>
+              <div><dt>Landing place</dt><dd>{h.to === "sea" ? "A ship at sea" : h.to === "far" ? "On land, down-range" : h.place}</dd></div>
+              <div><dt>Coordinates</dt><dd>{num(Math.abs(h.latitude), 3)}° {h.latitude < 0 ? "south" : "north"}, {num(Math.abs(h.longitude), 3)}° {h.longitude < 0 ? "west" : "east"}</dd></div>
+              <div><dt>Propellant kept for it</dt><dd>{num(h.used_kg / 1000, 1)} t</dd></div>
+              <div><dt>Highest point</dt><dd>{num(h.top_m / 1000, 0)} km</dd></div>
+              <div><dt>Speed at touchdown</dt><dd>{num(h.touch_ms, 1)} m/s</dd></div>
+            </dl></div>
+            <Chart title="Height above the landing place" unit="km" x={x} courses={[{ name: "Height", y: d.height!.map((v) => v / 1000) }]} along={(v) => `at ${since(v)}`} times={clock(x)} />
+            <Chart title="Speed over the ground" unit="km/s" x={x} courses={[{ name: "Speed", y: d.speed!.map((v) => v / 1000) }]} along={(v) => `at ${since(v)}`} times={clock(x)} />
+            <p className="muted"><Label kind="Calculated" /> without wind, and without the lift that the real stage draws from its body and its fins.</p>
+          </section>
+        );
+      })}
       {plays.map((s, i) => (
         <section key={i}>
           <h3>{s.name}</h3>

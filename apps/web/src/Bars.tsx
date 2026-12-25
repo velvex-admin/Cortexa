@@ -173,7 +173,7 @@ export function PlacingBar() {
 
 /** How much room a piece of the way gets on the bar: a burn of seconds and a way of months must both be found. */
 const ROOM: Record<string, number> = { climb: 3, burn: 0.7, coast: 1.2, wait: 0.8, entry: 2, descent: 2, ascent: 1.6, ground: 0.6 };
-type Views = "auto" | "beside" | "path" | "start";
+type Views = "auto" | "beside" | "path" | "start" | `stage${number}`;
 const RATE: [number, string][] = [[1, "1×"], [10, "10×"], [100, "100×"], [1000, "1,000×"], [10000, "10,000×"], [100000, "100,000×"]];
 
 export function FlightBar() {
@@ -218,8 +218,15 @@ export function FlightBar() {
   const next = f.events.find((e) => e.t > t + 1);
   const before = f.events.filter((e) => e.t < t - 8).at(-1);
   const site = flight.test.lock.site;
+  const homes = ready ? engine.returns : [];
   const look = (v: Views): void => {
     setWatch(v);
+    const i = v.startsWith("stage") ? +v.slice(5) : null;
+    engine.watchStage(i);
+    if (i !== null) {
+      if (t > homes[i]!.to + 20 || t < homes[i]!.from - 25) jump(homes[i]!.from - 6);
+      return;
+    }
     if (v === "beside" || (v === "auto" && !long)) engine.followFlight();
     else if (v === "path" || v === "auto") engine.viewPath();
     else { engine.view.follow = null; void engine.view.go({ body: site.body, lat: site.latitude, lon: site.longitude, range: 900, tilt: 84, heading: engine.view.pose.heading }); }
@@ -231,11 +238,11 @@ export function FlightBar() {
       <div className="flight-head">
         <div><b title={flight.show.name}>{now?.craft ?? flight.show.name}</b><small>{!ready ? <>Preparing the view<span className="spin" /></> : (now?.name || "On the pad")}</small></div>
         <dl>
-          <div><dt>{now?.phase === "climb" || now?.phase === "waiting" ? <Term id="abovepad">Height above pad</Term> : now?.phase === "ground" ? "Above ground" : now?.phase === "descent" ? "Above the landing place" : now?.phase === "ascent" ? "Above the starting place" : now?.world === "sun" ? "From the Sun" : now && now.world !== "earth" ? `Above ${names[now.world] ?? now.world}` : <Term id="altitude" />}</dt><dd>{distance(now?.shown ?? 0)}</dd></div>
+          <div><dt>{now?.phase === "climb" || now?.phase === "waiting" ? <Term id="abovepad">Height above pad</Term> : now?.phase === "ground" ? "Above ground" : now?.phase === "descent" || now?.phase === "return" ? "Above the landing place" : now?.phase === "ascent" ? "Above the starting place" : now?.world === "sun" ? "From the Sun" : now && now.world !== "earth" ? `Above ${names[now.world] ?? now.world}` : <Term id="altitude" />}</dt><dd>{distance(now?.shown ?? 0)}</dd></div>
           <div><dt><Term id="inertial">{now?.world === "sun" ? "Speed round the Sun" : "Speed"}</Term></dt><dd>{speed(now?.speed ?? 0)}</dd></div>
           {now?.air != null ? <div><dt><Term id="airspeed">In the air</Term></dt><dd>{speed(now.air)}</dd></div> : null}
           <div><dt><Term id="load">Acceleration</Term></dt><dd>{now?.g == null ? "–" : `${num(now.g, now.g > 0 && now.g < 0.1 ? 3 : 1)} g`}</dd></div>
-          {now?.phase === "climb" && near ? <div><dt><Term id="downrange">Downrange</Term></dt><dd>{distance(now.downrange)}</dd></div> : null}
+          {(now?.phase === "climb" || now?.phase === "return") && near ? <div><dt><Term id="downrange">Downrange</Term></dt><dd>{distance(now.downrange)}</dd></div> : null}
         </dl>
         <Button small disabled={!ready} title="Have this flight drawn picture by picture, in full quality, and saved as a film" onClick={() => { setClock(1, false); game().set({ filming: true }); }}><Film size={15} />Film</Button>
         <IconButton label="Leave the flight" onClick={() => { leaveFlight(); game().set({ mode: "test", open: true, testId: flight.test.id }); }}><X size={18} /></IconButton>
@@ -254,6 +261,7 @@ export function FlightBar() {
         <div className="seg" role="group" aria-label="Where to watch from">
           <button type="button" aria-pressed={watch === "auto"} onClick={() => look("auto")}>By itself</button>
           <button type="button" aria-pressed={watch === "beside"} onClick={() => look("beside")}>Beside it</button>
+          {homes.map((h, i) => <button type="button" key={h.name} aria-pressed={watch === `stage${i}`} title="Stay with it on its way back to the ground" onClick={() => look(`stage${i}`)}>{h.name}</button>)}
           <button type="button" aria-pressed={watch === "path"} onClick={() => look("path")}>The whole way</button>
           {site ? <button type="button" aria-pressed={watch === "start"} onClick={() => look("start")}>The pad</button> : null}
         </div>
@@ -354,7 +362,7 @@ export function PhotoBar() {
   );
 }
 
-const PARTS = [["From the pad to orbit", "climb"], ["From here to the end", "end"], ["The next 20 seconds of film", "short"]] as const;
+const PARTS = [["From the pad to the landing", "home"], ["From the pad to orbit", "climb"], ["From here to the end", "end"], ["The next 20 seconds of film", "short"]] as const;
 
 /** Has the flight drawn picture by picture and shows the film. */
 export function FilmBar() {
@@ -372,8 +380,9 @@ export function FilmBar() {
   const f = flight.show.file;
   const now = engine.flightNow?.t ?? 0;
   const orbit = f.stretches[0]?.kind === "climb" ? f.stretches[0].t.at(-1)! : null;
-  const parts = PARTS.filter(([, id]) => id !== "climb" || orbit !== null);
-  const which = parts.some(([, id]) => id === part) ? part : "end";
+  const home = engine.watched;
+  const parts = PARTS.filter(([, id]) => (id === "home" ? home !== null : id !== "climb" || (orbit !== null && home === null)));
+  const which = parts.some(([, id]) => id === part) ? part : home ? "home" : "end";
   const close = (): void => { if (made) URL.revokeObjectURL(made.url); setMade(null); game().set({ filming: false }); };
   const go = (): void => void attempt(async () => {
     halt.current = false;
@@ -381,7 +390,7 @@ export function FilmBar() {
     let count = 0;
     try {
       const { file, seconds } = await film(engine, flight.show, since, {
-        size, care, captions, from: which === "climb" ? -5 : undefined, until: which === "climb" && orbit !== null ? orbit + 12 : undefined, stop: () => halt.current || (which === "short" && count >= 600),
+        size, care, captions, from: which === "climb" || which === "home" ? -5 : undefined, until: which === "home" && home ? home.to + 9 : which === "climb" && orbit !== null ? orbit + 12 : undefined, stop: () => halt.current || (which === "short" && count >= 600),
         progress: (p) => { count = p.pictures; if (p.pictures % 5 === 1) setState(p); },
       });
       setMade({ url: URL.createObjectURL(file), name: `Cortexa ${flight.show.name} ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}.webm`.replace(/[\\/:*?"<>|]/g, " "), mb: file.size / 1e6, seconds });

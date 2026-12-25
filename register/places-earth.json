@@ -1115,6 +1115,18 @@
    "publisher": "NASA Langley Research Center",
    "url": "https://power.larc.nasa.gov/docs/services/api/temporal/climatology/",
    "read": "2026-12-24"
+  },
+  "w-landing-zones": {
+   "title": "Landing Zones 1 and 2",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Landing_Zones_1_and_2",
+   "read": "2026-12-25"
+  },
+  "w-slc-4": {
+   "title": "Vandenberg Space Launch Complex 4",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_4",
+   "read": "2026-12-25"
   }
  },
  "entries": [
@@ -1488,7 +1500,25 @@
      "source": "nasa-power-climatology",
      "note": "December average share of the sky."
     }
-   }
+   },
+   "landings": [
+    {
+     "id": "lz-2",
+     "name": "Landing Zone 2",
+     "lat": 28.48778,
+     "lon": -80.54491,
+     "source": "w-landing-zones",
+     "note": "Middle of the round pad in the aerial photograph of the US Geological Survey. In use; last landing 2 October 2026. The position of the newer Landing Zone 40 could not be read anywhere."
+    },
+    {
+     "id": "lz-1",
+     "name": "Landing Zone 1",
+     "lat": 28.48571,
+     "lon": -80.54291,
+     "source": "w-landing-zones",
+     "note": "Middle of the round pad in the aerial photograph of the US Geological Survey. 302 m from Landing Zone 2; 310 m are published. Retired in August 2025, used once more on 2 October 2026 for a booster of Falcon Heavy."
+    }
+   ]
   },
   {
    "id": "starbase",
@@ -1784,7 +1814,17 @@
      "source": "nasa-power-climatology",
      "note": "December average share of the sky."
     }
-   }
+   },
+   "landings": [
+    {
+     "id": "lz-4",
+     "name": "Landing Zone 4",
+     "lat": 34.63299,
+     "lon": -120.61534,
+     "source": "w-slc-4",
+     "note": "Middle of the light round in a satellite picture with 10 m to the pixel; right to about 30 m."
+    }
+   ]
   },
   {
    "id": "wallops",

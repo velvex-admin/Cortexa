@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -232,6 +232,38 @@ const parts = {
     await p.locator(".cinema").getByRole("button", { name: "Close" }).click();
     await p.getByLabel("Leave the flight").click();
     say("made a film of it and played it");
+  },
+  /** The first stage of a Falcon 9 comes back and stands on its landing place (D-97). */
+  async return({ p, say }) {
+    await p.locator(".rail button").filter({ hasText: "Test" }).click();
+    await p.locator(".starts button").filter({ hasText: "Flight" }).click();
+    const form = p.locator(".panel");
+    await choose(form, "Kind of flight", /^To Earth orbit/);
+    await choose(form, "Which", /^Falcon 9 Block 5/);
+    const after = form.locator("label.field").filter({ hasText: /^First stage afterwards/ }).locator("select");
+    assert.equal(await after.inputValue(), "pad");
+    await choose(form, "First stage afterwards", /^Lands on a ship/);
+    await choose(form, "First stage afterwards", /^Lands back at the launch site/);
+    if (shots) await after.evaluate((e) => e.scrollIntoView({ block: "center" })), await p.screenshot({ path: `${shots}/return-form.png` });
+    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
+    const back = p.locator("section").filter({ hasText: "First stage, on its way back" });
+    assert.match(await back.innerText(), /Landing Zone 2/);
+    if (shots) await back.evaluate((e) => e.scrollIntoView()), await p.screenshot({ path: `${shots}/return-result.png` });
+    say("chose the way back and read where the stage lands");
+    await p.getByRole("button", { name: "Watch it" }).click();
+    await p.waitForFunction(() => cortexa.game().flight?.ready, null, { timeout: 90000 });
+    await p.locator(".flight").getByRole("button", { name: "First stage", exact: true }).click();
+    await p.waitForFunction(() => cortexa.engine.flightNow.phase === "return", null, { timeout: 60000 });
+    const to = await p.evaluate(() => { const e = cortexa.engine, h = e.returns[0]; e.clock.leave(cortexa.game().flight.show.liftoff + h.to - 12); return h.to; });
+    await p.waitForFunction((to) => cortexa.engine.flightNow.t > to + 1 && cortexa.engine.flightNow.name === "Landed", to, { timeout: 90000 });
+    const off = await p.evaluate(() => { const s = cortexa.engine.probe.status; return Math.hypot((s.lat - 28.48778) * 111, (s.lon + 80.54491) * 98); });
+    assert.ok(off < 1, `the camera is ${off} km from the landing place`);
+    if (shots) await p.waitForTimeout(6000), await p.screenshot({ path: `${shots}/return-landed.png` });
+    say("watched it land and stand");
+    await p.locator(".flight").getByRole("button", { name: "Film", exact: true }).click();
+    assert.equal(await p.locator(".photobar select").first().inputValue(), "home");
+    say("a film of the landing is offered");
   },
   /** A real programme in its order, and one of the owner's own through its first reviews. */
   async programmes({ p, say }) {

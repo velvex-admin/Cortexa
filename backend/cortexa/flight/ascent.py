@@ -66,6 +66,7 @@ class Goal:
     south: bool = False
     apoapsis: float | None = None  # a stretched orbit: its highest point; the engine stops at the lowest
     lowest: float | None = None  # enter here, coast up and round the orbit off with a second burn
+    lean: float | None = None  # how far it leans over after rising, degrees; None: as the climb alone would have it
 
 
 @dataclass(slots=True)
@@ -389,7 +390,7 @@ class Problem:
         lo, _hi = self.entries()
         az = self.azimuth()
         entry = max(lo, min(self.goal.height, 185e3 if self.pad.world == "earth" else lo))
-        leans = np.array([0.15, 0.3, 0.45, 0.6, 0.85, 1.2, 1.8, 2.5, 3.3, 4.3, 5.5, 7, 9, 12, 16, 21]) if self.has_air else np.array([0.0])
+        leans = np.array([self.goal.lean]) if self.goal.lean is not None else np.array([0.15, 0.3, 0.45, 0.6, 0.85, 1.2, 1.8, 2.5, 3.3, 4.3, 5.5, 7, 9, 12, 16, 21]) if self.has_air else np.array([0.0])
         starts = np.array([0.05, 0.25, 0.5, 0.8, 1.2, 1.7, 2.4] if self.has_air else [0.1, 0.2, 0.35, 0.5, 0.7, 1.0, 1.4, 1.9, 2.5, 3.3, 4.5])
         ends = np.array([-0.9, -0.55, -0.3, -0.1, 0.05, 0.2])
         g = np.array(np.meshgrid(leans, starts, ends, indexing="ij")).reshape(3, -1)
@@ -420,7 +421,10 @@ class Problem:
 
     def solve(self, x0: np.ndarray, *, rounds: int = 60, fine: float = 1.0) -> tuple[np.ndarray, float, np.ndarray, int]:
         lo, hi = self.entries()
-        free = [i for i in range(8) if not (i == 0 and not self.has_air) and not (i == 1 and self.east_only) and i != 5 and not (i == 7 and hi - lo < 1)]
+        if self.goal.lean is not None:
+            x0 = x0.copy()
+            x0[0] = self.goal.lean
+        free = [i for i in range(8) if not (i == 0 and (not self.has_air or self.goal.lean is not None)) and not (i == 1 and self.east_only) and i != 5 and not (i == 7 and hi - lo < 1)]
         s = self.scale[free]
         bounds = {0: (0.05, 40), 1: (x0[1] - 0.8, x0[1] + 0.8), 2: (-1.5, 8), 3: (-14, 6), 4: (-6, 8), 6: (self.table.last_light + 2, self.table.end - 1), 7: (lo, hi)}
         memo: dict[bytes, tuple[float, np.ndarray, np.ndarray, np.ndarray]] = {}

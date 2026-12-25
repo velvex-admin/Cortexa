@@ -363,3 +363,170 @@ void swift_climb(const Rise *p, long n, const double *xs, double fine, long watc
     }
   }
 }
+
+/* -- the way back of a stage (recover.py: Fall) ------------------------------------------------------------------------------ */
+
+typedef struct {
+  double gm, j2, re, spin, a, b, area, one, loss, flow, ground, dry, slow, hard;
+  long layers; /* 0: no air */
+  const double *z, *log_, *temp;
+  double gas, gamma, fade;
+  long first, land;
+  double share;
+} Down;
+
+static const double PULL_M[7] = {0, 0.7, 1.0, 1.5, 2.5, 5.0, 10.0}, PULL_C[7] = {0.9, 0.95, 1.35, 1.5, 1.4, 1.3, 1.25};
+static double curve7(double x) {
+  if (x <= PULL_M[0]) return PULL_C[0];
+  for (int i = 0; i < 6; i++) if (x <= PULL_M[i + 1]) return PULL_C[i] + (PULL_C[i + 1] - PULL_C[i]) * (x - PULL_M[i]) / (PULL_M[i + 1] - PULL_M[i]);
+  return PULL_C[6];
+}
+
+static double level(const Down *f, const double *y, double *d) {
+  *d = sqrt(y[0] * y[0] + y[1] * y[1] + y[2] * y[2]);
+  double s = y[2] / *d;
+  return *d - f->a * f->b / sqrt(f->b * f->b + (f->a * f->a - f->b * f->b) * s * s);
+}
+
+static void air_at(const Down *f, double z, double *rho, double *sound) {
+  long n = f->layers, i;
+  double g, h, extra = 0;
+  if (z > f->z[n - 1]) { i = n - 2; h = 1; extra = f->fade * (z - f->z[n - 1]); }
+  else {
+    long lo = 0, hi = n; /* as bisect_left */
+    while (lo < hi) { long m = (lo + hi) / 2; if (f->z[m] < z) lo = m + 1; else hi = m; }
+    i = lo - 1; if (i < 0) i = 0; if (i > n - 2) i = n - 2;
+    h = (z - f->z[i]) / (f->z[i + 1] - f->z[i]);
+    if (h < -1) h = -1; else if (h > 1) h = 1;
+  }
+  g = 1 - h;
+  double t = g * f->temp[i] + h * f->temp[i + 1];
+  *rho = exp(g * f->log_[i] + h * f->log_[i + 1] + extra);
+  *sound = sqrt(f->gamma * f->gas * t);
+}
+
+static void fall_rate(const Down *f, const double *y, long n, double share, const double *aim, double *out, double *press, double *load) {
+  double d, h = level(f, y, &d), s2 = (y[2] / d) * (y[2] / d), g = -f->gm / (d * d * d), k = 1.5 * f->j2 * (f->re / d) * (f->re / d), w = f->spin;
+  double ax = g * y[0] * (1 - k * (5 * s2 - 1)) + 2 * w * y[4] + w * w * y[0], ay = g * y[1] * (1 - k * (5 * s2 - 1)) - 2 * w * y[3] + w * w * y[1], az = g * y[2] * (1 - k * (5 * s2 - 3));
+  double v = sqrt(y[3] * y[3] + y[4] * y[4] + y[5] * y[5]), rho = 0, sound = 1, p = 0, q = 0, b = 0, push = 0;
+  if (v == 0) v = 1e-9;
+  if (f->layers) { air_at(f, h, &rho, &sound); q = 0.5 * rho * v * v; p = rho * sound * sound / f->gamma; }
+  double ux = 0, uy = 0, uz = 0, flow = 0;
+  if (n) {
+    push = (f->one - p * f->loss) * share * n / y[6];
+    if (aim) { ux = aim[0]; uy = aim[1]; uz = aim[2]; } else { ux = -y[3] / v; uy = -y[4] / v; uz = -y[5] / v; }
+    if (q > 1.0) { double left = 1.0 - push * y[6] / (q * f->area); if (left > 0) b = left * q * f->area * curve7(v / sound) / y[6] / v; }
+    flow = -f->flow * n * share;
+  } else if (rho > 0) b = q * f->area * curve7(v / sound) / y[6] / v;
+  out[0] = y[3]; out[1] = y[4]; out[2] = y[5];
+  out[3] = ax + push * ux - b * y[3]; out[4] = ay + push * uy - b * y[4]; out[5] = az + push * uz - b * y[5]; out[6] = flow;
+  *press = q; *load = (push + b * v) / 9.80665;
+}
+
+static void fall_step(const Down *f, double *y, double dt, long n, double share, const double *aim, double *press, double *load) {
+  double a[7], b[7], c[7], d[7], z[7], u, w;
+  fall_rate(f, y, n, share, aim, a, press, load);
+  for (int i = 0; i < 7; i++) z[i] = y[i] + dt / 2 * a[i];
+  fall_rate(f, z, n, share, aim, b, &u, &w);
+  for (int i = 0; i < 7; i++) z[i] = y[i] + dt / 2 * b[i];
+  fall_rate(f, z, n, share, aim, c, &u, &w);
+  for (int i = 0; i < 7; i++) z[i] = y[i] + dt * c[i];
+  fall_rate(f, z, n, share, aim, d, &u, &w);
+  for (int i = 0; i < 7; i++) y[i] += dt / 6 * (a[i] + 2 * b[i] + 2 * c[i] + d[i]);
+}
+
+static double rises(const double *y, double d) { return (y[0] * y[3] + y[1] * y[4] + y[2] * y[5]) / d; }
+
+/* io: y[7], t, press, load */
+void swift_down(const Down *f, double *io, double to, double press) {
+  double q, g;
+  io[8] = io[9] = 0;
+  for (int i = 0; i < 6000; i++) {
+    double d, h = level(f, io, &d), up = rises(io, d);
+    if (up < 0 && h <= to) break;
+    if (up < 0 && press < 1e8 && f->layers) {
+      double rho, sound;
+      air_at(f, h, &rho, &sound);
+      double p = 0.5 * rho * (io[3] * io[3] + io[4] * io[4] + io[5] * io[5]);
+      if (p >= press) break;
+      if (p > 0.3 * press) { double near = log(press / (p > 1e-9 ? p : 1e-9)) * 5000.0; if (near < 20.0) near = 20.0; if (h - near > to) to = h - near; }
+    }
+    double dt = h > 90e3 ? 2.0 : h > 45e3 ? 1.0 : 0.4;
+    if (up < 0 && (h - to) / -up < 2 * dt) { double e = (h - to) / -up; if (e < 0.01) e = 0.01; if (e < dt) dt = e; }
+    fall_step(f, io, dt, 0, 0, 0, &q, &g);
+    if (q > io[8]) io[8] = q;
+    if (g > io[9]) io[9] = g;
+    io[7] += dt;
+    if (h < f->ground - 50) break;
+  }
+}
+
+void swift_burn(const Down *f, double *io, double seconds, long n, double share, const double *aim, double step) {
+  double q, g;
+  long k = (long)ceil(seconds / step);
+  if (k < 1) k = 1;
+  if (seconds > 0) for (long i = 0; i < k; i++) { fall_step(f, io, seconds / k, n, share, aim, &q, &g); io[7] += seconds / k; }
+}
+
+static double stop_(const Down *f, double *y, double *t, double step) {
+  double q, g, d;
+  for (int i = 0; i < 2000; i++) {
+    double v = sqrt(y[3] * y[3] + y[4] * y[4] + y[5] * y[5]);
+    long n = v > f->slow && f->first > f->land ? f->first : f->land;
+    double a = n * f->share * f->one / y[6], dt = (v - f->hard) / (a - 9.0 > 1.0 ? a - 9.0 : 1.0) * 0.5;
+    if (dt < 0.004) dt = 0.004;
+    if (dt > step) dt = step;
+    if (n > f->land) { double e = (v - f->slow) / (a - 9.0 > 1.0 ? a - 9.0 : 1.0); if (e < 0.004) e = 0.004; if (e < dt) dt = e; }
+    double h = level(f, y, &d);
+    if (rises(y, d) > -f->hard || v < f->hard * 1.05 || h < f->ground - 3000 || y[6] < 0.3 * f->dry) break;
+    fall_step(f, y, dt, n, f->share, 0, &q, &g);
+    *t += dt;
+  }
+  return level(f, y, &d) - f->ground;
+}
+
+#define SEEN 3000
+/* The last burn, lit at the one moment from which it stops at the ground. io as above; returns when it was lit, -1 if these engines cannot do it. */
+double swift_last(const Down *f, double *io) {
+  static _Thread_local double way[SEEN][10];
+  double q, g, most = 0, load = 0, d;
+  long n = 0;
+  for (; n < SEEN; n++) {
+    if (level(f, io, &d) <= f->ground + 5) break;
+    memcpy(way[n], io, 8 * sizeof(double));
+    way[n][8] = most; way[n][9] = load;
+    fall_step(f, io, 0.4, 0, 0, 0, &q, &g);
+    if (q > most) most = q;
+    if (g > load) load = g;
+    io[7] += 0.4;
+  }
+  io[8] = most; io[9] = load;
+  if (n < 3) return io[7];
+  double y[7], t;
+#define OVER(i) (memcpy(y, way[i], sizeof y), t = way[i][7], stop_(f, y, &t, 0.5))
+  long hi = n - 1, lo = n - 1;
+  while (lo > 0 && OVER(lo) <= 0) {
+    hi = lo; lo = lo > 4 ? lo - 4 : 0;
+    if (level(f, way[lo], &d) > 25e3) return -1;
+  }
+  while (hi - lo > 1) { long i = (lo + hi) / 2; if (OVER(i) > 0) lo = i; else hi = i; }
+  double a = 0, b = 0.4, fa, fb, c = 0, z[7], m;
+  memcpy(y, way[lo], sizeof y); t = 0; fa = stop_(f, y, &t, 0.25);
+  memcpy(y, way[hi], sizeof y); t = 0; fb = stop_(f, y, &t, 0.25);
+  for (int i = 0; i < 12; i++) {
+    c = a + (b - a) * (fa > 0 && 0 > fb && fb > -500 && i % 3 != 2 ? fa / (fa - fb) : 0.5);
+    memcpy(z, way[lo], sizeof z);
+    fall_step(f, z, c, 0, 0, 0, &q, &g);
+    memcpy(y, z, sizeof y); t = 0;
+    m = stop_(f, y, &t, 0.25);
+    if (fabs(m) < 0.2) break;
+    if (m > 0) { a = c; fa = m; } else { b = c; fb = m; }
+  }
+  double lit = way[lo][7] + c;
+  io[8] = way[lo][8]; io[9] = way[lo][9];
+  memcpy(io, z, sizeof z);
+  t = lit;
+  stop_(f, io, &t, 0.25);
+  io[7] = t;
+  return lit;
+}

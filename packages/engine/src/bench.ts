@@ -1,12 +1,12 @@
 /** The workshop's own small stage: one design on a plain floor, with a person beside it for scale. */
 
 import * as THREE from "three";
+import { plumeOf } from "./flights";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Models } from "./builds";
 import { smooth } from "./math";
 import { makeNoise } from "./noise";
-import * as S from "./shaders";
 import { Skins } from "./skins";
 
 export interface TankSkin { r: number[][]; z: number[][]; mises: number[][]; allowed: number; yield: number }
@@ -134,11 +134,7 @@ export class Bench {
    */
   fire(o: { seconds: number; stop: number | null; at: number; wide: number; thin: boolean; tick: (s: number, over: boolean) => void }): Promise<void> {
     if (!this.jet) {
-      this.jet = new THREE.Mesh(new THREE.BoxGeometry(2, 1, 2).translate(0, -0.5, 0), new THREE.ShaderMaterial({
-        vertexShader: S.PLUME_VERT, fragmentShader: S.PLUME_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-        uniforms: { uTime: { value: 0 }, uShow: { value: 0 }, uThin: { value: 0 }, uNoise: { value: this.noise }, uSeed: { value: 0 }, uGround: { value: 9 }, uEyeAt: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector2(1, 1) } },
-      }));
-      this.jet.frustumCulled = false;
+      this.jet = plumeOf(this.noise);
       this.scene.add(this.jet, this.lamp);
     }
     return new Promise((done) => {

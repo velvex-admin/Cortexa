@@ -22,6 +22,7 @@ from cortexa.flight.gravity import field
 
 if TYPE_CHECKING:
     from cortexa.flight.ascent import Problem
+    from cortexa.flight.recover import Fall
     from cortexa.flight.sky import Sky
 
 HERE = Path(__file__).parent
@@ -43,6 +44,11 @@ class Rise(ctypes.Structure):
                 ("rho", AT), ("press", AT), ("sound", AT), ("moments", WHOLE), ("at", AT), ("mass", AT), ("thrust", AT), ("area", AT), ("pieces", WHOLE), ("starts", AT), ("ends", AT), ("has_air", WHOLE)]
 
 
+class Down(ctypes.Structure):
+    _fields_ = [*((n, REAL) for n in ("gm", "j2", "re", "spin", "a", "b", "area", "one", "loss", "flow", "ground", "dry", "slow", "hard")), ("layers", WHOLE), ("z", AT), ("log", AT), ("temp", AT),
+                ("gas", REAL), ("gamma", REAL), ("fade", REAL), ("first", WHOLE), ("land", WHOLE), ("share", REAL)]
+
+
 @lru_cache(maxsize=1)
 def library() -> ctypes.CDLL | None:
     if os.environ.get("CORTEXA_PLAIN"):
@@ -61,6 +67,12 @@ def library() -> ctypes.CDLL | None:
     lib.swift_curve.restype = None
     lib.swift_climb.argtypes = [AT, WHOLE, AT, REAL, WHOLE, AT, AT]
     lib.swift_climb.restype = None
+    lib.swift_down.argtypes = [AT, AT, REAL, REAL]
+    lib.swift_down.restype = None
+    lib.swift_burn.argtypes = [AT, AT, REAL, WHOLE, REAL, AT, REAL]
+    lib.swift_burn.restype = None
+    lib.swift_last.argtypes = [AT, AT]
+    lib.swift_last.restype = REAL
     return lib
 
 
@@ -167,3 +179,46 @@ def climb(p: Problem, xs: np.ndarray, stop: np.ndarray, fine: float, watch: bool
     x, s, out = _hold(xs), _hold(stop), np.zeros((12, n))
     lib.swift_climb(ctypes.byref(made[0]), n, x.ctypes.data, fine, int(watch), s.ctypes.data, out.ctypes.data)
     return {"r": out[:3], "v": out[3:6], "t": out[6], "low": out[7], "found": out[8], "at": out[9:]}
+
+
+State = tuple[float, ...]
+
+
+class Falling:
+    """`recover.Fall` in C: the same steps, without keeping them."""
+
+    def __init__(self, lib: ctypes.CDLL, f: Fall, slow: float, hard: float) -> None:
+        a = f.air
+        self.lib = lib
+        self.kept = [_hold(x) for x in (a.z, a.log, a.t)] if a else []
+        self.it = Down(f.gm, f.j2, f.re, f.spin, f.a, f.b, f.area, f.one, f.loss, f.flow, f.ground, f.stage.dry, slow, hard, len(self.kept[0]) if a else 0, *([k.ctypes.data for k in self.kept] or [None] * 3),
+                       a.gas if a else 0.0, a.gamma if a else 1.4, a.fade if a else 0.0, 0, 1, 1.0)
+        self.at = ctypes.addressof(self.it)
+        self.io, self.aim = np.zeros(10), np.zeros(3)
+        self._io, self._aim = self.io.ctypes.data, self.aim.ctypes.data
+
+    def _put(self, y: State, t: float) -> None:
+        self.io[:7], self.io[7] = y, t
+
+    def _got(self) -> tuple[State, float, float, float]:
+        x = self.io.tolist()
+        return tuple(x[:7]), x[7], x[8], x[9]
+
+    def down(self, y: State, t: float, to: float, press: float) -> tuple[State, float, float, float]:
+        self._put(y, t)
+        self.lib.swift_down(self.at, self._io, to, press)
+        return self._got()
+
+    def burn(self, y: State, t: float, seconds: float, n: int, share: float, aim: tuple[float, float, float] | None, step: float) -> tuple[State, float]:
+        self._put(y, t)
+        if aim:
+            self.aim[:] = aim
+        self.lib.swift_burn(self.at, self._io, seconds, n, share, self._aim if aim else None, step)
+        return self._got()[:2]
+
+    def last(self, y: State, t: float, land: tuple[int, float], first: int) -> tuple[State, float, float, float, float]:
+        self.it.land, self.it.share = land
+        self.it.first = first
+        self._put(y, t)
+        lit = self.lib.swift_last(self.at, self._io)
+        return (*self._got(), lit)

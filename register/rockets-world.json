@@ -677,6 +677,18 @@
    "publisher": "Wikipedia (encyclopedia)",
    "url": "https://en.wikipedia.org/wiki/RD-0110",
    "read": "2026-12-25"
+  },
+  "w-zhuque-3-return": {
+   "title": "Zhuque-3 (landing of 18 August 2026)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Zhuque-3",
+   "read": "2026-12-25"
+  },
+  "w-long-march-10b-return": {
+   "title": "Long March 10B (recovery by net)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Long_March_10B",
+   "read": "2026-12-25"
   }
  },
  "entries": [
@@ -2127,6 +2139,21 @@
     "long-march-10b",
     "mengzhou",
     "tiangong"
+   ],
+   "return": [
+    {
+     "stage": 0,
+     "to": [
+      "sea"
+     ],
+     "back": 3,
+     "brake": 3,
+     "land": 1,
+     "by": "net",
+     "source": "w-long-march-10b-return",
+     "basis": "estimate",
+     "note": "The stage hangs itself into a net on a ship, as on the first flight of the Long March 10B. How many engines burn on the way back is not published; the numbers are chosen by Cortexa."
+    }
    ]
   },
   {
@@ -6383,6 +6410,22 @@
     "tq-12",
     "tq-15a",
     "zhuque-2"
+   ],
+   "return": [
+    {
+     "stage": 0,
+     "to": [
+      "far"
+     ],
+     "back": 3,
+     "brake": 3,
+     "land": 1,
+     "first": 3,
+     "by": "legs",
+     "source": "w-zhuque-3-return",
+     "basis": "published",
+     "note": "The landing begins with 5 engines, goes on with 3 and ends with 1; Cortexa uses 3 and then 1. On 18 August 2026 it came down 390 km down-range on land."
+    }
    ]
   },
   {
@@ -6528,6 +6571,21 @@
        "source": "wiki-long-march-10b"
       }
      }
+    }
+   ],
+   "return": [
+    {
+     "stage": 0,
+     "to": [
+      "sea"
+     ],
+     "back": 3,
+     "brake": 3,
+     "land": 1,
+     "by": "net",
+     "source": "w-long-march-10b-return",
+     "basis": "estimate",
+     "note": "Caught by a net on a ship on 10 July 2026. How many engines burn on the way back is not published; the numbers are chosen by Cortexa."
     }
    ]
   },

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 
 import numpy as np
@@ -59,6 +60,17 @@ def to_orbit(s, project: str, payload: float = 0, craft: list | None = None, **m
     pad = next(p for p in shelf()["pads"] if "falcon-9" in p["rockets"])
     plan = {"rocket": {"register": "falcon-9"}, "pad": {"place": pad["place"], "pad": pad["pad"]}, "orbit": {"height_km": 400}, "steps": [{"do": "cast", "parts": ["Second stage"]}], **more}
     return s.flights.fly(project_id=project, plan=plan | ({"craft": craft} if craft else {"payload_kg": payload}))
+
+
+def test_a_flight_whose_first_stage_comes_back(world):
+    s, project = world
+    e = flown(s, to_orbit(s, project, 8000, rocket={"register": "falcon-9", "back": {"0": "pad"}}))
+    assert e["verdict"] == "holds", e["assessment"]["summary"]
+    f = json.loads(s.store.read(e["files"]["flight.json"]))
+    home = f["marks"]["homes"][0]
+    assert home["touch_ms"] < 1 and home["place"]
+    assert [x for x in f["events"] if x["kind"] == "home"] and [x for x in f["climb"]["dropped"] if x.get("home")]
+    assert e["lock"]["vehicle"]["back"][0]["to"] == "pad"
 
 
 # -- the shelf and the drafts --------------------------------------------------------------------------------------------------------

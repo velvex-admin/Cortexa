@@ -15,7 +15,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError
-from cortexa.flight import coast, orbits, space
+from cortexa.flight import coast, orbits, recover, space
 from cortexa.flight.ascent import MOST_Q, SHAPE, SPIN, Climb, Goal, Pad, climb, gentle
 from cortexa.flight.coast import RADIUS, Leg
 from cortexa.flight.craft import BACK, Part, entry, rockets
@@ -68,6 +68,7 @@ class Voyage:
     why: str = ""
     kind: str = ""  # "short", "path", "lift", "limit"
     marks: dict[str, Any] = field(default_factory=dict)
+    homes: list[recover.Home] = field(default_factory=list)  # stages that came back
 
 
 def site_way(sky: Sky, site: Pad) -> Callable[[float], np.ndarray]:
@@ -275,14 +276,26 @@ class Pilot:
         return out
 
     # -- steps ------------------------------------------------------------------------------------------------------------------------
-    def launch(self, rocket: Vehicle, pad: Pad, craft: list[Part], goal: Goal, *, again: bool = True, ship: dict[str, Any] | None = None) -> None:
+    def launch(self, rocket: Vehicle, pad: Pad, craft: list[Part], goal: Goal, *, again: bool = True, ship: dict[str, Any] | None = None, back: list[recover.Plan] | None = None) -> None:
         """From the ground into an orbit. What is left in the last stage stays on the ledger. `ship`: the last stage is itself a craft and keeps working."""
         self.tick(0.05, "Climbing to orbit")
         self.out.rocket, self.out.pad = rocket, pad
         load = sum(p.mass for p in craft) if craft else rocket.payload
         rocket = replace(rocket, payload=load)
         self.out.rocket = rocket
-        c = gentle(rocket, pad, goal, again=again)
+        if back:
+            c, rocket, self.out.homes = recover.climb(rocket, pad, goal, back, again=again, tick=self.tick)
+            self.out.rocket = rocket
+            for h in self.out.homes:
+                s = rocket.stages[h.plan.stage]
+                if h.out.ok:
+                    self.out.notes.append(f"{s.name}: {h.out.used:,.0f} kg of propellant stay in its tanks for the way back. Without a return they would carry more payload.")
+                else:
+                    self.out.notes.append(f"{s.name}: no way back was found that ends softly at the landing place. It falls and is lost.")
+                    self.out.marks.setdefault("lost", []).append(s.name)
+            self.out.homes = [h for h in self.out.homes if h.out.ok]
+        else:
+            c = gentle(rocket, pad, goal, again=again)
         self.out.climb = c
         if c.note:
             self.out.notes.append(c.note)
@@ -295,6 +308,8 @@ class Pilot:
             rocket = self.out.rocket = c.fitted
         if c.state is None or not c.ok:
             self.out.ok, self.out.why, self.out.kind = False, c.why, c.kind or "path"
+            if back and self.out.kind == "short":
+                self.out.why += " A stage that lands on a ship, or is used up, leaves more for the climb."
             if c.state is None:
                 return
         last = rocket.last

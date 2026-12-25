@@ -40,7 +40,7 @@ VALIDATION: dict[tuple[str, str], tuple[int, str]] = {
     ("relay", "mars"): (2, "Compared with Mars Reconnaissance Orbiter and the data that it carried for Curiosity."),
     ("operation", "moon"): (1, "No base has run on the Moon, and no year of a machine there is compared."),
     ("operation", "mars"): (2, "Compared with years of machines on Mars: energy of the cells, dust, the storms of 2007 and 2018, pauses of commands and contact. No base has run on Mars."),
-    ("flight", ""): (2, "Compared with the measured path of Artemis II, with Apollo 11, a Saturn V and the landing of Perseverance."),
+    ("flight", ""): (2, "Compared with the measured path of Artemis II, with Apollo 11, a Saturn V, the landing of Perseverance and first stages of Falcon 9 that came back."),
 }
 
 

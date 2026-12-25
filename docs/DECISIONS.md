@@ -100,3 +100,4 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-94](decisions/D-94.md) | No quality is given up for a small computer | yes |
 | [D-95](decisions/D-95.md) | The two longest sums of a flight are also written in C | requested |
 | [D-96](decisions/D-96.md) | A film of a flight, drawn picture by picture | requested |
+| [D-97](decisions/D-97.md) | First stages that come back and land | yes |

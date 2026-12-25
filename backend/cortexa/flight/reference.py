@@ -14,12 +14,14 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.cases import Case
-from cortexa.flight import coast, decay
-from cortexa.flight.ascent import SPIN, Goal, Pad, Problem, climb, refine, tell
+from cortexa.flight import coast, decay, recover
+from cortexa.flight.ascent import SPIN, Goal, Pad, Problem, climb, gentle, refine, tell
 from cortexa.flight.gravity import field
 from cortexa.flight.landing import Chute, Drop, Gate, Rockets, Shell, brake, layers, look, settle, sides, steer
 from cortexa.flight.sky import Sky
-from cortexa.flight.vehicle import G0, Stage, Vehicle
+from cortexa.flight.vehicle import G0, Stage, Vehicle, from_register
+from cortexa.industry.craft import parts
+from cortexa.industry.register import register
 
 FT, LB, LBF, NMI = 0.3048, 0.45359237, 4.4482216, 1852.0
 
@@ -271,9 +273,60 @@ def balls() -> list[Case]:
             for name, (kg, d, low, high, real, sun) in BALLS.items()]
 
 
+# -- first stages that come back ---------------------------------------------------------------------------------------------------------
+
+CRS30 = "NASA, launch timeline of CRS-30, 21 March 2024"
+CRS22 = "NASA, launch timeline of CRS-22, 3 June 2021"
+DLR = "German Aerospace Center, elib 119265, table 1.1"
+SPACEX = "SpaceX's payload figures in the register"
+
+
+def boosters() -> list[Case]:
+    """Falcon 9 with the figures of the register. Its stage masses are outside estimates, so the times cannot agree to the second."""
+    entry = register().get("falcon-9")
+    pad, zone = Pad("earth", 28.56186, -80.57721, 0.0), Pad("earth", 28.48571, -80.54291, 0.0)
+    dragon = sum((p.get("dry_kg") or 0) + (p.get("propellant_kg") or 0) for p in parts(register().get("cargo-dragon")))
+    home, ship = (recover.Plan(0, 3.66, "pad", recover.Way(), (("Landing Zone 1", zone),)),), (recover.Plan(0, 3.66, "sea", recover.Way()),)
+
+    def fly(load: float, goal: Goal, plans: tuple[recover.Plan, ...], fairing: bool) -> tuple[Any, Any]:
+        c, _, back = recover.climb(from_register(entry, {}, load, fairing=fairing), pad, goal, list(plans))
+        return c, back[0]
+
+    _, a = fly(dragon + 2800, Goal(200e3, 51.63), home, False)
+    burn = {b[0]: (a.t0 + b[1], b[2] - b[1]) for b in a.out.burns}
+    set_ = "How steeply it climbs was set with this flight: the stage may turn round only where the air presses with 600 Pa at most."
+    out = [
+        Case("f9-back", "Falcon 9 CRS-30, back to land", "Seconds the push back lasts", 52, burn["back"][1], "s", 12, CRS30),
+        Case("f9-brake", "Falcon 9 CRS-30, back to land", "Seconds from lift-off to the braking burn", 380, burn["brake"][0], "s", 20, CRS30, set_),
+        Case("f9-brake-long", "Falcon 9 CRS-30, back to land", "Seconds the braking burn lasts", 20, burn["brake"][1], "s", 8, CRS30),
+        Case("f9-land", "Falcon 9 CRS-30, back to land", "Seconds from lift-off to the landing burn", 446, burn["land"][0], "s", 15, CRS30, set_),
+        Case("f9-land-long", "Falcon 9 CRS-30, back to land", "Seconds the landing burn lasts", 24, burn["land"][1], "s", 7, CRS30),
+        Case("f9-ground", "Falcon 9 CRS-30, back to land", "Seconds from lift-off to the ground", 470, burn["land"][0] + burn["land"][1], "s", 20, CRS30, set_),
+        Case("f9-fuel", "Falcon 9, back to land", "Propellant for the way back", 55, a.out.used / 1000, "t", 9, DLR, "The German Aerospace Center gives a rounded figure for a stage that burns back."),
+    ]
+    _, b = fly(dragon + 3300, Goal(200e3, 51.63), ship, False)
+    out.append(Case("f9-ship", "Falcon 9 CRS-22, on to a ship", "Seconds from lift-off to the ship", 461, b.t0 + b.out.t_end, "s", 45, CRS22, "The real stage pushed back for a short while first, which Cortexa leaves out."))
+
+    def most(plans: tuple[recover.Plan, ...]) -> float:
+        load, last = 18e3, None
+        for _ in range(7):
+            v = from_register(entry, {}, load)
+            c = recover.climb(v, pad, Goal(200e3, 28.6), list(plans))[0] if plans else gentle(v, pad, Goal(200e3, 28.6))
+            if abs(c.margin_kg) < 80:
+                break
+            step = 0.75 if last is None else (load - last[0]) / max(last[1] - c.margin_kg, 1.0)
+            last, load = (load, c.margin_kg), load + min(max(step, 0.3), 1.2) * c.margin_kg
+        return load
+
+    f = entry["figures"]
+    out.append(Case("f9-payload", "Falcon 9, on to a ship", "Payload to low orbit against that without a landing", 100 * f["payload_leo_reused_kg"]["value"] / f["payload_leo_kg"]["value"], 100 * most(ship) / most(()), "%", 6, SPACEX,
+                    "To high orbits the calculated loss is too small: 21 % against the 34 % that SpaceX gives."))
+    return out
+
+
 PARTS: tuple[tuple[str, Callable[..., list[Case]]], ...] = (
     ("Artemis II round the Moon", artemis), ("Apollo 11 from the Moon", lunar_ascent), ("Apollo 11 to the Moon", lunar_descent),
-    ("Apollo 11 back to the Earth", homecoming), ("Saturn V to orbit", saturn), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls))
+    ("Apollo 11 back to the Earth", homecoming), ("Saturn V to orbit", saturn), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls), ("First stages that come back", boosters))
 
 
 def cases(astro: Astronomy | None, tick: Callable[[float, str], None] = lambda _a, _b: None) -> list[Case]:

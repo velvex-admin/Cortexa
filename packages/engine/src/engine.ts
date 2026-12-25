@@ -841,6 +841,8 @@ export class Engine {
       u.uAloft!.value.set(...rotate(q, normal(k.lat, k.lon)));
       this.lay(id, g);
       const works = this.works(id, g, k);
+      // concrete that the flight stands on or comes down on: nothing grows there
+      const bare = (this.player && this.player.show.file.stretches[0]?.world === id ? this.player.paved : []).map((at) => { const d = sub(at, k.p); return { x: dot(d, e), y: dot(d, north), r: 46 }; }).filter((b) => Math.hypot(b.x, b.y) < 5000);
       const from = sub(lens.eye, k.p);
       g.shared.uThrift!.value = this.lean ? 1 : 0;
       // the last refuge of a slow computer: near ground in full only once the view rests
@@ -848,7 +850,7 @@ export class Engine {
       const spot = v.target();
       const away = sub(place(g.shape, spot.lat, spot.lon), k.p);
       g.shared.uSoilWay!.value.z = Math.max(smooth(50, 62, Math.abs(k.lat)), smooth(2200, 3600, g.heightAt(k.lat, k.lon) + Math.abs(k.lat) * 25));
-      if (this.settings.detail) this.litter.update(g, k, [dot(from, e), dot(from, north)], v.walk ? null : [dot(away, e), dot(away, north)], v.pose.range, turn, s.at, works.yards, works.roads, `${works.key}/${this.grownAt(g)}`, rests);
+      if (this.settings.detail) this.litter.update(g, k, [dot(from, e), dot(from, north)], v.walk ? null : [dot(away, e), dot(away, north)], v.pose.range, turn, s.at, bare.length ? [...works.yards, ...bare] : works.yards, works.roads, `${works.key}/${bare.map((b) => Math.round(b.x)).join()}/${this.grownAt(g)}`, rests);
       if (this.litter.busy) this.wake(2);
       this.litter.group.visible = this.settings.detail && v.above < 700;
       if (this.litter.group.parent !== this.scene) this.scene.add(this.litter.group);
@@ -1709,10 +1711,10 @@ export class Engine {
       const h = g.standAt(q.lat, q.lon);
       return h === null ? 0 : h - q.height;
     };
-    this.fetchAhead(p);
     this.tallSeen = 0;
     await p.wear(this.models, this.o.api, (x) => this.skins.copy(x));
     if (this.player !== p) return;
+    this.fetchAhead(p);
     // every drawing program is made ready before the clock starts, not in the middle of the flight
     await Promise.race([this.skins.settled(), new Promise((r) => setTimeout(r, 5000))]);
     if (this.player !== p) return;
@@ -1793,6 +1795,7 @@ export class Engine {
   /** The time of the flight runs by itself at the speed that suits what happens. */
   auto = false;
   private paced = 0;
+  private bowed = false;
   private faced = NaN; // the docking to which the camera has already turned; from then on it is the owner's
 
   /** The camera stands off so far that the whole of the present way is seen. */
@@ -1828,6 +1831,12 @@ export class Engine {
       v.pose.heading += by * 0.08;
       if (Math.abs(by) < 2) this.faced = look.id;
     } else if (!look) this.faced = NaN;
+    const down = p.touchdown;
+    if (down === null || down > 40) this.bowed = false;
+    else if (!this.bowed && down < 26 && !v.holding) { // before a landing it looks down a little, so that the landing place comes into the picture
+      v.pose.tilt = lerp(v.pose.tilt, 63, 0.02);
+      if (Math.abs(v.pose.tilt - 63) < 0.6) this.bowed = true;
+    }
     if (!this.tallSeen) this.tallSeen = p.tall;
     const next = lerp(this.tallSeen, p.tall, 0.06);
     if (Math.abs(next / this.tallSeen - 1) > 1e-4 && v.pose.range < 3000) v.zoom(Math.max(next / this.tallSeen, Math.min(1, 13 / v.pose.range)));
@@ -1870,6 +1879,26 @@ export class Engine {
       v.pose = { ...v.pose, tilt: Math.max(v.pose.tilt, 72) };
       go();
     }
+  }
+
+  /** The stages of this flight that come back: name, and from when to when. */
+  get returns(): { name: string; from: number; to: number }[] {
+    return this.player?.returns ?? [];
+  }
+
+  /** The stage the camera stays with, if it does. */
+  get watched(): { name: string; from: number; to: number } | null {
+    const p = this.player;
+    return p && p.subject !== null ? (p.returns[p.subject] ?? null) : null;
+  }
+
+  /** Stay with a stage on its way back instead of the craft; null: with the craft again. */
+  watchStage(i: number | null): void {
+    const p = this.player;
+    if (!p || p.subject === i) return;
+    p.subject = i;
+    this.followFlight();
+    this.wake(3);
   }
 
   unfollow(): void {
@@ -2011,6 +2040,7 @@ export class Engine {
       const end = o.until ?? p.show.liftoff + p.end + (p.show.file.ok && p.show.file.orbit ? 360 : 5);
       let far: boolean | null = null;
       if (o.from !== undefined) {
+        this.passing = { id: "", eye: [0, 0, 0], at: 0, speed: 0 }; // a leap is no journey
         this.et = et;
         this.window = this.ephemeris.at(et, 1) ?? this.window;
         if (v.follow) this.followFlight();

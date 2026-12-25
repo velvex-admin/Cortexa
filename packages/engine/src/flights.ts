@@ -1,6 +1,7 @@
 /** Plays a calculated flight back as it happened, from the pad to wherever it ends: the parts that are left, their flames, the smoke at the pad and the path. */
 
 import * as THREE from "three";
+import { Gear, HomeTrack, HomeWay, onWay, paceHome } from "./homing";
 import { Model, Models, PartShow, StackRow, flat, level, pose } from "./builds";
 import { Shape, locate } from "./geo";
 import { Q4, V3, add, basis, clamp, conj, cross, dot, finer, hermite, len, lerp, mix, mul, normal3, rotate, smooth, sub, unit } from "./math";
@@ -30,7 +31,7 @@ export interface Stretch {
 }
 
 export interface FlightEvent { t: number; kind: string; what: string; stack?: string[]; name?: string; part?: string; stage?: number | null }
-interface Drop { part: number | "fairing"; booster: boolean; all: boolean; t0: number; t: number[]; path: V3[]; lands: boolean }
+interface Drop { part: number | "fairing"; booster: boolean; all: boolean; t0: number; t: number[]; path: V3[]; lands: boolean; which?: number; v?: V3[]; nose?: V3[]; height?: number[]; speed?: number[]; home?: HomeWay }
 
 export interface FlightFile {
   version: number;
@@ -57,7 +58,7 @@ export interface FlightShow {
 
 export interface FlightNow {
   t: number;
-  phase: "waiting" | Stretch["kind"] | "orbit" | "down";
+  phase: "waiting" | Stretch["kind"] | "orbit" | "down" | "return";
   /** What this piece of the way is called. */
   name: string;
   world: string;
@@ -81,6 +82,20 @@ export interface FlightNow {
 }
 
 /** A plane that cuts nothing: with two planes on every part, one drawing program serves them all. */
+/** A flame. It adds its light, and hides a part of what is behind it. */
+export function plumeOf(noise: THREE.Texture): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(2, 1, 2).translate(0, -0.5, 0) as THREE.BufferGeometry, new THREE.ShaderMaterial({
+    vertexShader: S.PLUME_VERT, fragmentShader: S.PLUME_FRAG, transparent: true, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    uniforms: {
+      uTime: { value: 0 }, uShow: { value: 0 }, uThin: { value: 0 }, uNoise: { value: noise }, uSeed: { value: 0 }, uGround: { value: 9 },
+      uEyeAt: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector2(1, 1) }, uOuter: { value: new THREE.Vector3(...FLAMES.kerosene!.outer) }, uInner: { value: new THREE.Vector3(...FLAMES.kerosene!.inner) }, uStuff: { value: new THREE.Vector2(1, 1) },
+    },
+  }));
+  m.frustumCulled = false;
+  return m;
+}
+
 export const UNCUT = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e12);
 const PUFFS = 260;
 const PAD = 150;
@@ -115,6 +130,9 @@ const flame = (r: StackRow | null | undefined): (typeof FLAMES)[string] => FLAME
 /** Something of the rocket that has left it. */
 interface Piece { group: THREE.Group; drop: Drop; middle: number; away: [number, number]; local: THREE.Plane[]; planes: THREE.Plane[]; spin: [number, number]; nose?: V3 }
 
+/** A stage that comes back and lands. */
+interface Homing { drop: HomeTrack; row: StackRow; group: THREE.Group; planes: THREE.Plane[]; local: THREE.Plane[]; gear: Gear; plume: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; lamp: THREE.PointLight; side: V3; long: number; first: V3 }
+
 /** Something of the craft that is left behind: it drifts away, falls, or stays on the ground. */
 interface Leaving { names: string[]; t: number; until: number; how: "drift" | "fall" | "rise" | "stay"; pieces?: string[]; group: THREE.Group; at?: V3; middle: number }
 
@@ -140,6 +158,9 @@ export class FlightPlayer {
   private spots: Float32Array;
   private looks: Float32Array;
   private pieces: Piece[] = [];
+  private homes: Homing[] = [];
+  /** Which stage on its way back the camera stays with; null: the craft itself. */
+  subject: number | null = null;
   private leaving: Leaving[] = [];
   private others = new Map<string, { group: THREE.Group; names: string[]; from: number }>();
   private jets: { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; row: StackRow }[] = [];
@@ -187,14 +208,7 @@ export class FlightPlayer {
     }
     this.read();
     const flame = (): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(2, 1, 2).translate(0, -0.5, 0) as THREE.BufferGeometry, new THREE.ShaderMaterial({
-        vertexShader: S.PLUME_VERT, fragmentShader: S.PLUME_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-        uniforms: {
-          uTime: { value: 0 }, uShow: { value: 0 }, uThin: { value: 0 }, uNoise: { value: noise }, uSeed: { value: 0 }, uGround: { value: 9 },
-          uEyeAt: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector2(1, 1) }, uOuter: { value: new THREE.Vector3(...FLAMES.kerosene!.outer) }, uInner: { value: new THREE.Vector3(...FLAMES.kerosene!.inner) }, uStuff: { value: new THREE.Vector2(1, 1) },
-        },
-      }));
-      m.frustumCulled = false;
+      const m = plumeOf(noise);
       m.renderOrder = 40;
       m.visible = false;
       return m;
@@ -379,6 +393,10 @@ export class FlightPlayer {
       }
       const row = this.rows.find((x) => x.stage === d.part);
       if (!row) continue;
+      if (d.home && d.nose && d.v) {
+        this.bring(d as Drop & HomeTrack, row, part, copy);
+        continue;
+      }
       const own = row.id.slice(0, -1);
       if (d.all) {
         const above = new Set(this.rows.filter((x) => x.stage >= (d.part as number)).map((x) => x.id.slice(0, -1)));
@@ -402,6 +420,115 @@ export class FlightPlayer {
         mesh.position.set(Math.cos(a) * row.ring!, row.jet + 0.2, -Math.sin(a) * row.ring!);
         this.rocket.add(mesh);
         this.jets.push({ mesh, row });
+      }
+    }
+  }
+
+  /** One stage that lands: its own shape, with legs, fins and a flame. */
+  private bring(d: Drop & HomeTrack, row: StackRow, part: (planes: THREE.Plane[], keep: (belongs: string) => boolean) => THREE.Group, copy: (m: THREE.Material) => THREE.Material): void {
+    const own = row.id.slice(0, -1);
+    const n = row.count ?? 1;
+    const i = d.which ?? 0;
+    const a = (i / n) * Math.PI * 2;
+    const h = Math.PI / n;
+    const slice = (x: number, sign: number): THREE.Plane => new THREE.Plane(new THREE.Vector3(-Math.sin(x) * sign, 0, -Math.cos(x) * sign), 0);
+    const local = !row.booster ? [] : n === 2 ? [new THREE.Plane(new THREE.Vector3(Math.cos(a), 0, -Math.sin(a)), 0)] : [slice(a - h, 1), slice(a + h, -1)];
+    const planes = local.map((p) => p.clone());
+    while (planes.length < 2) planes.push(UNCUT);
+    const side: V3 = row.booster ? [Math.cos(a) * row.ring!, 0, -Math.sin(a) * row.ring!] : [0, 0, 0];
+    const group = new THREE.Group();
+    group.matrixAutoUpdate = false;
+    group.visible = false;
+    const body = part(planes, (b) => b === own);
+    body.position.set(-side[0], -row.low, -side[2]);
+    const long = row.high - row.low;
+    const gear = new Gear(d.home, row.radius, long, copy);
+    const plume = this.flame();
+    const lamp = new THREE.PointLight(0xff8a3c, 0, 900, 2);
+    group.add(body, gear.group, plume, lamp);
+    this.group.add(group);
+    if (gear.ship) this.group.add(gear.ship);
+    this.homes.push({ drop: d, row, group, planes, local, gear, plume, lamp, side, long, first: d.nose[0]! });
+  }
+
+  /** Where the ground is paved: the pad, and the landing places on land that belong to it. */
+  get paved(): V3[] {
+    const first = this.show.file.stretches[0];
+    return [...(first?.kind === "climb" ? [first.path[0]!] : []), ...this.homes.filter((x) => x.drop.home.to === "pad").map((x) => x.drop.path.at(-1)!)];
+  }
+
+  /** The stages that come back, by name. */
+  get returns(): { name: string; from: number; to: number }[] {
+    return this.homes.map((x) => ({ name: x.drop.home.stage, from: x.drop.t0, to: x.drop.t0 + x.drop.t.at(-1)! }));
+  }
+
+  /** Seconds until the stage that is watched stands; null when none is. */
+  get touchdown(): number | null {
+    const x = this.subject === null ? undefined : this.homes[this.subject];
+    return x ? x.drop.t0 + x.drop.t.at(-1)! - this.now.t : null;
+  }
+
+  /** Where the foot of a returning stage is, which way its nose points, and what it does. */
+  private homeAt(x: Homing, t: number): ReturnType<typeof onWay> & { middle: V3; age: number } {
+    const d = x.drop;
+    const age = t - d.t0;
+    const s = onWay(d, age);
+    const world = this.show.file.stretches[0]!.world;
+    const up = normal3(s.at);
+    let foot = s.at;
+    if (d.home.to !== "sea") foot = this.settled(world, foot, d.path.at(-1)!);
+    foot = add(foot, mul(up, x.gear.stands * smooth(900, 100, s.height)));
+    // it turns round its middle; close to the ground it is its foot that follows the way
+    const half = x.long / 2;
+    const middle = add(foot, mul(age < 20 ? x.first : unit(mix(x.first, s.nose, smooth(20, 70, age))), half));
+    return { ...s, middle, age };
+  }
+
+  private home(t: number, turn: THREE.Matrix4, centreOf: (w: string) => V3 | null, time: number, seed: number): void {
+    const first = this.show.file.stretches[0]!;
+    const c = centreOf(first.world);
+    for (const x of this.homes) {
+      const age0 = t - x.drop.t0;
+      x.group.visible = !!c && this.world === first.world && age0 >= 0;
+      if (x.gear.ship) x.gear.ship.visible = !!c && this.world === first.world && t > x.drop.t0 - 30;
+      if (!x.group.visible || !c) continue;
+      const s = this.homeAt(x, t);
+      const end = x.drop.t.at(-1)!;
+      const base = sub(s.middle, mul(s.nose, x.long / 2));
+      pose(x.group, turn, c, base, FlightPlayer.frame(s.nose));
+      if (x.row.booster) { // at first it stands beside the middle stage, and moves off to its side
+        const n = Math.hypot(x.side[0], x.side[2]) || 1;
+        const out = 1 - smooth(40, 110, s.age);
+        const push = 1 + Math.min(s.age * 2.4, 30) / n;
+        x.group.matrix.multiply(new THREE.Matrix4().makeTranslation(x.side[0] * push * out, 0, x.side[2] * push * out));
+      }
+      x.group.updateMatrixWorld(true);
+      x.local.forEach((w, j) => x.planes[j]!.copy(w).applyMatrix4(new THREE.Matrix4().copy(x.group.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(-x.side[0], -x.row.low, -x.side[2]))));
+      x.gear.set(smooth(end - 9, end - 4.5, s.age), smooth(12, 16, s.age));
+      const b = s.burn;
+      const slow = b && b.what === "land" && s.speed < 90;
+      const many = b ? (slow ? b.engines : b.first) : 0;
+      const look = flame(x.row);
+      const thin = smooth(4e3, 60e3, s.height);
+      const one = x.row.nozzle / 2;
+      const w = many ? Math.max(0.35, many <= 1 ? one * 1.25 : Math.min(x.row.radius, one * (1 + Math.sqrt(many)))) : 1;
+      const long = w * lerp(look.long * 1.15, 26, thin) * (0.96 + 0.04 * Math.sin(time * 31));
+      const high = Math.max(0.1, s.height + x.gear.stands);
+      x.plume.position.y = 0.2;
+      this.blow(x.plume, w * lerp(1.7, 5.2, thin), long, b ? 1 - 0.35 * thin : 0, thin, seed + 0.13, time, high < long * 1.5 ? Math.max(0.02, (high + 0.4) / long) : 9, look);
+      x.lamp.position.y = -Math.min(long * 0.2, high * 0.7) - 0.5;
+      x.lamp.intensity = b ? w * w * 900 * (0.93 + 0.07 * Math.sin(time * 47)) * (1 - 0.6 * thin) : 0;
+      if (b && this.homes[this.subject ?? -1] === x) { // it lights up the ground beneath it
+        this.blaze = (1 - 0.6 * thin) * (0.93 + 0.07 * Math.sin(time * 47));
+        this.blazeAt = sub(base, mul(s.nose, Math.min(long * 0.22, high * 0.7)));
+        this.width = w;
+      }
+      if (x.gear.ship) {
+        const last = x.drop.path.at(-1)!;
+        const up = normal3(last);
+        const along = unit(cross([0, 0, 1], up));
+        pose(x.gear.ship, turn, c, last, basis(along, up, cross(along, up)));
+        x.gear.ship.updateMatrixWorld(true);
       }
     }
   }
@@ -622,6 +749,13 @@ export class FlightPlayer {
     const top = cloth ? high + cloth.size * 4.4 * smooth(0, 4, t - cloth.t) : high;
     this.tall = Math.max(2, (top - low) * (cloth ? 0.8 : 1));
     this.focus = add(at, mul(axis, (low + top) / 2));
+    const x = this.subject === null ? undefined : this.homes[this.subject];
+    if (!x || t < x.drop.t0 || this.world !== f.stretches[0]!.world) return;
+    const h = this.homeAt(x, t);
+    this.focus = h.middle;
+    this.tall = x.long;
+    const done = h.age >= x.drop.t.at(-1)!;
+    Object.assign(n, { phase: "return", name: done ? "Landed" : h.burn ? { back: "Push back", brake: "Braking burn", land: "Landing burn" }[h.burn.what] : h.age < 12 ? "Turning round" : "Falling back", craft: x.drop.home.stage, speed: h.speed, air: h.speed, g: h.g, height: h.height, busy: true, lasts: x.drop.t.at(-1)! });
   }
 
   private dir: V3 = [1, 0, 0];
@@ -649,6 +783,8 @@ export class FlightPlayer {
   pace(frame: number): number {
     const t = this.now.t;
     const f = this.show.file;
+    const home = this.subject === null ? undefined : this.homes[this.subject];
+    if (home && t >= home.drop.t0 && this.world === f.stretches[0]!.world) return paceHome(home.drop, t - home.drop.t0, frame);
     if (t >= this.end) return f.ok && f.orbit ? 60 : 1;
     if (t < 14) return 1;
     const s = this.stretchAt(t);
@@ -740,6 +876,14 @@ export class FlightPlayer {
         out.push([s.world, Math.asin(n[2]) * 57.29578, Math.atan2(n[1], n[0]) * 57.29578, s.height![i]!]);
       });
     }
+    for (const x of this.homes) {
+      const every = Math.max(1, Math.floor(x.drop.path.length / 120));
+      x.drop.path.forEach((p, i) => {
+        if (i % every && i < x.drop.path.length - 1) return;
+        const n = unit(p);
+        out.push([this.show.file.stretches[0]!.world, Math.asin(n[2]) * 57.29578, Math.atan2(n[1], n[0]) * 57.29578, Math.max(60, x.drop.height[i]!)]);
+      });
+    }
     return out;
   }
 
@@ -823,6 +967,24 @@ export class FlightPlayer {
     return { low: climbing || bound ? ((lowest as StackRow | null)?.jet ?? 0) : 0, engine: lowest };
   }
 
+  private blow(m: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>, wideNow: number, longNow: number, show: number, thinNow: number, seedNow: number, time: number, ground: number, look: (typeof FLAMES)[string] = FLAMES.kerosene!): void {
+    m.visible = show > 0.01;
+    if (!m.visible) return;
+    m.scale.set(wideNow, longNow, wideNow);
+    m.updateMatrixWorld(true);
+    const u = m.material.uniforms;
+    u.uTime!.value = time;
+    u.uSeed!.value = seedNow;
+    u.uShow!.value = show;
+    u.uThin!.value = thinNow;
+    u.uSize!.value.set(wideNow, longNow);
+    u.uGround!.value = ground;
+    u.uOuter!.value.set(...look.outer);
+    u.uInner!.value.set(...look.inner);
+    u.uStuff!.value.set(look.thick, look.thin);
+    u.uEyeAt!.value.set(0, 0, 0).applyMatrix4(this.back.copy(m.matrixWorld).invert());
+  }
+
   /** Draw a moment; `turn` is the world's rotation, `centre` the place of a world relative to the camera, null when it is not known. */
   update(et: number, shape: Shape, spin: (world: string) => Q4, centreOf: (world: string) => V3 | null, sun: V3, time: number, seed = 0): void {
     this.move(et, spin);
@@ -836,8 +998,12 @@ export class FlightPlayer {
     const start = f.stretches[0]!;
     const above = locate(shape, this.local).height;
     if (!Number.isFinite(n.height)) n.height = above;
-    n.shown = s.kind === "climb" && start.height ? Math.max(0, n.height - start.height[0]!) : s.kind === "ground" ? 0 : s.kind === "descent" ? Math.max(0, n.height) : s.kind === "ascent" ? Math.max(0, n.height - s.height![0]!) : above;
-    n.downrange = this.world === start.world ? Math.acos(clamp(dot(unit(start.path[0]!), unit(this.local)), -1, 1)) * shape.a : 0;
+    if (n.phase === "return") {
+      n.shown = Math.max(0, n.height);
+      const x = this.homes[this.subject!]!;
+      n.downrange = Math.acos(clamp(dot(unit(start.path[0]!), unit(this.homeAt(x, t).at)), -1, 1)) * shape.a;
+    } else n.shown = s.kind === "climb" && start.height ? Math.max(0, n.height - start.height[0]!) : s.kind === "ground" ? 0 : s.kind === "descent" ? Math.max(0, n.height) : s.kind === "ascent" ? Math.max(0, n.height - s.height![0]!) : above;
+    if (n.phase !== "return") n.downrange = this.world === start.world ? Math.acos(clamp(dot(unit(start.path[0]!), unit(this.local)), -1, 1)) * shape.a : 0;
     const airless = this.airless(this.world);
     const { low, engine } = this.arrange(t);
     pose(this.rocket, turn, centre, this.local, FlightPlayer.frame(this.axis));
@@ -861,40 +1027,23 @@ export class FlightPlayer {
     const long = w * lerp(look.long, 26, thin) * (0.96 + 0.04 * Math.sin(time * 31));
     const upright = dot(this.axis, normal3(this.local));
     const overGround = s.height && ["climb", "descent", "ascent"].includes(s.kind) ? Math.max(0, n.height - (s.kind === "climb" ? start.height![0]! : 0)) + low : Infinity;
-    const blow = (m: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>, wideNow: number, longNow: number, show: number, thinNow: number, seedNow: number, ground: number, look: (typeof FLAMES)[string] = FLAMES.kerosene!): void => {
-      m.visible = show > 0.01;
-      if (!m.visible) return;
-      m.scale.set(wideNow, longNow, wideNow);
-      m.updateMatrixWorld(true);
-      const u = m.material.uniforms;
-      u.uTime!.value = time;
-      u.uSeed!.value = seedNow;
-      u.uShow!.value = show;
-      u.uThin!.value = thinNow;
-      u.uSize!.value.set(wideNow, longNow);
-      u.uGround!.value = ground;
-      u.uOuter!.value.set(...look.outer);
-      u.uInner!.value.set(...look.inner);
-      u.uStuff!.value.set(look.thick, look.thin);
-      u.uEyeAt!.value.set(0, 0, 0).applyMatrix4(this.back.copy(m.matrixWorld).invert());
-    };
     const ground = (longNow: number): number => (Number.isFinite(overGround) && upright > 0.5 ? Math.max(0.02, (overGround + 0.6) / longNow / upright) : 9);
     this.plume.position.y = low + 0.2;
-    blow(this.plume, wide, long, mainOn * (1 - 0.35 * thin), thin, seed, ground(long), look);
+    this.blow(this.plume, wide, long, mainOn * (1 - 0.35 * thin), thin, seed, time, ground(long), look);
     let side = 0;
     this.jets.forEach(({ mesh, row: r }, i) => {
       const on = s.kind === "climb" ? this.lit(r, t) : 0;
       side = Math.max(side, on);
       const k = Math.max(0.5, Math.min(r.radius, Math.max(...r.rings.map((x) => x[1])) + r.nozzle / 2));
       const l = k * lerp(flame(r).long, 28, thin);
-      blow(mesh, k * lerp(1.7, 7, thin), l, on * (1 - 0.35 * thin), thin, seed + i * 0.37, ground(l), flame(r));
+      this.blow(mesh, k * lerp(1.7, 7, thin), l, on * (1 - 0.35 * thin), thin, seed + i * 0.37, time, ground(l), flame(r));
     });
     if (!this.jets.length) side = this.rows.some((r) => r.booster && this.lit(r, t) > 0) && s.kind === "climb" ? 1 : 0;
     // the air glows round a craft that comes in fast
     const hot = s.kind === "entry" && s.heat && t < this.end ? s.heat[FlightPlayer.span(s.t, t).i]! / Math.max(1, ...s.heat.slice(0, 1), this.hottest(s)) : 0;
     const body = engine && !("engines" in engine) ? (engine as Unit).radius : 2;
     this.glow.position.y = -0.12 * body;
-    blow(this.glow, body * 2.3, body * 15, hot > 0.05 ? 0.6 * smooth(0.05, 0.6, hot) : 0, 0.35, seed + 0.61, 9);
+    this.blow(this.glow, body * 2.3, body * 15, hot > 0.05 ? 0.6 * smooth(0.05, 0.6, hot) : 0, 0.35, seed + 0.61, time, 9);
     const fire = Math.max(mainOn, side);
     this.blaze = Math.max(fire * (1 - 0.6 * thin), 0.5 * smooth(0.2, 0.9, hot)) * (0.93 + 0.07 * Math.sin(time * 47) * Math.sin(time * 19));
     if (gone) this.blaze = 0;
@@ -933,9 +1082,12 @@ export class FlightPlayer {
     const oc = f.orbit ? centreOf(f.orbit.world) : null;
     if (this.ring && oc) this.ring.set(oc, (t >= this.end ? 0.7 : 0.1) * away, 1);
     else if (this.ring) this.ring.line.visible = false;
+    if (this.ready) this.home(t, turn, centreOf, time, seed);
     if (start.kind === "climb") {
       const c = centreOf(start.world);
-      if (c && t < 300 && this.world === start.world) this.smoke(t, turn, centre, sun);
+      const touch = this.homes.filter((x) => t > x.drop.t0 + x.drop.t.at(-1)! - 7 && t < x.drop.t0 + x.drop.t.at(-1)! + 45);
+      if (c && touch.length && this.world === start.world) this.whirl(touch, t, turn, centre, sun);
+      else if (c && t < 300 && this.world === start.world) this.smoke(t, turn, centre, sun);
       else this.puffs.visible = false;
     } else this.puffs.visible = false;
   }
@@ -1094,6 +1246,45 @@ export class FlightPlayer {
       }
       this.all[i] = [p[0], p[1], p[2], size, show, at(i + 77)];
     }
+    this.lay(m, start, up, sun, turn, airless);
+  }
+
+  /** What the last burn whirls up around the landing place: dust on land, spray at sea. */
+  private whirl(landing: Homing[], t: number, turn: THREE.Matrix4, centre: V3, sun: V3): void {
+    const last = landing[0]!.drop.path.at(-1)!;
+    const origin = landing[0]!.drop.home.to === "sea" ? last : this.settled(this.world, last, last);
+    const up = normal3(origin);
+    const e = unit(cross([0, 0, 1], up));
+    const n = cross(up, e);
+    const at = (i: number): number => ((Math.sin(i * 127.1) * 43758.5453) % 1 + 1) % 1;
+    const m = new THREE.Matrix4().copy(turn);
+    const o = new THREE.Vector3(...origin).applyMatrix4(turn);
+    m.setPosition(o.x + centre[0], o.y + centre[1], o.z + centre[2]);
+    this.puffs.matrix.copy(m);
+    this.puffs.matrixWorldNeedsUpdate = true;
+    this.puffs.visible = true;
+    for (let i = 0; i < PUFFS; i++) {
+      const x = landing[i % landing.length]!;
+      const w = Math.max(1.6, x.row.radius);
+      const down = x.drop.t0 + x.drop.t.at(-1)!;
+      const many = Math.floor(PUFFS / landing.length);
+      const k = Math.floor(i / landing.length) / many;
+      const age = t - (down - 4.5 + k * 5.2);
+      const place = sub(x.drop.path.at(-1)!, last);
+      if (age <= 0 || k > 0.62) {
+        this.all[i] = [0, 0, 0, 0, 0, 0];
+        continue;
+      }
+      const a = at(i) * Math.PI * 2;
+      const reach = w * 2 + 34 * (0.5 + at(i + 500)) * (1 - Math.exp(-age * 0.5));
+      const p = add(place, add(add(mul(e, Math.cos(a) * reach), mul(n, Math.sin(a) * reach)), mul(up, 1.5 + (age * 1.1 + 5 * (1 - Math.exp(-age * 0.4))) * at(i + 900))));
+      this.all[i] = [p[0], p[1], p[2], w * (1.5 + 3.4 * (1 - Math.exp(-age * 0.4)) + age * 0.14), (x.drop.home.to === "sea" ? 0.2 : 0.3) * smooth(0, 0.8, age) * smooth(22, 5, age), at(i + 77)];
+    }
+    this.lay(m, origin, up, sun, turn, false);
+  }
+
+  /** Puts what is in `all` before the eye. */
+  private lay(m: THREE.Matrix4, start: V3, up: V3, sun: V3, turn: THREE.Matrix4, airless: boolean): void {
     // the farthest first, so that nearer smoke covers what is behind it
     const eye = new THREE.Vector3(0, 0, 0).applyMatrix4(this.back.copy(m).invert());
     const far = (q: number[]): number => (q[0]! - eye.x) ** 2 + (q[1]! - eye.y) ** 2 + (q[2]! - eye.z) ** 2;
@@ -1125,6 +1316,7 @@ export class FlightPlayer {
 
   free(): void {
     this.tracks.forEach((k) => k.track.free());
+    this.homes.forEach((x) => x.gear.free());
     this.ring?.free();
     for (const m of [this.plume, this.glow, ...this.jets.map((j) => j.mesh)]) {
       m.geometry.dispose();

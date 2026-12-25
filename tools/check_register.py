@@ -131,6 +131,9 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
             out.append(f"{w}: trl (1 to 9) and trl_note are needed")
         for n, v in e.get("figures", {}).items():
             figure(w, n, v, sources, VOCABULARY[k], out)
+        for b in e.get("landings") or []:
+            if k != "place" or not b.get("name") or not (-90 <= b.get("lat", 99) <= 90 and -180 <= b.get("lon", 999) <= 180) or b.get("source", e["sources"][0]) not in sources:
+                out.append(f"{w}: a landing place needs name, lat, lon and a known source")
         for m in e.get("more", []):
             figure(w, m.get("label", "more"), m, sources, None, out)
         if e.get("tier") == "A" and k in ("rocket", "engine", "ship", "lander", "rover", "suit", "station", "power"):
@@ -138,6 +141,18 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
                 if n not in e.get("figures", {}):
                     out.append(f"{w}: {n} is missing (say not_published if it is)")
         if k == "rocket":
+            stages = e.get("stages") or []
+            for b in e.get("return") or []:
+                i = b.get("stage")
+                if not (isinstance(i, int) and 0 <= i < len(stages) - 1) or stages[i].get("propellants") == "solid":
+                    out.append(f"{w}: return: only a stage below the last one, and none of solid propellant, can come back ({i})")
+                    continue
+                if not b.get("to") or set(b["to"]) - {"pad", "sea", "far"} or b.get("by") not in ("legs", "net", "tower"):
+                    out.append(f"{w}: return of stage {i}: to (pad, sea, far) and by (legs, net, tower)")
+                if any(not (isinstance(b.get(n, 0), int) and 0 <= b.get(n, 0) <= (stages[i].get("engines") or 0)) for n in ("back", "brake", "land", "first")) or not b.get("land"):
+                    out.append(f"{w}: return of stage {i}: the numbers of engines do not fit the stage")
+                if b.get("source") not in sources or b.get("basis") not in ("published", "measured", "estimate") or not b.get("note"):
+                    out.append(f"{w}: return of stage {i}: source, basis and note are needed")
             if e.get("tier") == "A" and not e.get("stages"):
                 out.append(f"{w}: no stages")
             for s in e.get("stages", []):

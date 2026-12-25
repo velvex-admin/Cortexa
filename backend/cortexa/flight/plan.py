@@ -14,7 +14,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.flight import decay, orbits
+from cortexa.flight import decay, orbits, recover
 from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad
 from cortexa.flight.craft import Part
 from cortexa.flight.gravity import field
@@ -37,6 +37,7 @@ ASSUMED = [
 LIMITS = [
     "Bending, sloshing, heating of the structure, winds and errors of navigation are not calculated.",
     "The last metres of a docking are not calculated.",
+    "A stage that comes back falls without wind, and without the lift that the real one draws from its body and fins. For high orbits the payload that its return costs is calculated too small.",
     "Results are for study inside Cortexa, not for real flights.",
 ]
 
@@ -183,6 +184,23 @@ def length(plan: dict[str, Any]) -> float:
     return min(days, 3000.0)
 
 
+def returning(v: Vehicle, wanted: list[dict[str, Any]], pad: Pad) -> list[recover.Plan]:
+    """The stages that are to come back, as `simulation/flights.py` has written them out."""
+    out = []
+    for w in wanted:
+        i = int(w["stage"])
+        if pad.world != "earth":
+            raise CortexaError("The return of a stage is calculated for the Earth only.")
+        if not 0 <= i < len(v.stages) - 1:
+            raise CortexaError("Only stages below the last one can come back.")
+        s = v.stages[i]
+        if s.solid:
+            raise CortexaError(f"{s.name}: a solid motor cannot be lit again, so it cannot land.")
+        way = recover.Way(**{k: int(x) for k, x in w["way"].items()}) if w.get("way") else recover.usual(s)
+        out.append(recover.Plan(i, float(w["wide"]), str(w["to"]), way, tuple((str(x["name"]), ground(x)) for x in w.get("places") or [])))
+    return out
+
+
 # -- flying it --------------------------------------------------------------------------------------------------------------------------
 
 def lacking(steps: list[dict[str, Any]]) -> str | None:
@@ -239,7 +257,10 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
                 p.out.notes.append(f"The orbit is inclined {inclination:.1f}°, more than a launch due east gives: the way to {NAMES[target]} points {abs(points):.1f}° {'north' if points > 0 else 'south'} of the equator, and an orbit inclined less never points there.")
         high = _number(o, "high_km", 150, 40e3, "The highest point of the first orbit (km)")
         goal = Goal(height * 1000, inclination, bool(o.get("south")), apoapsis=high * 1000 if high and high > height + 1 else None)
+        back = returning(v, plan["rocket"].get("back") or [], pad)
         fault = plan["rocket"].get("fault")
+        if fault and back:
+            raise CortexaError("A failure and the return of a stage cannot be tested in the same flight.")
         if fault:
             i, share = int(fault.get("stage", 0)), float(fault.get("share", 0.5))
             failing = _fail(v, i, share)
@@ -250,7 +271,7 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
                 p.launch(failing, pad, parts, goal, ship=ship)
                 p.out.notes.append("The steering is worked out with the failure known beforehand. A real rocket can only react when it happens and reaches a little less.")
         else:
-            p.launch(v, pad, parts, goal, ship=ship)
+            p.launch(v, pad, parts, goal, ship=ship, back=back)
         p.out.notes += [n for n in v.notes if n not in p.out.notes]
     reached = 0
     if p.out.ok:
@@ -373,7 +394,21 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
         assert o.rocket and o.pad
         out["climb"] = _climb(p, o)
         out["stretches"] = [out["climb"].pop("stretch"), *o.stretches]
-        out["events"] = sorted([*_climb_events(c.events, any(x.get("tower_kg") for x in plan.get("craft") or [])), *o.events], key=lambda e: e["t"])
+        said: list[dict[str, Any]] = []
+        if o.homes:
+            by = {int(w["stage"]): str(w.get("by") or "legs") for w in plan["rocket"].get("back") or []}
+            counted: dict[int, int] = {}
+            told = []
+            for h in o.homes:
+                i = h.plan.stage
+                n = counted[i] = counted.get(i, -1) + 1
+                name = o.rocket.stages[i].name + (f" {n + 1}" if o.rocket.stages[i].count > 1 else "")
+                a, b = recover.told(h, name, by[i], n)
+                told.append(a)
+                said += b
+            out["climb"]["dropped"] = [*told, *(x for x in out["climb"]["dropped"] if x["part"] not in counted)]
+            out["marks"]["homes"] = [x["home"] for x in told]
+        out["events"] = sorted([*_climb_events(c.events, any(x.get("tower_kg") for x in plan.get("craft") or [])), *said, *o.events], key=lambda e: e["t"])
     if c is not None and c.throttled and c.series:
         a, b, share = c.throttled
         out["events"] = sorted([*out["events"], {"t": round(a, 1), "kind": "throttle", "what": f"The engines run at {share * 100:.0f} percent until T+{b:.0f} s: the air presses hardest here."}], key=lambda e: e["t"])
