@@ -6,11 +6,11 @@ This is Version 2, made for one Chromebook. It runs entirely on your computer. N
 
 ## Installing
 
-1. In the Files app, drag `cortexa-2.0.0.tar.gz` from **Downloads** into **Linux files**.
+1. In the Files app, drag `cortexa-2.6.0.tar.gz` from **Downloads** into **Linux files**.
 2. Open the **Terminal** app, choose **Linux**, and paste this line:
 
    ```bash
-   tar -xzf ~/cortexa-2.0.0.tar.gz -C /tmp && bash /tmp/cortexa-2.0.0/scripts/install.sh
+   tar -xzf ~/cortexa-2.6.0.tar.gz -C /tmp && bash /tmp/cortexa-2.6.0/scripts/install.sh
    ```
 
 A first installation takes about fifteen minutes on a good connection, downloads roughly 1.3 GB in all, and uses about 1.7 GB of the Linux disk. Maps you visit are kept up to a limit of 2 GB, which you can change under Settings, Storage and copies.
@@ -47,4 +47,4 @@ Cortexa never overwrites a world that is further along without asking, and alway
 
 - `docs/PROJECT_STATE.md`: what is finished, what is not, and what is known to be wrong.
 - `docs/DECISIONS.md`: every technical decision and its reason.
-- `docs/blueprint/`: the plan this was built from. Where it differs, the decisions are newer.
+- `docs/PLAN_CORTEXA_2.md`: the plan of Version 2. Where it differs, the decisions are newer.

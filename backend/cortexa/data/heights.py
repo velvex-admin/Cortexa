@@ -131,7 +131,7 @@ class Heights:
             url = re.sub(r"\?z\[\d+:\d+:\d+\]", f"?z[{begin}:{step}:{min(begin + rows * step - 1, last)}]", s["url"])
             raw = out.with_suffix(f".raw{i}")
             if not raw.exists():
-                downloads.fetch(url, raw, progress=lambda f, i=i: progress((i + f) / len(starts)), patience=300)
+                downloads.fetch(url, raw, progress=lambda f, i=i: progress((i + f) / len(starts)))
             data = raw.read_bytes()
             mark = data.find(b"\nData:\n")
             if mark < 0 or len(data) < mark + 15 + 4 * rows * s["cols"] or struct.unpack_from(">I", data, mark + 7)[0] != rows * s["cols"]:
