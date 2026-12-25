@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import signal
 import subprocess
@@ -26,6 +27,14 @@ def _alive(port: int) -> bool:
         return False
 
 
+def _browsers(url: str) -> list[list[str]]:
+    """How a window is opened: on a Chromebook, in the Linux part of Windows, on any other Linux."""
+    with contextlib.suppress(OSError):
+        if "microsoft" in Path("/proc/version").read_text().lower():
+            return [["/mnt/c/Windows/System32/cmd.exe", "/c", "start", "", url], ["xdg-open", url]]
+    return [["garcon-url-handler", url], ["xdg-open", url]]
+
+
 def start(open_window: bool = True) -> int:
     root, port = default_data_root(), int(os.environ.get("CORTEXA_PORT", PORT))
     root.mkdir(parents=True, exist_ok=True)
@@ -45,9 +54,9 @@ def start(open_window: bool = True) -> int:
             time.sleep(0.25)
     url = (root / "launch.url").read_text().strip()
     if open_window:
-        for tool in ("garcon-url-handler", "xdg-open"):
+        for order in _browsers(url):
             try:
-                subprocess.Popen([tool, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.Popen(order, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 break
             except FileNotFoundError:
                 continue

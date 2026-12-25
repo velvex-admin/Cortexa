@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { AIRS, Air, GAINS, LIGHTS, TINTS, sunlight } from "./air";
 import { BANK, Model, Models, Site, Standing, Structure, ghost, thin } from "./builds";
 import { Ephemeris, Window, unpack } from "./ephemeris";
-import { CINEMA, FAR, Finish, NEAR, QUALITIES, Quality } from "./finish";
+import { CINEMA, FAR, Finish, NEAR, QUALITIES, Quality, affords } from "./finish";
 import { Craft, Fleet } from "./fleet";
 import { FlightNow, FlightPlayer, FlightShow, UNCUT } from "./flights";
 import { columns } from "./tiling";
@@ -38,6 +38,7 @@ export interface World {
   day: number;
   surface: { color?: { max_level: number; near?: { box: [number, number, number, number]; level: number }[] }; night?: { max_level: number }; clouds?: unknown };
   height_levels: number;
+  height_near?: { box: [number, number, number, number]; level: number }[];
 }
 
 export interface Place {
@@ -124,8 +125,8 @@ export interface Options {
 type Cloud = { day: string; exact: boolean; texture: THREE.Texture };
 
 interface Pass { n: number; show: boolean; now: number; sharp: number; part: "all" | "sun" | "sky"; jitter: [number, number]; disc: [number, number]; patch: [number, number]; lens: [number, number]; seed: number }
-const LITTER = { low: 0.3, medium: 1, high: 2 };
-const SKIN = { low: 512, medium: 1024, high: 2048 };
+const LITTER = { low: 0.3, medium: 1, high: 2, full: 4 };
+const SKIN = { low: 512, medium: 1024, high: 2048, full: 2048 };
 
 export class Engine {
   readonly renderer: THREE.WebGLRenderer;
@@ -224,7 +225,7 @@ export class Engine {
     this.scene.add(this.sky.scene, this.dots.points, this.light, this.light.target, this.fill);
     this.light.shadow.bias = -0.0004;
     this.light.shadow.normalBias = 0.25;
-    this.light.shadow.mapSize.set(this.quality.shadow, this.quality.shadow);
+    this.light.shadow.mapSize.setScalar(Math.min(this.quality.shadow, this.renderer.capabilities.maxTextureSize));
     this.renderer.shadowMap.autoUpdate = false;
     this.surround = new Surround(this.renderer);
     this.loader = new TileLoader(o.api);
@@ -269,6 +270,13 @@ export class Engine {
 
   setWorlds(list: World[]): void {
     for (const w of list) {
+      const known = this.worlds.get(w.id);
+      if (known && JSON.stringify([known.height_levels, known.height_near, known.surface.color?.near]) !== JSON.stringify([w.height_levels, w.height_near, w.surface.color?.near])) {
+        const g = this.globes.get(w.id); // finer ground has come, or gone: cut it anew
+        g?.group.removeFromParent();
+        g?.free();
+        this.globes.delete(w.id);
+      }
       this.worlds.set(w.id, w);
       this.shapes.set(w.id, { id: w.id, a: w.radii[0], b: w.radii[2] });
     }
@@ -305,10 +313,10 @@ export class Engine {
     this.quality = QUALITIES[id];
     this.finish.dispose();
     this.finish = new Finish(this.renderer, this.quality, this.noise);
-    this.pace = new Pace(1);
+    this.pace = new Pace(id === "full" || id === "high" ? 0 : 1);
     this.skins.size = SKIN[id];
     this.litter.amount = LITTER[id];
-    this.light.shadow.mapSize.set(this.quality.shadow, this.quality.shadow);
+    this.light.shadow.mapSize.setScalar(Math.min(this.quality.shadow, this.renderer.capabilities.maxTextureSize));
     this.light.shadow.map?.dispose();
     this.light.shadow.map = null;
     for (const g of this.globes.values()) g.free();
@@ -319,6 +327,34 @@ export class Engine {
 
   get qualityId(): Quality["id"] {
     return this.quality.id;
+  }
+
+  /** What this computer can draw smoothly: the present view is drawn a few times, each time waiting until the graphics chip is done. */
+  weigh(): { id: Quality["id"]; ms: number; chip: string } {
+    const gl = this.renderer.getContext();
+    const one = new Uint8Array(4);
+    const times: number[] = [];
+    const was = this.full;
+    this.full = true; // as a picture at rest is drawn, with nothing left out
+    const until = performance.now() + 1500;
+    for (let i = 0; i < 7 && (i < 2 || performance.now() < until); i++) {
+      const t = performance.now();
+      this.paint(t);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one);
+      times.push(performance.now() - t);
+    }
+    this.full = was;
+    this.wake();
+    times.sort((a, b) => a - b);
+    const ms = times[times.length >> 1]!;
+    return { id: affords(ms, this.quality.id, window.devicePixelRatio || 1), ms: +ms.toFixed(1), chip: this.chip };
+  }
+
+  /** The graphics chip, as the browser names it. */
+  get chip(): string {
+    const gl = this.renderer.getContext();
+    const names = gl.getExtension("WEBGL_debug_renderer_info");
+    return String(names ? gl.getParameter(names.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
   }
 
   /** Places of the real industry, with the launch pads of each. */
@@ -378,7 +414,7 @@ export class Engine {
     let g = this.globes.get(id);
     if (!g) {
       const w = this.worlds.get(id)!;
-      const s: Surface = { color: w.surface.color?.max_level ?? -1, near: w.surface.color?.near ?? [], height: w.height_levels, night: w.surface.night?.max_level ?? -1 };
+      const s: Surface = { color: w.surface.color?.max_level ?? -1, near: w.surface.color?.near ?? [], height: w.height_levels, heights: w.height_near ?? [], night: w.surface.night?.max_level ?? -1 };
       g = new Globe(id, this.shapes.get(id)!, s, this.loader, TINTS[id] ?? 0x888888, this.quality.quads, this.noise);
       const u = g.shared;
       const air = AIRS[id];
@@ -606,7 +642,7 @@ export class Engine {
     const dpr = this.renderer.getPixelRatio();
     const rests = this.full || this.pass !== null;
     const px = dpr * (rests ? 1 : this.finish.ratio); // pixels of the picture now being drawn
-    this.lean = !rests && !(this.finish.extras && this.quality.id === "high");
+    this.lean = !rests && !(this.finish.extras && (this.quality.id === "high" || this.quality.id === "full"));
     const wide = this.settings.enlarge && !v.follow && !v.walk ? smooth(Math.log(1.5e9), Math.log(4e10), Math.log(v.pose.range)) : 0;
     const time = (this.pass?.now ?? now) / 1000;
     const marks: Mark[] = [];
@@ -877,7 +913,7 @@ export class Engine {
     if (!s) {
       this.soils.set(id, "asked");
       const soil = soilOf(id);
-      void stack(this.skins, soil.layers, { low: 512, medium: 1024, high: 1024 }[this.quality.id], { low: 1, medium: 4, high: 8 }[this.quality.id]).then((m) => {
+      void stack(this.skins, soil.layers, { low: 512, medium: 1024, high: 1024, full: 2048 }[this.quality.id], { low: 1, medium: 4, high: 8, full: 16 }[this.quality.id]).then((m) => {
         this.soils.set(id, m);
         this.wake(4);
       }).catch(() => setTimeout(() => this.soils.delete(id), 20000));
@@ -1146,7 +1182,7 @@ export class Engine {
       const spot = rotate(back, sub(middle, at));
       const from = rotate(back, lamp);
       const s = this.shade;
-      const casts = `${focus}/${this.casters}/${this.litter.version}/${this.quality.shadow}`;
+      const casts = `${focus}/${this.casters}/${this.litter.version}/${this.light.shadow.mapSize.x}`;
       const live = this.pass !== null || this.player !== null || this.placing !== null;
       if (live || casts !== s.key || len(sub(spot, s.middle)) > s.half * 0.2 || reach > s.half || reach < s.half * 0.5 || dot(from, s.from) < 1 - 1.2e-6) {
         this.shade = { key: live ? "" : casts, middle: spot, half: live ? reach : reach * 1.25, from };
@@ -1162,7 +1198,7 @@ export class Engine {
       c.near = half * 0.4;
       c.far = half * 5;
       c.updateProjectionMatrix();
-      this.light.shadow.normalBias = (half / this.quality.shadow) * 2.6;
+      this.light.shadow.normalBias = (half / this.light.shadow.mapSize.x) * 2.6;
       this.light.target.updateMatrixWorld();
       this.light.updateMatrixWorld();
       if (!this.renderer.shadowMap.needsUpdate) this.light.shadow.updateMatrices(this.light);
@@ -1900,7 +1936,7 @@ export class Engine {
         this.quality = usual;
         this.finish.dispose();
         this.finish = new Finish(this.renderer, usual, this.noise);
-        this.shadowSize(usual.shadow);
+        this.shadowSize(Math.min(this.renderer.capabilities.maxTextureSize, usual.shadow));
       }
       this.posing = false;
       this.resized = "";

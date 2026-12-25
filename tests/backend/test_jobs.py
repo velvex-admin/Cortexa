@@ -45,6 +45,28 @@ def test_too_little_memory_is_refused(run):
     assert j["state"] == "failed" and "memory" in j["message"]
 
 
+@pytest.mark.parametrize("at_once", [1, 2])
+def test_as_many_run_side_by_side_as_the_computer_carries(db, tmp_path, monkeypatch, at_once):
+    monkeypatch.setattr("cortexa.core.machine.tasks", lambda: at_once)
+
+    async def main():
+        s = Supervisor(db, tmp_path / "runs", Bus())
+        s.register("fake", Kind(python_worker("fake_solver"), needs_mb=10))
+        s.attach(asyncio.get_running_loop())
+        ids = [s.submit("fake", "hang", {"mode": "hang"}) for _ in range(3)]
+        await asyncio.sleep(2.5)
+        with db.begin() as tx:
+            states = [tx.need("job", i)["state"] for i in ids]
+        for i in ids:
+            s.cancel(i)
+        for i in ids:
+            await asyncio.wait_for(s.wait(i), 30)
+        await s.close()
+        return states
+    states = asyncio.run(main())
+    assert states.count("running") == at_once and states.count("queued") == 3 - at_once
+
+
 def test_after_a_crash_running_ones_are_marked_lost(db, tmp_path):
     from cortexa.core.ids import new_id, now_iso
 

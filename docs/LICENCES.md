@@ -1,6 +1,6 @@
 # Licences of the software inside Cortexa
 
-Written by `tools/licences.py`. The sources and licences of maps, heights and positions are shown in the game under
+Written by `tools/licences.py`. The sources and licences of maps, heights and positions are shown in the program under
 Settings, Sources and licences, and are kept in `catalogue/`.
 
 ## Interface

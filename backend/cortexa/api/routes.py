@@ -20,10 +20,11 @@ from cortexa import __version__
 from cortexa.api.services import Services
 from cortexa.astro import frozen
 from cortexa.astro.bodies import BODIES
-from cortexa.core import geo
+from cortexa.core import geo, machine
 from cortexa.core.errors import CortexaError, NoData, NotFound, Unavailable
 from cortexa.data import catalogue, tiling
 from cortexa.data import report as speed
+from cortexa.data.downloads import free
 from cortexa.environment.provider import body_check
 from cortexa.experiments import records
 from cortexa.geometry import recipe as recipes
@@ -115,8 +116,38 @@ def storage(r: Request) -> dict[str, Any]:
     return S(r).storage()
 
 
+@router.get("/machine")
+def this_computer(r: Request) -> dict[str, Any]:
+    """What this computer has, and what of Cortexa depends on it (D-94)."""
+    s = S(r)
+    return {"processors": machine.processors(), "memory_gb": round(machine.memory(), 1), "hands": machine.hands(), "tasks": s.jobs.at_once,
+            "disk_free": free(s.paths.datasets), "room": s.cache.cap, "surveys": s.surveys.describe(), "now": s.surveys.now}
+
+
+class Survey(BaseModel):
+    id: str = Field(max_length=160)
+
+
+@router.post("/whole")
+def fetch_whole(r: Request, b: Survey) -> dict[str, Any]:
+    S(r).surveys.start(b.id)
+    return this_computer(r)
+
+
+@router.post("/whole/stop")
+def stop_whole(r: Request) -> dict[str, Any]:
+    S(r).surveys.stop()
+    return this_computer(r)
+
+
+@router.delete("/whole")
+def remove_whole(r: Request, id: str) -> dict[str, Any]:
+    freed = S(r).surveys.remove(id)
+    return {"freed": freed, **this_computer(r)}
+
+
 class CacheCap(BaseModel):
-    gigabytes: float = Field(ge=0.25, le=50)
+    gigabytes: float = Field(ge=0.25, le=4000)
 
 
 @router.put("/storage/cache")
@@ -325,7 +356,8 @@ def worlds(r: Request) -> list[dict[str, Any]]:
     out = s.astro.catalogue()
     for w in out:
         w["surface"] = s.maps.describe(w["id"])
-        w["height_levels"] = s.heights.max_level(w["id"])
+        w["height_levels"] = s.heights.max_level(w["id"], near=False)
+        w["height_near"] = s.heights.near(w["id"])
         w["height_sources"] = [{k: e.get(k) for k in ("id", "title", "attribution", "resolution_m", "levels", "vertical", "notes")}
                                for e in s.heights.sources(w["id"])]
         c = s.astro.constants(w["id"])

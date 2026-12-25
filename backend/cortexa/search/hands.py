@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-import os
 from collections.abc import Callable, Sequence
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from multiprocessing import get_context
 from typing import Any
 
-HANDS = max(1, min(3, (os.cpu_count() or 2) - 1))  # one processor stays free for the rest of the computer
+from cortexa.core import machine
+
+HANDS = machine.hands()
 _WORK: list[Any] = []
 
 

@@ -78,7 +78,7 @@ export function App() {
     const saved = state.preferences;
     let e: Engine;
     try {
-      e = new Engine({ canvas: canvas.current, labels: labels.current, api: "/api", sky: "/sky", held: standing, quality: (saved.quality as "medium") ?? "medium", pace: typeof saved.pace === "number" ? saved.pace : undefined });
+      e = new Engine({ canvas: canvas.current, labels: labels.current, api: "/api", sky: "/sky", held: standing, quality: ((!saved.quality || saved.quality === "auto" ? saved.drawn : saved.quality) as "medium") ?? "medium", pace: typeof saved.pace === "number" ? saved.pace : undefined });
     } catch {
       game().say("This browser could not start 3D graphics. Close other heavy tabs and open Cortexa again.", "bad");
       return;
@@ -99,12 +99,15 @@ export function App() {
       leaveFlight();
       e.stop();
       game().set({ engine: null, status: null, placing: null, making: null });
-      game().say("This computer interrupted the graphics. The view is being drawn anew; nothing was lost.");
-      setTimeout(() => setLife((n) => n + 1), 700);
+      const less = ({ full: "high", high: "medium" } as Record<string, string>)[e.qualityId]; // the best levels ask for much graphics memory
+      game().say(less ? "This computer could not carry that picture quality. The next lower one is used; nothing was lost." : "This computer interrupted the graphics. The view is being drawn anew; nothing was lost.");
+      const kept = less ? put("/preferences", { preferences: { quality: less } }).then(() => refresh("state")).catch(() => {}) : Promise.resolve();
+      void kept.then(() => setTimeout(() => setLife((n) => n + 1), 700));
     };
     e.covers = () => [...document.querySelectorAll(".top, .rail, .panel, .card, .time, .flight, .placing, .walkbar, .photobar, .where")].map((x) => { const r = x.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
     e.setWorlds(worlds);
     e.start();
+    if (!saved.quality || saved.quality === "auto") void fitting(e, saved);
     (window as unknown as { cortexa: unknown }).cortexa = { engine: e, game };
     game().set({ engine: e, project: state.active_project });
     const id = state.active_project;
@@ -121,6 +124,22 @@ export function App() {
     } else begin(e);
     if (!saved.welcomed) setWelcome(true);
   }, [playable, worlds, standing, life]);
+
+  /** The best quality that this computer draws smoothly, found once for each graphics chip and tried again when another one is there. */
+  const fitting = async (e: Engine, saved: Record<string, unknown>): Promise<void> => {
+    if (saved.drawn && saved.chip === e.chip) return;
+    for (let i = 0; i < 60; i++) { // the ground has to be there first
+      await new Promise((r) => setTimeout(r, 1000));
+      if (game().engine !== e) return;
+      if (e.probe.idle && !e.view.moving && !e.covered && document.visibilityState === "visible") break;
+    }
+    if (e.covered || document.visibilityState !== "visible") return;
+    const chosen = cache.getQueryData<AppState>(["state"])?.preferences.quality;
+    if (chosen && chosen !== "auto") return; // the owner was quicker
+    const w = e.weigh();
+    if (w.id !== e.qualityId) e.setQuality(w.id);
+    void put("/preferences", { preferences: { quality: "auto", drawn: w.id, chip: w.chip, drawn_ms: w.ms } }).catch(() => {});
+  };
 
   // the view is kept every 20 seconds and on leaving
   useEffect(() => {
@@ -179,6 +198,8 @@ export function App() {
         else if (e.what === "structures") void refresh("structures", "holdings");
         else if (e.what === "designs") void refresh("designs");
         else void cache.invalidateQueries();
+      } else if (e.kind === "whole") {
+        if (e.over) void refresh("machine", "worlds", "storage"); // finer ground may be there now
       } else if (e.kind === "job") jobNews((e.job ?? e) as Job);
       else if (e.kind === "restart") void reloadWhenReady();
     };

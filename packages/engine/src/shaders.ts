@@ -325,7 +325,8 @@ void main(){
       if (uKind < 0.5) { // without air nothing smooths the ground, and craters come in every size
         vec3 p1 = pit(q + b.gb * 1.2, 4.7, 0.7) * f1, p2 = pit(q * mat2(0.8, 0.6, -0.6, 0.8) + 13.0 + b.gb * 1.4, 23.0, 0.75) * f2, p3 = pit(q * mat2(0.6, -0.8, 0.8, 0.6) + 71.0 + b.gb * 3.0, 118.0, 0.6) * near;
         p2.xy = mat2(0.8, -0.6, 0.6, 0.8) * p2.xy; p3.xy = mat2(0.6, 0.8, -0.8, 0.6) * p3.xy;
-        slope += p1.xy + p2.xy + p3.xy + a.gb * 0.75 * f1 + b.gb * 0.32 * f2;
+        p1 *= 1.0 - 0.5 * uFine; p2 *= 1.0 - uFine; p3 *= 1.0 - uFine; // where the ground was photographed from close by, its craters are in the picture
+        slope += p1.xy + p2.xy + p3.xy + a.gb * 0.75 * f1 + b.gb * 0.32 * f2 * (1.0 - uFine);
         color *= 1.0 - 0.10 * (p1.z + p2.z + p3.z);
       }
       slope += lean * uSoilWay.x * keep * mix(1.0, 0.55, ramp(300.0, 2500.0, dist));

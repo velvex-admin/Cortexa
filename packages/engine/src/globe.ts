@@ -17,7 +17,12 @@ export interface Surface {
   near: { box: [number, number, number, number]; level: number }[];
   height: number;
   night: number;
+  /** Where heights are known more finely than elsewhere, and down to which level. */
+  heights: { box: [number, number, number, number]; level: number }[];
 }
+
+/** The finest level that is ever cut: a quarter of a metre for each point of a picture on Mars, a seventh on Earth. */
+const FINEST = 19;
 
 interface Heights {
   z: number;
@@ -147,21 +152,36 @@ export class Node {
       this.color = map;
     });
     want("n", surface.night, "night", async (b) => void (this.night = (await picture(b)).map));
-    want("h", surface.height, "height", (b) => {
+    want("h", this.highest(), "height", (b) => {
       this.height = this.globe.unpack(this, b);
       this.rise();
       this.globe.grown++;
     });
   }
 
+  private best(usual: number, near: { box: [number, number, number, number]; level: number }[]): number {
+    const { north, west, tall, wide } = this.box;
+    let best = usual;
+    for (const { box: [s, w, n, e], level } of near) if (level > best && north > s && north - tall < n && west < e && west + wide > w) best = level;
+    return best;
+  }
+
   /** The finest level of pictures to be expected here. */
   finest(): number {
     const { surface } = this.globe;
-    if (this.z < Math.min(13, surface.color)) return surface.color;
-    const { north, west, tall, wide } = this.box;
-    let best = surface.color;
-    for (const { box: [s, w, n, e], level } of surface.near) if (level > best && north > s && north - tall < n && west < e && west + wide > w) best = level;
-    return best;
+    return this.z < Math.min(13, surface.color) ? surface.color : this.best(surface.color, surface.near);
+  }
+
+  /** The finest level of heights to be expected here. */
+  highest(): number {
+    const { surface } = this.globe;
+    return this.z < surface.height ? surface.height : this.best(surface.height, surface.heights);
+  }
+
+  /** Is it worth cutting this piece again, although the usual ground ends here? Only where the finer picture or the finer heights have been found to exist. */
+  get goes(): boolean {
+    if (this.z >= FINEST) return false;
+    return (this.photo >= 0 && this.color !== null && this.color !== "none" && this.finest() > this.z) || (this.height !== null && this.height !== "none" && this.highest() > this.z);
   }
 
   private fresh = true;
@@ -201,8 +221,9 @@ export class Node {
       u.uColor!.value = c.map;
       const f = this.within(c.from.box);
       u.uColorAt!.value.set(f.x, f.y, f.w, f.h);
-      u.uPix!.value = (Math.PI * this.globe.shape.a) / 2 ** Math.max(c.from.z, this.globe.surface.color) / 256;
-      u.uFine!.value = this.globe.id === "earth" && c.from.photo >= 0 ? 1 : 0;
+      // what is drawn and not measured begins below the finest that is photographed here
+      u.uPix!.value = (Math.PI * this.globe.shape.a) / 2 ** Math.max(c.from.z, c.from.photo >= 0 ? c.from.finest() : this.globe.surface.color) / 256;
+      u.uFine!.value = c.from.photo >= 0 ? 1 : 0;
     }
     const n = this.nearest("night", work);
     if (n && u.uNight!.value !== n.map) {
@@ -317,7 +338,7 @@ export class Globe {
     this.group.matrixAutoUpdate = false;
     const deepest = Math.ceil(Math.log2((Math.PI * shape.a) / 1400));
     this.faced = surface.height < 0 && id in FACES;
-    this.deepest = clamp(Math.max(surface.height + 1, deepest), 0, 17);
+    this.deepest = clamp(Math.max(surface.height + 1, deepest), 0, FINEST);
     this.shared = {
       uAxes: { value: new THREE.Vector3(1 / shape.a ** 2, 1 / shape.a ** 2, 1 / shape.b ** 2) },
       uSun: { value: new THREE.Vector3(1, 0, 0) },
@@ -676,7 +697,7 @@ export class Globe {
       const far = Math.max(above, len(sub(n.centre, l.eye)) - n.radius);
       const pixels = (size / far) * l.focal;
       const gone = !!l.rush && size < l.rush * 2.4 && !n.children?.every((c) => c.ready);
-      if (pixels > l.detail && !gone && (n.z < this.deepest || (n.z < 17 && n.photo >= 0 && n.color !== null && n.color !== "none" && n.finest() > n.z))) {
+      if (pixels > l.detail && !gone && (n.z < this.deepest || n.goes)) {
         if (!n.children) {
           n.children = kids(n.z, n.x, n.y).map(([z, x, y]) => new Node(this, z, x, y, n));
           this.count += n.children.length;

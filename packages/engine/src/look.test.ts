@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import { Globe, Node } from "./globe";
+import { affords } from "./finish";
 import { far } from "./litter";
 import { type V3, finer, len, sub } from "./math";
 import { LOOKS } from "./skins";
@@ -29,7 +30,7 @@ describe("roads", () => {
 describe("ground", () => {
   it("pieces made before any height was known stand at their true height afterwards", () => {
     vi.stubGlobal("requestAnimationFrame", () => 0);
-    const g = new Globe("mars", { id: "mars", a: 3396190, b: 3376200 }, { height: 6, color: 6, near: [] } as never, new TileLoader("/api"), 0, 24, new THREE.Texture());
+    const g = new Globe("mars", { id: "mars", a: 3396190, b: 3376200 }, { height: 6, color: 6, near: [], heights: [] } as never, new TileLoader("/api"), 0, 24, new THREE.Texture());
     const top = new Node(g, 3, 1, 2, null);
     const child = new Node(g, 4, 2, 4, top);
     top.children = [child];
@@ -53,4 +54,13 @@ describe("paths", () => {
     for (const p of fine) expect(Math.abs(len(p) - r)).toBeLessThan(60); // at its ends the way before and after is not known
     expect(Math.abs(len([(ring[0]![0] + ring[1]![0]) / 2, (ring[0]![1] + ring[1]![1]) / 2, 0]) - r)).toBeGreaterThan(3900); // the straight line
   });
+});
+
+it("a stronger computer gets a better picture, a dense screen costs more", () => {
+  expect(affords(900, "medium", 1)).toBe("low");
+  expect(affords(40, "medium", 1)).toBe("medium");
+  expect(affords(7, "medium", 1)).toBe("high");
+  expect(affords(3, "medium", 1)).toBe("full");
+  expect(affords(3, "medium", 2)).toBe("high"); // four points instead of one and a half
+  expect(affords(3, "low", 1)).toBe("high");
 });

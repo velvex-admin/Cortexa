@@ -2,12 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { attempt, refresh } from "./actions";
 import { type Check, type Job, type Project, Refused, type SetupState, type Source, get, patch, post, put, remove } from "./api";
+import { Computer, QUALITY } from "./Computer";
 import { bytes, moment, num } from "./format";
 import { game, useGame } from "./store";
 import { Button, Dialog, Empty, Slider } from "./ui";
 import { useAppState } from "./worlds";
 
-const PAGES = { display: "Display", storage: "Storage and copies", drive: "Portable drive", project: "Projects", sources: "Sources and licences", checks: "Checks", help: "Controls" } as const;
+const PAGES = { display: "Display", computer: "This computer", storage: "Storage and copies", drive: "Portable drive", project: "Projects", sources: "Sources and licences", checks: "Checks", help: "Controls" } as const;
 
 export function SettingsDialog() {
   const page = useGame((s) => s.settings) as keyof typeof PAGES | null;
@@ -17,7 +18,7 @@ export function SettingsDialog() {
     <Dialog title="Settings" wide onClose={() => go(null)}>
       <div className="settings">
         <nav>{Object.entries(PAGES).map(([k, n]) => <button type="button" key={k} aria-current={page === k} onClick={() => go(k)}>{n}</button>)}</nav>
-        <div>{page === "display" ? <Display /> : page === "storage" ? <Storage /> : page === "drive" ? <Drive /> : page === "project" ? <Projects /> : page === "sources" ? <Sources /> : page === "checks" ? <Checks /> : <Help />}</div>
+        <div>{page === "display" ? <Display /> : page === "computer" ? <Computer /> : page === "storage" ? <Storage /> : page === "drive" ? <Drive /> : page === "project" ? <Projects /> : page === "sources" ? <Sources /> : page === "checks" ? <Checks /> : <Help />}</div>
       </div>
     </Dialog>
   );
@@ -33,6 +34,13 @@ function Display() {
   const [, redraw] = useState(0);
   const save = (preferences: object): void => { void attempt(() => put("/preferences", { preferences })); redraw((n) => n + 1); };
   const quality = engine?.qualityId;
+  const auto = !data?.preferences.quality || data.preferences.quality === "auto";
+  const automatic = (): void => {
+    const w = engine?.weigh();
+    if (!engine || !w) return;
+    engine.setQuality(w.id);
+    void attempt(async () => { await put("/preferences", { preferences: { quality: "auto", drawn: w.id, chip: w.chip, drawn_ms: w.ms } }); await refresh("state"); });
+  };
   const names: Record<DisplayKey, [string, string]> = {
     orbits: ["Paths of the worlds", "The lines they travel along"], labels: ["Names", "Of worlds, places and structures"], clouds: ["Clouds on Earth", "From that day's satellite pictures"], detail: ["Fine ground when close", "Drawn, because no picture is that sharp"],
     enlarge: ["Larger worlds from afar", "At true size they would be specks"], autoQuality: ["Keep it smooth", "Draws a little softer when the computer is busy"], refine: ["Refine still pictures", "When you stop moving, light and edges settle over a few seconds"],
@@ -41,8 +49,8 @@ function Display() {
   return (
     <>
       <h3>Quality</h3>
-      <div className="seg">{(["low", "medium", "high"] as const).map((q) => <button type="button" key={q} aria-pressed={quality === q} onClick={() => { engine?.setQuality(q); save({ quality: q }); }}>{{ low: "Light", medium: "Balanced", high: "Rich" }[q]}</button>)}</div>
-      <p className="muted">Now drawing {num(status?.fps ?? 0)} pictures a second.</p>
+      <div className="seg"><button type="button" aria-pressed={auto} onClick={automatic}>Automatic</button>{(["low", "medium", "high", "full"] as const).map((q) => <button type="button" key={q} aria-pressed={!auto && quality === q} onClick={() => { engine?.setQuality(q); void attempt(async () => { await put("/preferences", { preferences: { quality: q } }); await refresh("state"); }); }}>{QUALITY[q]}</button>)}</div>
+      <p className="muted">{auto && quality ? `Cortexa measured this computer and draws ${QUALITY[quality].toLowerCase()}. ` : ""}Now drawing {num(status?.fps ?? 0)} pictures a second. “Full” saves nothing: it is meant for a computer with a strong graphics card.</p>
       <Speed />
       <h3>Show</h3>
       {(Object.keys(names) as DisplayKey[]).map((k) => (
@@ -85,13 +93,14 @@ function Storage() {
   const [drill, setDrill] = useState<{ ok: boolean; reason?: string; events?: number; files?: number } | null>(null);
   const cap = data?.parts.find((p) => p.id === "cache");
   const total = data?.parts.reduce((a, p) => a + p.bytes, 0) ?? 0;
+  const most = Math.max(8, Math.floor(((data?.disk_free ?? 0) + (cap?.bytes ?? 0)) / 1024 ** 3 / 2));
   if (!data) return <span className="spin" />;
   return (
     <>
       <h3>On this computer</h3>
       <dl className="bars">{data.parts.map((p) => <div key={p.id}><dt>{p.name}</dt><dd>{bytes(p.bytes)}</dd><i style={{ width: `${Math.max(0.5, (p.bytes / total) * 100)}%` }} /></div>)}</dl>
       <p className="muted">{bytes(total)} altogether, {bytes(data.disk_free)} still free.</p>
-      <Slider label="Room for close-up pictures" unit="GB" min={0.25} max={8} step={0.25} value={(cap?.cap ?? 0) / 1024 ** 3} onChange={() => {}} onDone={(v) => void attempt(async () => { await put("/storage/cache", { gigabytes: v }); await refetch(); })} />
+      <Slider label="Room for close-up pictures" unit="GB" min={most > 60 ? 1 : 0.25} max={most} step={most > 60 ? 1 : 0.25} value={(cap?.cap ?? 0) / 1024 ** 3} onChange={() => {}} onDone={(v) => void attempt(async () => { await put("/storage/cache", { gigabytes: v }); await refetch(); })} />
       <div className="actions"><Button onClick={() => void attempt(async () => { await remove("/storage/cache"); await refetch(); })}>Empty the close-up pictures</Button></div>
       {old?.length ? <>
         <h3>No longer used</h3>

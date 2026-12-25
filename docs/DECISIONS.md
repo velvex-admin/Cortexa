@@ -97,3 +97,4 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-91](decisions/D-91.md) | An automatic search over designs, with the same tests and gates as the owner's own | requested |
 | [D-92](decisions/D-92.md) | Rockets with open parts: gaps with recommendations, judged by the published facts | yes |
 | [D-93](decisions/D-93.md) | Open parts for landers, ships and suits | yes |
+| [D-94](decisions/D-94.md) | No quality is given up for a small computer | yes |

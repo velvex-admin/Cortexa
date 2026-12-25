@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -17,7 +19,8 @@ from cortexa.core.errors import CortexaError, Unavailable
 from cortexa.data.downloads import AGENT
 
 PER_HOST = 10  # about what one browser window showing the same maps would use
-ROOMY = {"s3.amazonaws.com": 24, "elevation-tiles-prod.s3.amazonaws.com": 24}  # storage built for many readers
+ROOMY = {"s3.amazonaws.com": 24, "elevation-tiles-prod.s3.amazonaws.com": 24, "asc-pds-services.s3.us-west-2.amazonaws.com": 40,
+         "pds.mcp.nasa.gov": 3}  # storage built for many readers, and one server that asks for few requests
 
 
 class Missing(CortexaError):
@@ -38,10 +41,12 @@ class Answer:
 
 
 class Remote:
-    def __init__(self) -> None:
+    def __init__(self, whole: Path | None = None) -> None:
+        self.whole = whole  # files that the owner had fetched whole: read here instead of at the provider's
         self._client = httpx.Client(headers=AGENT, timeout=httpx.Timeout(20, connect=8), follow_redirects=True,
                                     limits=httpx.Limits(max_connections=64, max_keepalive_connections=40))
         self._pool = ThreadPoolExecutor(12, thread_name_prefix="ranges")
+        self._singles = ThreadPoolExecutor(40, thread_name_prefix="rows")
         self._gates: dict[str, threading.Semaphore] = {}
         self._lock = threading.Lock()
         self._stumbles: dict[str, int] = {}
@@ -66,9 +71,10 @@ class Remote:
         if time.monotonic() < self._resting.get(host, 0):
             raise Unavailable("That provider is not answering just now.")
         problem: Exception | None = None
+        patience = 0.0
         for attempt in range(attempts):
             if attempt:
-                time.sleep(min(0.25 * 2**attempt, max(0.0, until - time.monotonic())))
+                time.sleep(min(max(0.25 * 2**attempt, patience), max(0.0, until - time.monotonic())))
             left = until - time.monotonic()
             if left < 0.5:
                 break
@@ -81,6 +87,9 @@ class Remote:
                 return answer
             except httpx.HTTPError as e:
                 problem = e
+                if isinstance(e, httpx.HTTPStatusError) and e.response.status_code == 429:  # it asks for patience
+                    wait = e.response.headers.get("retry-after", "")
+                    patience = float(wait) if wait.isdigit() else 1.5 * (attempt + 1)
             finally:
                 gate.release()
         self._stumbles[host] = self._stumbles.get(host, 0) + 1
@@ -104,8 +113,23 @@ class Remote:
                     raise httpx.ReadTimeout("too slow", request=r.request)
             return Answer(r.status_code, r.headers, b"".join(parts))
 
+    def here(self, url: str) -> Path | None:
+        """The file itself, if it lies whole on this computer."""
+        f = self.whole / url.rsplit("/", 1)[1] if self.whole else None
+        return f if f and f.exists() else None
+
+    @staticmethod
+    def _parts(f: Path, spans: list[tuple[int, int]]) -> list[bytes]:
+        with f.open("rb") as x:
+            out = [os.pread(x.fileno(), n, a) for a, n in spans]
+        if any(len(b) != n for b, (_, n) in zip(out, spans, strict=True)):
+            raise Unavailable("A map file on this computer is cut short. Fetch it again under Settings, This computer.")
+        return out
+
     def ranges(self, url: str, spans: list[tuple[int, int]]) -> list[bytes]:
         """Several byte ranges of one large file in as few requests as possible."""
+        if f := self.here(url):
+            return self._parts(f, spans)
         out: dict[int, bytes] = {}
 
         def fetch(part: list[tuple[int, int]]) -> None:
@@ -125,7 +149,21 @@ class Remote:
         list(self._pool.map(fetch, [spans[i:i + 12] for i in range(0, len(spans), 12)]))
         return [_cut(out, a, n) for a, n in spans]
 
+    def singles(self, url: str, spans: list[tuple[int, int]]) -> list[bytes]:
+        """The same, one range in each request: some storage refuses several at once and would send the whole file."""
+        if f := self.here(url):
+            return self._parts(f, spans)
+        def one(span: tuple[int, int]) -> bytes:
+            a, n = span
+            r = self.get(url, {"Range": f"bytes={a}-{a + n - 1}"}, attempts=6, seconds=40)
+            if r.status_code != 206 or len(r.content) != n:
+                raise Unavailable("This server cannot send parts of a file.")
+            return r.content
+
+        return list(self._singles.map(one, spans))
+
     def close(self) -> None:
+        self._singles.shutdown(wait=False, cancel_futures=True)
         self._pool.shutdown(wait=False, cancel_futures=True)
         self._client.close()
 

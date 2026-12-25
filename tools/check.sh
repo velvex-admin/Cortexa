@@ -37,6 +37,7 @@ run evidence    py tests/backend/test_evidence.py
 run search      py tests/backend/test_search.py
 run gaps        py tests/backend/test_gaps.py
 run parts       py tests/backend/test_open_parts.py
+run ground      py tests/backend/test_fine_ground.py
 run proving     py tests/backend/test_proving.py tests/backend/test_proving_reference.py
 run industry    py tests/backend/test_industry.py tests/backend/test_shapes.py
 bad=0

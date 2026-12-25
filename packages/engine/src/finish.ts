@@ -7,7 +7,7 @@ export const NEAR = 0.1;
 export const FAR = 1e14;
 
 export interface Quality {
-  id: "low" | "medium" | "high";
+  id: "low" | "medium" | "high" | "full";
   samples: number;
   steps: number;
   glow: number; // levels of the glow chain, 0 for none
@@ -25,7 +25,20 @@ export const QUALITIES: Record<Quality["id"], Quality> = {
   low: { id: "low", samples: 0, steps: 7, glow: 3, detail: 640, quads: 24, tiles: 260, shadow: 1024, clouds: 0, crease: false, passes: 20, pixels: 1 },
   medium: { id: "medium", samples: 2, steps: 10, glow: 5, detail: 510, quads: 32, tiles: 380, shadow: 2048, clouds: 9, crease: true, passes: 48, pixels: 1.25 },
   high: { id: "high", samples: 4, steps: 18, glow: 6, detail: 370, quads: 64, tiles: 620, shadow: 4096, clouds: 18, crease: true, passes: 80, pixels: 2 },
+  // for a computer with a strong graphics card: nothing is saved (D-94)
+  full: { id: "full", samples: 8, steps: 30, glow: 7, detail: 200, quads: 64, tiles: 2600, shadow: 8192, clouds: 32, crease: true, passes: 160, pixels: 3 },
 };
+
+/** How long each takes for the same number of points, against the balanced one. Measured on the pad at Kennedy Space Center, without a graphics chip. */
+const COSTS: Record<Quality["id"], number> = { low: 0.4, medium: 1, high: 1.05, full: 1.45 };
+/** The longest that a whole picture may take (ms) for a level to be chosen: the better ones only where much is left for busier views. */
+const MAY: [Quality["id"], number][] = [["full", 9], ["high", 9], ["medium", 60]];
+
+/** The best level for a computer that took `ms` for a picture at the level `now`, on a screen with `dpr` points for each point of a page. */
+export function affords(ms: number, now: Quality["id"], dpr: number): Quality["id"] {
+  const cost = (q: Quality["id"]): number => COSTS[q] * Math.min(QUALITIES[q].pixels, dpr) ** 2;
+  return MAY.find(([q, most]) => (ms * cost(q)) / cost(now) <= most)?.[0] ?? "low";
+}
 
 /** The most careful pictures, for the cinematic camera only. */
 export const CINEMA: Omit<Quality, "id"> = { samples: 0, steps: 30, glow: 6, detail: 250, quads: 64, tiles: 800, shadow: 4096, clouds: 28, crease: false, passes: 200, pixels: 3 };

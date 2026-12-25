@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
+import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -72,3 +74,66 @@ def fetch(url: str, target: Path, *, expected: str | None = None, progress: Prog
                     break
                 time.sleep(min(8, 2**attempt))
     raise Unavailable(f"Could not download {target.name}: {problem}")
+
+
+def free(folder: Path) -> int:
+    """Bytes still free on the disk of a folder."""
+    return shutil.disk_usage(folder).free
+
+
+def forget(target: Path) -> int:
+    """Delete a file fetched by `large`, finished or not. Returns the bytes that become free."""
+    size = 0
+    for f in (target, target.with_name(target.name + ".part"), target.with_name(target.name + ".note")):
+        if f.exists():
+            size += f.stat().st_size
+            f.unlink()
+    return size
+
+
+def large(url: str, target: Path, size: int, stop: threading.Event, step: Callable[[int], None], attempts: int = 40) -> bool:
+    """Fetch a file of many gigabytes, over days if need be: what has arrived is used again as long as the server still has the same edition.
+    Returns False when it was stopped."""
+    part, note = (target.with_name(target.name + x) for x in (".part", ".note"))
+    problem: Exception | None = None
+    failed = 0
+    with client(30) as c:
+        while failed < attempts:
+            if stop.is_set():
+                return False
+            have = part.stat().st_size if part.exists() else 0
+            try:
+                if have < size:
+                    edition = note.read_text() if note.exists() and have else ""
+                    with c.stream("GET", url, headers={"Range": f"bytes={have}-", **({"If-Range": edition} if edition else {})}) as r:
+                        r.raise_for_status()
+                        if r.status_code != 206 or not r.headers.get("content-range", "").startswith(f"bytes {have}-"):
+                            have = 0  # another edition than the one begun, or a server that only sends all of it
+                        whole = r.headers.get("content-range", "").rpartition("/")[2] if r.status_code == 206 else r.headers.get("content-length", "")
+                        if whole.isdigit() and int(whole) < size:
+                            raise Unavailable("The provider's file is not the one Cortexa knows.")
+                        tag = r.headers.get("etag", "")
+                        note.write_text(tag if tag.startswith('"') else r.headers.get("last-modified", ""))
+                        with part.open("r+b" if have else "wb") as f:
+                            f.seek(have)
+                            for chunk in r.iter_bytes(1 << 20):
+                                f.write(chunk)
+                                have += len(chunk)
+                                failed = 0
+                                step(have)
+                                if stop.is_set():
+                                    return False
+                                if have >= size:
+                                    break
+                if part.stat().st_size >= size:
+                    os.replace(part, target)
+                    note.unlink(missing_ok=True)
+                    return True
+            except (httpx.HTTPError, Unavailable) as e:
+                problem, failed = e, failed + 1
+                if isinstance(e, Unavailable):
+                    forget(target)
+                if isinstance(e, httpx.HTTPStatusError) and e.response.status_code in (403, 404, 410):
+                    break
+                stop.wait(min(20, 1.5**failed))
+    raise Unavailable(f"{target.name} could not be fetched: {problem}")

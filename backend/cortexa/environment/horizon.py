@@ -24,7 +24,7 @@ RAYS = 180
 GROWTH = 1.04
 EYE = 2.0  # metres above the ground: a person's eye, the middle of a panel
 FAR = {"moon": 300e3, "mars": 500e3}  # beyond this no mountain of that world rises over the curve of the ground
-METHOD = 2  # change when the method changes, so that kept horizons are worked out again
+METHOD = 3  # change when the method changes, so that kept horizons are worked out again
 AZIMUTH = np.arange(RAYS) * 360 / RAYS
 
 
@@ -98,7 +98,7 @@ class Horizons:
     def _work(self, body: str, lat: float, lon: float, here: bool) -> Horizon:
         radius = self.astro.constants(body)["equatorial_radius"]
         degree = math.radians(1) * radius
-        best = self.heights.max_level(body)
+        best = self.heights.finest(body, lat, lon)
         gap = [180 / 2**z / (N - 1) * degree for z in range(best + 1)]  # metres between heights, level by level
         far = FAR[body]
         steps = np.geomspace(1.5 * gap[best], far, int(math.log(far / (1.5 * gap[best])) / math.log(GROWTH)))
@@ -106,7 +106,7 @@ class Horizons:
         turn, az = np.meshgrid(steps / radius, AZIMUTH, indexing="ij")
         la, lo = destination(lat, lon, az, turn)
         h = np.full(turn.shape, np.nan)
-        missed = False
+        missed: list[int] = []
         own, detail = math.nan, math.inf
         for z in range(best, -1, -1):  # where one level is missing, the next coarser one stands in
             want = (level[:, None] >= z) & np.isnan(h)
@@ -115,10 +115,9 @@ class Horizons:
                 detail = gap[z]
             if not want.any():
                 continue
-            h[want] = self.heights.scattered(body, la[want], lo[want], z, here)
-            missed |= bool(np.isnan(h[(level >= z)]).any()) and z > 6 and not here
+            h[want] = self.heights.scattered(body, la[want], lo[want], z, here, missed)
         top, base = radius + h, radius + own + EYE
         angle = np.degrees(np.arctan2(top * np.cos(turn) - base, top * np.sin(turn)))
         angle = np.where(np.isnan(angle), -90, angle)
         i = angle.argmax(0)
-        return Horizon(angle.max(0), steps[i], detail, not here and not missed)
+        return Horizon(angle.max(0), steps[i], detail, not here and not any(z > 6 for z in missed))

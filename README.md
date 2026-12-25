@@ -2,18 +2,18 @@
 
 A private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for your own inventions.
 
-This is Version 2, made for one Chromebook. It runs entirely on your computer. Nothing you make leaves it unless you save a copy to a drive yourself.
+This is Version 2. It runs entirely on your computer: on the Chromebook it was begun on, and with everything it has on a stronger one. Nothing you make leaves it unless you save a copy to a drive yourself.
 
 ## Installing
 
-1. In the Files app, drag `cortexa-2.7.0.tar.gz` from **Downloads** into **Linux files**.
+1. In the Files app, drag `cortexa-2.8.0.tar.gz` from **Downloads** into **Linux files**.
 2. Open the **Terminal** app, choose **Linux**, and paste this line:
 
    ```bash
-   tar -xzf ~/cortexa-2.7.0.tar.gz -C /tmp && bash /tmp/cortexa-2.7.0/scripts/install.sh
+   tar -xzf ~/cortexa-2.8.0.tar.gz -C /tmp && bash /tmp/cortexa-2.8.0/scripts/install.sh
    ```
 
-A first installation takes about fifteen minutes on a good connection, downloads roughly 1.3 GB in all, and uses about 1.7 GB of the Linux disk. Maps you visit are kept up to a limit of 2 GB, which you can change under Settings, Storage and copies.
+A first installation takes about fifteen minutes on a good connection, downloads roughly 1.3 GB in all, and uses about 1.7 GB of the Linux disk. Maps you visit are kept up to a limit of 2 GB, or more on a larger disk; you can change it under Settings, Storage and copies.
 
 To update, close Cortexa and do the same with the newer file. From 1.1.0 almost nothing is downloaded; from 1.0.0 about 520 MB of materials. Your world is kept, a safety copy is made first, and the previous version comes back by itself if the new one fails its checks.
 
@@ -42,6 +42,38 @@ ChromeOS does not let programs run directly from a USB drive, so the program is 
 3. On the other computer, install Cortexa, plug in the drive, share it in the same way, and choose **Open this world**.
 
 Cortexa never overwrites a world that is further along without asking, and always sets the old one aside.
+
+## Moving to a stronger computer
+
+The same program draws, calculates side by side and keeps as much as the computer carries. Settings, **This computer**, says what is held back, and offers the large surveys of the Moon and Mars to be fetched whole.
+
+On a computer with Linux, install Cortexa as above. On Windows 10 or 11 it runs in the Linux part of Windows. This way has been written with care but has not been tested on a real Windows computer:
+
+1. Open **PowerShell** as administrator, paste this line, and restart the computer when it asks for it:
+
+   ```bash
+   wsl --install -d Ubuntu
+   ```
+
+2. Open **Ubuntu** from the Start menu and choose a name and a password. Copy the file there; put your Windows name in the place of `NAME`:
+
+   ```bash
+   cp /mnt/c/Users/NAME/Downloads/cortexa-2.8.0.tar.gz ~/
+   ```
+
+3. Install it:
+
+   ```bash
+   tar -xzf ~/cortexa-2.8.0.tar.gz -C /tmp && bash /tmp/cortexa-2.8.0/scripts/install.sh
+   ```
+
+4. Start it. The window opens in the browser of Windows, which uses the graphics card:
+
+   ```bash
+   ~/.local/bin/cortexa
+   ```
+
+Your world comes along on a portable drive, as described above.
 
 ## Documents
 

@@ -23,6 +23,7 @@ from cortexa.api.drives import Drives
 from cortexa.astro import kernels
 from cortexa.astro.service import Astronomy
 from cortexa.completing.service import Completing
+from cortexa.core import machine
 from cortexa.core.bus import Bus
 from cortexa.core.errors import CortexaError
 from cortexa.core.ids import now_iso
@@ -35,7 +36,8 @@ from cortexa.data.heights import Heights
 from cortexa.data.maps import Maps
 from cortexa.data.names import Names
 from cortexa.data.remote import Remote
-from cortexa.data.tilecache import DEFAULT_CAP, TileCache
+from cortexa.data.tilecache import TileCache
+from cortexa.data.whole import Whole
 from cortexa.environment.climate import Climate
 from cortexa.environment.provider import Environment
 from cortexa.evidence.service import Evidence
@@ -71,13 +73,14 @@ class Services:
         self.db = Database(self.paths.db)
         config = self.paths.load_config()
         self.store = BlobStore(self.paths.blobs, lambda: [f for f in (self.paths.backups / "latest", self.backup_target()) if f.exists()])
-        self.remote = Remote()
+        self.remote = Remote(self.paths.datasets / "whole")
         self.remote.enabled = config.get("online", True)
-        self.cache = TileCache(self.paths.cache_index, int(config.get("cache_cap", DEFAULT_CAP)))
+        self.cache = TileCache(self.paths.cache_index, int(config.get("cache_cap") or machine.room(shutil.disk_usage(root).free)))
         d = self.paths.datasets
         self.astro = Astronomy(d)
         self.maps, self.heights = Maps(d, self.cache, self.remote), Heights(d, self.cache, self.remote)
         self.ahead = Ahead(self.piece)
+        self.surveys = Whole(d / "whole", self.bus.publish)
         self.names, self.cover, self.skins = Names(d), Cover(d), Skins(d)
         self.climate = Climate(d, self.remote)
         self.environment = Environment(self.astro, self.heights, self.cover, self.climate, self.paths.horizons)
@@ -149,7 +152,7 @@ class Services:
             await asyncio.to_thread(self.kernel.rest, SHAPES_IDLE)
             with contextlib.suppress(OSError, AttributeError):
                 ctypes.CDLL("libc.so.6").malloc_trim(0)
-            busy = self.bus.audience or self.setup.running or self.jobs.busy
+            busy = self.bus.audience or self.setup.running or self.jobs.busy or self.surveys.now
             away = 0.0 if busy else away + TICK
             if busy:
                 was_here = was_here or self.bus.audience > 0
@@ -179,6 +182,7 @@ class Services:
 
     async def stop(self) -> None:
         self.stopping = True
+        self.surveys.stop()
         self.ahead.close()
         self._watch.cancel()
         await self.jobs.close()
@@ -285,6 +289,7 @@ class Services:
                 {"id": "skins", "name": "Real materials", "bytes": size(d / "skins")},
                 {"id": "positions", "name": "Positions and names", "bytes": size(d / "kernels") + size(d / "names") + size(d / "cover") + size(d / "climate")},
                 {"id": "cache", "name": "Close-up pictures (kept while there is room)", "bytes": int(self.cache.stats()["bytes"]), "cap": self.cache.cap},
+                {"id": "surveys", "name": "Large surveys fetched whole", "bytes": size(d / "whole")},
                 {"id": "backups", "name": "Safety copies on this computer", "bytes": size(self.paths.backups)},
                 {"id": "program", "name": "The program", "bytes": self._program_size(env, size)},
             ],

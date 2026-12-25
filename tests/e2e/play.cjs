@@ -731,6 +731,22 @@ const parts = {
     await p.locator("pre.report").waitFor({ timeout: 40000 });
     assert.match(await p.locator("pre.report").innerText(), /pictures a second/);
     say("the speed report stands on the first page");
+    await p.getByRole("button", { name: "Full", exact: true }).click();
+    assert.equal(await p.evaluate(() => cortexa.engine.qualityId), "full");
+    await p.getByRole("button", { name: "Automatic", exact: true }).click();
+    await p.getByText("Cortexa measured this computer and draws").waitFor({ timeout: 60000 });
+    assert.equal(await p.evaluate(() => cortexa.engine.qualityId), "low"); // no graphics chip here
+    say("the picture quality is measured, or chosen by hand");
+    await p.locator(".settings nav button").filter({ hasText: "This computer" }).click();
+    await p.locator(".machine dt").filter({ hasText: "Processors" }).waitFor();
+    await p.locator(".plainlist li").filter({ hasText: "not “Full”" }).waitFor();
+    await p.locator("summary").filter({ hasText: "Places on the Moon" }).click();
+    const survey = p.locator(".survey").filter({ hasText: "Malapert massif, foot" });
+    if (!(await survey.getByRole("button", { name: "Remove" }).count())) await survey.getByRole("button", { name: "Fetch" }).click();
+    await survey.getByRole("button", { name: "Remove" }).click({ timeout: 90000 });
+    await p.getByRole("button", { name: "Remove it" }).click();
+    await survey.getByRole("button", { name: "Fetch" }).waitFor({ timeout: 15000 });
+    say("a survey was fetched whole and removed again");
     await p.getByRole("button", { name: "Storage and copies" }).click();
     await p.locator(".bars dt").first().waitFor({ timeout: 15000 });
     await p.getByRole("button", { name: "Prove that a copy works" }).click();

@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 25 December 2026. Version 2.7.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part) and 2.7.0 (rockets with open parts) on 25 December. The owner has installed 2.6.0. On the owner's Chromebook 4.1 of 34 GB were free afterwards.
+Updated 25 December 2026. Version 2.8.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) and 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) on 25 December. The owner has installed 2.6.0. On the owner's Chromebook 4.1 of 34 GB were free afterwards.
 
 ## In one paragraph
 
@@ -19,7 +19,8 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | 6 Proving ground, second part | Built (D-88). Beside the suit, five more kinds of invention: rover, habitat, power station, oxygen plant and relay satellite. Each is calculated, tested and reviewed on the same ladder, and compared with real ones where these are published |
 | 7 Operating day by day | Built (D-89), under Operate: a base or a machine through up to 1,500 days on Mars or the Moon, with seasons, dust, nights, stores, deliveries, walks, drives and contact with real ground stations; named faults; a search for the cause in the measured values. A base runs through a full Martian year and one on the Moon through 365 days with closed books |
 | 8 Evidence book | Built (D-90), under Evidence: all 100 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
-| Open parts (asked for by the owner, D-92) | Built, under Industry, "Rockets with open parts": 41 rockets whose figures are partly not published can be completed with recommendations, compared with the published facts, tested in full, saved and flown. The page says how often a false part goes unnoticed, measured on rockets whose parts are known |
+| Open parts (asked for by the owner, D-92, D-93) | Built, under Industry, "Open parts": 41 rockets, 19 landers, 8 ships and 7 suits whose figures are partly not published can be completed with recommendations, compared with the published facts, tested in full, saved and used in flights, programmes and the proving ground. The page says how often a false part goes unnoticed, measured on real ones whose parts are known |
+| Quality for a stronger computer (asked for by the owner, D-94) | Built. The picture level "Full" and an automatic choice; searches and flights side by side; the finest measured ground of 35 places on the Moon, 10 on Mars and both lunar poles, read piece by piece or fetched whole; the light of the day taken out of the photographs. Settings, "This computer", says what is held back. Never seen on a real graphics card |
 | 9 Software that researches by itself | First part built (D-91), under Proving, "Search": from a saved version Cortexa changes sizes and parts, calculates every design through the tests, and proposes the best one that holds in 95 of 100 combinations of what is uncertain. It also shows where an improvement would pay. A proposal passes the same gates as the owner's own design. Not built: an assistant that proposes concepts; it would need a service outside the computer and a decision of the owner |
 
 ## What was compared with outside data
@@ -36,6 +37,8 @@ All 100 cases stand in the program under Evidence. The worlds: `backend/cortexa/
 | Mars ground temperature | Curiosity | 2 °C at night, 7 °C by day |
 | Mars air temperature | Curiosity, Viking 1 | 5 to 13 °C |
 | Sunlight through dust | Appelbaum and Flood, NASA TM-102299 | 3 % in clear air, 8 % in a storm |
+| Heights of 35 places on the Moon from the cameras of the Lunar Reconnaissance Orbiter | its laser altimeter | 0 to 6 m in the middle at 31 places, 7 to 23 m at four; no shift |
+| Brightness of the ground in a photograph of Apollo 12's landing place, from its slope and one direction of light | the photograph | 0.02 to 0.05 between a tenth and nearly twice the usual brightness |
 
 Under Proving, "Published cases": 34 published cases of six kinds of invention. "Set" means that the calculation was adjusted with this very case, so it proves nothing by itself.
 
@@ -106,10 +109,14 @@ Three published problems with a known best answer are found by the search within
 - **Radiation** figures are measured at one place on each world. Solar storms come on top.
 - **The free height maps of Earth are 11 to 139 m too low at sharp summits.** At 31 known summits the surveyed height is shown instead.
 - **Close ground, stones, plants, small craters, cloud shapes, fire and smoke are drawn,** not surveyed.
-- **Speed on the Chromebook is not known.** All measurements here are without a graphics chip.
+- **Speed on the Chromebook is not known.** All measurements here are without a graphics chip. The limits at which the automatic choice of the picture level changes are therefore an estimate.
+- **A completed lander, ship or suit is not the real one.** Of 236 false figures of landers and ships 93 went unnoticed, of 48 of suits 30. A false thrust is hardly ever noticed.
+- **Photographs of the landing places on the Moon** keep the light and shade of what is smaller than the survey resolves (about 5 m). Ground that lay in deep shadow is shown in the mean tone of its surroundings. At Ranger 6, Apollo 15, Luna 16 and Hakuto-R 1 the slopes explain only a fifth to a quarter of the contrast, so some of the old light may remain there.
+- **Installation on Windows** has not been tested.
 
 ## Next
 
 1. The owner's speed report (`cortexa report`); without it nothing is known of the speed on the Chromebook.
-2. What is open in the register (Stage 2): the owner of two Chinese spacecraft, events of 25 to 31 December 2026, and gaps like those of the rockets for landers, suits and spacecraft (a flight already asks for the open figures of a lander or ship and marks them as entered).
-3. Whether an assistant shall propose concepts (Stage 9, second part): a decision of the owner, because it would need a service outside the computer.
+2. What is open in the register (Stage 2): the owner of two Chinese spacecraft, events of 25 to 31 December 2026, and gaps of spacecraft that orbit or drive.
+3. For a strong computer, each a part of its own with its own published cases, only when the owner asks for it: flowing gas in and behind a nozzle, single grains of soil under a wheel or a foot, particle radiation through walls and suits, wrinkling fabric.
+4. Whether an assistant shall propose concepts (Stage 9, second part): a decision of the owner, because it would need a service outside the computer.

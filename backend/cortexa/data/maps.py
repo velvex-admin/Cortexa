@@ -7,20 +7,23 @@ own arrangement is. Every answer names the catalogue entry it came from (A7).
 from __future__ import annotations
 
 import io
+import json
 import math
 import threading
 import warnings
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from PIL import Image, ImageFilter
+from scipy import ndimage
 
 from cortexa.core.errors import NoData, NotFound, Unavailable
-from cortexa.data import catalogue, downloads, tiling
+from cortexa.data import catalogue, downloads, rowfile, tiling
 from cortexa.core.files import write_whole
 from cortexa.data.alone import Alone
 from cortexa.data.remote import Missing, Remote
@@ -57,6 +60,12 @@ def open_image(data: bytes) -> Image.Image:
         return im
     except (OSError, SyntaxError) as e:
         raise Unavailable("The picture arrived damaged.") from e
+
+
+@lru_cache
+def _tones() -> dict[str, dict[str, Any]]:
+    """Small tables worked out from the photographs once and for all (`tools/derive/photographs.py`)."""
+    return json.loads((Path(__file__).parent / "tones.json").read_text())
 
 
 class Maps:
@@ -254,10 +263,72 @@ class Maps:
         box = self._crop(z, x, y, base, ax, ay)
         return np.dstack([np.asarray(Image.fromarray(got[..., c].astype("f4")).resize((PX, PX), Image.Resampling.BICUBIC, box=box)) for c in range(3)])
 
+    # -- photographs from low orbits, whose ground is surveyed as well (D-94) ----------------
+    def _photograph(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
+        """A grey photograph without the light of the day it was taken on, in the colour of the global map.
+
+        The survey made from the same pictures knows how the ground leans, and the table `light` how much brighter it was, place by place, for
+        each unit of slope towards the east and the north. So the light can be divided out, and every hour of the Sun is right afterwards. What
+        is smaller than the survey can resolve keeps its own light and shade; ground that leaned away from the Sun, or lay in the shadow of
+        something large, gets the mean tone of its surroundings, for nobody has seen it.
+        """
+        north, west, tall, wide = tiling.box(z, x, y)
+        half = (np.arange(PX) + 0.5) / PX
+        lat, lon = north - half * tall, west + half * wide
+        grey = rowfile.sample(self.remote, e["source"], lat, lon)
+        colour = self._under(e["body"], z, x, y, e["detail_over"]) if grey is not None else None
+        if grey is None or colour is None:
+            return None
+        about = catalogue.entry(e["tones_from"]) if "tones_from" in e else e
+        there, grey = np.isfinite(grey), np.nan_to_num(grey) / e.get("gain", 1.0)
+        tone = np.maximum(self._table(about, "values", lat, lon), 12.0)
+        lit = np.nan_to_num(self._light(about, lat, lon, tall / PX), nan=1.0)
+        dark = ndimage.uniform_filter((there & (grey < 0.3 * np.clip(lit, 0.1, 1.0) * tone)).astype("f4"), max(3, round(24 / (tall / PX * math.radians(1) * e["source"]["radius"]))))
+        # down to a tenth of the usual light the calculated and the photographed brightness agree (Apollo 12: 0.09 gives 0.12, 0.23 gives 0.26, 1.60 gives 1.65)
+        seen = np.clip((lit - 0.08) / 0.12, 0, 1) * np.clip((0.75 - dark) / 0.25, 0, 1)
+        flat = seen * np.clip(grey / (np.maximum(lit, 0.1) * tone), 0.05, 2.6) + (1 - seen)
+        out = np.asarray(colour, "f4") * flat[..., None]
+        if not there.all() and (beside := self._under(e["body"], z, x, y, about["levels"][0] - 1)) is not None:
+            out = np.where(there[..., None], out, np.asarray(beside, "f4"))
+        return Image.fromarray(np.clip(out, 0, 255).astype("u1"))
+
+    def _light(self, e: dict[str, Any], lat: np.ndarray, lon: np.ndarray, step: float) -> np.ndarray:
+        """How bright the ground was made by the way it leans, 1 for level ground; NaN where nothing is surveyed."""
+        survey = catalogue.entry(e["relief"])["source"]
+        metre = math.radians(1) * survey["radius"]
+        gap = max(step * metre, survey["pixel"])
+        across = (lon[-1] - lon[0]) * PX / (PX - 1)
+        north, west = lat[0] + step / 2, lon[0] - across / PX / 2
+        tall, wide = PX * step * metre, across * metre * math.cos(math.radians(float(lat.mean())))
+        rows, cols = max(4, round(tall / gap)), max(4, round(wide / gap))
+        r, c = (np.arange(-1, rows + 1) + 0.5) / rows, (np.arange(-1, cols + 1) + 0.5) / cols
+        la, lo = north - r * tall / metre, west + c * across
+        h = rowfile.sample(self.remote, survey, la, lo)
+        if h is None:
+            return np.full((PX, PX), np.nan)
+        down, right = np.gradient(h, tall / rows, wide / cols)
+        east, up = right[1:-1, 1:-1], -down[1:-1, 1:-1]
+        k = [self._table(e, name, la[1:-1], lo[1:-1]) for name in ("east", "north")]
+        lit = np.clip((1 + k[0] * east + k[1] * up) / np.sqrt(1 + east**2 + up**2), 0.0, 3.0)
+        gone = np.isnan(lit)
+        shown = np.asarray(Image.fromarray(np.where(gone, 1.0, lit).astype("f4")).resize((PX, PX), Image.Resampling.BICUBIC))
+        return np.where(np.asarray(Image.fromarray(gone.astype("f4")).resize((PX, PX), Image.Resampling.BILINEAR)) > 0.01, np.nan, shown)
+
+    @staticmethod
+    def _table(e: dict[str, Any], name: str, lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
+        """What the catalogue notes for every 600 m of a photograph: its mean brightness without the light, or what the light added."""
+        t, (south, west, north, east) = _tones()[e["id"]], e["areas"][0]
+        table = np.array(t[name], "f4").reshape(t["rows"], t["cols"])
+        r = np.clip((north - lat) / (north - south) * t["rows"] - 0.5, 0, t["rows"] - 1)
+        c = np.clip((lon - west) / ((east - west) % 360) * t["cols"] - 0.5, 0, t["cols"] - 1)
+        return ndimage.map_coordinates(table, np.meshgrid(r, c, indexing="ij"), order=1, mode="nearest")
+
     # -- strips photographed in passing --------------------------------------------------
     def _fine(self, e: dict[str, Any], z: int, x: int, y: int) -> Image.Image | None:
         if e["source"]["type"] == "mercator":
             return self._aerial(e, z, x, y)
+        if e["source"]["type"] == "rows":
+            return self._photograph(e, z, x, y)
         im = self._window(e, z, x, y)
         if im is None:
             return None

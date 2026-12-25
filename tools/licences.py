@@ -34,7 +34,7 @@ def main() -> None:
             if f.exists():
                 j = json.loads(f.read_text())
                 web[name] = (j["version"], j.get("license", "see the package"))
-    lines = ["# Licences of the software inside Cortexa", "", "Written by `tools/licences.py`. The sources and licences of maps, heights and positions are shown in the game under",
+    lines = ["# Licences of the software inside Cortexa", "", "Written by `tools/licences.py`. The sources and licences of maps, heights and positions are shown in the program under",
              "Settings, Sources and licences, and are kept in `catalogue/`.", "", "## Interface", "", "| Package | Version | Licence |", "|---|---|---|"]
     lines += [f"| {n} | {v} | {lic} |" for n, (v, lic) in sorted(web.items())]
     lines += ["", "## Server and calculations", "", "| Package | Version | Licence |", "|---|---|---|"]

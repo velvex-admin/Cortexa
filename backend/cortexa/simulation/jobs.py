@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from cortexa.core import machine
 from cortexa.core.bus import Bus
 from cortexa.core.errors import CortexaError
 from cortexa.core.ids import new_id, now_iso
@@ -69,7 +70,8 @@ class Supervisor:
         self.db, self.runs, self.bus = db, runs, bus
         self.kinds: dict[str, Kind] = {}
         self._running: dict[str, _Running] = {}
-        self._gate = asyncio.Semaphore(1)  # one heavy job at a time on this machine
+        self.at_once = machine.tasks()
+        self._gate = asyncio.Semaphore(self.at_once)  # one heavy job at a time on a small computer, several on a larger one
         self._loop: asyncio.AbstractEventLoop | None = None
 
     def register(self, name: str, kind: Kind) -> None:
@@ -151,7 +153,8 @@ class Supervisor:
         with self.db.begin() as tx:
             job = tx.need("job", id)
         kind, folder = self.kinds[job["kind"]], self.runs / id
-        free = available_mb()
+        while (free := available_mb()) < kind.needs_mb and any(r.process for i, r in self._running.items() if i != id) and not run.cancelled:
+            await asyncio.sleep(1)  # others run beside this one: what they need becomes free when they end
         if free < kind.needs_mb:
             self._set(id, state="failed", finished_at=now_iso(),
                       message=f"Not enough free memory: about {kind.needs_mb} MB is needed and {free} MB is free.")
@@ -160,7 +163,7 @@ class Supervisor:
         self._set(id, state="starting", started_at=now_iso(), message="Starting")
         env = {
             **os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[2]), "PYTHONUNBUFFERED": "1",
-            "OMP_NUM_THREADS": str(max(1, (os.cpu_count() or 2) - 1)), **kind.environment,
+            "OMP_NUM_THREADS": str(max(1, (machine.processors() - 1) // (2 if self.at_once > 1 else 1))), **kind.environment,
         }
         with (folder / "stdout.log").open("wb") as out, (folder / "stderr.log").open("wb") as err:
             run.process = await asyncio.create_subprocess_exec(

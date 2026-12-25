@@ -24,7 +24,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 from cortexa.core.errors import NoData, Unavailable
-from cortexa.data import catalogue, downloads, shapes, tiling
+from cortexa.data import catalogue, downloads, rowfile, shapes, tiling
 from cortexa.core.files import write_whole
 from cortexa.data.alone import Alone
 from cortexa.data.remote import Missing, Remote
@@ -66,12 +66,30 @@ class Heights:
         self._alone, self._guard = Alone(), threading.Lock()
 
     # -- which source ------------------------------------------------------------
-    @staticmethod
-    def sources(body: str) -> list[dict[str, Any]]:
-        return [e for e in catalogue.of_kind("terrain") if e["body"] == body]
+    def sources(self, body: str) -> list[dict[str, Any]]:
+        """Without those that can only be had whole and have not been fetched."""
+        return [e for e in catalogue.of_kind("terrain") if e["body"] == body and (not e.get("only_whole") or self.remote.here(e["source"]["url"]))]
 
-    def max_level(self, body: str) -> int:
-        return max((s["levels"][1] for s in self.sources(body)), default=-1)
+    def max_level(self, body: str, near: bool = True) -> int:
+        """The finest level anywhere on a world; without `near`: the finest that covers all of it."""
+        return max((s["levels"][1] for s in self.sources(body) if near or not self._part(s)), default=-1)
+
+    def finest(self, body: str, lat: float, lon: float) -> int:
+        """The finest level that is known at one place."""
+        return max((e["levels"][1] for e in self._pick(body, 24, lat, lon)), default=-1)
+
+    @staticmethod
+    def _part(entry: dict[str, Any]) -> list[float] | None:
+        """South, west, north, east of a source that covers only a part of its world and is finer there."""
+        s = entry["source"]
+        if s["type"] == "rows" and not s.get("everywhere"):
+            return rowfile.box(s)
+        limit = s.get("limit")
+        return None if limit is None or not entry.get("finest") else [-90.0, -180.0, limit, 180.0] if limit < 0 else [limit, -180.0, 90.0, 180.0]
+
+    def near(self, body: str) -> list[dict[str, Any]]:
+        """Where the ground is known more finely than elsewhere, and down to which level."""
+        return [{"box": b, "level": s["levels"][1]} for s in self.sources(body) if (b := self._part(s))]
 
     def _pick(self, body: str, z: int, lat: float, lon: float) -> list[dict[str, Any]]:
         """Best source first, then coarser ones that can stand in when it cannot be reached."""
@@ -88,6 +106,10 @@ class Heights:
             if s["source"]["type"] == "terrarium" and abs(lat) > 84.9:
                 continue
             box = s["source"].get("box")
+            if s["source"]["type"] == "rows" and not s["source"].get("everywhere"):
+                south, west, north, east = rowfile.box(s["source"])
+                if not (south < lat + tall / 2 and north > lat - tall / 2 and west < lon + wide / 2 and east > lon - wide / 2):
+                    continue
             if box and not (box[1] <= lat - tall / 2 and lat + tall / 2 <= box[0] + 1e-9
                             and box[2] <= lon - wide / 2 and lon + wide / 2 <= box[3] + 1e-9):
                 continue
@@ -324,6 +346,11 @@ class Heights:
             return self._terrarium(entry, gla, glo, step)
         if kind == "polar":
             return self._polar(entry, lat, lon, step)
+        if kind == "rows":
+            got = rowfile.sample(self.remote, entry["source"], lat, (lon + 180) % 360 - 180 if entry["source"].get("everywhere") else lon, most=GRID * 2)
+            if got is None:
+                raise Missing
+            return got
         return self._archive(entry, lat, lon, step)
 
     # -- the sea ------------------------------------------------------------------------
@@ -418,7 +445,7 @@ class Heights:
         if hit := self.cache.get(name, z, x, y):
             return hit[0]
         strip = 1
-        if entry["source"]["type"] in ("grid", "quads", "molaquads") and not entry.get("local"):
+        if entry["source"]["type"] in ("grid", "quads", "molaquads", "rows") and not entry.get("local"):
             strip = max(1, min(STRIP, int(45 / tiling.box(z, x, y)[3])))
         first = x // strip * strip
         with self._alone((name, z, first, y)):
@@ -429,11 +456,13 @@ class Heights:
             lat = np.clip(north - (np.arange(GRID) - 1) * step, -90, 90)
             lon = west + (np.arange(strip * (N - 1) + 3) - 1) * across
             h = self._sample(entry, lat, lon, step)
-            if not np.isfinite(h).all():
+            if not np.isfinite(h[:, (x - first) * (N - 1):(x - first) * (N - 1) + GRID]).all():
                 raise Missing
             answer = b""
             for i in range(strip):
                 a, b = i * (N - 1), i * (N - 1) + GRID
+                if not np.isfinite(h[:, a:b]).all():
+                    continue  # this neighbour reaches beyond what was measured
                 data = self._encode(entry["body"], h[:, a:b], lat, lon[a:b])
                 if not entry.get("local"):
                     self.cache.put(name, z, first + i, y, data, "application/octet-stream")
@@ -484,8 +513,9 @@ class Heights:
                         "spacing_m": 180 / 2**z / (N - 1) * math.radians(1) * radius}
         raise problem or NoData("There is no terrain here.")
 
-    def scattered(self, body: str, lat: np.ndarray, lon: np.ndarray, z: int, here: bool = False) -> np.ndarray:
-        """Heights at any points, from tiles of one level; NaN where this level has none."""
+    def scattered(self, body: str, lat: np.ndarray, lon: np.ndarray, z: int, here: bool = False, unreached: list[int] | None = None) -> np.ndarray:
+        """Heights at any points, from tiles of one level; NaN where this level has none. Into `unreached` go the levels
+        of which something exists but could not be fetched just now."""
         out = np.full(lat.shape, np.nan)
         rows = np.clip(((90 - lat) / 180 * 2**z).astype(int), 0, 2**z - 1)
         cols = np.empty_like(rows)
@@ -499,6 +529,8 @@ class Heights:
                 t = self.tile(body, z, key[1], key[0], here)
             except Unavailable:
                 t = None
+                if unreached is not None:
+                    unreached.append(z)
             return key, None if t is None else self.decode(t[0])
 
         if here or len(wanted) < 3:
