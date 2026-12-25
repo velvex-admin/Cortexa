@@ -112,6 +112,7 @@ Three published problems with a known best answer are found by the search within
 - **Speed on the Chromebook is not known.** All measurements here are without a graphics chip. The limits at which the automatic choice of the picture level changes are therefore an estimate.
 - **A completed lander, ship or suit is not the real one.** Of 236 false figures of landers and ships 93 went unnoticed, of 48 of suits 30. A false thrust is hardly ever noticed.
 - **Photographs of the landing places on the Moon** keep the light and shade of what is smaller than the survey resolves (about 5 m). Ground that lay in deep shadow is shown in the mean tone of its surroundings. At Ranger 6, Apollo 15, Luna 16 and Hakuto-R 1 the slopes explain only a fifth to a quarter of the contrast, so some of the old light may remain there.
+- **The colour of Mars comes from the old global map.** The finest photographs are grey. Jezero is therefore drawn darker and more purple than the pictures of Perseverance show it.
 - **Installation on Windows** has not been tested.
 
 ## Next
