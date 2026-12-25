@@ -23,6 +23,7 @@
 | `backend/cortexa/{astro,data,environment}` | Positions, maps and heights, conditions at a place |
 | `backend/cortexa/{simulation,workers}` | Flights, journeys, stress tests, trials, reach, fleet; workers are separate processes |
 | `backend/cortexa/proving` | Inventions: a suit's working day, published cases, the ladder of tests and reviews |
+| `backend/cortexa/operating` | A base or a machine through months and years: weather, net, stores, contact, faults, causes |
 | `backend/cortexa/rocketry` | Engines and rockets worked out from the owner's choices |
 | `backend/cortexa/{registry,geometry,missions,experiments}` | Projects, designs, versions, plans, records |
 | `packages/engine/src` | The 3D engine |

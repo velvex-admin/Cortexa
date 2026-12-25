@@ -121,7 +121,7 @@ class Trials:
         def f(y: np.ndarray) -> np.ndarray:
             return np.full(2, float(y[i]))
         return Course(name, t, c.gas, f(c.pressure), f(c.air), f(c.wind), f(c.ground), f(c.sky), f(c.beam), f(c.spread), f(c.sun), c.albedo, c.gravity, c.dose, c.notes,
-                      {"ground": float(c.ground[i])})
+                      {"ground": float(c.ground[i])}, None if c.cells is None else f(c.cells))
 
     @staticmethod
     def shifted(c: Course, by: float) -> Course:

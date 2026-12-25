@@ -267,6 +267,17 @@ export async function runTest(path: string, body: unknown): Promise<string | nul
   })) ?? null;
 }
 
+/** Has something calculated that is not shown among the tests. Gives the number of its record. */
+export async function runJob(path: string, ...stale: string[]): Promise<string | null> {
+  return (await attempt(async () => {
+    const { job } = await post<{ job: string }>(path);
+    const j = await finished(job);
+    await refresh("chronicle", ...stale);
+    if (!j.experiment_id) throw new Error(j.message ?? "It did not finish.");
+    return j.experiment_id;
+  })) ?? null;
+}
+
 /** Show a recorded flight; `from`: seconds after lift-off at which to begin. */
 export async function playFlight(id: string, from?: number): Promise<void> {
   const { engine, set, say } = game();

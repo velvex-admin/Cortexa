@@ -28,6 +28,7 @@ SOURCE = "OpenMARS reanalysis, Mars year 30 (Holmes and others 2020), moved to t
 STORM = "OpenMARS reanalysis, the global dust storm of Mars year 34, moved to the height of this place"
 GROUND = "Heat conduction with thermal inertia and brightness from the Thermal Emission Spectrometer (Putzig and Mellon 2007)"
 DUST = (0.94, 0.70)  # share of light scattered rather than absorbed, and forward scattering, whole sunlight (Wolff and others 2009)
+CELLS = (0.89, 0.70)  # the same for the light that solar cells use, in which the dust is darker; set so that Opportunity has 22 Wh at an optical depth of 10.8 (10 June 2018)
 STEPS = 96
 
 RADIATION: dict[str, Any] = {
@@ -90,6 +91,7 @@ class Sol:
     heading: np.ndarray  # degrees the wind comes from
     sun: np.ndarray  # degrees above level
     light: np.ndarray  # W/m² on level ground
+    useful: np.ndarray  # W/m² of it that solar cells can use
     beam: np.ndarray  # W/m² of it straight from the Sun, on a surface facing the Sun
     sky: np.ndarray  # W/m² of heat from the air and dust
     dust: float  # optical depth
@@ -183,6 +185,7 @@ class MarsClimate:
         level = above * np.clip(mu, 0, 1)
         direct = np.where(mu > 0, straight, 0.0)
         light = level * (np.where(mu > 0, share, 0.0) - direct + direct * show)
+        useful = level * (np.where(mu > 0, through_dust(tau, mu, albedo, CELLS)[0], 0.0) - direct + direct * show)
         # heat from the sky: carbon dioxide closes one narrow window, dust half as opaque to heat as to light the rest
         aloft = self._look("high_t", 1.0, 90, lat, lon, season)[:, 3]  # a few kilometres up, four times a day
         aloft = np.interp((slot / 3 - 1 / 3) % 4, np.arange(5), np.r_[aloft, aloft[0]])
@@ -200,7 +203,7 @@ class MarsClimate:
         # the table gives the air 5 m up; by day the air a person or an instrument stands in is warmed by the ground below it
         near = air + 0.45 * np.maximum(surface - air, 0)
         return Sol(hour, pressure, near, surface, wind, float(self._look("gust", 0.2, 0, lat, lon, season)),
-                   (np.degrees(np.arctan2(east, north)) + 180) % 360, up, light, above * direct * show, sky, tau, inertia, albedo, ls,
+                   (np.degrees(np.arctan2(east, north)) + 180) % 360, up, light, useful, above * direct * show, sky, tau, inertia, albedo, ls,
                    bool(surface.min() <= frost + 0.1), abs(lift))
 
     # -- upwards ------------------------------------------------------------------------------------------------

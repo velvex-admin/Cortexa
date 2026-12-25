@@ -11,20 +11,20 @@ import { game, useGame } from "./store";
 import { Button, Dialog, Empty, IconButton, Rename } from "./ui";
 import { useIndustry } from "./worlds";
 
-type Value = number | string | null | undefined;
-type Values = Record<string, Value>;
-interface Origin { basis: string; source: string; entry?: string }
+export type Value = number | string | null | undefined;
+export type Values = Record<string, Value>;
+export interface Origin { basis: string; source: string; entry?: string }
 interface Option { id: string; name: string; about: string; part: string }
-interface Field { id: string; group: string; name: string; unit: string; low: number | null; high: number | null; options: Option[]; start: Value; basis: string; source: string; about: string; only: [string, string[]] | null; optional: boolean }
-interface Kind { id: string; name: string; article: string; about: string; models: { id: string; name: string }[]; limits: string[]; trust: Trusted[]; groups: { id: string; name: string; about: string }[]; fields: Field[] }
-interface Trusted { id: string; subject: string; name: string; real: number; calculated: number; allowed: number; unit: string; source: string; note: string; agrees: boolean }
+export interface Field { id: string; group: string; name: string; unit: string; low: number | null; high: number | null; options: Option[]; start: Value; basis: string; source: string; about: string; only: [string, string[]] | null; optional: boolean }
+export interface Kind { id: string; name: string; article: string; about: string; models: { id: string; name: string }[]; limits: string[]; trust: Trusted[]; groups: { id: string; name: string; about: string }[]; fields: Field[] }
+export interface Trusted { id: string; subject: string; name: string; real: number; calculated: number; allowed: number; unit: string; source: string; note: string; agrees: boolean }
 interface About { kinds: Kind[]; steps: { level: number; id: string; name: string; about: string; real: string }[] }
 interface VersionBrief { id: string; number: number; message: string; created_at: string; level: number; next: string | null }
 interface Brief { id: string; kind: string; kind_name: string; name: string; purpose: string; state: "active" | "archived"; versions: VersionBrief[] }
 interface Part { field: string; name: string; entry: string | null; entry_name: string | null; trl: number | null }
 interface Full extends Brief { draft: { values: Values; origins: Record<string, Origin>; model: string }; missing: string[]; parts: Part[]; unsaved: boolean }
-interface Check_ { id: string; name: string; passes: boolean | null; text: string; margin: number | null; hours: number | null }
-interface Drawn { title: string; unit: string; free?: boolean; courses: { name: string; y: number[] }[] }
+export interface Check_ { id: string; name: string; passes: boolean | null; text: string; margin: number | null; hours: number | null }
+export interface Drawn { title: string; unit: string; free?: boolean; courses: { name: string; y: number[] }[] }
 // records of version 2.0 to 2.2 hold the two charts of a suit by name
 interface Series { hours: number[]; charts?: Drawn[]; heat?: Omit<Drawn, "title">; outside?: Omit<Drawn, "title"> }
 interface Case { name: string; note: string; outcome: string; summary: string; hours: number; checks: Check_[]; conditions: Record<string, number[] | number>; series?: Series; figures: Record<string, number> }
@@ -160,7 +160,7 @@ function Yard({ about, first }: { about: About; first: Full }) {
 const LETTER: Record<string, string> = { published: "P", measured: "M", estimate: "E", entered: "Y" };
 const MEANS: Record<string, string> = { published: "Published", measured: "Measured", estimate: "Estimate", entered: "Entered by you" };
 
-function Source({ o }: { o?: Origin }) {
+export function Source({ o }: { o?: Origin }) {
   if (!o) return <span />;
   const why = `${MEANS[o.basis] ?? o.basis}${o.basis === "entered" ? "." : `: ${o.source}`}`;
   return <span className={`basis basis-${o.basis}`} title={why} aria-label={why}>{LETTER[o.basis] ?? "?"}</span>;
@@ -225,7 +225,7 @@ function Design({ kind, inv, onInv, onPurpose, onState }: { kind: Kind; inv: Ful
   );
 }
 
-function FieldRow({ f, value, origin, empty, onChange }: { f: Field; value: Value; origin?: Origin; empty: boolean; onChange: (v: Value) => void }) {
+export function FieldRow({ f, value, origin, empty, onChange }: { f: Field; value: Value; origin?: Origin; empty: boolean; onChange: (v: Value) => void }) {
   const [text, setText] = useState(value === undefined || value === null ? "" : String(value));
   useEffect(() => { if (Number(text) !== value) setText(value === undefined || value === null ? "" : String(value)); }, [value]);
   const chosen = f.options.find((o) => o.id === value);
@@ -245,7 +245,7 @@ function FieldRow({ f, value, origin, empty, onChange }: { f: Field; value: Valu
 }
 
 /** The place where the invention must work: one of the register, or the one in view. */
-function PlaceField({ values, onPick, origin }: { values: Values; onPick: (v: Values) => void; origin?: Origin }) {
+export function PlaceField({ values, onPick, origin }: { values: Values; onPick: (v: Values) => void; origin?: Origin }) {
   const { data } = useIndustry();
   const status = useGame((s) => s.status);
   const places = useMemo(() => (data?.entries ?? []).filter((e) => (e.body === "mars" || e.body === "moon") && e.lat !== undefined && e.type !== "impact").sort((a, b) => a.name.localeCompare(b.name)), [data]);
@@ -291,6 +291,17 @@ function Conditions({ c }: { c: Case["conditions"] }) {
   return <p className="muted">Ground {between(c.ground, "°C")}{c.air ? `, air ${between(c.air, "°C")}, wind ${between(c.wind, "m/s")}, pressure ${between(c.pressure, "Pa")}` : ", no air"}, Sun {between(c.sun, "° high")}.</p>;
 }
 
+export function Checks({ list }: { list: Check_[] }) {
+  return (
+    <ul className="checklist">{[...list].sort((a, b) => Number(a.passes !== false) - Number(b.passes !== false)).map((k) => (
+      <li key={k.id} className={k.passes === true ? "ok" : k.passes === false ? "no" : "open"}>
+        {k.passes === true ? <Check size={15} /> : k.passes === false ? <TriangleAlert size={15} /> : <CircleDashed size={15} />}
+        <div><b>{k.name}</b>{k.margin !== null ? <em>{k.margin >= 5 ? "ample" : `${k.margin >= 0 ? "+" : "−"}${num(Math.abs(k.margin) * 100)} %`}</em> : null}<small>{k.text}</small></div>
+      </li>
+    ))}</ul>
+  );
+}
+
 function CaseView({ c }: { c: Case }) {
   const s = c.series;
   const long = (s?.hours.at(-1) ?? 0) > 96;
@@ -301,12 +312,7 @@ function CaseView({ c }: { c: Case }) {
     <>
       <Conditions c={c.conditions} />
       {c.note ? <p className="muted">{c.note}</p> : null}
-      <ul className="checklist">{[...c.checks].sort((a, b) => Number(a.passes !== false) - Number(b.passes !== false)).map((k) => (
-        <li key={k.id} className={k.passes === true ? "ok" : k.passes === false ? "no" : "open"}>
-          {k.passes === true ? <Check size={15} /> : k.passes === false ? <TriangleAlert size={15} /> : <CircleDashed size={15} />}
-          <div><b>{k.name}</b>{k.margin !== null ? <em>{k.margin >= 5 ? "ample" : `${k.margin >= 0 ? "+" : "−"}${num(Math.abs(k.margin) * 100)} %`}</em> : null}<small>{k.text}</small></div>
-        </li>
-      ))}</ul>
+      <Checks list={c.checks} />
       {x?.length ? charts.map((d) => <Chart key={d.title} title={d.title} unit={d.unit} x={x} courses={d.courses} zero={!d.free} along={after} times={{ at: ticks(0, x.at(-1) ?? 1, 6), text: (v) => num(v, 1), name: long ? "days" : "hours" }} />) : null}
     </>
   );
@@ -416,16 +422,22 @@ function BesideReal({ version, suit }: { version: string; suit: boolean }) {
   );
 }
 
+export function Cases({ list }: { list: Trusted[] }) {
+  return (
+    <table>
+      <thead><tr><th>Case</th><th>Published</th><th>Calculated</th><th>Allowed difference</th><th>Source</th></tr></thead>
+      <tbody>{list.map((t) => <tr key={t.id}><th>{t.name}<small>{t.note}</small></th><td>{num(t.real, 2)} {t.unit}</td><td className={t.agrees ? "good" : "bad"}>{num(t.calculated, 2)} {t.unit}</td><td>{num(t.allowed, 2)} {t.unit}</td><td className="muted">{t.source}</td></tr>)}</tbody>
+    </table>
+  );
+}
+
 function Trust({ kind }: { kind: Kind }) {
   return (
     <div className="alone wide">
       <h2>How far to trust the calculations</h2>
       <p>Each calculation must first reproduce a published case. Only then may it judge an invention.</p>
       <div className="scroll">
-        <table>
-          <thead><tr><th>Case</th><th>Published</th><th>Calculated</th><th>Allowed difference</th><th>Source</th></tr></thead>
-          <tbody>{kind.trust.map((t) => <tr key={t.id}><th>{t.name}<small>{t.note}</small></th><td>{num(t.real, 2)} {t.unit}</td><td className={t.agrees ? "good" : "bad"}>{num(t.calculated, 2)} {t.unit}</td><td>{num(t.allowed, 2)} {t.unit}</td><td className="muted">{t.source}</td></tr>)}</tbody>
-        </table>
+        <Cases list={kind.trust} />
       </div>
       <h3>Limits</h3>
       <ul className="plainlist">{kind.limits.map((t) => <li key={t}>{t}</li>)}</ul>

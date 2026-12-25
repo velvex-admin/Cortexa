@@ -28,13 +28,14 @@ def mount(group: str, only: tuple[str, tuple[str, ...]] | None = None) -> Field:
 
 
 def on_panel(how: str, c: Course) -> np.ndarray:
-    """W/m² of sunlight that falls on a panel."""
+    """W/m² of sunlight on a panel that its cells can use."""
     height = np.radians(np.clip(c.sun, 0, 90))
-    level = c.beam * np.sin(height) + c.spread
+    sky = c.spread if c.cells is None else c.spread * c.cells
+    level = c.beam * np.sin(height) + sky
     if how == "follow":
-        return c.beam + c.spread * (1 + np.sin(height)) / 2 + c.albedo * level * (1 - np.sin(height)) / 2
+        return c.beam + sky * (1 + np.sin(height)) / 2 + c.albedo * level * (1 - np.sin(height)) / 2
     if how == "upright":
-        return c.beam * np.cos(height) + 0.5 * c.spread + 0.5 * c.albedo * level
+        return c.beam * np.cos(height) + 0.5 * sky + 0.5 * c.albedo * level
     return level
 
 

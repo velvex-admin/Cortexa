@@ -38,12 +38,13 @@ class Course:
     dose: float = 0.0  # mSv a day
     notes: tuple[str, ...] = field(default_factory=tuple)
     facts: dict[str, Any] = field(default_factory=dict)
+    cells: np.ndarray | None = None  # share of the light from the sky that solar cells can use; None: all of it
 
     def at(self, t: np.ndarray) -> Course:
         def f(v: np.ndarray) -> np.ndarray:
             return np.interp(t, self.t, v)
         return Course(self.name, t, self.gas, f(self.pressure), f(self.air), f(self.wind), f(self.ground), f(self.sky), f(self.beam),
-                      f(self.spread), f(self.sun), self.albedo, self.gravity, self.dose, self.notes, self.facts)
+                      f(self.spread), f(self.sun), self.albedo, self.gravity, self.dose, self.notes, self.facts, None if self.cells is None else f(self.cells))
 
 
 def steady(name: str, *, hours: float = 24.0, gas: str = "", pressure: float = 0.0, air: float = 293.0, wind: float = 0.0, ground: float = 293.0,
@@ -66,11 +67,14 @@ def on_mars(env: Environment, lat: float, lon: float, *, ls: float, storm: bool 
         return np.interp(hours % 24, np.r_[s.hour, 24.0], np.r_[v, v[0]])
     beam, sun = f(s.beam), f(s.sun)
     straight = beam * np.clip(np.sin(np.radians(sun)), 0, None)
+    level = f(s.light)
+    spread = np.clip(level - straight, 0, None)
+    cells = np.clip(np.divide(f(s.useful) - level + spread, spread, out=np.ones_like(spread), where=spread > 1e-6), 0, 1)
     blow = f(s.wind) if wind == "usual" else np.maximum(f(s.wind), s.gust)
     return Course("Mars", (hours - start) * 3600 * martian.SOL / 86400, "co2", f(s.pressure), f(s.air), blow, f(s.ground), f(s.sky), beam,
-                  np.clip(f(s.light) - straight, 0, None), sun, s.albedo, gravity, martian.RADIATION["dose_equivalent_msv_day"],
+                  spread, sun, s.albedo, gravity, martian.RADIATION["dose_equivalent_msv_day"],
                   ("Averages over about 300 km; hills and craters make their own wind.",),
-                  {"ls": ls, "dust": s.dust, "pressure": float(s.pressure.mean()), "coldest": float(s.air.min()), "warmest": float(s.air.max()), "start": start, "storm": storm})
+                  {"ls": ls, "dust": s.dust, "pressure": float(s.pressure.mean()), "coldest": float(s.air.min()), "warmest": float(s.air.max()), "start": start, "storm": storm}, cells)
 
 
 def on_moon(env: Environment, lat: float, lon: float, et: float, *, horizon: Any, gravity: float) -> Course:

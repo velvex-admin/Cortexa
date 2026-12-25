@@ -96,6 +96,19 @@ def run() -> int:
         assert not wrong, "not reproduced: " + "; ".join(wrong)
         return f"{len(found)} published cases are reproduced"
 
+    def operating() -> str:
+        from cortexa.environment.martian import MarsClimate
+        from cortexa.operating import reference
+
+        a = Astronomy(data / "datasets")
+        try:
+            found = reference.cases(a, MarsClimate())
+        finally:
+            a.close()
+        wrong = [c.name for c in found if not c.agrees]
+        assert not wrong, "not reproduced: " + "; ".join(wrong)
+        return f"{len(found)} published cases are reproduced"
+
     def room() -> str:
         free = shutil.disk_usage(data).free / 1e9
         assert free > 1, f"only {free:.1f} GB free"
@@ -103,9 +116,9 @@ def run() -> int:
 
     print("Checking Cortexa:")
     for name, work in (("Interface", interface), ("Shapes", shapes), ("Flights", flights), ("Worlds", worlds), ("Safety copies", copies),
-                       ("Stress solver", solver), ("Proving ground", proving), ("Disk", room)):
+                       ("Stress solver", solver), ("Proving ground", proving), ("Operations", operating), ("Disk", room)):
         check(name, work)
-    print("Everything works." if not bad else f"{bad} of 8 checks did not pass.")
+    print("Everything works." if not bad else f"{bad} of 9 checks did not pass.")
     return 1 if bad else 0
 
 

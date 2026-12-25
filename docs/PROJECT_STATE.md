@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 24 December 2026. Version 2.3.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4) and 2.2.0 (Stage 5) were built the same day; the last version the owner has installed is 1.2.0 (commit `acc8c41`).
+Updated 25 December 2026. Version 2.4.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December; the last version the owner has installed is 1.2.0 (commit `acc8c41`).
 
 ## In one paragraph
 
@@ -17,7 +17,8 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | 4 Flights | Built. One vehicle from lift-off to the end (D-83): 25 of 70 real rockets and 45 real craft can fly, together with the owner's own, from real pads to orbit, stations, the Moon and Mars and back. The 26 errors of version 1 are corrected or gone, except winds during the climb |
 | 5 Programmes | Built (D-87). 16 real programmes with 204 steps, 100 of them done before the freeze. 41 steps are flown (60 flights, 59 with a prepared plan), 57 are work on the ground that the owner takes as done. A step before its turn is always refused, with the reason. Programmes of the owner's own go through the reviews NASA prescribes, and an invention that was used reaches readiness 9. The direction of a launch and the usual December weather are judged where rules are published |
 | 6 Proving ground, second part | Built (D-88). Beside the suit, five more kinds of invention: rover, habitat, power station, oxygen plant and relay satellite. Each is calculated, tested and reviewed on the same ladder, and compared with real ones where these are published |
-| 7 to 9 | Not started |
+| 7 Operating day by day | Built (D-89), under Operate: a base or a machine through up to 1,500 days on Mars or the Moon, with seasons, dust, nights, stores, deliveries, walks, drives and contact with real ground stations; named faults; a search for the cause in the measured values. A base runs through a full Martian year and one on the Moon through 365 days with closed books |
+| 8 and 9 | Not started |
 
 ## What was compared with outside data
 
@@ -43,12 +44,23 @@ Under Proving, "How far to trust it": 34 published cases of six kinds of inventi
 | Rover | Slope on which the test rover of Opportunity slips by a fifth, loose sand | 10° | 11.5° |
 | Rover | Slope on which the test rover of Curiosity digs itself in, loose sand | 17° | 18.5° |
 | Power | Curiosity's source 13.2 years after landing | 54 W | 59 W |
-| Power | InSight's panels after 1,425 days of dust, energy a day | 290 Wh | 256 Wh |
+| Power | InSight's panels after 1,425 days of dust, energy a day | 290 Wh | 254 Wh |
 | Plant | Oxygen of MOXIE at 2 A; its seven runs of 2021 | 6.0 g/h; 49.9 g | 5.97 g/h; 52.6 g |
 | Plant | Electricity of a plant that fills a rocket (NASA's estimate) | 32 kW | 27 kW |
 | Habitat | Cosmic rays in a year under half a metre of lunar soil | 12 rem | 11.3 rem |
 | Habitat | Burst of NASA's woven module | 196 psi | 196 psi (set) |
 | Relay | Data of Curiosity through Mars Reconnaissance Orbiter, average and worst day | 687; 175 Mbit | 686; 203 Mbit |
+
+Under Operate, "How far to trust it": 11 published cases.
+
+| What | Real | Calculated |
+|---|---|---|
+| Pauses in the commands to Mars, 2019 and 2023 | 10; 14 days | 10.2; 13.3 days (the angle of 2° is set) |
+| Height of Mars and the Moon over Goldstone, 23 November 2028 | 59.358°; 40.686° | 59.357°; 40.686° |
+| Water of Skylab, 171 days | 1,946 kg | 2,298 kg |
+| Energy a day of Opportunity, 13 days of 2011 to 2013 | 283 to 579 Wh | within 9 % each; one factor is fitted |
+| Opportunity in the storm of June 2018, 4 and 10 June | 345; 22 Wh | 383; 21 Wh (the last is set) |
+| Opportunity in the storm of 2007, 30 July | 133 Wh | about 190 Wh, if no dust settled on the cells |
 
 `backend/cortexa/flight/reference.py`, shown under Settings, Checks:
 
@@ -79,6 +91,7 @@ Under Proving, "How far to trust it": 34 published cases of six kinds of inventi
 - **Dark lunar craters** are calculated with scattered light and heat from their walls. The result is plausible (39 to 85 K) but has not been compared with a measured map.
 - **Rovers:** stones, steps and wear are not calculated. On the finest dune sand real rovers do worse than calculated, on rock better.
 - **Habitats, plants, power stations and relays:** launch loads, wear and failures are not calculated, and chemistry only by its balances of mass and energy.
+- **Operations:** nothing wears out by itself, nothing fails unless a fault is set, and people do not fall ill. In a dust storm the true energy of solar cells can lie a third below the calculated one. The search for causes compares Cortexa with itself: it shows that the method separates the causes, not that it would find them in a real machine.
 - **Winds on Mars** are averages over about 300 km. Hills and craters make their own.
 - **Soil** figures are typical values from a few landing places, not of the place itself.
 - **Radiation** figures are measured at one place on each world. Solar storms come on top.
@@ -88,5 +101,5 @@ Under Proving, "How far to trust it": 34 published cases of six kinds of inventi
 
 ## Next
 
-1. Operating day by day (Stage 7): ground stations and contact times, a base through the lunar night, supplies, faults found in the measured values.
+1. The evidence book (Stage 8): ranges instead of single numbers, comparisons with reality in one place, repeatable results, export.
 2. What is open in the register (Stage 2).

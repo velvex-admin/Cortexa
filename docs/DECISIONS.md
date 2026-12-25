@@ -92,3 +92,4 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-86](decisions/D-86.md) | Version 2 runs on the present Chromebook | yes |
 | [D-87](decisions/D-87.md) | Programmes: the real order of steps, assessment of flights, and programmes of the owner's own | requested |
 | [D-88](decisions/D-88.md) | Six kinds of invention, and the wheel, power, habitat, plant and relay calculations | requested |
+| [D-89](decisions/D-89.md) | Operating day by day: one net, one clock, named faults, and a search for causes | requested |

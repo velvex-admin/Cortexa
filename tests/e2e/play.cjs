@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, fly, journey, programmes, plan, workshop, works, settings, limits.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, programmes, plan, workshop, works, settings, limits.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -415,6 +415,56 @@ const parts = {
     }
   },
   /** An invention from the first idea to a refused step, a failed test, a better version and a comparison with real suits. */
+  async operating({ p, say }) {
+    const group = (name) => p.locator(".groups .link").filter({ hasText: name }).first().click();
+    const ready = () => p.locator(".answer h3").filter({ hasText: "Ready to run" }).waitFor({ timeout: 20000 });
+    const run = async () => {
+      await p.waitForTimeout(900); // the plan is sent when nothing has changed for a moment
+      await p.getByRole("button", { name: "Run it" }).click();
+      await p.locator(".form .outcome").waitFor({ timeout: 200000 });
+    };
+    await p.locator(".rail button").filter({ hasText: "Operate" }).click();
+    await p.getByRole("button", { name: "New operation" }).click();
+    await p.locator("dialog input").fill(`Base ${mark}`);
+    await p.getByRole("button", { name: "Begin", exact: true }).click();
+    await ready();
+    if (shots) await p.screenshot({ path: `${shots}/operating-plan.png` });
+    await group("Hardware");
+    assert.equal(await p.locator(".operating .leg").count(), 5);
+    if (shots) await p.screenshot({ path: `${shots}/operating-hardware.png` });
+    say("a base of five parts is planned");
+    await run();
+    await p.locator(".form .outcome.good").filter({ hasText: "669 Martian days" }).waitFor();
+    assert.ok((await p.locator(".form .checklist li").count()) >= 12 && (await p.locator(".form .checklist .no").count()) === 0);
+    assert.ok((await p.locator(".form tbody tr").count()) >= 20);
+    assert.ok((await p.locator(".part .chart").count()) >= 6);
+    if (shots) await p.screenshot({ path: `${shots}/operating-year.png` });
+    say("it runs through a whole year of Mars, and each single fault is tried");
+    await p.getByRole("tab", { name: "How far to trust it" }).click();
+    assert.ok((await p.locator(".alone tbody tr").count()) === 11 && (await p.locator(".alone tbody .bad").count()) === 0);
+    await p.getByRole("tab", { name: "Plan" }).click();
+    await group("Faults");
+    await p.getByRole("button", { name: "Set a fault" }).click();
+    await p.locator(".faults tbody tr").waitFor();
+    await p.getByLabel("Take this fault away").click();
+    await p.getByLabel("Number of the exercise").fill("5");
+    await run();
+    await p.locator(".form .note.warn").filter({ hasText: "hidden" }).waitFor();
+    await p.getByRole("tab", { name: "Measured values" }).click();
+    assert.ok((await p.locator(".groups .link").count()) >= 5 && (await p.locator(".form .chart").count()) >= 2);
+    await p.getByRole("button", { name: "Find the cause" }).click();
+    await p.locator(".answer .note").filter({ hasText: "The hidden fault was" }).waitFor({ timeout: 200000 });
+    if (shots) await p.screenshot({ path: `${shots}/operating-cause.png` });
+    const first = await p.locator(".answer tbody tr").first().innerText(), hidden = await p.locator(".answer .note").filter({ hasText: "The hidden fault was" }).innerText();
+    assert.equal(first.split("\n")[0].trim(), hidden.replace("The hidden fault was: ", "").split(",")[0], `${first} | ${hidden}`);
+    say("a hidden fault is found in the measured values");
+    await p.getByLabel("Close the operation").click();
+    await p.locator(".panel .mission").filter({ hasText: `Base ${mark}` }).filter({ hasText: "2 runs" }).waitFor();
+    await p.locator(".rail button").filter({ hasText: "Chronicle" }).click();
+    await p.locator(".event").filter({ hasText: `Base ${mark}` }).first().click();
+    await p.locator(".operating").waitFor();
+  },
+
   async proving({ p, say }) {
     const set = async (name, value) => { await p.getByLabel(name, { exact: true }).fill(String(value)); };
     const group = (name) => p.locator(".groups .link").filter({ hasText: name }).click();

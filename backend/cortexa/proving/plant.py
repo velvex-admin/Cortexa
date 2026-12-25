@@ -6,6 +6,7 @@ machine needs beyond that is a property of the design and is entered.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
@@ -121,18 +122,19 @@ def soil_heat(v: dict[str, Any], ground: Any) -> Any:
     return dry + (v["ice"] / 100 * 2.84e6 if v["process"] in ICE[1] else 0.0)
 
 
-def day(v: dict[str, Any], course: Course, *, dusty: bool = False, harder: float = 1.0, leave: tuple[str, ...] = ()) -> Day:
-    lacks = KIND.missing(v)
-    if lacks:
-        return verdict.lacking(lacks)
-    one = SOL if course.gas == "co2" else supply.MOON_DAY
-    t = np.linspace(0, one, 289)
-    c = supply.through_days(course, t)
-    how = v["process"]
-    checks: list[Check] = []
-    if how in AIR[1] and course.gas != "co2" and not course.facts.get("fed"):
-        return verdict.conclude([Check("raw", "Raw material", False, "This process needs carbon dioxide, and there is no air here.")], leave, "", hours(v), {}, {})
+@dataclass(frozen=True, slots=True)
+class Flow:
+    """What a running plant makes and takes at every moment."""
 
+    rate: np.ndarray  # kg of oxygen an hour
+    watt: np.ndarray  # W
+    air: np.ndarray  # kg of air an hour
+    shares: dict[str, float]  # W on average, by what takes it
+    limit: str  # what holds the output back
+
+
+def flow(v: dict[str, Any], c: Course, dusty: bool = False) -> Flow:
+    t, how = c.t, v["process"]
     # what each part of the plant allows, kg of oxygen an hour
     allows: dict[str, tuple[str, np.ndarray]] = {}
     if how in CELLS[1]:
@@ -175,6 +177,23 @@ def day(v: dict[str, Any], course: Course, *, dusty: bool = False, harder: float
     watt = watt + cool
     if v["liquid_kwh"]:
         shares["cooling to liquid"] = float(cool.mean())
+    return Flow(rate, watt, air, shares, limit)
+
+
+def day(v: dict[str, Any], course: Course, *, dusty: bool = False, harder: float = 1.0, leave: tuple[str, ...] = ()) -> Day:
+    lacks = KIND.missing(v)
+    if lacks:
+        return verdict.lacking(lacks)
+    one = SOL if course.gas == "co2" else supply.MOON_DAY
+    t = np.linspace(0, one, 289)
+    c = supply.through_days(course, t)
+    how = v["process"]
+    checks: list[Check] = []
+    if how in AIR[1] and course.gas != "co2" and not course.facts.get("fed"):
+        return verdict.conclude([Check("raw", "Raw material", False, "This process needs carbon dioxide, and there is no air here.")], leave, "", hours(v), {}, {})
+
+    f = flow(v, c, dusty)
+    rate, watt, air, shares, limit = f.rate, f.watt, f.air, f.shares, f.limit
 
     needed = v["needed"] * harder
     days = v["within"]

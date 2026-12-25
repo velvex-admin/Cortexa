@@ -31,6 +31,8 @@ function words(e: Event): string {
     case "step.accepted": return `${p.programme ? `${p.programme}: ` : ""}${p.name}: flown and accepted`;
     case "step.taken": return `${p.name}: taken as done`;
     case "step.withdrawn": return `${p.programme ? `${p.programme}: ` : ""}${p.name}: decision withdrawn`;
+    case "operation.created": return `New operation planned: ${p.name}`;
+    case "operation.run": return `${p.title}, ${p.days} days at ${p.place}. ${p.summary}`;
     case "note.written": return p.text as string;
     default: return p.name ? `${p.name}: ${e.kind.replace(".", " ")}` : e.kind.replace(".", " ");
   }
@@ -51,6 +53,7 @@ export function Chronicle() {
     else if (e.payload.site_id && e.subject_type === "installation") goSite(e.payload.site_id);
     else if (e.subject_type === "invention") game().set({ proving: e.subject_id });
     else if (e.kind.startsWith("invention.")) game().set({ mode: "proving", open: true });
+    else if (e.subject_type === "operation" || e.payload.operation_id) game().set({ operation: String(e.payload.operation_id ?? e.subject_id) });
     else if (e.subject_type === "experiment") game().set({ mode: "test", testId: e.subject_id });
     else if (e.subject_type === "mission") game().set({ mode: "programmes", open: true });
     else if (e.subject_type === "programme") game().set({ mode: "programmes", programme: { id: e.subject_id!, own: true } });

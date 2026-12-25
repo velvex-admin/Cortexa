@@ -264,7 +264,7 @@ def day(v: dict[str, Any], course: Course, *, dusty: bool = False, harder: float
         {"title": "Height above the horizon", "unit": "°", "courses": [{"name": "Satellite", "y": verdict.line(np.maximum(c.height, 0), pick)}]},
         {"title": "Data from the ground", "unit": "kbit/s", "courses": [{"name": "Rate", "y": verdict.line(rate, pick)}]}]}
     figures = {"turn_min": round(turn / 60, 2), "mean_mbit": round(mean, 1), "least_mbit": round(least, 1), "most_mbit": round(float(volume.max()), 1), "far_kbit": round(rate_far, 1), "shadow_min": round(dark / 60, 1), "passes": round(seen, 2),
-               "open_h": round(open_h, 2), "days": [round(float(x), 1) for x in volume]}
+               "open_h": round(open_h, 2), "silent_h": round(float(silent.max()) / 3600, 2) if len(silent) else round(span * whole / 3600, 2), "days": [round(float(x), 1) for x in volume]}
     return verdict.conclude(checks, leave, "Carries the data of every day.", hours(v), charts, figures)
 
 

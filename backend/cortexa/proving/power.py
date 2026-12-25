@@ -45,7 +45,7 @@ KIND = Kind(
             Option("reactor", "Reactor with heat engines", "A small uranium core with Stirling or similar engines.", "krusty")), start="solar"),
         Field("units", "source", "Number of such sources", "", 1, 1000, start=1.0, basis="estimate", source="Your choice"),
         Field("area", "source", "Area of the cells", "m²", 0.001, 1e6, start=40.0, basis="estimate", source="Your choice", only=SUNNY, about="Of one source."),
-        Field("cells", "source", "Efficiency of the cells and their electronics", "%", 1, 60, start=23.7, basis="measured", source="InSight on its first day on Mars, by the calculation of Cortexa", only=SUNNY),
+        Field("cells", "source", "Efficiency of the cells and their electronics", "%", 1, 60, start=25.2, basis="measured", source="InSight on its first day on Mars, by the calculation of Cortexa", only=SUNNY),
         supply.mount("source", SUNNY),
         Field("dust", "source", "Light lost to dust each day", "%", 0, 5, start=0.2, basis="published", source=LORENZ21, only=SUNNY, about="Typical on Mars; 0.05 to 2 % have been seen. On the Moon dust settles where people and landers stir it up."),
         Field("cleaned", "source", "Days between two cleanings", "days", 1, 20000, start=100.0, basis="estimate", source="Your choice", only=SUNNY),
@@ -243,11 +243,11 @@ def beside(values: dict[str, Any], unknown: list[str], own: dict[str, Any], figu
 
 # -- published cases ------------------------------------------------------------------------------------------------------------------
 def light_of_a_day(ls: float, tau: float, lat: float, albedo: float = 0.24) -> float:
-    """Wh/m² of sunlight on level ground through one day on Mars."""
+    """Wh/m² of sunlight that solar cells can use, on level ground through one day on Mars."""
     turn = np.radians(np.arange(0, 360, 1.0) - 180)
     la, de = radians(lat), radians(martian.tilt(ls))
     mu = sin(la) * sin(de) + np.cos(la) * np.cos(de) * np.cos(turn)
-    share, _ = martian.through_dust(tau, mu, albedo)
+    share, _ = martian.through_dust(tau, mu, albedo, martian.CELLS)
     return float(np.mean(martian.SUN / martian.distance(ls) ** 2 * np.clip(mu, 0, 1) * np.where(mu > 0, share, 0.0))) * SOL / 3600
 
 
@@ -264,7 +264,7 @@ def cases() -> list[Known]:
     area = (43000 * (1 - LOST) - engine(cooler)) / float(rejects(cooler, room)[0])
     return [
         Known("power-insight", "Solar power", "Energy a day of InSight's panels after 1,425 days of dust", 290.0, late, "Wh", 87.0, INSIGHT,
-              "The efficiency of the panels comes from their first day (4.6 kWh). The loss of 0.2 % a day is the typical one from all Mars missions, not fitted to InSight. On 17 September 2022 NASA gave 420 Wh; the same calculation gives 305."),
+              "The efficiency of the panels comes from their first day (4.6 kWh). The loss of 0.2 % a day is the typical one from all Mars missions, not fitted to InSight. On 17 September 2022 NASA gave 420 Wh; the same calculation gives 303."),
         Known("power-curiosity", "Radioisotope power", "Electricity of Curiosity's source 13.2 years after landing", 54.0, supply.decayed(114.0, 13.23, 0.048), "W", 7.0, "Lakdawalla, The Planetary Society: 114 W at landing, 54 W estimated for October 2025; " + KILOPOWER,
               "The loss of 4.8 % a year is NASA's own figure from earlier data of the rover. The real decline was slightly faster."),
         Known("power-krusty", "Reactor", "Electricity of one Stirling engine in the reactor test of 2018, from 265 W of heat", 87.5, 265 * 0.5 * (1 - 333.15 / 918.15), "W", 6.0, KRUSTY, "Half of the ideal efficiency is assumed for every engine; NASA calls this cautious."),
