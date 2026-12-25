@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { Gear, HomeTrack, HomeWay, onWay, paceHome } from "./homing";
 import { Model, Models, PartShow, StackRow, flat, level, pose } from "./builds";
 import { Shape, locate } from "./geo";
+import { PadNow } from "./pads";
 import { Q4, V3, add, basis, clamp, conj, cross, dot, finer, hermite, len, lerp, mix, mul, normal3, rotate, smooth, sub, unit } from "./math";
 import * as S from "./shaders";
 import { Track } from "./sky";
@@ -95,6 +96,9 @@ export function plumeOf(noise: THREE.Texture): THREE.Mesh<THREE.BufferGeometry, 
   m.frustumCulled = false;
   return m;
 }
+
+/** How high above the ground the tower holds a booster that comes back; the same as in `simulation/flights.py`. */
+const CAUGHT = 20;
 
 export const UNCUT = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e12);
 const PUFFS = 260;
@@ -451,6 +455,22 @@ export class FlightPlayer {
     this.homes.push({ drop: d, row, group, planes, local, gear, plume, lamp, side, long, first: d.nose[0]! });
   }
 
+  /** The real pad from which this flight rises: how far the drawn rocket stands from the calculated point, because of the deck it stands on. */
+  seat: { key: string; move: V3 } | null = null;
+
+  /** Whether the stage that is watched comes back to the tower of its pad. */
+  get catching(): boolean {
+    return this.subject !== null && this.homes[this.subject]?.drop.home.by === "tower";
+  }
+
+  /** What the towers of its pad have to know. */
+  padNow(): PadNow {
+    const t = this.now.t;
+    const x = this.homes.find((h) => h.drop.home.by === "tower");
+    const radius = this.rows[0]?.radius ?? 2;
+    return { t: t < -5 ? -5 : t, radius, home: x && t > x.drop.t0 ? { left: x.drop.t0 + x.drop.t.at(-1)! - t, foot: Math.max(0, onWay(x.drop, t - x.drop.t0).height) + CAUGHT, long: x.long, radius: x.row.radius } : null };
+  }
+
   /** Where the ground is paved: the pad, and the landing places on land that belong to it. */
   get paved(): V3[] {
     const first = this.show.file.stretches[0];
@@ -477,6 +497,7 @@ export class FlightPlayer {
     const up = normal3(s.at);
     let foot = s.at;
     if (d.home.to !== "sea") foot = this.settled(world, foot, d.path.at(-1)!);
+    if (d.home.by === "tower") foot = add(foot, mul(up, CAUGHT * (1 - smooth(60, 6000, s.height)))); // the end of its way is no ground: it hangs between the arms
     foot = add(foot, mul(up, x.gear.stands * smooth(900, 100, s.height)));
     // it turns round its middle; close to the ground it is its foot that follows the way
     const half = x.long / 2;
@@ -767,6 +788,7 @@ export class FlightPlayer {
   /** The drawn place of a point near the ground at `foot`: it stands on the ground that is seen, and higher up keeps to its calculated way. */
   private settled(world: string, at: V3, foot: V3): V3 {
     const share = 1 - smooth(60, 6000, len(at) - len(foot));
+    if (share > 0 && this.seat && foot === this.show.file.stretches[0]!.path[0] && len(sub(at, foot)) < 2e4) at = add(at, mul(this.seat.move, share));
     return share > 0 && len(sub(at, foot)) < 2e4 ? add(at, mul(normal3(foot), share * this.offset(world, foot))) : at;
   }
 

@@ -83,3 +83,15 @@ def test_every_place_stands_on_a_world_that_exists():
     places = [e for e in register().all() if e["kind"] == "place"]
     assert len(places) > 150
     assert {e["body"] for e in places} == {"earth", "moon", "mars"}
+
+
+def test_the_towers_of_the_pads_reach_the_picture_and_the_page():
+    from cortexa.industry.register import register
+
+    r = register()
+    for id, pad, name, h in (("ksc", "lc-39b", "Lightning tower", 178.9), ("ccsfs", "lc-36", "Launch tower", 175.0), ("starbase", "pad-2", "Integration tower 2", 144.5), ("kourou", "ela-4", "Mobile gantry", 90)):
+        brief = next(p for p in r.brief(r.get(id))["pads"] if p["id"] == pad)
+        assert any(w["name"] == name and w["h"] == h for w in brief["works"]) and "note" not in brief["works"][0]
+        full = next(p for p in r.full(id)["pads"] if p["id"] == pad)
+        t = next(t for t in full["towers"] if t["label"].startswith(name))
+        assert t["value"] == h and t["source"]["url"].startswith("https://") and "works" not in full

@@ -166,7 +166,7 @@ class Register:
         out = {"id": e["id"], "kind": e["kind"], "name": e["name"], "who": owner["name"] if owner else None, "regions": regions(e["country"]), "status": e.get("status"),
                "trl": e.get("trl"), "tier": e["tier"], "type": e.get("type")}
         if "lat" in e:
-            out |= {"body": e["body"], "lat": e["lat"], "lon": e["lon"], "pads": [{"id": p["id"], "name": p["name"], "lat": p["lat"], "lon": p["lon"]} for p in e.get("pads", []) if "lat" in p]}
+            out |= {"body": e["body"], "lat": e["lat"], "lon": e["lon"], "pads": [{"id": p["id"], "name": p["name"], "lat": p["lat"], "lon": p["lon"], "stand": p.get("stand_m", 0.0), "works": [{k: v for k, v in w.items() if k not in ("basis", "source", "note")} for w in p.get("works", [])]} for p in e.get("pads", []) if "lat" in p]}
         return out
 
     def all(self) -> list[dict[str, Any]]:
@@ -210,6 +210,13 @@ class Register:
         order = list(FIGURES)
         return [{"key": k, **self.figure(f, *FIGURES.get(k, (k, "")))} for k, f in sorted(group.items(), key=lambda i: order.index(i[0]) if i[0] in FIGURES else 999)]
 
+    def _towers(self, pad: dict[str, Any]) -> list[dict[str, Any]]:
+        """What stands on a pad, with its height; things that are alike in one line."""
+        alike: dict[tuple[str, float, str], list[dict[str, Any]]] = {}
+        for w in pad.get("works", []):
+            alike.setdefault((w["name"], w["h"], w["basis"]), []).append(w)
+        return [self.figure({"value": h, "basis": basis, "source": of[0]["source"], "note": of[0].get("note")}, name + (f", {len(of)} of them" if len(of) > 1 else ""), "m") for (name, h, basis), of in alike.items()]
+
     def link(self, id: str) -> dict[str, Any]:
         e = self.entries[id]
         return {"id": id, "name": e["name"], "kind": e["kind"], "status": e.get("status"), "trl": e.get("trl")}
@@ -228,7 +235,7 @@ class Register:
             "stages": [{k: v for k, v in s.items() if k != "figures"} | {"figures": self.figures(s.get("figures", {})), "engine_name": self.entries[s["engine"]]["name"] if s.get("engine") in self.entries else None}
                        for s in e.get("stages", [])],
             "parts": [{"name": s["name"], "passive": bool(s.get("passive")), "stays": bool(s.get("stays")), "figures": self.figures(s["figures"])} for s in e.get("parts", [])],
-            "pads": [p | {"rockets": [self.link(r) for r in p.get("rockets", []) if r in self.entries]} for p in e.get("pads", [])],
+            "pads": [{k: v for k, v in p.items() if k != "works"} | {"rockets": [self.link(r) for r in p.get("rockets", []) if r in self.entries], "towers": self._towers(p)} for p in e.get("pads", [])],
             "links": [self.link(x) for x in own], "named_by": [self.link(x) for x in back],
             "sources": [{"id": s, **self.sources[s]} for s in used if s in self.sources],
         }

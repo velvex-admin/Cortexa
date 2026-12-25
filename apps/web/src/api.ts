@@ -1,3 +1,5 @@
+import type { Work } from "@cortexa/engine";
+
 /** Everything the interface asks of the local server. */
 
 export class Refused extends Error {
@@ -133,7 +135,7 @@ export interface MissionLink { id: string; source_id: string; target_id: string;
 export interface Mission { id: string; project_id: string; name: string; goal: string; nodes: MissionNode[]; links: MissionLink[] }
 export interface Event { id: string; at: string; kind: string; project_id: string | null; subject_type: string | null; subject_id: string | null; payload: Record<string, any>; first: string | null }
 export interface Found { type: "world" | "site" | "design" | "project" | "industry" | "place"; id: string | number; name: string; kind: string; body?: string; lat?: number; lon?: number; size_km?: number | null; region?: string; project_id?: string }
-export interface EntryBrief { id: string; kind: string; name: string; who: string | null; regions: string[]; status: string | null; trl: number | null; tier: string; type: string | null; body?: string; lat?: number; lon?: number; pads?: { id: string; name: string; lat: number; lon: number }[] }
+export interface EntryBrief { id: string; kind: string; name: string; who: string | null; regions: string[]; status: string | null; trl: number | null; tier: string; type: string | null; body?: string; lat?: number; lon?: number; pads?: { id: string; stand?: number; works?: Work[]; name: string; lat: number; lon: number }[] }
 export interface EntryLink { id: string; name: string; kind: string; status: string | null; trl: number | null }
 export interface Figure { key?: string; label: string; text: string; range: string | null; value: number | string | null; basis: string; note: string | null; as_of: string | null; source: { title: string; url: string } | null }
 export interface EntryFull extends Omit<EntryBrief, "who" | "pads"> {
@@ -141,7 +143,7 @@ export interface EntryFull extends Omit<EntryBrief, "who" | "pads"> {
   figures: Figure[]; limits: Figure[]; facts?: Record<string, unknown> | string[]; orbit?: { text?: string }; date?: string; mission?: string; outcome?: string;
   stages: { name: string; role: string; count: number; engine?: string; engine_name: string | null; engines?: number; figures: Figure[] }[];
   parts: { name: string; passive: boolean; stays: boolean; figures: Figure[] }[];
-  pads: { id: string; name: string; lat: number; lon: number; status?: string; rockets: EntryLink[] }[];
+  pads: { id: string; name: string; lat: number; lon: number; status?: string; rockets: EntryLink[]; towers: Figure[] }[];
   steps?: { id: string; name: string; state: string; date: string; what: string; proves: string; uses?: string[] }[];
   evidence?: { date: string; what: string; where: string; result: string }[]; unproven?: string | string[]; next?: string | string[];
   links: EntryLink[]; named_by: EntryLink[]; sources: { id: string; title: string; publisher: string; url: string; read: string }[];

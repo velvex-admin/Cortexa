@@ -314,7 +314,7 @@
   },
   "osm": {
    "title": "OpenStreetMap, map data at the launch pads",
-   "publisher": "OpenStreetMap contributors",
+   "publisher": "OpenStreetMap contributors, Open Database Licence",
    "url": "https://www.openstreetmap.org/",
    "read": "2026-12-24"
   },
@@ -1127,6 +1127,96 @@
    "publisher": "Wikipedia",
    "url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_4",
    "read": "2026-12-25"
+  },
+  "faa-dof": {
+   "title": "Digital Obstacle File, edition of 22 November 2026",
+   "publisher": "Federal Aviation Administration",
+   "url": "https://aeronav.faa.gov/Obst_Data/DOF_261122.zip",
+   "read": "2026-12-25"
+  },
+  "nasa-ml1": {
+   "title": "Mobile Launcher 1, fact sheet",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/wp-content/uploads/2021/04/final_-_mobile_launcher_1_fact_sheet.pdf",
+   "read": "2026-12-25"
+  },
+  "nasa-ml-umbilicals": {
+   "title": "Launch umbilicals of the mobile launcher, fact sheet",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/sites/default/files/atoms/files/fs-2018-02-250-ksc-ml_umbilical_fact_sheet.pdf",
+   "read": "2026-12-25"
+  },
+  "nasa-pads-39": {
+   "title": "Launch Complex 39, Pads A and B, NASA Facts",
+   "publisher": "NASA",
+   "url": "https://www3.nasa.gov/centers/kennedy/pdf/168440main_LC39-06.pdf",
+   "read": "2026-12-25"
+  },
+  "nasa-crew-tower-41": {
+   "title": "Crew Access Tower topped",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/image-article/crew-access-tower-topped",
+   "read": "2026-12-25"
+  },
+  "guinness-launch-tower": {
+   "title": "Tallest launch tower",
+   "publisher": "Guinness World Records",
+   "url": "https://www.guinnessworldrecords.com/world-records/694843-tallest-launch-tower",
+   "read": "2026-12-25"
+  },
+  "esa-ariane6-gantry": {
+   "title": "Ariane 6 mobile gantry over the launch pad",
+   "publisher": "ESA",
+   "url": "https://www.esa.int/ESA_Multimedia/Images/2019/11/Ariane_6_mobile_gantry_over_the_launch_pad",
+   "read": "2026-12-25"
+  },
+  "huanqiu-hainan-pad1": {
+   "title": "What pad 1 of the commercial launch site must offer the Long March 8",
+   "publisher": "Huanqiu",
+   "url": "https://m.huanqiu.com/article/4LpcwSaXLo1",
+   "read": "2026-12-25"
+  },
+  "xinhua-wenchang-towers": {
+   "title": "Three great devices of the Wenchang launch site",
+   "publisher": "Xinhua",
+   "url": "https://www.news.cn/tech/2023-05/10/c_1129604316.htm",
+   "read": "2026-12-25"
+  },
+  "mynavi-h3-launcher": {
+   "title": "The new mobile launcher for the H3",
+   "publisher": "Mynavi News",
+   "url": "https://news.mynavi.jp/article/20190708-855979/",
+   "read": "2026-12-25"
+  },
+  "interfax-angara-tower": {
+   "title": "Parts of the service tower for Angara have arrived at Vostochny",
+   "publisher": "Interfax",
+   "url": "https://www.interfax.ru/russia/689109",
+   "read": "2026-12-25"
+  },
+  "rsw-vostochny-tower": {
+   "title": "Mobile Service Tower for Soyuz in Vostochny",
+   "publisher": "RussianSpaceWeb",
+   "url": "https://russianspaceweb.com/vostochny_soyuz_mbo.html",
+   "read": "2026-12-25"
+  },
+  "topstar-nuri-pad": {
+   "title": "The launch pad for Nuri, designed and built in Korea",
+   "publisher": "Topstar News, after Yonhap",
+   "url": "https://www.topstarnews.net/news/articleView.html?idxno=10882918",
+   "read": "2026-12-25"
+  },
+  "space-lc36": {
+   "title": "Blue Origin starts rebuilding launch pad damaged by New Glenn rocket explosion",
+   "publisher": "Space.com",
+   "url": "https://www.space.com/space-exploration/launches-spacecraft/blue-origin-starts-rebuilding-launch-pad-damaged-by-new-glenn-rocket-explosion-and-it-will-look-very-different-when-its-done",
+   "read": "2026-12-25"
+  },
+  "w-new-glenn-explosion": {
+   "title": "2026 New Glenn rocket explosion",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2026_New_Glenn_rocket_explosion",
+   "read": "2026-12-25"
   }
  },
  "entries": [
@@ -1150,42 +1240,211 @@
     "wiki-kennedy-space-center-launch-complex-39a",
     "wiki-kennedy-space-center-launch-complex-39b",
     "wiki-2026-in-spaceflight",
-    "osm"
+    "osm",
+    "nasa-pads-39",
+    "faa-dof",
+    "nasa-ml1",
+    "nasa-ml-umbilicals"
    ],
    "pads": [
     {
      "id": "lc-39a",
      "name": "Launch Complex 39A",
-     "lat": 28.60839,
-     "lon": -80.60433,
+     "lat": 28.608336,
+     "lon": -80.604182,
      "rockets": [
       "falcon-9",
       "falcon-heavy"
      ],
      "status": "operating",
-     "note": "Last launch 2 October 2026 (Falcon Heavy)."
+     "note": "Last launch 2 October 2026 (Falcon Heavy).",
+     "stand_m": 3,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0.0,
+       "n": 0,
+       "h": 3,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 3.7
+      },
+      {
+       "kind": "tower",
+       "name": "Fixed Service Structure",
+       "e": -24.3,
+       "n": -7.8,
+       "h": 105.8,
+       "basis": "published",
+       "source": "nasa-pads-39",
+       "note": "267 feet of steel and a rod of 80 feet, as in the days of the Shuttle. SpaceX has clad it since. At what height its arm leads into a Dragon is not published; it is drawn at the hatch.",
+       "w": 12.2,
+       "rod": 24.384,
+       "look": "dark",
+       "bore": 3.7,
+       "arms": [
+        {
+         "at": 66,
+         "for": "crew"
+        }
+       ]
+      },
+      {
+       "kind": "strongback",
+       "name": "Transporter-erector",
+       "e": 0.0,
+       "n": -7.5,
+       "h": 62,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn to reach the upper stage of the rocket.",
+       "w": 4,
+       "bore": 3.7
+      }
+     ]
     },
     {
      "id": "lc-39a-starship",
      "name": "Launch Complex 39A, Starship pad",
-     "lat": 28.6083,
-     "lon": -80.6009,
+     "lat": 28.608278,
+     "lon": -80.600844,
      "rockets": [
       "starship-v3"
      ],
      "status": "development",
-     "note": "No launch yet. The position is that of the launch tower on OpenStreetMap."
+     "note": "No launch yet. The position is that of the launch tower on OpenStreetMap.",
+     "stand_m": 15,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0.0,
+       "n": 0.0,
+       "h": 15,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 9
+      },
+      {
+       "kind": "catcher",
+       "name": "Integration tower",
+       "e": -28.2,
+       "n": -3.3,
+       "h": 147.8,
+       "basis": "measured",
+       "source": "faa-dof",
+       "w": 11.3,
+       "turn": 57,
+       "bore": 9,
+       "deck": 15
+      }
+     ]
     },
     {
      "id": "lc-39b",
      "name": "Launch Complex 39B",
-     "lat": 28.627222,
-     "lon": -80.620833,
+     "lat": 28.627186,
+     "lon": -80.620792,
      "rockets": [
       "sls-block-1"
      ],
      "status": "operating",
-     "note": "Last launch 1 April 2026 (Artemis II)."
+     "note": "Last launch 1 April 2026 (Artemis II).",
+     "stand_m": 14.3,
+     "works": [
+      {
+       "kind": "platform",
+       "name": "Mobile Launcher 1",
+       "e": 0,
+       "n": 12.5,
+       "h": 14.3,
+       "basis": "published",
+       "source": "nasa-ml1",
+       "note": "On its six mounts. The base measures 165 by 135 feet. Where on it the rocket stands is assumed.",
+       "w": 41.148,
+       "d": 50.292,
+       "bore": 14
+      },
+      {
+       "kind": "tower",
+       "name": "Tower of Mobile Launcher 1",
+       "e": 0,
+       "n": 24.5,
+       "h": 119.5,
+       "basis": "published",
+       "source": "nasa-ml1",
+       "note": "About 345 feet of tower on a deck 47 feet above the ground. The heights of the arms are those of NASA's sheet on the umbilicals. That the tower stands north of the rocket is assumed.",
+       "w": 12.192,
+       "deck": 14.325600000000001,
+       "bore": 8.4,
+       "look": "grey",
+       "arms": [
+        {
+         "at": 57.0,
+         "for": "line"
+        },
+        {
+         "at": 69.2,
+         "for": "line"
+        },
+        {
+         "at": 87.5,
+         "for": "line"
+        },
+        {
+         "at": 97.8,
+         "for": "crew",
+         "early": true
+        },
+        {
+         "at": 99.7,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 117,
+       "n": 44,
+       "h": 178.9,
+       "basis": "measured",
+       "source": "faa-dof",
+       "note": "NASA gives 594 feet.",
+       "w": 18,
+       "rod": 30.5,
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -129,
+       "n": 52,
+       "h": 178.9,
+       "basis": "measured",
+       "source": "faa-dof",
+       "note": "NASA gives 594 feet.",
+       "w": 18,
+       "rod": 30.5,
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -110,
+       "n": -115,
+       "h": 178.9,
+       "basis": "measured",
+       "source": "faa-dof",
+       "note": "NASA gives 594 feet.",
+       "w": 18,
+       "rod": 30.5,
+       "wired": true
+      }
+     ]
     }
    ],
    "links": [
@@ -1312,7 +1571,11 @@
     "wiki-cape-canaveral-launch-complex-13",
     "wiki-cape-canaveral-space-launch-complex-46",
     "wiki-2026-in-spaceflight",
-    "osm"
+    "osm",
+    "faa-dof",
+    "nasa-crew-tower-41",
+    "space-lc36",
+    "w-new-glenn-explosion"
    ],
    "figures": {
     "elevation_m": {
@@ -1331,30 +1594,260 @@
       "falcon-9"
      ],
      "status": "operating",
-     "note": "Last launch 19 December 2026. A landing zone (LZ-40) lies inside the complex."
+     "note": "Last launch 19 December 2026. A landing zone (LZ-40) lies inside the complex.",
+     "stand_m": 3,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 3,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 3.7
+      },
+      {
+       "kind": "tower",
+       "name": "Crew access tower",
+       "e": -30.2,
+       "n": 15.1,
+       "h": 80.8,
+       "basis": "measured",
+       "source": "faa-dof",
+       "note": "The arm is drawn at the hatch of a Dragon; its height is not published.",
+       "w": 11.5,
+       "look": "white",
+       "turn": -9,
+       "bore": 3.7,
+       "arms": [
+        {
+         "at": 66,
+         "for": "crew"
+        }
+       ]
+      },
+      {
+       "kind": "strongback",
+       "name": "Transporter-erector",
+       "e": 0,
+       "n": 7.5,
+       "h": 62,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn to reach the upper stage of the rocket.",
+       "w": 4,
+       "bore": 3.7
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 28,
+       "n": -62,
+       "h": 85,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -50,
+       "n": -48,
+       "h": 85,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -27,
+       "n": 75,
+       "h": 85,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 51,
+       "n": 61,
+       "h": 85,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      }
+     ]
     },
     {
      "id": "slc-41",
      "name": "Space Launch Complex 41",
-     "lat": 28.583333,
-     "lon": -80.583056,
+     "lat": 28.583405,
+     "lon": -80.582872,
      "rockets": [
       "vulcan-vc6",
       "atlas-v-n22"
      ],
      "status": "operating",
-     "note": "Last launch 15 November 2026."
+     "note": "Last launch 15 November 2026.",
+     "stand_m": 9,
+     "works": [
+      {
+       "kind": "platform",
+       "name": "Launch platform on rails",
+       "e": 0,
+       "n": 0,
+       "h": 9,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published.",
+       "w": 16,
+       "d": 24,
+       "bore": 6
+      },
+      {
+       "kind": "tower",
+       "name": "Mast of the launch platform",
+       "e": 0,
+       "n": -9.5,
+       "h": 58,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published.",
+       "w": 4.5,
+       "deck": 9,
+       "bore": 5.4,
+       "arms": [
+        {
+         "at": 30,
+         "for": "line"
+        },
+        {
+         "at": 46,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "tower",
+       "name": "Crew Access Tower",
+       "e": -17,
+       "n": 15,
+       "h": 61.0,
+       "basis": "published",
+       "source": "nasa-crew-tower-41",
+       "note": "For the Starliner. Its place is read from its shadow in the aerial photograph. The height of its arm is not published.",
+       "w": 6,
+       "look": "white",
+       "bore": 5.4,
+       "arms": [
+        {
+         "at": 52,
+         "for": "crew"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -50,
+       "n": -56,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -27,
+       "n": 63,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 27,
+       "n": -69,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 50,
+       "n": 51,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      }
+     ]
     },
     {
      "id": "lc-36",
      "name": "Launch Complex 36",
-     "lat": 28.470556,
-     "lon": -80.54,
+     "lat": 28.471841,
+     "lon": -80.538048,
      "rockets": [
       "new-glenn"
      ],
      "status": "paused",
-     "note": "Damaged by the explosion of 28 May 2026; being rebuilt."
+     "note": "Damaged by the explosion of 28 May 2026; being rebuilt. Its position was corrected on 25 December 2026 from OpenStreetMap and the aerial photograph.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 7
+      },
+      {
+       "kind": "tower",
+       "name": "Launch tower",
+       "e": -50.8,
+       "n": 12.4,
+       "h": 175.0,
+       "basis": "measured",
+       "source": "faa-dof",
+       "note": "It was damaged by the explosion of 28 May 2026 and repaired. The transporter-erector and the lightning tower were destroyed and are not drawn; a crane takes the place of the first.",
+       "w": 18,
+       "turn": 32,
+       "rod": 22,
+       "bore": 7,
+       "arms": [
+        {
+         "at": 45,
+         "for": "line"
+        },
+        {
+         "at": 62,
+         "for": "line"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "slc-37",
@@ -1376,7 +1869,50 @@
       "nova"
      ],
      "status": "development",
-     "note": "Completed in early 2026; first launch aimed at 2027."
+     "note": "Completed in early 2026; first launch aimed at 2027.",
+     "stand_m": 0.0,
+     "works": [
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 2,
+       "n": 11,
+       "h": 85.0,
+       "basis": "measured",
+       "source": "faa-dof",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -6,
+       "n": -24,
+       "h": 85.0,
+       "basis": "measured",
+       "source": "faa-dof",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -36,
+       "n": 22,
+       "h": 85.0,
+       "basis": "measured",
+       "source": "faa-dof",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -48,
+       "n": -13,
+       "h": 85.0,
+       "basis": "measured",
+       "source": "faa-dof",
+       "wired": true
+      }
+     ]
     },
     {
      "id": "lc-16",
@@ -1387,7 +1923,61 @@
       "terran-r"
      ],
      "status": "development",
-     "note": "Being fitted out for Terran R."
+     "note": "Being fitted out for Terran R.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 5.2
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning mast",
+       "e": -19,
+       "n": 16,
+       "h": 66.1,
+       "basis": "measured",
+       "source": "faa-dof",
+       "w": 1.2
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning mast",
+       "e": -16,
+       "n": -20,
+       "h": 66.1,
+       "basis": "measured",
+       "source": "faa-dof",
+       "w": 1.2
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning mast",
+       "e": 18,
+       "n": 19,
+       "h": 66.1,
+       "basis": "measured",
+       "source": "faa-dof",
+       "w": 1.2
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning mast",
+       "e": 21,
+       "n": -17,
+       "h": 66.1,
+       "basis": "measured",
+       "source": "faa-dof",
+       "w": 1.2
+      }
+     ]
     },
     {
      "id": "slc-46",
@@ -1538,30 +2128,75 @@
    "sources": [
     "wiki-spacex-starbase",
     "wiki-2026-in-spaceflight",
-    "osm"
+    "osm",
+    "guinness-launch-tower"
    ],
    "pads": [
     {
      "id": "pad-1",
      "name": "Orbital launch pad 1",
-     "lat": 25.9961,
-     "lon": -97.1545,
+     "lat": 25.996145,
+     "lon": -97.15443,
      "rockets": [
       "starship-v3"
      ],
      "status": "development",
-     "note": "Being rebuilt; last launch 13 October 2025. Position measured beside its launch tower on OpenStreetMap."
+     "note": "Being rebuilt; last launch 13 October 2025. Position measured beside its launch tower on OpenStreetMap.",
+     "stand_m": 0.0,
+     "works": [
+      {
+       "kind": "catcher",
+       "name": "Integration tower",
+       "e": -30.7,
+       "n": -2.0,
+       "h": 146,
+       "basis": "published",
+       "source": "guinness-launch-tower",
+       "note": "The pad beneath it is being rebuilt.",
+       "w": 12.5,
+       "turn": 56,
+       "bore": 9,
+       "deck": 15
+      }
+     ]
     },
     {
      "id": "pad-2",
      "name": "Orbital launch pad 2",
-     "lat": 25.9968,
-     "lon": -97.1581,
+     "lat": 25.996782,
+     "lon": -97.15804,
      "rockets": [
       "starship-v3"
      ],
      "status": "operating",
-     "note": "Last launch 13 November 2026. Position measured beside its launch tower on OpenStreetMap."
+     "note": "Last launch 13 November 2026. Position measured beside its launch tower on OpenStreetMap.",
+     "stand_m": 12,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 12,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 9
+      },
+      {
+       "kind": "catcher",
+       "name": "Integration tower 2",
+       "e": -2.7,
+       "n": 29.4,
+       "h": 144.5,
+       "basis": "measured",
+       "source": "osm",
+       "w": 11.6,
+       "turn": 58,
+       "bore": 9,
+       "deck": 12
+      }
+     ]
     }
    ],
    "links": [
@@ -1673,7 +2308,33 @@
       "falcon-9"
      ],
      "status": "operating",
-     "note": "Last launch 17 December 2026. Position from OpenStreetMap."
+     "note": "Last launch 17 December 2026. Position from OpenStreetMap.",
+     "stand_m": 3,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 3,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 3.7
+      },
+      {
+       "kind": "strongback",
+       "name": "Transporter-erector",
+       "e": 0,
+       "n": 7.5,
+       "h": 70,
+       "basis": "measured",
+       "source": "osm",
+       "note": "Entered in the map as the launch tower.",
+       "w": 4,
+       "bore": 3.7
+      }
+     ]
     },
     {
      "id": "slc-3e",
@@ -1695,7 +2356,33 @@
       "firefly-alpha"
      ],
      "status": "operating",
-     "note": "Last launch 12 March 2026. Position from OpenStreetMap; the one on Wikipedia is about 270 m to the south-east."
+     "note": "Last launch 12 March 2026. Position from OpenStreetMap; the one on Wikipedia is about 270 m to the south-east.",
+     "stand_m": 3,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 3,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 2.2
+      },
+      {
+       "kind": "strongback",
+       "name": "Erector",
+       "e": 0,
+       "n": 5,
+       "h": 25,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn to reach the upper stage of the rocket. The side on which it stands is assumed.",
+       "w": 2.4,
+       "bore": 2.2
+      }
+     ]
     },
     {
      "id": "slc-6",
@@ -1844,7 +2531,9 @@
    "sources": [
     "wiki-wallops-flight-facility",
     "wiki-mid-atlantic-regional-spaceport",
-    "wiki-2026-in-spaceflight"
+    "wiki-2026-in-spaceflight",
+    "osm",
+    "faa-dof"
    ],
    "azimuth_deg": [
     38,
@@ -1862,7 +2551,20 @@
       "eclipse"
      ],
      "status": "development",
-     "note": "Being rebuilt; none of these rockets has flown from it yet."
+     "note": "Being rebuilt; none of these rockets has flown from it yet.",
+     "stand_m": 0.0,
+     "works": [
+      {
+       "kind": "water",
+       "name": "Water tower",
+       "e": -44,
+       "n": -30,
+       "h": 92.7,
+       "basis": "measured",
+       "source": "faa-dof",
+       "w": 15
+      }
+     ]
     },
     {
      "id": "lp-0b",
@@ -1883,7 +2585,55 @@
       "electron"
      ],
      "status": "operating",
-     "note": "Last launch 16 December 2026."
+     "note": "Last launch 16 December 2026.",
+     "stand_m": 2.5,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 2.5,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 1.2
+      },
+      {
+       "kind": "strongback",
+       "name": "Erector",
+       "e": 0,
+       "n": 3.5,
+       "h": 14.5,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn to reach the upper stage of the rocket. The side on which it stands is assumed.",
+       "w": 1.5,
+       "bore": 1.2
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning mast",
+       "e": 10,
+       "n": 5,
+       "h": 28,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "w": 0.8
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning mast",
+       "e": -10,
+       "n": -6,
+       "h": 28,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "w": 0.8
+      }
+     ]
     },
     {
      "id": "lc-3",
@@ -1894,7 +2644,31 @@
       "neutron"
      ],
      "status": "development",
-     "note": "Built; waiting for the first Neutron."
+     "note": "Built; waiting for the first Neutron.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 7
+      },
+      {
+       "kind": "water",
+       "name": "Water tower",
+       "e": 31,
+       "n": 31,
+       "h": 86.3,
+       "basis": "measured",
+       "source": "faa-dof",
+       "w": 14
+      }
+     ]
     }
    ],
    "more": [
@@ -1997,20 +2771,110 @@
     "wiki-ensemble-de-lancement-vega",
     "wiki-soyuz-at-the-guiana-space-centre",
     "wiki-2026-in-spaceflight",
-    "osm"
+    "osm",
+    "esa-ariane6-gantry"
    ],
    "pads": [
     {
      "id": "ela-4",
      "name": "ELA-4 (Ariane 6)",
-     "lat": 5.265,
-     "lon": -52.792,
+     "lat": 5.264551,
+     "lon": -52.791964,
      "rockets": [
       "ariane-62",
       "ariane-64"
      ],
      "status": "operating",
-     "note": "Last launch 24 November 2026."
+     "note": "Last launch 24 November 2026. Its position was corrected on 25 December 2026 from OpenStreetMap and the aerial photograph.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 8
+      },
+      {
+       "kind": "gantry",
+       "name": "Mobile gantry",
+       "e": -57.3,
+       "n": 159.4,
+       "h": 90,
+       "basis": "published",
+       "source": "esa-ariane6-gantry",
+       "note": "Drawn where it stands during a launch.",
+       "w": 44,
+       "d": 62,
+       "turn": 110
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical mast",
+       "e": 5.7,
+       "n": -15,
+       "h": 62,
+       "basis": "estimate",
+       "source": "esa-ariane6-gantry",
+       "note": "Its height is not published. It is drawn to reach the upper stage of the rocket. The side on which it stands is assumed.",
+       "w": 6,
+       "bore": 5.4,
+       "arms": [
+        {
+         "at": 38,
+         "for": "line"
+        },
+        {
+         "at": 50,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning mast",
+       "e": 30,
+       "n": 55,
+       "h": 90,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning mast",
+       "e": -59,
+       "n": 22,
+       "h": 90,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning mast",
+       "e": 59,
+       "n": -23,
+       "h": 90,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning mast",
+       "e": -30,
+       "n": -56,
+       "h": 90,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      }
+     ]
     },
     {
      "id": "elv",
@@ -2021,7 +2885,92 @@
       "vega-c"
      ],
      "status": "operating",
-     "note": "Last launch 15 September 2026. Position: middle of the four lightning masts on OpenStreetMap."
+     "note": "Last launch 15 September 2026. Position: middle of the four lightning masts on OpenStreetMap.",
+     "stand_m": 3,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 3,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 3.4
+      },
+      {
+       "kind": "gantry",
+       "name": "Mobile gantry",
+       "e": 0.7,
+       "n": -79,
+       "h": 50,
+       "basis": "measured",
+       "source": "osm",
+       "note": "Drawn at the end of its rails, where it stands during a launch.",
+       "w": 23.5,
+       "d": 16,
+       "turn": 90
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical mast",
+       "e": 0,
+       "n": 9,
+       "h": 34,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn to reach the upper stage of the rocket. The side on which it stands is assumed.",
+       "w": 3.4,
+       "bore": 3.4,
+       "arms": [
+        {
+         "at": 28,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -17,
+       "n": -17,
+       "h": 55,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 17,
+       "n": -17,
+       "h": 55,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -17,
+       "n": 20,
+       "h": 55,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 17,
+       "n": 20,
+       "h": 55,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      }
+     ]
     },
     {
      "id": "ela-3",
@@ -2371,7 +3320,21 @@
       "soyuz-2-1b"
      ],
      "status": "operating",
-     "note": "Crews and cargo for the ISS. Last launch 24 November 2026. Position from OpenStreetMap."
+     "note": "Crews and cargo for the ISS. Last launch 24 November 2026. Position from OpenStreetMap.",
+     "stand_m": 2,
+     "works": [
+      {
+       "kind": "tulip",
+       "name": "Stand with four arms",
+       "e": 0,
+       "n": 0,
+       "h": 17,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "The height of the arms is not published. The two halves of the service gantry lie folded down during a launch and are not drawn.",
+       "bore": 7
+      }
+     ]
     },
     {
      "id": "45-1",
@@ -2403,7 +3366,30 @@
       "proton-m"
      ],
      "status": "operating",
-     "note": "Last launch 12 February 2026."
+     "note": "Last launch 12 February 2026.",
+     "stand_m": 0.0,
+     "works": [
+      {
+       "kind": "mast",
+       "name": "Lightning rod",
+       "e": -18,
+       "n": 44,
+       "h": 75,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning rod",
+       "e": -23,
+       "n": -70,
+       "h": 75,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      }
+     ]
     },
     {
      "id": "1-5",
@@ -2536,7 +3522,9 @@
     "wiki-vostochny-cosmodrome-site-1s",
     "wiki-vostochny-cosmodrome-site-1a",
     "wiki-2026-in-spaceflight",
-    "osm"
+    "osm",
+    "rsw-vostochny-tower",
+    "interfax-angara-tower"
    ],
    "pads": [
     {
@@ -2549,7 +3537,35 @@
       "soyuz-2-1b"
      ],
      "status": "operating",
-     "note": "Position from OpenStreetMap; the one on Wikipedia is about 230 m to the south-west."
+     "note": "Position from OpenStreetMap; the one on Wikipedia is about 230 m to the south-west.",
+     "stand_m": 2,
+     "works": [
+      {
+       "kind": "tulip",
+       "name": "Stand with four arms",
+       "e": 0,
+       "n": 0,
+       "h": 17,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "The height of the arms is not published. The two halves of the service gantry lie folded down during a launch and are not drawn.",
+       "bore": 7
+      },
+      {
+       "kind": "gantry",
+       "name": "Mobile service tower",
+       "e": -57,
+       "n": -57,
+       "h": 50,
+       "basis": "published",
+       "source": "rsw-vostochny-tower",
+       "note": "Almost 50 metres high; it moves 80 or 100 metres away before a launch. In which direction is assumed.",
+       "w": 22,
+       "d": 26,
+       "turn": 45,
+       "look": "blue"
+      }
+     ]
     },
     {
      "id": "1a",
@@ -2560,7 +3576,44 @@
       "angara-a5"
      ],
      "status": "operating",
-     "note": "First launch 11 April 2024."
+     "note": "First launch 11 April 2024.",
+     "stand_m": 3,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 3,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 8
+      },
+      {
+       "kind": "tower",
+       "name": "Cable and fuelling tower",
+       "e": 0,
+       "n": 14,
+       "h": 66,
+       "basis": "published",
+       "source": "interfax-angara-tower",
+       "note": "17 floors. The side on which it stands is assumed.",
+       "w": 9,
+       "look": "blue",
+       "bore": 8,
+       "arms": [
+        {
+         "at": 28,
+         "for": "line"
+        },
+        {
+         "at": 44,
+         "for": "line"
+        }
+       ]
+      }
+     ]
     }
    ],
    "more": [
@@ -2652,7 +3705,8 @@
     "wiki-plesetsk-cosmodrome-site-43",
     "wiki-plesetsk-cosmodrome-site-35",
     "wiki-2026-in-spaceflight",
-    "osm"
+    "osm",
+    "interfax-angara-tower"
    ],
    "pads": [
     {
@@ -2665,7 +3719,21 @@
       "soyuz-2-1b"
      ],
      "status": "operating",
-     "note": "Last launch 7 November 2026."
+     "note": "Last launch 7 November 2026.",
+     "stand_m": 2,
+     "works": [
+      {
+       "kind": "tulip",
+       "name": "Stand with four arms",
+       "e": 0,
+       "n": 0,
+       "h": 17,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "The height of the arms is not published. The two halves of the service gantry lie folded down during a launch and are not drawn.",
+       "bore": 7
+      }
+     ]
     },
     {
      "id": "43-4",
@@ -2677,7 +3745,21 @@
       "soyuz-2-1b"
      ],
      "status": "operating",
-     "note": "Last launch 3 December 2026. Position from OpenStreetMap."
+     "note": "Last launch 3 December 2026. Position from OpenStreetMap.",
+     "stand_m": 2,
+     "works": [
+      {
+       "kind": "tulip",
+       "name": "Stand with four arms",
+       "e": 0,
+       "n": 0,
+       "h": 17,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "The height of the arms is not published. The two halves of the service gantry lie folded down during a launch and are not drawn.",
+       "bore": 7
+      }
+     ]
     },
     {
      "id": "35-1",
@@ -2689,7 +3771,44 @@
       "angara-a5"
      ],
      "status": "operating",
-     "note": "Last launch 11 December 2026."
+     "note": "Last launch 11 December 2026.",
+     "stand_m": 3,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 3,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 8
+      },
+      {
+       "kind": "tower",
+       "name": "Cable and fuelling tower",
+       "e": 0,
+       "n": 14,
+       "h": 66,
+       "basis": "estimate",
+       "source": "interfax-angara-tower",
+       "note": "Drawn like the one in Vostochny. The side on which it stands is assumed.",
+       "w": 9,
+       "look": "blue",
+       "bore": 8,
+       "arms": [
+        {
+         "at": 28,
+         "for": "line"
+        },
+        {
+         "at": 44,
+         "for": "line"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "133-3",
@@ -2801,7 +3920,83 @@
       "long-march-2f"
      ],
      "status": "operating",
-     "note": "The crew pad. Last launch 25 November 2026 (Shenzhou 24)."
+     "note": "The crew pad. Last launch 25 November 2026 (Shenzhou 24).",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 8
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical tower",
+       "e": 18.3,
+       "n": 2.6,
+       "h": 75,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad. The platforms that turn round the rocket are folded away during a launch and are not drawn.",
+       "w": 11,
+       "turn": 40,
+       "look": "blue",
+       "bore": 8,
+       "rod": 6.0,
+       "arms": [
+        {
+         "at": 33.8,
+         "for": "line"
+        },
+        {
+         "at": 54.0,
+         "for": "line"
+        },
+        {
+         "at": 52,
+         "for": "crew"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 23,
+       "n": -73,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -79,
+       "n": 42,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -35,
+       "n": 83,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      }
+     ]
     },
     {
      "id": "sls-2",
@@ -2814,7 +4009,46 @@
       "long-march-4c"
      ],
      "status": "operating",
-     "note": "Last launch 9 December 2026."
+     "note": "Last launch 9 December 2026.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 3.4
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical tower",
+       "e": -14,
+       "n": -8,
+       "h": 60,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad. The platforms that turn round the rocket are folded away during a launch and are not drawn.",
+       "w": 11,
+       "turn": 18,
+       "look": "blue",
+       "bore": 3.4,
+       "rod": 4.8,
+       "arms": [
+        {
+         "at": 27.0,
+         "for": "line"
+        },
+        {
+         "at": 43.2,
+         "for": "line"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "ls-95a",
@@ -2847,7 +4081,53 @@
       "zhuque-2"
      ],
      "status": "operating",
-     "note": "Last launch 14 October 2026. Position from OpenStreetMap."
+     "note": "Last launch 14 October 2026. Position from OpenStreetMap.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 3.4
+      },
+      {
+       "kind": "strongback",
+       "name": "Erector",
+       "e": 0,
+       "n": 7,
+       "h": 44,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn to reach the upper stage of the rocket. The side on which it stands is assumed.",
+       "w": 3.6,
+       "bore": 3.4
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 70,
+       "n": 14,
+       "h": 90,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -66,
+       "n": -36,
+       "h": 90,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      }
+     ]
     },
     {
      "id": "ls-96b",
@@ -2858,7 +4138,53 @@
       "zhuque-3"
      ],
      "status": "operating",
-     "note": "First launch 3 December 2025, last launch 18 August 2026. Position from OpenStreetMap."
+     "note": "First launch 3 December 2025, last launch 18 August 2026. Position from OpenStreetMap.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 4.5
+      },
+      {
+       "kind": "strongback",
+       "name": "Erector",
+       "e": 0,
+       "n": 7,
+       "h": 58,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn to reach the upper stage of the rocket. The side on which it stands is assumed.",
+       "w": 3.6,
+       "bore": 4.5
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -47,
+       "n": -16,
+       "h": 90,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 98,
+       "n": -3,
+       "h": 90,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      }
+     ]
     },
     {
      "id": "ls-120",
@@ -2991,7 +4317,79 @@
      "rockets": [
       "long-march-3b"
      ],
-     "status": "operating"
+     "status": "operating",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 8
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical tower",
+       "e": 17,
+       "n": 1,
+       "h": 72,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad. The platforms that turn round the rocket are folded away during a launch and are not drawn.",
+       "w": 11,
+       "turn": 51,
+       "look": "blue",
+       "bore": 8,
+       "rod": 5.8,
+       "arms": [
+        {
+         "at": 32.4,
+         "for": "line"
+        },
+        {
+         "at": 51.8,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 0,
+       "n": 64,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -31,
+       "n": -68,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 88,
+       "n": -6,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      }
+     ]
     },
     {
      "id": "lc-3",
@@ -3005,7 +4403,79 @@
       "long-march-4c"
      ],
      "status": "operating",
-     "note": "Position from OpenStreetMap."
+     "note": "Position from OpenStreetMap.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 8
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical tower",
+       "e": 2.6,
+       "n": 14.5,
+       "h": 72,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad. The platforms that turn round the rocket are folded away during a launch and are not drawn.",
+       "w": 11,
+       "turn": 80,
+       "look": "blue",
+       "bore": 8,
+       "rod": 5.8,
+       "arms": [
+        {
+         "at": 32.4,
+         "for": "line"
+        },
+        {
+         "at": 51.8,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -27,
+       "n": -65,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 90,
+       "n": 26,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -42,
+       "n": 102,
+       "h": 95,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      }
+     ]
     }
    ],
    "more": [
@@ -3107,7 +4577,79 @@
       "long-march-2d"
      ],
      "status": "operating",
-     "note": "Last launch 11 December 2026."
+     "note": "Last launch 11 December 2026.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 3.4
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical tower",
+       "e": -15,
+       "n": -12,
+       "h": 62,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad. The platforms that turn round the rocket are folded away during a launch and are not drawn.",
+       "w": 11,
+       "turn": 0,
+       "look": "blue",
+       "bore": 3.4,
+       "rod": 5.0,
+       "arms": [
+        {
+         "at": 27.9,
+         "for": "line"
+        },
+        {
+         "at": 44.6,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -58,
+       "n": -15,
+       "h": 85,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 31,
+       "n": 58,
+       "h": 85,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 47,
+       "n": -62,
+       "h": 85,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      }
+     ]
     },
     {
      "id": "lc-9a",
@@ -3118,7 +4660,79 @@
       "long-march-6a"
      ],
      "status": "operating",
-     "note": "Last launch 18 December 2026."
+     "note": "Last launch 18 December 2026.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 7
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical tower",
+       "e": 0,
+       "n": -14,
+       "h": 62,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad. The side on which it stands is assumed. The platforms that turn round the rocket are folded away during a launch and are not drawn.",
+       "w": 11,
+       "turn": 0,
+       "look": "blue",
+       "bore": 7,
+       "rod": 5.0,
+       "arms": [
+        {
+         "at": 27.9,
+         "for": "line"
+        },
+        {
+         "at": 44.6,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -3,
+       "n": 67,
+       "h": 85,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -60,
+       "n": -34,
+       "h": 85,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 65,
+       "n": -37,
+       "h": 85,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      }
+     ]
     },
     {
      "id": "lc-16",
@@ -3234,7 +4848,8 @@
    "sources": [
     "wiki-wenchang-space-launch-site",
     "wiki-2026-in-spaceflight",
-    "osm"
+    "osm",
+    "xinhua-wenchang-towers"
    ],
    "pads": [
     {
@@ -3247,7 +4862,90 @@
       "long-march-5b"
      ],
      "status": "operating",
-     "note": "Last launch 11 June 2026. Position: middle of the four lightning masts on OpenStreetMap; the encyclopedia agrees to 5 m."
+     "note": "Last launch 11 June 2026. Position: middle of the four lightning masts on OpenStreetMap; the encyclopedia agrees to 5 m.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 11.7
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical tower",
+       "e": 4.6,
+       "n": -17.5,
+       "h": 95,
+       "basis": "estimate",
+       "source": "xinhua-wenchang-towers",
+       "note": "“Nearly one hundred metres”; the exact figure is not published. The platforms that turn round the rocket are folded away during a launch and are not drawn.",
+       "w": 11,
+       "turn": 0,
+       "look": "red",
+       "bore": 11.7,
+       "rod": 7.6,
+       "arms": [
+        {
+         "at": 42.8,
+         "for": "line"
+        },
+        {
+         "at": 68.4,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 56,
+       "n": -53,
+       "h": 110,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 56,
+       "n": 53,
+       "h": 110,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -57,
+       "n": -53,
+       "h": 110,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -57,
+       "n": 53,
+       "h": 110,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      }
+     ]
     },
     {
      "id": "lc-201",
@@ -3260,7 +4958,90 @@
       "long-march-8a"
      ],
      "status": "operating",
-     "note": "Last launch 10 August 2026. Position: middle of the four lightning masts on OpenStreetMap."
+     "note": "Last launch 10 August 2026. Position: middle of the four lightning masts on OpenStreetMap.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 8
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical tower",
+       "e": 4.6,
+       "n": -16,
+       "h": 95,
+       "basis": "estimate",
+       "source": "xinhua-wenchang-towers",
+       "note": "“Nearly one hundred metres”; the exact figure is not published. The side on which it stands is assumed. The platforms that turn round the rocket are folded away during a launch and are not drawn.",
+       "w": 11,
+       "turn": 0,
+       "look": "red",
+       "bore": 8,
+       "rod": 7.6,
+       "arms": [
+        {
+         "at": 42.8,
+         "for": "line"
+        },
+        {
+         "at": 68.4,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -49,
+       "n": -50,
+       "h": 110,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 49,
+       "n": -51,
+       "h": 110,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -49,
+       "n": 52,
+       "h": 110,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 49,
+       "n": 51,
+       "h": 110,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      }
+     ]
     }
    ],
    "links": [
@@ -3349,7 +5130,8 @@
    "sources": [
     "wiki-wenchang-commercial",
     "osm",
-    "cis-wenchang"
+    "cis-wenchang",
+    "huanqiu-hainan-pad1"
    ],
    "pads": [
     {
@@ -3361,7 +5143,90 @@
       "long-march-8a"
      ],
      "status": "operating",
-     "note": "Last launch 21 December 2026. Position: middle of the four lightning masts on OpenStreetMap. The map does not number the pads: that this, the western one, is pad 1 is our reading, because the hydrogen store its rocket needs stands beside it."
+     "note": "Last launch 21 December 2026. Position: middle of the four lightning masts on OpenStreetMap. The map does not number the pads: that this, the western one, is pad 1 is our reading, because the hydrogen store its rocket needs stands beside it.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 8
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical tower",
+       "e": -2.5,
+       "n": -15,
+       "h": 83,
+       "basis": "published",
+       "source": "huanqiu-hainan-pad1",
+       "note": "The side on which it stands is read from the outline in the map and is not certain. The platforms that turn round the rocket are folded away during a launch and are not drawn.",
+       "w": 11,
+       "turn": 0,
+       "look": "red",
+       "bore": 8,
+       "rod": 6.6,
+       "arms": [
+        {
+         "at": 37.4,
+         "for": "line"
+        },
+        {
+         "at": 59.8,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -48.8,
+       "n": 37.8,
+       "h": 100,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 49.4,
+       "n": 38.1,
+       "h": 100,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 48.3,
+       "n": -38.2,
+       "h": 100,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -47.5,
+       "n": -38.8,
+       "h": 100,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      }
+     ]
     },
     {
      "id": "lc-2",
@@ -3373,7 +5238,77 @@
       "long-march-10b"
      ],
      "status": "operating",
-     "note": "Last launch 14 December 2026. Position: middle of the four lightning masts on OpenStreetMap; that this is pad 2 is our reading, see pad 1."
+     "note": "Last launch 14 December 2026. Position: middle of the four lightning masts on OpenStreetMap; that this is pad 2 is our reading, see pad 1.",
+     "stand_m": 5,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 5,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 3.8
+      },
+      {
+       "kind": "strongback",
+       "name": "Erector",
+       "e": 0,
+       "n": -7,
+       "h": 52,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "The rocket is brought lying down and set up on this pad. Its height is not published. It is drawn to reach the upper stage of the rocket. The side on which it stands is assumed.",
+       "w": 3.8,
+       "bore": 3.8
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -67.2,
+       "n": -59.9,
+       "h": 100,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 43.9,
+       "n": -59,
+       "h": 100,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 54.8,
+       "n": 58.2,
+       "h": 100,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -26.8,
+       "n": 64.4,
+       "h": 100,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "wired": true
+      }
+     ]
     }
    ],
    "links": [
@@ -3542,20 +5477,100 @@
     "wiki-tanegashima-space-center",
     "wiki-yoshinobu-launch-complex",
     "wiki-2026-in-spaceflight",
-    "osm"
+    "osm",
+    "mynavi-h3-launcher"
    ],
    "pads": [
     {
      "id": "la-y2",
      "name": "Yoshinobu pad 2",
-     "lat": 30.40098,
-     "lon": 130.97564,
+     "lat": 30.400962,
+     "lon": 130.975661,
      "rockets": [
       "h3-22s",
       "h3-24l"
      ],
      "status": "operating",
-     "note": "Last launch 19 October 2026 (MMX). Position from OpenStreetMap."
+     "note": "Last launch 19 October 2026 (MMX). Position from OpenStreetMap.",
+     "stand_m": 7,
+     "works": [
+      {
+       "kind": "platform",
+       "name": "Mobile launcher",
+       "e": 0,
+       "n": 0,
+       "h": 7,
+       "basis": "published",
+       "source": "mynavi-h3-launcher",
+       "note": "22 metres wide; its deck lies 7 metres up.",
+       "w": 22,
+       "d": 22,
+       "turn": -52,
+       "bore": 9
+      },
+      {
+       "kind": "tower",
+       "name": "Mast of the mobile launcher",
+       "e": -9.3,
+       "n": 1.4,
+       "h": 66.5,
+       "basis": "published",
+       "source": "mynavi-h3-launcher",
+       "note": "It serves as a lightning rod too. On which side of the deck it stands is assumed.",
+       "w": 3,
+       "turn": -52,
+       "deck": 7,
+       "rod": 6,
+       "bore": 5.2,
+       "arms": [
+        {
+         "at": 44,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "tower",
+       "name": "Mast of the mobile launcher",
+       "e": 3.6,
+       "n": -8.7,
+       "h": 66.5,
+       "basis": "published",
+       "source": "mynavi-h3-launcher",
+       "note": "It serves as a lightning rod too. On which side of the deck it stands is assumed.",
+       "w": 3,
+       "turn": -52,
+       "deck": 7,
+       "rod": 6,
+       "bore": 5.2,
+       "arms": [
+        {
+         "at": 30,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -11,
+       "n": 25,
+       "h": 78,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -35,
+       "n": -14,
+       "h": 78,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad."
+      }
+     ]
     },
     {
      "id": "la-y1",
@@ -3674,7 +5689,88 @@
       "vikram-1"
      ],
      "status": "operating",
-     "note": "Position from OpenStreetMap."
+     "note": "Position from OpenStreetMap.",
+     "stand_m": 3,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 3,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 4.8
+      },
+      {
+       "kind": "gantry",
+       "name": "Mobile service tower",
+       "e": -115,
+       "n": 115,
+       "h": 76,
+       "basis": "measured",
+       "source": "osm",
+       "note": "Drawn on its rails, away from the pad, as during a launch.",
+       "w": 26,
+       "d": 30,
+       "turn": 135,
+       "look": "blue"
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical tower",
+       "e": 9,
+       "n": -9,
+       "h": 50,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn to reach the upper stage of the rocket. The side on which it stands is assumed.",
+       "w": 5,
+       "turn": 45,
+       "look": "red",
+       "bore": 4.8,
+       "arms": [
+        {
+         "at": 36,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 46.6,
+       "n": -94.3,
+       "h": 120,
+       "basis": "measured",
+       "source": "osm",
+       "w": 16.4,
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -108.3,
+       "n": 3.2,
+       "h": 120,
+       "basis": "measured",
+       "source": "osm",
+       "w": 16.4,
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 42,
+       "n": 91.3,
+       "h": 120,
+       "basis": "measured",
+       "source": "osm",
+       "w": 16.4,
+       "wired": true
+      }
+     ]
     },
     {
      "id": "slp",
@@ -3687,7 +5783,88 @@
       "lvm3"
      ],
      "status": "operating",
-     "note": "The pad for Gaganyaan. Last launch 30 October 2026. Position from OpenStreetMap."
+     "note": "The pad for Gaganyaan. Last launch 30 October 2026. Position from OpenStreetMap.",
+     "stand_m": 4,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 4,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 9.5
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical tower",
+       "e": -10.7,
+       "n": 8.7,
+       "h": 70,
+       "basis": "measured",
+       "source": "osm",
+       "w": 9,
+       "turn": 33,
+       "look": "red",
+       "bore": 9.5,
+       "arms": [
+        {
+         "at": 30,
+         "for": "line"
+        },
+        {
+         "at": 44,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 64.6,
+       "n": -0.3,
+       "h": 120,
+       "basis": "measured",
+       "source": "osm",
+       "w": 16.4,
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": 1.1,
+       "n": -63.8,
+       "h": 120,
+       "basis": "measured",
+       "source": "osm",
+       "w": 16.4,
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -76.1,
+       "n": 12.5,
+       "h": 120,
+       "basis": "measured",
+       "source": "osm",
+       "w": 16.4,
+       "wired": true
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning tower",
+       "e": -12.1,
+       "n": 76.9,
+       "h": 120,
+       "basis": "measured",
+       "source": "osm",
+       "w": 16.4,
+       "wired": true
+      }
+     ]
     }
    ],
    "links": [
@@ -3789,7 +5966,43 @@
      "rockets": [
       "electron"
      ],
-     "status": "operating"
+     "status": "operating",
+     "stand_m": 2.5,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 2.5,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 1.2
+      },
+      {
+       "kind": "strongback",
+       "name": "Erector",
+       "e": 0,
+       "n": 3.5,
+       "h": 14.5,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn to reach the upper stage of the rocket. The side on which it stands is assumed.",
+       "w": 1.5,
+       "bore": 1.2
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning mast",
+       "e": 27,
+       "n": 12,
+       "h": 20,
+       "basis": "measured",
+       "source": "osm",
+       "w": 0.7
+      }
+     ]
     },
     {
      "id": "lc-1b",
@@ -3799,7 +6012,44 @@
      "rockets": [
       "electron"
      ],
-     "status": "operating"
+     "status": "operating",
+     "stand_m": 2.5,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 2.5,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 1.2
+      },
+      {
+       "kind": "strongback",
+       "name": "Erector",
+       "e": 0,
+       "n": 3.5,
+       "h": 14.5,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn to reach the upper stage of the rocket. The side on which it stands is assumed.",
+       "w": 1.5,
+       "bore": 1.2
+      },
+      {
+       "kind": "mast",
+       "name": "Lightning mast",
+       "e": 3,
+       "n": -21,
+       "h": 20,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Drawn like the one of Pad A.",
+       "w": 0.7
+      }
+     ]
     }
    ],
    "more": [
@@ -3887,7 +6137,8 @@
    "sources": [
     "wiki-naro-space-center",
     "wiki-2026-in-spaceflight",
-    "osm"
+    "osm",
+    "topstar-nuri-pad"
    ],
    "pads": [
     {
@@ -3899,7 +6150,82 @@
       "nuri"
      ],
      "status": "operating",
-     "note": "Position from OpenStreetMap."
+     "note": "Position from OpenStreetMap.",
+     "stand_m": 3,
+     "works": [
+      {
+       "kind": "table",
+       "name": "Launch table",
+       "e": 0,
+       "n": 0,
+       "h": 3,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Not published; drawn so that the engines stand clear of the ground.",
+       "bore": 3.5
+      },
+      {
+       "kind": "tower",
+       "name": "Umbilical tower",
+       "e": 14.9,
+       "n": -8.9,
+       "h": 48,
+       "basis": "published",
+       "source": "topstar-nuri-pad",
+       "note": "Twelve floors.",
+       "w": 9.5,
+       "turn": 10,
+       "look": "blue",
+       "bore": 3.5,
+       "arms": [
+        {
+         "at": 19,
+         "for": "line"
+        },
+        {
+         "at": 34,
+         "for": "line"
+        },
+        {
+         "at": 41,
+         "for": "line"
+        }
+       ]
+      },
+      {
+       "kind": "mast",
+       "name": "Mast",
+       "e": -32.8,
+       "n": 40.7,
+       "h": 70,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "w": 1.3
+      },
+      {
+       "kind": "mast",
+       "name": "Mast",
+       "e": -47.4,
+       "n": 0.5,
+       "h": 70,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "w": 1.3
+      },
+      {
+       "kind": "mast",
+       "name": "Mast",
+       "e": 33.4,
+       "n": 1.3,
+       "h": 70,
+       "basis": "estimate",
+       "source": "osm",
+       "note": "Its height is not published. It is drawn higher than the tallest rocket of this pad.",
+       "w": 1.3
+      }
+     ]
     },
     {
      "id": "lb-1",

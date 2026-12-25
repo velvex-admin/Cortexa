@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -264,6 +264,22 @@ const parts = {
     await p.locator(".flight").getByRole("button", { name: "Film", exact: true }).click();
     assert.equal(await p.locator(".photobar select").first().inputValue(), "home");
     say("a film of the landing is offered");
+  },
+  /** The towers of the real launch pads (D-98): they stand, the page says how high, and a rocket stands clear among them. */
+  async pads({ p, say }) {
+    await p.getByRole("textbox", { name: "Search", exact: true }).fill("Launch Complex 39B");
+    await p.locator(".found button").first().click();
+    await p.locator(".list button.link").filter({ hasText: "Launch Complex 39B" }).click();
+    await p.waitForFunction(() => { const s = cortexa.engine.padSites.get("ksc/lc-39b"); return s?.ready && s.site.group.visible && !cortexa.engine.view.travelling; }, null, { timeout: 60000 });
+    if (shots) await p.waitForTimeout(5000), await p.screenshot({ path: `${shots}/pads.png` });
+    const high = await p.evaluate(() => cortexa.engine.padSites.get("ksc/lc-39b").site.high);
+    assert.ok(Math.abs(high - 178.9) < 0.1);
+    say("the towers of pad 39B stand");
+    const page = p.locator("details.stage").filter({ hasText: "Launch Complex 39B" });
+    await page.locator("summary").click();
+    assert.match(await page.innerText(), /Tower of Mobile Launcher 1[\s\S]*119\.5 m[\s\S]*Lightning tower, 3 of them[\s\S]*178\.9 m/);
+    if (shots) await page.evaluate((e) => e.scrollIntoView()), await p.screenshot({ path: `${shots}/pads-page.png` });
+    say("the page says how high they are");
   },
   /** A real programme in its order, and one of the owner's own through its first reviews. */
   async programmes({ p, say }) {

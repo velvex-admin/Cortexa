@@ -6,6 +6,7 @@ import { BANK, Model, Models, Site, Standing, Structure, ghost, thin } from "./b
 import { Ephemeris, Window, unpack } from "./ephemeris";
 import { CINEMA, FAR, Finish, NEAR, QUALITIES, Quality, affords } from "./finish";
 import { Craft, Fleet } from "./fleet";
+import { CALM, PadSite, Work, clearSide } from "./pads";
 import { FlightNow, FlightPlayer, FlightShow, UNCUT } from "./flights";
 import { columns } from "./tiling";
 import { Shape, between, eastNorthUp, locate, normal, offset, place } from "./geo";
@@ -67,7 +68,7 @@ export interface Tap {
 export interface RealPlace extends Site {
   /** The higher, the sooner its name is shown when room is short. */
   weight: number;
-  pads: { id: string; name: string; lat: number; lon: number }[];
+  pads: { id: string; name: string; lat: number; lon: number; stand?: number; works?: Work[] }[];
 }
 
 export interface Placing {
@@ -361,10 +362,83 @@ export class Engine {
   /** Places of the real industry, with the launch pads of each. */
   setReal(places: RealPlace[]): void {
     this.real = places;
+    this.padsHere = places.filter((p) => p.body === "earth").flatMap((p) => p.pads.filter((x) => x.works?.length).map((x) => ({ key: `${p.id}/${x.id}`, lat: x.lat, lon: x.lon, stand: x.stand ?? 0, name: x.name, works: x.works! })));
+    for (const s of this.padSites.values()) s.site.free();
+    this.padSites.clear();
+    this.seatFlight();
     this.wake();
   }
 
   private real: RealPlace[] = [];
+  private padsHere: { key: string; lat: number; lon: number; stand: number; name: string; works: Work[] }[] = [];
+  /** What stands on the launch pads near the camera. */
+  private padSites = new Map<string, { site: PadSite; local: V3; key: string; ready: boolean }>();
+
+  /** The rocket of a flight stands on the deck of its real pad. Flights calculated before a pad was measured anew are drawn some metres aside, and only near the ground. */
+  private seatFlight(): void {
+    const p = this.player;
+    const first = p?.show.file.stretches[0];
+    const s = this.shapes.get("earth");
+    if (!p || !first || !s || first.world !== "earth" || first.kind !== "climb") return;
+    const at = first.path[0]!;
+    const q = locate(s, at);
+    const near = this.padsHere.map((x) => ({ x, d: len(sub(place(s, x.lat, x.lon, q.height), at)) })).sort((a, b) => a.d - b.d)[0];
+    p.seat = near && near.d < 60 ? { key: near.x.key, move: sub(place(s, near.x.lat, near.x.lon, q.height + near.x.stand), at) } : null;
+  }
+
+  /** Builds, places and moves the towers of the pads near the camera. Says whether any is seen. */
+  private paintPads(focus: string, g: Globe | undefined, turn: THREE.Matrix4, at: V3, focal: number): boolean {
+    const v = this.view;
+    let any = false;
+    const near = g && focus === "earth" && this.settings.industry !== false
+      ? this.padsHere.map((x) => ({ x, d: len(sub(place(g.shape, x.lat, x.lon, 0), v.local)) })).filter((x) => x.d < 14e3).sort((a, b) => a.d - b.d).slice(0, 6) : [];
+    for (const [k, s] of this.padSites)
+      if (!near.some((n) => n.x.key === k)) {
+        s.site.free();
+        this.padSites.delete(k);
+        this.casters++;
+      }
+    for (const { x, d } of near) {
+      let s = this.padSites.get(x.key);
+      if (!s) {
+        s = { site: new PadSite({ id: x.key, ...x }, (m) => this.skins.copy(m)), local: [0, 0, 0], key: "", ready: false };
+        this.padSites.set(x.key, s);
+        const mine = s;
+        this.dressing++;
+        void this.prepare(mine.site.group).catch(() => {}).finally(() => {
+          mine.ready = true;
+          this.dressing--;
+          this.casters++;
+          this.wake();
+        });
+      }
+      const key = this.grownAt(g!).toString();
+      if (s.key !== key) {
+        s.key = key;
+        const h = g!.standAt(x.lat, x.lon) ?? g!.heightAt(x.lat, x.lon);
+        s.local = place(g!.shape, x.lat, x.lon, h);
+        s.site.settle((e, n) => {
+          const o = offset(g!.shape.a, x.lat, x.lon, e, n);
+          return clamp((g!.standAt(o.lat, o.lon) ?? h) - h, -25, 25);
+        });
+        this.casters++;
+      }
+      const { e, n } = eastNorthUp(x.lat, x.lon);
+      const u = normal(x.lat, x.lon);
+      const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(...e), new THREE.Vector3(...u), new THREE.Vector3(-n[0], -n[1], -n[2])).premultiply(turn);
+      const p = new THREE.Vector3(...s.local).applyMatrix4(turn);
+      m.setPosition(p.x + at[0], p.y + at[1], p.z + at[2]);
+      s.site.group.matrix.copy(m);
+      s.site.group.matrixWorldNeedsUpdate = true;
+      if (s.ready && s.site.group.parent !== this.scene) this.scene.add(s.site.group);
+      const pixels = (s.site.high / Math.max(1, d)) * focal;
+      s.site.group.visible = pixels > (this.lean ? 9 : 3);
+      if (s.site.shade(pixels > (this.lean ? 140 : 50))) this.casters++;
+      s.site.set(this.player?.seat?.key === x.key ? this.player.padNow() : CALM);
+      any ||= s.site.group.visible;
+    }
+    return any;
+  }
 
   setSites(sites: Site[]): void {
     this.sites = sites;
@@ -842,7 +916,7 @@ export class Engine {
       this.lay(id, g);
       const works = this.works(id, g, k);
       // concrete that the flight stands on or comes down on: nothing grows there
-      const bare = (this.player && this.player.show.file.stretches[0]?.world === id ? this.player.paved : []).map((at) => { const d = sub(at, k.p); return { x: dot(d, e), y: dot(d, north), r: 46 }; }).filter((b) => Math.hypot(b.x, b.y) < 5000);
+      const bare = [...(this.player && this.player.show.file.stretches[0]?.world === id ? this.player.paved : []), ...(id === "earth" ? [...this.padSites.values()].map((x) => x.local) : [])].map((at) => { const d = sub(at, k.p); return { x: dot(d, e), y: dot(d, north), r: 46 }; }).filter((b) => Math.hypot(b.x, b.y) < 5000);
       const from = sub(lens.eye, k.p);
       g.shared.uThrift!.value = this.lean ? 1 : 0;
       // the last refuge of a slow computer: near ground in full only once the view rests
@@ -1114,6 +1188,7 @@ export class Engine {
           if (p) marks.push({ id: `structure:${item.id}`, kind: "structure", text: item.name, x: p.x - 30, y: p.y - 10, weight: 30 + size / dist });
         }
       }
+    if (this.paintPads(focus, g, turn, at, focal)) any = true;
     thin(seen, this.full || this.pass ? 0.25 : 1.1);
     for (const [s, pixels] of tall) s.spare(pixels);
     for (const [id, s] of this.standing)
@@ -1711,6 +1786,7 @@ export class Engine {
       const h = g.standAt(q.lat, q.lon);
       return h === null ? 0 : h - q.height;
     };
+    this.seatFlight();
     this.tallSeen = 0;
     await p.wear(this.models, this.o.api, (x) => this.skins.copy(x));
     if (this.player !== p) return;
@@ -1835,7 +1911,10 @@ export class Engine {
     if (down === null || down > 40) this.bowed = false;
     else if (!this.bowed && down < 26 && !v.holding) { // before a landing it looks down a little, so that the landing place comes into the picture
       v.pose.tilt = lerp(v.pose.tilt, 63, 0.02);
-      if (Math.abs(v.pose.tilt - 63) < 0.6) this.bowed = true;
+      const side = p.catching ? this.clearHeading(p) : null; // the tower that catches it must not stand before it
+      const by = side === null ? 0 : wrap180(side - v.pose.heading);
+      v.pose.heading += by * 0.04;
+      if (Math.abs(v.pose.tilt - 63) < 0.6 && Math.abs(by) < 3) this.bowed = true;
     }
     if (!this.tallSeen) this.tallSeen = p.tall;
     const next = lerp(this.tallSeen, p.tall, 0.06);
@@ -1848,10 +1927,22 @@ export class Engine {
     if (!p) return;
     p.move(this.et, (w) => this.turnOf(w)); // how large it is, is known only now that it has its shape
     this.view.sink = 0.13;
+    const early = p.seat !== null && p.now.t < 2;
+    if (early && !this.view.follow) this.view.pose.heading = this.clearHeading(p) ?? this.view.pose.heading;
     this.ride(() => p.world, () => p.focus, () => {
       this.tallSeen = p.tall; // the distance belongs to this size; from here on it follows the changes
-      return range ?? clamp(p.tall * 2.6, 14, 900);
+      return range ?? clamp(p.tall * (early ? 3.4 : 2.6), 14, 900); // on the pad its towers belong into the picture
     }, () => this.player === p);
+  }
+
+  private clearHeading(p: FlightPlayer): number | null {
+    const pad = this.padsHere.find((x) => x.key === p.seat?.key);
+    const s = this.shapes.get("earth");
+    if (!pad || !s) return null;
+    const up = normal(pad.lat, pad.lon);
+    const sun = rotate(conj(this.turnOf("earth")), unit(this.sunOf("earth")));
+    const { e, n } = eastNorthUp(pad.lat, pad.lon);
+    return clearSide(pad.works, dot(sun, up) > 0 && dot(sun, up) < 0.985 ? Math.atan2(dot(sun, e), dot(sun, n)) * DEG : null);
   }
 
   /** Go beside something that moves, and move with it. */

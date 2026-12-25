@@ -6,6 +6,7 @@ Usage: python tools/check_register.py [file.json ...]   without names: the whole
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -19,6 +20,7 @@ PLACES = {"launch_site", "ground_station", "test_facility", "field_site", "works
 BODIES = {"earth", "moon", "mars", "phobos", "deimos", "sun"}
 WHERE = {"laboratory", "chamber", "earth_field", "orbit", "moon", "mars", "deep_space"}
 TESTS = {"vacuum", "thermal", "solar", "vibration", "acoustic", "shock", "gravity", "pool", "mars_air", "dust", "radiation", "arcjet", "drop", "field"}
+WORKS = {"tower", "mast", "strongback", "platform", "gantry", "catcher", "tulip", "table", "water"}
 PROPELLANTS = {"lox/rp1", "lox/lh2", "lox/ch4", "nto/udmh", "nto/mmh", "solid", "monopropellant", "other"}
 
 VOCABULARY: dict[str, tuple[str, ...]] = {
@@ -131,6 +133,20 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
             out.append(f"{w}: trl (1 to 9) and trl_note are needed")
         for n, v in e.get("figures", {}).items():
             figure(w, n, v, sources, VOCABULARY[k], out)
+        for p in e.get("pads") or []:
+            for i, x in enumerate(p.get("works") or []):
+                at = f"{w}/{p['id']}: {x.get('name') or i}"
+                if x.get("kind") not in WORKS or not x.get("name") or any(not isinstance(x.get(n), (int, float)) for n in ("e", "n", "h")):
+                    out.append(f"{at}: kind, name, e, n and h are needed")
+                    continue
+                if x.get("basis") not in ("published", "measured", "estimate") or x.get("source") not in sources or x["source"] not in e["sources"]:
+                    out.append(f"{at}: basis and a source that the place names are needed")
+                if x["basis"] == "estimate" and not x.get("note"):
+                    out.append(f"{at}: an estimate without a note on how it was made")
+                if not 1 <= x["h"] <= 200 or math.hypot(x["e"], x["n"]) > 400 or any(not 0 < a["at"] < x["h"] for a in x.get("arms") or []):
+                    out.append(f"{at}: its measures are not possible")
+            if p.get("works") and not isinstance(p.get("stand_m"), (int, float)):
+                out.append(f"{w}/{p['id']}: stand_m is missing")
         for b in e.get("landings") or []:
             if k != "place" or not b.get("name") or not (-90 <= b.get("lat", 99) <= 90 and -180 <= b.get("lon", 999) <= 180) or b.get("source", e["sources"][0]) not in sources:
                 out.append(f"{w}: a landing place needs name, lat, lon and a known source")

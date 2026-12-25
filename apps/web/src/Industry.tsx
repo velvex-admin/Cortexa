@@ -10,7 +10,7 @@ import { useShelf } from "./Fly";
 import { dates } from "./format";
 import { game, useGame } from "./store";
 import { Term } from "./terms";
-import { Button, Dialog, Empty } from "./ui";
+import { Button, Dialog, Empty, Label } from "./ui";
 import { useIndustry, useStations } from "./worlds";
 
 const HARDWARE = ["rocket", "engine", "ship", "lander", "rover", "suit", "station", "power", "spacecraft", "technology"];
@@ -133,7 +133,8 @@ export function Entry({ id, tab, tabs }: { id: string; tab: "details" | "sources
           {e.stages.map((s, i) => <details key={i} className="stage"><summary>{s.name}{s.count > 1 ? `, ${s.count} of them` : ""}<small>{s.engines ? `${s.engines} × ` : ""}{s.engine_name ?? ""}</small></summary>{s.engine ? <button type="button" className="inline" onClick={() => showEntry(s.engine!)}>{s.engine_name}</button> : null}<Figures list={s.figures} /></details>)}
           {e.parts.length ? <h3>Parts, from the lowest to the highest</h3> : null}
           {e.parts.map((s) => <details key={s.name} className="stage"><summary>{s.name}<small>{s.passive ? "no engine that is calculated" : ""}</small></summary><Figures list={s.figures} /></details>)}
-          {e.pads.length ? <><h3>Pads</h3><div className="list">{e.pads.map((p) => <button type="button" className="link" key={p.id} onClick={() => visitPlace({ id: e.id, body: e.body!, lat: p.lat, lon: p.lon, type: "pad" })}>{p.name}<small>{p.rockets.map((r) => r.name).join(", ") || p.status}</small></button>)}</div></> : null}
+          {e.pads.length ? <><h3>Pads</h3><div className="list">{e.pads.map((p) => <button type="button" className="link" key={p.id} onClick={() => visitPlace({ id: e.id, body: e.body!, lat: p.lat, lon: p.lon, type: "pad" })}>{p.name}<small>{p.rockets.map((r) => r.name).join(", ") || p.status}</small></button>)}</div>
+            {e.pads.some((p) => p.towers.length) ? <><h3>What stands on the pads</h3>{e.pads.filter((p) => p.towers.length).map((p) => <details key={p.id} className="stage"><summary>{p.name}<small>{p.towers.length}</small></summary><Figures list={p.towers} /></details>)}<p className="muted">Heights above the ground of the pad. Lattice, floors and arms are drawn to look right. <Label kind="Illustrative" /></p></> : null}</> : null}
           {e.corridors?.length ? <section><h3>Directions of launch</h3><ul className="corridors">{e.corridors.map((c) => <li key={c.text}>{c.text} <small>Source: <a href={c.source.url} target="_blank" rel="noreferrer">{c.source.title}</a></small></li>)}</ul></section> : null}
           {e.december?.length ? <><Figures title="December weather" list={e.december} /><p className="muted">Averages of many Decembers, no forecast. They are used at the review before a launch.</p></> : null}
           {e.evidence?.length ? <><h3>Evidence</h3><ul className="proofs">{e.evidence.map((v, i) => <li key={i}><b>{dates(v.date)}</b>{v.what} {v.result}</li>)}</ul></> : null}

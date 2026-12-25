@@ -77,8 +77,8 @@ export function showEntry(id: string): void {
 /** Go to a place of the real industry. How near depends on what is to be seen there. */
 export function visitPlace(e: { id: string; body?: string; lat?: number; lon?: number; type: string | null }): void {
   if (!e.body || e.lat === undefined || e.lon === undefined) return;
-  const range = { pad: 2600, candidate: 60e3, launch_site: 16e3, ground_station: 3200, test_facility: 2600, works: 2600, control: 2600, field_site: 30e3 }[e.type ?? ""] ?? 9000;
-  visit(e.body, e.lat, e.lon, range, 50);
+  const range = { pad: 900, candidate: 60e3, launch_site: 16e3, ground_station: 3200, test_facility: 2600, works: 2600, control: 2600, field_site: 30e3 }[e.type ?? ""] ?? 9000;
+  visit(e.body, e.lat, e.lon, range, e.type === "pad" ? 68 : 50); // towers are seen from the side
 }
 
 export function goSite(id: string, range = 700): void {

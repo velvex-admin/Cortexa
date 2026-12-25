@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 25 December 2026. Version 2.10.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) and 2.10.0 (first stages that come back and land) on 25 December. The owner has installed 2.8.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
+Updated 25 December 2026. Version 2.11.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December. The owner has installed 2.8.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
 
 ## In one paragraph
 
@@ -23,6 +23,7 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | Quality for a stronger computer (asked for by the owner, D-94) | Built. The picture level "Full" and an automatic choice; searches and flights side by side; the finest measured ground of 35 places on the Moon, 10 on Mars and both lunar poles, read piece by piece or fetched whole; the light of the day taken out of the photographs. Settings, "This computer", says what is held back. Never seen on a real graphics card |
 | Speed and films (D-95, D-96) | Built. The longest sums of a flight also in C, three to eight times faster; a flight can be drawn picture by picture as a film |
 | First stages that come back (asked for by the owner, D-97) | Built. In the form of a flight, under the rocket: the stage lands near its pad, on a ship, or down-range. Calculated from separation to the ground, drawn, watched and filmed. In the register: Falcon 9, Falcon Heavy, Starship, New Glenn, Zhuque-3, Long March 10A and 10B; also rockets of the owner's own |
+| Launch towers (asked for by the owner, D-98) | Built. 42 real pads with 161 towers, lightning masts, erectors, launch tables, platforms and gantries, each with its height, basis and source under Industry. In a flight the arms swing aside, erectors fall back, the arms of a Soyuz pad open, and the tower of Starship closes its arms on the booster |
 | 9 Software that researches by itself | First part built (D-91), under Proving, "Search": from a saved version Cortexa changes sizes and parts, calculates every design through the tests, and proposes the best one that holds in 95 of 100 combinations of what is uncertain. It also shows where an improvement would pay. A proposal passes the same gates as the owner's own design. Not built: an assistant that proposes concepts; it would need a service outside the computer and a decision of the owner |
 
 ## What was compared with outside data
@@ -98,6 +99,7 @@ Three published problems with a known best answer are found by the search within
 - **Work on the ground is not calculated.** Assembly, qualification and certification are taken as done by the owner. Every later step shows that it rests on them.
 - **Plans of the real flights rest partly on assumptions,** which are listed beside each. For the Mars Telecommunications Orbiter too little is published for a plan.
 - **A tanker campaign is calculated once** and counted as often as it would be flown.
+- **Launch towers:** 119 of the 161 heights are not published and are estimates, marked as such; 42 are published or measured, among them the main towers of Kennedy, Cape Canaveral, Starbase, Kourou and Sriharikota. On which side of the rocket a tower stands is assumed for some pads, and the page says where. The lattice is drawn, not surveyed. No tower stands on the pads of Proton, Minotaur, Spectrum, Kairos and some smaller rockets, because too little about them could be read.
 - **First stages that come back** fall without wind and without the lift of body and fins. To high orbits the payload that a return costs is calculated too small (Falcon 9: 21 % against 34 %). Starship's booster needs too much propellant for its last burn. Whether legs, net or tower hold is not calculated. Halves of the fairing are not recovered.
 - **The last part of a docking** is not calculated; the way ends between a few metres and some hundred metres beside the other craft, at rest against it.
 - **The orbit of the real plan at the Moon** (nearly rectilinear, up to 70,000 km from the Moon) cannot be calculated yet. Artemis IV uses a low orbit instead. Artemis V uses one of 100 by 8,000 km, and the return of its crew to the Earth is not calculated: from that orbit it needs more than Orion has left. The step says so.
@@ -116,7 +118,7 @@ Three published problems with a known best answer are found by the search within
 - **Close ground, stones, plants, small craters, cloud shapes, fire and smoke are drawn,** not surveyed.
 - **The Chromebook's graphics chip is at its limit.** Measured by the owner at "Balanced", with the drawing at its coarsest step while moving: 59 pictures a second over Mars (2.7.0), 31 at Kennedy Space Center with the slowest twentieth at 11 (2.8.0). The processor is not the brake: it needs about 4 ms a picture here. The limits at which the automatic choice of the picture level changes are an estimate.
 - **How long a flight takes to calculate on the Chromebook** has not been measured since it became faster.
-- **Films:** no sound. How long one takes on the Chromebook is not known. Launch towers are not drawn: the photographs show only their shadows.
+- **Films:** no sound. How long one takes on the Chromebook is not known. In the photographs the old shadows of the real towers remain beside the drawn ones.
 - **A completed lander, ship or suit is not the real one.** Of 236 false figures of landers and ships 93 went unnoticed, of 48 of suits 30. A false thrust is hardly ever noticed.
 - **Photographs of the landing places on the Moon** keep the light and shade of what is smaller than the survey resolves (about 5 m). Ground that lay in deep shadow is shown in the mean tone of its surroundings. At Ranger 6, Apollo 15, Luna 16 and Hakuto-R 1 the slopes explain only a fifth to a quarter of the contrast, so some of the old light may remain there.
 - **The colour of Mars comes from the old global map.** The finest photographs are grey. Jezero is therefore drawn darker and more purple than the pictures of Perseverance show it.
@@ -124,7 +126,7 @@ Three published problems with a known best answer are found by the search within
 
 ## Next
 
-1. The owner's impression of 2.10.0 on the Chromebook: is the resting picture sharp, how long does the flight to the station take, how long a film.
+1. The owner's impression of 2.11.0 on the Chromebook: is the resting picture sharp, how long does the flight to the station take, how long a film.
 2. What is open in the register (Stage 2): the owner of two Chinese spacecraft, events of 25 to 31 December 2026, and gaps of spacecraft that orbit or drive.
 3. For a strong computer, each a part of its own with its own published cases, only when the owner asks for it: flowing gas in and behind a nozzle, single grains of soil under a wheel or a foot, particle radiation through walls and suits, wrinkling fabric.
 4. Whether an assistant shall propose concepts (Stage 9, second part): a decision of the owner, because it would need a service outside the computer.
