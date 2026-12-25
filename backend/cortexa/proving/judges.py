@@ -39,3 +39,14 @@ def trusted(id: str) -> None:
     wrong = [c["name"] for c in trust(id) if not c["agrees"]]
     if wrong:
         raise CortexaError("The calculations do not reproduce their published cases on this computer, so they may not judge anything: " + "; ".join(wrong) + ".")
+
+
+def usable(j: Any, given: dict[str, Any]) -> tuple[dict[str, Any], tuple[str, ...], list[str]]:
+    """What can be calculated with these values, the checks that drop out, and what is said about them.
+    Only what the kind names as open may be empty: for a suit the strength of its fabric."""
+    values, free = j.KIND.clean(given), getattr(j, "OPEN", {})
+    missing = j.KIND.missing(values)
+    hard = [f for f in missing if f.id not in free]
+    if hard:
+        raise CortexaError("Still empty: " + ", ".join(f.name.lower() for f in hard) + ".")
+    return values | {f.id: free[f.id][1] for f in missing}, tuple(free[f.id][0] for f in missing), [free[f.id][2] for f in missing]

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 from typing import Any
 
@@ -245,7 +244,7 @@ class Flights:
                 body = site["body"] if site else i["plan"]["resume"]["world"]
                 row = records.create(
                     tx, **common, warnings=warnings, outcome=outcome, summary=summary, files=self._attach(tx, {"flight.json": f, "plan.json": i["plan"]}),
-                    metrics={"headline": headline(f, rec["setup"]), "orbit": f.get("orbit") and {k: v for k, v in f["orbit"].items() if k != "path"}, "marks": f["marks"], "steps": [f["steps_done"], len(i["plan"]["steps"])],
+                    metrics={"headline": plans.headline(f), "orbit": f.get("orbit") and {k: v for k, v in f["orbit"].items() if k != "path"}, "marks": f["marks"], "steps": [f["steps_done"], len(i["plan"]["steps"])],
                              "left": [{"name": k, **v} for k, v in f["left"].items()] if f["ok"] else []},
                     event=("flight.flown", {"body": body, "body_name": self.astro.body(body).name, "site": site["name"] if site else NAMES[body], "site_id": site["id"] if site else None, "vehicle": rec["lock"]["vehicle"]["name"]}))
             tx.update("job", id, experiment_id=row["id"])
@@ -315,7 +314,7 @@ class Flights:
     # -- the comparison with real flights -----------------------------------------------------------------------------------------
     def compare(self) -> str:
         """Textbook examples and real flights, calculated on this computer. Only when all agree do results count as checked."""
-        return self.jobs.submit("reference", "Comparison with real flights", {"kind": "reference", "datasets": str(self.datasets)})
+        return self.jobs.submit("reference", "Comparison with real flights and measured places", {"kind": "reference", "datasets": str(self.datasets)})
 
     def _checked(self, id: str, state: str, result: dict[str, Any] | None, folder: Path) -> None:
         cases = (result or {}).get("cases") if state == "succeeded" else None
@@ -324,23 +323,6 @@ class Flights:
             v = projects.get_setting(tx, "verification", {})
             if v.get("program") != __version__:
                 v = {"program": __version__}
-            v |= {"flight": bool(cases) and all(c["agrees"] for c in cases or []) and all(b["ok"] for b in books), "flight_results": books, "flight_cases": cases or [],
+            v |= {"flight": bool(cases) and all(c["agrees"] for c in cases or []) and all(b["ok"] for b in books), "flight_results": books, "flight_cases": cases or [], "place_cases": (result or {}).get("places") or [],
                   "flight_problem": "" if cases else (result or {}).get("message") or "The comparison did not finish.", "at": now_iso()}
             projects.set_setting(tx, "verification", v)
-
-
-def headline(f: dict[str, Any], setup: dict[str, Any]) -> dict[str, Any]:
-    """The figures that are compared from flight to flight."""
-    out: dict[str, Any] = {}
-    if r := f.get("rocket"):
-        out |= {"liftoff_mass": r["mass_kg"], "payload_kg": r["payload_kg"], "ideal_speed": r["ideal_ms"], "thrust_to_weight": r["push"]}
-    if c := f.get("climb"):
-        out |= {"margin": c["margin_ms"], "propellant_left": c["margin_kg"], "max_q": c["peak_q"], "max_g": c["peak_g"], "climb_s": c["seconds"], **{f"loss_{k}": v for k, v in c["losses"].items() if k != "ideal"}}
-    if f["ledger"]:
-        out |= {"burns": len(f["ledger"]), "burnt_speed": round(sum(x["speed_ms"] for x in f["ledger"]), 1), "burnt_kg": round(sum(x["burnt_kg"] for x in f["ledger"]), 1)}
-    if e := f["marks"].get("entry"):
-        out |= {"entry_speed": e["speed_ms"], "entry_slope": e["slope_deg"], "entry_g": e["peak_g"]}
-    if p := f["marks"].get("landing"):
-        out |= {k: v for k, v in (("touch_speed", p.get("speed_ms")), ("miss", p.get("miss_m")), ("landing_spare", p.get("spare_kg"))) if v is not None}
-    out["took_s"] = f["took_s"]
-    return {k: v for k, v in out.items() if not isinstance(v, float) or math.isfinite(v)}

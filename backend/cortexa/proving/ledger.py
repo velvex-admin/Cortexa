@@ -74,8 +74,8 @@ def save(tx: Tx, id: str, message: str = "") -> dict[str, Any]:
 
 
 def evidence(tx: Tx, version: dict[str, Any], project_id: str) -> list[dict[str, Any]]:
-    """Every test and review of one version, newest first."""
-    rows = tx.rows("experiment", order="created_at", desc=True, project_id=project_id, kind=("proving", "review"))
+    """Every test and review of one version, and every calculation of its ranges, newest first."""
+    rows = tx.rows("experiment", order="created_at", desc=True, project_id=project_id, kind=("proving", "review", "ranges"))
     return [r for r in rows if r["lock"].get("version_id") == version["id"]]
 
 
@@ -108,7 +108,7 @@ def version(tx: Tx, id: str) -> tuple[dict[str, Any], dict[str, Any], list[dict[
     return v, row, evidence(tx, v, row["project_id"])
 
 
-def keep_test(tx: Tx, v: dict[str, Any], row: dict[str, Any], step: str, result: dict[str, Any], facility: str | None) -> dict[str, Any]:
+def keep_test(tx: Tx, v: dict[str, Any], row: dict[str, Any], step: str, result: dict[str, Any], facility: str | None, files: dict[str, str] | None = None) -> dict[str, Any]:
     s, j = BY_ID[step], judge(row["kind"])
     title = f"{v['name']}, version {v['number']}: {s.name.lower()}"
     first = result["cases"][0] if result["cases"] else {}
@@ -117,7 +117,7 @@ def keep_test(tx: Tx, v: dict[str, Any], row: dict[str, Any], step: str, result:
         lock={"invention_id": row["id"], "version_id": v["id"], "version": v["number"], "digest": v["digest"], "step": step},
         setup={"step": s.name, "facility": facility, "place": v["choices"]["values"].get("place")}, execution={"method": j.METHOD},
         metrics={"headline": {"level": s.level, **first.get("figures", {})}, "cases": result["cases"]}, outcome=result["outcome"], summary=result["summary"],
-        fidelity="L1", evidence="E1", assumptions=j.ASSUMPTIONS, limits=j.LIMITS, event=("invention.tested", {"step": step, "version": v["number"]}))
+        fidelity="L1", evidence="E1", assumptions=j.ASSUMPTIONS, limits=j.LIMITS, files=files, event=("invention.tested", {"step": step, "version": v["number"]}))
 
 
 def keep_use(tx: Tx, v: dict[str, Any], row: dict[str, Any], programme: str, flight: str) -> None:

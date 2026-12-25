@@ -120,7 +120,7 @@ mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" "$HOME/.local/shar
 # written beside and then moved, so that a half-written command can never be started
 cat > "$HOME/.local/bin/cortexa.new" <<EOF
 #!/usr/bin/env bash
-# Starts Cortexa. Other words: stop, backup, url, selftest, install-data, version
+# Starts Cortexa. Other words: stop, backup, url, repeat FILE, selftest, install-data, version
 export CORTEXA_DATA="\${CORTEXA_DATA:-$DATA_DIR}" PYTHONPATH="$HOME_DIR/backend" PYTHONNOUSERSITE=1
 export PATH="$HOME_DIR/.pixi/envs/default/bin:\$PATH"
 exec "$HOME_DIR/.pixi/envs/default/bin/python" -m cortexa.cli "\$@"

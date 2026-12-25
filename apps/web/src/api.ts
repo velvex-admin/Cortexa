@@ -25,7 +25,7 @@ async function call(path: string, init?: RequestInit): Promise<Response> {
   }
 }
 
-const json = (method: string, body?: unknown): RequestInit => ({ method, headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) });
+const json = (method: string, body?: unknown): RequestInit => (body instanceof Blob ? { method, headers: { "content-type": "application/octet-stream" }, body } : { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) });
 
 export const get = async <T>(path: string): Promise<T> => (await call(path)).json() as Promise<T>;
 export const post = async <T>(path: string, body?: unknown): Promise<T> => (await call(path, json("POST", body))).json() as Promise<T>;

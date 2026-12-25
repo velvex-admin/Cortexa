@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from cortexa import __version__
 from cortexa.core.settings import default_data_root
 
 
@@ -109,6 +110,25 @@ def run() -> int:
         assert not wrong, "not reproduced: " + "; ".join(wrong)
         return f"{len(found)} published cases are reproduced"
 
+    def repeating() -> str:
+        """A result goes into a file for others and comes out of it the same."""
+        import json
+
+        from cortexa.evidence import dossier, repeat
+        from cortexa.proving import sealed, trials
+        from cortexa.proving.judges import judge
+        from cortexa.proving.surroundings import steady
+
+        j = judge("plant")
+        values = j.KIND.clean(j.KIND.begin())
+        cases = [sealed.seal(trials.Case("Steady air of Mars", steady("Mars", gas="co2", pressure=700.0, air=220.0, ground=220.0, gravity=3.72), values))]
+        result = json.loads(json.dumps(trials.run(j, [sealed.unseal(c) for c in cases]), default=float))
+        record = {"id": "1", "kind": "proving", "what": "plant", "title": "Self-test", "created_at": "2026-12-31", "program": __version__, "verdict": "holds", "summary": "", "metrics": {"cases": result["cases"]}, "sealed": cases}
+        body = dossier.pack({"format": repeat.FORMAT, "program": __version__, "title": "Self-test", "about": {"line": ""}, "records": [record], "values": [], "comparisons": [], "trust": [], "standard": "", "limits": [], "assumptions": []})
+        found = repeat.everything(repeat.unpack(body))[0]["again"]
+        assert found and found["same"], found
+        return f"{found['compared']} figures calculated again from a file"
+
     def room() -> str:
         free = shutil.disk_usage(data).free / 1e9
         assert free > 1, f"only {free:.1f} GB free"
@@ -116,9 +136,9 @@ def run() -> int:
 
     print("Checking Cortexa:")
     for name, work in (("Interface", interface), ("Shapes", shapes), ("Flights", flights), ("Worlds", worlds), ("Safety copies", copies),
-                       ("Stress solver", solver), ("Proving ground", proving), ("Operations", operating), ("Disk", room)):
+                       ("Stress solver", solver), ("Proving ground", proving), ("Operations", operating), ("Repeating", repeating), ("Disk", room)):
         check(name, work)
-    print("Everything works." if not bad else f"{bad} of 9 checks did not pass.")
+    print("Everything works." if not bad else f"{bad} of 10 checks did not pass.")
     return 1 if bad else 0
 
 

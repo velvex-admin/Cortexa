@@ -1,0 +1,54 @@
+"""All comparisons with reality in one place, and what has none (D-90)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from cortexa.evidence import credibility
+from cortexa.proving.judges import JUDGES, trust
+
+AREAS: tuple[tuple[str, str], ...] = (("places", "The three worlds"), ("flight", "Flights"), ("suit", "Suits"), ("rover", "Rovers"), ("habitat", "Houses"), ("power", "Power"), ("plant", "Local material"),
+                                      ("relay", "Radio and relays"), ("operation", "Operating through months"))
+GAPS = (
+    ("suit", "The stiffness of joints and gloves, comfort, wear and tear. No published measurement could be turned into a calculation."),
+    ("suit", "A whole suit in the air of Mars. Nobody has worn one there."),
+    ("rover", "Stones, steps and holes, digging in, tipping over in curves, the wear of wheels."),
+    ("habitat", "A house on another world. None has stood there. Windows, doors and joints of the wall are not calculated at all."),
+    ("power", "A reactor or a large solar power station on another world. The largest solar panels on Mars gave a few hundred watts."),
+    ("plant", "Oxygen from soil or ice on another world. None has been made; the yield is a value that you enter."),
+    ("relay", "A relay at the Moon."),
+    ("operation", "A base through a year. Only machines have run for years on Mars."),
+    ("flight", "The landing of a large crewed craft on Mars. The heaviest that has landed weighed about one tonne."),
+    ("flight", "The forces of wind and air on a rocket that stands or climbs at an angle, and the shaking of a launch."),
+    ("places", "Soil below the first half metre on Mars and beyond the landing places of Apollo on the Moon."),
+)
+
+
+def comparisons(verification: dict[str, Any], operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Every published case with what is calculated on this computer. `verification`: the comparison with flights and places, which runs in a process of its own."""
+    out = [c | {"area": "places"} for c in verification.get("place_cases") or []] + [c | {"area": "flight"} for c in verification.get("flight_cases") or []]
+    for id in JUDGES:
+        out += [{k: v for k, v in c.items() if k != "kind"} | {"area": id} for c in trust(id)]
+    out += [c | {"area": "operation"} for c in operations]
+    plain = ("%", "°C", "K", "°")  # a difference in these units is said in the unit itself
+    return [c | {"key": f"{c['area']}:{c['id']}", "off": None if not c["real"] or c["unit"] in plain else round((c["calculated"] - c["real"]) / abs(c["real"]) * 100, 1)} for c in out]
+
+
+def agreeing(cases: list[dict[str, Any]], area: str) -> tuple[int, int]:
+    own = [c for c in cases if c["area"] == area]
+    return sum(1 for c in own if c["agrees"]), len(own)
+
+
+def methods(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The five factors that belong to a calculation itself, for each calculation and world."""
+    names, out = dict(AREAS), []
+    for (what, world), _ in credibility.VALIDATION.items():
+        rows = credibility.of(what, world, agree=agreeing(cases, what))
+        out.append({"id": f"{what}:{world}", "name": names[what] + (f", {'the Moon' if world == 'moon' else 'Mars'}" if world else ""), "factors": [r for r in rows if r["group"] == "method"]})
+    return out
+
+
+def whole(verification: dict[str, Any], operations: list[dict[str, Any]]) -> dict[str, Any]:
+    cases = comparisons(verification, operations)
+    return {"cases": cases, "agreeing": sum(1 for c in cases if c["agrees"]), "areas": [{"id": id, "name": n, "agreeing": agreeing(cases, id)[0], "count": agreeing(cases, id)[1]} for id, n in AREAS],
+            "gaps": [{"area": a, "text": t} for a, t in GAPS], "methods": methods(cases), "standard": credibility.SOURCE, "words": credibility.WORDS, "flights_checked": bool(verification.get("flight_cases") and verification.get("place_cases")), "at": verification.get("at")}

@@ -131,10 +131,45 @@ def back_up() -> int:
     return 0
 
 
+def repeat(name: str) -> int:
+    """Calculates an exported file again and says what differs. Needs neither the server nor the owner's data."""
+    from cortexa.astro.service import Astronomy
+    from cortexa.core.settings import Paths
+    from cortexa.evidence import repeat as again
+
+    try:
+        body = Path(name).expanduser().read_bytes()
+        content = again.unpack(body)
+        data = Paths(default_data_root()).datasets
+        needs = any(r.get("kind") == "flight" for r in content["records"])
+        astro = Astronomy(data) if needs else None
+        print(f"{content.get('title', 'File')}\nMade with Cortexa {content.get('program', '?')}; this is Cortexa {__version__}.\n")
+        found = again.everything(content, astro=astro)
+    except OSError:
+        print("This file could not be read:", name, file=sys.stderr)
+        return 1
+    except CortexaError as e:
+        print(e.message, file=sys.stderr)
+        return 1
+    tried = [f for f in found if f["again"]]
+    for f in found:
+        r = f["again"]
+        print(f"  {'not calculated' if r is None else 'the same      ' if r['same'] else 'DIFFERS       '}  {f['title']}" + (f"  ({r['compared']} figures)" if r else ""))
+        for d in (r or {}).get("differing", [])[:10]:
+            print(f"                    {d['point']}: {d['then']} in the file, {d['now']} here")
+    print("\nWhat the result leaves out:")
+    for x in content.get("limits", []):
+        print("  -", x)
+    good = bool(tried) and all(f["again"]["same"] for f in tried)
+    print("\n" + ("Every figure came out the same." if good else "Some figures came out differently." if tried else "There was nothing to calculate in this file."))
+    return 0 if good else 2
+
+
 def main() -> int:
     p = argparse.ArgumentParser(prog="cortexa", description="Earth, the Moon and Mars on 31 December 2026.")
     p.add_argument("command", nargs="?", default="start",
-                   choices=("start", "serve", "url", "stop", "install-data", "backup", "selftest", "version"))
+                   choices=("start", "serve", "url", "stop", "install-data", "backup", "repeat", "selftest", "version"))
+    p.add_argument("file", nargs="?", help="for repeat: the file that Cortexa has exported")
     a = p.parse_args()
     match a.command:
         case "start":
@@ -152,6 +187,10 @@ def main() -> int:
             return install_data()
         case "backup":
             return back_up()
+        case "repeat":
+            if not a.file:
+                p.error("name the file: cortexa repeat FILE.zip")
+            return repeat(a.file)
         case "selftest":
             from cortexa.selftest import run
 

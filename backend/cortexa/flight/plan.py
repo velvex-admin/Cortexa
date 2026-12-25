@@ -526,3 +526,20 @@ def summary(f: dict[str, Any], plan: dict[str, Any]) -> tuple[str, str]:
         up = f" The thin air there leaves it up for {decay.words(decay.stays(o, left['parts']))}." if left["world"] == "earth" and o["low_m"] < 1000e3 else ""
         return "within_limits", f"In orbit around {name(left['world'])}, {o['low_m'] / 1000:,.0f} × {o['high_m'] / 1000:,.0f} km, inclined {o['inclination_deg']:.1f}°.{up}"
     return "within_limits", "The flight is complete."
+
+
+def headline(f: dict[str, Any]) -> dict[str, Any]:
+    """The figures that are compared from flight to flight."""
+    out: dict[str, Any] = {}
+    if r := f.get("rocket"):
+        out |= {"liftoff_mass": r["mass_kg"], "payload_kg": r["payload_kg"], "ideal_speed": r["ideal_ms"], "thrust_to_weight": r["push"]}
+    if c := f.get("climb"):
+        out |= {"margin": c["margin_ms"], "propellant_left": c["margin_kg"], "max_q": c["peak_q"], "max_g": c["peak_g"], "climb_s": c["seconds"], **{f"loss_{k}": v for k, v in c["losses"].items() if k != "ideal"}}
+    if f["ledger"]:
+        out |= {"burns": len(f["ledger"]), "burnt_speed": round(sum(x["speed_ms"] for x in f["ledger"]), 1), "burnt_kg": round(sum(x["burnt_kg"] for x in f["ledger"]), 1)}
+    if e := f["marks"].get("entry"):
+        out |= {"entry_speed": e["speed_ms"], "entry_slope": e["slope_deg"], "entry_g": e["peak_g"]}
+    if p := f["marks"].get("landing"):
+        out |= {k: v for k, v in (("touch_speed", p.get("speed_ms")), ("miss", p.get("miss_m")), ("landing_spare", p.get("spare_kg"))) if v is not None}
+    out["took_s"] = f["took_s"]
+    return {k: v for k, v in out.items() if not isinstance(v, float) or math.isfinite(v)}

@@ -37,6 +37,7 @@ from cortexa.data.remote import Remote
 from cortexa.data.tilecache import DEFAULT_CAP, TileCache
 from cortexa.environment.climate import Climate
 from cortexa.environment.provider import Environment
+from cortexa.evidence.service import Evidence
 from cortexa.industry.register import register
 from cortexa.operating.service import Operations
 from cortexa.proving.trials import Trials as Proving
@@ -86,6 +87,7 @@ class Services:
         self.stress = StressTests(self.db, self.store, self.jobs)
         self.proving = Proving(self.environment, {k: e for k, e in register().entries.items() if e.get("type") == "test_facility"})
         self.operations = Operations(self.db, self.store, self.jobs, self.environment, d, self.paths.horizons)
+        self.evidence = Evidence(self.db, self.store, self.jobs, self.proving, self.operations, d, self.paths.horizons)
         self.jobs.recover()  # only now: what was cut off is filed as an attempt that was lost
         self.trials, self.reach = Trials(self.db, self.store), Reach(self.astro)
         self.setup = Setup(self)
@@ -157,7 +159,7 @@ class Services:
     def _after_start(self) -> None:
         with self.db.begin() as tx:
             known = projects.get_setting(tx, "verification", {})
-        old = known.get("program") != __version__ or "flight_cases" not in known
+        old = known.get("program") != __version__ or not known.get("flight_cases") or not known.get("place_cases")
         if old and os.environ.get("CORTEXA_COMPARE", "1") == "1" and not kernels.missing_core(self.paths.datasets):
             self.flights.compare()
 

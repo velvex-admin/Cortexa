@@ -1,5 +1,5 @@
 import { Engine, type Pose, type Tap } from "@cortexa/engine";
-import { BookOpen, CalendarClock, Compass, Factory, FlaskConical, Hammer, Lightbulb, Route } from "lucide-react";
+import { BookOpen, BookOpenCheck, CalendarClock, Compass, Factory, FlaskConical, Hammer, Lightbulb, Route } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FlightBar, PhotoBar, PlacingBar, TimeBar, Toasts, TopBar, WalkBar, Where } from "./Bars";
 import { Build } from "./Build";
@@ -7,6 +7,7 @@ import { Chronicle } from "./Chronicle";
 import { Explore } from "./Explore";
 import { CompareEntries, Industry } from "./Industry";
 import { ProgrammeList, Programmes } from "./Programmes";
+import { EvidenceBook, EvidencePanel } from "./Evidence";
 import { Operating, Operations } from "./Operating";
 import { Inventions, Proving } from "./Proving";
 import { SelectionCard } from "./Selection";
@@ -24,7 +25,7 @@ import { Button, Guard } from "./ui";
 import { useAppState, useFleet, useHoldings, useIndustry, useStanding, useStations, useStructures, useWorlds } from "./worlds";
 
 const MODES: { id: Mode; name: string; icon: typeof Compass }[] = [
-  { id: "explore", name: "Explore", icon: Compass }, { id: "industry", name: "Industry", icon: Factory }, { id: "build", name: "Build", icon: Hammer }, { id: "programmes", name: "Programmes", icon: Route }, { id: "test", name: "Test", icon: FlaskConical }, { id: "proving", name: "Proving", icon: Lightbulb }, { id: "operating", name: "Operate", icon: CalendarClock }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
+  { id: "explore", name: "Explore", icon: Compass }, { id: "industry", name: "Industry", icon: Factory }, { id: "build", name: "Build", icon: Hammer }, { id: "programmes", name: "Programmes", icon: Route }, { id: "test", name: "Test", icon: FlaskConical }, { id: "proving", name: "Proving", icon: Lightbulb }, { id: "operating", name: "Operate", icon: CalendarClock }, { id: "evidence", name: "Evidence", icon: BookOpenCheck }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
 ];
 
 function tapped(t: Tap): void {
@@ -65,7 +66,7 @@ export function App() {
   const engine = useGame((s) => s.engine);
   const [life, setLife] = useState(0); // a new canvas for a new engine, after the computer took the drawing context away
   const resume = useRef<Pose | null>(null);
-  const { mode, open, photo, flight, making, programme, workshop, works, proving, operation } = useGame();
+  const { mode, open, photo, flight, making, programme, workshop, works, proving, operation, book } = useGame();
   const [bare, setBare] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const playable = state?.setup.playable;
@@ -135,8 +136,8 @@ export function App() {
     if (engine && worlds) engine.setWorlds(worlds); // the list grows while the first download goes on
   }, [engine, worlds]);
   useEffect(() => {
-    if (engine) engine.covered = !!workshop || !!works || !!proving || !!operation; // the workshop hides the world: do not draw it meanwhile
-  }, [engine, workshop, works, proving, operation]);
+    if (engine) engine.covered = !!workshop || !!works || !!proving || !!operation || !!book; // the workshop hides the world: do not draw it meanwhile
+  }, [engine, workshop, works, proving, operation, book]);
 
   useEffect(() => {
     if (!engine || !held) return;
@@ -193,7 +194,7 @@ export function App() {
     const k = (e: KeyboardEvent): void => {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
       const g = game();
-      if (g.workshop || g.works || g.proving || g.operation || g.settings) return;
+      if (g.workshop || g.works || g.proving || g.operation || g.book || g.settings) return;
       if (e.key === "Escape") {
         if (g.photo) g.set({ photo: false });
         else if (g.making) cancelPlacing();
@@ -227,7 +228,7 @@ export function App() {
           <nav className="rail" aria-label="What to do">
             {MODES.map((m) => <button type="button" key={m.id} aria-current={mode === m.id && open} onClick={() => game().set(mode === m.id ? { open: !open } : { mode: m.id, open: true })}><m.icon size={20} /><span>{m.name}</span></button>)}
           </nav>
-          {open && !flight && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "programmes" ? <ProgrammeList /> : mode === "test" ? <Tests /> : mode === "proving" ? <Inventions /> : mode === "operating" ? <Operations /> : <Chronicle />}</Guard></aside> : null}
+          {open && !flight && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "programmes" ? <ProgrammeList /> : mode === "test" ? <Tests /> : mode === "proving" ? <Inventions /> : mode === "operating" ? <Operations /> : mode === "evidence" ? <EvidencePanel /> : <Chronicle />}</Guard></aside> : null}
           <Guard name="This card"><SelectionCard /></Guard>
           {flight ? <FlightBar /> : <TimeBar />}
           <Where />
@@ -246,6 +247,7 @@ export function App() {
       {programme ? <Guard name="The programme"><Programmes /></Guard> : null}
       {proving ? <Guard name="The proving ground"><Proving /></Guard> : null}
       {operation ? <Guard name="The operation"><Operating /></Guard> : null}
+      {book ? <Guard name="The evidence"><EvidenceBook /></Guard> : null}
       <Guard name="The settings"><SettingsDialog /></Guard>
       {welcome ? <Welcome onDone={() => { setWelcome(false); void attempt(() => cachePut()); }} /> : null}
     </main>

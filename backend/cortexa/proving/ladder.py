@@ -113,6 +113,11 @@ def review(j: Any, version: dict[str, Any], records: list[dict[str, Any]], id: s
         for name, m in thin.items():
             point(False, f"{name}: only {m * 100:.0f} % to spare. Real programmes keep more in reserve.", "", True)
 
+    def spread() -> None:
+        """A single number says nothing about how sure it is: the ranges belong to the design."""
+        r = _latest(records, "ranges")
+        point(r is not None and r["verdict"] == "holds", ("Ranges: " + r["assessment"]["summary"]) if r else "The ranges have not been calculated: how sure the entered values are, and whether the design still holds if they are a little different.", "simulation-report", True)
+
     if id == "review-mcr":
         n = len(version["purpose"].split())
         point(n >= 5, "The purpose is written down." if n >= 5 else "The purpose is too short to judge. Say in a sentence what the invention is for and what is new about it.")
@@ -135,6 +140,7 @@ def review(j: Any, version: dict[str, Any], records: list[dict[str, Any]], id: s
     elif id == "review-cdr":
         tested("facility")
         margins(tested("place"))
+        spread()
     elif id == "review-trr":
         for s in ("facility", "place"):
             tested(s)
@@ -142,6 +148,7 @@ def review(j: Any, version: dict[str, Any], records: list[dict[str, Any]], id: s
             point(_holds(records, r) is not None, f"{REVIEWS[r][0]} passed.", r)
     elif id == "review-sar":
         margins(tested("sequence"))
+        spread()
         point(False, "Random vibration, sound and shock of the launch have not been calculated for this kind of invention.", "vibration-random", True)
     else:
         raise CortexaError("There is no such review.")

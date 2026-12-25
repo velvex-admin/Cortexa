@@ -465,6 +465,66 @@ const parts = {
     await p.locator(".operating").waitFor();
   },
 
+  async evidence({ p, say }) {
+    const shot = async (name) => { if (shots) await p.screenshot({ path: `${shots}/evidence-${name}.png` }); };
+    await p.locator(".rail button").filter({ hasText: "Evidence" }).click();
+    await p.locator(".panel .tally").waitFor({ timeout: 30000 });
+    await shot("panel");
+    await p.waitForFunction(() => !document.querySelector(".panel .note"), null, { timeout: 200000 }); // flights and places are compared once after an update
+    await p.locator(".panel .mission").filter({ hasText: "Comparisons with reality" }).click();
+    await p.locator(".cases tbody tr").first().waitFor();
+    const count = await p.locator(".cases tbody tr").count();
+    assert.ok(count >= 90, `only ${count} comparisons`);
+    assert.equal(await p.locator(".band .out").count(), 0);
+    await shot("cases");
+    await p.locator(".groups .link").filter({ hasText: "The three worlds" }).click();
+    assert.ok((await p.locator(".cases tbody tr").count()) >= 18);
+    say("every published case is shown with what is calculated, and all of them agree");
+    await p.getByRole("tab", { name: "How far to trust each calculation" }).click();
+    await p.locator(".groups .link").filter({ hasText: "Suits, Mars" }).click();
+    assert.equal(await p.locator(".factors li").count(), 5);
+    await p.locator(".factors li").filter({ hasText: "Nobody has worn a suit on Mars" }).waitFor();
+    await shot("trust");
+    await p.getByRole("tab", { name: "What has no comparison" }).click();
+    assert.ok((await p.locator(".plainlist li").count()) >= 8);
+    say("it says what nobody can check");
+    await p.getByLabel("Close the evidence").click();
+    // a design, its ranges, and a file for others
+    const id = await p.evaluate(async (mark) => {
+      const send = async (path, body, method = "POST") => (await fetch(`/api${path}`, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json();
+      const made = await send("/proving/inventions", { project_id: cortexa.game().project, kind: "plant", name: `Plant ${mark}e`, purpose: "Oxygen from the air of Mars for a small crew." });
+      const saved = await send(`/proving/inventions/${made.id}/versions`, { message: "First" });
+      await send(`/proving/versions/${saved.versions[0].id}/reviews`, { review: "review-mcr" });
+      await send(`/proving/versions/${saved.versions[0].id}/tests`, { step: "numbers" });
+      return made.id;
+    }, mark);
+    await p.evaluate((id) => cortexa.game().set({ proving: id }), id);
+    await p.getByRole("tab", { name: "How sure" }).click();
+    await p.locator(".uncertain label").first().waitFor();
+    await p.locator(".uncertain label").filter({ hasText: "Electricity given to the plant" }).locator("input").fill("15");
+    await p.getByRole("button", { name: "Calculate the ranges" }).click();
+    await p.locator(".ranged tbody tr").first().waitFor({ timeout: 90000 });
+    await p.locator(".form .outcome").filter({ hasText: "combinations" }).waitFor();
+    assert.ok((await p.locator(".swings li").count()) >= 1);
+    await shot("ranges");
+    say("ranges show in how many combinations a design holds, and which value matters most");
+    await p.getByRole("button", { name: "How far to trust it" }).click();
+    assert.equal(await p.locator(".factors li").count(), 11);
+    const [file] = await Promise.all([p.waitForEvent("download", { timeout: 90000 }), p.getByRole("button", { name: "File for others" }).click()]);
+    const path = await file.path();
+    assert.match(file.suggestedFilename(), /^plant-.*\.zip$/);
+    say("a file for others is made");
+    await p.getByLabel("Close the proving ground").click();
+    await p.locator(".panel .mission").filter({ hasText: "Check a file" }).click();
+    await p.locator("input[type=file]").setInputFiles({ name: "given.zip", mimeType: "application/zip", buffer: require("node:fs").readFileSync(path) });
+    await p.locator(".outcome.good").filter({ hasText: "came out the same" }).waitFor({ timeout: 90000 });
+    assert.ok((await p.locator(".plainlist li").count()) >= 3);
+    await shot("check");
+    await p.locator("input[type=file]").setInputFiles({ name: "other.zip", mimeType: "application/zip", buffer: Buffer.from("something else") });
+    await p.locator(".toast").filter({ hasText: "not a file that Cortexa has exported" }).waitFor({ timeout: 20000 });
+    say("the file is calculated again from its own content, and a foreign one is refused");
+  },
+
   async proving({ p, say }) {
     const set = async (name, value) => { await p.getByLabel(name, { exact: true }).fill(String(value)); };
     const group = (name) => p.locator(".groups .link").filter({ hasText: name }).click();

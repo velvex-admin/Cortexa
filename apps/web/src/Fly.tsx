@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { attempt, playFlight, refresh, runTest, visit } from "./actions";
 import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, get, post } from "./api";
 import { Chart, ticks } from "./charts";
+import { ExportButton } from "./Evidence";
 import { distance, hour, mass, moment, num, place, span } from "./format";
 import { type Launch, game, useGame } from "./store";
 import { Term } from "./terms";
@@ -476,6 +477,7 @@ export function FlightResult({ t }: { t: Test }) {
       {f?.stretches.length ? (
         <p className="muted">For other programs: <a href={`/api/tests/${t.id}/export/table`} download>the whole way as a table (CSV)</a> or <a href={`/api/tests/${t.id}/export/orbit`} download title="CCSDS Orbit Ephemeris Message, version 2.0">as an orbit file (OEM)</a>, the format professional flight programs read.</p>
       ) : null}
+      {f ? <div className="actions"><ExportButton what="flight" id={t.id} /></div> : null}
       {off ? <p className="hint">This flight is set aside. What it left behind does not count.</p> : null}
     </>
   );

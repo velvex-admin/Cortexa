@@ -4,7 +4,7 @@ import type { Engine, FlightShow, Placing, Status } from "@cortexa/engine";
 import { create } from "zustand";
 import type { HangarItem, NamedPlace, PlaceRef, PlanSpec, StructureRow, Test } from "./api";
 
-export type Mode = "explore" | "industry" | "build" | "programmes" | "test" | "proving" | "operating" | "chronicle";
+export type Mode = "explore" | "industry" | "build" | "programmes" | "test" | "proving" | "operating" | "evidence" | "chronicle";
 export type Selection =
   | { type: "world"; id: string }
   | { type: "ground"; body: string; lat: number; lon: number; height: number }
@@ -45,6 +45,7 @@ interface Game {
   works: { id?: string } | null; // the rocket works, with the design that is open in it
   proving: string | null; // the invention that is open
   operation: string | null; // the operation that is open
+  book: string | null; // the page of the evidence book that is open
   settings: string | null; // which page of the settings is open
   photo: boolean;
   compareSites: string[];
@@ -65,7 +66,7 @@ let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
   engine: null, status: null, mode: "explore", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
-  workshop: null, works: null, proving: null, operation: null, settings: null, photo: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
+  workshop: null, works: null, proving: null, operation: null, book: null, settings: null, photo: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {
     const id = next++;

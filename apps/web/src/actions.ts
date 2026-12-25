@@ -278,6 +278,17 @@ export async function runJob(path: string, ...stale: string[]): Promise<string |
   })) ?? null;
 }
 
+/** Has something calculated whose answer is not a record of its own. A file may be the body. Gives the number of the job. */
+export async function runWork(path: string, body: unknown, ...stale: string[]): Promise<string | null> {
+  return (await attempt(async () => {
+    const { job } = await post<{ job: string }>(path, body);
+    const j = await finished(job);
+    if (stale.length) await refresh(...stale);
+    if (j.state !== "succeeded") throw new Error(j.message || "It did not finish.");
+    return job;
+  })) ?? null;
+}
+
 /** Show a recorded flight; `from`: seconds after lift-off at which to begin. */
 export async function playFlight(id: string, from?: number): Promise<void> {
   const { engine, set, say } = game();

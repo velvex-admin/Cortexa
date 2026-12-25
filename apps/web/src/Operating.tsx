@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { attempt, refresh, runJob } from "./actions";
 import { type Job, get, post, put, query } from "./api";
 import { Chart, type Course, ticks } from "./charts";
+import { ExportButton } from "./Evidence";
 import { moment, num } from "./format";
 import { Cases, type Check_, Checks, type Drawn, type Field, FieldRow, type Kind, PlaceField, type Trusted, type Value, type Values } from "./Proving";
 import { game, useGame } from "./store";
@@ -123,6 +124,7 @@ function Desk({ about, first }: { about: About; first: Full }) {
         </nav>
         <span className="gap" />
         {(tab === "result" || tab === "values") && op.runs.length ? <select aria-label="Run" value={run ?? ""} onChange={(e) => setRun(e.target.value)}>{op.runs.map((r, i) => <option key={r.id} value={r.id}>Run {op.runs.length - i}, {moment(r.created_at)}: {SHOWN[r.verdict]?.toLowerCase()}</option>)}</select> : null}
+        {(tab === "result" || tab === "values") && run ? <ExportButton what="operation" id={run} /> : null}
         <Button kind="main" busy={busy} disabled={op.lacking.length > 0} title={op.lacking.join(" ")} onClick={() => void start()}>Run it</Button>
         <IconButton label="Close the operation" onClick={close}><X size={19} /></IconButton>
       </header>

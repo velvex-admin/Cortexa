@@ -8,9 +8,8 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field, StringConstraints
 
 from cortexa.api.services import Services
-from cortexa.core.errors import CortexaError
-from cortexa.proving import ladder, ledger, models, trials
-from cortexa.proving.judges import JUDGES, judge, kind, trust, trusted
+from cortexa.proving import ladder, ledger, models, sealed, trials
+from cortexa.proving.judges import JUDGES, judge, kind, trust, trusted, usable
 
 router = APIRouter(prefix="/proving")
 Name = Annotated[str, StringConstraints(max_length=200)]
@@ -90,17 +89,6 @@ def change(r: Request, id: str, b: Change) -> dict[str, Any]:
         return ledger.full(tx, id)
 
 
-def usable(j: Any, given: dict[str, Any]) -> tuple[dict[str, Any], tuple[str, ...], list[str]]:
-    """What can be calculated with these values, the checks that drop out, and what is said about them.
-    Only what the kind names as open may be empty: for a suit the strength of its fabric."""
-    values, free = j.KIND.clean(given), getattr(j, "OPEN", {})
-    missing = j.KIND.missing(values)
-    hard = [f for f in missing if f.id not in free]
-    if hard:
-        raise CortexaError("Still empty: " + ", ".join(f.name.lower() for f in hard) + ".")
-    return values | {f.id: free[f.id][1] for f in missing}, tuple(free[f.id][0] for f in missing), [free[f.id][2] for f in missing]
-
-
 @router.post("/try")
 def attempt(r: Request, b: Try) -> dict[str, Any]:
     """The planned day at the real place, at once and without a record. It does not count for the ladder."""
@@ -142,9 +130,11 @@ def test(r: Request, id: str, b: Test) -> dict[str, Any]:
     trusted(row["kind"])
     j = judge(row["kind"])
     ladder.must_be_next(j.KIND, v, found, b.step)
-    result = trials.run(j, s.proving.cases(j, b.step, v["choices"]["values"], b.facility))
+    cases = [sealed.seal(c) for c in s.proving.cases(j, b.step, v["choices"]["values"], b.facility)]
+    result = trials.run(j, [sealed.unseal(c) for c in cases])
     with s.db.begin() as tx:
-        return ledger.keep_test(tx, v, row, b.step, result, b.facility)
+        kept = {sealed.FILE: s.store.put(tx, sealed.write(cases), "application/gzip")}
+        return ledger.keep_test(tx, v, row, b.step, result, b.facility, kept)
 
 
 @router.post("/versions/{id}/reviews")
