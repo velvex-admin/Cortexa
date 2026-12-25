@@ -48,6 +48,7 @@ from cortexa.registry.db import Database
 from cortexa.registry.store import BlobStore
 from cortexa.simulation.fleet import Fleet
 from cortexa.simulation.flights import Flights
+from cortexa.search.service import Searches
 from cortexa.simulation.jobs import ACTIVE, Supervisor
 from cortexa.simulation.reach import Reach
 from cortexa.simulation.stress import StressTests
@@ -87,7 +88,8 @@ class Services:
         self.stress = StressTests(self.db, self.store, self.jobs)
         self.proving = Proving(self.environment, {k: e for k, e in register().entries.items() if e.get("type") == "test_facility"})
         self.operations = Operations(self.db, self.store, self.jobs, self.environment, d, self.paths.horizons)
-        self.evidence = Evidence(self.db, self.store, self.jobs, self.proving, self.operations, d, self.paths.horizons)
+        self.searches = Searches(self.db, self.jobs, d, self.paths.horizons)
+        self.evidence = Evidence(self.db, self.store, self.jobs, self.proving, self.operations, d, self.paths.horizons, self.searches.cases)
         self.jobs.recover()  # only now: what was cut off is filed as an attempt that was lost
         self.trials, self.reach = Trials(self.db, self.store), Reach(self.astro)
         self.setup = Setup(self)

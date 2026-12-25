@@ -94,3 +94,4 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-88](decisions/D-88.md) | Six kinds of invention, and the wheel, power, habitat, plant and relay calculations | requested |
 | [D-89](decisions/D-89.md) | Operating day by day: one net, one clock, named faults, and a search for causes | requested |
 | [D-90](decisions/D-90.md) | The evidence book: ranges, comparisons, credibility, and results that others can repeat | requested |
+| [D-91](decisions/D-91.md) | An automatic search over designs, with the same tests and gates as the owner's own | requested |

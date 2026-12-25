@@ -282,6 +282,12 @@
    "url": "https://www.chinadailyhk.com/hk/article/632052",
    "read": "2026-12-24"
   },
+  "wiki-haolong": {
+   "title": "Haolong (spacecraft) (encyclopedia page)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Haolong_(spacecraft)",
+   "read": "2026-12-25"
+  },
   "peoples-daily-haolong": {
    "title": "Report on the Haolong cargo space shuttle (12 November 2024)",
    "publisher": "People's Daily Online",
@@ -3276,6 +3282,7 @@
    "kind": "ship",
    "tier": "B",
    "name": "Nyx",
+   "owner": "the-exploration-company",
    "country": "EU",
    "status": "development",
    "trl": 5,
@@ -3372,6 +3379,7 @@
    "kind": "ship",
    "tier": "B",
    "name": "Haolong",
+   "owner": "cmsa",
    "country": "CN",
    "status": "development",
    "trl": 4,
@@ -3381,6 +3389,7 @@
    "confirmed": "2026-12",
    "sources": [
     "peoples-daily-haolong",
+    "wiki-haolong",
     "wiki-qingzhou"
    ],
    "figures": {
@@ -7566,6 +7575,7 @@
    "kind": "station",
    "tier": "B",
    "name": "Orbital Reef",
+   "owner": "sierra-space",
    "country": "US",
    "status": "cancelled",
    "summary": "A large private station planned by Blue Origin and Sierra Space since 2021.",

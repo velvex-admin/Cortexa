@@ -8,7 +8,7 @@ from cortexa.evidence import credibility
 from cortexa.proving.judges import JUDGES, trust
 
 AREAS: tuple[tuple[str, str], ...] = (("places", "The three worlds"), ("flight", "Flights"), ("suit", "Suits"), ("rover", "Rovers"), ("habitat", "Houses"), ("power", "Power"), ("plant", "Local material"),
-                                      ("relay", "Radio and relays"), ("operation", "Operating through months"))
+                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("search", "Searching for designs"))
 GAPS = (
     ("suit", "The stiffness of joints and gloves, comfort, wear and tear. No published measurement could be turned into a calculation."),
     ("suit", "A whole suit in the air of Mars. Nobody has worn one there."),
@@ -20,16 +20,17 @@ GAPS = (
     ("operation", "A base through a year. Only machines have run for years on Mars."),
     ("flight", "The landing of a large crewed craft on Mars. The heaviest that has landed weighed about one tonne."),
     ("flight", "The forces of wind and air on a rocket that stands or climbs at an angle, and the shaking of a launch."),
+    ("search", "A design that a search has found and that somebody has then built. None is known to Cortexa."),
     ("places", "Soil below the first half metre on Mars and beyond the landing places of Apollo on the Moon."),
 )
 
 
-def comparisons(verification: dict[str, Any], operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def comparisons(verification: dict[str, Any], operations: list[dict[str, Any]], searching: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Every published case with what is calculated on this computer. `verification`: the comparison with flights and places, which runs in a process of its own."""
     out = [c | {"area": "places"} for c in verification.get("place_cases") or []] + [c | {"area": "flight"} for c in verification.get("flight_cases") or []]
     for id in JUDGES:
         out += [{k: v for k, v in c.items() if k != "kind"} | {"area": id} for c in trust(id)]
-    out += [c | {"area": "operation"} for c in operations]
+    out += [c | {"area": "operation"} for c in operations] + [c | {"area": "search"} for c in searching]
     plain = ("%", "°C", "K", "°")  # a difference in these units is said in the unit itself
     return [c | {"key": f"{c['area']}:{c['id']}", "off": None if not c["real"] or c["unit"] in plain else round((c["calculated"] - c["real"]) / abs(c["real"]) * 100, 1)} for c in out]
 
@@ -48,7 +49,7 @@ def methods(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def whole(verification: dict[str, Any], operations: list[dict[str, Any]]) -> dict[str, Any]:
-    cases = comparisons(verification, operations)
+def whole(verification: dict[str, Any], operations: list[dict[str, Any]], searching: list[dict[str, Any]]) -> dict[str, Any]:
+    cases = comparisons(verification, operations, searching)
     return {"cases": cases, "agreeing": sum(1 for c in cases if c["agrees"]), "areas": [{"id": id, "name": n, "agreeing": agreeing(cases, id)[0], "count": agreeing(cases, id)[1]} for id, n in AREAS],
             "gaps": [{"area": a, "text": t} for a, t in GAPS], "methods": methods(cases), "standard": credibility.SOURCE, "words": credibility.WORDS, "flights_checked": bool(verification.get("flight_cases") and verification.get("place_cases")), "at": verification.get("at")}

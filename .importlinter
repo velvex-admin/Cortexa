@@ -11,6 +11,7 @@ layers =
     cortexa.selftest
     cortexa.api
     cortexa.seeds
+    cortexa.search
     cortexa.evidence
     cortexa.operating
     cortexa.missions | cortexa.simulation | cortexa.geometry | cortexa.proving

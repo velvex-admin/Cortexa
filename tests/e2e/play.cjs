@@ -407,7 +407,7 @@ const parts = {
         await p.locator(".beside tbody tr").first().waitFor({ timeout: 40000 });
         if (shots) await p.screenshot({ path: `${shots}/kind-${id}-beside.png` });
       }
-      await p.getByRole("tab", { name: "How far to trust it" }).click();
+      await p.getByRole("tab", { name: "Published cases" }).click();
       assert.ok((await p.locator(".alone tbody tr").count()) >= 3 && (await p.locator(".alone tbody .bad").count()) === 0);
       await p.getByLabel("Close the proving ground").click();
       await p.locator(".panel .mission").filter({ hasText: `${name} ${mark}` }).filter({ hasText: "Readiness 3" }).waitFor();
@@ -463,6 +463,40 @@ const parts = {
     await p.locator(".rail button").filter({ hasText: "Chronicle" }).click();
     await p.locator(".event").filter({ hasText: `Base ${mark}` }).first().click();
     await p.locator(".operating").waitFor();
+  },
+
+  /** A search over the sizes of a power station: what it may change, what it finds, and the proposal as a new version. */
+  async search({ p, say }) {
+    const shot = async (name) => { if (shots) await p.screenshot({ path: `${shots}/search-${name}.png` }); };
+    const id = await p.evaluate(async (mark) => {
+      const send = async (path, body) => (await fetch(`/api${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json();
+      const made = await send("/proving/inventions", { project_id: cortexa.game().project, kind: "power", name: `Station ${mark}s`, purpose: "Power for a small base through the year." });
+      await send(`/proving/inventions/${made.id}/versions`, { message: "First" });
+      return made.id;
+    }, mark);
+    await p.evaluate((id) => cortexa.game().set({ proving: id }), id);
+    await p.getByRole("tab", { name: "Search" }).click();
+    await p.locator(".may .tick").first().waitFor({ timeout: 20000 });
+    assert.ok((await p.locator(".may input[type=checkbox]:checked").count()) >= 2 && (await p.locator(".weighs").count()) >= 2);
+    await shot("form");
+    const low = p.getByLabel("Battery: smallest");
+    const was = await low.inputValue();
+    await low.fill("999999999");
+    assert.ok(await p.getByRole("button", { name: "Search", exact: true }).isDisabled());
+    await low.fill(was);
+    say("it says what a search may change and what each part weighs, and refuses limits that cross");
+    await p.getByRole("button", { name: "Search", exact: true }).click();
+    await p.locator(".job").waitFor({ timeout: 20000 });
+    await shot("running");
+    await p.locator(".form .outcome.good").waitFor({ timeout: 200000 });
+    assert.ok((await p.locator(".proposal tbody tr").count()) >= 3 && (await p.locator(".holdsback li").count()) >= 1 && (await p.locator(".gains li").count()) >= 2);
+    await shot("found");
+    say("a lighter design that holds is found, with what holds it back and where an improvement would pay");
+    await p.getByRole("button", { name: /^Take over/ }).last().click();
+    await p.locator(".toast").filter({ hasText: "in the draft" }).waitFor({ timeout: 20000 });
+    await p.getByRole("button", { name: "Save version 2" }).click();
+    await p.locator(".path .next").filter({ hasText: "Concept review" }).waitFor({ timeout: 20000 });
+    say("the proposal becomes a version that begins at the bottom of the ladder");
   },
 
   async evidence({ p, say }) {
@@ -591,7 +625,7 @@ const parts = {
     assert.equal(await p.locator(".beside thead th").count(), 5);
     if (shots) await p.screenshot({ path: `${shots}/proving-beside.png` });
     say("it stands beside three real suits");
-    await p.getByRole("tab", { name: "How far to trust it" }).click();
+    await p.getByRole("tab", { name: "Published cases" }).click();
     assert.ok((await p.locator(".alone tbody tr").count()) >= 10 && (await p.locator(".alone tbody .bad").count()) === 0);
     await p.getByLabel("Close the proving ground").click();
     await p.locator(".panel .mission").filter({ hasText: `Suit ${mark}` }).filter({ hasText: "Readiness 4" }).waitFor();

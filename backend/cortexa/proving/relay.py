@@ -6,6 +6,7 @@ The orbit is an ellipse whose plane and direction turn with the flattening of th
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from math import asin, cos, log10, pi, radians, sin, sqrt, tau
 from typing import Any
 
@@ -117,8 +118,11 @@ def shape(v: dict[str, Any]) -> tuple[float, float, float]:
 def _solve(mean: np.ndarray, e: float) -> np.ndarray:
     """Kepler's equation."""
     x = mean + e * np.sin(mean)
-    for _ in range(8):
-        x = x - (x - e * np.sin(x) - mean) / (1 - e * np.cos(x))
+    for _ in range(12):
+        step = (x - e * np.sin(x) - mean) / (1 - e * np.cos(x))
+        x = x - step
+        if np.abs(step).max() < 1e-10:
+            break
     return x
 
 
@@ -129,8 +133,17 @@ class Contact:
     away: np.ndarray  # m to it
 
 
+ORBIT = ("body", "low_km", "high_km", "tilt", "perigee", "each", "planes", "lat", "lon", "mask")
+
+
 def contact(v: dict[str, Any], days: float, step: float) -> Contact:
     """The nearest satellite above the mask at each moment; height -90 if there is none."""
+    return _contact(tuple(v[k] for k in ORBIT), days, step)
+
+
+@lru_cache(maxsize=16)
+def _contact(orbit: tuple[Any, ...], days: float, step: float) -> Contact:
+    v = dict(zip(ORBIT, orbit, strict=True))
     gm, radius, j2, spin = WORLDS[v["body"]][:4]
     a, e, turn = shape(v)
     n, tilt = tau / turn, radians(v["tilt"])
@@ -145,22 +158,32 @@ def contact(v: dict[str, Any], days: float, step: float) -> Contact:
     each, planes = int(v["each"]), int(v["planes"])
     for plane in range(planes):
         node = tau * plane / planes + drift * t
+        cn, sn = np.cos(node), np.sin(node)
         w = radians(v["perigee"]) + swing * t
         for k in range(each):
             x = _solve((n * t + tau * k / each + tau * plane / (planes * each)) % tau, e)
             r = a * (1 - e * np.cos(x))
             u = w + 2 * np.arctan2(sqrt(1 + e) * np.sin(x / 2), sqrt(1 - e) * np.cos(x / 2))
-            at = r * np.stack([np.cos(node) * np.cos(u) - np.sin(node) * np.sin(u) * cos(tilt), np.sin(node) * np.cos(u) + np.cos(node) * np.sin(u) * cos(tilt), np.sin(u) * sin(tilt)])
-            way = at - here
+            along, over = np.cos(u), np.sin(u)
+            at = r * np.stack([cn * along - sn * over * cos(tilt), sn * along + cn * over * cos(tilt), over * sin(tilt)])
+            rise = (at * up).sum(axis=0)
+            seen = np.nonzero(rise > radius)[0]  # below the level of the station nothing can stand above its horizon
+            way = at[:, seen] - here[:, seen]
             far = np.sqrt((way**2).sum(axis=0))
-            high = np.degrees(np.arcsin(np.clip((way * up).sum(axis=0) / far, -1, 1)))
-            near = (high >= v["mask"]) & (far < away)
-            best, away = np.where(near, high, best), np.where(near, far, away)
+            high = np.degrees(np.arcsin(np.clip((rise[seen] - radius) / far, -1, 1)))
+            near = (high >= v["mask"]) & (far < away[seen])
+            best[seen[near]], away[seen[near]] = high[near], far[near]
     return Contact(t, best, away)
 
 
 def shadow(v: dict[str, Any]) -> float:
     """The longest shadow in one turn, in seconds: the Sun stands in the plane of the orbit, anywhere around it."""
+    return _shadow(v["body"], v["low_km"], v["high_km"])
+
+
+@lru_cache(maxsize=16)
+def _shadow(body: str, low: float, high: float) -> float:
+    v = {"body": body, "low_km": low, "high_km": high}
     _, radius = WORLDS[v["body"]][:2]
     a, e, turn = shape(v)
     mean = np.linspace(0, tau, 2881)[:-1]

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -54,8 +56,25 @@ def length(c: Course) -> float:
     return SOL if c.gas == "co2" else MOON_DAY
 
 
+_KEPT: OrderedDict[tuple[Any, ...], tuple[Course, Any]] = OrderedDict()  # the search asks for the same conditions thousands of times
+
+
+def _once(key: tuple[Any, ...], c: Course, make: Callable[[], Any]) -> Any:
+    """Calculates once for each set of conditions. The conditions are kept with the answer, so that their number stays theirs."""
+    if key not in _KEPT:
+        answer = make()
+        _KEPT[key] = (c, answer)
+        while len(_KEPT) > 128:
+            _KEPT.popitem(last=False)
+    return _KEPT[key][1]
+
+
 def through_days(c: Course, t: np.ndarray) -> Course:
     """The conditions at any time after the beginning. Conditions held steady stay; a day on Mars or the Moon repeats itself."""
+    return _once(("days", id(c), len(t), float(t[0]), float(t[-1])), c, lambda: _through_days(c, t))
+
+
+def _through_days(c: Course, t: np.ndarray) -> Course:
     if len(c.t) <= 2:
         held = c.at(np.zeros_like(t))
         return replace(held, t=t)
@@ -64,6 +83,10 @@ def through_days(c: Course, t: np.ndarray) -> Course:
 
 def outside(c: Course, absorbs: float = 0.3, emits: float = 0.85) -> np.ndarray:
     """K that the outside of an unheated machine takes on."""
+    return _once(("outside", id(c), absorbs, emits), c, lambda: _outside(c, absorbs, emits))
+
+
+def _outside(c: Course, absorbs: float, emits: float) -> np.ndarray:
     thin = Skin(4.0, {"vacuum": 1e-6, "mars": 1e-6, "air": 1e-6}, 1.0, absorbs, emits)
     p = pass_through(thin, c)
     return 0.5 * (p.lit + p.shade)

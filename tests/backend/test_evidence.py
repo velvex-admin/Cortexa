@@ -85,9 +85,10 @@ def test_a_design_on_the_edge_is_found_out(desk):
 def test_the_book_names_every_comparison_and_what_has_none(shared):
     from cortexa.environment import reference as places
     from cortexa.operating import reference as operating
+    from cortexa.search import reference as searching
 
     v = {"place_cases": [c.as_dict() for c in places.cases(shared.environment)], "flight_cases": []}
-    b = book.whole(v, [c.as_dict() for c in operating.cases(shared.astro, shared.environment.mars)])
+    b = book.whole(v, [c.as_dict() for c in operating.cases(shared.astro, shared.environment.mars)], [c.as_dict() for c in searching.cases()])
     assert len(b["cases"]) >= 60 and b["agreeing"] == len(b["cases"])
     assert len({c["key"] for c in b["cases"]}) == len(b["cases"])
     areas = {a["id"] for a in b["areas"]}

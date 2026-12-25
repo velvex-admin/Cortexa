@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 
 from cortexa.proving import physics as ph
-from cortexa.proving import reference
+from cortexa.proving import reference, verdict
 from cortexa.proving.shell import Skin, pass_through
 from cortexa.proving.suit_form import SUIT as KIND
 from cortexa.proving.surroundings import Course
@@ -124,7 +124,7 @@ def day(v: dict[str, Any], course: Course, *, dusty: bool = False, harder: float
         fine = outside < 10 or co2_power > 0
         checks.append(Check("co2", "Carbon dioxide", fine, "Vacuum clears the beds without end." if outside < 10 else
                             f"The beds are cleared by a pump of {co2_power:g} W. Whether that is enough is not calculated." if fine else
-                            f"Does not work here. The beds need a vacuum to be cleared, and the pressure outside is {outside:.0f} Pa. They need a pump or a stream of gas.", None, None, "suit-co2"))
+                            f"Does not work here. The beds need a vacuum to be cleared, and the pressure outside is {outside:.0f} Pa. They need a pump or a stream of gas.", None, None, "suit-co2", not fine))
     else:
         lasts("co2", "Carbon dioxide", taken, v["co2_capacity"], "kg", "suit-co2")
 
@@ -185,7 +185,7 @@ def day(v: dict[str, Any], course: Course, *, dusty: bool = False, harder: float
     else:
         text = f"Balanced. {float(load[plan].mean()):.0f} W on average have to leave; up to {float(load[plan].max()):.0f} W."
     used_share = max(top / STORED[1], low / STORED[0], 0.0)
-    checks.append(Check("heat", "Heat of the body", h >= goal, text, None if used_share < 0.02 else 1 / used_share - 1, min(h, end), "suit-heat"))
+    checks.append(Check("heat", "Heat of the body", h >= goal, text, None if used_share < 0.02 else 1 / used_share - 1, min(h, end), "suit-heat", not works))
     if works and v["cooler"] != "radiator":
         lasts("water", "Cooling water", np.cumsum(by_water * MINUTE) / ph.evaporation(273.15), water, "kg")
 
@@ -218,7 +218,7 @@ def day(v: dict[str, Any], course: Course, *, dusty: bool = False, harder: float
     cut = np.arange(0, int(goal * 60) + 1, max(1, int(goal * 60 / 160)))
 
     def line(y: np.ndarray, digits: int = 1) -> list[float]:
-        return [round(float(x), digits) for x in y[cut]]
+        return verdict.line(y, cut, digits)
 
     series = {
         "hours": [round(float(x) / 3600, 3) for x in t[cut]],

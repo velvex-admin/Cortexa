@@ -45,6 +45,7 @@ class Check:
     margin: float | None = None  # 0.1 means a tenth more than needed
     hours: float | None = None
     rule: str = ""  # entry of the rule book
+    idle: bool = False  # the device chosen cannot work here at all; the check may still pass because other parts do its work
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,5 +100,8 @@ def curve(t: np.ndarray, span: float, points: int = 160) -> np.ndarray:
     return np.unique(np.linspace(0, max(last - 1, 0), min(points, max(last, 1))).astype(int))
 
 
+DRAWS = [True]  # a search asks only for the verdict and does not draw the courses
+
+
 def line(y: np.ndarray, cut: np.ndarray, digits: int = 1) -> list[float]:
-    return [round(float(x), digits) for x in np.broadcast_to(y, (int(cut[-1]) + 1,) if np.ndim(y) == 0 else np.shape(y))[cut]]
+    return [] if not DRAWS[0] else [round(float(x), digits) for x in np.broadcast_to(y, (int(cut[-1]) + 1,) if np.ndim(y) == 0 else np.shape(y))[cut]]

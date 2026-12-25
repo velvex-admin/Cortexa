@@ -36,34 +36,39 @@ class Passed:
     lit: np.ndarray  # K, outside of the half in the Sun
     shade: np.ndarray  # K, outside of the half in shade
     conductance: np.ndarray  # W/m²K through the wall
+    top: np.ndarray  # K, outside of the lid
 
 
-def pass_through(skin: Skin, c: Course, moving: np.ndarray | float = 0.0, inside: float = 294.3) -> Passed:
-    """`moving`: how fast the wearer walks, m/s, which adds to the wind. `inside`: temperature of the inner wall, K."""
+def pass_through(skin: Skin, c: Course, moving: np.ndarray | float = 0.0, inside: float = 294.3, start: np.ndarray | None = None) -> Passed:
+    """`moving`: how fast the wearer walks, m/s, which adds to the wind. `inside`: temperature of the inner wall, K. `start`: a first guess of the outside."""
+    if len(c.t) > 2 and np.ndim(moving) == 0 and not any(np.ptp(x) for x in (c.pressure, c.air, c.wind, c.ground, c.sky, c.beam, c.spread, c.sun)):
+        one = pass_through(skin, c.at(c.t[:1]), moving, inside)  # conditions held steady: one moment stands for all
+        return Passed(*(np.full(len(c.t), float(x[0])) for x in (one.heat, one.lit, one.shade, one.conductance, one.top)))
     r = skin.radius
     side, lid = np.pi * r * TALL, np.pi * r * r  # one half of the side, and the lid
     height = np.radians(np.clip(c.sun, 0, 90))
     level = c.beam * np.sin(height) + c.spread
     from_ground = c.albedo * level * 0.5
     warm = 0.5 * 0.95 * SIGMA * c.ground**4 + 0.5 * c.sky
-    parts = {  # W/m² that each part takes up from outside
-        "lit": skin.absorbs * (c.beam * np.cos(height) * 2 / np.pi + 0.5 * c.spread + from_ground) + skin.emits * warm,
-        "shade": skin.absorbs * (0.5 * c.spread + from_ground) + skin.emits * warm,
-        "lid": skin.absorbs * level + skin.emits * c.sky,
-    }
+    taken = np.stack([  # W/m² that each part takes up from outside: the half in the Sun, the half in shade, the lid
+        skin.absorbs * (c.beam * np.cos(height) * 2 / np.pi + 0.5 * c.spread + from_ground) + skin.emits * warm,
+        skin.absorbs * (0.5 * c.spread + from_ground) + skin.emits * warm,
+        skin.absorbs * level + skin.emits * c.sky,
+    ])
     wind = np.sqrt(np.asarray(c.wind) ** 2 + np.asarray(moving) ** 2)
-    warmth, heat = {}, np.zeros_like(c.t)
     u = through(skin.insulation, c.pressure) / skin.thickness
-    for name, taken in parts.items():
-        t = np.full_like(c.t, 250.0)
-        for _ in range(60):
-            h = cooling_by_air(c.gas, c.pressure, c.air, t, wind, 2 * r, c.gravity) if c.gas else np.zeros_like(c.t)
-            wrong = taken + h * (c.air - t) + u * (inside - t) - skin.emits * SIGMA * t**4
-            step = wrong / (4 * skin.emits * SIGMA * t**3 + h + u)
-            t = np.maximum(t + np.clip(step, -40, 40), 40.0)
-            if np.abs(step).max() < 0.01:
-                break
-        warmth[name] = t
-        heat += (lid if name == "lid" else side) * u * (t - inside)
-    mean = 0.5 * (warmth["lit"] + warmth["shade"])
-    return Passed(heat + skin.extra * (mean - inside), warmth["lit"], warmth["shade"], u)
+    if start is None and len(c.t) > 200 and np.ndim(moving) == 0:  # a few moments first: from there every minute is found in two or three steps
+        few = np.unique(np.linspace(0, len(c.t) - 1, len(c.t) // 10).astype(int))
+        near = pass_through(skin, c.at(c.t[few]), moving, inside, np.full((3, len(few)), 250.0))
+        start = np.stack([np.interp(c.t, c.t[few], x) for x in (near.lit, near.shade, near.top)])
+    t = np.full_like(taken, 250.0) if start is None else start
+    for _ in range(60):
+        h = cooling_by_air(c.gas, c.pressure, c.air, t, wind, 2 * r, c.gravity) if c.gas else np.zeros_like(c.t)
+        wrong = taken + h * (c.air - t) + u * (inside - t) - skin.emits * SIGMA * t**4
+        step = wrong / (4 * skin.emits * SIGMA * t**3 + h + u)
+        t = np.maximum(t + np.clip(step, -40, 40), 40.0)
+        if np.abs(step).max() < 0.01:
+            break
+    lit, shade, top = t
+    heat = u * (side * (lit - inside) + side * (shade - inside) + lid * (top - inside))
+    return Passed(heat + skin.extra * (0.5 * (lit + shade) - inside), lit, shade, u, top)

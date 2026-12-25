@@ -129,6 +129,16 @@ def run() -> int:
         assert found and found["same"], found
         return f"{found['compared']} figures calculated again from a file"
 
+    def searching() -> str:
+        """The search finds published best answers, in several processes at once."""
+        from cortexa.search import reference
+        from cortexa.search.hands import together
+
+        works = (reference.vessel, reference.spring, reference.himmelblau)
+        assert together(works, lambda w, _: w(), lambda _: None) == [w() for w in works], "several processes do not give the same answer as one"
+        reference.trusted()
+        return f"{len(works)} published best answers are found"
+
     def room() -> str:
         free = shutil.disk_usage(data).free / 1e9
         assert free > 1, f"only {free:.1f} GB free"
@@ -136,9 +146,9 @@ def run() -> int:
 
     print("Checking Cortexa:")
     for name, work in (("Interface", interface), ("Shapes", shapes), ("Flights", flights), ("Worlds", worlds), ("Safety copies", copies),
-                       ("Stress solver", solver), ("Proving ground", proving), ("Operations", operating), ("Repeating", repeating), ("Disk", room)):
+                       ("Stress solver", solver), ("Proving ground", proving), ("Operations", operating), ("Repeating", repeating), ("Search", searching), ("Disk", room)):
         check(name, work)
-    print("Everything works." if not bad else f"{bad} of 10 checks did not pass.")
+    print("Everything works." if not bad else f"{bad} of 11 checks did not pass.")
     return 1 if bad else 0
 
 

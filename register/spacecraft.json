@@ -126,6 +126,12 @@
    "url": "https://en.wikipedia.org/wiki/Europa_Clipper",
    "read": "2026-12-24"
   },
+  "euspa-galileo": {
+   "title": "Galileo",
+   "publisher": "European Union Agency for the Space Programme",
+   "url": "https://www.euspa.europa.eu/eu-space-programme/galileo",
+   "read": "2026-12-25"
+  },
   "wiki-galileo-satellite-navigation-system": {
    "title": "Galileo (satellite navigation system)",
    "publisher": "Wikipedia",
@@ -1274,11 +1280,12 @@
    "name": "Galileo",
    "country": "EU",
    "status": "operating",
-   "summary": "The European satellites for finding a position.",
+   "summary": "The European satellites for finding a position. The programme belongs to the European Union; its agency EUSPA runs the services, and ESA develops the satellites and ground stations.",
    "now": "In use. The last launch was on 17 December 2025.",
    "confirmed": "2026-12",
    "sources": [
-    "wiki-galileo-satellite-navigation-system"
+    "wiki-galileo-satellite-navigation-system",
+    "euspa-galileo"
    ],
    "orbit": {
     "body": "earth",
@@ -1296,6 +1303,7 @@
    "kind": "spacecraft",
    "tier": "B",
    "name": "BeiDou",
+   "owner": "cnsa",
    "country": "CN",
    "status": "operating",
    "summary": "The Chinese satellites for finding a position.",

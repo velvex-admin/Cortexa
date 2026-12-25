@@ -37,8 +37,8 @@ def create(tx: Tx, project_id: str, kind_id: str, name: str, purpose: str, model
     return row
 
 
-def change(tx: Tx, id: str, *, name: str | None = None, purpose: str | None = None, values: dict[str, Any] | None = None, state: str | None = None) -> dict[str, Any]:
-    """Changes the draft. A value that differs from before is from then on marked as entered by the owner."""
+def change(tx: Tx, id: str, *, name: str | None = None, purpose: str | None = None, values: dict[str, Any] | None = None, state: str | None = None, source: str = "You") -> dict[str, Any]:
+    """Changes the draft. A value that differs from before is from then on marked as entered. `source`: by whom."""
     row = tx.need("invention", id)
     new: dict[str, Any] = {"updated_at": now_iso()}
     if name is not None:
@@ -53,7 +53,7 @@ def change(tx: Tx, id: str, *, name: str | None = None, purpose: str | None = No
         origins = {f: o for f, o in before["origins"].items() if f in clean and clean[f] == before["values"].get(f)}
         for f, v in clean.items():
             if before["values"].get(f) != v:
-                origins[f] = {"basis": "entered", "source": "You"}
+                origins[f] = {"basis": "entered", "source": source}
         new["draft"] = {**before, "values": clean, "origins": origins}
     tx.update("invention", id, **new)
     return tx.need("invention", id)

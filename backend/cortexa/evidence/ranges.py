@@ -92,14 +92,19 @@ def changed(case: Case, given: dict[str, float], ground_shift: Callable[[Any, fl
     return replace(case, course=c, values=case.values | {k: v for k, v in given.items() if not k.startswith("outside.")})
 
 
-def calculate(j: Any, cases: list[Case], spans: list[Input], shift: Callable[[Any, float], Any], n: int = COMBINATIONS, tell: Callable[[float, str], None] = lambda _a, _b: None) -> dict[str, Any]:
-    """Every case, for all combinations and for each value alone."""
+def combinations(spans: list[Input], n: int = COMBINATIONS) -> Any:
+    """Always the same combinations of values from the ranges, spread evenly over all of them."""
+    low, high = np.array([s.low for s in spans]), np.array([s.high for s in spans])
+    return low + qmc.Sobol(len(spans), scramble=True, rng=SERIES).random(n) * (high - low) if spans else np.zeros((0, 0))
+
+
+def calculate(j: Any, cases: list[Case], spans: list[Input], shift: Callable[[Any, float], Any], n: int = COMBINATIONS, tell: Callable[[float, str], None] = lambda _a, _b: None, alone: bool = True) -> dict[str, Any]:
+    """Every case, for all combinations and, if `alone`, for each value alone."""
     def one(c: Case) -> Any:
         return j.day(c.values, c.course, dusty=c.dusty, harder=c.harder, leave=c.leave, **({"light": c.light} if c.light is not None else {}))
 
-    low, high = np.array([s.low for s in spans]), np.array([s.high for s in spans])
-    points = low + qmc.Sobol(len(spans), scramble=True, rng=SERIES).random(n) * (high - low) if spans else np.zeros((0, 0))
-    out, total = [], len(cases) * (len(points) + 2 * len(spans) + 1)
+    points = combinations(spans, n)
+    out, total = [], len(cases) * (len(points) + (2 * len(spans) if alone else 0) + 1)
     done = 0
 
     def step(text: str) -> None:
@@ -122,7 +127,7 @@ def calculate(j: Any, cases: list[Case], spans: list[Input], shift: Callable[[An
                     margins[k.id][r] = np.nan if k.margin is None else k.margin
             step(f"{case.name}: combination {r + 1} of {len(points)}")
         swings: dict[str, list[dict[str, Any]]] = {k: [] for k in names}
-        for s in spans:
+        for s in spans if alone else ():
             ends = []
             for x in (s.low, s.high):
                 d = one(changed(case, {s.id: x}, shift))

@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 25 December 2026. Version 2.5.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7) and 2.5.0 (Stage 8) on 25 December; the last version the owner has installed is 1.2.0 (commit `acc8c41`).
+Updated 25 December 2026. Version 2.6.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8) and 2.6.0 (Stage 9, first part) on 25 December; the last version the owner has installed is 1.2.0 (commit `acc8c41`).
 
 ## In one paragraph
 
@@ -12,18 +12,18 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 |---|---|
 | 0 Reset | Done. Other worlds, chance, feats and the calendar of 1.2.0 are removed. A world made with version 1 is put away whole, not deleted |
 | 1 Three true worlds | Done, except that the speed on the Chromebook has not been measured by the owner. What was corrected and what is open stands at the end of `docs/research/errors-1.2.0.md` |
-| 2 Register | 616 entries with sources in `register/`, visible under Industry: search, filters, figures with their mark and source, comparison side by side, marks on the three worlds. Open: nine entries without an owner; events of 24 to 31 December 2026 |
+| 2 Register | 616 entries with sources in `register/`, visible under Industry: search, filters, figures with their mark and source, comparison side by side, marks on the three worlds. Open: the owner of the two Chinese DRO spacecraft was not found on any page that could be read; events of 24 to 31 December 2026 |
 | 3 Rules of proving, suit | Built, under Proving: a suit is entered, calculated at once, saved as a version, tested step by step to readiness 8, reviewed, and compared with the Apollo suit, the station suit and the xEMU. The owner's own suit research has not been entered. Level 9 needs a mission in a programme of the owner's own |
 | 4 Flights | Built. One vehicle from lift-off to the end (D-83): 25 of 70 real rockets and 45 real craft can fly, together with the owner's own, from real pads to orbit, stations, the Moon and Mars and back. The 26 errors of version 1 are corrected or gone, except winds during the climb |
 | 5 Programmes | Built (D-87). 16 real programmes with 204 steps, 100 of them done before the freeze. 41 steps are flown (60 flights, 59 with a prepared plan), 57 are work on the ground that the owner takes as done. A step before its turn is always refused, with the reason. Programmes of the owner's own go through the reviews NASA prescribes, and an invention that was used reaches readiness 9. The direction of a launch and the usual December weather are judged where rules are published |
 | 6 Proving ground, second part | Built (D-88). Beside the suit, five more kinds of invention: rover, habitat, power station, oxygen plant and relay satellite. Each is calculated, tested and reviewed on the same ladder, and compared with real ones where these are published |
 | 7 Operating day by day | Built (D-89), under Operate: a base or a machine through up to 1,500 days on Mars or the Moon, with seasons, dust, nights, stores, deliveries, walks, drives and contact with real ground stations; named faults; a search for the cause in the measured values. A base runs through a full Martian year and one on the Moon through 365 days with closed books |
-| 8 Evidence book | Built (D-90), under Evidence: all 96 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
-| 9 Software that researches by itself | Not started |
+| 8 Evidence book | Built (D-90), under Evidence: all 99 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
+| 9 Software that researches by itself | First part built (D-91), under Proving, "Search": from a saved version Cortexa changes sizes and parts, calculates every design through the tests, and proposes the best one that holds in 95 of 100 combinations of what is uncertain. It also shows where an improvement would pay. A proposal passes the same gates as the owner's own design. Not built: an assistant that proposes concepts; it would need a service outside the computer and a decision of the owner |
 
 ## What was compared with outside data
 
-All 96 cases stand in the program under Evidence. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
+All 99 cases stand in the program under Evidence. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
 
 | What | Compared with | Remaining difference |
 |---|---|---|
@@ -63,6 +63,8 @@ Under Operate, "How far to trust it": 11 published cases.
 | Opportunity in the storm of June 2018, 4 and 10 June | 345; 22 Wh | 383; 21 Wh (the last is set) |
 | Opportunity in the storm of 2007, 30 July | 133 Wh | about 190 Wh, if no dust settled on the cells |
 
+Three published problems with a known best answer are found by the search within 1 %: a pressure vessel (6,059.7; found 6,104.8), a coil spring (0.012665; found 0.012688) and problem g04 (−30,665.5; found −30,648.8). `backend/cortexa/search/reference.py`.
+
 `backend/cortexa/flight/reference.py`, shown under Settings, Checks:
 
 | Flight | What | Real | Calculated |
@@ -94,6 +96,7 @@ Under Operate, "How far to trust it": 11 published cases.
 - **Habitats, plants, power stations and relays:** launch loads, wear and failures are not calculated, and chemistry only by its balances of mass and energy.
 - **Operations:** nothing wears out by itself, nothing fails unless a fault is set, and people do not fall ill. In a dust storm the true energy of solar cells can lie a third below the calculated one. The search for causes compares Cortexa with itself: it shows that the method separates the causes, not that it would find them in a real machine.
 - **Ranges** carry the uncertainty of the values that go in, not that of the method. The usual widths are an assumption of Cortexa.
+- **A search** uses every weakness of the calculations and chooses only among the parts it is given. It proposes, for example, the smallest wheel that climbs the slope, because no calculation knows stones. It is not proven that nothing better exists.
 - **The levels of trust** are Cortexa's own judgement. Nobody outside has examined anything.
 - **Winds on Mars** are averages over about 300 km. Hills and craters make their own.
 - **Soil** figures are typical values from a few landing places, not of the place itself.
@@ -104,5 +107,5 @@ Under Operate, "How far to trust it": 11 published cases.
 
 ## Next
 
-1. An automatic search over designs (Stage 9), with the calculations of Stages 3 and 6, their worst cases and the ranges. Its proposals pass the same gates as the owner's.
-2. What is open in the register (Stage 2).
+1. What is open in the register (Stage 2).
+2. Whether an assistant shall propose concepts (Stage 9, second part): a decision of the owner, because it would need a service outside the computer.
