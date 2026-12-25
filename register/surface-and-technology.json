@@ -1426,6 +1426,10 @@
      "low": 0.007,
      "high": 0.0141,
      "note": "Highest of the suit leak rates measured after the flight, 0.031 lb per hour; the lowest was 0.0155"
+    },
+    "co2_capacity_kg": {
+     "value": null,
+     "basis": "not_published"
     }
    },
    "facts": {
@@ -1681,7 +1685,18 @@
      "source": "ices-2026-127",
      "note": "Total 50.0 kg; pounds in the source"
     }
-   ]
+   ],
+   "day": {
+    "world": "moon",
+    "place": "apollo-15-site",
+    "work_w": 272,
+    "co2": "lioh",
+    "cooler": "sublimator",
+    "insulation": "foil",
+    "garment_share": 0.37,
+    "source": "apollo-biomed-metabolism",
+    "said": "Seven hours of work on the Moon by day. The wearers gave off 272 W on average, measured on all excursions."
+   }
   },
   {
    "id": "emu",
@@ -1964,7 +1979,17 @@
      "basis": "measured",
      "source": "ortho-fabric-dust"
     }
-   ]
+   ],
+   "day": {
+    "world": "orbit",
+    "work_w": 293,
+    "co2": "metox",
+    "cooler": "sublimator",
+    "insulation": "foil",
+    "garment_share": 0.42,
+    "source": "emu-data-book",
+    "said": "Seven hours outside a station at 293 W on average, as its data book states."
+   }
   },
   {
    "id": "orlan-mks",
@@ -2046,6 +2071,18 @@
     "battery_wh": {
      "value": null,
      "basis": "not_published"
+    },
+    "co2_capacity_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "power_w": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "leak_kg_h": {
+     "value": null,
+     "basis": "not_published"
     }
    },
    "facts": {
@@ -2102,7 +2139,17 @@
      "source": "rsw-orlan-mks",
      "note": "July 2021, stated by RKK Energia"
     }
-   ]
+   ],
+   "day": {
+    "world": "orbit",
+    "work_w": 300,
+    "co2": "lioh",
+    "cooler": "sublimator",
+    "insulation": "foil",
+    "garment_share": 0.38,
+    "source": "eva-hardware-2014",
+    "said": "Seven hours outside a station at 300 W on average, the figure of the earlier Orlan-M."
+   }
   },
   {
    "id": "feitian-2",
@@ -2153,6 +2200,34 @@
      "basis": "published",
      "source": "xinhua-feitian-4-years",
      "note": "And 20 excursions; the first suits were rated for three years and 15"
+    },
+    "oxygen_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "co2_capacity_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "cooling_water_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "cooling_w": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "battery_wh": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "power_w": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "leak_kg_h": {
+     "value": null,
+     "basis": "not_published"
     }
    },
    "facts": {
@@ -2205,7 +2280,22 @@
      "source": "chinanews-feitian-2021",
      "note": "More than 100 separate units"
     }
-   ]
+   ],
+   "day": {
+    "world": "orbit",
+    "work_w": 293,
+    "co2": "lioh",
+    "cooler": "sublimator",
+    "insulation": "foil",
+    "garment_share": 0.4,
+    "source": "wp-feitian",
+    "assumed": [
+     "work_w",
+     "co2",
+     "cooler"
+    ],
+    "said": "Eight hours outside a station. How hard the work is that it was made for, how it cleans the breath and how it cools are not in the register; the figures and methods of the other station suits are taken."
+   }
   },
   {
    "id": "xemu",
@@ -2273,6 +2363,18 @@
      "basis": "published",
      "source": "xemu-plss-description",
      "note": "Primary battery; a reserve-cooling battery of 95 Wh and an accessory battery of 189 Wh besides"
+    },
+    "cooling_water_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "power_w": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "leak_kg_h": {
+     "value": null,
+     "basis": "not_published"
     }
    },
    "facts": {
@@ -2425,7 +2527,18 @@
      "basis": "measured",
      "source": "ortho-fabric-dust"
     }
-   ]
+   ],
+   "day": {
+    "world": "moon",
+    "place": "de-gerlache-rim-2",
+    "work_w": 352,
+    "co2": "swing",
+    "cooler": "membrane",
+    "insulation": "foil",
+    "garment_share": 0.43,
+    "source": "xemu-plss-description",
+    "said": "Eight hours at the south pole of the Moon at 352 W on average, the rate it was designed for."
+   }
   },
   {
    "id": "axemu",
@@ -2475,6 +2588,18 @@
      "basis": "not_published"
     },
     "battery_wh": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "cooling_water_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "power_w": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "leak_kg_h": {
      "value": null,
      "basis": "not_published"
     }
@@ -2547,7 +2672,23 @@
      "source": "autoevolution-sortie",
      "note": "Planned"
     }
-   ]
+   ],
+   "day": {
+    "world": "moon",
+    "place": "de-gerlache-rim-2",
+    "work_w": 352,
+    "co2": "swing",
+    "cooler": "membrane",
+    "insulation": "foil",
+    "garment_share": 0.43,
+    "source": "axiom-suit-page",
+    "assumed": [
+     "work_w",
+     "co2",
+     "cooler"
+    ],
+    "said": "At least eight hours at the south pole of the Moon. How it cleans the breath and gets rid of heat is not in the register; the methods and the working rate of NASA's xEMU are taken."
+   }
   },
   {
    "id": "wangyu",
@@ -2584,6 +2725,34 @@
      "basis": "published",
      "source": "wp-lanyue",
      "note": "At least, as stated in July 2023 for the suit then being developed"
+    },
+    "oxygen_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "co2_capacity_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "cooling_water_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "cooling_w": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "battery_wh": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "power_w": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "leak_kg_h": {
+     "value": null,
+     "basis": "not_published"
     }
    },
    "facts": {
@@ -2606,7 +2775,23 @@
      "basis": "published",
      "source": "chinainspace-yang"
     }
-   ]
+   ],
+   "day": {
+    "world": "moon",
+    "place": "rimae-bode",
+    "work_w": 293,
+    "co2": "lioh",
+    "cooler": "sublimator",
+    "insulation": "foil",
+    "garment_share": 0.4,
+    "source": "space-wangyu-tansuo",
+    "assumed": [
+     "work_w",
+     "co2",
+     "cooler"
+    ],
+    "said": "At least eight hours on the Moon by day. Working rate, breath and cooling are not in the register; what suits before it did is taken."
+   }
   },
   {
    "id": "spacex-eva-suit",
@@ -2736,6 +2921,26 @@
      "basis": "not_published"
     },
     "cooling_w": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "co2_capacity_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "cooling_water_kg": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "battery_wh": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "power_w": {
+     "value": null,
+     "basis": "not_published"
+    },
+    "leak_kg_h": {
      "value": null,
      "basis": "not_published"
     }
@@ -3008,7 +3213,22 @@
      "source": "ices-2026-126",
      "note": "Designed for more than 150"
     }
-   ]
+   ],
+   "day": {
+    "world": "mars",
+    "place": "jezero",
+    "work_w": 352,
+    "co2": "metox",
+    "cooler": "pumped",
+    "insulation": "fibre",
+    "garment_share": 0.404,
+    "source": "ices-2026-158",
+    "assumed": [
+     "co2",
+     "insulation"
+    ],
+    "said": "Eight hours on Mars at 352 W on average. The study compares several ways to clean the breath and to insulate; a canister that is baked out and the best fibre that was measured are taken."
+   }
   },
   {
    "id": "apollo-lrv",

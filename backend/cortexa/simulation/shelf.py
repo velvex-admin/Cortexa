@@ -36,7 +36,7 @@ def shelf() -> dict[str, Any]:
         rockets.append({**r.brief(e), "problem": problem, "basis": basis, "height_m": _of(f, "height_m"), "diameter_m": _of(f, "diameter_m"), "payload_leo_kg": _of(f, "payload_leo_kg"),
                         "stages": [{"name": s["name"], "role": s["role"], "engines": s.get("engines") or 1} for s in e.get("stages", [])],
                         "pads": [f"{p['place']}/{p['pad']}" for p in pads if e["id"] in p["rockets"]]})
-    craft = [{**r.brief(e), "kind": e["kind"], "crew": _of(e.get("figures", {}), "crew"), "parts": parts(e)} for e in r.entries.values() if e["kind"] in ("ship", "lander") and e.get("status") != "cancelled"]
+    craft = [{**r.brief(e), "kind": e["kind"], "crew": _of(e.get("figures", {}), "crew"), "parts": parts(e), "profile": _usual(e.get("way") or {}), "rocket": (e.get("way") or {}).get("rocket")} for e in r.entries.values() if e["kind"] in ("ship", "lander") and e.get("status") != "cancelled"]
     places = [{"id": e["id"], "name": e["name"], "type": e["type"], "body": e["body"], "lat": e["lat"], "lon": e["lon"], "status": e.get("status")}
               for e in r.entries.values() if e["kind"] == "place" and e.get("type") in ("landing", "candidate") and e["body"] in ("moon", "mars")]
     order = {"operating": 0, "flown": 1, "tested": 2, "development": 3, "planned": 4, "paused": 5, "ended": 6}
@@ -49,3 +49,9 @@ def shelf() -> dict[str, Any]:
 
 def _of(figures: dict[str, Any], key: str) -> float | None:
     return (figures.get(key) or {}).get("value")
+
+
+def _usual(way: dict[str, Any]) -> str | None:
+    """The kind of flight that a craft was made for."""
+    does = {g["do"] for g in way.get("legs") or []}
+    return "mars-land" if "mars" in does else "moon-land" if "land" in does else "moon-orbit" if "stop" in does else "station" if "visit" in does else None

@@ -24,6 +24,7 @@ from cortexa.flight.landing import spot
 from cortexa.flight.voyage import EQUATOR, NAMES
 from cortexa.gaps import ledger as completions
 from cortexa.gaps.stages import filled
+from cortexa.gaps.stages import read as open_rocket
 from cortexa.industry.register import register
 from cortexa.registry import assets, projects
 from cortexa.registry.db import Database, Tx
@@ -102,6 +103,9 @@ class Flights:
             if part.get("version"):
                 part, made = self._design(tx, part)
                 lock.setdefault("designs", {})[part["name"]] = made
+            if part.get("completion"):
+                v, kept = completions.version(tx, str(part["completion"]))
+                lock.setdefault("completed", {})[str(part.get("name"))] = {"entry": kept["entry"], "name": register().get(kept["entry"])["name"], "version_id": v["id"], "version": v["number"]}
             full["craft"].append(dict(part))
         if plan.get("resume"):
             c = self.fleet.craft(tx, str(plan["resume"]))
@@ -176,10 +180,10 @@ class Flights:
             engines = {s["engine"]: r.get(s["engine"]) for s in e.get("stages", []) if s.get("engine")}
             mine: dict[str, Any] = {}
             if spec.get("completion"):  # the owner's figures in the places that the register leaves open
-                v, _, rocket = completions.version(tx, str(spec["completion"]))
-                if rocket.id != e["id"] or off:
+                v, kept = completions.version(tx, str(spec["completion"]))
+                if kept["entry"] != e["id"] or off:
                     raise CortexaError("That completed rocket belongs to another entry of the register.")
-                e = filled(rocket, v["choices"]["values"])
+                e = filled(open_rocket(e["id"]), v["choices"]["values"])
                 mine = {"completion": v["id"], "completion_number": v["number"], "entered": len(v["choices"]["values"])}
             out = {"entry": e, "engines": engines}
             lock = {"name": e["name"] + (", completed by you" if mine else ""), "register": e["id"], "fingerprint": digest(e)} | ({"without": off} if off else {}) | mine

@@ -1,7 +1,7 @@
 /** The real programmes, whose next steps the owner carries out in their real order, and programmes of the owner's own (D-87). */
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Check, CircleDashed, Lock, Plus, Rocket, Route, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, Check, CircleDashed, Lock, Plus, Puzzle, Rocket, Route, TriangleAlert, X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { attempt, refresh, showEntry } from "./actions";
 import { type Mission, type MissionRow, type PlanSpec, get, post, put, query } from "./api";
@@ -22,7 +22,7 @@ interface Flown { id: string; title: string; verdict: string; summary: string; a
 interface Point { state: "met" | "open" | "action" | "note"; text: string; seen?: string; source?: string }
 interface Judged { answer: string; why?: string; points?: Point[]; legs?: { id: string; name: string; flight: { id: string; title: string } | null; points: Point[] }[] }
 interface Rule { id: string; title: string; text: string }
-interface LegRow { id: string; name: string; asks: string[]; assumed: string[]; ready: boolean; crew: number; flights: Flown[] }
+interface LegRow { id: string; name: string; asks: string[]; assumed: string[]; ready: boolean; crew: number; completed: { entry: string; name: string; number: number }[]; flights: Flown[] }
 interface Decided { id: string; how: string; flights: string[]; result: Judged; note?: string; created_at: string }
 interface Step {
   key: string; state: State; kind: "flight" | "ground" | "made_of"; id: string; programme: string; name: string; what: string; proves: string; date?: string; source: { title: string; publisher: string; url: string } | null; uses: { id: string; name: string }[];
@@ -184,9 +184,9 @@ function RealStep({ programme, id }: { programme: string; id: string }) {
     setBusy("");
     if (r) { done?.(r); await after(); }
   };
-  const prepare = async (l: LegRow): Promise<void> => {
-    setBusy(l.id);
-    const r = await attempt(() => post<{ plan: PlanSpec; mission_id: string }>(`${path}/prepare`, { project_id: project, leg: l.id }));
+  const prepare = async (l: LegRow, completed = false): Promise<void> => {
+    setBusy(l.id + (completed ? "+" : ""));
+    const r = await attempt(() => post<{ plan: PlanSpec; mission_id: string }>(`${path}/prepare`, { project_id: project, leg: l.id, completed }));
     setBusy("");
     if (r) launch(r.plan, r.mission_id);
   };
@@ -217,7 +217,7 @@ function RealStep({ programme, id }: { programme: string; id: string }) {
           <ul className="plainlist">{l.asks.map((a) => <li key={a}>{a}</li>)}</ul>
           {l.assumed.length ? <details><summary>What is assumed, because nobody has published it</summary><ul className="plainlist">{l.assumed.map((a) => <li key={a}>{a}</li>)}</ul></details> : null}
           {!l.ready ? <p className="note warn">No plan can be prepared for this flight, because too little about it is published. Prepare a flight of your own that does the same.</p> : null}
-          {s.state === "open" ? <div className="actions"><Button kind={l.flights.some((f) => f.verdict === "holds") ? "plain" : "main"} busy={busy === l.id} onClick={() => (l.ready ? void prepare(l) : launch({ crew: l.crew }, `${s.key}#${l.id}`))}><Rocket size={15} />{l.ready ? "Prepare the flight" : "Prepare a flight of my own"}</Button></div> : null}
+          {s.state === "open" ? <div className="actions"><Button kind={l.flights.some((f) => f.verdict === "holds") ? "plain" : "main"} busy={busy === l.id} onClick={() => (l.ready ? void prepare(l) : launch({ crew: l.crew }, `${s.key}#${l.id}`))}><Rocket size={15} />{l.ready ? "Prepare the flight" : "Prepare a flight of my own"}</Button>{l.ready && l.completed.length ? <Button busy={busy === `${l.id}+`} onClick={() => void prepare(l, true)}><Puzzle size={15} />Prepare it with your {l.completed.map((c) => c.name).join(" and ")}</Button> : null}</div> : null}
           <Flights list={l.flights} />
         </section>
       ))}

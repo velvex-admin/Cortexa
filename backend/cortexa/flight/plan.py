@@ -250,6 +250,8 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
                 reached += 1
         except (CortexaError, NoData) as e:
             p.out.ok, p.out.why, p.out.kind = False, e.message, "short" if isinstance(e, Short) else "limit"
+            if isinstance(e, Short):
+                p.out.marks["short"] = {"part": e.part, "need_kg": round(e.need, 1), "have_kg": round(max(e.have, 0.0), 1), "speed_ms": round(e.speed, 1)}
     tick(0.95, "Writing it down")
     finish(p.out)
     return tell(p, start, plan, reached)

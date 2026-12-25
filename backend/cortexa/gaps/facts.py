@@ -37,6 +37,7 @@ class Fact:
     means: str
     slot: str = ""  # the open place that this speaks of, if it is only one
     short: str = ""  # within a sentence
+    label: str = "Published"  # what the first figure is: published, needed, usual
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -70,7 +71,7 @@ def judge(rocket: Rocket, x: Line, loads: dict[str, float], entered: dict[str, f
     if push:
         state = "contradicts" if push < 1.02 else "agrees" if RISE[0] <= push <= RISE[1] else "doubtful"
         out.append(Fact("push", "Thrust against weight at lift-off", "1.17 to 2.05 in real rockets", f"{push:.2f}", state,
-                        "It would not rise from the pad." if push < 1.02 else "It rises as real rockets do." if state == "agrees" else "No rocket of the register rises like this."))
+                        "It would not rise from the pad." if push < 1.02 else "It rises as real rockets do." if state == "agrees" else "No rocket of the register rises like this.", label="Usual"))
     for orbit, kg in loads.items():
         key, name = NAMES[orbit]
         real = rocket.whole(key)
@@ -110,7 +111,7 @@ def _parts(rocket: Rocket, x: Line, entered: dict[str, float], k: int) -> list[F
             share = p / room
             state = "agrees" if share <= 1.0 else "doubtful" if share <= 1.1 else "contradicts"
             out.append(Fact(f"{i}.room", f"{s.name}: room in the tanks", f"at most {told(round(room, -2), 'dry_mass_kg')}", told(p, "dry_mass_kg"), state,
-                            "The published length and width would hold it." if state == "agrees" else "The stage is too small for this much propellant.", f"{i}.propellant_kg", f"the propellant of {_stage(s)}"))
+                            "The published length and width would hold it." if state == "agrees" else "The stage is too small for this much propellant.", f"{i}.propellant_kg", f"the propellant of {_stage(s)}", "Room"))
         if f"{i}.dry_mass_kg" in entered:
             expected = expect(rocket, i, x, k)
             low, a, b, high = usual.spread(s.solid)
@@ -119,7 +120,7 @@ def _parts(rocket: Rocket, x: Line, entered: dict[str, float], k: int) -> list[F
             word = "lighter" if share < 1 else "heavier"
             out.append(Fact(f"{i}.built", f"{s.name}: how it is built", f"{told(round(expected * a, -1), 'dry_mass_kg')} to {told(round(expected * b, -1), 'dry_mass_kg')} are usual", told(d, "dry_mass_kg"), state,
                             "Real stages of this size and with these propellants weigh about as much." if state == "agrees" else
-                            f"{abs(share - 1) * 100:.0f} % {word} than expected. Few real stages are." if state == "doubtful" else f"{abs(share - 1) * 100:.0f} % {word} than expected. No stage of the register was ever built so {'light' if share < 1 else 'heavy'}.", f"{i}.dry_mass_kg", f"the empty mass of {_stage(s)}"))
+                            f"{abs(share - 1) * 100:.0f} % {word} than expected. Few real stages are." if state == "doubtful" else f"{abs(share - 1) * 100:.0f} % {word} than expected. No stage of the register was ever built so {'light' if share < 1 else 'heavy'}.", f"{i}.dry_mass_kg", f"the empty mass of {_stage(s)}", "Usual"))
     return out
 
 
@@ -146,21 +147,22 @@ def expect(rocket: Rocket, i: int, x: Line, k: int = 0) -> float:
     return float(usual.body(s.propellants, p, s.value("diameter_m") or rocket.whole("diameter_m") or 3.0, above)) + usual.motor(s)[0]
 
 
-def verdict(facts: list[Fact], left_open: int) -> tuple[str, str]:
-    """The whole answer in one word and one sentence."""
+def verdict(facts: list[Fact], left_open: int, thing: str = "rocket") -> tuple[str, str]:
+    """The whole answer in one word and one sentence. `thing`: what is being completed."""
     against = [f for f in facts if f.state == "contradicts"]
     doubtful = [f for f in facts if f.state == "doubtful"]
-    compared = [f for f in facts if f.state != "unknown" and f.published != "not published" and "." not in f.id and f.id != "push"]
+    compared = [f for f in facts if f.state != "unknown" and f.published != "not published" and "." not in f.id and not f.id.startswith("push") and f.id != "hover"]
     if left_open:
         return "incomplete", f"{left_open} {'part is' if left_open == 1 else 'parts are'} still open."
     if against:
-        return "contradicts", f"This cannot be the real rocket: {_and([_short(f) for f in against])} {'does' if len(against) == 1 else 'do'} not fit what is published."
+        return "contradicts", f"This cannot be the real {thing}: {_and([_short(f) for f in against])} {'does' if len(against) == 1 else 'do'} not fit what is published."
     if not compared:
-        return "nothing", "Nothing is published that this rocket could be compared with. It may fly, but nobody can say whether the real one is like it."
+        return "nothing", f"Nothing is published that this {thing} could be compared with. It may {'work' if thing == 'suit' else 'fly'}, but nobody can say whether the real one is like it."
     n = len(compared)
+    what = "published facts" if thing == "rocket" else "things that can be compared"
     if doubtful:
         return "doubtful", f"No published fact excludes it, but {_and([_short(f) for f in doubtful])} {'is' if len(doubtful) == 1 else 'are'} unusual."
-    return "agrees", f"It agrees with {'the only published fact' if n == 1 else 'both published facts' if n == 2 else f'all {n} published facts'} about the whole rocket. That does not prove that the real one is built like this: other parts may agree as well."
+    return "agrees", f"It agrees with {f'the only {what[:-1] if thing == 'rocket' else 'thing that can be compared'}' if n == 1 else f'both {what}' if n == 2 else f'all {n} {what}'}{' about the whole rocket' if thing == 'rocket' else ''}. That does not prove that the real one is built like this: other parts may agree as well."
 
 
 def _short(f: Fact) -> str:

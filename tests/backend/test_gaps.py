@@ -158,13 +158,13 @@ def test_a_version_needs_every_part_and_never_changes(db, project):
             ledger.clean(r, {"0.dry_mass_kg": -4})
         ledger.keep(tx, project["id"], r.id, {"0.dry_mass_kg": 9500.0}, {"0.dry_mass_kg": "Built like a real one"})
         with pytest.raises(CortexaError, match="still open"):
-            ledger.commit(tx, project["id"], r.id, "")
+            ledger.commit(tx, project["id"], r, "")
         ledger.keep(tx, project["id"], r.id, {"0.dry_mass_kg": 9500.0, "1.dry_mass_kg": 4000.0}, {"0.dry_mass_kg": "Built like a real one"})
-        v = ledger.commit(tx, project["id"], r.id, "First")
+        v = ledger.commit(tx, project["id"], r, "First")
         assert v["number"] == 1 and v["choices"]["from"] == {"0.dry_mass_kg": "Built like a real one"}
-        assert ledger.commit(tx, project["id"], r.id, "Again")["id"] == v["id"]  # nothing has changed: no second version
+        assert ledger.commit(tx, project["id"], r, "Again")["id"] == v["id"]  # nothing has changed: no second version
         with pytest.raises(CortexaError, match="at least one"):  # a rocket that holds only estimates, untouched
-            ledger.commit(tx, project["id"], "falcon-9", "")
+            ledger.commit(tx, project["id"], read("falcon-9"), "")
     with pytest.raises(Exception, match="cannot be changed"), db.begin() as tx:
         tx.sql("UPDATE completion_version SET message='x' WHERE id=:i", i=v["id"])
 
@@ -175,7 +175,7 @@ def test_a_flight_takes_the_owners_figures_and_names_them(db, project):
     r = read("long-march-2c")
     with db.begin() as tx:
         ledger.keep(tx, project["id"], r.id, {"0.dry_mass_kg": 9500.0, "1.dry_mass_kg": 4000.0}, {})
-        v = ledger.commit(tx, project["id"], r.id, "")
+        v = ledger.commit(tx, project["id"], r, "")
         out, lock = Flights._rocket(tx, {"register": r.id, "completion": v["id"]})
         assert lock["name"].endswith("completed by you") and lock["entered"] == 2 and out["entry"]["stages"][0]["figures"]["dry_mass_kg"]["value"] == 9500
         with pytest.raises(CortexaError, match="another entry"):

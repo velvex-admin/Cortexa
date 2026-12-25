@@ -63,7 +63,7 @@ LANYUE_SAID = ("Lanyue: published are the full mass of 26 t, 6 t of propellant i
                "with 13,950 kg of propellant at 315 s are worked out from these.",)
 MENGZHOU = of("mengzhou", p0={"dry_kg": 5700, "propellant_kg": 9900, "thrust_n": 30000, "isp_s": 315})
 MENGZHOU_SAID = ("Mengzhou, lunar version: published are the full mass of 21,600 kg and the capsule of about 6,000 kg. For the service module 9,900 kg of propellant are assumed, enough to enter lunar orbit and to leave it again, with engines of 30 kN and 315 s.",)
-MENGZHOU_LOW = of("mengzhou", p0={"dry_kg": 6000, "propellant_kg": 2000, "thrust_n": 30000, "isp_s": 315})
+MENGZHOU_LOW = of("mengzhou", p0={"dry_kg": 6000, "propellant_kg": 2000, "thrust_n": 30000, "isp_s": 315}) | {"apart": True}  # another version of the ship: what the owner completed is the one for the Moon
 MENGZHOU_LOW_SAID = ("Mengzhou, version for low orbit: published is the full mass of 14,000 kg. 2,000 kg of propellant in the service module, 30 kN and 315 s are assumed.",)
 GAGANYAAN = of("gaganyaan", p0={"dry_kg": 1900, "propellant_kg": 1000, "isp_s": 310})
 GAGANYAAN_SAID = ("Gaganyaan: the service module weighs 2,900 kg as published; 1,000 kg of it are taken as propellant, at 310 s.",)

@@ -22,6 +22,7 @@ from cortexa import __version__, seeds
 from cortexa.api.drives import Drives
 from cortexa.astro import kernels
 from cortexa.astro.service import Astronomy
+from cortexa.completing.service import Completing
 from cortexa.core.bus import Bus
 from cortexa.core.errors import CortexaError
 from cortexa.core.ids import now_iso
@@ -46,7 +47,6 @@ from cortexa.geometry.designs import Designs
 from cortexa.registry import backup, projects
 from cortexa.registry.db import Database
 from cortexa.registry.store import BlobStore
-from cortexa.simulation.completing import Completing
 from cortexa.simulation.fleet import Fleet
 from cortexa.simulation.flights import Flights
 from cortexa.search.service import Searches
@@ -88,7 +88,7 @@ class Services:
         self.flights = Flights(self.db, self.store, self.jobs, self.astro, self.environment, self.fleet, d)
         self.stress = StressTests(self.db, self.store, self.jobs)
         self.trials, self.reach = Trials(self.db, self.store), Reach(self.astro)
-        self.completing = Completing(self.db, self.jobs, self.trials)
+        self.completing = Completing(self.db, self.jobs, self.trials, d, self.paths.horizons)
         self.proving = Proving(self.environment, {k: e for k, e in register().entries.items() if e.get("type") == "test_facility"})
         self.operations = Operations(self.db, self.store, self.jobs, self.environment, d, self.paths.horizons)
         self.searches = Searches(self.db, self.jobs, d, self.paths.horizons)

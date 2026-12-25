@@ -6,7 +6,7 @@ import type { FlightFile } from "@cortexa/engine";
 import { useEffect, useMemo, useState } from "react";
 import { attempt, playFlight, refresh, runTest, visit } from "./actions";
 import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, get, post } from "./api";
-import { useOpenRockets } from "./Completing";
+import { useOpenThings } from "./Completing";
 import { Chart, ticks } from "./charts";
 import { ExportButton } from "./Evidence";
 import { distance, hour, mass, moment, num, place, span } from "./format";
@@ -28,6 +28,7 @@ const FIELD: Record<string, { name: string; unit: string }> = {
   kg: { name: "How much (empty: all that fits)", unit: "kg" }, keep_kg: { name: "What the giver keeps", unit: "kg" }, times: { name: "How many tankers do the same", unit: "" },
 };
 const FOLD = "moon-return";
+export interface FinishedCraft { id: string; name: string; kind: string; number: number; version_id: string; parts: CraftPart[] }
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /** A number that may be left empty. */
@@ -88,7 +89,7 @@ function PlaceField({ label, worlds, value, onChange, pads, first, empty }: { la
 const lacks = (p: CraftPart): string[] => NUMBERS.filter((n) => p.missing?.includes(n.key) && (p[n.key] === null || p[n.key] === undefined)).map((n) => n.name.toLowerCase());
 
 /** The parts of the craft from the top of the stack to its foot, each with figures that can be changed. */
-function Parts({ parts, onChange, crafts, designs }: { parts: CraftPart[]; onChange: (p: CraftPart[]) => void; crafts: Shelf["craft"]; designs: { id: string; name: string; kg: number }[] }) {
+function Parts({ parts, onChange, crafts, finished, designs }: { parts: CraftPart[]; onChange: (p: CraftPart[]) => void; crafts: Shelf["craft"]; finished: FinishedCraft[]; designs: { id: string; name: string; kg: number }[] }) {
   const [open, setOpen] = useState<number | null>(null);
   const put = (i: number, change: Partial<CraftPart>): void => onChange(parts.map((p, k) => (k === i ? { ...p, ...change } : p)));
   const unique = (name: string): string => { let n = name; for (let k = 2; parts.some((p) => p.name === n); k++) n = `${name} ${k}`; return n; };
@@ -99,7 +100,7 @@ function Parts({ parts, onChange, crafts, designs }: { parts: CraftPart[]; onCha
       const d = designs.find((x) => x.id === id)!;
       onChange([...parts, { name: unique(d.name), version: d.id, look: "probe", basis: "entered" } as CraftPart]);
     } else {
-      const c = crafts.find((x) => x.id === id)!;
+      const c = (kind === "completed" ? finished : crafts).find((x) => x.id === id)!;
       const rows = c.parts.map((p) => ({ ...p, name: unique(p.name) }));
       onChange(c.kind === "lander" ? [...rows, ...parts] : [...parts, ...rows]); // a lander stands below the ship
     }
@@ -119,7 +120,7 @@ function Parts({ parts, onChange, crafts, designs }: { parts: CraftPart[]; onCha
               {open === i ? (
                 <div className="part-body">
                   <label className="field">Name<input value={p.name} maxLength={60} onChange={(e) => put(i, { name: e.target.value })} /></label>
-                  {NUMBERS.map((n) => <Num key={n.key} label={n.name} unit={n.unit} value={p[n.key]} bad={gaps.includes(n.name.toLowerCase())} hint={p.version ? "of the design" : p.missing?.includes(n.key) ? "not published" : "none"} onChange={(v) => put(i, { [n.key]: v, basis: "entered" })} />)}
+                  {NUMBERS.map((n) => <Num key={n.key} label={n.name} unit={n.unit} value={p[n.key]} bad={gaps.includes(n.name.toLowerCase())} hint={p.version ? "of the design" : p.missing?.includes(n.key) ? "not published" : "none"} onChange={(v) => put(i, { [n.key]: v, basis: "entered", completion: undefined })} />)}
                   <label className="field">What brings it through air
                     <select value={p.shell ?? ""} onChange={(e) => put(i, { shell: e.target.value })}><option value="">Nothing: it stays in space</option><option value="capsule">A capsule with heat shield and parachutes</option><option value="cone">A cone-shaped shell, as every Mars lander had</option></select>
                   </label>
@@ -139,6 +140,7 @@ function Parts({ parts, onChange, crafts, designs }: { parts: CraftPart[]; onCha
         <option value="">Add…</option>
         <option value="own:">A part with my own figures</option>
         {designs.length ? <optgroup label="Your designs">{designs.map((d) => <option key={d.id} value={`design:${d.id}`}>{d.name}, {mass(d.kg)}</option>)}</optgroup> : null}
+        {finished.length ? <optgroup label="Completed by you">{finished.map((c) => <option key={c.id} value={`completed:${c.id}`}>{c.name}, your version {c.number}</option>)}</optgroup> : null}
         {(["ship", "lander"] as const).map((k) => <optgroup key={k} label={k === "ship" ? "Ships" : "Landers"}>{crafts.filter((c) => c.kind === k).map((c) => <option key={c.id} value={`craft:${c.id}`}>{c.name} ({STATE[c.status ?? ""] ?? c.status}{c.parts.some((p) => p.missing?.length) ? ", figures missing" : ""})</option>)}</optgroup>)}
       </select>
     </>
@@ -241,19 +243,22 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const { data: held } = useHoldings();
   const { data: fleet = [] } = useFleet();
   const { data: designs = [] } = useDesigns(project);
-  const { data: openOnes } = useOpenRockets();
-  const usable = (id: string | undefined): string | undefined => shelf.rockets.find((r) => r.id === id && !r.problem)?.id;
+  const { data: open_ } = useOpenThings();
+  const openOnes = open_ ? { rockets: open_.groups.find((g) => g.id === "rocket")?.rows ?? [] } : undefined;
+  const { data: finished = [] } = useQuery({ queryKey: ["completing-craft", project], queryFn: () => get<FinishedCraft[]>(`/completing/craft?project_id=${project}`), enabled: !!project, staleTime: 0 });
+  const usable = (id: string | null | undefined): string | undefined => shelf.rockets.find((r) => r.id === id && !r.problem)?.id;
   const partsOf = (ids: string[]): CraftPart[] => ids.flatMap((id) => shelf.craft.find((c) => c.id === id)?.parts ?? []);
   const usual = (id: string): CraftPart[] => {
     const p = shelf.profiles.find((x) => x.id === id);
     return !p?.ships.length ? [] : id === FOLD ? partsOf([...p.ships].reverse()) : partsOf(p.ships.slice(0, 1));
   };
-  const begin = preset.craft ? (shelf.profiles.find((p) => p.ships.includes(preset.craft!))?.id ?? "orbit") : (preset.profile ?? "orbit");
+  const chosen = shelf.craft.find((c) => c.id === preset.craft);
+  const begin = preset.craft ? (shelf.profiles.find((p) => p.ships.includes(preset.craft!))?.id ?? chosen?.profile ?? "orbit") : (preset.profile ?? "orbit");
 
   const [name, setName] = useState(old?.name ?? "");
   const [profile, setProfile] = useState(old?.steps ? "own" : begin);
   const [resume, setResume] = useState(old?.resume ?? preset.resume ?? "");
-  const [ship, setShip] = useState(old?.rocket?.completion ? `completed:${old.rocket.register}:${old.rocket.completion}` : preset.completion ? `completed:${preset.rocket}:${preset.completion}` : old?.rocket?.version ? `version:${old.rocket.version}` : old?.rocket?.register ? `register:${old.rocket.register}` : preset.version ? `version:${preset.version}` : `register:${usable(preset.rocket) ?? usable(shelf.profiles.find((p) => p.id === begin)?.rocket) ?? "falcon-9"}`);
+  const [ship, setShip] = useState(old?.rocket?.completion ? `completed:${old.rocket.register}:${old.rocket.completion}` : preset.completion && preset.rocket ? `completed:${preset.rocket}:${preset.completion}` : old?.rocket?.version ? `version:${old.rocket.version}` : old?.rocket?.register ? `register:${old.rocket.register}` : preset.version ? `version:${preset.version}` : `register:${usable(preset.rocket) ?? usable(chosen?.rocket) ?? usable(shelf.profiles.find((p) => p.id === begin)?.rocket) ?? "falcon-9"}`);
   const mine = ship.startsWith("completed:") ? { rocket: ship.split(":")[1]!, id: ship.split(":")[2]! } : null; // a rocket of the register whose open parts the owner has filled
   const rocket = ship.startsWith("register:") ? shelf.rockets.find((r) => r.id === ship.slice(9)) : mine ? shelf.rockets.find((r) => r.id === mine.rocket) : undefined;
   // what a prepared plan says about the rocket itself holds as long as the same rocket is chosen
@@ -291,6 +296,11 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   // the usual steps are proposed anew after every change, until the owner takes them in hand
   const ask = { profile, craft: from ? from.parts : parts, last_stage: last, site, ...(goal ? (goal.startsWith("station:") ? { station: goal.slice(8) } : { target: goal.slice(6) }) : {}), ...(profile === FOLD && lander ? { waiting: lander.slice(6) } : {}) };
   const { data: draft, error } = useQuery({ queryKey: ["draft", ask], queryFn: () => post<{ orbit: Record<string, number>; steps: PlanStep[]; say: string[] }>("/flights/draft", ask), enabled: profile !== "own", staleTime: Number.POSITIVE_INFINITY, placeholderData: (o) => o });
+  // a lander or ship that the owner has completed takes its own figures as soon as they are here
+  useEffect(() => {
+    const own = preset.completion && preset.craft ? finished.find((c) => c.version_id === preset.completion) : undefined;
+    if (own) setParts((now) => (now.some((x) => x.completion) ? now : own.parts));
+  }, [finished, preset.completion, preset.craft]);
   useEffect(() => {
     if (!draft || touched || profile === "own") return;
     setSteps((s) => (same(s, draft.steps) ? s : draft.steps));
@@ -360,7 +370,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
 
           <h3>It carries</h3>
           {parts.length ? null : <Slider label="A weight without form" unit="t" value={weight} min={0} max={Math.max(20, Math.ceil(((rocket?.payload_leo_kg ?? 20000) * 1.5) / 1000))} step={0.5} onChange={setWeight} />}
-          <Parts parts={parts} onChange={setParts} crafts={shelf.craft} designs={designs.filter((d) => d.latest && !d.latest.properties.facts.own_works && d.latest.properties.facts.mass_kg).map((d) => ({ id: d.latest!.id, name: d.name, kg: d.latest!.properties.facts.mass_kg! }))} />
+          <Parts parts={parts} onChange={setParts} crafts={shelf.craft} finished={finished} designs={designs.filter((d) => d.latest && !d.latest.properties.facts.own_works && d.latest.properties.facts.mass_kg).map((d) => ({ id: d.latest!.id, name: d.name, kg: d.latest!.properties.facts.mass_kg! }))} />
           {shaped.without?.length ? <p className="muted">The rocket flies without: {shaped.without.join(", ")}.</p> : null}
           {shaped.ship ? <p className="muted">The last stage goes on as a craft of its own, called {shaped.ship.name ?? "Ship"}.</p> : null}
           <p className="muted">{mass(load)} on top of the rocket.{gaps.length ? " Figures that nobody has published stay empty. Enter a value of your own to fly it; it is marked Entered." : ""}</p>

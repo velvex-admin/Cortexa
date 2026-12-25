@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, programmes, plan, workshop, works, settings, limits.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -19,6 +19,13 @@ async function choose(within, label, says) {
   const value = await list.evaluate((e, [src, flags]) => [...e.options].find((o) => new RegExp(src, flags).test(o.textContent.trim()))?.value, [says.source, says.flags]);
   assert.ok(value !== undefined, `${label}: nothing like ${says}`);
   await list.selectOption(value);
+}
+
+/** The full test of something completed. The same version is not tested twice: on a server that was played on before, the answer is there already. */
+async function full(p, timeout) {
+  const go = p.getByRole("button", { name: "Test it in full" });
+  if (await go.count()) await go.click();
+  await p.getByRole("button", { name: "Tested in full" }).waitFor({ timeout });
 }
 
 const parts = {
@@ -470,7 +477,7 @@ const parts = {
     const shot = async (name) => { if (shots) await p.screenshot({ path: `${shots}/gaps-${name}.png` }); };
     await p.evaluate(async () => fetch(`/api/completing/nova`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ project_id: cortexa.game().project, values: {}, origins: {} }) }));
     await p.getByRole("button", { name: "Industry" }).click();
-    await p.getByRole("button", { name: "Rockets with open parts" }).click();
+    await p.getByRole("button", { name: "Things with open parts" }).click();
     await p.locator(".openlist button").first().waitFor({ timeout: 20000 });
     assert.ok((await p.locator(".openlist button").count()) > 50);
     await shot("list");
@@ -493,8 +500,7 @@ const parts = {
     say("a part that is far too heavy is contradicted, and the page names the part that would have to change");
     await p.locator(".form .offers button").filter({ hasText: "Tanks of aluminium-lithium" }).click();
     await p.locator(".says.agrees, .says.doubtful").waitFor({ timeout: 15000 });
-    await p.getByRole("button", { name: "Test it in full" }).click();
-    await p.getByRole("button", { name: "Tested in full" }).waitFor({ timeout: 180000 });
+    await full(p, 180000);
     assert.ok((await p.locator(".says").innerText()).includes("Full test"));
     await shot("tested");
     say("the full test calculates every climb and says what agrees, not that it is right");
@@ -505,6 +511,47 @@ const parts = {
     await p.locator(".panel, .card").filter({ hasText: "entered by you" }).first().waitFor({ timeout: 120000 });
     await shot("flown");
     say("the completed rocket flies, and the result says which parts are the owner's");
+  },
+
+  /** A lander, a ship and a suit with open parts: filled, tested on their way or through their day, and used afterwards. */
+  async parts({ p, say }) {
+    const shot = async (name) => { if (shots) await p.screenshot({ path: `${shots}/parts-${name}.png` }); };
+    const clean = (id) => p.evaluate(async (id) => fetch(`/api/completing/${id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ project_id: cortexa.game().project, values: {}, origins: {} }) }), id);
+    for (const id of ["griffin", "axemu"]) await clean(id);
+    await p.evaluate(() => cortexa.game().set({ completing: "" }));
+    await p.getByRole("tab", { name: /^Landers/ }).click();
+    assert.ok((await p.locator(".openlist button").count()) > 20 && (await p.locator(".alone").innerText()).includes("Left out, with the reason"));
+    await shot("list");
+    await p.locator(".openlist button").filter({ hasText: "Griffin" }).click();
+    await p.locator(".offers button").first().waitFor({ timeout: 20000 });
+    assert.equal(await p.locator(".gapslot.open").count(), 3);
+    assert.ok((await p.locator(".stack-of").innerText()).includes("The way by which it is judged"));
+    await p.locator(".form .offers button").filter({ hasText: "Built like Blue Ghost" }).click();
+    await p.locator(".gapslot.in").first().waitFor({ timeout: 15000 });
+    await p.getByRole("button", { name: /^Fill/ }).click();
+    await p.locator(".says.agrees, .says.doubtful").waitFor({ timeout: 15000 });
+    say("a lander is completed from what real landers have, and judged by the way it has to fly");
+    await full(p, 180000);
+    assert.ok((await p.locator(".answer").innerText()).includes("Braking into orbit around the Moon"));
+    await shot("lander");
+    say("the full test flies it to the Moon and shows who burnt what");
+    await p.getByRole("button", { name: "Fly it" }).click();
+    await p.locator(".stack .piece").filter({ hasText: "Griffin" }).filter({ hasText: "Entered" }).waitFor({ timeout: 20000 });
+    await shot("fly");
+    say("it can be chosen for a flight, marked as entered");
+    await p.evaluate(() => cortexa.game().set({ mode: "programmes", open: true, launch: null, programme: { id: "moon-base", step: "griffin-1" } }));
+    await p.getByRole("button", { name: /^Prepare it with your Griffin/ }).waitFor({ timeout: 20000 });
+    say("the real programme offers to fly with it");
+    await p.evaluate(() => cortexa.game().set({ completing: "axemu" }));
+    await p.locator(".offers button").first().waitFor({ timeout: 20000 });
+    await p.getByRole("button", { name: /^Fill/ }).click();
+    await p.locator(".says.agrees, .says.doubtful").waitFor({ timeout: 15000 });
+    await full(p, 90000);
+    await shot("suit");
+    await p.getByRole("button", { name: "Take it to the proving ground" }).click();
+    await p.locator(".workshop.proving").filter({ hasText: "Axiom Extravehicular Mobility Unit" }).waitFor({ timeout: 20000 });
+    await shot("proving");
+    say("a completed suit is worn through its day and goes on to the proving ground");
   },
 
   /** A search over the sizes of a power station: what it may change, what it finds, and the proposal as a new version. */

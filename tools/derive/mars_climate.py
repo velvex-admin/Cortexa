@@ -86,7 +86,7 @@ def main(work: Path) -> None:
             f"{tag}wind": np.rint(stack["wind"] * 6).clip(0, 255).astype("u1"),
             f"{tag}gust": np.rint(stack["gust"] * 5).clip(0, 255).astype("u1"),
             f"{tag}dust": np.rint(stack["dust"] * 40).clip(0, 255).astype("u1"),
-            f"{tag}high_t": np.rint((stack["high_t"] - 90)).clip(0, 255).astype("u1"),
+            f"{tag}high_t": np.rint(stack["high_t"] - 90).clip(0, 255).astype("u1"),
             f"{tag}high_u": np.rint(stack["high_u"] / 1.5).clip(-127, 127).astype("i1"),
             f"{tag}high_v": np.rint(stack["high_v"] / 1.5).clip(-127, 127).astype("i1"),
         }

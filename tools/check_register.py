@@ -48,6 +48,7 @@ VOCABULARY: dict[str, tuple[str, ...]] = {
     "programme": (),
 }
 LOOKS, SHELLS = {"service", "trunk", "capsule", "cone", "lander", "ascent", "sail"}, {"", "capsule", "cone"}
+STARTS, LEGS = {"earth", "moon-way", "moon", "mars", "station"}, {"leave", "stop", "land", "rise", "home", "visit", "down", "mars"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
@@ -156,6 +157,18 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
                 out.append(f"{sw}: name, look, shell or dry_mass_kg")
             for n, v in s.get("figures", {}).items():
                 figure(sw, n, v, sources, VOCABULARY["part"], out)
+        if way := e.get("way"):
+            n = len(e.get("parts") or [1])
+            if way.get("start") not in STARTS or way.get("propellants") not in PROPELLANTS or way.get("source") not in sources or not way.get("said"):
+                out.append(f"{w}: a way needs start, propellants, said and a known source")
+            for g in way.get("legs", []):
+                if g.get("do") not in LEGS or not g.get("by") or any(i >= n for i in (*g["by"], *g.get("drop", []), *g.get("before", []))):
+                    out.append(f"{w}: the leg {g.get('do')} of the way needs a known kind and parts that push")
+            if way.get("mass_kg") and not any(abs((m.get("value") if isinstance(m.get("value"), (int, float)) else 0) / way["mass_kg"] - 1) < 0.001 for m in (*e.get("more", []), *e.get("figures", {}).values())):
+                out.append(f"{w}: mass_kg of the way stands nowhere among the figures")
+        if day := e.get("day"):
+            if day.get("world") not in ("orbit", "moon", "mars") or day.get("co2") not in ("lioh", "metox", "swing") or day.get("cooler") not in ("sublimator", "membrane", "pumped", "radiator") or not day.get("work_w") or day.get("source") not in sources or not day.get("said"):
+                out.append(f"{w}: a day needs world, co2, cooler, work_w, said and a known source")
         if k == "place":
             if e.get("type") not in PLACES or e.get("body") not in BODIES:
                 out.append(f"{w}: type or body")
@@ -200,6 +213,7 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
         for f, e in entries:
             w = f"{f.name} {e['id']}"
             wanted = list(e.get("links", [])) + ([e["owner"]] if e.get("owner") else []) + [s["engine"] for s in e.get("stages", []) if s.get("engine")]
+            wanted += [x for x in ((e.get("way") or {}).get("rocket"), (e.get("way") or {}).get("site"), ((e.get("way") or {}).get("like") or {}).get("entry"), (e.get("day") or {}).get("place")) if x]
             wanted += [r for p in e.get("pads", []) for r in p.get("rockets", [])] + [u for s in e.get("steps", []) for u in s.get("uses", [])]
             out += [f"{w}: points to “{x}”, which is not in the register" for x in dict.fromkeys(wanted) if x not in ids]
     return out, counts

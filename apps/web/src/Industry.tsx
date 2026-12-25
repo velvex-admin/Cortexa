@@ -5,7 +5,7 @@ import { ChevronRight, Globe2, Puzzle, Rocket, Scale, X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { leaveFlight, showEntry, visitPlace, world } from "./actions";
 import { type EntryBrief, type EntryFull, type EntryLink, type Figure, get, query } from "./api";
-import { useOpenRockets } from "./Completing";
+import { useOpenThings } from "./Completing";
 import { useShelf } from "./Fly";
 import { dates } from "./format";
 import { game, useGame } from "./store";
@@ -59,7 +59,7 @@ export function Industry() {
         </div>
       ) : null}
       {!narrowed ? (
-        <div className="list">{groups.map((g) => <button type="button" className="link" key={g.k} onClick={() => change({ kind: g.k })}>{g.name}<small>{g.n}</small><ChevronRight size={14} /></button>)}<button type="button" className="link" onClick={() => game().set({ completing: "" })}><Puzzle size={15} />Rockets with open parts<ChevronRight size={14} /></button></div>
+        <div className="list">{groups.map((g) => <button type="button" className="link" key={g.k} onClick={() => change({ kind: g.k })}>{g.name}<small>{g.n}</small><ChevronRight size={14} /></button>)}<button type="button" className="link" onClick={() => game().set({ completing: "" })}><Puzzle size={15} />Things with open parts<ChevronRight size={14} /></button></div>
       ) : (
         <>
           <button type="button" className="back" onClick={() => change({ text: "", kind: "", region: "", status: "", near: false })}>← All kinds</button>
@@ -91,10 +91,10 @@ export function Entry({ id, tab, tabs }: { id: string; tab: "details" | "sources
   const chosen = useGame((s) => s.compareEntries);
   const { data: shelf } = useShelf();
   const { data: stations } = useStations();
-  const { data: openOnes } = useOpenRockets();
+  const { data: openOnes } = useOpenThings();
   const rocket = shelf?.rockets.find((r) => r.id === id);
   const craft = shelf?.craft.find((c) => c.id === id);
-  const gaps = openOnes?.rockets.find((r) => r.id === id);
+  const gaps = openOnes?.groups.flatMap((g) => g.rows).find((r) => r.id === id);
   const aloft = stations?.find((s) => s.entry === id);
   if (error) return <p className="note bad">{error.message}</p>;
   if (!e) return <span className="spin" />;
@@ -122,7 +122,7 @@ export function Entry({ id, tab, tabs }: { id: string; tab: "details" | "sources
             {gaps ? <Button kind={rocket?.problem ? "main" : "plain"} onClick={() => game().set({ completing: id })}><Puzzle size={15} />{gaps.open ? "Complete it" : "Its estimates"}</Button> : null}
             {HARDWARE.includes(e.kind) ? <Button onClick={() => game().set({ compareEntries: inside ? chosen.filter((x) => x !== id) : [...chosen, id].slice(-6) })}><Scale size={15} />{inside ? "Out of the comparison" : "Compare"}</Button> : null}
           </div>
-          {gaps?.open ? <p className="muted">{gaps.open} figures that a flight needs are not published. You can fill these places yourself, with recommendations, and test the whole against what is known.{gaps.latest ? ` You have saved version ${gaps.latest.number}.` : ""}</p> : rocket?.problem ? <p className="muted">It cannot be flown in Cortexa. {rocket.problem}</p> : null}
+          {gaps?.open ? <p className="muted">{gaps.open} {gaps.open === 1 ? "figure" : "figures"} that a {e.kind === "suit" ? "test" : "flight"} needs {gaps.open === 1 ? "is" : "are"} not published. You can fill these places yourself, with recommendations, and test the whole against what is known.{gaps.latest ? ` You have saved version ${gaps.latest.number}.` : ""}</p> : rocket?.problem ? <p className="muted">It cannot be flown in Cortexa. {rocket.problem}</p> : null}
           {e.date ? <p className="muted">{[e.mission, dates(e.date), e.outcome].filter(Boolean).join(" · ")}</p> : null}
           {e.steps?.length ? <Ladder e={e} /> : null}
           <Figures title="Figures" list={e.figures} />

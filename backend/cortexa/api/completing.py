@@ -1,4 +1,4 @@
-"""Rockets with open parts (D-92)."""
+"""Rockets, landers, ships and suits with open parts (D-92, D-93)."""
 
 from __future__ import annotations
 
@@ -8,6 +8,9 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field, StringConstraints
 
 from cortexa.api.services import Services
+from cortexa.gaps import crafts, ledger
+from cortexa.industry.register import register
+from cortexa.proving import ledger as proving
 
 router = APIRouter(prefix="/completing")
 Short = Annotated[str, StringConstraints(max_length=80)]
@@ -35,6 +38,20 @@ class Version(BaseModel):
 @router.get("")
 def overview(r: Request, project_id: str) -> dict[str, Any]:
     return S(r).completing.overview(project_id)
+
+
+@router.get("/craft")
+def craft(r: Request, project_id: str) -> list[dict[str, Any]]:
+    """The newest version of every lander and ship that the owner has completed, as parts of a flight."""
+    with S(r).db.begin() as tx:
+        out = []
+        for c in tx.rows("completion", project_id=project_id):
+            v = ledger.newest(tx, project_id, c["entry"])
+            e = register().get(c["entry"])
+            if v and e["kind"] in ("lander", "ship"):
+                rows = crafts.flown(crafts.read(e["id"]), v["choices"]["values"], v["number"])
+                out.append({"id": e["id"], "name": e["name"], "kind": e["kind"], "number": v["number"], "version_id": v["id"], "parts": [p | {"completion": v["id"], "missing": [], "notes": []} for p in rows]})
+        return out
 
 
 @router.get("/{entry}")
@@ -66,3 +83,21 @@ def commit(r: Request, entry: str, b: Version) -> dict[str, Any]:
 @router.post("/versions/{id}/test")
 def test(r: Request, id: str) -> dict[str, str]:
     return {"job": S(r).completing.test(id)}
+
+
+@router.post("/versions/{id}/invention")
+def invention(r: Request, id: str) -> dict[str, Any]:
+    """A completed suit becomes an invention of the proving ground, where it can be changed, tested and reviewed. Every figure says whose it is."""
+    s = S(r)
+    made = s.completing.as_invention(id)
+    name = made["name"][:70]
+    with s.db.begin() as tx:
+        row = proving.create(tx, made["project_id"], "suit", f"{name}, v{made['number']}", f"Begins from {made['name']} by you, version {made['number']}. What is not published was entered by you.")
+        row = proving.change(tx, row["id"], values=made["values"], source=f"{made['name']} by you, version {made['number']}")
+        origins = dict(row["draft"]["origins"])
+        for f, basis in made["published"].items():
+            origins[f] = {"basis": basis, "source": register().get(made["entry"])["name"], "entry": made["entry"]}
+        for f in made["entered"]:
+            origins[f] = {"basis": "entered", "source": f"Entered by you, version {made['number']}"}
+        tx.update("invention", row["id"], draft={**row["draft"], "origins": origins})
+        return {"id": row["id"]}

@@ -104,6 +104,7 @@ export interface StationRow { id: string; entry: string; name: string; body: str
 
 // -- putting a flight together
 export interface CraftPart {
+  completion?: string; // the version of the owner's from which its figures are
   name: string; shell?: string; look?: string; stays?: boolean; least?: number; register?: string; version?: string; model?: string; notes?: string[]; missing?: string[]; basis?: string; tower_kg?: number;
   dry_kg?: number | null; propellant_kg?: number | null; thrust_n?: number | null; isp_s?: number | null; diameter_m?: number | null;
 }
@@ -117,7 +118,7 @@ export interface PlanSpec {
 export interface Shelf {
   rockets: (EntryBrief & { problem: string; basis: string | null; height_m: number | null; diameter_m: number | null; payload_leo_kg: number | null; stages: { name: string; role: string; engines: number }[]; pads: string[] })[];
   pads: { place: string; pad: string; name: string; at: string; lat: number; lon: number; rockets: string[]; status?: string; note?: string }[];
-  craft: (EntryBrief & { crew: number | null; parts: CraftPart[] })[];
+  craft: (EntryBrief & { crew: number | null; parts: CraftPart[]; profile: string | null; rocket: string | null })[];
   places: { id: string; name: string; type: string; body: string; lat: number; lon: number; status: string | null }[];
   stations: { id: string; name: string; orbit: OrbitFigures }[];
   profiles: { id: string; name: string; about: string; world: string; needs: string[]; ships: string[]; rocket?: string }[];

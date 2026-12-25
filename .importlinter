@@ -14,6 +14,7 @@ layers =
     cortexa.search
     cortexa.evidence
     cortexa.operating
+    cortexa.completing
     cortexa.missions | cortexa.simulation | cortexa.geometry | cortexa.proving
     cortexa.gaps
     cortexa.flight

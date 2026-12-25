@@ -45,6 +45,7 @@ def step(r: Request, programme: str, step: str, project_id: str) -> dict[str, An
 class Leg(BaseModel):
     project_id: str
     leg: str = Field(max_length=40)
+    completed: bool = False  # with rockets and craft as the owner has completed them
 
 
 @router.post("/{programme}/{step}/prepare")
@@ -52,7 +53,7 @@ def prepare(r: Request, programme: str, step: str, b: Leg) -> dict[str, Any]:
     """A flight plan for one leg, ready to be calculated or changed."""
     fleet = S(r).fleet.listing(b.project_id)
     with S(r).db.begin() as tx:
-        return ledger.prepare(tx, b.project_id, ledger.find(programme, step), b.leg, fleet)
+        return ledger.prepare(tx, b.project_id, ledger.find(programme, step), b.leg, fleet, b.completed)
 
 
 class Review(BaseModel):

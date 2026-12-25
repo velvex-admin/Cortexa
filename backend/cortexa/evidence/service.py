@@ -12,7 +12,7 @@ from cortexa.core.errors import CortexaError, NotFound
 from cortexa.evidence import book, content, ranges, repeat
 from cortexa.evidence.dossier import plain
 from cortexa.experiments import records
-from cortexa.gaps import trial
+from cortexa.gaps import craft_trial, trial
 from cortexa.operating.service import Operations
 from cortexa.proving import ledger, sealed, trials
 from cortexa.proving.judges import judge, trusted, usable
@@ -36,12 +36,12 @@ class Evidence:
         return projects.get_setting(tx, "verification", {})
 
     def cases(self, tx: Tx) -> list[dict[str, Any]]:
-        return book.comparisons(self._verification(tx), self.operations.cases(), self.searching(), trial.cases())
+        return book.comparisons(self._verification(tx), self.operations.cases(), self.searching(), [*trial.cases(), *craft_trial.cases()])
 
     def book(self) -> dict[str, Any]:
         with self.db.begin() as tx:
             v = self._verification(tx)
-        return book.whole(v, self.operations.cases(), self.searching(), trial.cases())
+        return book.whole(v, self.operations.cases(), self.searching(), [*trial.cases(), *craft_trial.cases()])
 
     def trust(self, version_id: str) -> list[dict[str, Any]]:
         with self.db.begin() as tx:

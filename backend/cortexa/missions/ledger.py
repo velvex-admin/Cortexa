@@ -14,6 +14,8 @@ from typing import Any
 
 from cortexa.core.errors import CortexaError, NotFound
 from cortexa.core.ids import new_id, now_iso
+from cortexa.gaps import crafts as opened
+from cortexa.gaps import ledger as completions
 from cortexa.industry import craft as crafts
 from cortexa.industry.register import register
 from cortexa.missions import proof
@@ -180,7 +182,7 @@ def step(tx: Tx, project_id: str, programme_id: str, step_id: str) -> dict[str, 
         "also": [{"programme": k.split("/")[0], "id": k.split("/")[1], "of": register().get(k.split("/")[0])["name"]} for k in s.names if k.split("/")[0] != programme_id],
         "needs": [link(k) for k in s.needs], "needs_any": [[link(k) for k in g] for g in s.any], "made_of": [link(k) for k in s.made_of], "why": s.task.why,
         "blocked": st.words(st.missing(s)) if st.state(s.key) == "waits" and not s.made_of else "", "trusts": [link(k) for k in st.trusts(s.key)] if not s.done else [],
-        "legs": [{"id": g.id, "name": g.name, "asks": [n.text() for n in g.proves], "assumed": list(g.assumed), "ready": g.plan is not None, "crew": g.crew, "flights": flights(tx, project_id, s, g)} for g in s.task.legs],
+        "legs": [{"id": g.id, "name": g.name, "asks": [n.text() for n in g.proves], "assumed": list(g.assumed), "ready": g.plan is not None, "crew": g.crew, "completed": [{"entry": id, "name": register().get(id)["name"], "number": v["number"]} for id, v in completed_for(tx, project_id, g).items()], "flights": flights(tx, project_id, s, g)} for g in s.task.legs],
         "decision": {k: row[k] for k in ("id", "how", "flights", "result", "note", "created_at")} if row else None,
         "past": [{k: r[k] for k in ("id", "how", "created_at", "withdrawn_at", "withdrawn_note")} for r in tx.rows("programme_step", order="created_at", desc=True, project_id=project_id, step=s.key) if r["withdrawn_at"]],
         "rules": rules(s),
@@ -229,8 +231,17 @@ def flights(tx: Tx, project_id: str, s: Step, leg: Leg) -> list[dict[str, Any]]:
 
 # -- preparing a flight -------------------------------------------------------------------------------------------------------------------
 
-def prepare(tx: Tx, project_id: str, s: Step, leg_id: str, fleet: list[dict[str, Any]]) -> dict[str, Any]:
-    """The proposal for one flight of a step, written out: figures of the register, assumed ones named, and the craft that earlier flights left."""
+def completed_for(tx: Tx, project_id: str, leg: Leg) -> dict[str, dict[str, Any]]:
+    """The newest versions of what the owner has completed and what this flight uses."""
+    p = leg.plan or {}
+    rocket = p.get("rocket") or {}
+    named = {c["of"] for c in p.get("craft") or [] if "of" in c and not c.get("apart")} | ({rocket["register"]} if rocket.get("register") and not (rocket.get("without") or rocket.get("ship")) else set())
+    return {id: v for id in sorted(named) if (v := completions.newest(tx, project_id, id))}
+
+
+def prepare(tx: Tx, project_id: str, s: Step, leg_id: str, fleet: list[dict[str, Any]], completed: bool = False) -> dict[str, Any]:
+    """The proposal for one flight of a step, written out: figures of the register, assumed ones named, and the craft that earlier flights left.
+    `completed`: craft and rocket that the owner has completed take the place of the assumed figures."""
     Standing(tx, project_id).must_be_open(s)
     leg = next((g for g in s.task.legs if g.id == leg_id), None)
     if leg is None:
@@ -248,26 +259,35 @@ def prepare(tx: Tx, project_id: str, s: Step, leg_id: str, fleet: list[dict[str,
         return str(c["id"])
 
     p = copy.deepcopy(leg.plan)
+    mine = completed_for(tx, project_id, leg)
+    if completed and (id := (p.get("rocket") or {}).get("register")) in mine:
+        p["rocket"] = {**p["rocket"], "completion": mine[id]["id"]}
     p["waiting"] = [{"station": w.split(":", 1)[1]} if w.startswith("station:") else {"craft": craft_with(w), "name": w} for w in p.get("waiting") or []]
     if p.get("resume"):
         p["resume"] = craft_with(p["resume"])
         p.pop("craft", None)
     elif p.get("craft"):
-        p["craft"] = [q for c in p["craft"] for q in built(c)]
+        p["craft"] = [q for c in p["craft"] for q in built(c, mine.get(c.get("of", "")) if completed and not c.get("apart") else None)]
         names = [q["name"] for q in p["craft"]]
         for x in p["steps"]:
             if x.get("parts") == ["*"]:
                 x["parts"] = names
     if leg.crew:
         p["crew"] = leg.crew
-    p["assumed"] = list(leg.assumed)
-    return {"plan": p, "mission_id": mission_id(s, leg), "assumed": list(leg.assumed)}
+    said = list(leg.assumed)
+    if completed and mine:
+        said = [*(f"{register().get(id)['name']} flies as you completed it, version {v['number']}, in place of the figures assumed below." for id, v in mine.items()), *said]
+    p["assumed"] = said
+    return {"plan": p, "mission_id": mission_id(s, leg), "assumed": said, "completed": [{"entry": id, "name": register().get(id)["name"], "number": v["number"]} for id, v in mine.items()]}
 
 
-def built(spec: dict[str, Any]) -> list[dict[str, Any]]:
-    """The parts of a craft: from the register, with the assumed figures of the task put in."""
+def built(spec: dict[str, Any], mine: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """The parts of a craft: from the register, with the assumed figures of the task put in, or those of the owner's completed version."""
     if "of" not in spec:
         return [dict(spec)]
+    if mine:
+        rows = opened.flown(opened.read(spec["of"]), mine["choices"]["values"], mine["number"], load=spec["load"])
+        return [p | {k: v for k, v in spec["change"].get(i, {}).items() if k == "name"} | ({"completion": mine["id"]} if p.get("completed") else {}) for i, p in enumerate(rows)]
     out = []
     for i, p in enumerate(crafts.parts(register().get(spec["of"]))):
         change = spec["change"].get(i, {})

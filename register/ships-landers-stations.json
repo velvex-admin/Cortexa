@@ -1267,7 +1267,15 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "nto/mmh",
+    "rocket": "sls-block-1",
+    "legs": [],
+    "source": "wiki-orion",
+    "said": "Its published change of speed is the measure. The stretched orbit of the real plan at the Moon is not calculated here."
+   }
   },
   {
    "id": "crew-dragon",
@@ -1477,7 +1485,28 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "station",
+    "propellants": "nto/mmh",
+    "rocket": "falcon-9",
+    "legs": [
+     {
+      "do": "visit",
+      "by": [
+       1
+      ]
+     },
+     {
+      "do": "down",
+      "by": [
+       1
+      ]
+     }
+    ],
+    "source": "wiki-dragon-2",
+    "said": "From the orbit of the rocket up to the station, and out of orbit again."
+   }
   },
   {
    "id": "cargo-dragon",
@@ -1591,7 +1620,33 @@
      "basis": "published",
      "source": "wiki-crs-35"
     }
-   ]
+   ],
+   "way": {
+    "start": "station",
+    "propellants": "nto/mmh",
+    "rocket": "falcon-9",
+    "load_kg": 3307,
+    "like": {
+     "entry": "crew-dragon",
+     "part": 1
+    },
+    "legs": [
+     {
+      "do": "visit",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "down",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-dragon-2",
+    "said": "From the orbit of the rocket up to the station, and out of orbit again, with up to 3,307 kg."
+   }
   },
   {
    "id": "starliner",
@@ -1754,7 +1809,28 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "station",
+    "propellants": "nto/mmh",
+    "rocket": "atlas-v-n22",
+    "legs": [
+     {
+      "do": "visit",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "down",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-starliner",
+    "said": "Its service module brings it up to the station and later out of orbit."
+   }
   },
   {
    "id": "cygnus-xl",
@@ -1870,7 +1946,29 @@
      "basis": "published",
      "source": "wiki-cygnus"
     }
-   ]
+   ],
+   "way": {
+    "start": "station",
+    "propellants": "nto/mmh",
+    "rocket": "falcon-9",
+    "load_kg": 5000,
+    "legs": [
+     {
+      "do": "visit",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "down",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-cygnus",
+    "said": "Up to the station with 5,000 kg, and out of orbit at the end."
+   }
   },
   {
    "id": "soyuz-ms",
@@ -2092,7 +2190,28 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "station",
+    "propellants": "nto/udmh",
+    "rocket": "soyuz-2-1a",
+    "legs": [
+     {
+      "do": "visit",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "down",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-soyuz-ms",
+    "said": "Up to the station, and out of orbit again."
+   }
   },
   {
    "id": "progress-ms",
@@ -2240,7 +2359,29 @@
      "basis": "published",
      "source": "wiki-progress-ms"
     }
-   ]
+   ],
+   "way": {
+    "start": "station",
+    "propellants": "nto/udmh",
+    "rocket": "soyuz-2-1a",
+    "load_kg": 2600,
+    "legs": [
+     {
+      "do": "visit",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "down",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-progress-ms",
+    "said": "Up to the station with 2,600 kg, and out of orbit at the end."
+   }
   },
   {
    "id": "shenzhou",
@@ -2477,7 +2618,28 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "station",
+    "propellants": "nto/mmh",
+    "rocket": "long-march-2f",
+    "legs": [
+     {
+      "do": "visit",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "down",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-shenzhou",
+    "said": "Up to the station, and out of orbit again."
+   }
   },
   {
    "id": "tianzhou",
@@ -2565,7 +2727,29 @@
      "basis": "published",
      "source": "wiki-tianzhou"
     }
-   ]
+   ],
+   "way": {
+    "start": "station",
+    "propellants": "nto/mmh",
+    "rocket": "long-march-7",
+    "load_kg": 7400,
+    "legs": [
+     {
+      "do": "visit",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "down",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-tianzhou",
+    "said": "Up to the station with 7,400 kg, and out of orbit at the end."
+   }
   },
   {
    "id": "mengzhou",
@@ -2724,7 +2908,28 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "nto/mmh",
+    "rocket": "long-march-10",
+    "legs": [
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "home",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "cis-mengzhou-lanyue",
+    "said": "Its service module brakes into orbit around the Moon and later pushes the crew towards the Earth."
+   }
   },
   {
    "id": "gaganyaan",
@@ -2890,7 +3095,28 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "station",
+    "propellants": "nto/mmh",
+    "rocket": "lvm3",
+    "legs": [
+     {
+      "do": "visit",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "down",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-gaganyaan",
+    "said": "Its engines round off the orbit at about 400 km and later take it out of orbit."
+   }
   },
   {
    "id": "htv-x",
@@ -3008,7 +3234,28 @@
      "basis": "published",
      "source": "jaxa-htv-x1-kit"
     }
-   ]
+   ],
+   "way": {
+    "start": "station",
+    "propellants": "nto/mmh",
+    "load_kg": 5820,
+    "legs": [
+     {
+      "do": "visit",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "down",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-htv-x",
+    "said": "Up to the station with 5,820 kg, and out of orbit at the end. It has no main engine: a ring of small ones does everything."
+   }
   },
   {
    "id": "apollo-csm",
@@ -3221,7 +3468,29 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "nto/mmh",
+    "rocket": "saturn-v",
+    "legs": [
+     {
+      "do": "stop",
+      "by": [
+       0
+      ],
+      "with_kg": 15100
+     },
+     {
+      "do": "home",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "nasa-a11-report",
+    "said": "It braked itself and the lunar module into orbit around the Moon, and later brought the crew home."
+   }
   },
   {
    "id": "dream-chaser",
@@ -3275,7 +3544,29 @@
      "basis": "published",
      "source": "wiki-dream-chaser"
     }
-   ]
+   ],
+   "way": {
+    "start": "station",
+    "propellants": "other",
+    "rocket": "vulcan-vc6",
+    "load_kg": 5500,
+    "legs": [
+     {
+      "do": "visit",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "down",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-dream-chaser",
+    "said": "Up to a station with 5,500 kg, and out of orbit again."
+   }
   },
   {
    "id": "nyx",
@@ -3372,7 +3663,28 @@
    },
    "links": [
     "tiangong"
-   ]
+   ],
+   "way": {
+    "start": "station",
+    "propellants": "nto/mmh",
+    "legs": [
+     {
+      "do": "visit",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "down",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "load_kg": 1800,
+    "source": "wiki-qingzhou",
+    "said": "Up to the station with 1,800 kg, and out of orbit at the end."
+   }
   },
   {
    "id": "haolong",
@@ -3543,7 +3855,44 @@
      "basis": "published",
      "source": "nasa-oig-hls-2026"
     }
-   ]
+   ],
+   "way": {
+    "start": "earth",
+    "propellants": "lox/ch4",
+    "legs": [
+     {
+      "do": "leave",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "rise",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "like": {
+     "entry": "starship-v3",
+     "part": 1
+    },
+    "source": "wiki-starship-hls",
+    "said": "It is filled in Earth orbit, flies to the Moon, lands with the crew and brings them back into orbit. NASA's slides call the lander the second stage of its rocket. The published payload is that of a cargo version, which stays on the ground.",
+    "site": "de-gerlache-rim-2"
+   }
   },
   {
    "id": "blue-moon-mk1",
@@ -3649,7 +3998,37 @@
      "source": "wiki-be-7",
      "note": "2,000 lbf, a fifth of full thrust."
     }
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "lox/lh2",
+    "load_kg": 3000,
+    "rocket": "new-glenn",
+    "legs": [
+     {
+      "do": "leave",
+      "by": [
+       0
+      ],
+      "maybe": true
+     },
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-blue-moon",
+    "said": "A single launch on New Glenn, then a landing with up to 3,000 kg. The published 7,000 kg that New Glenn throws towards the Moon are a third of this lander's mass, so the lander itself must give part of that push. How much is not published.",
+    "site": "change-7-target"
+   }
   },
   {
    "id": "blue-moon-mk2",
@@ -3759,7 +4138,28 @@
      "basis": "published",
      "source": "nasa-oig-hls-2026"
     }
-   ]
+   ],
+   "way": {
+    "start": "moon",
+    "propellants": "lox/lh2",
+    "legs": [
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "rise",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-be-7",
+    "said": "A transfer craft takes the lander to a low orbit of the Moon. From there it lands and comes back.",
+    "site": "de-gerlache-rim-2"
+   }
   },
   {
    "id": "lanyue",
@@ -3949,7 +4349,37 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "nto/mmh",
+    "rocket": "long-march-10",
+    "legs": [
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "land",
+      "by": [
+       0,
+       1
+      ]
+     },
+     {
+      "do": "rise",
+      "by": [
+       1
+      ]
+     }
+    ],
+    "delta_v_ms": 5100,
+    "source": "cis-mengzhou-lanyue",
+    "said": "The propulsion module brakes into orbit around the Moon and does most of the landing until it is empty; then the four engines of the lunar module finish the landing and later bring the crew back into orbit.",
+    "site": "rimae-bode"
+   }
   },
   {
    "id": "nova-c",
@@ -4059,7 +4489,29 @@
      "basis": "published",
      "source": "wiki-im-1"
     }
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "lox/ch4",
+    "rocket": "falcon-9",
+    "legs": [
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-im-1",
+    "said": "The rocket throws it towards the Moon. It braked into orbit with 800 m/s in a burn of 408 seconds, and then landed.",
+    "site": "im-2-site"
+   }
   },
   {
    "id": "blue-ghost",
@@ -4214,7 +4666,36 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "nto/mmh",
+    "rocket": "falcon-9",
+    "legs": [
+     {
+      "do": "leave",
+      "by": [
+       0
+      ],
+      "maybe": true
+     },
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-blue-ghost-1",
+    "said": "It circled the Earth for 25 days, then left for the Moon on its own engine, braked into orbit and landed. How high its orbit around the Earth was, and so how much of the push it gave, is not in the register.",
+    "site": "blue-ghost-m1-site"
+   }
   },
   {
    "id": "griffin",
@@ -4327,7 +4808,37 @@
      "basis": "published",
      "source": "astrobotic-griffin"
     }
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "nto/mmh",
+    "rocket": "falcon-heavy",
+    "load_kg": 625,
+    "legs": [
+     {
+      "do": "leave",
+      "by": [
+       0
+      ],
+      "maybe": true
+     },
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "astrobotic-griffin",
+    "said": "Its maker states that its seven engines do every large manoeuvre: the push towards the Moon, corrections, braking into orbit and the landing. How much of the first push the rocket gives is not published.",
+    "site": "mons-mouton-plateau"
+   }
   },
   {
    "id": "argonaut",
@@ -4425,7 +4936,30 @@
      "basis": "published",
      "source": "wiki-argonaut"
     }
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "nto/mmh",
+    "rocket": "ariane-64",
+    "load_kg": 1500,
+    "legs": [
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-argonaut",
+    "said": "Ariane 6 throws it towards the Moon; it brakes into orbit and lands with up to 1,500 kg.",
+    "site": "mons-mouton-region"
+   }
   },
   {
    "id": "apollo-lm",
@@ -4800,7 +5334,31 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "moon",
+    "propellants": "nto/mmh",
+    "legs": [
+     {
+      "do": "land",
+      "by": [
+       0
+      ],
+      "drop": [
+       0
+      ]
+     },
+     {
+      "do": "rise",
+      "by": [
+       1
+      ]
+     }
+    ],
+    "source": "nasa-a11-report",
+    "said": "From a low orbit of the Moon to the ground on the descent stage, and back to the ship on the ascent stage.",
+    "site": "apollo-11-site"
+   }
   },
   {
    "id": "change-6",
@@ -4967,7 +5525,31 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "moon",
+    "propellants": "nto/mmh",
+    "legs": [
+     {
+      "do": "land",
+      "by": [
+       0
+      ],
+      "drop": [
+       0
+      ]
+     },
+     {
+      "do": "rise",
+      "by": [
+       1
+      ]
+     }
+    ],
+    "source": "eoportal-change-5",
+    "said": "A service craft brakes into orbit. The lander goes down, and the ascender rises from it with the samples.",
+    "site": "change-6-site"
+   }
   },
   {
    "id": "change-7",
@@ -5041,7 +5623,26 @@
      "basis": "published",
      "source": "nsr-change-7"
     }
-   ]
+   ],
+   "way": {
+    "start": "moon",
+    "propellants": "nto/mmh",
+    "legs": [
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "like": {
+     "entry": "change-6",
+     "part": 0
+    },
+    "source": "wiki-change-7",
+    "said": "An orbiter carries the lander into orbit around the Moon, as with Chang’e-6. Of the lander itself no mass is published.",
+    "site": "change-7-target"
+   }
   },
   {
    "id": "chandrayaan-3",
@@ -5158,7 +5759,22 @@
      "basis": "published",
      "source": "wiki-chandrayaan-3"
     }
-   ]
+   ],
+   "way": {
+    "start": "moon",
+    "propellants": "nto/mmh",
+    "legs": [
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-chandrayaan-3",
+    "said": "A propulsion module carried the lander to an orbit 100 km above the Moon. From there it landed alone.",
+    "site": "chandrayaan-3-site"
+   }
   },
   {
    "id": "slim",
@@ -5254,7 +5870,35 @@
      "basis": "published",
      "source": "jaxa-slim-kit"
     }
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "nto/mmh",
+    "legs": [
+     {
+      "do": "leave",
+      "by": [
+       0
+      ],
+      "maybe": true
+     },
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "jaxa-slim-kit",
+    "said": "Its own engines took it from the orbit in which the rocket left it to the Moon, into orbit and down. How much speed it needed for the first part is not in the register.",
+    "site": "slim-site"
+   }
   },
   {
    "id": "viking",
@@ -5483,7 +6127,25 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "mars",
+    "propellants": "monopropellant",
+    "mass_kg": 992,
+    "legs": [
+     {
+      "do": "mars",
+      "by": [
+       0
+      ],
+      "fast_ms": 60,
+      "high_m": 1500
+     }
+    ],
+    "source": "wiki-viking-1",
+    "said": "Heat shield and parachute; at 60 m/s and 1.5 km above the ground its own engines take over.",
+    "site": "viking-1-site"
+   }
   },
   {
    "id": "phoenix",
@@ -5730,7 +6392,28 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "mars",
+    "propellants": "monopropellant",
+    "mass_kg": 600,
+    "legs": [
+     {
+      "do": "mars",
+      "by": [
+       1
+      ],
+      "before": [
+       0
+      ],
+      "fast_ms": 56,
+      "high_m": 1000
+     }
+    ],
+    "source": "nasa-phoenix-kit",
+    "said": "Heat shield and parachute; at 56 m/s and about 1 km above the ground its own engines take over.",
+    "site": "phoenix-site"
+   }
   },
   {
    "id": "insight",
@@ -5931,7 +6614,28 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "mars",
+    "propellants": "monopropellant",
+    "mass_kg": 608,
+    "legs": [
+     {
+      "do": "mars",
+      "by": [
+       1
+      ],
+      "before": [
+       0
+      ],
+      "fast_ms": 60,
+      "high_m": 1100
+     }
+    ],
+    "source": "nasa-insight-kit",
+    "said": "Heat shield and parachute; at 60 m/s and 1,100 m above the ground its own engines take over.",
+    "site": "insight-site"
+   }
   },
   {
    "id": "msl-skycrane",
@@ -6271,7 +6975,28 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "mars",
+    "propellants": "monopropellant",
+    "mass_kg": 3152.5,
+    "legs": [
+     {
+      "do": "mars",
+      "by": [
+       1
+      ],
+      "before": [
+       0
+      ],
+      "fast_ms": 85,
+      "high_m": 2100
+     }
+    ],
+    "source": "nasa-mars-2020-kit",
+    "said": "Heat shield and parachute; at 85 m/s and 2,100 m above the ground eight engines take over and lower the rover on ropes. The speed and height are those of Perseverance.",
+    "site": "perseverance-site"
+   }
   },
   {
    "id": "tianwen-1-lander",
@@ -6504,7 +7229,25 @@
       }
      }
     }
-   ]
+   ],
+   "way": {
+    "start": "mars",
+    "propellants": "nto/mmh",
+    "mass_kg": 1285,
+    "legs": [
+     {
+      "do": "mars",
+      "by": [
+       0
+      ],
+      "fast_ms": 61,
+      "high_m": 1300
+     }
+    ],
+    "source": "rao-tianwen-2022",
+    "said": "Heat shield and parachute; at 61 m/s and about 1.3 km above the ground its own engine takes over, and it hovers at 100 m.",
+    "site": "zhurong-site"
+   }
   },
   {
    "id": "rosalind-franklin-lander",
@@ -6627,6 +7370,55 @@
      "source": "esa-exomars-parachutes",
      "note": "About six minutes."
     }
+   ],
+   "way": {
+    "start": "mars",
+    "propellants": "monopropellant",
+    "rocket": "falcon-heavy",
+    "load_kg": 310,
+    "legs": [
+     {
+      "do": "mars",
+      "by": [
+       0
+      ],
+      "fast_ms": 45,
+      "high_m": 1000
+     }
+    ],
+    "source": "wiki-rosalind-franklin",
+    "said": "Heat shield and two parachutes; at 45 m/s its own engines take over. The height at which this happens is not in the register; one kilometre is taken. Nor is the propellant; one liquid is taken, as in the American landers of this size.",
+    "site": "oxia-planum"
+   },
+   "parts": [
+    {
+     "name": "Descent module with rover",
+     "look": "cone",
+     "shell": "cone",
+     "figures": {
+      "dry_mass_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "propellant_kg": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "thrust_n": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "isp_s": {
+       "value": null,
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 3.8,
+       "basis": "published",
+       "source": "esa-exomars-parachutes"
+      }
+     }
+    }
    ]
   },
   {
@@ -6691,7 +7483,36 @@
    "links": [
     "griffin",
     "clps"
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "nto/mmh",
+    "rocket": "vulcan-vc6",
+    "load_kg": 90,
+    "legs": [
+     {
+      "do": "leave",
+      "by": [
+       0
+      ],
+      "maybe": true
+     },
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-peregrine-1",
+    "said": "Built for the last push towards the Moon, corrections, braking into orbit and the landing on the same engines."
+   }
   },
   {
    "id": "hakuto-r",
@@ -6742,7 +7563,28 @@
    "links": [
     "ultra",
     "falcon-9"
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "nto/mmh",
+    "rocket": "falcon-9",
+    "legs": [
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-hakuto-r-2",
+    "said": "The rocket throws it towards the Moon; it brakes into orbit and lands."
+   }
   },
   {
    "id": "ultra",
@@ -6795,7 +7637,29 @@
    "links": [
     "hakuto-r",
     "h3-22s"
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "nto/mmh",
+    "rocket": "h3-22s",
+    "load_kg": 200,
+    "legs": [
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "nse-ultra",
+    "said": "The rocket throws it towards the Moon; it brakes into orbit and lands with up to 200 kg."
+   }
   },
   {
    "id": "blue-moon-mk2-alpha",
@@ -6959,7 +7823,31 @@
      "basis": "published",
      "source": "wiki-lupex"
     }
-   ]
+   ],
+   "way": {
+    "start": "moon-way",
+    "propellants": "nto/mmh",
+    "rocket": "h3-24l",
+    "load_kg": 420,
+    "mass_kg": 6650,
+    "legs": [
+     {
+      "do": "stop",
+      "by": [
+       0
+      ]
+     },
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "wiki-lupex",
+    "said": "Published are the mass of the whole craft at launch and the load. That one craft both brakes into orbit and lands is an assumption: how it is divided is not published.",
+    "site": "nobile-rim-2"
+   }
   },
   {
    "id": "impulse-mars-lander",
@@ -7005,6 +7893,21 @@
      "source": "techcrunch-impulse-moon",
      "note": "The page gives up to 6 tons over two missions; shared equally and read as metric tonnes."
     }
+   },
+   "way": {
+    "start": "moon",
+    "propellants": "other",
+    "load_kg": 3000,
+    "legs": [
+     {
+      "do": "land",
+      "by": [
+       0
+      ]
+     }
+    ],
+    "source": "techcrunch-impulse-moon",
+    "said": "A kick stage takes the lander to a low orbit of the Moon within seven days; from there it lands with up to 3,000 kg. It burns the same two liquids as the small engines of the same maker, nitrous oxide and ethane."
    }
   },
   {

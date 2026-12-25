@@ -8,7 +8,7 @@ from cortexa.evidence import credibility
 from cortexa.proving.judges import JUDGES, trust
 
 AREAS: tuple[tuple[str, str], ...] = (("places", "The three worlds"), ("flight", "Flights"), ("suit", "Suits"), ("rover", "Rovers"), ("habitat", "Houses"), ("power", "Power"), ("plant", "Local material"),
-                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("search", "Searching for designs"), ("gaps", "Rockets with open parts"))
+                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("search", "Searching for designs"), ("gaps", "Things with open parts"))
 GAPS = (
     ("suit", "The stiffness of joints and gloves, comfort, wear and tear. No published measurement could be turned into a calculation."),
     ("suit", "A whole suit in the air of Mars. Nobody has worn one there."),
@@ -21,7 +21,7 @@ GAPS = (
     ("flight", "The landing of a large crewed craft on Mars. The heaviest that has landed weighed about one tonne."),
     ("flight", "The forces of wind and air on a rocket that stands or climbs at an angle, and the shaking of a launch."),
     ("search", "A design that a search has found and that somebody has then built. None is known to Cortexa."),
-    ("gaps", "A completed rocket whose true parts were published afterwards. None is known to Cortexa. For empty masses the published facts notice hardly any false figure."),
+    ("gaps", "A completed rocket, lander, ship or suit whose true parts were published afterwards. None is known to Cortexa. For the empty masses of rockets the published facts notice hardly any false figure."),
     ("places", "Soil below the first half metre on Mars and beyond the landing places of Apollo on the Moon."),
 )
 

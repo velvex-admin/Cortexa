@@ -8,8 +8,8 @@ from typing import Any
 from cortexa.flight.vehicle import NEEDED, known
 from cortexa.industry.register import FIGURES, Register, register, words
 
-NAMES = {"propellant_kg": "Propellant", "dry_mass_kg": "Empty mass", "thrust_vac_n": "Thrust in vacuum", "isp_vac_s": "Specific impulse in vacuum", "burn_s": "Burn time", "diameter_m": "Diameter"}
-UNITS = {"propellant_kg": "kg", "dry_mass_kg": "kg", "thrust_vac_n": "N", "isp_vac_s": "s", "burn_s": "s", "diameter_m": "m"}
+NAMES = {"propellant_kg": "Propellant", "dry_mass_kg": "Empty mass", "thrust_vac_n": "Thrust in vacuum", "isp_vac_s": "Specific impulse in vacuum", "burn_s": "Burn time", "diameter_m": "Diameter", "thrust_n": "Thrust in vacuum", "isp_s": "Specific impulse"}
+UNITS = {"propellant_kg": "kg", "dry_mass_kg": "kg", "thrust_vac_n": "N", "isp_vac_s": "s", "burn_s": "s", "diameter_m": "m", "thrust_n": "N", "isp_s": "s"}
 SPACE = {"other": "kerosene", "lox/rp1": "kerosene", "lox/ch4": "methane", "lox/lh2": "hydrogen", "nto/udmh": "storable", "nto/mmh": "storable"}  # the fuel whose tanks come nearest
 
 

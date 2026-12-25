@@ -96,3 +96,4 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-90](decisions/D-90.md) | The evidence book: ranges, comparisons, credibility, and results that others can repeat | requested |
 | [D-91](decisions/D-91.md) | An automatic search over designs, with the same tests and gates as the owner's own | requested |
 | [D-92](decisions/D-92.md) | Rockets with open parts: gaps with recommendations, judged by the published facts | yes |
+| [D-93](decisions/D-93.md) | Open parts for landers, ships and suits | yes |
