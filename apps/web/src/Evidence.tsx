@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BookOpenCheck, Check, CircleDashed, FileDown, FileSearch, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { attempt, runWork } from "./actions";
-import { type Job, get, post } from "./api";
+import { type Job, get, post, works } from "./api";
 import { num } from "./format";
 import { game, useGame } from "./store";
 import { Button, Empty, IconButton } from "./ui";
@@ -47,7 +47,7 @@ export function EvidencePanel() {
 /** Flights and places are compared once after an update, in the background. If that was cut off, it can be begun by hand. */
 function Comparing() {
   const { data: jobs = [] } = useQuery<Job[]>({ queryKey: ["jobs"], queryFn: () => get<Job[]>("/jobs") });
-  const runs = jobs.some((j) => j.kind === "reference" && ["queued", "running"].includes(j.state));
+  const runs = jobs.some((j) => j.kind === "reference" && works(j));
   return runs ? <p className="note"><span className="spin" /> Flights and places are being compared on this computer. This takes a minute.</p>
     : <><p className="note">Flights and places have not been compared on this computer with this version yet.</p><Button small onClick={() => void attempt(() => post("/verify"))}>Compare them now</Button></>;
 }

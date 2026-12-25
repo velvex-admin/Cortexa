@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, CircleHelp, FlaskConical, Puzzle, Rocket, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { attempt, refresh, runWork, showEntry } from "./actions";
-import { type EntryBrief, type Job, get, post, put } from "./api";
+import { type EntryBrief, type Job, get, post, put, works } from "./api";
 import { Chart } from "./charts";
 import { mass, moment, num } from "./format";
 import { Status } from "./Industry";
@@ -98,7 +98,7 @@ function Bench({ first, project }: { first: Form; project: string }) {
   const [busy, setBusy] = useState("");
   const turn = useRef(0);
   const { data: jobs = [] } = useQuery<Job[]>({ queryKey: ["jobs"], queryFn: () => get<Job[]>("/jobs"), refetchInterval: busy === "test" ? 1500 : false });
-  const job = jobs.find((j) => j.kind === "completion" && ["queued", "running"].includes(j.state));
+  const job = jobs.find((j) => j.kind === "completion" && works(j));
   const values = Object.fromEntries(f.slots.filter((s) => s.value !== null).map((s) => [s.id, s.value!]));
   const origins = Object.fromEntries(f.slots.filter((s) => s.from).map((s) => [s.id, s.from]));
   const open = f.slots.filter((s) => s.state === "open");

@@ -3,6 +3,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$PWD/.pixi/envs/dev/bin:$PATH" PYTHONPATH="$PWD/backend"
+tools/build_swift.sh || exit 1
 out="$(mktemp -d)"; names=(); pids=()
 run() { local n="$1"; shift; names+=("$n"); ( "$@" >"$out/$n" 2>&1 ) & pids+=($!); }
 py() { python -m pytest -q --no-header -p no:cacheprovider "$@"; }
@@ -16,6 +17,7 @@ run interface   web
 run registry    py tests/backend/test_registry.py tests/backend/test_storage.py tests/backend/test_twins.py tests/backend/test_remote.py
 run jobs        py tests/backend/test_jobs.py
 run flight      py tests/backend/test_flight.py
+run swift       py tests/backend/test_swift.py
 run flights     py tests/backend/test_flights.py
 run export      py tests/backend/test_export.py
 run reference   py tests/backend/test_flight_reference.py

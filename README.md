@@ -6,11 +6,11 @@ This is Version 2. It runs entirely on your computer: on the Chromebook it was b
 
 ## Installing
 
-1. In the Files app, drag `cortexa-2.8.0.tar.gz` from **Downloads** into **Linux files**.
+1. In the Files app, drag `cortexa-2.9.0.tar.gz` from **Downloads** into **Linux files**.
 2. Open the **Terminal** app, choose **Linux**, and paste this line:
 
    ```bash
-   tar -xzf ~/cortexa-2.8.0.tar.gz -C /tmp && bash /tmp/cortexa-2.8.0/scripts/install.sh
+   tar -xzf ~/cortexa-2.9.0.tar.gz -C /tmp && bash /tmp/cortexa-2.9.0/scripts/install.sh
    ```
 
 A first installation takes about fifteen minutes on a good connection, downloads roughly 1.3 GB in all, and uses about 1.7 GB of the Linux disk. Maps you visit are kept up to a limit of 2 GB, or more on a larger disk; you can change it under Settings, Storage and copies.
@@ -23,6 +23,15 @@ To update, close Cortexa and do the same with the newer file. From 1.1.0 almost 
 - Stop: close the window. The part that runs behind it saves a safety copy and ends by itself after fifteen minutes; `cortexa stop` ends it at once.
 - Check everything: `cortexa selftest`.
 - Remove the program but keep your world: `bash ~/Cortexa/scripts/uninstall.sh`.
+
+## A film of a flight
+
+A graphics chip that is too weak for a smooth picture can still make a perfect film, because every picture may take as long as it needs.
+
+1. Under **Test**, calculate a flight, or open one, and press **Watch it**.
+2. Press **Film** at the top right of the bar, choose what is to be filmed, and press **Make the film**.
+3. Leave the window open and the computer plugged in. The bar says how long one second of film takes. **Stop and keep it** ends it early.
+4. The film plays by itself when it is done. **Save to Downloads** keeps it as a file.
 
 ## Where things are
 
@@ -58,13 +67,13 @@ On a computer with Linux, install Cortexa as above. On Windows 10 or 11 it runs 
 2. Open **Ubuntu** from the Start menu and choose a name and a password. Copy the file there; put your Windows name in the place of `NAME`:
 
    ```bash
-   cp /mnt/c/Users/NAME/Downloads/cortexa-2.8.0.tar.gz ~/
+   cp /mnt/c/Users/NAME/Downloads/cortexa-2.9.0.tar.gz ~/
    ```
 
 3. Install it:
 
    ```bash
-   tar -xzf ~/cortexa-2.8.0.tar.gz -C /tmp && bash /tmp/cortexa-2.8.0/scripts/install.sh
+   tar -xzf ~/cortexa-2.9.0.tar.gz -C /tmp && bash /tmp/cortexa-2.9.0/scripts/install.sh
    ```
 
 4. Start it. The window opens in the browser of Windows, which uses the graphics card:

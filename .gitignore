@@ -27,3 +27,4 @@ CortexaData*/
 *.stl
 *.glb
 *.3mf
+backend/cortexa/flight/_swift.so*

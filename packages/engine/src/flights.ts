@@ -102,6 +102,16 @@ interface Unit {
   pieces: Map<string, THREE.Object3D[]>;
 }
 
+/** What a flame looks like by what burns: colours, how bright it is in thick and in thin air, its length in widths, and the trail it leaves. Drawn after films of launches, not measured. */
+const FLAMES: Record<string, { outer: V3; inner: V3; thick: number; thin: number; long: number; trail: number }> = {
+  kerosene: { outer: [1, 0.4, 0.09], inner: [1, 0.82, 0.5], thick: 0.62, thin: 1, long: 30, trail: 0.7 },
+  methane: { outer: [0.92, 0.36, 0.42], inner: [0.86, 0.72, 1], thick: 0.42, thin: 0.9, long: 26, trail: 0.35 },
+  hydrogen: { outer: [0.75, 0.42, 0.4], inner: [0.82, 0.8, 1], thick: 0.16, thin: 0.6, long: 20, trail: 0.2 },
+  storable: { outer: [1, 0.42, 0.16], inner: [1, 0.74, 0.52], thick: 0.32, thin: 0.9, long: 22, trail: 0.25 },
+  solid: { outer: [1, 0.5, 0.16], inner: [1, 0.9, 0.7], thick: 1.1, thin: 1.4, long: 32, trail: 1.5 },
+};
+const flame = (r: StackRow | null | undefined): (typeof FLAMES)[string] => FLAMES[r?.fuel ?? ""] ?? FLAMES.kerosene!;
+
 /** Something of the rocket that has left it. */
 interface Piece { group: THREE.Group; drop: Drop; middle: number; away: [number, number]; local: THREE.Plane[]; planes: THREE.Plane[]; spin: [number, number]; nose?: V3 }
 
@@ -153,6 +163,8 @@ export class FlightPlayer {
   /** How long the thing that flies is now, metres. */
   tall = 40;
   now: FlightNow;
+  /** For a film: no line of the way beside the craft. */
+  bare = false;
 
   constructor(readonly show: FlightShow, private airless: (world: string) => boolean, noise: THREE.Texture, tint: (world: string) => number) {
     const f = show.file;
@@ -179,7 +191,7 @@ export class FlightPlayer {
         vertexShader: S.PLUME_VERT, fragmentShader: S.PLUME_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
         uniforms: {
           uTime: { value: 0 }, uShow: { value: 0 }, uThin: { value: 0 }, uNoise: { value: noise }, uSeed: { value: 0 }, uGround: { value: 9 },
-          uEyeAt: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector2(1, 1) },
+          uEyeAt: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector2(1, 1) }, uOuter: { value: new THREE.Vector3(...FLAMES.kerosene!.outer) }, uInner: { value: new THREE.Vector3(...FLAMES.kerosene!.inner) }, uStuff: { value: new THREE.Vector2(1, 1) },
         },
       }));
       m.frustumCulled = false;
@@ -204,7 +216,7 @@ export class FlightPlayer {
     q.setAttribute("look", new THREE.InstancedBufferAttribute(this.looks, 2).setUsage(THREE.DynamicDrawUsage));
     this.puffs = new THREE.Mesh(q, new THREE.ShaderMaterial({
       vertexShader: S.PUFF_VERT, fragmentShader: S.PUFF_FRAG, transparent: true, depthWrite: false,
-      uniforms: { uTint: { value: new THREE.Vector3() }, uSunTint: { value: new THREE.Vector3() }, uSoft: { value: new THREE.Vector3() }, uSunWay: { value: new THREE.Vector3() }, uFlame: { value: new THREE.Vector4() }, uNoise: { value: noise } },
+      uniforms: { uTint: { value: new THREE.Vector3() }, uSunTint: { value: new THREE.Vector3() }, uSoft: { value: new THREE.Vector3() }, uSunWay: { value: new THREE.Vector3() }, uTop: { value: new THREE.Vector3(0, 0, 1) }, uFlame: { value: new THREE.Vector4() }, uNoise: { value: noise } },
     }));
     this.puffs.frustumCulled = false;
     this.puffs.matrixAutoUpdate = false;
@@ -845,10 +857,11 @@ export class FlightPlayer {
     const weak = s.kind === "burn" && n.g ? clamp(Math.sqrt(n.g / 0.15), 0.15, 1) : 1;
     const w = (this.width = Math.max(0.35, reach * weak));
     const wide = w * lerp(1.7, 5.2, thin);
-    const long = w * lerp(17, 26, thin) * (0.96 + 0.04 * Math.sin(time * 31));
+    const look = row ? flame(row) : { ...FLAMES.storable!, long: 17 };
+    const long = w * lerp(look.long, 26, thin) * (0.96 + 0.04 * Math.sin(time * 31));
     const upright = dot(this.axis, normal3(this.local));
     const overGround = s.height && ["climb", "descent", "ascent"].includes(s.kind) ? Math.max(0, n.height - (s.kind === "climb" ? start.height![0]! : 0)) + low : Infinity;
-    const blow = (m: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>, wideNow: number, longNow: number, show: number, thinNow: number, seedNow: number, ground: number): void => {
+    const blow = (m: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>, wideNow: number, longNow: number, show: number, thinNow: number, seedNow: number, ground: number, look: (typeof FLAMES)[string] = FLAMES.kerosene!): void => {
       m.visible = show > 0.01;
       if (!m.visible) return;
       m.scale.set(wideNow, longNow, wideNow);
@@ -860,18 +873,21 @@ export class FlightPlayer {
       u.uThin!.value = thinNow;
       u.uSize!.value.set(wideNow, longNow);
       u.uGround!.value = ground;
+      u.uOuter!.value.set(...look.outer);
+      u.uInner!.value.set(...look.inner);
+      u.uStuff!.value.set(look.thick, look.thin);
       u.uEyeAt!.value.set(0, 0, 0).applyMatrix4(this.back.copy(m.matrixWorld).invert());
     };
     const ground = (longNow: number): number => (Number.isFinite(overGround) && upright > 0.5 ? Math.max(0.02, (overGround + 0.6) / longNow / upright) : 9);
     this.plume.position.y = low + 0.2;
-    blow(this.plume, wide, long, mainOn * (1 - 0.35 * thin), thin, seed, ground(long));
+    blow(this.plume, wide, long, mainOn * (1 - 0.35 * thin), thin, seed, ground(long), look);
     let side = 0;
     this.jets.forEach(({ mesh, row: r }, i) => {
       const on = s.kind === "climb" ? this.lit(r, t) : 0;
       side = Math.max(side, on);
       const k = Math.max(0.5, Math.min(r.radius, Math.max(...r.rings.map((x) => x[1])) + r.nozzle / 2));
-      const l = k * lerp(19, 28, thin);
-      blow(mesh, k * lerp(1.7, 7, thin), l, on * (1 - 0.35 * thin), thin, seed + i * 0.37, ground(l));
+      const l = k * lerp(flame(r).long, 28, thin);
+      blow(mesh, k * lerp(1.7, 7, thin), l, on * (1 - 0.35 * thin), thin, seed + i * 0.37, ground(l), flame(r));
     });
     if (!this.jets.length) side = this.rows.some((r) => r.booster && this.lit(r, t) > 0) && s.kind === "climb" ? 1 : 0;
     // the air glows round a craft that comes in fast
@@ -908,11 +924,11 @@ export class FlightPlayer {
       }
       const here = t >= k.from && t < k.to;
       const low = ["climb", "ascent", "entry", "descent"].includes(k.of.kind);
-      const show = (k.of.world !== this.world ? 0.25 : here ? 0.85 : t < k.from ? 0.16 : 0.45) * (here && low ? 1 : away);
+      const show = (k.of.world !== this.world ? 0.25 : here ? 0.85 : t < k.from ? 0.16 : 0.45) * (here && low && !this.bare ? 1 : away);
       const ts = k.of.t;
       const { i, k: part } = FlightPlayer.span(ts, t);
       const head = here ? (i + part) / (ts.length - 1) : t < k.from ? 0 : 1;
-      k.track.set(c, k.of.kind === "climb" && t < 0 ? 0.25 : show, head, k.of.frame === "fixed" ? new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...spin(k.of.world))) : undefined);
+      k.track.set(c, k.of.kind === "climb" && t < 0 && !this.bare ? 0.25 : show, head, k.of.frame === "fixed" ? new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...spin(k.of.world))) : undefined);
     }
     const oc = f.orbit ? centreOf(f.orbit.world) : null;
     if (this.ring && oc) this.ring.set(oc, (t >= this.end ? 0.7 : 0.1) * away, 1);
@@ -1048,6 +1064,7 @@ export class FlightPlayer {
     this.puffs.visible = t > -3 && t < 300;
     if (!this.puffs.visible) return;
     const pad = airless ? PUFFS : PAD;
+    const trail = Math.max(...this.rows.filter((r) => r.stage === 0 || r.booster).map((r) => flame(r).trail), 0.2);
     for (let i = 0; i < PUFFS; i++) {
       let p: V3 = [0, 0, 0];
       let size = 0;
@@ -1072,7 +1089,7 @@ export class FlightPlayer {
           const q = FlightPlayer.along(s, born);
           p = sub(q.at, start);
           size = w * (1.6 + 5 * (1 - Math.exp(-age * 0.12)) + len(p) * 0.012);
-          show = 0.55 * smooth(0, 1.2, age) * smooth(170, 40, age) * smooth(17e3, 9e3, s.height?.[q.i] ?? 0);
+          show = Math.min(0.85, 0.55 * trail) * smooth(0, 1.2, age) * smooth(170, 40, age) * smooth(17e3, 9e3, s.height?.[q.i] ?? 0);
         }
       }
       this.all[i] = [p[0], p[1], p[2], size, show, at(i + 77)];
@@ -1099,6 +1116,7 @@ export class FlightPlayer {
     if (airless) u.uSoft!.value.set(0.02, 0.02, 0.02);
     else u.uSoft!.value.set(0.01 + 0.17 * day, 0.012 + 0.2 * day, 0.016 + 0.26 * day);
     u.uSunWay!.value.set(...sun);
+    u.uTop!.value.set(...up);
     const b = sub(this.blazeAt, start);
     u.uFlame!.value.set(b[0], b[1], b[2], airless ? 0 : this.blaze * 2.6);
   }

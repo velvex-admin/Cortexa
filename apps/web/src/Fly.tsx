@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Play, Plus, RotateCw, Trash2 } from "lucide-react";
 import type { FlightFile } from "@cortexa/engine";
 import { useEffect, useMemo, useState } from "react";
 import { attempt, playFlight, refresh, runTest, visit } from "./actions";
-import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, get, post } from "./api";
+import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, type Job, get, post, remove, works } from "./api";
 import { useOpenThings } from "./Completing";
 import { Chart, ticks } from "./charts";
 import { ExportButton } from "./Evidence";
@@ -196,7 +196,7 @@ function Steps({ steps, onChange, shelf, names, others }: { steps: PlanStep[]; o
                   {fields.includes("keep") ? <label className="field">What stays is called<input value={String(s.keep ?? "")} maxLength={60} onChange={(e) => put(i, { keep: e.target.value })} /></label> : null}
                   {fields.filter((f) => FIELD[f]).map((f) => <Num key={f} label={FIELD[f]!.name} unit={FIELD[f]!.unit} value={s[f] as number | null} hint="usual" onChange={(v) => put(i, { [f]: v })} />)}
                   {s.do === "leave" ? <Ways world={String(s.world ?? "moon")} days={s.days ? +s.days : s.world === "mars" ? 300 : 3} /> : null}
-                  {fields.includes("site") ? <PlaceField label="Place" worlds={[s.do === "leave" ? String(s.world ?? "moon") : s.do === "home" ? "earth" : world(i)]} value={(s.site as PlaceRef | null) ?? null} empty={s.do === "leave" ? "None: only the orbit counts" : world(i) === "earth" || s.do === "home" ? "Where the return comes down, at sea" : "Choose"} onChange={(site) => put(i, { site })} /> : null}
+                  {fields.includes("site") ? <PlaceField label="Place" worlds={[s.do === "leave" ? String(s.world ?? "moon") : s.do === "home" ? "earth" : world(i)]} value={(s.site as PlaceRef | null) ?? null} empty={s.do === "leave" ? "None: only the orbit counts" : s.do === "home" || steps.slice(0, i).some((x) => x.do === "home" || x.do === "around") ? "Where the return comes down, at sea" : "Choose"} onChange={(site) => put(i, { site })} /> : null}
                   {fields.includes("straight") ? <label className="tick"><input type="checkbox" checked={!!s.straight} onChange={(e) => put(i, { straight: e.target.checked })} />Aim straight into the air, without an orbit</label> : null}
                   {fields.includes("land") ? <label className="tick"><input type="checkbox" checked={s.land !== false} onChange={(e) => put(i, { land: e.target.checked })} />Enter the air and land</label> : null}
                   {fields.includes("storm") && world(i) === "mars" ? <label className="tick"><input type="checkbox" checked={!!s.storm} onChange={(e) => put(i, { storm: e.target.checked })} />During a dust storm like that of 2018</label> : null}
@@ -400,8 +400,19 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
         </div>
       </details>
       <div className="actions sticky"><Button kind="main" busy={busy} disabled={!ready} onClick={() => void go()}>{busy ? "Calculating the flight" : "Calculate the flight"}</Button></div>
-      {busy ? <p className="muted">From a few seconds to a minute. You can go on looking around.</p> : null}
+      {busy ? <Under /> : null}
     </>
+  );
+}
+
+/** How far the calculation is. */
+function Under() {
+  const { data: jobs = [] } = useQuery<Job[]>({ queryKey: ["jobs"], queryFn: () => get<Job[]>("/jobs"), refetchInterval: 1500 });
+  const [now, setNow] = useState(0);
+  useEffect(() => { const from = performance.now(); const t = setInterval(() => setNow((performance.now() - from) / 1000), 500); return () => clearInterval(t); }, []);
+  const job = jobs.find((j) => j.kind === "flight" && works(j));
+  return (
+    <div className="job"><span className="spin" /><div>{job?.message ?? "Waiting"}<small>{num((job?.progress ?? 0) * 100)} %, {num(now)} seconds so far. To orbit it takes some seconds, to the Moon up to a minute or more. You can look around or close this page: it goes on, and the flight then stands under Test.</small><span className="progress"><i style={{ width: `${(job?.progress ?? 0) * 100}%` }} /></span></div>{job ? <Button small kind="quiet" onClick={() => void attempt(() => remove(`/jobs/${job.id}`))}>Stop</Button> : null}</div>
   );
 }
 

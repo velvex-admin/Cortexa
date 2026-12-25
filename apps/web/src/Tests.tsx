@@ -3,7 +3,7 @@ import { Rocket } from "lucide-react";
 import { Bench, type TankSkin } from "@cortexa/engine";
 import { useEffect, useRef, useState } from "react";
 import { attempt, refresh, runTest } from "./actions";
-import { type Job, type Test, type TestRow, get, post } from "./api";
+import { type Job, type Test, type TestRow, get, post, works } from "./api";
 import { FlightForm, FlightResult, flightOver } from "./Fly";
 import { distance, mass, moment, num, span, speed } from "./format";
 import { game, useGame } from "./store";
@@ -21,7 +21,7 @@ export function Tests() {
   const { data: every = [] } = useTests(project);
   const rows = every.filter((t) => !["proving", "review", "operation", "cause", "ranges", "search", "completion"].includes(t.kind as string)); // these have pages of their own
   const { data: jobs = [] } = useQuery<Job[]>({ queryKey: ["jobs"], queryFn: () => get<Job[]>("/jobs") });
-  const busy = jobs.filter((j) => j.state === "queued" || j.state === "running");
+  const busy = jobs.filter((j) => works(j));
   if (testId) return <Result id={testId} />;
   const back = (): void => { setMaking(null); game().set({ launch: null }); };
   if (launch || making === "flight") return <FlightForm onBack={back} />;
@@ -68,7 +68,7 @@ function StressForm({ onBack }: { onBack: () => void }) {
   const go = async (): Promise<void> => {
     setBusy(true);
     if (!state?.verification.stress) {
-      await attempt(async () => { const { job_id } = await post<{ job_id: string }>("/stress/verify", { state: { project_id: project } }); for (let i = 0; i < 240; i++) { const j = await get<Job>(`/jobs/${job_id}`); if (!["queued", "running"].includes(j.state)) break; await new Promise((r) => setTimeout(r, 700)); } await refresh("state"); });
+      await attempt(async () => { const { job_id } = await post<{ job_id: string }>("/stress/verify", { state: { project_id: project } }); for (let i = 0; i < 240; i++) { const j = await get<Job>(`/jobs/${job_id}`); if (!works(j)) break; await new Promise((r) => setTimeout(r, 700)); } await refresh("state"); });
     }
     const id = await runTest("/stress/tank", { project_id: project, radius_m: v.radius, length_m: Math.max(v.length, v.radius * 2), wall_m: v.wall / 1000, pressure_pa: v.pressure * 1e5, material: v.material, safety_factor: v.safety });
     setBusy(false);

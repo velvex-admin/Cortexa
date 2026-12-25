@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -191,6 +191,47 @@ const parts = {
     await p.locator(".card .over").filter({ hasText: "Standing on Mars" }).waitFor({ timeout: 15000 });
     await p.waitForFunction(() => cortexa.engine.fleet.near && !cortexa.engine.view.travelling, null, { timeout: 60000 });
     say("the lander stands on Mars");
+  },
+  /** A resting picture is laid over itself many times: the ground must not move on beneath it. Then the prepared flight to the station, and a film of it. */
+  async film({ p, say }) {
+    await p.evaluate(() => cortexa.engine.view.put({ ...cortexa.engine.view.pose, body: "earth", lat: 28.628, lon: -80.62, range: 1100, tilt: 45, heading: 0 }));
+    await p.waitForFunction(() => cortexa.engine.refined >= 3 && cortexa.engine.clock.playing, null, { timeout: 90000 });
+    const slip = () => p.evaluate(() => { // metres between where the camera is and where it would stand if it went with the ground that is being drawn
+      const e = cortexa.engine, [x, y, z, w] = e.turnOf("earth"), [a, b, c] = e.view.local;
+      const t = [2 * (y * c - z * b), 2 * (z * a - x * c), 2 * (x * b - y * a)];
+      return { n: e.refined, off: Math.hypot(a + w * t[0] + y * t[2] - z * t[1] - e.view.at[0], b + w * t[1] + z * t[0] - x * t[2] - e.view.at[1], c + w * t[2] + x * t[1] - y * t[0] - e.view.at[2]) };
+    });
+    const first = await slip();
+    await p.waitForFunction((n) => cortexa.engine.refined > n + 1, first.n, { timeout: 60000 });
+    const later = await slip();
+    assert.ok(first.off < 0.5 && later.off < 0.5, `the ground slips by ${first.off} and ${later.off} m`);
+    say("the ground stands still while the resting picture is refined");
+    await p.locator(".rail button").filter({ hasText: "Test" }).click();
+    await p.locator(".starts button").filter({ hasText: "Flight" }).click();
+    const form = p.locator(".panel");
+    await choose(form, "Kind of flight", /^To a space station/);
+    await p.locator(".panel .hint").filter({ hasText: "Pacific Ocean off California" }).waitFor({ timeout: 15000 });
+    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await p.locator(".panel .job").filter({ hasText: "seconds so far" }).waitFor({ timeout: 5000 });
+    await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
+    assert.match(await p.locator(".outcome").innerText(), /Lands on the Earth/);
+    say("the prepared Falcon 9 flight takes Dragon to the station and home");
+    await p.getByRole("button", { name: "Watch it" }).click();
+    await p.waitForFunction(() => cortexa.game().flight?.ready, null, { timeout: 90000 });
+    await p.locator(".flight").getByRole("button", { name: "Film", exact: true }).click();
+    const bar = p.locator(".photobar");
+    await bar.locator("select").selectOption("short");
+    await bar.getByRole("button", { name: "Quick" }).click();
+    await bar.getByRole("button", { name: "Make the film" }).click();
+    await p.waitForFunction(() => cortexa.engine.filming && cortexa.engine.flightNow.t > -8.9, null, { timeout: 60000 });
+    await p.waitForTimeout(9000);
+    await bar.getByRole("button", { name: "Stop and keep it" }).click({ timeout: 60000 });
+    await p.waitForFunction(() => { const v = document.querySelector(".cinema video"); return v && v.videoWidth === 1280 && v.duration > 0 && !v.error; }, null, { timeout: 60000 });
+    assert.equal(await p.locator(".cinema a").innerText(), "Save to Downloads");
+    if (shots) await p.screenshot({ path: `${shots}/film.png` });
+    await p.locator(".cinema").getByRole("button", { name: "Close" }).click();
+    await p.getByLabel("Leave the flight").click();
+    say("made a film of it and played it");
   },
   /** A real programme in its order, and one of the owner's own through its first reviews. */
   async programmes({ p, say }) {

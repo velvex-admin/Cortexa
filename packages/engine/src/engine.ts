@@ -11,6 +11,7 @@ import { columns } from "./tiling";
 import { Shape, between, eastNorthUp, locate, normal, offset, place } from "./geo";
 import { Globe, Lens, Surface } from "./globe";
 import { GROUND, Pace, SHARP_ENOUGH, STEPS } from "./pace";
+import { wall } from "./wall";
 import { Skins } from "./skins";
 import { Surround } from "./surround";
 import { Anchor, Litter, Road, Yard } from "./litter";
@@ -453,6 +454,7 @@ export class Engine {
   }
 
   private tick(): void {
+    if (this.posing || this.rehearsing) return; // whoever draws now also decides what time it is
     const now = performance.now();
     this.fit();
     if (!this.clock.free && this.clock.of(this.view.pose.body) !== this.clock.world) this.clock.face(this.view.pose.body);
@@ -467,7 +469,6 @@ export class Engine {
     // At its real pace nothing in the sky moves visibly from one frame to the next, so the picture then rests:
     // twice a second, or often enough for waves when the sea is near. That keeps the computer cool.
     const busy = this.view.moving || this.dirty > 0 || this.placing !== null || this.dusk !== (this.dark ? 1 : 0) || (this.player !== null && this.clock.playing) || (this.clock.playing && Math.abs(this.clock.rate) > 1);
-    if (this.posing || this.rehearsing) return;
     this.skins.upload(this.renderer);
     // A flight or a passing day moves by itself: thirty pictures a second show it well and keep the computer cool.
     // What the hand moves is drawn as often as the screen allows.
@@ -486,7 +487,9 @@ export class Engine {
     }
     if (settled && this.settings.refine) {
       this.lastFrame = now;
-      if (this.refine(now) || this.refined) {
+      const clock = this.et;
+      if (this.refined) this.et = this.stood; // the picture on the screen is of this moment
+      if (this.refine(now, clock) || this.refined) {
         this.loader.pump();
         this.fetching = this.loader.busy > 0;
         this.report(now, waiting);
@@ -703,7 +706,7 @@ export class Engine {
     const dark = smooth(0.06, -0.2, sunHere);
     const wish = lerp(1, air ? lerp(1, 2.7, dark) : lerp(1, 1.7, dark), close);
     this.daylight = sunHere + 0.12;
-    this.exposure = this.pass ? this.exposure : lerp(this.exposure, wish, 0.12);
+    this.exposure = this.pass && !(this.filming && this.pass.n === 0) ? this.exposure : lerp(this.exposure, wish, 0.12);
     if (!this.pass && Math.abs(this.exposure - wish) > 0.01) this.wake(2); // eyes still adapting
     const day = inside * smooth(-0.22, 0.03, sunHere);
     const bright = close * (1 - dark) * 0.55; // eyes used to a sunlit ground see few stars
@@ -779,7 +782,7 @@ export class Engine {
     const { lens, turn, q } = this.lens(id, s.at, s.scale, focal, dpr);
     lens.brisk = this.lean;
     if (this.lean && this.settings.autoQuality) lens.detail *= GROUND[this.pace.level] ?? 1;
-    if (id === this.view.pose.body && !this.pass) lens.rush = this.hurry(id, lens.eye, s.scale);
+    if (id === this.view.pose.body && (!this.pass || this.filming)) lens.rush = this.hurry(id, lens.eye, s.scale);
     g.update(lens);
     g.stand(turn, s.at, s.scale);
     const u = g.shared;
@@ -858,7 +861,7 @@ export class Engine {
   /** How fast the ground runs by beneath the camera while it goes along with something, metres per second. */
   private hurry(id: string, eye: V3, scale: number): number {
     const p = this.passing;
-    const now = performance.now();
+    const now = wall.now();
     const s = (now - p.at) / 1000;
     if (p.id !== id || scale > 1.02 || !this.view.follow || s > 0.6) this.passing = { id, eye, at: now, speed: 0 };
     else if (s > 0.004) this.passing = { id, eye, at: now, speed: lerp(p.speed, len(sub(eye, p.eye)) / s, 0.25) };
@@ -1237,6 +1240,8 @@ export class Engine {
 
   private pass: Pass | null = null;
   private refined = 0;
+  /** The moment for which the world stands while passes are laid over each other: the ground of the Earth moves by up to 465 m in a second. */
+  private stood = 0;
   private refinedAt = 0;
   private passedAt = 0;
   private passCost = 0;
@@ -1281,12 +1286,14 @@ export class Engine {
   }
 
   /** One more pass over a picture in which nothing moves. Returns false when it is as good as it gets. */
-  private refine(now: number): boolean {
+  private refine(now: number, clock: number): boolean {
     if (this.refined >= this.quality.passes) {
       if (!this.clock.playing || now - this.refinedAt < 60000) return false;
       this.refined = 0; // the Sun has moved on by a quarter of a degree: begin again, quietly
     }
     if (this.refined === 0) {
+      this.stood = this.et = clock;
+      this.view.step(); // the camera turns with the world to this very moment, and both stay there for all passes
       this.started = now;
       this.passCost = 0;
     }
@@ -1830,8 +1837,12 @@ export class Engine {
   followFlight(range?: number): void {
     const p = this.player;
     if (!p) return;
+    p.move(this.et, (w) => this.turnOf(w)); // how large it is, is known only now that it has its shape
     this.view.sink = 0.13;
-    this.ride(() => p.world, () => p.focus, () => range ?? clamp(p.tall * 2.6, 14, 900), () => this.player === p);
+    this.ride(() => p.world, () => p.focus, () => {
+      this.tallSeen = p.tall; // the distance belongs to this size; from here on it follows the changes
+      return range ?? clamp(p.tall * 2.6, 14, 900);
+    }, () => this.player === p);
   }
 
   /** Go beside something that moves, and move with it. */
@@ -1849,6 +1860,7 @@ export class Engine {
     const go = (): void => {
       v.follow = at;
       v.pose.lift = 0;
+      v.approach(near()); // it may have changed its size since the way there began
       this.wake();
     };
     const q = at();
@@ -1856,7 +1868,6 @@ export class Engine {
     if (v.pose.body !== body || v.pose.range > 5e4) void v.go({ body, lat: q.lat, lon: q.lon, range: want, tilt: 78, heading: v.pose.heading, lift: q.height }).then((ok) => { if (ok && still()) go(); });
     else {
       v.pose = { ...v.pose, tilt: Math.max(v.pose.tilt, 72) };
-      v.zoom(want / v.pose.range);
       go();
     }
   }
@@ -1888,7 +1899,8 @@ export class Engine {
       await new Promise((r) => requestAnimationFrame(r));
     };
     const usual = this.quality;
-    this.posing = true;
+    this.posing = true; // from here on the world stands
+    v.step();
     const wide = Math.min(o.width ?? c.clientWidth * 2, most, (most * c.clientWidth) / c.clientHeight);
     const k = wide / c.clientWidth;
     try {
@@ -1943,6 +1955,137 @@ export class Engine {
       this.refined = 0;
       this.hadOne = false;
       this.wake();
+    }
+  }
+
+  private filming = false;
+
+  /** What the flight that is being shown is doing at this moment. */
+  get flightNow(): FlightPlayer["now"] | null {
+    return this.player?.now ?? null;
+  }
+
+  /**
+   * A film of the flight that is being shown. Every picture is drawn for its own moment and takes as long as it needs, so the film
+   * runs smoothly whatever computer it was made on. `passes`: how many moments within one picture are averaged, as a real shutter does.
+   * `take` is called with each finished picture, while it still stands in the canvas.
+   */
+  async film(o: { width: number; height: number; fps: number; passes: number; from?: number; until?: number; take: (canvas: HTMLCanvasElement, n: number) => void; next?: () => Promise<void>; stop: () => boolean }): Promise<number> {
+    const p = this.player;
+    if (!p) throw new Error("There is no flight to film.");
+    const c = this.o.canvas;
+    const v = this.view;
+    const labels = this.settings.labels;
+    const before = { rate: this.clock.rate, auto: this.auto };
+    const breath = new MessageChannel(); // goes on at full speed when the window is hidden, unlike a timer
+    let go: (() => void) | null = null;
+    breath.port1.onmessage = () => go?.();
+    const pause = (): Promise<void> => new Promise((r) => { go = r; breath.port2.postMessage(0); });
+    const gl = this.renderer.getContext() as WebGL2RenderingContext;
+    const finished = async (): Promise<void> => {
+      const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      const from = performance.now();
+      do await pause();
+      while (done && performance.now() - from < 20000 && gl.clientWaitSync(done, 0, 0) === gl.TIMEOUT_EXPIRED);
+      if (done) gl.deleteSync(done);
+    };
+    const step = 1 / o.fps;
+    let film = performance.now();
+    let et = o.from ?? this.et;
+    let n = 0;
+    this.posing = this.filming = true;
+    this.auto = false;
+    this.settings.labels = false;
+    this.clock.change(1, false);
+    wall.now = () => film;
+    c.style.objectFit = "contain";
+    c.style.background = "#000";
+    try {
+      this.renderer.setPixelRatio(1);
+      this.renderer.setSize(o.width, o.height, false);
+      this.finish.size(o.width, o.height);
+      v.width = o.width;
+      v.height = o.height;
+      this.camera.aspect = o.width / o.height;
+      const end = o.until ?? p.show.liftoff + p.end + (p.show.file.ok && p.show.file.orbit ? 360 : 5);
+      let far: boolean | null = null;
+      if (o.from !== undefined) {
+        this.et = et;
+        this.window = this.ephemeris.at(et, 1) ?? this.window;
+        if (v.follow) this.followFlight();
+      }
+      if (v.follow) v.approach(v.wanted, true); // no way to go at the beginning
+      p.bare = true;
+      let stood = -1;
+      for (; et < end && !o.stop(); n++) {
+        const rate = v.travelling && !v.follow ? 1 : p.pace(step);
+        // the camera is led as in the show: beside the craft, and on long ways where all of the way is seen
+        const s = p.now;
+        const long = s.lasts > 10800 && ["coast", "wait"].includes(s.phase) && s.t > (p.show.file.stretches[s.stretch]?.t[0] ?? 0) + 45 && !s.busy;
+        if (long !== far && (far !== null || long)) {
+          if (long) this.viewPath();
+          else this.followFlight();
+        }
+        far = long;
+        const waited = performance.now();
+        let again = false;
+        for (let k = 0; k < o.passes; k++) {
+          const share = k / o.passes;
+          this.et = et + rate * step * 0.5 * share; // the shutter stands open for half the time
+          film += k ? (step * 500) / o.passes : 0;
+          let w = this.ephemeris.at(this.et, rate);
+          if (!w) {
+            await this.ephemeris.ready(this.et);
+            w = this.ephemeris.at(this.et, rate);
+          }
+          if (w) this.window = w;
+          if (k === 0) {
+            if (v.follow && n > 0 && !again && !p.facing([1, 0, 0])) v.pose.heading += 1.1 * step; // it goes slowly round the craft
+            again = true;
+            this.fly(p);
+          } else p.move(this.et, (x) => this.turnOf(x));
+          v.step();
+          this.skins.upload(this.renderer, true);
+          this.pass = { ...this.passOf(k + (n % 7) * o.passes, k === o.passes - 1), n: k, now: film, part: "all", lens: [0, 0] };
+          this.paint(film);
+          this.pass = null;
+          this.loader.pump();
+          // the ground of this picture first; what is still missing after a while comes with a later one
+          const g = this.globes.get(v.pose.body);
+          if (k === 0 && (this.loader.busy > 0 || this.skins.busy || this.litter.busy || (g && !g.settled)) && performance.now() - waited < (n === 0 ? 30000 : stood > 8 ? 700 : 2500)) {
+            const from = performance.now();
+            do await pause();
+            while (performance.now() - from < 60);
+            k = -1;
+            continue;
+          }
+          if (k === 0) stood = performance.now() - waited > 650 ? stood + 1 : 0;
+          if (k < o.passes - 1) await finished();
+        }
+        o.take(c, n);
+        await finished();
+        await o.next?.();
+        et += rate * step;
+        film += step * 1000 - (o.passes > 1 ? (step * 500 * (o.passes - 1)) / o.passes : 0);
+      }
+      return n;
+    } finally {
+      wall.now = () => performance.now();
+      this.pass = null;
+      p.bare = false;
+      this.posing = this.filming = false;
+      this.settings.labels = labels;
+      c.style.objectFit = c.style.background = "";
+      this.resized = "";
+      this.refined = 0;
+      this.hadOne = false;
+      this.clock.leave(et);
+      this.clock.change(before.rate, false);
+      this.auto = before.auto;
+      v.stop();
+      breath.port1.close();
+      this.wake(3);
     }
   }
 

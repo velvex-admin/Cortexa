@@ -1,5 +1,6 @@
 /** The camera: where it looks, how it is steered, and how it travels between worlds. */
 
+import { wall } from "./wall";
 import { Shape, along, eastNorthUp, locate, meet, normal, place, within } from "./geo";
 import { Q4, RAD, DEG, V3, add, basis, clamp, conj, dot, len, lerp, mul, qmul, rotate, slerp, smooth, sub, unit, wrap180 } from "./math";
 
@@ -79,7 +80,7 @@ export class View {
   private touches = new Map<number, { x: number; y: number }>();
   private pinch: { gap: number; angle: number; y: number } | null = null;
   private zoomAt: { x: number; y: number } | null = null;
-  private last = performance.now();
+  private last = wall.now();
   /** Set by the engine: true while something else (placing a structure) uses the pointer. */
   busy = false;
   onChange: () => void = () => {};
@@ -188,7 +189,7 @@ export class View {
     const peak = Math.min(d * 0.55, r * 2.2);
     const base = Math.sqrt(from.range * end.range);
     return new Promise((done) => {
-      this.move = { from, to: end, start: performance.now(), time, hump: Math.max(0, Math.log(peak / base)), orient: null, done };
+      this.move = { from, to: end, start: wall.now(), time, hump: Math.max(0, Math.log(peak / base)), orient: null, done };
       this.onChange();
     });
   }
@@ -211,7 +212,7 @@ export class View {
     const distance = Math.abs(Math.log(this.pose.range / end.range));
     const time = seconds ?? clamp(2.6 + distance * 0.22, 2.8, 5.5);
     return new Promise((done) => {
-      this.move = { from: { ...this.pose }, to: end, start: performance.now(), time, hump: 0, orient, done };
+      this.move = { from: { ...this.pose }, to: end, start: wall.now(), time, hump: 0, orient, done };
       this.onChange();
     });
   }
@@ -236,6 +237,21 @@ export class View {
     this.wish = clamp(this.wish * factor, NEAREST, FARTHEST);
     this.zoomAt = factor < 1 ? at : null;
     this.onChange();
+  }
+
+  /** Come this near and no nearer, whatever distance was on its way before. `at once`: without the way there. */
+  approach(range: number, atOnce = false): void {
+    if (this.walk) return;
+    this.stop();
+    this.wish = clamp(range, NEAREST, FARTHEST);
+    if (atOnce) this.pose.range = this.wish;
+    this.zoomAt = null;
+    this.onChange();
+  }
+
+  /** The distance that is being taken up. */
+  get wanted(): number {
+    return this.wish;
   }
 
   stop(): void {
@@ -275,7 +291,7 @@ export class View {
 
   /** Advance by `dt` seconds and work out the camera's position and direction. */
   step(): void {
-    const now = performance.now();
+    const now = wall.now();
     const dt = clamp((now - this.last) / 1000, 0, 0.1);
     this.last = now;
     if (this.move) this.advance(now);
@@ -424,7 +440,7 @@ export class View {
     this.at = rotate(f, at);
     this.turn = qmul(f, q);
     if (this.move?.orient) {
-      const t = clamp((performance.now() - this.move.start) / 1000 / this.move.time, 0, 1);
+      const t = clamp((wall.now() - this.move.start) / 1000 / this.move.time, 0, 1);
       this.turn = slerp(this.move.orient, this.turn, smooth(0, 0.42, t));
     }
     this.local = this.frozen ? rotate(conj(this.stage.turn(this.pose.body)), this.at) : at;
@@ -528,7 +544,7 @@ export class View {
       this.touches.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
       if (this.busy && e.button === 0) return;
       // the second press of a double click must not stop the journey the first one began
-      if (this.move && e.button === 0 && performance.now() - this.move.start < 600 && e.timeStamp - went < 500) return;
+      if (this.move && e.button === 0 && wall.now() - this.move.start < 600 && e.timeStamp - went < 500) return;
       went = e.timeStamp;
       c.setPointerCapture(e.pointerId);
       this.stop();

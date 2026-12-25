@@ -40,6 +40,21 @@ STEPS: dict[str, dict[str, Any]] = {
 }
 
 
+def _place(lat: float, lon: float, name: str) -> dict[str, Any]:
+    return {"world": "earth", "latitude": lat, "longitude": lon, "name": name}
+
+
+# Where ships that come home from a station usually come down. The areas are the real ones, the points in them are chosen by Cortexa.
+PACIFIC = _place(31.5, -118.5, "Pacific Ocean off California")
+AREAS = {
+    "starliner": _place(32.94, -106.42, "White Sands"),
+    "soyuz-ms": _place(47.3, 69.5, "Steppe south-east of Dzhezkazgan"),  # nasa.gov/blogs/spacestation, landings of 2024, 2025 and 2026
+    "shenzhou": _place(41.6, 100.1, "Dongfeng landing area"),
+    "mengzhou": _place(41.6, 100.1, "Dongfeng landing area"),
+    "gaganyaan": _place(21.5, 68.0, "Arabian Sea off Gujarat"),
+}
+
+
 def draft(kind: str, parts: list[dict[str, Any]], *, last_stage: str, site: dict[str, Any] | None, target: dict[str, Any] | None, waiting: list[dict[str, Any]]) -> dict[str, Any]:
     """`target`: a station or craft in orbit around the Earth; `waiting`: a lander that is already at the Moon, with its parts."""
     if kind not in PROFILES:
@@ -60,7 +75,10 @@ def draft(kind: str, parts: list[dict[str, Any]], *, last_stage: str, site: dict
             orbit = {"height_km": max(200, round(target["low_m"] / 1000 - 150)), "inclination": round(target["inclination_deg"], 2)}
             steps = [*release, {"do": "meet", "name": target["name"]}, {"do": "rest", "hours": 24}]
             if capsule:
-                steps += [{"do": "split", "parts": names, "keep": target["name"]}, {"do": "land", "site": site}]
+                home = site or AREAS.get(str(capsule[0].get("register")), PACIFIC)
+                steps += [{"do": "split", "parts": names, "keep": target["name"]}, {"do": "land", "site": home}]
+                if not site:
+                    say.append(f"It comes home to its usual area: {home['name']}. The point there is chosen by Cortexa; under the last step you may choose another.")
             else:
                 say.append("Nothing in this craft can enter the air, so it stays at the station.")
     elif kind == "moon-around":

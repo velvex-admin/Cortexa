@@ -33,7 +33,7 @@ export interface Model {
   facts?: ShapeFacts;
 }
 
-export interface StackRow { id: string; stage: number; booster: boolean; count?: number; low: number; high: number; radius: number; ring?: number; engines: number; nozzle: number; rings: [number, number][]; jet: number }
+export interface StackRow { id: string; stage: number; booster: boolean; count?: number; low: number; high: number; radius: number; ring?: number; engines: number; nozzle: number; rings: [number, number][]; jet: number; fuel?: string }
 export interface ShapeFacts {
   stack?: { parts: StackRow[]; nose: { low: number; high: number; radius: number; floor: number } | null; top: number; ring?: number };
   part?: { high: number; tower: number; radius: number; port?: { at: V3; ahead: V3; across: V3 } | null };

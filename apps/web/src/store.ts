@@ -49,6 +49,7 @@ interface Game {
   book: string | null; // the page of the evidence book that is open
   settings: string | null; // which page of the settings is open
   photo: boolean;
+  filming: boolean;
   compareSites: string[];
   industry: { text: string; kind: string; region: string; status: string; near: boolean }; // what is looked for in the register
   compareEntries: string[]; // entries of the register chosen for the comparison
@@ -67,7 +68,7 @@ let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
   engine: null, status: null, mode: "explore", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
-  workshop: null, works: null, proving: null, completing: null, operation: null, book: null, settings: null, photo: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
+  workshop: null, works: null, proving: null, completing: null, operation: null, book: null, settings: null, photo: false, filming: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {
     const id = next++;

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, Check, ChevronRight, Plus, Search, Trash2, TriangleAlert, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { attempt, refresh, runJob } from "./actions";
-import { type Job, get, post, put, query } from "./api";
+import { type Job, get, post, put, query, works } from "./api";
 import { Chart, type Course, ticks } from "./charts";
 import { ExportButton } from "./Evidence";
 import { moment, num } from "./format";
@@ -147,7 +147,7 @@ function Planning({ about, op, busy, onOp, onState }: { about: About; op: Full; 
   const sent = useRef(JSON.stringify(op.plan));
   const turn = useRef(0);
   const { data: jobs = [] } = useQuery<Job[]>({ queryKey: ["jobs"], queryFn: () => get<Job[]>("/jobs") });
-  const job = busy ? jobs.find((j) => j.kind === "operation" && ["queued", "running"].includes(j.state)) : undefined;
+  const job = busy ? jobs.find((j) => j.kind === "operation" && works(j)) : undefined;
   useEffect(() => {
     const plain = JSON.stringify(plan);
     if (plain === sent.current) return;
@@ -357,7 +357,7 @@ function Measured({ r, b, onSearched }: { r: Run; b: Body; onSearched: () => voi
   useEffect(() => { if (odd.size) setAt("odd"); }, [f]);
   const [busy, setBusy] = useState(false);
   const { data: jobs = [] } = useQuery<Job[]>({ queryKey: ["jobs"], queryFn: () => get<Job[]>("/jobs") });
-  const job = busy ? jobs.find((j) => j.kind === "cause" && ["queued", "running"].includes(j.state)) : undefined;
+  const job = busy ? jobs.find((j) => j.kind === "cause" && works(j)) : undefined;
   const name = (k: string): string => (k === "odd" ? "Those that differ" : k === "base" ? "Net of the base" : k === "stores" ? "Stores and air" : b.names[k] ?? k);
   const list = at === "odd" ? b.channels.filter((c) => odd.has(c.id)) : groups.get(at) ?? [];
   const search = async (): Promise<void> => { setBusy(true); const id = await runJob(`/operating/runs/${r.id}/cause`); setBusy(false); if (id) onSearched(); };

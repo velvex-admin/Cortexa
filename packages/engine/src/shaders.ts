@@ -832,6 +832,7 @@ export const PLUME_FRAG = /* glsl */ `${RAMP}
 #include <common>
 #include <logdepthbuf_pars_fragment>
 varying vec3 vAt; uniform vec3 uEyeAt; uniform float uTime; uniform float uShow; uniform float uThin; uniform float uGround; uniform vec2 uSize; uniform sampler2D uNoise; uniform float uSeed;
+uniform vec3 uOuter; uniform vec3 uInner; uniform vec2 uStuff; // colours in thick air; how bright, and how much of it shines through
 void main(){
   #include <logdepthbuf_fragment>
   vec3 dir = normalize(vAt - uEyeAt);
@@ -842,13 +843,13 @@ void main(){
   float shift = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))) + uSeed), step = go / 18.0;
   float thick = length(dir * vec3(uSize.x, uSize.y, uSize.x)) / uSize.x * step; // in widths of the flame
   vec3 sum = vec3(0.0);
-  vec3 outer = mix(vec3(1.0, 0.36, 0.09), vec3(0.42, 0.52, 1.0), uThin * 0.8), inner = mix(vec3(1.0, 0.80, 0.52), vec3(0.80, 0.86, 1.0), uThin * 0.7);
+  vec3 outer = mix(uOuter, vec3(0.42, 0.52, 1.0), uThin * 0.8), inner = mix(uInner, vec3(0.80, 0.86, 1.0), uThin * 0.7);
   for (int i = 0; i < 18; i++) {
     vec3 p = vAt + dir * step * (float(i) + shift);
     float y = -p.y, r = length(p.xz);
     if (y < 0.0) continue;
     float splash = uGround < 1.0 ? ramp(0.16, 0.0, uGround - y) : 0.0; // against the ground it spreads
-    float wide = mix(mix(0.34, 0.60, pow(y, 0.6)), mix(0.20, 0.98, pow(y, 0.72)), uThin) + splash * 0.42;
+    float wide = mix(mix(0.56, 0.80, pow(y, 0.55)), mix(0.20, 0.98, pow(y, 0.72)), uThin) + splash * 0.42;
     float turn = atan(p.z, p.x) * 0.31831;
     float n = texture(uNoise, vec2(turn + r * 0.3, y * uSize.y / uSize.x * 0.055 - uTime * 1.9)).r * 0.65 + texture(uNoise, vec2(turn * 3.0 - r, y * uSize.y / uSize.x * 0.16 - uTime * 3.7)).r * 0.35;
     float edge = r / wide + (n - 0.5) * mix(0.35, 1.25, y) * (1.0 - uThin * 0.7);
@@ -857,14 +858,14 @@ void main(){
     float beads = 1.0 + 1.3 * (1.0 - uThin) * pow(0.5 + 0.5 * cos(y * uSize.y / uSize.x * 2.6), 4.0) * ramp(0.4, 0.05, y) * core;
     sum += (outer * body * 0.9 + inner * core * 3.2 * beads * ramp(1.0, 0.15, y)) * fade * thick;
   }
-  gl_FragColor = vec4(sum * uShow * mix(6.0, 0.9, uThin), 1.0);
+  gl_FragColor = vec4(sum * uShow * mix(6.0 * uStuff.x, 0.9 * uStuff.y, uThin), 1.0);
 }
 `;
 
 export const PUFF_VERT = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_vertex>
-attribute vec4 place; attribute vec2 look; varying vec2 vAt; varying vec2 vLook; varying vec3 vSun; varying vec3 vFire;
+attribute vec4 place; attribute vec2 look; varying vec2 vAt; varying vec2 vLook; varying vec3 vSun; varying vec3 vFire; varying vec2 vOver;
 uniform vec3 uSunWay; uniform vec4 uFlame; uniform vec3 uTop;
 void main(){
   vAt = position.xy; vLook = look;
@@ -873,6 +874,7 @@ void main(){
   vec3 to = (modelViewMatrix * vec4(uFlame.xyz, 1.0)).xyz - mv.xyz; float d = max(length(to), place.w * 0.6);
   vFire = to / d * uFlame.w * min(1.0, 900.0 / (d * d + 60.0));
   mv.xy += position.xy * place.w;
+  vOver = vec2(dot(mv.xyz - (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz, mat3(modelViewMatrix) * uTop), place.w); // height over the ground at the pad, and size
   gl_Position = projectionMatrix * mv;
   #include <logdepthbuf_vertex>
 }
@@ -880,12 +882,12 @@ void main(){
 export const PUFF_FRAG = /* glsl */ `${RAMP}
 #include <common>
 #include <logdepthbuf_pars_fragment>
-varying vec2 vAt; varying vec2 vLook; varying vec3 vSun; varying vec3 vFire; uniform vec3 uTint; uniform vec3 uSunTint; uniform vec3 uSoft; uniform sampler2D uNoise;
+varying vec2 vAt; varying vec2 vLook; varying vec3 vSun; varying vec3 vFire; varying vec2 vOver; uniform vec3 uTint; uniform vec3 uSunTint; uniform vec3 uSoft; uniform sampler2D uNoise;
 void main(){
   #include <logdepthbuf_fragment>
   vec3 a = texture(uNoise, vAt * 0.21 + vLook.y).rgb - 0.5, b = texture(uNoise, vAt * 0.66 + vLook.y * 3.1).rgb - 0.5;
   float r = length(vAt) + a.r * 0.75 + b.r * 0.42;
-  float show = ramp(0.98, 0.42, r) * vLook.x;
+  float show = ramp(0.98, 0.42, r) * vLook.x * ramp(1.0, 0.72, length(vAt)) * ramp(0.0, 0.42, vOver.x / vOver.y); // no edge where it ends or meets the ground
   if (show < 0.004 || length(vAt) > 0.995) discard;
   vec3 n = normalize(vec3(vAt * 1.15 - (a.gb * 2.2 + b.gb * 1.5), sqrt(max(0.05, 1.0 - dot(vAt, vAt)))));
   float s = dot(n, vSun);

@@ -185,6 +185,16 @@ def length(plan: dict[str, Any]) -> float:
 
 # -- flying it --------------------------------------------------------------------------------------------------------------------------
 
+def lacking(steps: list[dict[str, Any]]) -> str | None:
+    """What can be seen to be missing before anything is calculated."""
+    aimed = False  # a return from the Moon aims at a place of its own at sea
+    for i, s in enumerate(steps, 1):
+        aimed |= s.get("do") in ("around", "home")
+        if s.get("do") == "land" and not s.get("site") and not aimed:
+            return f"Step {i}, “Land”, has no landing place. Open that step and choose one."
+    return None
+
+
 def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = lambda _a, _b: None) -> dict[str, Any]:
     steps = plan.get("steps") or []
     if len(steps) > MOST_STEPS:

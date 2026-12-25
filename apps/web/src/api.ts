@@ -125,6 +125,8 @@ export interface Shelf {
   steps: { do: string; name: string; about: string; fields: string[] }[];
 }
 export interface Job { id: string; kind: string; title: string; state: string; progress: number; message: string | null; experiment_id: string | null }
+/** Is it still on its way? */
+export const works = (j: Pick<Job, "state">): boolean => ["queued", "starting", "running"].includes(j.state);
 export interface MissionRow { id: string; project_id: string; name: string; goal: string; updated_at: string }
 export interface MissionNode { id: string; kind: string; name: string; site_id: string | null; version_id: string | null; x: number; y: number }
 export interface MissionLink { id: string; source_id: string; target_id: string; kind: string; requirement: Record<string, number> | null; assumed: boolean | number }

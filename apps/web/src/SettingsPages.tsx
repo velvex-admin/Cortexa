@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { attempt, refresh } from "./actions";
-import { type Check, type Job, type Project, Refused, type SetupState, type Source, get, patch, post, put, remove } from "./api";
+import { type Check, type Job, type Project, Refused, type SetupState, type Source, get, patch, post, put, remove, works } from "./api";
 import { Computer, QUALITY } from "./Computer";
 import { bytes, moment, num } from "./format";
 import { game, useGame } from "./store";
@@ -208,7 +208,7 @@ function Checks() {
           <div className="scroll"><table className="checks"><thead><tr><th>Case and source</th><td>In reality</td><td>Calculated</td><td>Allowed difference</td><td>Result</td></tr></thead><tbody>{cases.map((c) => <tr key={c.id}><th>{c.subject}: {c.name}<small>{c.source}{c.note ? `. ${c.note}` : ""}</small></th><td>{num(c.real, 2)} {c.unit}</td><td>{num(c.calculated, 2)} {c.unit}</td><td>{num(c.allowed, 2)} {c.unit}</td><td className={c.agrees ? "good" : "bad"}>{c.agrees ? "Agrees" : "Differs"}</td></tr>)}</tbody></table></div>
         </>
       ) : <p className={comparing ? "muted" : "bad"}>{comparing ? "" : (v?.flight_problem || "Not done yet.")}</p>}
-      <div className="actions"><Button busy={comparing} onClick={() => { setComparing(true); void attempt(async () => { const { job_id } = await post<{ job_id: string }>("/verify"); for (let i = 0; i < 900; i++) { const j = await get<Job>(`/jobs/${job_id}`); if (!["queued", "running"].includes(j.state)) break; await new Promise((r) => setTimeout(r, 1000)); } await refresh("state"); }).then(() => setComparing(false)); }}>{comparing ? "Comparing, about two minutes" : "Compare again"}</Button></div>
+      <div className="actions"><Button busy={comparing} onClick={() => { setComparing(true); void attempt(async () => { const { job_id } = await post<{ job_id: string }>("/verify"); for (let i = 0; i < 900; i++) { const j = await get<Job>(`/jobs/${job_id}`); if (!works(j)) break; await new Promise((r) => setTimeout(r, 1000)); } await refresh("state"); }).then(() => setComparing(false)); }}>{comparing ? "Comparing, about two minutes" : "Compare again"}</Button></div>
       <h3>Worked examples</h3>
       <p className="muted">Textbook problems with known answers. They show that the formulas are written correctly.</p>
       <div className="scroll"><table className="checks"><thead><tr><th>Case and source</th><td>Calculated</td><td>Published</td><td>Difference</td><td>Allowed</td><td>Result</td></tr></thead><tbody>{v?.flight_results?.map((c: Check) => <tr key={c.name}><th>{c.name}<small>{c.source}</small></th><td>{num(c.got, c.digits)} {c.unit}</td><td>{num(c.expected, c.digits)} {c.unit}</td><td>{percent(c.error)}</td><td>{percent(c.tolerance)}</td><td className={c.ok ? "good" : "bad"}>{c.ok ? "Passed" : "Failed"}</td></tr>)}</tbody></table></div>

@@ -7,6 +7,7 @@ an hour apart the error of the Moon is below 2 cm, which no spacecraft can feel.
 from __future__ import annotations
 
 import math
+from typing import Any
 
 import numpy as np
 import spiceypy as spice
@@ -45,6 +46,7 @@ class Sky:
             return states, turns
 
         states, turns = astro.run(read)
+        self.ready: dict[tuple[str, int | None, tuple[str, ...]], Any] = {}  # what `coast` has made ready for the fast sums
         self._know = states
         self._plain = {w: [tuple(x) for x in v.tolist()] for w, v in states.items()}
         self._step = float(self.at[1] - self.at[0])

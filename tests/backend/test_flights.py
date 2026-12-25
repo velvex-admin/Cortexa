@@ -78,8 +78,20 @@ def test_every_kind_of_flight_has_a_draft_that_the_core_understands(kind):
     ships = {"station": ["crew-dragon"], "moon-around": ["orion"], "moon-return": ["apollo-lm", "apollo-csm"], "mars-land": ["msl-skycrane"]}.get(kind, ["blue-ghost"])
     o = {**stations.craft("iss")["orbit"]}
     d = draft(kind, parts(*ships), last_stage="Second stage", site={"world": "moon", "latitude": 0, "longitude": 0}, target={"name": "ISS", **o}, waiting=[])
-    assert not d["say"] and all(s["do"] in STEPS for s in d["steps"])
+    assert all(x.startswith("It comes home to its usual area") for x in d["say"]) and all(s["do"] in STEPS for s in d["steps"])
     assert bool(d["steps"]) == (kind != "own")
+
+
+def test_a_ship_from_a_station_comes_home_to_its_area_and_a_missing_place_is_refused_at_once(world):
+    iss = {"name": "ISS", **stations.craft("iss")["orbit"]}
+    for ship, where in (("crew-dragon", "Pacific"), ("soyuz-ms", "Dzhezkazgan"), ("shenzhou", "Dongfeng")):
+        last = draft("station", parts(ship), last_stage="Second stage", site=None, target=iss, waiting=[])["steps"][-1]
+        assert last["do"] == "land" and where in last["site"]["name"]
+    s, project = world
+    jobs = len(s.jobs._running)
+    with pytest.raises(CortexaError, match="Step 2.*no landing place"):
+        s.flights.fly(project_id=project, plan={"rocket": {"register": "falcon-9"}, "pad": {"place": "ksc", "pad": "lc-39a"}, "craft": parts("crew-dragon"), "steps": [{"do": "cast", "parts": ["Second stage"]}, {"do": "land"}]})
+    assert len(s.jobs._running) == jobs
 
 
 def test_a_draft_says_what_is_missing():

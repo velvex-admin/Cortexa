@@ -397,7 +397,7 @@ class Descent:
         self.begins = begins
         self.world, self.site, self.engine, self.gates = world, site, engine, gates
         self.gm = field(world).gm
-        self.turn = np.array([[0.0], [0.0], [SPIN[world]]])
+        self.spin = SPIN[world]
         self.place, self.up = site.place, unit(site.place)
         level = before - (before @ self.up) * self.up
         self.ahead = level / np.linalg.norm(level)  # the way it comes, seen from the ground
@@ -405,8 +405,11 @@ class Descent:
         self.hang, self.air, self.spare, self.trim = hang, air, spare, trim
 
     def gravity(self, r: np.ndarray, v: np.ndarray) -> np.ndarray:
-        w = self.turn
-        return -self.gm * r / np.sqrt(dot(r, r)) ** 3 - 2 * np.cross(w, v, axis=0) - np.cross(w, np.cross(w, r, axis=0), axis=0)
+        w = self.spin  # the world turns about its third axis, so the two cross products come to these few terms
+        g = -self.gm * r / np.sqrt(dot(r, r)) ** 3
+        g[0] += 2 * w * v[1] + w * w * r[0]
+        g[1] += w * w * r[1] - 2 * w * v[0]
+        return g
 
     def gate(self, g: Gate) -> tuple[np.ndarray, np.ndarray]:
         return self.place + g.height * self.up - g.back * self.ahead, g.ahead * self.ahead - g.sink * self.up

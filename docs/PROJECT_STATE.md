@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 25 December 2026. Version 2.8.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) and 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) on 25 December. The owner has installed 2.6.0. On the owner's Chromebook 4.1 of 34 GB were free afterwards.
+Updated 25 December 2026. Version 2.9.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) on 25 December. The owner has installed 2.8.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
 
 ## In one paragraph
 
@@ -11,7 +11,7 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | Stage | State |
 |---|---|
 | 0 Reset | Done. Other worlds, chance, feats and the calendar of 1.2.0 are removed. A world made with version 1 is put away whole, not deleted |
-| 1 Three true worlds | Done, except that the speed on the Chromebook has not been measured by the owner. What was corrected and what is open stands at the end of `docs/research/errors-1.2.0.md` |
+| 1 Three true worlds | Done. What was corrected and what is open stands at the end of `docs/research/errors-1.2.0.md` |
 | 2 Register | 616 entries with sources in `register/`, visible under Industry: search, filters, figures with their mark and source, comparison side by side, marks on the three worlds. Open: the owner of the two Chinese DRO spacecraft was not found on any page that could be read; events of 24 to 31 December 2026 |
 | 3 Rules of proving, suit | Built, under Proving: a suit is entered, calculated at once, saved as a version, tested step by step to readiness 8, reviewed, and compared with the Apollo suit, the station suit and the xEMU. The owner's own suit research has not been entered. Level 9 needs a mission in a programme of the owner's own |
 | 4 Flights | Built. One vehicle from lift-off to the end (D-83): 25 of 70 real rockets and 45 real craft can fly, together with the owner's own, from real pads to orbit, stations, the Moon and Mars and back. The 26 errors of version 1 are corrected or gone, except winds during the climb |
@@ -21,6 +21,7 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | 8 Evidence book | Built (D-90), under Evidence: all 100 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
 | Open parts (asked for by the owner, D-92, D-93) | Built, under Industry, "Open parts": 41 rockets, 19 landers, 8 ships and 7 suits whose figures are partly not published can be completed with recommendations, compared with the published facts, tested in full, saved and used in flights, programmes and the proving ground. The page says how often a false part goes unnoticed, measured on real ones whose parts are known |
 | Quality for a stronger computer (asked for by the owner, D-94) | Built. The picture level "Full" and an automatic choice; searches and flights side by side; the finest measured ground of 35 places on the Moon, 10 on Mars and both lunar poles, read piece by piece or fetched whole; the light of the day taken out of the photographs. Settings, "This computer", says what is held back. Never seen on a real graphics card |
+| Speed and films (D-95, D-96) | Built. The longest sums of a flight also in C, three to eight times faster; a flight can be drawn picture by picture as a film |
 | 9 Software that researches by itself | First part built (D-91), under Proving, "Search": from a saved version Cortexa changes sizes and parts, calculates every design through the tests, and proposes the best one that holds in 95 of 100 combinations of what is uncertain. It also shows where an improvement would pay. A proposal passes the same gates as the owner's own design. Not built: an assistant that proposes concepts; it would need a service outside the computer and a decision of the owner |
 
 ## What was compared with outside data
@@ -109,7 +110,9 @@ Three published problems with a known best answer are found by the search within
 - **Radiation** figures are measured at one place on each world. Solar storms come on top.
 - **The free height maps of Earth are 11 to 139 m too low at sharp summits.** At 31 known summits the surveyed height is shown instead.
 - **Close ground, stones, plants, small craters, cloud shapes, fire and smoke are drawn,** not surveyed.
-- **Speed on the Chromebook is not known.** All measurements here are without a graphics chip. The limits at which the automatic choice of the picture level changes are therefore an estimate.
+- **The Chromebook's graphics chip is at its limit.** Measured by the owner at "Balanced", with the drawing at its coarsest step while moving: 59 pictures a second over Mars (2.7.0), 31 at Kennedy Space Center with the slowest twentieth at 11 (2.8.0). The processor is not the brake: it needs about 4 ms a picture here. The limits at which the automatic choice of the picture level changes are an estimate.
+- **How long a flight takes to calculate on the Chromebook** has not been measured since it became faster.
+- **Films:** no sound. How long one takes on the Chromebook is not known. Launch towers are not drawn: the photographs show only their shadows.
 - **A completed lander, ship or suit is not the real one.** Of 236 false figures of landers and ships 93 went unnoticed, of 48 of suits 30. A false thrust is hardly ever noticed.
 - **Photographs of the landing places on the Moon** keep the light and shade of what is smaller than the survey resolves (about 5 m). Ground that lay in deep shadow is shown in the mean tone of its surroundings. At Ranger 6, Apollo 15, Luna 16 and Hakuto-R 1 the slopes explain only a fifth to a quarter of the contrast, so some of the old light may remain there.
 - **The colour of Mars comes from the old global map.** The finest photographs are grey. Jezero is therefore drawn darker and more purple than the pictures of Perseverance show it.
@@ -117,7 +120,7 @@ Three published problems with a known best answer are found by the search within
 
 ## Next
 
-1. The owner's speed report (`cortexa report`); without it nothing is known of the speed on the Chromebook.
+1. The owner's impression of 2.9.0 on the Chromebook: is the resting picture sharp, how long does the flight to the station take, how long a film.
 2. What is open in the register (Stage 2): the owner of two Chinese spacecraft, events of 25 to 31 December 2026, and gaps of spacecraft that orbit or drive.
 3. For a strong computer, each a part of its own with its own published cases, only when the owner asks for it: flowing gas in and behind a nozzle, single grains of soil under a wheel or a foot, particle radiation through walls and suits, wrinkling fabric.
 4. Whether an assistant shall propose concepts (Stage 9, second part): a decision of the owner, because it would need a service outside the computer.

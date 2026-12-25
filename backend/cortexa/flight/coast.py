@@ -12,6 +12,7 @@ from dataclasses import dataclass, field as made
 import numpy as np
 from scipy.integrate import solve_ivp
 
+from cortexa.flight import swift
 from cortexa.flight.gravity import field
 from cortexa.flight.sky import FRAMES, PARENT, REACH, Sky, gm
 
@@ -45,8 +46,28 @@ class Leg:
 Thin = Callable[[str, float, np.ndarray], float]  # density of the air of a world at a place in its own frame
 
 
+def pulling(middle: str, without: tuple[str, ...] = ()) -> tuple[str, ...]:
+    """The other worlds whose pull counts around this one."""
+    return tuple(w for w in ("sun", "earth", "moon", "mars", "jupiter")
+                 if not (w == middle or w in without or (w in ("mars", "moon") and middle not in ("sun", PARENT.get(w), "moon" if w == "earth" else None))))
+
+
+def quick(sky: Sky, middle: str, detail: int | None = None, without: tuple[str, ...] = ()) -> swift.Pull | None:
+    """The same as `pull`, made ready in C for a whole flight; None where that is not to be had."""
+    lib = swift.library()
+    if lib is None:
+        return None
+    key = (middle, detail, without)
+    if key not in sky.ready:
+        others = pulling(middle, without)
+        sky.ready[key] = swift.Pull(lib, sky, middle, others, {w: gm(w) for w in (middle, *others)}, None if middle == "sun" else "MOON_PA" if middle == "moon" else FRAMES[middle], detail)
+    return sky.ready[key]
+
+
 def pull(sky: Sky, middle: str, t: float, r: np.ndarray, degree: int | None = None, without: tuple[str, ...] = ()) -> np.ndarray:
     """All gravity on something at `r` from the middle, m/s², in J2000. `without`: worlds left out, for first drafts."""
+    if fast := quick(sky, middle, degree, without):
+        return fast(t, r)
     if middle == "sun":
         d = math.sqrt(r @ r)
         a = -gm("sun") * r / d**3
@@ -58,9 +79,7 @@ def pull(sky: Sky, middle: str, t: float, r: np.ndarray, degree: int | None = No
     x, y, z = float(r[0]), float(r[1]), float(r[2])
     hx, hy, hz = sky.spot(middle, t)
     ax = ay = az = 0.0
-    for w in ("sun", "earth", "moon", "mars", "jupiter"):
-        if w == middle or w in without or (w in ("mars", "moon") and middle not in ("sun", PARENT.get(w), "moon" if w == "earth" else None)):
-            continue
+    for w in pulling(middle, without):
         sx, sy, sz = sky.spot(w, t)
         sx, sy, sz = sx - hx, sy - hy, sz - hz
         dx, dy, dz = sx - x, sy - y, sz - z
@@ -135,7 +154,8 @@ def fly(sky: Sky, middle: str, state: np.ndarray, start: float, end: float, *, c
         for w in inner:
             add(w, lambda t, s, w=w, m=middle: math.sqrt(((s[:3] - sky.relative(w, m, t)) ** 2).sum()) - REACH[w], True, -1.0)
         size = np.array([1.0] * 3 + [1e-3] * 3)
-        s = solve_ivp(forces(sky, middle, craft, air, without, detail), (t, end), y, method="DOP853", rtol=fine, atol=size * fine * 1e5, events=watch,
+        fast = None if craft.area else quick(sky, middle, detail, without)
+        s = solve_ivp(forces(sky, middle, craft, air, without, detail), (t, end), y, method=swift.Steps if fast else "DOP853", **({"pull": fast} if fast else {}), rtol=fine, atol=size * fine * 1e5, events=watch,
                       dense_output=dense, max_step=np.inf if middle == "sun" else 6 * 3600.0)
         if not s.success:
             raise ArithmeticError(s.message)

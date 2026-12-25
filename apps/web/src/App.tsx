@@ -1,7 +1,7 @@
 import { Engine, type Pose, type Tap } from "@cortexa/engine";
 import { BookOpen, BookOpenCheck, CalendarClock, Compass, Factory, FlaskConical, Hammer, Lightbulb, Route } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { FlightBar, PhotoBar, PlacingBar, TimeBar, Toasts, TopBar, WalkBar, Where } from "./Bars";
+import { FlightBar, PhotoBar, FilmBar, PlacingBar, TimeBar, Toasts, TopBar, WalkBar, Where } from "./Bars";
 import { Build } from "./Build";
 import { Chronicle } from "./Chronicle";
 import { Completing } from "./Completing";
@@ -67,7 +67,7 @@ export function App() {
   const engine = useGame((s) => s.engine);
   const [life, setLife] = useState(0); // a new canvas for a new engine, after the computer took the drawing context away
   const resume = useRef<Pose | null>(null);
-  const { mode, open, photo, flight, making, programme, workshop, works, proving, completing, operation, book } = useGame();
+  const { mode, open, photo, filming, flight, making, programme, workshop, works, proving, completing, operation, book } = useGame();
   const [bare, setBare] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const playable = state?.setup.playable;
@@ -224,7 +224,7 @@ export function App() {
     const k = (e: KeyboardEvent): void => {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
       const g = game();
-      if (g.workshop || g.works || g.proving || g.completing !== null || g.operation || g.book || g.settings) return;
+      if (g.filming || g.workshop || g.works || g.proving || g.completing !== null || g.operation || g.book || g.settings) return;
       if (e.key === "Escape") {
         if (g.photo) g.set({ photo: false });
         else if (g.making) cancelPlacing();
@@ -247,7 +247,7 @@ export function App() {
   if (error) return <main className="full"><div className="setup"><h1>Cortexa has closed</h1><p>It rests when no window has been open for a while, so that your computer is free for other things. Open it again from the launcher.</p><p className="muted">{error.message}</p><Button kind="main" onClick={() => void refetch()}>Try again</Button></div></main>;
   if (!state) return <main className="full" />;
   if (!playable) return <main className="full"><Setup s={state.setup} /><Toasts /></main>;
-  const chrome = !photo && !bare;
+  const chrome = !photo && !filming && !bare;
   return (
     <main className={`app ${mode} ${chrome ? "" : "bare"} ${making ? "is-placing" : ""} ${flight ? "is-flying" : ""}`}>
       <canvas key={life} ref={canvas} className="space" tabIndex={-1} />
@@ -269,8 +269,9 @@ export function App() {
           {!state.setup.ready && state.setup.running ? <div className="fetching"><span className="spin" />Still fetching: {state.setup.text}</div> : null}
         </>
       ) : null}
-      {bare && !photo ? <button type="button" className="unbare" onClick={() => setBare(false)}>Show the controls</button> : null}
+      {bare && !photo && !filming ? <button type="button" className="unbare" onClick={() => setBare(false)}>Show the controls</button> : null}
       <PhotoBar />
+      <FilmBar />
       <Toasts />
       {workshop ? <Guard name="The workshop"><Workshop key={workshop} /></Guard> : null}
       {works ? <Guard name="The rocket works"><Works /></Guard> : null}

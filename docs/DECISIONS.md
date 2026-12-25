@@ -98,3 +98,5 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-92](decisions/D-92.md) | Rockets with open parts: gaps with recommendations, judged by the published facts | yes |
 | [D-93](decisions/D-93.md) | Open parts for landers, ships and suits | yes |
 | [D-94](decisions/D-94.md) | No quality is given up for a small computer | yes |
+| [D-95](decisions/D-95.md) | The two longest sums of a flight are also written in C | requested |
+| [D-96](decisions/D-96.md) | A film of a flight, drawn picture by picture | requested |

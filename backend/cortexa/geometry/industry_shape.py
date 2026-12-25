@@ -33,6 +33,11 @@ def _fig(f: dict[str, Any], key: str) -> float | None:
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 else None
 
 
+def fuel(propellants: str) -> str:
+    """What burns, for the look of the flame."""
+    return {"lox/rp1": "kerosene", "lox/ch4": "methane", "lox/lh2": "hydrogen", "solid": "solid", "nto/udmh": "storable", "nto/mmh": "storable"}.get(propellants, "kerosene")
+
+
 def _nozzle(push: float, propellants: str, high: bool, n: int, r: float) -> tuple[float, list[tuple[int, float]]]:
     """Width of one nozzle and the rings the engines stand in; made smaller until they fit."""
     wide = (HIGH if high else SEA.get(propellants, 1.0)) * math.sqrt(max(push, 1e3) / 1e6)
@@ -132,7 +137,7 @@ def _rocket(e: dict[str, Any], share: float, fairing: bool) -> dict[str, Any]:
         own = "copper" if e["id"].startswith("atlas") and place else coat
         _body(p, tag, own if not (e["id"].startswith(("h3", "sls", "ariane")) and place) else "white", second, r, base, max(base + 0.3 * r, top))
         p.put(tag, "cylinder", second, (0, 0, base + 0.72 * (top - base)), None, radius=1.008 * r, height=max(0.1, 0.35 * r))
-        rows.append({"id": tag, "stage": i, "booster": False, "low": z, "high": top, "radius": r, "engines": n, "nozzle": wide, "rings": rings, "jet": low})
+        rows.append({"id": tag, "stage": i, "booster": False, "low": z, "high": top, "radius": r, "engines": n, "nozzle": wide, "rings": rings, "jet": low, "fuel": fuel(s["propellants"])})
         z = top
         if place + 1 < len(main):  # the hollow ring between two stages goes with the lower one
             nxt = stages[main[place + 1]]
@@ -183,7 +188,7 @@ def _rocket(e: dict[str, Any], share: float, fairing: bool) -> dict[str, Any]:
         p.put(tag, "nose", look, (x, 0, base + 0.4 * r + body), ring, radius=r, top_radius=0.08 * r, height=point)
         for at in (base + 0.5 * r, base + 0.4 * r + 0.9 * body):
             p.put(tag, "box", "steel", (core["radius"] + 0.03 * r, 0, at), ring, length=0.3 * r, width=0.5 * r, height=0.24 * r, edge=0)
-        rows.append({"id": tag, "stage": i, "booster": True, "count": n, "low": floor, "high": floor + length, "radius": r, "ring": x, "engines": m * n, "nozzle": wide, "rings": rings, "jet": floor})
+        rows.append({"id": tag, "stage": i, "booster": True, "count": n, "low": floor, "high": floor + length, "radius": r, "ring": x, "engines": m * n, "nozzle": wide, "rings": rings, "jet": floor, "fuel": fuel(s["propellants"])})
     top, last = z, rows[len(main) - 1]["radius"]
     nose = None
     if fairing:
@@ -216,10 +221,10 @@ def own(recipe: dict[str, Any]) -> dict[str, Any]:
     b, rows = f["boosters"], []
     if b:
         rows.append({"id": "booster_", "stage": 0, "booster": True, "count": b["count"], "low": 0.0, "high": b["tank_m"] + 4 * b["radius_m"], "radius": b["radius_m"], "ring": f["diameter_m"] / 2 + 1.06 * b["radius_m"],
-                     "engines": b["count"] * b["engines"], "nozzle": b["exit_m"], "rings": b["rings"], "jet": 0.0})
+                     "engines": b["count"] * b["engines"], "nozzle": b["exit_m"], "rings": b["rings"], "jet": 0.0, "fuel": (b.get("engine") or {}).get("fuel", "solid")})
     for i, s in enumerate(f["stages"]):
         rows.append({"id": f"stage{i + 1}_", "stage": i + (1 if b else 0), "booster": False, "low": f["stages"][i - 1]["parts_m"] if i else 0.0, "high": s["parts_m"], "radius": f["diameter_m"] / 2, "engines": s["count"],
-                     "nozzle": s["engine"]["exit_m"], "rings": s["rings"], "jet": s["base_m"] - 0.86 * s["engine"]["length_m"]})
+                     "nozzle": s["engine"]["exit_m"], "rings": s["rings"], "jet": s["base_m"] - 0.86 * s["engine"]["length_m"], "fuel": s["engine"].get("fuel", "kerosene")})
     top = f["stages"][-1]["parts_m"]
     return {"schema_version": 1, "parameters": {}, "features": [x for x in found if not x["id"].startswith("cargo_")],
             "facts": {"mass_kg": f["liftoff_kg"], "stack": {"parts": rows, "nose": {"low": top, "high": f["height_m"], "radius": f["nose_m"] / 2, "floor": top + 0.8 * f["flare_m"]}, "top": top}}}

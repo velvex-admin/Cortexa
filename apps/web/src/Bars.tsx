@@ -1,11 +1,12 @@
 /** Everything along the edges: search, projects, time, and the controls that appear while placing or flying. */
 
 import { useQuery } from "@tanstack/react-query";
-import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Footprints, Home, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, Moon, SkipBack, SkipForward, Sun, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Film, Footprints, Home, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, Moon, SkipBack, SkipForward, Sun, X, ZoomIn, ZoomOut } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, seek, setAuto, setClock, setHour, setNight, showEntry, travel, world } from "./actions";
 import { type Found, type Project, get, post, query } from "./api";
 import { since } from "./Fly";
+import { CARES, type Progress, SIZES, film } from "./film";
 import { FASTEST, RATES, distance, hour, num, place, span, speed } from "./format";
 import { game, useGame } from "./store";
 import { Term } from "./terms";
@@ -236,6 +237,7 @@ export function FlightBar() {
           <div><dt><Term id="load">Acceleration</Term></dt><dd>{now?.g == null ? "–" : `${num(now.g, now.g > 0 && now.g < 0.1 ? 3 : 1)} g`}</dd></div>
           {now?.phase === "climb" && near ? <div><dt><Term id="downrange">Downrange</Term></dt><dd>{distance(now.downrange)}</dd></div> : null}
         </dl>
+        <Button small disabled={!ready} title="Have this flight drawn picture by picture, in full quality, and saved as a film" onClick={() => { setClock(1, false); game().set({ filming: true }); }}><Film size={15} />Film</Button>
         <IconButton label="Leave the flight" onClick={() => { leaveFlight(); game().set({ mode: "test", open: true, testId: flight.test.id }); }}><X size={18} /></IconButton>
       </div>
       {news ? <p className="news" role="status"><time>{since(news.t)}</time>{news.what}</p> : null}
@@ -348,6 +350,65 @@ export function PhotoBar() {
       <div className="seg" role="group" aria-label="Size">{([[1366, "Screen"], [2560, "Large"], [3840, "Poster"]] as const).map(([v, n]) => <button type="button" key={v} aria-pressed={wide === v} onClick={() => setWide(v)}>{n}</button>)}</div>
       <Button kind="main" onClick={take}><Camera size={16} />Take the picture</Button>
       <Button kind="quiet" onClick={() => game().set({ photo: false })}>Done</Button>
+    </div>
+  );
+}
+
+const PARTS = [["From the pad to orbit", "climb"], ["From here to the end", "end"], ["The next 20 seconds of film", "short"]] as const;
+
+/** Has the flight drawn picture by picture and shows the film. */
+export function FilmBar() {
+  const on = useGame((s) => s.filming);
+  const flight = useGame((s) => s.flight);
+  const engine = useGame((s) => s.engine);
+  const [size, setSize] = useState(0);
+  const [care, setCare] = useState(1);
+  const [part, setPart] = useState<(typeof PARTS)[number][1]>("climb");
+  const [captions, setCaptions] = useState(true);
+  const [state, setState] = useState<Progress | null>(null);
+  const [made, setMade] = useState<{ url: string; name: string; mb: number; seconds: number } | null>(null);
+  const halt = useRef(false);
+  if (!on || !engine || !flight) return null;
+  const f = flight.show.file;
+  const now = engine.flightNow?.t ?? 0;
+  const orbit = f.stretches[0]?.kind === "climb" ? f.stretches[0].t.at(-1)! : null;
+  const parts = PARTS.filter(([, id]) => id !== "climb" || orbit !== null);
+  const which = parts.some(([, id]) => id === part) ? part : "end";
+  const close = (): void => { if (made) URL.revokeObjectURL(made.url); setMade(null); game().set({ filming: false }); };
+  const go = (): void => void attempt(async () => {
+    halt.current = false;
+    setState({ pictures: 0, seconds: 0, t: now, each: 0 });
+    let count = 0;
+    try {
+      const { file, seconds } = await film(engine, flight.show, since, {
+        size, care, captions, from: which === "climb" ? -5 : undefined, until: which === "climb" && orbit !== null ? orbit + 12 : undefined, stop: () => halt.current || (which === "short" && count >= 600),
+        progress: (p) => { count = p.pictures; if (p.pictures % 5 === 1) setState(p); },
+      });
+      setMade({ url: URL.createObjectURL(file), name: `Cortexa ${flight.show.name} ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}.webm`.replace(/[\\/:*?"<>|]/g, " "), mb: file.size / 1e6, seconds });
+    } finally {
+      setState(null);
+    }
+  });
+  if (made) return (
+    <div className="cinema">
+      <video src={made.url} controls autoPlay loop />
+      <div className="actions"><a className="btn btn-main" href={made.url} download={made.name}>Save to Downloads</a><span className="muted">{span(made.seconds)} long, {num(made.mb, 1)} MB</span><Button kind="quiet" onClick={close}>Close</Button></div>
+    </div>
+  );
+  if (state) return (
+    <div className="photobar" role="status">
+      <span className="spin" /><span>{num(state.seconds, 1)} seconds of film are done, up to {since(state.t)}. {state.each ? `One second of film takes ${span(state.each * 30)}.` : "Fetching the ground."}</span>
+      <Button kind="quiet" onClick={() => (halt.current = true)}>Stop and keep it</Button>
+    </div>
+  );
+  return (
+    <div className="photobar film">
+      <label className="pick">What<select value={which} onChange={(e) => setPart(e.target.value as typeof part)}>{parts.map(([n, id]) => <option key={id} value={id}>{n}</option>)}</select></label>
+      <div className="seg" role="group" aria-label="Care">{CARES.map(([n, , about], i) => <button type="button" key={n} title={about} aria-pressed={care === i} onClick={() => setCare(i)}>{n}</button>)}</div>
+      <div className="seg" role="group" aria-label="Size">{SIZES.map(([n], i) => <button type="button" key={n} aria-pressed={size === i} onClick={() => setSize(i)}>{n}</button>)}</div>
+      <label className="tick"><input type="checkbox" checked={captions} onChange={(e) => setCaptions(e.target.checked)} />Captions</label>
+      <Button kind="main" onClick={go}><Film size={16} />Make the film</Button>
+      <Button kind="quiet" onClick={close}>Done</Button>
     </div>
   );
 }

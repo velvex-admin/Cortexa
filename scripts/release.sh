@@ -6,6 +6,8 @@ version="$(python3 -c "import re;print(re.search(r'__version__ = \"(.+?)\"', ope
 sha="$(curl -fsSL --retry 3 "https://github.com/prefix-dev/pixi/releases/download/v0.87.0/pixi-x86_64-unknown-linux-musl.tar.gz" | sha256sum | cut -d' ' -f1)"
 [ "${#sha}" = 64 ] || { echo "no checksum for pixi"; exit 1; }
 grep -q "cortexa-$version.tar.gz" README.md || { echo "README.md names another version"; exit 1; }
+tools/build_swift.sh
+[ -f backend/cortexa/flight/_swift.so ] || { echo "the fast sums are missing"; exit 1; }
 (cd apps/web && npx tsc --noEmit -p . && npx vite build >/dev/null 2>&1)
 stage="$(mktemp -d)"; out="$stage/cortexa-$version"
 mkdir -p "$out/apps/web" dist

@@ -3,7 +3,7 @@
 import type { FlightFile, FlightShow, Outfit } from "@cortexa/engine";
 import { AIRS } from "@cortexa/engine";
 import { QueryClient } from "@tanstack/react-query";
-import { type AppState, type FleetRow, type HangarItem, type Holdings, type Job, type NamedPlace, type Properties, type SiteRow, type StructureRow, type Test, get, patch, post, query, remove, shape } from "./api";
+import { type AppState, type FleetRow, type HangarItem, type Holdings, type Job, type NamedPlace, type Properties, type SiteRow, type StructureRow, type Test, get, patch, post, query, remove, shape, works } from "./api";
 import { type Making, game } from "./store";
 import type { WorldInfo } from "./worlds";
 
@@ -248,7 +248,7 @@ async function finished(id: string): Promise<Job> {
     for (;;) {
       await new Promise((r) => setTimeout(r, 1500));
       const j = await get<Job>(`/jobs/${id}`);
-      if (!["queued", "running"].includes(j.state)) return j;
+      if (!works(j)) return j;
     }
   })();
   const j = await Promise.race([news, ask]);

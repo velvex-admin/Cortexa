@@ -23,6 +23,7 @@ from scipy.optimize import minimize
 
 from cortexa.core import geo
 from cortexa.environment import atmosphere
+from cortexa.flight import swift
 from cortexa.flight.gravity import field as gravity
 from cortexa.flight.vehicle import G0, Piece, Timetable, Vehicle, timetable
 
@@ -290,6 +291,8 @@ class Problem:
         r, v = np.repeat(self.start_r[:, None], n, 1), np.repeat(self.start_v[:, None], n, 1)
         t = np.zeros(n)
         stop = np.full(n, self.table.end - 0.01) if watch else np.clip(xs[6], self.table.last_light + 1.0, self.table.end - 0.01)
+        if log is None and (fast := swift.climb(self, xs, stop, fine, watch)):
+            return fast | {"m": np.interp(fast["t"], self.table.at, self.table.mass), "q": np.zeros(n)}
         low = np.full(n, np.inf)
         found = np.full(n, np.nan)
         at_found = np.full((3, n), np.nan)

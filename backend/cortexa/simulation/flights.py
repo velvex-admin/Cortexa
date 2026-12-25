@@ -74,6 +74,8 @@ class Flights:
     # -- asking for one ----------------------------------------------------------------------------------------------------
     def fly(self, *, project_id: str, plan: dict[str, Any], et: float | None = None, parent_id: str | None = None, mission_id: str | None = None) -> str:
         """`plan` names things (a rocket of the register, a pad, a craft in orbit); here they are looked up and written out in full."""
+        if missing := plans.lacking(plan.get("steps") or []):
+            raise CortexaError(missing)
         with self.db.begin() as tx:
             tx.need("project", project_id)
             full, lock, uses = self._look_up(tx, plan)

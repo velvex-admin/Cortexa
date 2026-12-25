@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { attempt, refresh, runWork } from "./actions";
-import { type Job, get, post, remove } from "./api";
+import { type Job, get, post, remove, works } from "./api";
 import { num } from "./format";
 import { type Kind, Source } from "./Proving";
 import { game } from "./store";
@@ -46,7 +46,7 @@ function Desk({ kind, form, version, unsaved, onTaken, onDone }: { kind: Kind; f
   const [at, setAt] = useState<string | null>(form.past[0]?.id ?? null);
   const { data: jobs = [] } = useQuery<Job[]>({ queryKey: ["jobs"], queryFn: () => get<Job[]>("/jobs"), refetchInterval: busy ? 1500 : false });
   const { data: found } = useQuery({ queryKey: ["evidence", at], queryFn: () => get<SearchRecord>(`/tests/${at}`), enabled: !!at, staleTime: Infinity });
-  const job = jobs.find((j) => j.kind === "search" && ["queued", "running"].includes(j.state));
+  const job = jobs.find((j) => j.kind === "search" && works(j));
   useEffect(() => { // the question of an earlier search comes back with its answer
     if (!found?.setup) return;
     const s = found.setup;

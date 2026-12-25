@@ -15,7 +15,7 @@ import { SWATCH, type WorldInfo, useFleet, useHoldings, useStructures, useWorlds
 
 export function SelectionCard() {
   const selection = useGame((s) => s.selection);
-  const hidden = useGame((s) => !!s.making || !!s.flight || s.photo);
+  const hidden = useGame((s) => !!s.making || !!s.flight || s.photo || s.filming);
   const [tab, setTab] = useState<"details" | "sources">("details");
   useEffect(() => setTab("details"), [selection]);
   if (!selection || hidden) return null;
