@@ -256,18 +256,42 @@ def timetable(v: Vehicle, *, core_throttle: float = 1.0, fairing_at: float | Non
 
 
 WORDS = {"p": "published", "m": "measured", "e": "estimate"}
-ORDER = {"measured": 0, "published": 1, "estimate": 2}
+ORDER = {"measured": 0, "published": 1, "estimate": 2, "entered": 3}
+NEEDED = ("propellant_kg", "dry_mass_kg", "thrust_vac_n", "isp_vac_s")  # without these a stage cannot fly
 RESIDUE = 0.003  # of the propellant stays in tanks and pipes: about what the Saturn V left behind
+
+
+def known(stage: dict[str, Any], engine: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The figures of a stage, with what follows from the engine that is named for it. Nothing is guessed here."""
+    out = dict(stage["figures"])
+    ours, n = engine.get("figures") or {}, int(stage.get("engines") or 1)
+
+    def has(f: dict[str, Any], key: str) -> bool:
+        return (f.get(key) or {}).get("value") is not None
+
+    for key in ("isp_vac_s", "thrust_vac_n"):
+        # where a stage says itself that the figure is not published, the engine flies in another form and its own figure does not hold
+        if key not in out and has(ours, key):
+            many = n if key == "thrust_vac_n" else 1
+            out[key] = {**ours[key], "value": ours[key]["value"] * many, "note": f"{many} × {engine['name']}" if many > 1 else f"Figure of the engine {engine['name']}"}
+    if not has(out, "thrust_vac_n") and has(out, "thrust_sl_n") and has(out, "isp_vac_s"):
+        sea = out["thrust_sl_n"]
+        low = (out.get("isp_sl_s") or ours.get("isp_sl_s") or {}).get("value")
+        share = low / out["isp_vac_s"]["value"] if low else 0.7 if "lh2" in stage["propellants"] else 0.9
+        out["thrust_vac_n"] = {**sea, "value": sea["value"] / min(share, 1.0), "basis": "estimate", "note": "Worked out from the thrust at sea level."}
+    return out
 
 
 def from_register(entry: dict[str, Any], engines: dict[str, dict[str, Any]], payload: float, *, fairing: bool = True,
                   kept: dict[int, float] | None = None) -> Vehicle:
     """The rocket of an entry of the register. What nobody has published is refused, not invented."""
+    if entry.get("air_launched"):
+        raise NoData(f"{entry['name']} starts from an aircraft high in the air. Cortexa calculates starts from the ground only.")
     stages: list[Stage] = []
     worst, notes = "measured", []
     for i, s in enumerate(entry.get("stages") or []):
-        fig = s["figures"]
         engine = engines.get(s.get("engine") or "", {})
+        fig = known(s, engine)
 
         def get(key: str, fig: dict[str, Any] = fig) -> tuple[float | None, str]:
             x = fig.get(key) or {}
@@ -282,6 +306,8 @@ def from_register(entry: dict[str, Any], engines: dict[str, dict[str, Any]], pay
             worst = basis if ORDER.get(basis, 2) > ORDER[worst] else worst
             if basis == "estimate":
                 notes.append(f"{s['name']}: the {word} is an outside estimate.")
+            elif basis == "entered":
+                notes.append(f"{s['name']}: the {word} was entered by you. The real one is not published.")
         solid = s["propellants"] == "solid"
         thrust, _ = get("thrust_vac_n")
         sea, _ = get("thrust_sl_n")

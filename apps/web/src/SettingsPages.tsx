@@ -43,12 +43,33 @@ function Display() {
       <h3>Quality</h3>
       <div className="seg">{(["low", "medium", "high"] as const).map((q) => <button type="button" key={q} aria-pressed={quality === q} onClick={() => { engine?.setQuality(q); save({ quality: q }); }}>{{ low: "Light", medium: "Balanced", high: "Rich" }[q]}</button>)}</div>
       <p className="muted">Now drawing {num(status?.fps ?? 0)} pictures a second.</p>
+      <Speed />
       <h3>Show</h3>
       {(Object.keys(names) as DisplayKey[]).map((k) => (
         <label className="switch" key={k}><input type="checkbox" checked={engine?.settings[k] ?? true} onChange={(e) => { if (engine) { engine.settings[k] = e.target.checked; engine.wake(); } save({ [k]: e.target.checked }); }} /><span>{names[k][0]}<small>{names[k][1]}</small></span></label>
       ))}
       <h3>Internet</h3>
       <label className="switch"><input type="checkbox" checked={data?.online ?? true} onChange={(e) => void attempt(async () => { await put("/online", { online: e.target.checked }); await refresh("state"); })} /><span>Fetch sharper pictures while you explore<small>Without it Cortexa uses only what is on this computer</small></span></label>
+    </>
+  );
+}
+
+/** Four seconds of moving picture, and what the server knows of the computer, as text that can be sent. */
+function Speed() {
+  const engine = useGame((s) => s.engine);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const measure = async (): Promise<void> => {
+    setBusy(true);
+    await attempt(async () => { await post("/diagnostics", { report: await engine!.examine() }); setText((await get<{ text: string }>("/diagnostics/text")).text); });
+    setBusy(false);
+  };
+  return (
+    <>
+      <h3>Speed report</h3>
+      <p className="muted">Measures for four seconds how smoothly the present view is drawn. In the Linux Terminal the command <code>cortexa report</code> shows the same.</p>
+      <div className="actions"><Button busy={busy} disabled={!engine} onClick={() => void measure()}>Make the speed report</Button>{text ? <Button onClick={() => void navigator.clipboard.writeText(text).then(() => game().say("Copied. Paste it where you want to send it.", "good"))}>Copy it</Button> : null}</div>
+      {text ? <pre className="report">{text}</pre> : null}
     </>
   );
 }
@@ -163,9 +184,6 @@ const percent = (v: number): string => (v === 0 ? "none" : v < 1e-7 ? "under 0.0
 
 function Checks() {
   const { data } = useAppState();
-  const engine = useGame((s) => s.engine);
-  const [report, setReport] = useState<Record<string, unknown> | null>(null);
-  const [busy, setBusy] = useState(false);
   const v = data?.verification;
   const cases = v?.flight_cases ?? [];
   const [comparing, setComparing] = useState(false);
@@ -189,10 +207,6 @@ function Checks() {
       <p className="muted">Reads every map, height and position file again and compares it with the fingerprint taken when it was installed. A damaged file is set aside and fetched again.</p>
       <div className="actions"><Button busy={reading} onClick={() => { setReading(true); void attempt(async () => setFiles(await post("/storage/examine"))).then(() => setReading(false)); }}>Examine the files</Button></div>
       {files ? <p className={files.damaged.length ? "bad" : "good"}>{files.damaged.length ? `Damaged and being fetched again: ${files.damaged.join(", ")}` : `All ${files.checked} files are as they were installed.`}</p> : null}
-      <h3>This computer's graphics</h3>
-      <p className="muted">Measures how smoothly the present view is drawn. It takes four seconds.</p>
-      <div className="actions"><Button busy={busy} onClick={() => { setBusy(true); void attempt(async () => setReport(await post("/diagnostics", { report: await engine!.examine() }))).then(() => setBusy(false)); }}>Measure</Button></div>
-      {report ? <><dl>{["renderer", "frame_ms_median", "frame_ms_p95", "drawn", "quality", "triangles", "depth"].map((k) => <div className="row" key={k}><dt>{{ renderer: "Graphics", frame_ms_median: "Typical picture", frame_ms_p95: "Slow picture", drawn: "Size", quality: "Quality", triangles: "Triangles", depth: "Depth" }[k]}</dt><dd>{String(report[k])}{k.startsWith("frame") ? " ms" : ""}</dd></div>)}</dl><Button small onClick={() => void navigator.clipboard.writeText(JSON.stringify(report, null, 1)).then(() => game().say("Copied.", "good"))}>Copy the full report</Button></> : null}
     </>
   );
 }

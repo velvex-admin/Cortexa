@@ -15,6 +15,7 @@ layers =
     cortexa.evidence
     cortexa.operating
     cortexa.missions | cortexa.simulation | cortexa.geometry | cortexa.proving
+    cortexa.gaps
     cortexa.flight
     cortexa.experiments | cortexa.environment | cortexa.rocketry
     cortexa.astro | cortexa.registry

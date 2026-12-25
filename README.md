@@ -6,11 +6,11 @@ This is Version 2, made for one Chromebook. It runs entirely on your computer. N
 
 ## Installing
 
-1. In the Files app, drag `cortexa-2.6.0.tar.gz` from **Downloads** into **Linux files**.
+1. In the Files app, drag `cortexa-2.7.0.tar.gz` from **Downloads** into **Linux files**.
 2. Open the **Terminal** app, choose **Linux**, and paste this line:
 
    ```bash
-   tar -xzf ~/cortexa-2.6.0.tar.gz -C /tmp && bash /tmp/cortexa-2.6.0/scripts/install.sh
+   tar -xzf ~/cortexa-2.7.0.tar.gz -C /tmp && bash /tmp/cortexa-2.7.0/scripts/install.sh
    ```
 
 A first installation takes about fifteen minutes on a good connection, downloads roughly 1.3 GB in all, and uses about 1.7 GB of the Linux disk. Maps you visit are kept up to a limit of 2 GB, which you can change under Settings, Storage and copies.

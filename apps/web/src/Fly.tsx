@@ -6,6 +6,7 @@ import type { FlightFile } from "@cortexa/engine";
 import { useEffect, useMemo, useState } from "react";
 import { attempt, playFlight, refresh, runTest, visit } from "./actions";
 import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, get, post } from "./api";
+import { useOpenRockets } from "./Completing";
 import { Chart, ticks } from "./charts";
 import { ExportButton } from "./Evidence";
 import { distance, hour, mass, moment, num, place, span } from "./format";
@@ -240,6 +241,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const { data: held } = useHoldings();
   const { data: fleet = [] } = useFleet();
   const { data: designs = [] } = useDesigns(project);
+  const { data: openOnes } = useOpenRockets();
   const usable = (id: string | undefined): string | undefined => shelf.rockets.find((r) => r.id === id && !r.problem)?.id;
   const partsOf = (ids: string[]): CraftPart[] => ids.flatMap((id) => shelf.craft.find((c) => c.id === id)?.parts ?? []);
   const usual = (id: string): CraftPart[] => {
@@ -251,8 +253,9 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const [name, setName] = useState(old?.name ?? "");
   const [profile, setProfile] = useState(old?.steps ? "own" : begin);
   const [resume, setResume] = useState(old?.resume ?? preset.resume ?? "");
-  const [ship, setShip] = useState(old?.rocket?.version ? `version:${old.rocket.version}` : old?.rocket?.register ? `register:${old.rocket.register}` : preset.version ? `version:${preset.version}` : `register:${usable(preset.rocket) ?? usable(shelf.profiles.find((p) => p.id === begin)?.rocket) ?? "falcon-9"}`);
-  const rocket = ship.startsWith("register:") ? shelf.rockets.find((r) => r.id === ship.slice(9)) : undefined;
+  const [ship, setShip] = useState(old?.rocket?.completion ? `completed:${old.rocket.register}:${old.rocket.completion}` : preset.completion ? `completed:${preset.rocket}:${preset.completion}` : old?.rocket?.version ? `version:${old.rocket.version}` : old?.rocket?.register ? `register:${old.rocket.register}` : preset.version ? `version:${preset.version}` : `register:${usable(preset.rocket) ?? usable(shelf.profiles.find((p) => p.id === begin)?.rocket) ?? "falcon-9"}`);
+  const mine = ship.startsWith("completed:") ? { rocket: ship.split(":")[1]!, id: ship.split(":")[2]! } : null; // a rocket of the register whose open parts the owner has filled
+  const rocket = ship.startsWith("register:") ? shelf.rockets.find((r) => r.id === ship.slice(9)) : mine ? shelf.rockets.find((r) => r.id === mine.rocket) : undefined;
   // what a prepared plan says about the rocket itself holds as long as the same rocket is chosen
   const shaped = old?.rocket?.register && ship === `register:${old.rocket.register}` ? { without: old.rocket.without, keep: old.rocket.keep, ship: old.rocket.ship } : {};
   const called = new Map((old?.waiting ?? []).filter((w) => w.name).map((w) => [w.station ? `station:${w.station}` : `craft:${w.craft}`, w.name!]));
@@ -308,7 +311,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const pick = (v: string): void => {
     setShip(v);
     setFault(null);
-    if (v.startsWith("register:") && !pad?.site && pad?.latitude === undefined) setPad(home(v.slice(9)));
+    if (!v.startsWith("version:") && !pad?.site && pad?.latitude === undefined) setPad(home(v.split(":")[1]));
   };
   const gaps = resume ? [] : parts.filter((p) => lacks(p).length);
   const say = [...(profile === "own" ? [] : (draft?.say ?? [])), ...(kind.needs.includes("site") && !site && !touched ? ["Choose the landing place."] : [])];
@@ -321,7 +324,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
       name: name.trim() || undefined, steps, waiting: waiting.map((w) => (w.startsWith("station:") ? { station: w.slice(8) } : { craft: w.slice(6), ...(called.has(w) ? { name: called.get(w) } : {}) })),
       ...(crew ? { crew } : {}), ...(old?.assumed?.length ? { assumed: old.assumed } : {}),
       ...(resume ? { resume } : {
-        rocket: { ...(ship.startsWith("version:") ? { version: ship.slice(8) } : { register: ship.slice(9), ...Object.fromEntries(Object.entries(shaped).filter(([, v]) => v)) }), ...(fault !== null ? { fault: { stage: fault, share: share / 100 } } : {}) },
+        rocket: { ...(ship.startsWith("version:") ? { version: ship.slice(8) } : mine ? { register: mine.rocket, completion: mine.id } : { register: ship.slice(9), ...Object.fromEntries(Object.entries(shaped).filter(([, v]) => v)) }), ...(fault !== null ? { fault: { stage: fault, share: share / 100 } } : {}) },
         pad: pad!, orbit: Object.fromEntries(Object.entries(orbit).filter(([, v]) => v !== null)) as Record<string, number>, ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }),
       }),
     };
@@ -346,10 +349,11 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
           <label className="field">Which<select value={ship} onChange={(e) => pick(e.target.value)}>
             {designs.some((d) => d.latest?.properties.facts.stages) || !rocket ? <optgroup label="Your designs">{designs.filter((d) => d.latest?.properties.facts.stages && !d.latest.properties.facts.space_only).map((d) => <option key={d.id} value={`version:${d.latest!.id}`}>{d.name}, version {d.latest!.number}</option>)}{!rocket && !own ? <option value={ship}>The one standing there</option> : null}</optgroup> : null}
             <optgroup label="Real rockets">{shelf.rockets.filter((r) => !r.problem).map((r) => <option key={r.id} value={`register:${r.id}`}>{r.name} ({STATE[r.status ?? ""] ?? r.status})</option>)}</optgroup>
-            <optgroup label="Too little is published to fly these">{shelf.rockets.filter((r) => r.problem).map((r) => <option key={r.id} disabled value={`register:${r.id}`}>{r.name}</option>)}</optgroup>
+            {openOnes?.rockets.some((r) => r.latest) || mine ? <optgroup label="Completed by you">{(openOnes?.rockets ?? []).filter((r) => r.latest).map((r) => <option key={r.id} value={mine?.rocket === r.id ? ship : `completed:${r.id}:${r.latest!.id}`}>{r.name}, your version{mine?.rocket === r.id && mine.id !== r.latest!.id ? "" : ` ${r.latest!.number}`}</option>)}</optgroup> : null}
           </select></label>
+          {openOnes?.rockets.some((r) => r.open) ? <p className="muted">{openOnes.rockets.filter((r) => r.open).length} more rockets of the register have open parts. <button type="button" className="textlink" onClick={() => game().set({ completing: "" })}>Complete one of them</button></p> : null}
           {rocket ? (
-            <p className="muted">{[rocket.who, rocket.height_m && `${num(rocket.height_m, 1)} m tall`, rocket.payload_leo_kg ? `${mass(rocket.payload_leo_kg)} to low orbit as published` : "payload not published"].filter(Boolean).join(" · ")}. Stage figures: <Label kind={BASIS[rocket.basis ?? "not_published"] ?? "Estimate"} /> <button type="button" className="textlink" onClick={() => game().set({ selection: { type: "industry", id: rocket.id } })}>See its entry</button></p>
+            <p className="muted">{[rocket.who, rocket.height_m && `${num(rocket.height_m, 1)} m tall`, rocket.payload_leo_kg ? `${mass(rocket.payload_leo_kg)} to low orbit as published` : "payload not published"].filter(Boolean).join(" · ")}. Stage figures: <Label kind={mine ? "Entered" : (BASIS[rocket.basis ?? "not_published"] ?? "Estimate")} />{mine ? <> partly by you. <button type="button" className="textlink" onClick={() => game().set({ completing: rocket.id })}>See its parts</button></> : null} <button type="button" className="textlink" onClick={() => game().set({ selection: { type: "industry", id: rocket.id } })}>See its entry</button></p>
           ) : null}
           <PlaceField label="From" pads worlds={["earth", "moon", "mars"]} first={rocket?.pads} value={pad} onChange={setPad} />
           <When world={world} pad={pad} night={night} />

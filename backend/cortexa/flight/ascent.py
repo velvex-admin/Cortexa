@@ -14,6 +14,7 @@ Left out: wind, bending, the turning of the body itself, failures.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -710,12 +711,14 @@ def tell(p: Problem, x: np.ndarray, used: int, full: bool = True) -> Climb:
     return c
 
 
-def most(rocket: Vehicle, pad: Pad, goal: Goal, *, first: float, again: bool = True, close: float = 0.004, **k: Any) -> tuple[float, Climb | None]:
-    """The heaviest payload that still reaches the orbit: the payload at which nothing is left."""
+def most(rocket: Vehicle, pad: Pad, goal: Goal, *, first: float, again: bool = True, close: float = 0.004, tell: Callable[[int], None] | None = None, **k: Any) -> tuple[float, Climb | None]:
+    """The heaviest payload that still reaches the orbit: the payload at which nothing is left. `tell`: is told the number of each climb."""
     a, last = first, None
     past: list[tuple[float, float]] = []
     x = None
-    for _ in range(9):
+    for n in range(9):
+        if tell:
+            tell(n + 1)
         c = climb(rocket.carrying(a), pad, goal, again=again, start=x, full=False, **k)
         if c.kind in ("path", "lift"):
             x = None

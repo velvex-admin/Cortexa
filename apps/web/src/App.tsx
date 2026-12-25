@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { FlightBar, PhotoBar, PlacingBar, TimeBar, Toasts, TopBar, WalkBar, Where } from "./Bars";
 import { Build } from "./Build";
 import { Chronicle } from "./Chronicle";
+import { Completing } from "./Completing";
 import { Explore } from "./Explore";
 import { CompareEntries, Industry } from "./Industry";
 import { ProgrammeList, Programmes } from "./Programmes";
@@ -66,7 +67,7 @@ export function App() {
   const engine = useGame((s) => s.engine);
   const [life, setLife] = useState(0); // a new canvas for a new engine, after the computer took the drawing context away
   const resume = useRef<Pose | null>(null);
-  const { mode, open, photo, flight, making, programme, workshop, works, proving, operation, book } = useGame();
+  const { mode, open, photo, flight, making, programme, workshop, works, proving, completing, operation, book } = useGame();
   const [bare, setBare] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const playable = state?.setup.playable;
@@ -125,10 +126,18 @@ export function App() {
   useEffect(() => {
     if (!engine) return;
     const keep = setInterval(() => void saveState(), 20000);
+    let told = 0;
+    const tell = setInterval(() => { // how smoothly the view moves is kept on this computer, for “cortexa report”
+      const felt = engine.felt();
+      if (!felt || Number(felt.pictures) < told + 200) return;
+      told = Number(felt.pictures);
+      void post("/diagnostics/used", { report: felt }).catch(() => {});
+    }, 45000);
     const leave = (): void => void saveState();
     window.addEventListener("pagehide", leave);
     return () => {
       clearInterval(keep);
+      clearInterval(tell);
       window.removeEventListener("pagehide", leave);
     };
   }, [engine]);
@@ -136,8 +145,8 @@ export function App() {
     if (engine && worlds) engine.setWorlds(worlds); // the list grows while the first download goes on
   }, [engine, worlds]);
   useEffect(() => {
-    if (engine) engine.covered = !!workshop || !!works || !!proving || !!operation || !!book; // the workshop hides the world: do not draw it meanwhile
-  }, [engine, workshop, works, proving, operation, book]);
+    if (engine) engine.covered = !!workshop || !!works || !!proving || completing !== null || !!operation || !!book; // the workshop hides the world: do not draw it meanwhile
+  }, [engine, workshop, works, proving, completing, operation, book]);
 
   useEffect(() => {
     if (!engine || !held) return;
@@ -194,7 +203,7 @@ export function App() {
     const k = (e: KeyboardEvent): void => {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
       const g = game();
-      if (g.workshop || g.works || g.proving || g.operation || g.book || g.settings) return;
+      if (g.workshop || g.works || g.proving || g.completing !== null || g.operation || g.book || g.settings) return;
       if (e.key === "Escape") {
         if (g.photo) g.set({ photo: false });
         else if (g.making) cancelPlacing();
@@ -246,6 +255,7 @@ export function App() {
       {works ? <Guard name="The rocket works"><Works /></Guard> : null}
       {programme ? <Guard name="The programme"><Programmes /></Guard> : null}
       {proving ? <Guard name="The proving ground"><Proving /></Guard> : null}
+      {completing !== null ? <Guard name="The rockets with open parts"><Completing /></Guard> : null}
       {operation ? <Guard name="The operation"><Operating /></Guard> : null}
       {book ? <Guard name="The evidence"><EvidenceBook /></Guard> : null}
       <Guard name="The settings"><SettingsDialog /></Guard>

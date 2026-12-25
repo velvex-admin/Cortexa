@@ -25,7 +25,7 @@ function words(e: Event): string {
     case "mission.created": return `Mission planned: ${p.name}`;
     case "invention.created": return `New invention begun: ${p.name}`;
     case "invention.version": return `${p.name} saved as version ${p.number}`;
-    case "invention.tested": case "invention.reviewed": return `${p.title}. ${p.summary}`;
+    case "invention.tested": case "invention.reviewed": case "completion.tested": return `${p.title}. ${p.summary}`;
     case "programme.created": return `New programme begun: ${p.name}`;
     case "programme.reviewed": return `${p.programme}: ${String(p.name).toLowerCase()}, answer “${p.answer}”`;
     case "step.accepted": return `${p.programme ? `${p.programme}: ` : ""}${p.name}: flown and accepted`;

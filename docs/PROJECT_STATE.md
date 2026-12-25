@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 25 December 2026. Version 2.6.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8) and 2.6.0 (Stage 9, first part) on 25 December; the last version the owner has installed is 1.2.0 (commit `acc8c41`).
+Updated 25 December 2026. Version 2.7.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part) and 2.7.0 (rockets with open parts) on 25 December. The owner has installed 2.6.0. On the owner's Chromebook 4.1 of 34 GB were free afterwards.
 
 ## In one paragraph
 
@@ -18,12 +18,13 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | 5 Programmes | Built (D-87). 16 real programmes with 204 steps, 100 of them done before the freeze. 41 steps are flown (60 flights, 59 with a prepared plan), 57 are work on the ground that the owner takes as done. A step before its turn is always refused, with the reason. Programmes of the owner's own go through the reviews NASA prescribes, and an invention that was used reaches readiness 9. The direction of a launch and the usual December weather are judged where rules are published |
 | 6 Proving ground, second part | Built (D-88). Beside the suit, five more kinds of invention: rover, habitat, power station, oxygen plant and relay satellite. Each is calculated, tested and reviewed on the same ladder, and compared with real ones where these are published |
 | 7 Operating day by day | Built (D-89), under Operate: a base or a machine through up to 1,500 days on Mars or the Moon, with seasons, dust, nights, stores, deliveries, walks, drives and contact with real ground stations; named faults; a search for the cause in the measured values. A base runs through a full Martian year and one on the Moon through 365 days with closed books |
-| 8 Evidence book | Built (D-90), under Evidence: all 99 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
+| 8 Evidence book | Built (D-90), under Evidence: all 100 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
+| Open parts (asked for by the owner, D-92) | Built, under Industry, "Rockets with open parts": 41 rockets whose figures are partly not published can be completed with recommendations, compared with the published facts, tested in full, saved and flown. The page says how often a false part goes unnoticed, measured on rockets whose parts are known |
 | 9 Software that researches by itself | First part built (D-91), under Proving, "Search": from a saved version Cortexa changes sizes and parts, calculates every design through the tests, and proposes the best one that holds in 95 of 100 combinations of what is uncertain. It also shows where an improvement would pay. A proposal passes the same gates as the owner's own design. Not built: an assistant that proposes concepts; it would need a service outside the computer and a decision of the owner |
 
 ## What was compared with outside data
 
-All 99 cases stand in the program under Evidence. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
+All 100 cases stand in the program under Evidence. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
 
 | What | Compared with | Remaining difference |
 |---|---|---|
@@ -82,7 +83,9 @@ Three published problems with a known best answer are found by the search within
 ## Known limits, stated plainly
 
 - **Payloads of rockets with few published figures come out too high.** Compared with the makers' own figures for low orbit: Saturn V 6 % too low; Falcon Heavy 6 %, Vulcan and Angara A5 8 %, Proton-M 13 %, Falcon 9 and Soyuz-5 14 %, Firefly Alpha 16 %, Long March 10 17 %, Soyuz-2.1b 18 %, Soyuz-2.1a 19 % too high; Long March 2F, 5B, 7 and 10A, Ariane 62, Electron, Zhuque-3 and Atlas V 34 to 56 % too high; New Glenn 77 % too high; LVM3 and H3-24L twice the published figure. Starship's published figure includes the fuel for coming back, the calculated one does not. The empty masses of many stages are estimates. Do not plan close to the limit of such a rocket.
-- **42 of the 70 rockets cannot fly,** because their stages are not published. Cortexa says so and does not invent them.
+- **42 of the 70 rockets cannot fly as they are.** For 41 of them figures of their stages are not published; the owner can fill these places. Pegasus XL is dropped from an aircraft, which is not calculated.
+- **A completed rocket is not the real one.** Published facts exclude most false amounts of propellant, but hardly any false empty mass: of 38 empty masses twice too large only 11 were noticed, of those half as large none. A contradiction is a strong answer, agreement a weak one.
+- **The published figures of some rockets contradict each other** (Long March 2D and 4C, Pallas-1, Soyuz-5, SSLV, Maia). The page names which.
 - **No wind during the climb, no turns.** For Starbase, Jiuquan, Wenchang and Hainan no published limit of the launch direction could be read, so the direction is not judged there. The weather is that of a usual December, not of one day.
 - **Work on the ground is not calculated.** Assembly, qualification and certification are taken as done by the owner. Every later step shows that it rests on them.
 - **Plans of the real flights rest partly on assumptions,** which are listed beside each. For the Mars Telecommunications Orbiter too little is published for a plan.
@@ -107,5 +110,6 @@ Three published problems with a known best answer are found by the search within
 
 ## Next
 
-1. What is open in the register (Stage 2).
-2. Whether an assistant shall propose concepts (Stage 9, second part): a decision of the owner, because it would need a service outside the computer.
+1. The owner's speed report (`cortexa report`); without it nothing is known of the speed on the Chromebook.
+2. What is open in the register (Stage 2): the owner of two Chinese spacecraft, events of 25 to 31 December 2026, and gaps like those of the rockets for landers, suits and spacecraft (a flight already asks for the open figures of a lander or ship and marks them as entered).
+3. Whether an assistant shall propose concepts (Stage 9, second part): a decision of the owner, because it would need a service outside the computer.

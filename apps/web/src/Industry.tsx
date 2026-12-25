@@ -1,10 +1,11 @@
 /** The real space industry as it stood on 31 December 2026: the list, one entry, and entries side by side. */
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Globe2, Rocket, Scale, X } from "lucide-react";
+import { ChevronRight, Globe2, Puzzle, Rocket, Scale, X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { leaveFlight, showEntry, visitPlace, world } from "./actions";
 import { type EntryBrief, type EntryFull, type EntryLink, type Figure, get, query } from "./api";
+import { useOpenRockets } from "./Completing";
 import { useShelf } from "./Fly";
 import { dates } from "./format";
 import { game, useGame } from "./store";
@@ -58,7 +59,7 @@ export function Industry() {
         </div>
       ) : null}
       {!narrowed ? (
-        <div className="list">{groups.map((g) => <button type="button" className="link" key={g.k} onClick={() => change({ kind: g.k })}>{g.name}<small>{g.n}</small><ChevronRight size={14} /></button>)}</div>
+        <div className="list">{groups.map((g) => <button type="button" className="link" key={g.k} onClick={() => change({ kind: g.k })}>{g.name}<small>{g.n}</small><ChevronRight size={14} /></button>)}<button type="button" className="link" onClick={() => game().set({ completing: "" })}><Puzzle size={15} />Rockets with open parts<ChevronRight size={14} /></button></div>
       ) : (
         <>
           <button type="button" className="back" onClick={() => change({ text: "", kind: "", region: "", status: "", near: false })}>← All kinds</button>
@@ -90,8 +91,10 @@ export function Entry({ id, tab, tabs }: { id: string; tab: "details" | "sources
   const chosen = useGame((s) => s.compareEntries);
   const { data: shelf } = useShelf();
   const { data: stations } = useStations();
+  const { data: openOnes } = useOpenRockets();
   const rocket = shelf?.rockets.find((r) => r.id === id);
   const craft = shelf?.craft.find((c) => c.id === id);
+  const gaps = openOnes?.rockets.find((r) => r.id === id);
   const aloft = stations?.find((s) => s.entry === id);
   if (error) return <p className="note bad">{error.message}</p>;
   if (!e) return <span className="spin" />;
@@ -116,9 +119,10 @@ export function Entry({ id, tab, tabs }: { id: string; tab: "details" | "sources
             {e.body && e.lat !== undefined ? <Button kind="main" onClick={() => visitPlace(e)}><Globe2 size={15} />Go there</Button> : null}
             {aloft ? <Button kind="main" onClick={() => { leaveFlight(); game().engine?.visitCraft(aloft.id); }}><Globe2 size={15} />Fly beside it</Button> : null}
             {(rocket && !rocket.problem) || craft?.parts.length ? <Button kind="main" onClick={() => game().set({ mode: "test", open: true, testId: null, launch: rocket ? { rocket: id } : { craft: id } })}><Rocket size={15} />Fly it</Button> : null}
+            {gaps ? <Button kind={rocket?.problem ? "main" : "plain"} onClick={() => game().set({ completing: id })}><Puzzle size={15} />{gaps.open ? "Complete it" : "Its estimates"}</Button> : null}
             {HARDWARE.includes(e.kind) ? <Button onClick={() => game().set({ compareEntries: inside ? chosen.filter((x) => x !== id) : [...chosen, id].slice(-6) })}><Scale size={15} />{inside ? "Out of the comparison" : "Compare"}</Button> : null}
           </div>
-          {rocket?.problem ? <p className="muted">It cannot be flown in Cortexa yet. {rocket.problem}</p> : null}
+          {gaps?.open ? <p className="muted">{gaps.open} figures that a flight needs are not published. You can fill these places yourself, with recommendations, and test the whole against what is known.{gaps.latest ? ` You have saved version ${gaps.latest.number}.` : ""}</p> : rocket?.problem ? <p className="muted">It cannot be flown in Cortexa. {rocket.problem}</p> : null}
           {e.date ? <p className="muted">{[e.mission, dates(e.date), e.outcome].filter(Boolean).join(" · ")}</p> : null}
           {e.steps?.length ? <Ladder e={e} /> : null}
           <Figures title="Figures" list={e.figures} />

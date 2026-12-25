@@ -22,6 +22,8 @@ from cortexa.flight.ascent import SHAPE, SPIN
 from cortexa.flight.gravity import field
 from cortexa.flight.landing import spot
 from cortexa.flight.voyage import EQUATOR, NAMES
+from cortexa.gaps import ledger as completions
+from cortexa.gaps.stages import filled
 from cortexa.industry.register import register
 from cortexa.registry import assets, projects
 from cortexa.registry.db import Database, Tx
@@ -172,8 +174,15 @@ class Flights:
                     raise CortexaError("Only upper stages of this rocket can be left out, from the top downwards.")
                 e = {**e, "stages": kept}
             engines = {s["engine"]: r.get(s["engine"]) for s in e.get("stages", []) if s.get("engine")}
+            mine: dict[str, Any] = {}
+            if spec.get("completion"):  # the owner's figures in the places that the register leaves open
+                v, _, rocket = completions.version(tx, str(spec["completion"]))
+                if rocket.id != e["id"] or off:
+                    raise CortexaError("That completed rocket belongs to another entry of the register.")
+                e = filled(rocket, v["choices"]["values"])
+                mine = {"completion": v["id"], "completion_number": v["number"], "entered": len(v["choices"]["values"])}
             out = {"entry": e, "engines": engines}
-            lock = {"name": e["name"], "register": e["id"], "fingerprint": digest(e)} | ({"without": off} if off else {})
+            lock = {"name": e["name"] + (", completed by you" if mine else ""), "register": e["id"], "fingerprint": digest(e)} | ({"without": off} if off else {}) | mine
         else:
             raise CortexaError("Choose a rocket.")
         if keep := {str(int(k)): float(v) for k, v in (spec.get("keep") or {}).items()}:

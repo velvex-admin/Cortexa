@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import logging
+import shutil
 import sqlite3
 import threading
 import time
@@ -12,14 +13,19 @@ from pathlib import Path
 from cortexa.data.tiling import EDITION
 
 DEFAULT_CAP = 2 * 1024**3
+SPARE = 1600 * 1024**2  # left free on the disk for everything else: as much as the next update of Cortexa needs
+LEAST = 100 * 1024**2  # that much is always kept, however full the disk
+LOOK = 16 * 1024**2  # how much may arrive before the disk is looked at again
 log = logging.getLogger(__name__)
 
 
 class TileCache:
     refusing = False  # the disk did not take the last picture
+    _since = LOOK  # bytes since the last look at the disk
 
     def __init__(self, path: Path, cap: int = DEFAULT_CAP) -> None:
         self.path, self.cap = path, cap
+        self.limit = cap
         self._lock = threading.Lock()
         path.parent.mkdir(parents=True, exist_ok=True)
         self._c = self._open()
@@ -80,12 +86,24 @@ class TileCache:
             self._c.execute("INSERT OR REPLACE INTO tile VALUES (?,?,?,?,?,?,?,?)",
                             (layer, z, x, y, data, media, size, time.time()))
             self._total += size - (old[0] if old else 0)
-            if self._total > self.cap:
+            self._since += size
+            if self._since >= LOOK:
+                self._since = 0
+                self.limit = self.room()
+            if self._total > self.limit:
                 self._trim()
+
+    def room(self) -> int:
+        """What the pictures may take: the owner's limit, or less if the disk runs full."""
+        try:
+            free = shutil.disk_usage(self.path.parent).free
+        except OSError:
+            return self.cap
+        return max(min(self.cap, self._total + free - SPARE), min(LEAST, self.cap))
 
     def _trim(self) -> None:
         """Forget the least recently seen tiles until a tenth of the space is free again."""
-        goal = int(self.cap * 0.9)
+        goal = int(self.limit * 0.9)
         while self._total > goal:
             rows = self._c.execute("SELECT rowid, size FROM tile ORDER BY used LIMIT 500").fetchall()
             if not rows:
@@ -105,7 +123,8 @@ class TileCache:
     def set_cap(self, cap: int) -> None:
         with self._lock:
             self.cap = cap
-            if self._total > cap:
+            self.limit = self.room()
+            if self._total > self.limit:
                 self._trim()
 
     def clear(self) -> None:
@@ -117,7 +136,7 @@ class TileCache:
     def stats(self) -> dict[str, object]:
         with self._lock:
             layers = self._c.execute("SELECT layer, count(*), sum(size) FROM tile GROUP BY layer").fetchall()
-            return {"bytes": self._total, "cap": self.cap,
+            return {"bytes": self._total, "cap": self.cap, "limit": self.limit,
                     "layers": [{"id": a, "tiles": n, "bytes": b} for a, n, b in layers]}
 
     def close(self) -> None:

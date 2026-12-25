@@ -6460,6 +6460,75 @@
     "long-march-10a",
     "yf-100k",
     "yf-219"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "yf-100k",
+     "engines": 7,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 8750000,
+       "basis": "published",
+       "source": "wiki-long-march-10b"
+      },
+      "thrust_vac_n": {
+       "value": 9772000,
+       "basis": "published",
+       "source": "wiki-long-march-10b"
+      },
+      "isp_sl_s": {
+       "value": 301.6,
+       "basis": "published",
+       "source": "wiki-long-march-10b"
+      },
+      "isp_vac_s": {
+       "value": 337,
+       "basis": "published",
+       "source": "wiki-long-march-10b"
+      },
+      "burn_s": {
+       "value": 155,
+       "basis": "published",
+       "source": "wiki-long-march-10b"
+      },
+      "diameter_m": {
+       "value": 5.0,
+       "basis": "published",
+       "source": "wiki-long-march-10b"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "yf-219",
+     "engines": 1,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 5.0,
+       "basis": "published",
+       "source": "wiki-long-march-10b"
+      }
+     }
+    }
    ]
   },
   {
@@ -6522,7 +6591,184 @@
    "facts": {
     "propellants": "nitrogen tetroxide and UDMH; liquid oxygen and liquid hydrogen in the third stage"
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "Boosters",
+     "role": "booster",
+     "count": 4,
+     "engine": "yf-20b",
+     "engines": 1,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 41100,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 740400,
+       "basis": "published",
+       "source": "wiki-long-march-3b",
+       "note": "YF-25, of the YF-20 family."
+      },
+      "isp_sl_s": {
+       "value": 260.7,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "burn_s": {
+       "value": 140,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "diameter_m": {
+       "value": 2.25,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "length_m": {
+       "value": 16.1,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      }
+     }
+    },
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "yf-20b",
+     "engines": 4,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 186200,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 2961600,
+       "basis": "published",
+       "source": "wiki-long-march-3b",
+       "note": "Four engines of the YF-20 family."
+      },
+      "isp_sl_s": {
+       "value": 260.7,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "burn_s": {
+       "value": 158,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "length_m": {
+       "value": 24.76,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 49400,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 789100,
+       "basis": "published",
+       "source": "wiki-long-march-3b",
+       "note": "Main engine and small steering engines together."
+      },
+      "isp_vac_s": {
+       "value": 297.9,
+       "basis": "published",
+       "source": "wiki-long-march-3b",
+       "note": "Main engine and small steering engines together."
+      },
+      "burn_s": {
+       "value": 185,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "length_m": {
+       "value": 12.92,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      }
+     }
+    },
+    {
+     "name": "Third stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "yf-75",
+     "engines": 2,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 18200,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 167170,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "isp_vac_s": {
+       "value": 438,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "burn_s": {
+       "value": 478,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "diameter_m": {
+       "value": 3.0,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      },
+      "length_m": {
+       "value": 12.38,
+       "basis": "published",
+       "source": "wiki-long-march-3b"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "long-march-6a",
@@ -6593,6 +6839,120 @@
    "links": [
     "yf-100",
     "yf-115"
+   ],
+   "stages": [
+    {
+     "name": "Boosters (FG-112)",
+     "role": "booster",
+     "count": 4,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 1214000,
+       "basis": "published",
+       "source": "wiki-long-march-6a",
+       "note": "The page does not say whether this holds at sea level or in vacuum. The motor starts at sea level."
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 2.0,
+       "basis": "published",
+       "source": "wiki-long-march-6a"
+      },
+      "length_m": {
+       "value": 15.1,
+       "basis": "published",
+       "source": "wiki-long-march-6a"
+      }
+     }
+    },
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "yf-100",
+     "engines": 2,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 2376000,
+       "basis": "published",
+       "source": "wiki-long-march-6a"
+      },
+      "isp_sl_s": {
+       "value": 300,
+       "basis": "published",
+       "source": "wiki-long-march-6a"
+      },
+      "isp_vac_s": {
+       "value": 335,
+       "basis": "published",
+       "source": "wiki-long-march-6a"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-6a"
+      },
+      "length_m": {
+       "value": 30.5,
+       "basis": "published",
+       "source": "wiki-long-march-6a"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "yf-115",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 180000,
+       "basis": "published",
+       "source": "wiki-long-march-6a"
+      },
+      "isp_vac_s": {
+       "value": 341.5,
+       "basis": "published",
+       "source": "wiki-long-march-6a"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-6a"
+      }
+     }
+    }
    ]
   },
   {
@@ -6657,6 +7017,166 @@
    },
    "links": [
     "long-march-7"
+   ],
+   "stages": [
+    {
+     "name": "Boosters (K2)",
+     "role": "booster",
+     "count": 4,
+     "engine": "yf-100",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 1200000,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "thrust_vac_n": {
+       "value": 1340000,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "isp_sl_s": {
+       "value": 300,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "isp_vac_s": {
+       "value": 335,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "diameter_m": {
+       "value": 2.25,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "length_m": {
+       "value": 27,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      }
+     }
+    },
+    {
+     "name": "First stage (K3)",
+     "role": "core",
+     "count": 1,
+     "engine": "yf-100",
+     "engines": 2,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 2400000,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "thrust_vac_n": {
+       "value": 2680000,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "isp_sl_s": {
+       "value": 300,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "isp_vac_s": {
+       "value": 335,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "yf-115",
+     "engines": 4,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 706000,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "isp_vac_s": {
+       "value": 342,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      }
+     }
+    },
+    {
+     "name": "Third stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "yf-75",
+     "engines": 2,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 18200,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "dry_mass_kg": {
+       "value": 2800,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "thrust_vac_n": {
+       "value": 167170,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "isp_vac_s": {
+       "value": 438,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "burn_s": {
+       "value": 478,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      },
+      "diameter_m": {
+       "value": 3.0,
+       "basis": "published",
+       "source": "wiki-long-march-7"
+      }
+     }
+    }
    ]
   },
   {
@@ -6720,6 +7240,136 @@
    },
    "links": [
     "yf-100"
+   ],
+   "stages": [
+    {
+     "name": "Boosters (K2)",
+     "role": "booster",
+     "count": 2,
+     "engine": "yf-100",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 1200000,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      },
+      "thrust_vac_n": {
+       "value": 1340000,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      },
+      "isp_sl_s": {
+       "value": 300,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      },
+      "isp_vac_s": {
+       "value": 335,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      },
+      "diameter_m": {
+       "value": 2.25,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      },
+      "length_m": {
+       "value": 26.903,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      }
+     }
+    },
+    {
+     "name": "First stage (K3)",
+     "role": "core",
+     "count": 1,
+     "engine": "yf-100",
+     "engines": 2,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 2400000,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      },
+      "thrust_vac_n": {
+       "value": 2680000,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      },
+      "isp_sl_s": {
+       "value": 300,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      },
+      "isp_vac_s": {
+       "value": 335,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      },
+      "length_m": {
+       "value": 25.083,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 2,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 200000,
+       "basis": "published",
+       "source": "wiki-long-march-8",
+       "note": "Two engines of the kind YF-75H."
+      },
+      "isp_vac_s": {
+       "value": 442.6,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      },
+      "length_m": {
+       "value": 12.375,
+       "basis": "published",
+       "source": "wiki-long-march-8"
+      }
+     }
+    }
    ]
   },
   {
@@ -6788,10 +7438,85 @@
     }
    },
    "facts": {
-    "propellants": "liquid oxygen and methane; liquid hydrogen in the optional third stage"
+    "propellants": "liquid oxygen and methane; liquid hydrogen in the optional third stage",
+    "third_stage": "For higher orbits a third stage with 140 t of liquid oxygen and hydrogen is planned."
    },
    "links": [
     "yf-215"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "yf-215",
+     "engines": 30,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "value": 3420000,
+       "basis": "published",
+       "source": "wiki-long-march-9"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 60000000,
+       "basis": "published",
+       "source": "wiki-long-march-9"
+      },
+      "isp_sl_s": {
+       "value": 330,
+       "basis": "published",
+       "source": "wiki-long-march-9",
+       "note": "The page does not say whether at sea level or in vacuum."
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 10.6,
+       "basis": "published",
+       "source": "wiki-long-march-9"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "yf-215",
+     "engines": 2,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "value": 370000,
+       "basis": "published",
+       "source": "wiki-long-march-9"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 4400000,
+       "basis": "published",
+       "source": "wiki-long-march-9",
+       "note": "About."
+      },
+      "isp_vac_s": {
+       "value": 363,
+       "basis": "published",
+       "source": "wiki-long-march-9",
+       "note": "About."
+      },
+      "diameter_m": {
+       "value": 10.6,
+       "basis": "published",
+       "source": "wiki-long-march-9"
+      }
+     }
+    }
    ]
   },
   {
@@ -6869,6 +7594,60 @@
    "links": [
     "yf-100k",
     "yf-115"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "yf-100k",
+     "engines": 4,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 5000000,
+       "basis": "published",
+       "source": "wiki-long-march-12"
+      },
+      "diameter_m": {
+       "value": 3.8,
+       "basis": "published",
+       "source": "wiki-long-march-12"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "yf-115",
+     "engines": 2,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 360000,
+       "basis": "published",
+       "source": "wiki-long-march-12"
+      },
+      "diameter_m": {
+       "value": 3.8,
+       "basis": "published",
+       "source": "wiki-long-march-12"
+      }
+     }
+    }
    ]
   },
   {
@@ -6938,6 +7717,76 @@
    },
    "links": [
     "long-march-12"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engines": 7,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 5215000,
+       "basis": "published",
+       "source": "wiki-long-march-12a",
+       "note": "Seven engines Longyun-70 of 745 kN."
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_sl_s": {
+       "value": 290,
+       "basis": "published",
+       "source": "wiki-long-march-12a",
+       "note": "“More than 290 s”; the page does not say where."
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 3.8,
+       "basis": "published",
+       "source": "wiki-long-march-12a"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "yf-209",
+     "engines": 1,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 940000,
+       "basis": "published",
+       "source": "wiki-long-march-12a",
+       "note": "YF-209V, the form for space."
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 3.8,
+       "basis": "published",
+       "source": "wiki-long-march-12a"
+      }
+     }
+    }
    ]
   },
   {
@@ -7009,6 +7858,69 @@
    },
    "links": [
     "long-march-12"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engines": 9,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 7515000,
+       "basis": "published",
+       "source": "wiki-long-march-12b",
+       "note": "Nine engines YF-102R."
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_sl_s": {
+       "value": 275.3,
+       "basis": "published",
+       "source": "wiki-long-march-12b"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 4.37,
+       "basis": "published",
+       "source": "wiki-long-march-12b"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 835000,
+       "basis": "published",
+       "source": "wiki-long-march-12b",
+       "note": "YF-102RV."
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      }
+     }
+    }
    ]
   },
   {
@@ -7090,6 +8002,55 @@
     "tq-12",
     "tq-15a",
     "zhuque-3"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "tq-12",
+     "engines": 4,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 3312000,
+       "basis": "published",
+       "source": "wiki-zhuque-2"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-zhuque-2"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "tq-15a",
+     "engines": 1,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-zhuque-2"
+      }
+     }
+    }
    ]
   },
   {
@@ -7162,7 +8123,61 @@
    "facts": {
     "propellants": "liquid oxygen and kerosene"
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "th-12",
+     "engines": 9,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 8000000,
+       "basis": "published",
+       "source": "wiki-tianlong-3"
+      },
+      "diameter_m": {
+       "value": 3.8,
+       "basis": "published",
+       "source": "wiki-tianlong-3"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "th-12",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 1350000,
+       "basis": "published",
+       "source": "wiki-tianlong-3"
+      },
+      "diameter_m": {
+       "value": 3.8,
+       "basis": "published",
+       "source": "wiki-tianlong-3"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "kinetica-2",
@@ -7238,6 +8253,98 @@
    },
    "links": [
     "tiangong"
+   ],
+   "stages": [
+    {
+     "name": "Boosters",
+     "role": "booster",
+     "count": 2,
+     "engines": 3,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 2505000,
+       "basis": "published",
+       "source": "wiki-kinetica-2",
+       "note": "Three engines YF-102 of 835 kN."
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-kinetica-2"
+      }
+     }
+    },
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engines": 3,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 2505000,
+       "basis": "published",
+       "source": "wiki-kinetica-2",
+       "note": "Three engines YF-102 of 835 kN."
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-kinetica-2"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-kinetica-2"
+      }
+     }
+    }
    ]
   },
   {
@@ -7298,7 +8405,122 @@
    "facts": {
     "propellants": "solid"
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage (SP70)",
+     "role": "core",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 2066800,
+       "basis": "published",
+       "source": "wiki-kinetica-1",
+       "note": "The page does not say whether this holds at sea level or in vacuum. The motor starts at sea level."
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 2.65,
+       "basis": "published",
+       "source": "wiki-kinetica-1"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 1081200,
+       "basis": "published",
+       "source": "wiki-kinetica-1"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    },
+    {
+     "name": "Third stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 439300,
+       "basis": "published",
+       "source": "wiki-kinetica-1"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    },
+    {
+     "name": "Fourth stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 78000,
+       "basis": "published",
+       "source": "wiki-kinetica-1"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "hyperbola-3",
@@ -7345,12 +8567,63 @@
      "basis": "published",
      "source": "wiki-i-space",
      "as_of": "2026-12-24"
+    },
+    "diameter_m": {
+     "basis": "not_published"
+    },
+    "liftoff_mass_kg": {
+     "basis": "not_published"
     }
    },
    "facts": {
-    "propellants": "liquid oxygen and liquid methane"
+    "propellants": "liquid oxygen and liquid methane",
+    "engines": "Nine JD-2, also called Focus-2; their thrust was not found on a page that could be read."
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engines": 9,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "pallas-1",
@@ -7422,9 +8695,82 @@
     }
    },
    "facts": {
-    "propellants": "liquid oxygen and kerosene"
+    "propellants": "liquid oxygen and kerosene",
+    "third_stage": "The page describes a rocket of two stages in its text and lists a third one without figures."
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engines": 7,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 3500000,
+       "basis": "published",
+       "source": "wiki-pallas-1",
+       "note": "Seven engines of the kind Welkin."
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 151,
+       "basis": "published",
+       "source": "wiki-pallas-1"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-pallas-1"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 600000,
+       "basis": "published",
+       "source": "wiki-pallas-1"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 186,
+       "basis": "published",
+       "source": "wiki-pallas-1"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-pallas-1"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "gravity-1",
@@ -7483,12 +8829,124 @@
      "basis": "published",
      "source": "wiki-2026-in-spaceflight",
      "as_of": "2026-12-24"
+    },
+    "fairing_diameter_m": {
+     "value": 4.2,
+     "basis": "published",
+     "source": "wiki-gravity-1"
+    },
+    "liftoff_thrust_n": {
+     "value": 5884000,
+     "basis": "published",
+     "source": "wiki-gravity-1",
+     "note": "600 t of thrust, from the four boosters alone."
+    },
+    "diameter_m": {
+     "basis": "not_published"
     }
    },
    "facts": {
     "propellants": "solid"
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "Boosters",
+     "role": "booster",
+     "count": 4,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    },
+    {
+     "name": "First stage, lit in the air",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    },
+    {
+     "name": "Third stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "spectrum",
@@ -7558,6 +9016,66 @@
    },
    "links": [
     "aquila"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "aquila",
+     "engines": 9,
+     "propellants": "other",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 675000,
+       "basis": "published",
+       "source": "wiki-spectrum"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 2.0,
+       "basis": "published",
+       "source": "wiki-spectrum"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "other",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 2.0,
+       "basis": "published",
+       "source": "wiki-spectrum"
+      }
+     }
+    }
    ]
   },
   {
@@ -7617,10 +9135,79 @@
     }
    },
    "facts": {
-    "propellants": "liquid oxygen and kerosene; nitromethane and nitrous oxide in the third stage"
+    "propellants": "liquid oxygen and kerosene; nitromethane and nitrous oxide in the third stage",
+    "third_stage": "Redshift: a small stage of 1.5 kN that takes satellites from the first orbit to their own. It is not among the stages, because flights to low orbit go without it."
    },
    "links": [
     "helix"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "helix",
+     "engines": 9,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 900000,
+       "basis": "published",
+       "source": "wiki-rfa-one"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_sl_s": {
+       "value": 325,
+       "basis": "published",
+       "source": "wiki-rfa-one",
+       "note": "The page does not say whether at sea level or in vacuum."
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 2.0,
+       "basis": "published",
+       "source": "wiki-rfa-one"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "value": 350,
+       "basis": "published",
+       "source": "wiki-rfa-one"
+      },
+      "diameter_m": {
+       "value": 2.0,
+       "basis": "published",
+       "source": "wiki-rfa-one"
+      }
+     }
+    }
    ]
   },
   {
@@ -7681,7 +9268,83 @@
    "facts": {
     "propellants": "liquid oxygen and kerosene"
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engines": 5,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 950000,
+       "basis": "published",
+       "source": "wiki-miura-5"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 182,
+       "basis": "published",
+       "source": "wiki-miura-5"
+      },
+      "diameter_m": {
+       "value": 2.0,
+       "basis": "published",
+       "source": "wiki-miura-5"
+      },
+      "length_m": {
+       "value": 26.3,
+       "basis": "published",
+       "source": "wiki-miura-5"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 50000,
+       "basis": "published",
+       "source": "wiki-miura-5"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 420,
+       "basis": "published",
+       "source": "wiki-miura-5"
+      },
+      "length_m": {
+       "value": 12.1,
+       "basis": "published",
+       "source": "wiki-miura-5"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "maia",
@@ -7727,6 +9390,12 @@
      "basis": "published",
      "source": "wiki-maia",
      "as_of": "2026-12-24"
+    },
+    "height_m": {
+     "basis": "not_published"
+    },
+    "liftoff_mass_kg": {
+     "basis": "not_published"
     }
    },
    "facts": {
@@ -7734,6 +9403,48 @@
    },
    "links": [
     "prometheus"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "prometheus",
+     "engines": 3,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 3.5,
+       "basis": "published",
+       "source": "wiki-maia"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "prometheus",
+     "engines": 1,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      }
+     }
+    }
    ]
   },
   {
@@ -7815,6 +9526,232 @@
    },
    "links": [
     "vikas"
+   ],
+   "stages": [
+    {
+     "name": "Boosters (S12)",
+     "role": "booster",
+     "count": 6,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 12200,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 703500,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_sl_s": {
+       "value": 262,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 1.0,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "length_m": {
+       "value": 12,
+       "basis": "published",
+       "source": "wiki-pslv"
+      }
+     }
+    },
+    {
+     "name": "First stage (S139)",
+     "role": "core",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 138200,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_peak_sl_n": {
+       "value": 4846900,
+       "basis": "published",
+       "source": "wiki-pslv",
+       "note": "Greatest thrust."
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_sl_s": {
+       "value": 237,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "isp_vac_s": {
+       "value": 269,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "burn_s": {
+       "value": 110,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "diameter_m": {
+       "value": 2.8,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "length_m": {
+       "value": 20,
+       "basis": "published",
+       "source": "wiki-pslv"
+      }
+     }
+    },
+    {
+     "name": "Second stage (PS2)",
+     "role": "stage",
+     "count": 1,
+     "engine": "vikas",
+     "engines": 1,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 42000,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 803700,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "isp_vac_s": {
+       "value": 293,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "burn_s": {
+       "value": 151,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "diameter_m": {
+       "value": 2.8,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "length_m": {
+       "value": 12.8,
+       "basis": "published",
+       "source": "wiki-pslv"
+      }
+     }
+    },
+    {
+     "name": "Third stage (PS3)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 7600,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 250000,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "isp_vac_s": {
+       "value": 295,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "burn_s": {
+       "value": 126.7,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "diameter_m": {
+       "value": 2.0,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "length_m": {
+       "value": 3.6,
+       "basis": "published",
+       "source": "wiki-pslv"
+      }
+     }
+    },
+    {
+     "name": "Fourth stage (PS4)",
+     "role": "stage",
+     "count": 1,
+     "engines": 2,
+     "propellants": "nto/mmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 2500,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 14660,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "isp_vac_s": {
+       "value": 308,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "burn_s": {
+       "value": 525,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "diameter_m": {
+       "value": 1.3,
+       "basis": "published",
+       "source": "wiki-pslv"
+      },
+      "length_m": {
+       "value": 3,
+       "basis": "published",
+       "source": "wiki-pslv"
+      }
+     }
+    }
    ]
   },
   {
@@ -7889,6 +9826,185 @@
    },
    "links": [
     "vikas"
+   ],
+   "stages": [
+    {
+     "name": "Boosters (L40)",
+     "role": "booster",
+     "count": 4,
+     "engine": "vikas",
+     "engines": 1,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 42700,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 760000,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "isp_sl_s": {
+       "value": 262,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "burn_s": {
+       "value": 154,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "diameter_m": {
+       "value": 2.1,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "length_m": {
+       "value": 19.7,
+       "basis": "published",
+       "source": "wiki-gslv"
+      }
+     }
+    },
+    {
+     "name": "First stage (S139)",
+     "role": "core",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 138200,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_peak_sl_n": {
+       "value": 4846900,
+       "basis": "published",
+       "source": "wiki-gslv",
+       "note": "Greatest thrust."
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_sl_s": {
+       "value": 237,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 100,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "diameter_m": {
+       "value": 2.8,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "length_m": {
+       "value": 20.2,
+       "basis": "published",
+       "source": "wiki-gslv"
+      }
+     }
+    },
+    {
+     "name": "Second stage (GS2)",
+     "role": "stage",
+     "count": 1,
+     "engine": "vikas",
+     "engines": 1,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 42500,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 846800,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "isp_vac_s": {
+       "value": 295,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "burn_s": {
+       "value": 149,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "diameter_m": {
+       "value": 2.8,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "length_m": {
+       "value": 11.9,
+       "basis": "published",
+       "source": "wiki-gslv"
+      }
+     }
+    },
+    {
+     "name": "Third stage (CUS15)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 15000,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 75000,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "isp_vac_s": {
+       "value": 454,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "burn_s": {
+       "value": 846,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "diameter_m": {
+       "value": 2.8,
+       "basis": "published",
+       "source": "wiki-gslv"
+      },
+      "length_m": {
+       "value": 9.9,
+       "basis": "published",
+       "source": "wiki-gslv"
+      }
+     }
+    }
    ]
   },
   {
@@ -7946,6 +10062,9 @@
      "basis": "published",
      "source": "wiki-ngla",
      "as_of": "2026-12-24"
+    },
+    "liftoff_mass_kg": {
+     "basis": "not_published"
     }
    },
    "facts": {
@@ -7954,6 +10073,110 @@
    "links": [
     "ce-20",
     "lvm3"
+   ],
+   "stages": [
+    {
+     "name": "First stage (LM700)",
+     "role": "core",
+     "count": 1,
+     "engine": "lme-1100",
+     "engines": 7,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "value": 790000,
+       "basis": "published",
+       "source": "wiki-ngla",
+       "note": "The stage is called LM700, the page gives 790 t."
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 6.5,
+       "basis": "published",
+       "source": "wiki-ngla"
+      }
+     }
+    },
+    {
+     "name": "Second stage (LM250)",
+     "role": "stage",
+     "count": 1,
+     "engine": "lme-1100",
+     "engines": 3,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "value": 262000,
+       "basis": "published",
+       "source": "wiki-ngla"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 6.5,
+       "basis": "published",
+       "source": "wiki-ngla"
+      },
+      "length_m": {
+       "value": 21.59,
+       "basis": "published",
+       "source": "wiki-ngla"
+      }
+     }
+    },
+    {
+     "name": "Third stage (C32N)",
+     "role": "stage",
+     "count": 1,
+     "engine": "ce-20",
+     "engines": 1,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 33460,
+       "basis": "published",
+       "source": "wiki-ngla"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 216000,
+       "basis": "published",
+       "source": "wiki-ngla"
+      },
+      "isp_vac_s": {
+       "value": 443,
+       "basis": "published",
+       "source": "wiki-ngla"
+      },
+      "diameter_m": {
+       "value": 5.0,
+       "basis": "published",
+       "source": "wiki-ngla"
+      },
+      "length_m": {
+       "value": 13.2,
+       "basis": "published",
+       "source": "wiki-ngla"
+      }
+     }
+    }
    ]
   },
   {
@@ -8014,12 +10237,148 @@
      "basis": "published",
      "source": "wiki-2026-in-spaceflight",
      "as_of": "2026-12-24"
+    },
+    "diameter_m": {
+     "value": 1.7,
+     "basis": "published",
+     "source": "wiki-vikram",
+     "note": "First stage."
+    },
+    "liftoff_mass_kg": {
+     "basis": "not_published"
     }
    },
    "facts": {
     "propellants": "solid; nitrogen tetroxide and monomethylhydrazine in the fourth stage"
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage (Kalam-1200)",
+     "role": "core",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 1000000,
+       "basis": "published",
+       "source": "wiki-vikram",
+       "note": "The page does not say whether this holds at sea level or in vacuum. The motor starts at sea level."
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 1.7,
+       "basis": "published",
+       "source": "wiki-vikram"
+      }
+     }
+    },
+    {
+     "name": "Second stage (Kalam-250)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 250000,
+       "basis": "published",
+       "source": "wiki-vikram"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 1.5,
+       "basis": "published",
+       "source": "wiki-vikram"
+      }
+     }
+    },
+    {
+     "name": "Third stage (Kalam-100)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 100000,
+       "basis": "published",
+       "source": "wiki-vikram"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 1.5,
+       "basis": "published",
+       "source": "wiki-vikram"
+      }
+     }
+    },
+    {
+     "name": "Fourth stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 9,
+     "propellants": "nto/mmh",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 5260,
+       "basis": "published",
+       "source": "wiki-vikram"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 1.5,
+       "basis": "published",
+       "source": "wiki-vikram"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "sslv",
@@ -8088,9 +10447,132 @@
     }
    },
    "facts": {
-    "propellants": "solid; a small liquid stage for trimming"
+    "propellants": "solid; a small liquid stage for trimming",
+    "trimming_stage": "On top sits a small stage with 50 kg of propellant and 16 thrusters of 50 N that corrects the orbit. It adds little speed and is not among the stages."
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage (SS1)",
+     "role": "core",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 87000,
+       "basis": "published",
+       "source": "wiki-sslv"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 2496000,
+       "basis": "published",
+       "source": "wiki-sslv"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 94.3,
+       "basis": "published",
+       "source": "wiki-sslv"
+      },
+      "diameter_m": {
+       "value": 2.0,
+       "basis": "published",
+       "source": "wiki-sslv"
+      },
+      "length_m": {
+       "value": 22.5,
+       "basis": "published",
+       "source": "wiki-sslv"
+      }
+     }
+    },
+    {
+     "name": "Second stage (SS2)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 7700,
+       "basis": "published",
+       "source": "wiki-sslv"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 234200,
+       "basis": "published",
+       "source": "wiki-sslv"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 113.1,
+       "basis": "published",
+       "source": "wiki-sslv"
+      },
+      "diameter_m": {
+       "value": 2.0,
+       "basis": "published",
+       "source": "wiki-sslv"
+      },
+      "length_m": {
+       "value": 3.2,
+       "basis": "published",
+       "source": "wiki-sslv"
+      }
+     }
+    },
+    {
+     "name": "Third stage (SS3)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 4500,
+       "basis": "published",
+       "source": "wiki-sslv"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 160000,
+       "basis": "published",
+       "source": "wiki-sslv"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 106.9,
+       "basis": "published",
+       "source": "wiki-sslv"
+      },
+      "diameter_m": {
+       "value": 1.7,
+       "basis": "published",
+       "source": "wiki-sslv"
+      },
+      "length_m": {
+       "value": 2.8,
+       "basis": "published",
+       "source": "wiki-sslv"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "soyuz-5",
@@ -8551,10 +11033,114 @@
     }
    },
    "facts": {
-    "propellants": "solid; a small liquid stage for trimming"
+    "propellants": "solid; a small liquid stage for trimming",
+    "last_stage": "A small stage with 40.8 N that corrects the orbit is not among the stages."
    },
    "links": [
     "srb-3"
+   ],
+   "stages": [
+    {
+     "name": "First stage (SRB-3)",
+     "role": "core",
+     "count": 1,
+     "engine": "srb-3",
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 66800,
+       "basis": "published",
+       "source": "wiki-epsilon"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 2158000,
+       "basis": "published",
+       "source": "wiki-epsilon"
+      },
+      "isp_vac_s": {
+       "value": 283.6,
+       "basis": "published",
+       "source": "wiki-epsilon"
+      },
+      "burn_s": {
+       "value": 105,
+       "basis": "published",
+       "source": "wiki-epsilon"
+      },
+      "diameter_m": {
+       "value": 2.5,
+       "basis": "published",
+       "source": "wiki-epsilon"
+      }
+     }
+    },
+    {
+     "name": "Second stage (M-35)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 445000,
+       "basis": "published",
+       "source": "wiki-epsilon"
+      },
+      "isp_vac_s": {
+       "value": 295,
+       "basis": "published",
+       "source": "wiki-epsilon"
+      },
+      "burn_s": {
+       "value": 129,
+       "basis": "published",
+       "source": "wiki-epsilon"
+      }
+     }
+    },
+    {
+     "name": "Third stage (E-31)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 5000,
+       "basis": "published",
+       "source": "wiki-epsilon"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 135000,
+       "basis": "published",
+       "source": "wiki-epsilon"
+      },
+      "isp_vac_s": {
+       "value": 295,
+       "basis": "published",
+       "source": "wiki-epsilon",
+       "note": "About."
+      },
+      "burn_s": {
+       "value": 108,
+       "basis": "published",
+       "source": "wiki-epsilon"
+      }
+     }
+    }
    ]
   },
   {
@@ -8629,7 +11215,135 @@
    "facts": {
     "propellants": "liquid oxygen and kerosene"
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engines": 4,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 2942000,
+       "basis": "published",
+       "source": "wiki-nuri"
+      },
+      "thrust_vac_n": {
+       "value": 3376000,
+       "basis": "published",
+       "source": "wiki-nuri",
+       "note": "759,000 pounds. Four engines KRE-075."
+      },
+      "isp_sl_s": {
+       "value": 261.7,
+       "basis": "published",
+       "source": "wiki-nuri"
+      },
+      "isp_vac_s": {
+       "value": 298.6,
+       "basis": "published",
+       "source": "wiki-nuri"
+      },
+      "burn_s": {
+       "value": 127,
+       "basis": "published",
+       "source": "wiki-nuri"
+      },
+      "diameter_m": {
+       "value": 3.5,
+       "basis": "published",
+       "source": "wiki-nuri"
+      },
+      "length_m": {
+       "value": 21.6,
+       "basis": "published",
+       "source": "wiki-nuri"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 788000,
+       "basis": "published",
+       "source": "wiki-nuri"
+      },
+      "isp_vac_s": {
+       "value": 315.4,
+       "basis": "published",
+       "source": "wiki-nuri"
+      },
+      "burn_s": {
+       "value": 148,
+       "basis": "published",
+       "source": "wiki-nuri"
+      },
+      "diameter_m": {
+       "value": 2.6,
+       "basis": "published",
+       "source": "wiki-nuri"
+      }
+     }
+    },
+    {
+     "name": "Third stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 68700,
+       "basis": "published",
+       "source": "wiki-nuri"
+      },
+      "isp_vac_s": {
+       "value": 325.1,
+       "basis": "published",
+       "source": "wiki-nuri"
+      },
+      "burn_s": {
+       "value": 498,
+       "basis": "published",
+       "source": "wiki-nuri"
+      },
+      "diameter_m": {
+       "value": 2.6,
+       "basis": "published",
+       "source": "wiki-nuri"
+      },
+      "length_m": {
+       "value": 3.5,
+       "basis": "published",
+       "source": "wiki-nuri"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "kairos",
@@ -8698,7 +11412,107 @@
    "facts": {
     "propellants": "solid"
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 1.35,
+       "basis": "published",
+       "source": "wiki-kairos"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    },
+    {
+     "name": "Third stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    },
+    {
+     "name": "Fourth stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "other",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "long-march-2c",
@@ -8766,7 +11580,87 @@
    "facts": {
     "propellants": "nitrogen tetroxide and UDMH"
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "yf-20b",
+     "engines": 4,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 162706,
+       "basis": "published",
+       "source": "wiki-long-march-2c"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 2961600,
+       "basis": "published",
+       "source": "wiki-long-march-2c",
+       "note": "Four engines of the YF-20 family."
+      },
+      "isp_sl_s": {
+       "value": 260.7,
+       "basis": "published",
+       "source": "wiki-long-march-2c"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-2c"
+      },
+      "length_m": {
+       "value": 25.72,
+       "basis": "published",
+       "source": "wiki-long-march-2c"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 54667,
+       "basis": "published",
+       "source": "wiki-long-march-2c"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 788500,
+       "basis": "published",
+       "source": "wiki-long-march-2c",
+       "note": "Main engine and small steering engines together."
+      },
+      "isp_vac_s": {
+       "value": 297.4,
+       "basis": "published",
+       "source": "wiki-long-march-2c",
+       "note": "Main engine and small steering engines together."
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-2c"
+      },
+      "length_m": {
+       "value": 7.757,
+       "basis": "published",
+       "source": "wiki-long-march-2c"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "long-march-2d",
@@ -8833,7 +11727,87 @@
    "facts": {
     "propellants": "nitrogen tetroxide and UDMH"
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "yf-20b",
+     "engines": 4,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 182000,
+       "basis": "published",
+       "source": "wiki-long-march-2d"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 2961600,
+       "basis": "published",
+       "source": "wiki-long-march-2d",
+       "note": "Four engines of the YF-20 family."
+      },
+      "isp_sl_s": {
+       "value": 260.0,
+       "basis": "published",
+       "source": "wiki-long-march-2d"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-2d"
+      },
+      "length_m": {
+       "value": 27.91,
+       "basis": "published",
+       "source": "wiki-long-march-2d"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 52700,
+       "basis": "published",
+       "source": "wiki-long-march-2d"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 789140,
+       "basis": "published",
+       "source": "wiki-long-march-2d",
+       "note": "Main engine and small steering engines together."
+      },
+      "isp_vac_s": {
+       "value": 299.3,
+       "basis": "published",
+       "source": "wiki-long-march-2d",
+       "note": "Main engine and small steering engines together."
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-2d"
+      },
+      "length_m": {
+       "value": 10.9,
+       "basis": "published",
+       "source": "wiki-long-march-2d"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "long-march-4c",
@@ -8905,7 +11879,125 @@
    "facts": {
     "propellants": "nitrogen tetroxide and UDMH"
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "yf-20b",
+     "engines": 4,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 182000,
+       "basis": "published",
+       "source": "wiki-long-march-4c"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 2961600,
+       "basis": "published",
+       "source": "wiki-long-march-4c",
+       "note": "Four engines of the YF-20 family."
+      },
+      "isp_sl_s": {
+       "value": 260.0,
+       "basis": "published",
+       "source": "wiki-long-march-4c"
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-4c"
+      },
+      "length_m": {
+       "value": 27.91,
+       "basis": "published",
+       "source": "wiki-long-march-4c"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 52700,
+       "basis": "published",
+       "source": "wiki-long-march-4c"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 789140,
+       "basis": "published",
+       "source": "wiki-long-march-4c",
+       "note": "Main engine and small steering engines together."
+      },
+      "isp_vac_s": {
+       "value": 299.3,
+       "basis": "published",
+       "source": "wiki-long-march-4c",
+       "note": "Main engine and small steering engines together."
+      },
+      "diameter_m": {
+       "value": 3.35,
+       "basis": "published",
+       "source": "wiki-long-march-4c"
+      },
+      "length_m": {
+       "value": 10.9,
+       "basis": "published",
+       "source": "wiki-long-march-4c"
+      }
+     }
+    },
+    {
+     "name": "Third stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 2,
+     "propellants": "nto/udmh",
+     "figures": {
+      "propellant_kg": {
+       "value": 14000,
+       "basis": "published",
+       "source": "wiki-long-march-4c"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 100850,
+       "basis": "published",
+       "source": "wiki-long-march-4c",
+       "note": "Two engines YF-40A."
+      },
+      "isp_vac_s": {
+       "value": 303,
+       "basis": "published",
+       "source": "wiki-long-march-4c"
+      },
+      "diameter_m": {
+       "value": 2.9,
+       "basis": "published",
+       "source": "wiki-long-march-4c"
+      },
+      "length_m": {
+       "value": 14.79,
+       "basis": "published",
+       "source": "wiki-long-march-4c"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "jielong-3",
@@ -8968,12 +12060,121 @@
      "basis": "published",
      "source": "wiki-2026-in-spaceflight",
      "as_of": "2026-12-24"
+    },
+    "fairing_diameter_m": {
+     "value": 3.35,
+     "basis": "published",
+     "source": "wiki-jielong-3"
     }
    },
    "facts": {
-    "propellants": "solid"
+    "propellants": "solid",
+    "motors": "The page says that it uses the same motors as Kinetica-1."
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 2.65,
+       "basis": "published",
+       "source": "wiki-jielong-3"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    },
+    {
+     "name": "Third stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    },
+    {
+     "name": "Fourth stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "ceres-1",
@@ -9028,7 +12229,130 @@
    "facts": {
     "propellants": "solid; liquid in the fourth stage"
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage (GS-1)",
+     "role": "core",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 588000,
+       "basis": "published",
+       "source": "wiki-ceres-1",
+       "note": "The page does not say whether this holds at sea level or in vacuum. The motor starts at sea level."
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 73.9,
+       "basis": "published",
+       "source": "wiki-ceres-1"
+      },
+      "diameter_m": {
+       "value": 1.4,
+       "basis": "published",
+       "source": "wiki-ceres-1"
+      }
+     }
+    },
+    {
+     "name": "Second stage (GS-2)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 274400,
+       "basis": "published",
+       "source": "wiki-ceres-1"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 70,
+       "basis": "published",
+       "source": "wiki-ceres-1"
+      }
+     }
+    },
+    {
+     "name": "Third stage (GS-3)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 86240,
+       "basis": "published",
+       "source": "wiki-ceres-1"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 69,
+       "basis": "published",
+       "source": "wiki-ceres-1"
+      }
+     }
+    },
+    {
+     "name": "Fourth stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "other",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 10000,
+       "basis": "published",
+       "source": "wiki-ceres-1"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 600,
+       "basis": "published",
+       "source": "wiki-ceres-1"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "angara-1-2",
@@ -9101,6 +12425,73 @@
     "angara-a5",
     "rd-191",
     "rd-0124a"
+   ],
+   "stages": [
+    {
+     "name": "First stage (URM-1)",
+     "role": "core",
+     "count": 1,
+     "engine": "rd-191",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 1920000,
+       "basis": "published",
+       "source": "wiki-angara-1-2"
+      },
+      "isp_sl_s": {
+       "value": 310.7,
+       "basis": "published",
+       "source": "wiki-angara-1-2"
+      },
+      "burn_s": {
+       "value": 214,
+       "basis": "published",
+       "source": "wiki-angara-1-2"
+      },
+      "diameter_m": {
+       "value": 2.9,
+       "basis": "published",
+       "source": "wiki-angara-1-2"
+      }
+     }
+    },
+    {
+     "name": "Second stage (URM-2)",
+     "role": "stage",
+     "count": 1,
+     "engine": "rd-0124a",
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 294300,
+       "basis": "published",
+       "source": "wiki-angara-1-2"
+      },
+      "isp_vac_s": {
+       "value": 359,
+       "basis": "published",
+       "source": "wiki-angara-1-2"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    }
    ]
   },
   {

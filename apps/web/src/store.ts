@@ -15,7 +15,7 @@ export type Selection =
   | { type: "industry"; id: string };
 
 /** What a new flight begins with: a whole plan, or a single thing chosen elsewhere. */
-export interface Launch { plan?: PlanSpec; mission?: string; siteId?: string; version?: string; rocket?: string; pad?: PlaceRef; craft?: string; cargo?: string; cargoName?: string; resume?: string; profile?: string; landing?: PlaceRef }
+export interface Launch { plan?: PlanSpec; mission?: string; siteId?: string; version?: string; rocket?: string; completion?: string; pad?: PlaceRef; craft?: string; cargo?: string; cargoName?: string; resume?: string; profile?: string; landing?: PlaceRef }
 
 export interface Making {
   /** What is being placed: a Hangar item, a version of a design, or something already standing. */
@@ -44,6 +44,7 @@ interface Game {
   workshop: string | null;
   works: { id?: string } | null; // the rocket works, with the design that is open in it
   proving: string | null; // the invention that is open
+  completing: string | null; // the rocket with open parts that is being completed; "": the list of them
   operation: string | null; // the operation that is open
   book: string | null; // the page of the evidence book that is open
   settings: string | null; // which page of the settings is open
@@ -66,7 +67,7 @@ let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
   engine: null, status: null, mode: "explore", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
-  workshop: null, works: null, proving: null, operation: null, book: null, settings: null, photo: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
+  workshop: null, works: null, proving: null, completing: null, operation: null, book: null, settings: null, photo: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {
     const id = next++;

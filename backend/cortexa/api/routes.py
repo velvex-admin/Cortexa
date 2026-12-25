@@ -23,6 +23,7 @@ from cortexa.astro.bodies import BODIES
 from cortexa.core import geo
 from cortexa.core.errors import CortexaError, NoData, NotFound, Unavailable
 from cortexa.data import catalogue, tiling
+from cortexa.data import report as speed
 from cortexa.environment.provider import body_check
 from cortexa.experiments import records
 from cortexa.geometry import recipe as recipes
@@ -179,6 +180,18 @@ def device_report(r: Request, b: DeviceReport) -> dict[str, Any]:
     with s.db.begin() as tx:
         projects.set_setting(tx, "device", out)
     return out
+
+
+@router.post("/diagnostics/used")
+def device_used(r: Request, b: DeviceReport) -> dict[str, bool]:
+    """How smoothly the view moved while it was used. Kept on this computer, for the report."""
+    speed.used(S(r).paths.logs, b.report)
+    return {"ok": True}
+
+
+@router.get("/diagnostics/text")
+def device_text(r: Request) -> dict[str, str]:
+    return {"text": speed.text(S(r).paths.root)}
 
 
 @router.get("/diagnostics")

@@ -168,7 +168,7 @@ def repeat(name: str) -> int:
 def main() -> int:
     p = argparse.ArgumentParser(prog="cortexa", description="Earth, the Moon and Mars on 31 December 2026.")
     p.add_argument("command", nargs="?", default="start",
-                   choices=("start", "serve", "url", "stop", "install-data", "backup", "repeat", "selftest", "version"))
+                   choices=("start", "serve", "url", "stop", "install-data", "backup", "repeat", "report", "selftest", "version"))
     p.add_argument("file", nargs="?", help="for repeat: the file that Cortexa has exported")
     a = p.parse_args()
     match a.command:
@@ -191,6 +191,11 @@ def main() -> int:
             if not a.file:
                 p.error("name the file: cortexa repeat FILE.zip")
             return repeat(a.file)
+        case "report":
+            from cortexa.data import report
+
+            print(report.text(default_data_root()))
+            return 0
         case "selftest":
             from cortexa.selftest import run
 

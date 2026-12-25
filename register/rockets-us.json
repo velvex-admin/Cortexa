@@ -467,6 +467,12 @@
    "publisher": "Wikipedia",
    "url": "https://en.wikipedia.org/wiki/RD-180",
    "read": "2026-12-24"
+  },
+  "w-eclipse": {
+   "title": "Eclipse (rocket)",
+   "publisher": "Wikipedia (encyclopedia)",
+   "url": "https://en.wikipedia.org/wiki/Eclipse_(rocket)",
+   "read": "2026-12-25"
   }
  },
  "entries": [
@@ -4678,7 +4684,55 @@
    },
    "links": [
     "archimedes"
-   ]
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "archimedes",
+     "engines": 9,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 6600000,
+       "basis": "published",
+       "source": "w-neutron"
+      },
+      "diameter_m": {
+       "value": 7,
+       "basis": "published",
+       "source": "w-neutron"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "archimedes",
+     "engines": 1,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      }
+     }
+    }
+   ],
+   "facts": {
+    "fairing": "The two halves of the nose belong to the first stage and come back with it.",
+    "second_stage": "It hangs inside the nose, and its tanks are of carbon fibre."
+   }
   },
   {
    "id": "antares-330",
@@ -4731,6 +4785,61 @@
     "miranda",
     "castor-30xl",
     "cygnus-xl"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "miranda",
+     "engines": 7,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 7200000,
+       "basis": "published",
+       "source": "w-antares"
+      },
+      "diameter_m": {
+       "value": 3.9,
+       "basis": "published",
+       "source": "w-antares"
+      }
+     }
+    },
+    {
+     "name": "Second stage (Castor 30XL)",
+     "role": "stage",
+     "count": 1,
+     "engine": "castor-30xl",
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 24200,
+       "basis": "published",
+       "source": "w-antares"
+      },
+      "dry_mass_kg": {
+       "value": 2100,
+       "basis": "published",
+       "source": "w-antares",
+       "note": "Loaded 26,300 kg less 24,200 kg of propellant."
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "basis": "not_published"
+      }
+     }
+    }
    ]
   },
   {
@@ -4796,6 +4905,61 @@
    },
    "links": [
     "aeon-r"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "aeon-r",
+     "engines": 13,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 15560000,
+       "basis": "published",
+       "source": "w-terran-r"
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 5.4,
+       "basis": "published",
+       "source": "w-terran-r"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 1437000,
+       "basis": "published",
+       "source": "w-terran-r",
+       "note": "323,000 pounds; the page does not say “in vacuum”, but the engine works only there."
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      }
+     }
+    }
    ]
   },
   {
@@ -4957,7 +5121,8 @@
    "confirmed": "2026-12",
    "sources": [
     "nse-firefly-2026",
-    "gunter-eclipse"
+    "gunter-eclipse",
+    "w-eclipse"
    ],
    "figures": {
     "height_m": {
@@ -4994,27 +5159,63 @@
      "value": 0,
      "basis": "measured",
      "source": "gunter-eclipse"
+    },
+    "diameter_m": {
+     "value": 4.32,
+     "basis": "published",
+     "source": "w-eclipse"
     }
    },
-   "more": [
-    {
-     "label": "First-stage thrust in vacuum",
-     "value": 7161000,
-     "unit": "N",
-     "basis": "published",
-     "source": "nse-firefly-2026"
-    },
-    {
-     "label": "Second-stage thrust in vacuum",
-     "value": 890000,
-     "unit": "N",
-     "basis": "published",
-     "source": "nse-firefly-2026",
-     "note": "One Vira engine"
-    }
-   ],
    "links": [
     "miranda"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "miranda",
+     "engines": 7,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 7161000,
+       "basis": "published",
+       "source": "gunter-eclipse"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "lox/rp1",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 890000,
+       "basis": "published",
+       "source": "gunter-eclipse"
+      },
+      "isp_vac_s": {
+       "value": 328,
+       "basis": "published",
+       "source": "w-eclipse"
+      }
+     }
+    }
    ]
   },
   {
@@ -5077,6 +5278,50 @@
     "be-4",
     "be-3u",
     "new-glenn"
+   ],
+   "stages": [
+    {
+     "name": "First stage",
+     "role": "core",
+     "count": 1,
+     "engine": "be-4",
+     "engines": 9,
+     "propellants": "lox/ch4",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 7,
+       "basis": "published",
+       "source": "w-new-glenn"
+      }
+     }
+    },
+    {
+     "name": "Second stage",
+     "role": "stage",
+     "count": 1,
+     "engine": "be-3u",
+     "engines": 4,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "diameter_m": {
+       "value": 7,
+       "basis": "published",
+       "source": "w-new-glenn"
+      }
+     }
+    }
    ]
   },
   {
@@ -5133,7 +5378,137 @@
      "source": "w-minotaur-iv"
     }
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage (SR-118)",
+     "role": "core",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_sl_n": {
+       "value": 2224000,
+       "basis": "published",
+       "source": "w-minotaur-iv",
+       "note": "The page does not say whether at sea level or in vacuum; the motor starts at sea level."
+      },
+      "thrust_vac_n": {
+       "basis": "not_published"
+      },
+      "isp_sl_s": {
+       "value": 229,
+       "basis": "published",
+       "source": "w-minotaur-iv",
+       "note": "The page does not say whether at sea level or in vacuum; the motor starts at sea level."
+      },
+      "isp_vac_s": {
+       "basis": "not_published"
+      },
+      "burn_s": {
+       "value": 56.6,
+       "basis": "published",
+       "source": "w-minotaur-iv"
+      }
+     }
+    },
+    {
+     "name": "Second stage (SR-119)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 1223000,
+       "basis": "published",
+       "source": "w-minotaur-iv"
+      },
+      "isp_vac_s": {
+       "value": 308,
+       "basis": "published",
+       "source": "w-minotaur-iv"
+      },
+      "burn_s": {
+       "value": 61,
+       "basis": "published",
+       "source": "w-minotaur-iv"
+      }
+     }
+    },
+    {
+     "name": "Third stage (SR-120)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 289000,
+       "basis": "published",
+       "source": "w-minotaur-iv"
+      },
+      "isp_vac_s": {
+       "value": 300,
+       "basis": "published",
+       "source": "w-minotaur-iv"
+      },
+      "burn_s": {
+       "value": 72,
+       "basis": "published",
+       "source": "w-minotaur-iv"
+      }
+     }
+    },
+    {
+     "name": "Fourth stage (Orion 38)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "basis": "not_published"
+      },
+      "dry_mass_kg": {
+       "basis": "not_published"
+      },
+      "thrust_vac_n": {
+       "value": 32200,
+       "basis": "published",
+       "source": "w-minotaur-iv"
+      },
+      "isp_vac_s": {
+       "value": 288,
+       "basis": "published",
+       "source": "w-minotaur-iv"
+      },
+      "burn_s": {
+       "value": 67.7,
+       "basis": "published",
+       "source": "w-minotaur-iv"
+      }
+     }
+    }
+   ]
   },
   {
    "id": "pegasus-xl",
@@ -5192,7 +5567,135 @@
      "source": "w-pegasus"
     }
    },
-   "links": []
+   "links": [],
+   "stages": [
+    {
+     "name": "First stage (Orion 50SXL)",
+     "role": "core",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 15014,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "dry_mass_kg": {
+       "value": 1369,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "thrust_vac_n": {
+       "value": 726000,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "isp_vac_s": {
+       "value": 284.6,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "burn_s": {
+       "value": 68.6,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "length_m": {
+       "value": 10.27,
+       "basis": "published",
+       "source": "w-pegasus"
+      }
+     }
+    },
+    {
+     "name": "Second stage (Orion 50XL)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 3925,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "dry_mass_kg": {
+       "value": 416,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "thrust_vac_n": {
+       "value": 196500,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "isp_vac_s": {
+       "value": 283.8,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "burn_s": {
+       "value": 69.4,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "length_m": {
+       "value": 3.11,
+       "basis": "published",
+       "source": "w-pegasus"
+      }
+     }
+    },
+    {
+     "name": "Third stage (Orion 38)",
+     "role": "stage",
+     "count": 1,
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 770,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "dry_mass_kg": {
+       "value": 126,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "thrust_vac_n": {
+       "value": 35900,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "isp_vac_s": {
+       "value": 281.7,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "burn_s": {
+       "value": 68.5,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "diameter_m": {
+       "value": 0.97,
+       "basis": "published",
+       "source": "w-pegasus"
+      },
+      "length_m": {
+       "value": 1.34,
+       "basis": "published",
+       "source": "w-pegasus"
+      }
+     }
+    }
+   ],
+   "air_launched": true,
+   "facts": {
+    "start": "It is dropped from an aircraft about 12 km high and is lit after a few seconds of falling."
+   }
   },
   {
    "id": "rd-180",

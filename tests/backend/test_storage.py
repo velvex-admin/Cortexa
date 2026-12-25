@@ -43,6 +43,28 @@ def test_lowering_the_limit_really_frees_the_disk(tmp_path):
     assert before > 20_000_000 and f.stat().st_size < 2_500_000
 
 
+def test_the_pictures_give_way_when_the_disk_runs_full(tmp_path, monkeypatch):
+    """The owner's disk holds more than Cortexa: room for the next update always stays free."""
+    from collections import namedtuple
+
+    from cortexa.data import tilecache
+
+    disk = namedtuple("disk", "total used free")
+    free = [tilecache.SPARE + 5_000_000]
+    monkeypatch.setattr(tilecache.shutil, "disk_usage", lambda _: disk(1, 1, free[0]))
+    monkeypatch.setattr(tilecache, "LOOK", 100_000)
+    monkeypatch.setattr(tilecache, "LEAST", 1_000_000)
+    c = tilecache.TileCache(tmp_path / "t.sqlite", cap=50_000_000)
+    for i in range(400):
+        c.put("a", 9, i, 0, bytes(50_000), "image/webp")
+        free[0] = tilecache.SPARE + 5_000_000 - c._total
+    assert 2_000_000 < c._total <= 5_000_000
+    free[0] = 0  # something else has filled the disk
+    for i in range(5):
+        c.put("b", 9, i, 0, bytes(50_000), "image/webp")
+    assert c._total <= 1_300_000
+
+
 def test_a_cut_off_stored_file_is_replaced(tmp_path, db, project):
     """A full disk once left a short file under a real name, and it was trusted ever after."""
     from cortexa.core.settings import Paths

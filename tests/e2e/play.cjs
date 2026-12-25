@@ -465,6 +465,48 @@ const parts = {
     await p.locator(".operating").waitFor();
   },
 
+  /** A rocket whose empty masses nobody publishes (Nova): filled, contradicted, corrected, tested in full and flown. */
+  async gaps({ p, say }) {
+    const shot = async (name) => { if (shots) await p.screenshot({ path: `${shots}/gaps-${name}.png` }); };
+    await p.evaluate(async () => fetch(`/api/completing/nova`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ project_id: cortexa.game().project, values: {}, origins: {} }) }));
+    await p.getByRole("button", { name: "Industry" }).click();
+    await p.getByRole("button", { name: "Rockets with open parts" }).click();
+    await p.locator(".openlist button").first().waitFor({ timeout: 20000 });
+    assert.ok((await p.locator(".openlist button").count()) > 50);
+    await shot("list");
+    await p.locator(".openlist button").filter({ hasText: "Nova Pathfinder" }).click();
+    await p.locator(".offers button").first().waitFor({ timeout: 20000 });
+    assert.equal(await p.locator(".gapslot.open").count(), 2);
+    assert.ok(await p.getByRole("button", { name: "Fly it" }).isDisabled());
+    assert.ok((await p.locator(".worth").innerText()).includes("means little"));
+    say("the open parts are gaps, each with recommendations and with what passing the test is worth");
+    const first = p.locator(".gapslot").filter({ hasText: "Empty mass" });
+    await first.nth(1).click(); // the first stage stands below
+    await p.locator(".form .offers button").filter({ hasText: "Tanks of stainless steel" }).click();
+    await p.locator(".gapslot.in").waitFor({ timeout: 15000 });
+    await first.nth(0).click();
+    await p.locator(".ownvalue input").fill("12000");
+    await p.locator(".ownvalue input").press("Enter");
+    await p.locator(".says.contradicts").waitFor({ timeout: 15000 });
+    await shot("contradicted");
+    assert.ok((await p.locator(".answer .offers button").innerText()).includes("less"));
+    say("a part that is far too heavy is contradicted, and the page names the part that would have to change");
+    await p.locator(".form .offers button").filter({ hasText: "Tanks of aluminium-lithium" }).click();
+    await p.locator(".says.agrees, .says.doubtful").waitFor({ timeout: 15000 });
+    await p.getByRole("button", { name: "Test it in full" }).click();
+    await p.getByRole("button", { name: "Tested in full" }).waitFor({ timeout: 180000 });
+    assert.ok((await p.locator(".says").innerText()).includes("Full test"));
+    await shot("tested");
+    say("the full test calculates every climb and says what agrees, not that it is right");
+    await p.getByRole("button", { name: "Fly it" }).click();
+    await p.locator(".panel h2").filter({ hasText: "Flight" }).waitFor({ timeout: 20000 });
+    assert.ok((await p.locator(".panel").innerText()).includes("partly by you"));
+    await p.getByRole("button", { name: /^(Fly|Launch|Calculate)/ }).last().click();
+    await p.locator(".panel, .card").filter({ hasText: "entered by you" }).first().waitFor({ timeout: 120000 });
+    await shot("flown");
+    say("the completed rocket flies, and the result says which parts are the owner's");
+  },
+
   /** A search over the sizes of a power station: what it may change, what it finds, and the proposal as a new version. */
   async search({ p, say }) {
     const shot = async (name) => { if (shots) await p.screenshot({ path: `${shots}/search-${name}.png` }); };
@@ -638,6 +680,10 @@ const parts = {
     await p.locator(".switch").nth(1).locator("input").uncheck();
     assert.equal(await p.evaluate(() => cortexa.engine.settings.labels), false);
     await p.locator(".switch").nth(1).locator("input").check();
+    await p.getByRole("button", { name: "Make the speed report" }).click();
+    await p.locator("pre.report").waitFor({ timeout: 40000 });
+    assert.match(await p.locator("pre.report").innerText(), /pictures a second/);
+    say("the speed report stands on the first page");
     await p.getByRole("button", { name: "Storage and copies" }).click();
     await p.locator(".bars dt").first().waitFor({ timeout: 15000 });
     await p.getByRole("button", { name: "Prove that a copy works" }).click();

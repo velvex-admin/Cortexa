@@ -165,6 +165,8 @@ export class Engine {
   private cloudAsked = "";
   private dirty = 3;
   private smoothFrame = 16;
+  private readonly moved: number[] = []; // milliseconds of the pictures drawn while the hand moves the view, the latest of them
+  private movedCount = 0;
   private lastFrame = performance.now();
   private raf = 0;
   private status: Status | null = null;
@@ -470,6 +472,9 @@ export class Engine {
     if (busy) {
       const ms = now - this.lastFrame;
       if (ms < 500) this.smoothFrame = lerp(this.smoothFrame, ms, 0.12);
+      if (!watched && ms < 2000 && (this.view.moving || this.view.holding)) {
+        this.moved[this.movedCount++ % 1500] = ms;
+      }
       if (this.settings.autoQuality && this.pace.feed(ms, watched ? 31 - 16.7 : 0)) {
         this.pacing();
         this.onPace(this.pace.level);
@@ -1921,10 +1926,13 @@ export class Engine {
     return 400;
   }
 
+  /** How smoothly the view has moved under the hand so far; null before there is enough to say. */
+  felt(): Record<string, unknown> | null {
+    return this.movedCount < 200 ? null : { ...this.told([...this.moved]), pictures: this.movedCount };
+  }
+
   /** What this machine's graphics can do, measured here (gate G1). */
   async examine(seconds = 4): Promise<Record<string, unknown>> {
-    const gl = this.renderer.getContext();
-    const names = gl.getExtension("WEBGL_debug_renderer_info");
     const times: number[] = [];
     let last = performance.now();
     const end = last + seconds * 1000;
@@ -1935,6 +1943,12 @@ export class Engine {
       times.push(now - last);
       last = now;
     }
+    return this.told(times);
+  }
+
+  private told(times: number[]): Record<string, unknown> {
+    const gl = this.renderer.getContext();
+    const names = gl.getExtension("WEBGL_debug_renderer_info");
     times.sort((a, b) => a - b);
     const at = (p: number): number => times[Math.min(times.length - 1, Math.floor(times.length * p))] ?? 0;
     const memory = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
