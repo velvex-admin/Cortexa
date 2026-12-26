@@ -27,6 +27,7 @@ from cortexa.data import report as speed
 from cortexa.data.downloads import free
 from cortexa.environment.provider import body_check
 from cortexa.experiments import records
+from cortexa.fleet import days
 from cortexa.geometry import recipe as recipes
 from cortexa.industry import register as industry
 from cortexa.missions import plans
@@ -54,7 +55,7 @@ def state(r: Request) -> dict[str, Any]:
             "version": __version__, "notice": notice, "setup": s.setup.state(), "online": s.remote.enabled,
             "projects": projects.listing(tx), "active_project": projects.get_setting(tx, "active_project"),
             "preferences": projects.get_setting(tx, "preferences", {}), "last_backup": projects.get_setting(tx, "last_backup"),
-            "verification": projects.get_setting(tx, "verification", {}), "stress_pack": s.stress.installed,
+            "verification": projects.get_setting(tx, "verification", {}), "stress_pack": s.stress.installed, "day": days.now(tx),
         }
 
 

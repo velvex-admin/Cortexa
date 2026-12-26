@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from cortexa import __version__
-from cortexa.api import completing, evidence, flights, operating, programmes, proving, routes, search, shapes, works
+from cortexa.api import completing, evidence, flights, operating, programmes, proving, routes, search, shapes, works, yard
 from cortexa.api.drives import apply_pending
 from cortexa.api.services import Services
 from cortexa.core.errors import CortexaError
@@ -129,6 +129,7 @@ def create_app(root: Path | None = None, port: int = PORT) -> FastAPI:
     app.include_router(evidence.router, prefix="/api")
     app.include_router(search.router, prefix="/api")
     app.include_router(completing.router, prefix="/api")
+    app.include_router(yard.router, prefix="/api")
     app.include_router(programmes.mine, prefix="/api")
 
     if WEB.exists():

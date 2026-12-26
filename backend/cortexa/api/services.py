@@ -41,6 +41,7 @@ from cortexa.data.whole import Whole
 from cortexa.environment.climate import Climate
 from cortexa.environment.provider import Environment
 from cortexa.evidence.service import Evidence
+from cortexa.fleet.yard import Yard
 from cortexa.industry.register import register
 from cortexa.operating.drives import Traverses
 from cortexa.operating.service import Operations
@@ -88,8 +89,8 @@ class Services:
         self.kernel = GeometryClient(self.paths.logs)
         self.designs = Designs(self.db, self.store, self.kernel)
         self.jobs = Supervisor(self.db, self.paths.runs, self.bus)
-        self.fleet = Fleet(self.db)
-        self.flights = Flights(self.db, self.store, self.jobs, self.astro, self.environment, self.fleet, d)
+        self.fleet, self.yard = Fleet(self.db), Yard(self.db)
+        self.flights = Flights(self.db, self.store, self.jobs, self.astro, self.environment, self.fleet, self.yard, d)
         self.stress = StressTests(self.db, self.store, self.jobs)
         self.trials, self.reach = Trials(self.db, self.store), Reach(self.astro)
         self.completing = Completing(self.db, self.jobs, self.trials, d, self.paths.horizons)

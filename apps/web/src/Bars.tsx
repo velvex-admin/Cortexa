@@ -5,6 +5,7 @@ import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Film, Footp
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, seek, setAuto, setClock, setHour, setNight, showEntry, travel, world } from "./actions";
 import { type Found, type Project, get, post, query } from "./api";
+import { DayChip } from "./Fleet";
 import { since } from "./Fly";
 import { CARES, type Progress, SIZES, film } from "./film";
 import { FASTEST, RATES, distance, hour, num, place, span, speed } from "./format";
@@ -124,6 +125,7 @@ export function TimeBar() {
         <span>{clock === "earth" ? (night ? "Night" : "Daylight") : hour(status.hour)}</span>
         <small>{clock === "earth" ? pace : `${pace}, local solar time`}</small>
       </div>
+      <DayChip />
       {clock === "earth" ? (
         <div className="seg" role="group" aria-label="Light on Earth">
           <button type="button" aria-pressed={!night} onClick={() => setNight(false)}><Sun size={15} />Day</button>

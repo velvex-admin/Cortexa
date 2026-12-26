@@ -136,10 +136,12 @@ class Register:
         self.sources: dict[str, dict[str, Any]] = {}
         self.entries: dict[str, dict[str, Any]] = {}
         self.rules: list[dict[str, Any]] = []
+        self.things: dict[str, dict[str, Any]] = {}  # single things with a serial number, as they stood on the day of the freeze (D-107)
         for file in sorted(folder.glob("*.json")):
             d = json.loads(file.read_text())
             self.sources |= d.get("sources", {})
             self.rules += d.get("rules", [])
+            self.things |= {x["id"]: x for x in d.get("things", [])}
             self.entries |= {e["id"]: e for e in d.get("entries", [])}
         self.towards: dict[str, list[str]] = {}
         for e in self.entries.values():

@@ -4,7 +4,7 @@ import type { Engine, FlightShow, Placing, Status } from "@cortexa/engine";
 import { create } from "zustand";
 import type { HangarItem, NamedPlace, PlaceRef, PlanSpec, StructureRow, Test } from "./api";
 
-export type Mode = "explore" | "industry" | "build" | "programmes" | "test" | "proving" | "operating" | "evidence" | "chronicle";
+export type Mode = "explore" | "industry" | "build" | "programmes" | "fleet" | "test" | "proving" | "operating" | "evidence" | "chronicle";
 export type Selection =
   | { type: "world"; id: string }
   | { type: "ground"; body: string; lat: number; lon: number; height: number }

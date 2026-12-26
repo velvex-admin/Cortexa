@@ -59,7 +59,7 @@ kbd { font: 500 12px var(--narrow); background: var(--raise2); border-radius: 5p
 .tools { display: flex; gap: 4px; align-items: center; }
 .icon { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--ink); flex: none; } .icon:hover { background: var(--raise2); } .icon.on { background: var(--raise2); color: var(--mine); } .icon:disabled { opacity: .35; }
 .tools .icon { background: var(--panel); }
-.rail { position: absolute; left: 14px; top: 78px; display: grid; gap: 4px; background: var(--panel); border-radius: 14px; padding: 4px; }
+.rail { position: absolute; left: 14px; top: 78px; display: grid; gap: 4px; background: var(--panel); border-radius: 14px; padding: 4px; max-height: calc(100% - 92px); overflow-y: auto; scrollbar-width: none; }
 .rail button { display: grid; justify-items: center; gap: 3px; width: 70px; padding: 10px 0 8px; border-radius: 10px; color: var(--soft); font: 500 12.5px "Barlow"; letter-spacing: -.01em; } .rail button:hover { color: var(--ink); background: var(--raise); } .rail button[aria-current="true"] { color: var(--mine-ink); background: var(--mine); }
 .panel, .card { position: absolute; top: 78px; background: var(--panel); border-radius: 14px; padding: 18px; overflow: auto; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; scrollbar-color: #405068 transparent; }
 .panel { left: 104px; width: 326px; max-height: calc(100% - 172px); } .card { right: 14px; width: 336px; max-height: calc(100% - 295px); min-height: min(240px, 100% - 180px); z-index: 2; }
@@ -238,3 +238,11 @@ main:has(.workshop) .toasts { top: auto; bottom: 18px; }
 .daylog ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; } .daylog li { border-left: 3px solid var(--line); padding-left: 10px; } .daylog li.bad { border-color: var(--bad); } .daylog li.warn { border-color: var(--warn); } .daylog time { display: block; font-size: 12.5px; }
 .operating .form > .scroll, .operating .form > .grid2 { max-width: 980px; } .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 18px 22px; } .grid2 small { font-size: 12px; }
 .cinema { position: absolute; inset: 0; background: #000e; display: grid; grid-template-rows: 1fr auto; gap: 12px; padding: 22px; z-index: 30; justify-items: center; } .cinema video { max-width: 100%; max-height: 100%; min-height: 0; align-self: center; } .cinema .actions { align-items: center; }
+
+/* days and single things */
+.daychip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 9px; background: var(--raise); font-size: 14px; white-space: nowrap; } .daychip:hover { background: var(--raise2); }
+.today b { display: flex; align-items: center; gap: 7px; } .today em { display: flex; align-items: center; gap: 3px; }
+.things .link span i { font-style: normal; color: var(--soft); font-size: 13px; margin-left: 8px; } .things .good { color: var(--good); } .things .warn { color: var(--warn); } .things .bad { color: var(--bad); }
+.chip.on { background: var(--mine); color: var(--mine-ink); } .chip small { opacity: .7; color: inherit; }
+.coming { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 14px; } .coming li { display: grid; grid-template-columns: 104px 1fr auto; gap: 10px; align-items: baseline; } .coming b { font-weight: 500; color: var(--soft); } .coming small { display: block; color: var(--soft); }
+.inline-form { display: flex; align-items: end; gap: 10px; } .inline-form label { display: grid; gap: 4px; font-size: 14px; } .inline-form input { width: 130px; }

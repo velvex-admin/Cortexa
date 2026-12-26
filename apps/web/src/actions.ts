@@ -260,7 +260,7 @@ export async function runTest(path: string, body: unknown): Promise<string | nul
   return (await attempt(async () => {
     const { job_id } = await post<{ job_id: string }>(path, body);
     const j = await finished(job_id);
-    await refresh("tests", "programmes", "step", "own", "chronicle", "holdings", "fleet");
+    await refresh("tests", "programmes", "step", "own", "chronicle", "holdings", "fleet", "yard");
     if (!j.experiment_id) throw new Error(j.message ?? "It did not finish.");
     game().set({ testId: j.experiment_id });
     return j.experiment_id;

@@ -1,11 +1,12 @@
 import { Engine, type Pose, type Tap } from "@cortexa/engine";
-import { BookOpen, BookOpenCheck, CalendarClock, Compass, Factory, FlaskConical, Hammer, Lightbulb, Route } from "lucide-react";
+import { BookOpen, BookOpenCheck, CalendarClock, Container, Compass, Factory, FlaskConical, Hammer, Lightbulb, Route } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FlightBar, PhotoBar, FilmBar, PlacingBar, TimeBar, Toasts, TopBar, WalkBar, Where } from "./Bars";
 import { Build } from "./Build";
 import { Chronicle } from "./Chronicle";
 import { Completing } from "./Completing";
 import { Explore } from "./Explore";
+import { Fleet } from "./Fleet";
 import { CompareEntries, Industry } from "./Industry";
 import { ProgrammeList, Programmes } from "./Programmes";
 import { EvidenceBook, EvidencePanel } from "./Evidence";
@@ -26,7 +27,7 @@ import { Button, Guard } from "./ui";
 import { useAppState, useFleet, useHoldings, useIndustry, useStanding, useStations, useStructures, useWorlds } from "./worlds";
 
 const MODES: { id: Mode; name: string; icon: typeof Compass }[] = [
-  { id: "explore", name: "Explore", icon: Compass }, { id: "industry", name: "Industry", icon: Factory }, { id: "build", name: "Build", icon: Hammer }, { id: "programmes", name: "Programmes", icon: Route }, { id: "test", name: "Test", icon: FlaskConical }, { id: "proving", name: "Proving", icon: Lightbulb }, { id: "operating", name: "Operate", icon: CalendarClock }, { id: "evidence", name: "Evidence", icon: BookOpenCheck }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
+  { id: "explore", name: "Explore", icon: Compass }, { id: "industry", name: "Industry", icon: Factory }, { id: "build", name: "Build", icon: Hammer }, { id: "programmes", name: "Programmes", icon: Route }, { id: "fleet", name: "Fleet", icon: Container }, { id: "test", name: "Test", icon: FlaskConical }, { id: "proving", name: "Proving", icon: Lightbulb }, { id: "operating", name: "Operate", icon: CalendarClock }, { id: "evidence", name: "Evidence", icon: BookOpenCheck }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
 ];
 
 function tapped(t: Tap): void {
@@ -238,7 +239,7 @@ export function App() {
       else if (e.key === "[" && g.making) g.engine?.adjustPlacing({ heading: ((g.placing?.heading ?? 0) + 345) % 360 });
       else if (e.key === "]" && g.making) g.engine?.adjustPlacing({ heading: ((g.placing?.heading ?? 0) + 15) % 360 });
       else if (e.key === "Enter" && g.making && g.placing && !e.repeat && (e.target as HTMLElement).tagName !== "BUTTON") void confirmPlacing();
-      else if (/^[1-8]$/.test(e.key)) g.set({ mode: MODES[+e.key - 1]!.id, open: true });
+      else if (/^[1-9]$/.test(e.key)) g.set({ mode: MODES[+e.key - 1]!.id, open: true });
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
@@ -258,7 +259,7 @@ export function App() {
           <nav className="rail" aria-label="What to do">
             {MODES.map((m) => <button type="button" key={m.id} aria-current={mode === m.id && open} onClick={() => game().set(mode === m.id ? { open: !open } : { mode: m.id, open: true })}><m.icon size={20} /><span>{m.name}</span></button>)}
           </nav>
-          {open && !flight && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "programmes" ? <ProgrammeList /> : mode === "test" ? <Tests /> : mode === "proving" ? <Inventions /> : mode === "operating" ? <Operations /> : mode === "evidence" ? <EvidencePanel /> : <Chronicle />}</Guard></aside> : null}
+          {open && !flight && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "programmes" ? <ProgrammeList /> : mode === "fleet" ? <Fleet /> : mode === "test" ? <Tests /> : mode === "proving" ? <Inventions /> : mode === "operating" ? <Operations /> : mode === "evidence" ? <EvidencePanel /> : <Chronicle />}</Guard></aside> : null}
           <Guard name="This card"><SelectionCard /></Guard>
           {flight ? <FlightBar /> : <TimeBar />}
           <Where />

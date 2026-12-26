@@ -247,9 +247,30 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
             wanted += [x for x in ((e.get("way") or {}).get("rocket"), (e.get("way") or {}).get("site"), ((e.get("way") or {}).get("like") or {}).get("entry"), (e.get("day") or {}).get("place")) if x]
             wanted += [r for p in e.get("pads", []) for r in p.get("rockets", [])] + [u for s in e.get("steps", []) for u in s.get("uses", [])]
             out += [f"{w}: points to “{x}”, which is not in the register" for x in dict.fromkeys(wanted) if x not in ids]
+        out += single(data, sources, ids)
     return out, counts
 
 
+def single(data: dict[Path, dict[str, Any]], sources: set[str], ids: dict[str, str]) -> list[str]:
+    """Single things with a serial number: boosters, ships, capsules, as they stood on the day of the freeze (D-107)."""
+    out, seen = [], set[str]()
+    for f, d in data.items():
+        for x in d.get("things", []):
+            w = f"{f.name} {x.get('id')}"
+            if not SLUG.match(str(x.get("id", ""))) or x["id"] in seen:
+                out.append(f"{w}: the id is not plain, or is used twice")
+            seen.add(x["id"])
+            if x.get("kind") not in THINGS or x.get("state") not in STATES or not x.get("serial") or not x.get("name") or not x.get("note") or x.get("source") not in sources:
+                out.append(f"{w}: kind, state, serial, name, note and a known source are needed")
+            if x.get("type") not in ids or x.get("place") not in ids:
+                out.append(f"{w}: type or place is not in the register")
+            if x.get("last") and not re.match(r"^\d{4}-\d\d-\d\d$", x["last"]) or x.get("state") == "between" and x.get("kind") != "fairing" and not x.get("last"):
+                out.append(f"{w}: last must be a date")
+    return out
+
+
+THINGS = {"booster", "ship", "capsule", "fairing", "recovery_ship", "landing_zone"}
+STATES = {"ready", "between", "new", "in_use", "other", "retired"}
 REQUIRED = {
     "rocket": ("height_m", "diameter_m", "liftoff_mass_kg", "liftoff_thrust_n", "payload_leo_kg", "flights", "successes"),
     "engine": ("thrust_vac_n", "isp_vac_s", "chamber_bar", "mass_kg"),

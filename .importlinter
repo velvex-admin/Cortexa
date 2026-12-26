@@ -16,6 +16,7 @@ layers =
     cortexa.operating
     cortexa.completing
     cortexa.missions | cortexa.simulation | cortexa.geometry | cortexa.proving
+    cortexa.fleet
     cortexa.gaps
     cortexa.flight
     cortexa.experiments | cortexa.environment | cortexa.rocketry

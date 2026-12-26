@@ -22,6 +22,8 @@ from cortexa.flight import plan as plans
 from cortexa.flight.ascent import SHAPE, SPIN
 from cortexa.flight.gravity import field
 from cortexa.flight.landing import spot
+from cortexa.fleet import days
+from cortexa.fleet.yard import Yard
 from cortexa.flight.voyage import EQUATOR, NAMES
 from cortexa.flight import wind
 from cortexa.gaps import ledger as completions
@@ -70,8 +72,8 @@ def overload(plan: dict[str, Any]) -> list[str]:
 
 
 class Flights:
-    def __init__(self, db: Database, store: BlobStore, jobs: Supervisor, astro: Astronomy, environment: Environment, fleet: Fleet, datasets: Path) -> None:
-        self.db, self.store, self.jobs, self.astro, self.environment, self.fleet, self.datasets = db, store, jobs, astro, environment, fleet, datasets
+    def __init__(self, db: Database, store: BlobStore, jobs: Supervisor, astro: Astronomy, environment: Environment, fleet: Fleet, yard: Yard, datasets: Path) -> None:
+        self.db, self.store, self.jobs, self.astro, self.environment, self.fleet, self.yard, self.datasets = db, store, jobs, astro, environment, fleet, yard, datasets
         jobs.register("flight", Kind(python_worker("flight"), timeout=1200, needs_mb=450, finish=self._finish))
         jobs.register("reference", Kind(python_worker("flight"), timeout=1200, needs_mb=300, finish=self._checked))
 
@@ -83,6 +85,7 @@ class Flights:
         with self.db.begin() as tx:
             tx.need("project", project_id)
             full, lock, uses = self._look_up(tx, plan)
+            day = days.now(tx)
         site = lock.get("site")
         world = site["body"] if site else full["resume"]["world"]
         start = self.astro.et(frozen.ARRANGEMENT)
@@ -95,7 +98,7 @@ class Flights:
             lock["environment"] = snapshot.as_dict()
         lock["kernels"] = self.astro.proven()
         title = str(plan.get("name") or "").strip()[:80] or f"{lock['vehicle']['name']} from {site['name'] if site else NAMES[world]}"
-        setup = {"plan": plan, "et": start, "uses": uses, "arrangement": frozen.ARRANGEMENT, "payload_kg": sum(float(p.get("dry_kg") or 0) + float(p.get("propellant_kg") or 0) for p in full["craft"]) if full.get("craft") else full.get("payload_kg")}
+        setup = {"plan": plan, "day": day, "et": start, "uses": uses, "arrangement": frozen.ARRANGEMENT, "payload_kg": sum(float(p.get("dry_kg") or 0) + float(p.get("propellant_kg") or 0) for p in full["craft"]) if full.get("craft") else full.get("payload_kg")}
         inputs = {"kind": "flight", "datasets": str(self.datasets), "start_et": start, "plan": full, "record": {"lock": lock, "setup": setup, "parent_id": parent_id, "mission_id": mission_id}}
         return self.jobs.submit("flight", title, inputs, project_id=project_id)
 
@@ -375,7 +378,17 @@ class Flights:
                     metrics={"headline": plans.headline(f), "orbit": f.get("orbit") and {k: v for k, v in f["orbit"].items() if k != "path"}, "marks": f["marks"], "steps": [f["steps_done"], len(i["plan"]["steps"])],
                              "left": [{"name": k, **v} for k, v in f["left"].items()] if f["ok"] else []},
                     event=("flight.flown", {"body": body, "body_name": self.astro.body(body).name, "site": site["name"] if site else NAMES[body], "site_id": site["id"] if site else None, "vehicle": rec["lock"]["vehicle"]["name"]}))
+                self._trace(tx, row["id"], rec, f)
             tx.update("job", id, experiment_id=row["id"])
+
+    def _trace(self, tx: Tx, flight: str, rec: dict[str, Any], f: dict[str, Any]) -> None:
+        """What a flight does to the single things it used: written into their history on the day of the flight."""
+        site, day = rec["lock"].get("site") or {}, float(rec["setup"].get("day", 0.0))
+        if f.get("kind") == "lift":
+            return  # it never left the ground
+        who = rec["lock"]["vehicle"]["name"]
+        if site.get("place") and site.get("pad"):
+            self.yard.happen(tx, f"pad:{site['place']}.{site['pad']}", "flown", f"Lift-off of {who}" + ("" if f["ok"] else ", which did not reach its aim"), day=day, flight=flight, flown=True)
 
     def _attach(self, tx: Tx, files: dict[str, Any]) -> dict[str, str]:
         return {name: self.store.put(tx, json.dumps(data, separators=(",", ":")).encode(), "application/json") for name, data in files.items()}
