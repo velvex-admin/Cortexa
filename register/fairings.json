@@ -1,0 +1,888 @@
+{
+ "sources": {
+  "spacex-guide-2025-fit": {
+   "title": "Falcon payload user's guide, May 2025",
+   "publisher": "SpaceX",
+   "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+   "read": "2026-12-26"
+  },
+  "spacex-fairing-cad": {
+   "title": "Model of the space inside the recoverable fairing, 1575 mm adapter",
+   "publisher": "SpaceX",
+   "url": "https://www.spacex.com/assets/cad/FAIRING_KEEP_IN_RECOVERABLE_WITH_BLANKETS_1575_PAF_A-1.stp",
+   "read": "2026-12-26"
+  },
+  "ula-vulcan-guide-fit": {
+   "title": "Vulcan launch systems user's guide, October 2023",
+   "publisher": "United Launch Alliance",
+   "url": "https://www.ulalaunch.com/docs/default-source/rockets/2023_vulcan_user_guide.pdf",
+   "read": "2026-12-26"
+  },
+  "ula-atlas-guide-fit": {
+   "title": "Atlas V launch services user's guide, revision 11",
+   "publisher": "United Launch Alliance",
+   "url": "https://www.ulalaunch.com/docs/default-source/rockets/atlasvusersguide2010a.pdf",
+   "read": "2026-12-26"
+  },
+  "ariane-6-manual-fit": {
+   "title": "Ariane 6 user's manual, issue 2 revision 0",
+   "publisher": "Arianespace",
+   "url": "https://ariane.group/app/uploads/sites/4/2024/10/Mua-6_Issue-2_Revision-0_March-2021.pdf",
+   "read": "2026-12-26"
+  },
+  "vega-c-manual-fit": {
+   "title": "Vega-C user's manual, issue 0 revision 0",
+   "publisher": "Arianespace",
+   "url": "https://ariane.group/app/uploads/sites/4/2024/10/Vega-C-users-manual-Issue-0-Revision-0.pdf",
+   "read": "2026-12-26"
+  },
+  "new-glenn-guide-fit": {
+   "title": "New Glenn payload user's guide, revision C, October 2018 (copy)",
+   "publisher": "Blue Origin",
+   "url": "https://yellowdragonblogdotcom.wordpress.com/wp-content/uploads/2019/01/new_glenn_payload_users_guide_rev_c.pdf",
+   "read": "2026-12-26"
+  },
+  "electron-guide-fit": {
+   "title": "Electron payload user's guide 7.0",
+   "publisher": "Rocket Lab",
+   "url": "https://rocketlabcorp.com/assets/Electron-Payload-User-Guide-7.0-v6.pdf",
+   "read": "2026-12-26"
+  },
+  "alpha-guide-fit": {
+   "title": "Alpha payload user's guide 5.3",
+   "publisher": "Firefly Aerospace",
+   "url": "https://fireflyspace.com/wp-content/uploads/2026/09/Alpha-PUG-5.3-1.pdf",
+   "read": "2026-12-26"
+  },
+  "soyuz-manual-fit": {
+   "title": "Soyuz from the Guiana Space Centre user's manual, issue 2, March 2012 (copy)",
+   "publisher": "Arianespace",
+   "url": "https://courses.edx.org/asset-v1:DelftX+AEASM1x+1T2023+type@asset+block/Soyuz-Users-Manual-March-2012.pdf",
+   "read": "2026-12-26"
+  },
+  "people-lm5b-fit": {
+   "title": "China's Long March-5B carrier rocket makes its maiden flight",
+   "publisher": "People's Daily Online",
+   "url": "https://en.people.cn/n3/2020/0506/c90000-9687057.html",
+   "read": "2026-12-26"
+  },
+  "cgtn-lm5-fit": {
+   "title": "Lengthened Long March-5 becomes China's tallest rocket in commission",
+   "publisher": "CGTN",
+   "url": "https://news.cgtn.com/news/2023-12-16/Lengthened-Long-March-5-becomes-China-s-tallest-rocket-in-commission-1pAfEjRdA1G/index.html",
+   "read": "2026-12-26"
+  },
+  "kawasaki-h3-fit": {
+   "title": "H3 payload fairings for launch vehicle",
+   "publisher": "Kawasaki Heavy Industries",
+   "url": "https://global.kawasaki.com/en/mobility/air/space/h_3.html",
+   "read": "2026-12-26"
+  },
+  "w-lvm3-fit": {
+   "title": "LVM3",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/LVM3",
+   "read": "2026-12-26"
+  },
+  "w-gslv-fit": {
+   "title": "Geosynchronous Satellite Launch Vehicle",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Geosynchronous_Satellite_Launch_Vehicle",
+   "read": "2026-12-26"
+  },
+  "epsilon-manual-fit": {
+   "title": "Epsilon launch vehicle user's manual",
+   "publisher": "JAXA",
+   "url": "https://global.jaxa.jp/projects/rockets/epsilon/pdf/EpsilonUsersManual_e.pdf",
+   "read": "2026-12-26"
+  }
+ },
+ "fairings": [
+  {
+   "id": "falcon-standard",
+   "name": "Falcon, standard fairing",
+   "rockets": [
+    "falcon-9",
+    "falcon-heavy"
+   ],
+   "profile_mm": [
+    [0, 4646],
+    [155, 4646],
+    [6674, 4538],
+    [7112, 4503],
+    [7620, 4363],
+    [8128, 4136],
+    [8509, 3895],
+    [8890, 3697],
+    [9271, 3406],
+    [9779, 2980],
+    [10160, 2547],
+    [10414, 2220],
+    [11348, 373]
+   ],
+   "outer_m": [
+    5.2,
+    13.2
+   ],
+   "basis": "published",
+   "source": "spacex-fairing-cad",
+   "note": "Read from the corner points of the maker's model; heights are right to about 65 mm. For the recoverable fairing with its blankets.",
+   "adapters": [
+    {
+     "name": "1575 mm", "kg": 10885, "limit": [
+      [
+       5650,   5.7
+      ],  [
+       6700,   4.75
+      ],  [
+       7900,   4.05
+      ],  [
+       9100,   3.5
+      ],  [
+       10885,   2.95
+      ]
+     ]
+    },
+    {
+     "name": "2624 mm", "kg": 19050, "limit": [
+      [
+       10000,   6.1
+      ],  [
+       12000,   4.85
+      ],  [
+       14000,   4.0
+      ],  [
+       16000,   3.3
+      ],  [
+       19050,   2.45
+      ]
+     ]
+    }
+   ],
+   "hz": {
+    "lateral": 10,
+    "axial": 25
+   },
+   "loads": [
+    {
+     "to_kg": 1000, "axial": [
+      -6,  11
+     ], "lateral": 7.5
+    },
+    {
+     "to_kg": 1800, "axial": [
+      -4,  8.5
+     ], "lateral": 3
+    },
+    {
+     "to_kg": null, "axial": [
+      -2,  6
+     ], "lateral": 2
+    }
+   ]
+  },
+  {
+   "id": "vulcan-standard",
+   "name": "Vulcan, 15.5 m fairing",
+   "rockets": [
+    "vulcan-vc6"
+   ],
+   "profile_mm": [
+    [0, 4877],
+    [6604, 4648],
+    [9398, 3632],
+    [12802, 838]
+   ],
+   "outer_m": [
+    5.4,
+    15.5
+   ],
+   "basis": "published",
+   "source": "ula-vulcan-guide-fit",
+   "note": "Above the plane of the 1575 mm adapter.",
+   "adapters": [
+    {
+     "name": "1575 mm", "kg": 9070, "limit": [
+      [
+       6580,   4.57
+      ],  [
+       9070,   3.3
+      ]
+     ]
+    },
+    {
+     "name": "4991 mm", "kg": 27200, "limit": [
+      [
+       25000,   7.9
+      ],  [
+       27200,   6.4
+      ]
+     ]
+    }
+   ],
+   "hz": {
+    "lateral": 8,
+    "axial": 15
+   },
+   "offset_m": 0.203
+  },
+  {
+   "id": "vulcan-long",
+   "name": "Vulcan, 21.3 m fairing",
+   "rockets": [
+    "vulcan-vc6"
+   ],
+   "profile_mm": [
+    [0, 4877],
+    [6350, 4826],
+    [11938, 4661],
+    [14986, 3632],
+    [18796, 609]
+   ],
+   "outer_m": [
+    5.4,
+    21.3
+   ],
+   "basis": "published",
+   "source": "ula-vulcan-guide-fit",
+   "note": "Above the plane of the 1575 mm adapter.",
+   "adapters": [
+    {
+     "name": "1575 mm", "kg": 9070, "limit": [
+      [
+       6580,   4.57
+      ],  [
+       9070,   3.3
+      ]
+     ]
+    },
+    {
+     "name": "4991 mm", "kg": 27200, "limit": [
+      [
+       25000,   7.9
+      ],  [
+       27200,   6.4
+      ]
+     ]
+    }
+   ],
+   "hz": {
+    "lateral": 8,
+    "axial": 15
+   },
+   "offset_m": 0.203
+  },
+  {
+   "id": "ariane-62-short",
+   "name": "Ariane 62, short fairing",
+   "rockets": [
+    "ariane-62"
+   ],
+   "profile_mm": [
+    [0, 4600],
+    [5000, 4600],
+    [6125, 4330],
+    [8142, 3450],
+    [9042, 2890],
+    [10142, 2330],
+    [11815, 575]
+   ],
+   "outer_m": [
+    5.4,
+    14
+   ],
+   "basis": "published",
+   "source": "ariane-6-manual-fit",
+   "note": "Above the mounting plane of the adapter.",
+   "adapters": [
+    {
+     "name": "Standard adapter", "kg": null, "limit": [
+      [
+       0,   1.0
+      ],  [
+       2000,   2.325
+      ],  [
+       3999,   3.649
+      ],  [
+       4000,   3.65
+      ],  [
+       9000,   4.65
+      ],  [
+       9001,   5.5
+      ]
+     ]
+    }
+   ],
+   "hz": {
+    "lateral": 6,
+    "axial": 20
+   },
+   "offset_m": 0.06,
+   "loads": [
+    {
+     "to_kg": 3400, "axial": [
+      -2.5,  6
+     ], "lateral": 2
+    },
+    {
+     "to_kg": null, "axial": [
+      -2.5,  6
+     ], "lateral": 1.8
+    }
+   ]
+  },
+  {
+   "id": "ariane-6-long",
+   "name": "Ariane 6, long fairing",
+   "rockets": [
+    "ariane-62",
+    "ariane-64"
+   ],
+   "profile_mm": [
+    [0, 4600],
+    [5943, 4600],
+    [6113, 4700],
+    [10150, 4700],
+    [11185, 4600],
+    [14327, 3450],
+    [15227, 2890],
+    [16327, 2330],
+    [18000, 575]
+   ],
+   "outer_m": [
+    5.4,
+    20
+   ],
+   "basis": "published",
+   "source": "ariane-6-manual-fit",
+   "note": "Above the mounting plane of the adapter. Up to 5.9 m height 4.9 m are possible after an analysis of the single case.",
+   "adapters": [
+    {
+     "name": "Standard adapter", "kg": null, "limit": [
+      [
+       0,   1.0
+      ],  [
+       2000,   2.325
+      ],  [
+       3999,   3.649
+      ],  [
+       4000,   3.65
+      ],  [
+       9000,   4.65
+      ],  [
+       9001,   5.5
+      ]
+     ]
+    }
+   ],
+   "hz": {
+    "lateral": 6,
+    "axial": 20
+   },
+   "offset_m": 0.06,
+   "loads": [
+    {
+     "to_kg": 3400, "axial": [
+      -2.5,  6
+     ], "lateral": 2
+    },
+    {
+     "to_kg": null, "axial": [
+      -2.5,  6
+     ], "lateral": 1.8
+    }
+   ]
+  },
+  {
+   "id": "new-glenn-standard",
+   "name": "New Glenn, standard adapter",
+   "rockets": [
+    "new-glenn"
+   ],
+   "profile_mm": [
+    [0, 1626],
+    [203, 1626],
+    [203, 6350],
+    [6586, 6350],
+    [10724, 6228],
+    [13264, 5451],
+    [15804, 3907],
+    [17836, 2134]
+   ],
+   "outer_m": [
+    7,
+    21.9
+   ],
+   "basis": "published",
+   "source": "new-glenn-guide-fit",
+   "note": "From the guide of 2018, the newest that is public.",
+   "adapters": [
+    {
+     "name": "Standard", "kg": 10100, "limit": [
+      [
+       5400,   5.7
+      ],  [
+       10100,   3.05
+      ]
+     ]
+    }
+   ],
+   "hz": {
+    "lateral": 6,
+    "axial": 15
+   },
+   "offset_m": 0.203,
+   "loads": [
+    {
+     "to_kg": null, "axial": [
+      -2,  6
+     ], "lateral": 2
+    }
+   ]
+  },
+  {
+   "id": "new-glenn-high",
+   "name": "New Glenn, adapter for heavy payloads",
+   "rockets": [
+    "new-glenn"
+   ],
+   "profile_mm": [
+    [0, 6350],
+    [7290, 6350],
+    [11430, 6228],
+    [13970, 5451],
+    [16510, 3907],
+    [18542, 2134]
+   ],
+   "outer_m": [
+    7,
+    21.9
+   ],
+   "basis": "published",
+   "source": "new-glenn-guide-fit",
+   "note": "From the guide of 2018, the newest that is public.",
+   "adapters": [
+    {
+     "name": "High capacity", "kg": 37200, "limit": [
+      [
+       19500,   7.6
+      ],  [
+       37200,   3.95
+      ]
+     ]
+    }
+   ],
+   "hz": {
+    "lateral": 6,
+    "axial": 15
+   },
+   "offset_m": 0.203,
+   "loads": [
+    {
+     "to_kg": null, "axial": [
+      -2,  6
+     ], "lateral": 2
+    }
+   ]
+  },
+  {
+   "id": "electron-standard",
+   "name": "Electron, standard fairing",
+   "rockets": [
+    "electron"
+   ],
+   "profile_mm": [
+    [0, 1070],
+    [566, 1070],
+    [717, 1042],
+    [868, 992],
+    [1019, 930],
+    [1170, 855],
+    [1321, 768],
+    [1472, 667],
+    [1623, 552],
+    [1774, 423],
+    [1925, 278]
+   ],
+   "outer_m": [
+    1.2,
+    2.5
+   ],
+   "basis": "published",
+   "source": "electron-guide-fit",
+   "note": "Above the payload plate. A larger fairing is offered without measures.",
+   "adapters": [],
+   "loads": [
+    {
+     "to_kg": null, "axial": [
+      -2,  7.5
+     ], "lateral": 2
+    }
+   ]
+  },
+  {
+   "id": "alpha-standard",
+   "name": "Alpha fairing",
+   "rockets": [
+    "firefly-alpha"
+   ],
+   "profile_mm": [
+    [0, 1417],
+    [399, 1417],
+    [399, 1640],
+    [557, 1640],
+    [557, 2007],
+    [2870, 2007],
+    [4004, 1301],
+    [4533, 0]
+   ],
+   "outer_m": [
+    2.2,
+    5
+   ],
+   "basis": "published",
+   "source": "alpha-guide-fit",
+   "note": "Above station 0 of the drawing.",
+   "adapters": [
+    {
+     "name": "38.81 inch", "kg": 1000, "limit": [
+      [
+       400,   2.0
+      ],  [
+       1000,   1.0
+      ]
+     ]
+    }
+   ],
+   "hz": {
+    "lateral": 8,
+    "axial": 25
+   },
+   "loads": [
+    {
+     "to_kg": null, "axial": [
+      -2,  8
+     ], "lateral": 2.4
+    }
+   ]
+  },
+  {
+   "id": "soyuz-st",
+   "name": "Soyuz, ST fairing",
+   "rockets": [
+    "soyuz-2-1a",
+    "soyuz-2-1b"
+   ],
+   "profile_mm": [
+    [0, 3800],
+    [4390, 3800],
+    [6550, 2720]
+   ],
+   "outer_m": [
+    4.11,
+    11.433
+   ],
+   "basis": "estimate",
+   "source": "soyuz-manual-fit",
+   "note": "The width at the top is measured in the drawing, which does not state it.",
+   "adapters": [],
+   "hz": {
+    "lateral": 15,
+    "axial": 35
+   },
+   "offset_m": 0.015,
+   "loads": [
+    {
+     "to_kg": null, "axial": [
+      -1.8,  5
+     ], "lateral": 1.8
+    }
+   ]
+  },
+  {
+   "id": "vega-c",
+   "name": "Vega-C fairing",
+   "rockets": [
+    "vega-c"
+   ],
+   "profile_mm": [
+    [0, 3050],
+    [3914, 3050],
+    [4296, 2923],
+    [4677, 2721],
+    [5058, 2440],
+    [5440, 2071],
+    [5822, 1598],
+    [6203, 1000],
+    [6203, 1000],
+    [6800, 1000]
+   ],
+   "outer_m": [
+    3.317,
+    9.374
+   ],
+   "basis": "published",
+   "source": "vega-c-manual-fit",
+   "note": "Above the separation plane of the VAMPIRE 937 adapter. The height of the narrow tip is not stated; 0.6 m are measured in the drawing.",
+   "adapters": [],
+   "hz": {
+    "lateral": 12,
+    "axial": 20
+   },
+   "offset_m": 0.03
+  },
+  {
+   "id": "atlas-4m-lpf",
+   "name": "Atlas V, 4 m fairing, short",
+   "rockets": [],
+   "profile_mm": [
+    [0, 3750],
+    [4011, 3750],
+    [4011, 3697],
+    [9397, 911]
+   ],
+   "outer_m": [
+    4.2,
+    12
+   ],
+   "basis": "published",
+   "source": "ula-atlas-guide-fit",
+   "note": "Above the lower edge of the usable space.",
+   "adapters": [],
+   "hz": {
+    "lateral": 8,
+    "axial": 15
+   }
+  },
+  {
+   "id": "atlas-4m-epf",
+   "name": "Atlas V, 4 m fairing, medium",
+   "rockets": [],
+   "profile_mm": [
+    [0, 3750],
+    [4011, 3750],
+    [4925, 3708],
+    [10311, 911]
+   ],
+   "outer_m": [
+    4.2,
+    12.9
+   ],
+   "basis": "published",
+   "source": "ula-atlas-guide-fit",
+   "note": "Above the lower edge of the usable space.",
+   "adapters": [],
+   "hz": {
+    "lateral": 8,
+    "axial": 15
+   }
+  },
+  {
+   "id": "atlas-4m-xepf",
+   "name": "Atlas V, 4 m fairing, long",
+   "rockets": [],
+   "profile_mm": [
+    [0, 3750],
+    [4011, 3750],
+    [5840, 3708],
+    [11226, 911]
+   ],
+   "outer_m": [
+    4.2,
+    13.8
+   ],
+   "basis": "published",
+   "source": "ula-atlas-guide-fit",
+   "note": "Above the lower edge of the usable space.",
+   "adapters": [],
+   "hz": {
+    "lateral": 8,
+    "axial": 15
+   }
+  },
+  {
+   "id": "atlas-5m-short",
+   "name": "Atlas V, 5 m fairing, short",
+   "rockets": [],
+   "profile_mm": [
+    [0, 4572],
+    [4888, 4572],
+    [6212, 4134],
+    [7536, 3474],
+    [8860, 2584],
+    [10184, 1448]
+   ],
+   "outer_m": [
+    5.4,
+    20.7
+   ],
+   "basis": "published",
+   "source": "ula-atlas-guide-fit",
+   "note": "Above the lower edge of the usable space.",
+   "adapters": [],
+   "hz": {
+    "lateral": 8,
+    "axial": 15
+   }
+  },
+  {
+   "id": "atlas-5m-medium",
+   "name": "Atlas V, 5 m fairing, medium",
+   "rockets": [],
+   "profile_mm": [
+    [0, 4572],
+    [7631, 4572],
+    [8956, 4134],
+    [10280, 3474],
+    [11604, 2584],
+    [12928, 1448]
+   ],
+   "outer_m": [
+    5.4,
+    23.5
+   ],
+   "basis": "published",
+   "source": "ula-atlas-guide-fit",
+   "note": "Above the lower edge of the usable space.",
+   "adapters": [],
+   "hz": {
+    "lateral": 8,
+    "axial": 15
+   }
+  },
+  {
+   "id": "atlas-5m-long",
+   "name": "Atlas V, 5 m fairing, long",
+   "rockets": [],
+   "profile_mm": [
+    [0, 4572],
+    [12192, 4572],
+    [16485, 1448]
+   ],
+   "outer_m": [
+    5.4,
+    26.5
+   ],
+   "basis": "published",
+   "source": "ula-atlas-guide-fit",
+   "note": "Above the lower edge of the usable space.",
+   "adapters": [],
+   "hz": {
+    "lateral": 8,
+    "axial": 15
+   }
+  },
+  {
+   "id": "epsilon-2018",
+   "name": "Epsilon fairing",
+   "rockets": [],
+   "profile_mm": [
+    [0, 2120],
+    [2660, 2120],
+    [3164, 2092],
+    [3541, 1822],
+    [5899, 204]
+   ],
+   "outer_m": null,
+   "basis": "published",
+   "source": "epsilon-manual-fit",
+   "note": "For the earlier Epsilon; for Epsilon S nothing is published.",
+   "adapters": [],
+   "hz": {
+    "lateral": 30,
+    "axial": 45
+   },
+   "offset_m": 0.015
+  },
+  {
+   "id": "long-march-5b",
+   "name": "Long March 5B, fairing",
+   "rockets": [
+    "long-march-5b"
+   ],
+   "outer_m": [
+    5.2,
+    20.5
+   ],
+   "basis": "estimate",
+   "source": "people-lm5b-fit",
+   "note": "Only the outside is published.",
+   "adapters": []
+  },
+  {
+   "id": "long-march-5",
+   "name": "Long March 5, long fairing",
+   "rockets": [
+    "long-march-5"
+   ],
+   "outer_m": [
+    5.2,
+    18.5
+   ],
+   "basis": "estimate",
+   "source": "cgtn-lm5-fit",
+   "note": "Only the outside is published.",
+   "adapters": []
+  },
+  {
+   "id": "h3-long",
+   "name": "H3, long fairing",
+   "rockets": [
+    "h3-24l"
+   ],
+   "outer_m": [
+    5.2,
+    16.4
+   ],
+   "basis": "estimate",
+   "source": "kawasaki-h3-fit",
+   "note": "Only the outside is published.",
+   "adapters": []
+  },
+  {
+   "id": "h3-short",
+   "name": "H3, short fairing",
+   "rockets": [
+    "h3-22s"
+   ],
+   "outer_m": [
+    5.2,
+    10.4
+   ],
+   "basis": "estimate",
+   "source": "kawasaki-h3-fit",
+   "note": "Only the outside is published.",
+   "adapters": []
+  },
+  {
+   "id": "lvm3",
+   "name": "LVM3, fairing",
+   "rockets": [
+    "lvm3"
+   ],
+   "outer_m": [
+    5.0,
+    10.75
+   ],
+   "basis": "estimate",
+   "source": "w-lvm3-fit",
+   "note": "Only the outside is published.",
+   "adapters": []
+  },
+  {
+   "id": "gslv",
+   "name": "GSLV, fairing",
+   "rockets": [
+    "gslv"
+   ],
+   "outer_m": [
+    3.4,
+    7.8
+   ],
+   "basis": "estimate",
+   "source": "w-gslv-fit",
+   "note": "Only the outside is published.",
+   "adapters": []
+  }
+ ]
+}

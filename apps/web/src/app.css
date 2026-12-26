@@ -246,3 +246,8 @@ main:has(.workshop) .toasts { top: auto; bottom: 18px; }
 .chip.on { background: var(--mine); color: var(--mine-ink); } .chip small { opacity: .7; color: inherit; }
 .coming { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 14px; } .coming li { display: grid; grid-template-columns: 104px 1fr auto; gap: 10px; align-items: baseline; } .coming b { font-weight: 500; color: var(--soft); } .coming small { display: block; color: var(--soft); }
 .inline-form { display: flex; align-items: end; gap: 10px; } .inline-form label { display: grid; gap: 4px; font-size: 14px; } .inline-form input { width: 130px; }
+
+/* does it fit */
+.fitting { background: var(--raise); border-radius: 11px; padding: 11px 13px; } .fit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .fit-head small { color: var(--soft); text-align: right; }
+.fit-body { display: flex; gap: 12px; align-items: flex-start; } .fit-body ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 14px; min-width: 0; } .fit-body li { padding-left: 14px; position: relative; } .fit-body li::before { content: ""; position: absolute; left: 0; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; } .fit-body li span { color: var(--ink); } .fit-body li.muted span { color: var(--soft); } .fit-body svg { flex: none; margin-top: 2px; }
+.fit-drawing .space { fill: #ffffff14; stroke: var(--soft); stroke-width: 1; } .fit-drawing .load { fill: var(--good); opacity: .75; } .fit-drawing .load.open { fill: var(--warn); } .fit-drawing .load.no { fill: var(--bad); } .fit-drawing .person { fill: var(--mine); }

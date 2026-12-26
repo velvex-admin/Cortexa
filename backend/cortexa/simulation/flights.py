@@ -25,6 +25,7 @@ from cortexa.flight.landing import spot
 from cortexa.fleet import days
 from cortexa.fleet.yard import Yard
 from cortexa.flight.voyage import EQUATOR, NAMES
+from cortexa.flight import fit as fitting
 from cortexa.flight import wind
 from cortexa.gaps import ledger as completions
 from cortexa.gaps.stages import filled
@@ -139,6 +140,10 @@ class Flights:
                 lock["wind"] = {"site": near, "day": str(plan["wind"]), "station": about["station"], "date": (about["days"].get(str(plan["wind"])) or {}).get("date")}
             lock["site"] = {"id": pad.get("site"), "name": pad["name"], "body": pad["world"], "latitude": pad["latitude"], "longitude": pad["longitude"], "elevation": pad["height"],
                             "place": pad.get("place"), "pad": pad.get("pad")}
+            if pad["world"] == "earth" and (judged := self.fit(tx, plan, full)):
+                if judged["state"] == "no":
+                    raise CortexaError("It does not fit. " + " ".join(x["text"] for x in judged["reasons"] if x["state"] == "no") + self._where_it_fits(judged), kind="fit")
+                lock["fit"] = {k: v for k, v in judged.items() if k != "load"} | {"load": judged["load"]}
         waiting = {}
         for w in plan.get("waiting") or []:
             if w.get("station"):  # a real one: it is there for every flight, and no flight uses it up
@@ -174,6 +179,71 @@ class Flights:
         full["stations"] = {e["id"]: {"name": e["name"], "lat": e["lat"], "lon": e["lon"], "network": e["owner"]} for e in register().entries.values()
                             if e.get("type") == "ground_station" and e.get("status") == "operating" and e.get("owner") in ("nasa", "esa", "cnsa")}
         return full, lock, uses
+
+    def fits(self, plan: dict[str, Any]) -> dict[str, Any] | None:
+        """The same judgement before a flight is asked for."""
+        with self.db.begin() as tx:
+            craft = [self._design(tx, dict(p))[0] if p.get("version") else dict(p) for p in plan.get("craft") or []]
+            full = {"craft": craft, "rocket": self._rocket(tx, {k: v for k, v in plan["rocket"].items() if k in ("version", "register", "completion", "without")})[0]}
+            out = self.fit(tx, plan, full)
+        if out and out["state"] == "no":
+            out["instead"] = self._where_it_fits(out).strip()
+        return out
+
+    # -- does it fit (D-110) ------------------------------------------------------------------------------------------------------
+    def fit(self, tx: Tx, plan: dict[str, Any], full: dict[str, Any]) -> dict[str, Any] | None:
+        """The payload in the usable space of the fairing. None: it flies without one."""
+        if not plan.get("fairing", not any(p.get("shell") == "capsule" for p in full["craft"])) or plan.get("fairing") is False:
+            return None
+        rocket = full["rocket"]
+        load = self._load(tx, plan, full)
+        if rocket.get("entry"):
+            name, there = rocket["entry"]["name"], fitting.spaces(rocket["entry"], register().fairings)
+        else:
+            name, there = rocket["name"], fitting.own(rocket["facts"])
+        out = fitting.choose(there, load)
+        if out is None:
+            out = {"fairing": None, "name": name, "state": "none", "how": {}, "loads": "", "profile": None, "outer_m": None, "basis": "not_published", "note": "", "source": None,
+                   "reasons": [{"check": "size", "state": "none", "text": f"Nothing is published about the space for the payload of {name}, so the size is not judged." if rocket.get("entry") else "This design was saved before version 2.15 and does not say how large the space under its nose is. Save it again under Build, then it is judged."}]}
+        s = register().sources.get(out["source"] or "")
+        return out | {"rocket": name, "source": {"title": s["title"], "url": s["url"]} if s else None, "load": {k: getattr(load, k) for k in ("name", "kg", "high_m", "wide_m", "deep_m", "top_m", "count", "cg_m", "lateral_hz", "axial_hz", "exact", "folded")}}
+
+    @staticmethod
+    def _load(tx: Tx, plan: dict[str, Any], full: dict[str, Any]) -> fitting.Load:
+        """What stands under the fairing: as the owner states it, else as the parts are known."""
+        craft = full["craft"]
+        kg = sum(float(c.get("dry_kg") or 0) + float(c.get("propellant_kg") or 0) for c in craft) or float(plan.get("payload_kg") or 0)
+        name = " and ".join(dict.fromkeys(str(c["name"]) for c in craft)) or "The payload"
+        if size := {k: v for k, v in (plan.get("size") or {}).items() if v}:
+            return fitting.Load(name=name, kg=kg, exact=True, count=int(size.get("count") or 1), **{k: float(size[k]) for k in ("high_m", "wide_m", "deep_m", "top_m", "cg_m", "lateral_hz", "axial_hz") if size.get(k)})
+        r, rows = register(), []
+        for c, given in zip(craft, plan.get("craft") or [], strict=False):
+            if given.get("version"):  # a design of the owner's: the box around it
+                box = tx.need("asset_version", str(given["version"]))["properties"].get("size_m") or [None] * 3
+                rows.append((box[2], box[0], box[1], True, False))  # as it is at work, with its panels out
+                continue
+            e = r.entries.get(str(c.get("model") or c.get("register") or "").split(".")[0])
+            of = lambda *keys, e=e: next((v for k in keys if (v := ((e or {}).get("figures", {}).get(k) or {}).get("value"))), None)  # noqa: E731
+            whole = e and len(e.get("parts") or []) < 2
+            rows.append((of("height_m", "length_m") if whole else None, of("width_m", "diameter_m") or c.get("diameter_m"), None, False, bool(e and e["kind"] == "ship")))
+        if not rows or any(not h or not w for h, w, *_ in rows):
+            return fitting.Load(name=name, kg=kg, exact=not rows)
+        one = len(rows) == 1
+        return fitting.Load(name=name, kg=kg, high_m=sum(float(x[0]) for x in rows), wide_m=max(float(x[1]) for x in rows), deep_m=float(rows[0][2]) if one and rows[0][2] else None,
+                            exact=one and rows[0][3], folded=all(x[4] for x in rows))
+
+    @staticmethod
+    def _where_it_fits(judged: dict[str, Any]) -> str:
+        """The rockets with a fairing in which it would fit and that carry its mass to a low orbit."""
+        load, r = fitting.Load(**judged["load"]), register()
+        good = []
+        for e in r.entries.values():
+            if e["kind"] != "rocket" or e["status"] in ("ended", "cancelled") or ((e["figures"].get("payload_leo_kg") or {}).get("value") or 0) < load.kg:
+                continue
+            a = fitting.choose(fitting.spaces(e, r.fairings), load)
+            if a and a["state"] == "fits":
+                good.append(e["name"])
+        return f" It would fit on: {', '.join(good[:6])}." if good else " Among the rockets whose fairing is known there is none in which it would fit and that carries its mass."
 
     @staticmethod
     def _people(plan: dict[str, Any], full: dict[str, Any]) -> dict[str, Any] | None:
@@ -359,7 +429,9 @@ class Flights:
                 outcome, summary, f["ok"], f["why"], f["kind"] = "exceeds_limit", struck, False, struck, "ground"
             elif lost := f["marks"].get("lost"):
                 summary += f" But {' and '.join(dict.fromkeys(lost))} does not come back: no way was found that ends softly at the landing place."
-            warnings = [*f["notes"], *overload(i["plan"]), *(f"{p['seen']} {p['text'].replace('lies within', 'does not lie within', 1)}" for p in gates.points({"lock": rec["lock"], "setup": rec["setup"]}, f) if p["state"] == "open")]
+            if (judged := rec["lock"].get("fit")) and judged["state"] == "open":
+                warnings += [x["text"] for x in judged["reasons"] if x["state"] == "open"]
+            warnings = [*warnings, *f["notes"], *overload(i["plan"]), *(f"{p['seen']} {p['text'].replace('lies within', 'does not lie within', 1)}" for p in gates.points({"lock": rec["lock"], "setup": rec["setup"]}, f) if p["state"] == "open")]
         with self.db.begin() as tx:
             job = tx.need("job", id)
             site = rec["lock"].get("site")

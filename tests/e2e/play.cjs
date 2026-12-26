@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, docking, ship, drive, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, docking, ship, drive, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence, wind, fleet, fit.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -65,6 +65,45 @@ const parts = {
     await p.waitForTimeout(1200);
     assert.ok((await state()).time - t0 > 30);
     say("time runs faster when asked");
+  },
+  /** Days beside the fixed date, and single things with a serial number (D-107). */
+  async fleet({ p, say }) {
+    await p.locator(".rail button").filter({ hasText: /^Fleet/ }).click();
+    const list = p.locator(".things button");
+    await list.first().waitFor();
+    assert.ok((await list.count()) >= 28, "the real boosters stand there");
+    await list.filter({ hasText: "B1067" }).click();
+    await p.locator("dialog .row").filter({ hasText: "Flights" }).filter({ hasText: /3[7-9]|[4-9]\d/ }).waitFor();
+    await p.getByRole("button", { name: "Close", exact: true }).click();
+    say("B1067 stands there with its real number of flights");
+    await p.locator(".chip").filter({ hasText: "Launch pads" }).click();
+    await list.filter({ hasText: "Launch Complex 36" }).filter({ hasText: "Damaged" }).waitFor();
+    say("the wrecked pad of New Glenn is marked");
+    const day = async () => +(await p.locator(".daychip").innerText()).replace(/[^\d.]/g, "");
+    const before = await day();
+    await p.locator(".daychip").click();
+    await p.getByLabel("Go on to day").fill(String(Math.ceil(before) + 3));
+    await p.getByRole("button", { name: "Go on", exact: true }).click();
+    await p.waitForFunction((d) => +document.querySelector(".daychip").textContent.replace(/[^\d.]/g, "") === d, Math.ceil(before) + 3, { timeout: 8000 });
+    await p.getByRole("button", { name: "Close", exact: true }).click();
+    assert.match(await p.locator(".time .date b").innerText(), /31 December 2026/);
+    say("three days passed, and the date stood still");
+  },
+  /** A payload that is too wide is refused, and one that fits is drawn (D-110). */
+  async fit({ p, say }) {
+    await p.evaluate(() => cortexa.game().set({ mode: "test", open: true, launch: { rocket: "falcon-9" } }));
+    const f = p.locator(".panel");
+    await f.getByLabel("Height, folded").fill("6");
+    await f.getByLabel("Greatest width").fill("5");
+    await f.locator(".fitting b").filter({ hasText: "It does not fit" }).waitFor({ timeout: 10000 });
+    assert.match(await f.locator(".fitting").innerText(), /35 cm too wide[\s\S]*New Glenn/);
+    assert.ok(await f.getByRole("button", { name: "Calculate the flight" }).isDisabled());
+    say("5 m are refused under the fairing of Falcon 9, and New Glenn is named");
+    await f.getByLabel("Greatest width").fill("4.4");
+    await f.locator(".fitting b").filter({ hasText: /^It fits/ }).waitFor({ timeout: 10000 });
+    await f.locator(".fit-drawing").waitFor();
+    assert.ok(await f.getByRole("button", { name: "Calculate the flight" }).isEnabled());
+    say("4.4 m fit, and the drawing shows it");
   },
   /** The date that stands still (D-79). */
   async clocks({ p, state, say }) {

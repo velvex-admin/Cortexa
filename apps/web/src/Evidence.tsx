@@ -108,8 +108,8 @@ function Comparisons({ book }: { book: Book }) {
           <table className="cases">
             <thead><tr><th>Case</th><th>Published</th><th>Calculated</th><th>Within the allowed range</th><th>Difference</th><th>Source</th></tr></thead>
             <tbody>{rows.map((c) => (
-              <tr key={c.key}><th>{c.name}{c.note ? <small>{c.note}</small> : null}</th><td>{num(c.real, digits(c))} {c.unit}</td><td>{num(c.calculated, digits(c))} {c.unit}</td><td><Band c={c} /></td>
-                <td className={c.agrees ? "" : "bad"}>{c.off === null ? `${c.calculated < c.real ? "−" : "+"}${num(Math.abs(c.calculated - c.real), digits(c))} ${c.unit}` : `${c.off > 0 ? "+" : c.off < 0 ? "−" : ""}${num(Math.abs(c.off), 1)} %`}<small>allowed {num(c.allowed, digits(c))} {c.unit}</small></td><td className="muted">{c.source}</td></tr>
+              <tr key={c.key}><th>{c.name}{c.note ? <small>{c.note}</small> : null}</th><td>{c.area === "fit" ? (c.real ? "Goes there" : "Too large") : `${num(c.real, digits(c))} ${c.unit}`}</td><td>{c.area === "fit" ? (c.calculated ? "Not refused" : "Refused") : `${num(c.calculated, digits(c))} ${c.unit}`}</td><td>{c.area === "fit" ? <span className={c.agrees ? "good" : "bad"}>{c.agrees ? "As in reality" : "Not as in reality"}</span> : <Band c={c} />}</td>
+                <td className={c.agrees ? "" : "bad"}>{c.area === "fit" ? null : <>{c.off === null ? `${c.calculated < c.real ? "−" : "+"}${num(Math.abs(c.calculated - c.real), digits(c))} ${c.unit}` : `${c.off > 0 ? "+" : c.off < 0 ? "−" : ""}${num(Math.abs(c.off), 1)} %`}<small>allowed {num(c.allowed, digits(c))} {c.unit}</small></>}</td><td className="muted">{c.source}</td></tr>
             ))}</tbody>
           </table>
         </div>

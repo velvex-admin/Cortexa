@@ -247,7 +247,7 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
             wanted += [x for x in ((e.get("way") or {}).get("rocket"), (e.get("way") or {}).get("site"), ((e.get("way") or {}).get("like") or {}).get("entry"), (e.get("day") or {}).get("place")) if x]
             wanted += [r for p in e.get("pads", []) for r in p.get("rockets", [])] + [u for s in e.get("steps", []) for u in s.get("uses", [])]
             out += [f"{w}: points to “{x}”, which is not in the register" for x in dict.fromkeys(wanted) if x not in ids]
-        out += single(data, sources, ids)
+        out += single(data, sources, ids) + spaces(data, sources, ids)
     return out, counts
 
 
@@ -266,6 +266,26 @@ def single(data: dict[Path, dict[str, Any]], sources: set[str], ids: dict[str, s
                 out.append(f"{w}: type or place is not in the register")
             if x.get("last") and not re.match(r"^\d{4}-\d\d-\d\d$", x["last"]) or x.get("state") == "between" and x.get("kind") != "fairing" and not x.get("last"):
                 out.append(f"{w}: last must be a date")
+    return out
+
+
+def spaces(data: dict[Path, dict[str, Any]], sources: set[str], ids: dict[str, str]) -> list[str]:
+    """The usable space under a fairing: heights that only rise, widths inside the outer one (D-110)."""
+    out = []
+    for f, d in data.items():
+        for x in d.get("fairings", []):
+            w, p = f"{f.name} {x.get('id')}", x.get("profile_mm") or []
+            if not x.get("name") or not x.get("note") or x.get("source") not in sources or x.get("basis") not in ("published", "estimate"):
+                out.append(f"{w}: name, note, basis and a known source are needed")
+            if p == [] and x["basis"] == "estimate" and len(x.get("outer_m") or []) == 2:
+                pass  # only the outside is known
+            elif len(p) < 3 or p[0][0] != 0 or any(b[0] < a[0] for a, b in zip(p, p[1:], strict=False)) or any(not 0 <= q[1] < (x.get("outer_m") or [99])[0] * 1000 for q in p):
+                out.append(f"{w}: its profile is not possible")
+            if any(r not in ids for r in x.get("rockets", [])):
+                out.append(f"{w}: names a rocket that is not in the register")
+            for a in x.get("adapters", []):
+                if not a.get("name") or "kg" not in a or any(b[0] <= c[0] for c, b in zip(a["limit"], a["limit"][1:], strict=False)):
+                    out.append(f"{w}: adapter {a.get('name')}")
     return out
 
 

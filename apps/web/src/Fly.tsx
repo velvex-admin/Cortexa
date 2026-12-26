@@ -8,6 +8,7 @@ import { attempt, playFlight, refresh, runTest, visit } from "./actions";
 import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, type Winds, type Job, get, post, remove, works, type Docking } from "./api";
 import { useOpenThings } from "./Completing";
 import { Chart, ticks } from "./charts";
+import { FitView, type Judged, type Size, SizeFields, useFit } from "./Fit";
 import { ExportButton } from "./Evidence";
 import { distance, hour, mass, moment, num, place, span } from "./format";
 import { type Launch, game, useGame } from "./store";
@@ -300,6 +301,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const [fault, setFault] = useState<number | null>(old?.rocket?.fault?.stage ?? null);
   const [bare, setBare] = useState(!!old?.rocket?.bare);
   const [share, setShare] = useState((old?.rocket?.fault?.share ?? 0.5) * 100);
+  const [size, setSize] = useState<Size>((old?.size as Size) ?? {});
   const [busy, setBusy] = useState(false);
   const [wind, setWind] = useState<Winds>(old?.wind ?? "middling");
   const [homing, setHoming] = useState<Record<string, string> | null>(old?.rocket ? (old.rocket.back ?? {}) : null); // null: as usual for this rocket and this load
@@ -362,7 +364,10 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
       stage: i, to: (s.each ?? 1) > 1 ? ["pad"] : ["pad", "sea"], by: "legs", name: s.name ?? `Stage ${i + 1}`,
       note: "A third of its engines push back and brake, and as few as can stop it land it. That they can be lit again in flight, and the mass of legs and fins, are taken for granted.",
     }]));
-  const ready = !gaps.length && (resume || pad) && !(kind.needs.includes("site") && !site && !touched);
+  const under = !resume && world === "earth" && !parts.some((p) => p.shell === "capsule") && old?.fairing !== false && !shaped.ship; // a capsule or a Starship has no fairing
+  const chosenRocket = ship.startsWith("version:") ? { version: ship.slice(8) } : mine ? { register: mine.rocket, completion: mine.id } : { register: ship.slice(9), ...(shaped.without ? { without: shaped.without } : {}) };
+  const { data: judged } = useFit(under && !gaps.length ? { rocket: chosenRocket, ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }) } : null, size);
+  const ready = !(under && judged?.state === "no") && !gaps.length && (resume || pad) && !(kind.needs.includes("site") && !site && !touched);
 
   const go = async (): Promise<void> => {
     setBusy(true);
@@ -371,7 +376,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
       ...(crew ? { crew } : {}), ...(old?.assumed?.length ? { assumed: old.assumed } : {}),
       ...(resume ? { resume } : {
         rocket: { ...(ship.startsWith("version:") ? { version: ship.slice(8) } : mine ? { register: mine.rocket, completion: mine.id } : { register: ship.slice(9), ...Object.fromEntries(Object.entries(shaped).filter(([, v]) => v)), ...(bare && rocket?.held_kg ? { bare: true } : {}) }), ...(Object.keys(back).length ? { back } : {}), ...(fault !== null ? { fault: { stage: fault, share: share / 100 } } : {}) },
-        pad: pad!, ...(world === "earth" ? { wind: blows } : {}), orbit: Object.fromEntries(Object.entries(orbit).filter(([, v]) => v !== null)) as Record<string, number>, ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }),
+        pad: pad!, ...(world === "earth" ? { wind: blows } : {}), orbit: Object.fromEntries(Object.entries(orbit).filter(([, v]) => v !== null)) as Record<string, number>, ...(under && Object.values(size).some((v) => v) ? { size: Object.fromEntries(Object.entries(size).filter(([, v]) => v)) as Record<string, number> } : {}), ...(old?.fairing === false ? { fairing: false } : {}), ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }),
       }),
     };
     const id = await runTest("/flights/fly", { project_id: project, plan, mission_id: preset.mission ?? null, et: world !== "earth" && engine ? engine.clock.at(world) : null });
@@ -428,6 +433,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
           {shaped.without?.length ? <p className="muted">The rocket flies without: {shaped.without.join(", ")}.</p> : null}
           {shaped.ship ? <p className="muted">The last stage goes on as a craft of its own, called {shaped.ship.name ?? "Ship"}.</p> : null}
           <p className="muted">{mass(load)} on top of the rocket.{gaps.length ? " Figures that nobody has published stay empty. Enter a value of your own to fly it; it is marked Entered." : ""}</p>
+          {under ? <><SizeFields size={size} onChange={setSize} judged={judged} />{judged ? <FitView j={judged} brief /> : null}</> : null}
         </>
       ) : null}
 
@@ -520,6 +526,7 @@ export function FlightResult({ t }: { t: Test }) {
       {t.mission_id?.includes("#") ? <Button className="wide" onClick={() => toProgramme(t.mission_id!)}>Back to the programme, to assess it</Button> : null}
       {f?.stretches.length ? <Button kind="main" className="wide" onClick={() => void watch()}><Play size={16} />Watch it</Button> : null}
       {t.assessment.warnings.length ? <details open={t.verdict !== "holds"}><summary>Notes of the calculation</summary><ul>{t.assessment.warnings.map((w) => <li key={w}>{w}</li>)}</ul></details> : null}
+      {t.lock.fit && t.lock.fit.state !== "none" ? <details className="fits"><summary>Does it fit?</summary><FitView j={t.lock.fit as Judged} /></details> : null}
       {f?.ledger.length ? (
         <section>
           <h3>Burns in space</h3>

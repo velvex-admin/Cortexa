@@ -252,5 +252,6 @@ def facts(spec: dict[str, Any], f: dict[str, Any]) -> dict[str, Any]:
         "mass_kg": f["liftoff_kg"], "core_m": f["diameter_m"], "payload_kg": f["payload_kg"], "diameter_m": max(f["diameter_m"], 0.8 * f["nose_m"]), "max_slope_deg": 2, "drag_factor": 1.1 + (0.35 if f["boosters"] else 0.0),
         "stages": f["phases"], "strength": f["margin"], "metal": f["metal"], "own_works": 1,
         "fairing_kg": f["fairing_kg"],  # counted into the last stage above; a flight takes it out again and lets it go
+        "nose_wide_m": f["nose_m"], "nose_long_m": float(spec["nose_length"]) + 1.05 * f["nose_m"],
         "nose_from_m": f["height_m"] - 2.1 * f["nose_m"] / 2 - float(spec["nose_length"]) - f["flare_m"],
     }

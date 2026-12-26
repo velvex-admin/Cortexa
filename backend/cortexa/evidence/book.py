@@ -5,10 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 from cortexa.evidence import credibility
+from cortexa.flight import fit_reference
 from cortexa.proving.judges import JUDGES, trust
 
 AREAS: tuple[tuple[str, str], ...] = (("places", "The three worlds"), ("flight", "Flights"), ("suit", "Suits"), ("rover", "Rovers"), ("habitat", "Houses"), ("power", "Power"), ("plant", "Local material"),
-                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("search", "Searching for designs"), ("gaps", "Things with open parts"))
+                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("search", "Searching for designs"), ("gaps", "Things with open parts"), ("fit", "Does it fit?"))
 GAPS = (
     ("suit", "The stiffness of joints and gloves, comfort, wear and tear. No published measurement could be turned into a calculation."),
     ("suit", "A whole suit in the air of Mars. Nobody has worn one there."),
@@ -22,6 +23,8 @@ GAPS = (
     ("flight", "The wind on a rocket that stands on its pad, gusts, how a rocket bends in the wind, and the shaking of a launch. What the wind aloft does to its angle and its way is compared with two flights of the Saturn V."),
     ("search", "A design that a search has found and that somebody has then built. None is known to Cortexa."),
     ("gaps", "A completed rocket, lander, ship or suit whose true parts were published afterwards. None is known to Cortexa. For the empty masses of rockets the published facts notice hardly any false figure."),
+    ("fit", "The true outline of a satellite. Published is at best the smallest box around it; where its corners stick out, the answer stays open."),
+    ("fit", "The present Starship, most rockets of China and other young ones: nothing is published about the space for their payload."),
     ("places", "Soil below the first half metre on Mars and beyond the landing places of Apollo on the Moon."),
 )
 
@@ -31,7 +34,7 @@ def comparisons(verification: dict[str, Any], operations: list[dict[str, Any]], 
     out = [c | {"area": "places"} for c in verification.get("place_cases") or []] + [c | {"area": "flight"} for c in verification.get("flight_cases") or []]
     for id in JUDGES:
         out += [{k: v for k, v in c.items() if k != "kind"} | {"area": id} for c in trust(id)]
-    out += [c | {"area": "operation"} for c in operations] + [c | {"area": "search"} for c in searching] + [c | {"area": "gaps"} for c in gaps or []]
+    out += [c | {"area": "operation"} for c in operations] + [c | {"area": "search"} for c in searching] + [c | {"area": "gaps"} for c in gaps or []] + [c.as_dict() | {"area": "fit"} for c in fit_reference.cases()]
     plain = ("%", "°C", "K", "°")  # a difference in these units is said in the unit itself
     return [c | {"key": f"{c['area']}:{c['id']}", "off": None if not c["real"] or c["unit"] in plain else round((c["calculated"] - c["real"]) / abs(c["real"]) * 100, 1)} for c in out]
 

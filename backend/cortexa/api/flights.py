@@ -61,6 +61,18 @@ def make_draft(r: Request, b: Draft) -> dict[str, Any]:
     return draft(b.profile, b.craft, last_stage=b.last_stage, site=b.site, target=target, waiting=there)
 
 
+class Size(BaseModel):
+    """The payload as it stands under the fairing, folded for the launch. Heights above the adapter."""
+    high_m: float | None = Field(None, gt=0, le=200)
+    wide_m: float | None = Field(None, gt=0, le=50)
+    deep_m: float | None = Field(None, gt=0, le=50)
+    top_m: float | None = Field(None, gt=0, le=50)
+    count: int | None = Field(None, ge=1, le=400)
+    cg_m: float | None = Field(None, gt=0, le=100)
+    lateral_hz: float | None = Field(None, gt=0, le=500)
+    axial_hz: float | None = Field(None, gt=0, le=500)
+
+
 class Plan(BaseModel):
     name: str = Field("", max_length=80)
     rocket: dict[str, Any] | None = None
@@ -68,6 +80,7 @@ class Plan(BaseModel):
     fairing: bool | None = None
     payload_kg: float | None = Field(None, ge=0, le=1e7)
     craft: list[dict[str, Any]] = Field([], max_length=20)
+    size: Size | None = None
     orbit: dict[str, Any] = {}
     waiting: list[dict[str, Any]] = Field([], max_length=6)
     resume: str | None = Field(None, max_length=60)
@@ -90,6 +103,20 @@ def fly(r: Request, b: Flight) -> dict[str, str]:
         with S(r).db.begin() as tx:
             may_fly(tx, b.project_id, b.mission_id)
     return {"job_id": S(r).flights.fly(project_id=b.project_id, plan=b.plan.model_dump(exclude_none=True), et=b.et, mission_id=b.mission_id)}
+
+
+class Fits(BaseModel):
+    rocket: dict[str, Any]
+    fairing: bool | None = None
+    payload_kg: float | None = Field(None, ge=0, le=1e7)
+    craft: list[dict[str, Any]] = Field([], max_length=20)
+    size: Size | None = None
+
+
+@router.post("/flights/fit")
+def fits(r: Request, b: Fits) -> dict[str, Any] | None:
+    """Does the payload fit under the fairing? Asked while the form is filled in."""
+    return S(r).flights.fits(b.model_dump(exclude_none=True))
 
 
 class Aside(BaseModel):

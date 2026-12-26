@@ -22,6 +22,7 @@ run return      py tests/backend/test_recover.py
 run wind        py tests/backend/test_wind.py
 run balance     py tests/backend/test_balance.py
 run yard        py tests/backend/test_yard.py
+run fit         py tests/backend/test_fit.py
 run ontheway    py tests/backend/test_on_the_way.py
 run drives      py tests/backend/test_drives.py
 run flights     py tests/backend/test_flights.py
