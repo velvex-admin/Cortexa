@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 26 December 2026. Version 2.14.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship) on 26 December. The owner has installed 2.8.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
+Updated 26 December 2026. Version 2.14.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December. The owner has installed 2.8.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
 
 ## In one paragraph
 
@@ -96,6 +96,9 @@ Three published problems with a known best answer are found by the search within
 | Artemis I, return with a skip | Loads; second dive; rise in between | 4.05 and 3.89 g; T+551 s; 87.6 km | 4.12 and 4.09 g; T+561 s; 90.7 km |
 | Saturn V, four flights | Engine angle where the air presses hardest | 0.36; 0.60; 0.52; 0.69° | 0.43; 0.62; 0.55; 0.95° |
 | Starship, flight 15, from orbit | Speed at 70, 49 and 8 km; greatest load | 6,785; 3,499; 140 m/s; 1.35 g | 6,834; 3,249; 156 m/s; 1.6 g |
+| Artemis II, behind the Moon | Minutes without a signal | about 40 | 40.3 |
+| Apollo, return to the Earth | Length of the silence in the glowing air | 194 to 305 s | 304 s |
+| Apollo 17, drive | Lander to station 2; to station 6 | 8.2; 3.5 km | 7.6; 3.2 km |
 | Falcon 9, landing on a ship | Payload to low orbit against that without a landing | 81 % | 85 % |
 
 ## Known limits, stated plainly
@@ -114,6 +117,7 @@ Three published problems with a known best answer are found by the search within
 - **Launch towers:** 119 of the 161 heights are not published and are estimates, marked as such; 42 are published or measured, among them the main towers of Kennedy, Cape Canaveral, Starbase, Kourou and Sriharikota. On which side of the rocket a tower stands is assumed for some pads, and the page says where. The lattice is drawn, not surveyed. No tower stands on the pads of Proton, Minotaur, Spectrum, Kairos and some smaller rockets, because too little about them could be read.
 - **First stages that come back** fall without the lift of body and fins. A stage may take one percent of its propellant from its reserve because of the wind; that is an assumption. To high orbits the payload that a return costs is calculated too small (Falcon 9: 21 % against 34 %). Whether legs, net or tower hold is not calculated. Halves of the fairing are not recovered.
 - **Starship's return** was fitted to two recorded flights (D-103). The mass of the returning ship is not published. The range from the entry to the landing comes out about a twentieth too short; the burn that begins the descent makes up for it.
+- **Drives:** the way is found on heights that lie 20 m or more apart; stones and small craters are not in them. Charging on the way and nights are not calculated (D-106).
 - **Docking:** how the ship turns about itself, the push of its thrusters on the station, and what bends at the touch are not calculated. For most ships it is not published how many small thrusters work together and how short their pulses are; the page says what is assumed. Every ship is drawn at the front port of a station. Undocking has no calculated way.
 - **Artemis V** rests on assumptions: the size of the stretched orbit (100 by 8,500 km after a chart of NASA), the masses of the three transfer stages, a stay of 34 hours. Orion comes home with 27 m/s to spare, less than the uncertainty of the calculation.
 - **The halo orbit at the Moon** is calculated for about six weeks. The small corrections of real craft are not. The way up from the Moon to it comes out at 805 m/s, within what NASA's studies give (740 to 850).
@@ -141,7 +145,7 @@ Three published problems with a known best answer are found by the search within
 
 ## Next
 
-0. Under D-100, without asking again: a drive over the real ground of the Moon or Mars, with its slopes, its time and its energy.
+0. Under D-100, without asking again: whatever else makes a flight or a stay more realistic and can be compared with something real. Candidates: charging and nights during long drives; a rover followed on its way in the picture; bending and sloshing during the climb.
 
 1. The owner's impression of 2.14.0 on the Chromebook: is the resting picture sharp, how long does the flight to the station take, how long a film.
 2. What is open in the register (Stage 2): the owner of two Chinese spacecraft, events of 25 to 31 December 2026, and gaps of spacecraft that orbit or drive.

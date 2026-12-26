@@ -73,12 +73,12 @@ class Drive(BaseModel):
 @router.get("/drives")
 def rovers(r: Request, project_id: str) -> dict[str, Any]:
     """The rovers that can drive over real ground."""
-    return S(r).drives.about(project_id)
+    return S(r).traverses.about(project_id)
 
 
 @router.post("/drives")
 def drive_there(r: Request, b: Drive) -> dict[str, str]:
-    return {"id": S(r).drives.run(b.project_id, b.model_dump(exclude={"project_id"}))}
+    return {"id": S(r).traverses.run(b.project_id, b.model_dump(exclude={"project_id"}))}
 
 
 @router.get("/operations")

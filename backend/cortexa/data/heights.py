@@ -64,6 +64,7 @@ class Heights:
         self._pyramids: dict[str, list[np.ndarray]] = {}
         self._sea: tuple[np.ndarray, np.ndarray, bool] | None = None
         self._alone, self._guard = Alone(), threading.Lock()
+        self._absent: set[tuple[str, int, int, int]] = set()
 
     # -- which source ------------------------------------------------------------
     def sources(self, body: str) -> list[dict[str, Any]]:
@@ -170,6 +171,7 @@ class Heights:
         """Look at the files afresh: one of them was set aside or replaced."""
         with self._guard:
             self._grids.clear()
+        self._absent.clear()
 
     def _grid(self, entry: dict[str, Any]) -> np.ndarray:
         with self._guard:
@@ -444,6 +446,8 @@ class Heights:
         name = self._name(entry)
         if hit := self.cache.get(name, z, x, y):
             return hit[0]
+        if (name, z, x, y) in self._absent:
+            raise Missing
         strip = 1
         if entry["source"]["type"] in ("grid", "quads", "molaquads", "rows") and not entry.get("local"):
             strip = max(1, min(STRIP, int(45 / tiling.box(z, x, y)[3])))
@@ -457,6 +461,7 @@ class Heights:
             lon = west + (np.arange(strip * (N - 1) + 3) - 1) * across
             h = self._sample(entry, lat, lon, step)
             if not np.isfinite(h[:, (x - first) * (N - 1):(x - first) * (N - 1) + GRID]).all():
+                self._absent.add((name, z, x, y))  # looked at once: this source has nothing there
                 raise Missing
             answer = b""
             for i in range(strip):
@@ -489,9 +494,10 @@ class Heights:
         return np.frombuffer(data, "<u2", GRID * GRID, 12).reshape(GRID, GRID) * step + low
 
     # -- heights at a spot -------------------------------------------------------------------
-    def patch(self, body: str, lat: float, lon: float, span_m: float, radius: float, n: int = 9) -> dict[str, Any]:
+    def patch(self, body: str, lat: float, lon: float, span_m: float, radius: float, n: int = 9, enough: float = 0.0) -> dict[str, Any]:
         """Heights on a small square around a spot, from the finest tiles that exist there: rows from north to south,
-        columns from west to east, at equal distances on the ground. So it is right at the poles too, where degrees are not."""
+        columns from west to east, at equal distances on the ground. So it is right at the poles too, where degrees are not.
+        `enough`: metres between two measured points that suffice; finer tiles are then not fetched."""
         if not self.sources(body):
             raise NoData("There is no terrain map of this world.")
         away = np.linspace(-span_m / 2, span_m / 2, n)
@@ -502,7 +508,10 @@ class Heights:
         p = up * radius + east[..., None] * e + north[..., None] * np.cross(up, e)
         lats, lons = np.degrees(np.arctan2(p[..., 2], np.hypot(p[..., 0], p[..., 1]))), np.degrees(np.arctan2(p[..., 1], p[..., 0]))
         problem: Exception | None = None
-        for z in range(self.max_level(body), -1, -1):
+        top = self.max_level(body)
+        while enough and top > 0 and 180 / 2 ** (top - 1) / (N - 1) * math.radians(1) * radius <= enough:
+            top -= 1
+        for z in range(top, -1, -1):
             try:
                 h, source = self._from_tiles(body, z, lats, lons)
             except Unavailable as x:
@@ -549,6 +558,14 @@ class Heights:
     def _from_tiles(self, body: str, z: int, lats: np.ndarray, lons: np.ndarray) -> tuple[np.ndarray | None, str]:
         out, source = np.empty(lats.shape), ""
         tiles: dict[tuple[int, int], np.ndarray] = {}
+        if lats.size > 1000:  # a large square: its tiles are fetched side by side, and first one, which tells whether this level exists here at all
+            wanted = sorted({tiling.at(z, float(la), float(lo)) for la, lo in zip(lats.ravel(), lons.ravel(), strict=True)})
+            if self.tile(body, z, *wanted[0]) is None:
+                return None, ""
+            with ThreadPoolExecutor(6) as pool:
+                for got in pool.map(lambda q: self.tile(body, z, *q), wanted[1:]):
+                    if got is None:
+                        return None, ""
         for i in np.ndindex(lats.shape):
             la, lo = float(lats[i]), float(lons[i])
             x, y = tiling.at(z, la, lo)

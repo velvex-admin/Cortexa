@@ -276,7 +276,7 @@ TASKS: dict[str, Task] = {
     "moon-base/moonfall": Task(why="Hopping drones. No figures are published, and Cortexa does not calculate such hops."),
     "moon-base/rover-delivery": Task(tuple(Leg(f"delivery-{n}", f"Blue Moon lands with {what}", (Need("rocket", id="new-glenn"), Need("carries", id="blue-moon-mk1"), SOUTH), launch(f"Delivery of {what}", "new-glenn", "ccsfs/lc-36", [MK1], to_the_moon({"place": "mons-mouton-plateau"})), MK1_SAID)
                                            for n, what in ((1, "the rover CLV-1"), (2, "the rover Pegasus")))),
-    "moon-base/promise": Task(why="A nuclear-powered rover. Its masses are not published, and driving is not calculated yet."),
+    "moon-base/promise": Task(why="A nuclear-powered rover. Its masses are not published, so neither its landing nor its drives can be calculated."),
     "moon-base/ipex": Task((lander("falcon-9", "ccsfs/slc-40", GHOST, {"place": "haworth-region"}, "Blue Ghost lands beside Haworth", SOUTH, ("The rocket for this flight is not named in the register. Falcon 9 is taken, which carried the first Blue Ghost.",), "blue-ghost", "Second stage"),)),
     "moon-base/lunar-reactor-ready": Task(why=HARDWARE),
     "moon-base/pressurised-rover": Task(why="The masses of the rover and of the cargo version of Starship are not published."),

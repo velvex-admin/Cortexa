@@ -48,7 +48,7 @@ export class Labels {
       const high = m.kind === "site" ? 40 : 18;
       const pin = m.kind === "site" || m.kind === "craft";
       const w = tag.width + 6;
-      const rect: [number, number, number, number] = pin ? [m.x - w / 2, m.y - high - 14, w, high] : m.kind === "place" || m.kind === "real" ? [m.x - w / 2, m.y - 9, w, high] : [m.x, m.y - 9, w + 12, high];
+      const rect: [number, number, number, number] = pin ? [m.x - w / 2, m.y - high - 14, w, high] : m.kind === "place" ? [m.x - w / 2, m.y - 9, w, high] : m.kind === "real" ? [m.x - 5, m.y - 9, w, high] : [m.x, m.y - 9, w + 12, high];
       const free = taken.every((t) => rect[0] > t[0] + t[2] || rect[0] + rect[2] < t[0] || rect[1] > t[1] + t[3] || rect[1] + rect[3] < t[1]);
       if (!free) continue;
       taken.push(rect);

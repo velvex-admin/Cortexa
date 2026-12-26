@@ -51,7 +51,7 @@ export function DriveForm({ onBack }: { onBack: () => void }) {
       </label>
       <PlaceField label="From" worlds={["moon", "mars"]} value={begin} onChange={setBegin} />
       <PlaceField label="To" worlds={["moon", "mars"]} value={end} onChange={setEnd} />
-      <p className="hint">Up to {num(data?.farthest_km ?? 60)} km apart, on the same world. To begin with, both are places of Apollo 17: its lander and the foot of the South Massif.</p>
+      <p className="hint">Up to {num(data?.farthest_km ?? 60)} km apart, on the same world. To begin with, both are places of Apollo 17: its lander and the foot of the South Massif. The first drive at a place takes up to a minute, because its heights are fetched.</p>
       <div className="triple">
         <Num label="Speed" unit="km/h" value={v.speed} onChange={(speed) => setV({ ...v, speed })} />
         <Num label="Steepest slope" unit="°" value={v.climb} onChange={(climb) => setV({ ...v, climb })} />
@@ -73,8 +73,10 @@ export function DriveResult({ t }: { t: Test }) {
   const show = (): void => {
     if (!p || !engine) return;
     engine.showRoute({ world: d.world, lat: p.lat, lon: p.lon, height: p.height, slope: p.slope });
-    const i = p.lat.length >> 1;
-    visit(d.world, (p.lat[0]! + p.lat.at(-1)!) / 2, p.lon[i]!, Math.max(d.straight_m * 1.5, 900), 48);
+    const lat = (p.lat[0]! + p.lat.at(-1)!) / 2, far = Math.max(d.straight_m * 1.7, 900);
+    const between = p.lon[0]! + ((((p.lon.at(-1)! - p.lon[0]!) % 360) + 540) % 360 - 180) / 2;
+    const beside = (far * 0.25) / ((d.world === "moon" ? 30323 : 59275) * Math.max(Math.cos((lat * Math.PI) / 180), 0.05)); // the panel covers the left of the picture
+    visit(d.world, lat, between - beside, far, 30);
   };
   const x = p?.far.map((f) => f / 1000) ?? [];
   const axis = { at: ticks(0, x.at(-1) ?? 1, 5), text: (q: number) => num(q, (x.at(-1) ?? 0) < 5 ? 1 : 0), name: "km" };

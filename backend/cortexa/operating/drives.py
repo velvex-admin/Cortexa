@@ -21,7 +21,7 @@ from cortexa.simulation.flights import Flights
 FARTHEST = 60e3  # m between beginning and end: beyond it the map would be too coarse for a rover
 
 
-class Drives:
+class Traverses:
     def __init__(self, db: Database, store: BlobStore, environment: Environment, flights: Flights) -> None:
         self.db, self.store, self.env, self.flights = db, store, environment, flights
 
@@ -35,7 +35,7 @@ class Drives:
             for r in tx.rows("invention", order="updated_at", desc=True, project_id=project_id, kind="rover"):
                 past = tx.rows("invention_version", order="number", desc=True, invention_id=r["id"])
                 if past:
-                    v = past[0]["values"]
+                    v = past[0]["choices"]["values"]
                     out.append({"id": past[0]["id"], "name": f"{past[0]['name']}, version {past[0]['number']}", "speed": v.get("speed"), "climb": v.get("climb"), "cargo": v.get("cargo") or 0.0, "own": True})
         return {"rovers": out, "ground": [o.as_dict() if hasattr(o, "as_dict") else {"id": o.id, "name": o.name} for o in rover.KIND.get("ground").options], "farthest_km": FARTHEST / 1000}
 
@@ -67,7 +67,7 @@ class Drives:
             raise CortexaError("Choose two places at least 100 m apart.")
         mid = (x + y) / np.linalg.norm(x + y)
         wide = max(far * drive.ROOM, 1000.0)
-        p = self.env.heights.patch(body, math.degrees(math.asin(mid[2])), math.degrees(math.atan2(mid[1], mid[0])), wide, radius, n=drive.SIDE)
+        p = self.env.heights.patch(body, math.degrees(math.asin(mid[2])), math.degrees(math.atan2(mid[1], mid[0])), wide, radius, n=drive.SIDE, enough=wide / (drive.SIDE - 1) / 3)
         return drive.Ground(p["lat"], p["lon"], np.asarray(p["height"], float), wide / (drive.SIDE - 1), float(p["spacing_m"]), radius, str(p["source"]))
 
     def run(self, project_id: str, ask: dict[str, Any]) -> str:
@@ -78,7 +78,7 @@ class Drives:
                 v, name, lock = self._real(id), register().get(id)["name"], {"rover": {"register": id}}
             else:
                 made, _, _ = ledger.version(tx, str(ask["rover"]))
-                v = {**rover.KIND.begin(), **made["values"]}
+                v = {**rover.KIND.begin(), **made["choices"]["values"]}
                 name, lock = f"{made['name']}, version {made['number']}", {"rover": {"version_id": made["id"], "digest": made["digest"]}}
         if a["world"] != b["world"] or a["world"] not in ("moon", "mars"):
             raise CortexaError("Beginning and end must lie on the same world, the Moon or Mars.")

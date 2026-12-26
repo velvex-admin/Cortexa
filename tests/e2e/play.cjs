@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, docking, ship, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, docking, ship, drive, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -342,6 +342,22 @@ const parts = {
     assert.ok(far > 2 && far < 12, `it stands ${far} m from the port`);
     say("the ship is seen on its last metres, with the distance to the port");
     await p.getByLabel("Leave the flight").click();
+  },
+  /** The Apollo rover finds its way over the measured ground, and the way is drawn there. */
+  async drive({ p, say }) {
+    await p.locator(".rail button").filter({ hasText: "Test" }).click();
+    await p.locator(".starts button").filter({ hasText: "Drive" }).click();
+    await p.getByRole("button", { name: "Find the way" }).click();
+    await p.getByRole("button", { name: "Show it on the ground" }).waitFor({ timeout: 110000 });
+    const page = await p.locator(".panel").innerText();
+    assert.match(page, /The way on the map\s+7\.\d+ km/);
+    assert.match(page, /Its battery holds\s+8,712 Wh/);
+    say("the way from the lander of Apollo 17 to station 2 is found");
+    await p.getByRole("button", { name: "Show it on the ground" }).click();
+    await p.waitForFunction(() => cortexa.engine.route?.mesh.visible, null, { timeout: 60000 });
+    say("it is drawn on the ground of the Moon");
+    await p.getByRole("button", { name: "← Test" }).click();
+    await p.waitForFunction(() => !cortexa.engine.route, null, { timeout: 10000 });
   },
   /** Starship goes up and comes home; its engines hold it, and it lands at its tower. */
   async ship({ p, say }) {
