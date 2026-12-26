@@ -51,7 +51,7 @@ export function DriveForm({ onBack }: { onBack: () => void }) {
       </label>
       <PlaceField label="From" worlds={["moon", "mars"]} value={begin} onChange={setBegin} />
       <PlaceField label="To" worlds={["moon", "mars"]} value={end} onChange={setEnd} />
-      <p className="hint">Up to {num(data?.farthest_km ?? 60)} km apart, on the same world. To begin with, both are places of Apollo 17: its lander and the foot of the South Massif. The first drive at a place takes up to a minute, because its heights are fetched.</p>
+      <p className="hint">Up to {num(data?.farthest_km ?? 60)} km apart, on the same world. To begin with, both are places of Apollo 17: its lander and the foot of the South Massif. The first drive at a new place takes a minute or more, because its heights are fetched from the archives; later ones take a second.</p>
       <div className="triple">
         <Num label="Speed" unit="km/h" value={v.speed} onChange={(speed) => setV({ ...v, speed })} />
         <Num label="Steepest slope" unit="°" value={v.climb} onChange={(climb) => setV({ ...v, climb })} />
