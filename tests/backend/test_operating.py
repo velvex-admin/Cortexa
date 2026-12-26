@@ -172,7 +172,7 @@ def test_every_network_hears_mars(shared, network):
 @needs_data
 def test_published_cases_are_reproduced(shared):
     cases = reference.cases(shared.astro, shared.environment.mars)
-    assert len(cases) == 11 and all(c.agrees for c in cases), [(c.name, c.real, c.calculated) for c in cases if not c.agrees]
+    assert len(cases) == 14 and all(c.agrees for c in cases), [(c.name, c.real, c.calculated) for c in cases if not c.agrees]
     power = reference.energies(shared.astro, shared.environment.mars)
     assert max(abs(c / r - 1) for _, r, c in power) < 0.10  # through a year of Mars and a quarter, with one fitted number
 
