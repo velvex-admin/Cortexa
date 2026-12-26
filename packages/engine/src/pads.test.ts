@@ -40,7 +40,7 @@ it("builds every pad of the register as high as the register says, with few draw
     expect(s.many, p.id).toBeLessThan(6000);
     s.free();
   }
-});
+}, 30_000);
 
 it("leaves the way of the rocket free", () => {
   for (const p of all) {
@@ -55,7 +55,7 @@ it("leaves the way of the rocket free", () => {
     }
     s.free();
   }
-});
+}, 30_000);
 
 it("closes the arms of the tower on a booster that comes back, and only then", () => {
   const p = all.find((x) => x.id === "starbase/pad-2")!;

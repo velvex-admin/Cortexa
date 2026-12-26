@@ -112,7 +112,7 @@ def meet(sky: Sky, world: str, start: Callable[[float], tuple[float, np.ndarray]
         tt, ff = np.repeat(when, len(tofs)), np.tile(tofs, len(when))
         c = _cost(g, a, others(tt + ff), ff, low)
         # Every turn waited is worth a little: of two equal ways the earlier one is taken.
-        c = c + 0.4 * (tt - t0) / turn
+        c = c + 0.4 * (tt - t0) / turn + (5.0 * (tt - t0) / 86400 if world == "moon" else 0.0)  # the days of a crew at the Moon are counted
         i = int(np.argmin(c))
         if math.isfinite(c[i]) and (best is None or c[i] < best[0]):
             best = (float(c[i]), float(d), float(tt[i] - t0), float(ff[i]))

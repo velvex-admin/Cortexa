@@ -172,7 +172,7 @@ export function PlacingBar() {
 }
 
 /** How much room a piece of the way gets on the bar: a burn of seconds and a way of months must both be found. */
-const ROOM: Record<string, number> = { climb: 3, burn: 0.7, coast: 1.2, wait: 0.8, entry: 2, descent: 2, ascent: 1.6, ground: 0.6 };
+const ROOM: Record<string, number> = { climb: 3, burn: 0.7, coast: 1.2, wait: 0.8, approach: 1.6, entry: 2, descent: 2, ascent: 1.6, ground: 0.6 };
 type Views = "auto" | "beside" | "path" | "start" | `stage${number}`;
 const RATE: [number, string][] = [[1, "1×"], [10, "10×"], [100, "100×"], [1000, "1,000×"], [10000, "10,000×"], [100000, "100,000×"]];
 
@@ -239,7 +239,8 @@ export function FlightBar() {
         <div><b title={flight.show.name}>{now?.craft ?? flight.show.name}</b><small>{!ready ? <>Preparing the view<span className="spin" /></> : (now?.name || "On the pad")}</small></div>
         <dl>
           <div><dt>{now?.phase === "climb" || now?.phase === "waiting" ? <Term id="abovepad">Height above pad</Term> : now?.phase === "ground" ? "Above ground" : now?.phase === "descent" || now?.phase === "return" ? "Above the landing place" : now?.phase === "ascent" ? "Above the starting place" : now?.world === "sun" ? "From the Sun" : now && now.world !== "earth" ? `Above ${names[now.world] ?? now.world}` : <Term id="altitude" />}</dt><dd>{distance(now?.shown ?? 0)}</dd></div>
-          <div><dt><Term id="inertial">{now?.world === "sun" ? "Speed round the Sun" : "Speed"}</Term></dt><dd>{speed(now?.speed ?? 0)}</dd></div>
+          {now?.port != null ? <div><dt>To the port</dt><dd>{num(now.port, now.port < 10 ? 1 : 0)} m</dd></div> : null}
+          {now?.port != null ? <div><dt>Closing speed</dt><dd>{num(now.speed * 100, now.speed < 0.1 ? 1 : 0)} cm/s</dd></div> : <div><dt><Term id="inertial">{now?.world === "sun" ? "Speed round the Sun" : "Speed"}</Term></dt><dd>{speed(now?.speed ?? 0)}</dd></div>}
           {now?.air != null ? <div><dt><Term id="airspeed">In the air</Term></dt><dd>{speed(now.air)}</dd></div> : null}
           <div><dt><Term id="load">Acceleration</Term></dt><dd>{now?.g == null ? "–" : `${num(now.g, now.g > 0 && now.g < 0.1 ? 3 : 1)} g`}</dd></div>
           {(now?.phase === "climb" || now?.phase === "return") && near ? <div><dt><Term id="downrange">Downrange</Term></dt><dd>{distance(now.downrange)}</dd></div> : null}

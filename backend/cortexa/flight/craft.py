@@ -13,7 +13,7 @@ from typing import Any
 
 from cortexa.core.errors import CortexaError
 from cortexa.flight.landing import Chute, Drop, Rockets, Shell
-from cortexa.flight.reference import CAPSULE, DISK_GAP_BAND, FT, LB, cone70
+from cortexa.flight.reference import CAPSULE, DISK_GAP_BAND, FT, LB, ORION, ORION_CHUTES, cone70
 from cortexa.flight.space import Engine
 from cortexa.flight.vehicle import G0
 
@@ -94,6 +94,16 @@ class Part:
 
 
 @dataclass(frozen=True, slots=True)
+class Long:
+    """The long way through the air, with a skip in between, as Artemis I flew it."""
+
+    slope: float  # degrees at the top of the air
+    flown: float  # degrees over the ground from there to the place
+    spread: tuple[float, float]  # how much shorter or longer steering can make it
+    seconds: float
+
+
+@dataclass(frozen=True, slots=True)
 class Entry:
     """How one craft comes down through the air of one world."""
 
@@ -104,9 +114,16 @@ class Entry:
     hold: bool  # steer by keeping a load (Apollo) or by the share of lift (Mars)
     stop: float  # height above the ground where the parachutes have done their part
     notes: tuple[str, ...] = field(default_factory=tuple)
+    long: Long | None = None  # it can also come home on the long way, with a skip
 
 
 def entry(world: str, part: Part, mass: float) -> Entry:
+    if part.shell == "capsule" and world == "earth" and part.model.split(".")[0] == "orion":
+        k = math.sqrt(mass / 8800.0)
+        chutes = tuple(replace(c, diameter=c.diameter * k) for c in ORION_CHUTES)
+        return Entry(replace(ORION, diameter=part.diameter), chutes, (), -5.66, True, 0.0,
+                     ("It enters like the capsule of Artemis I, with the drag of NASA's published curves and the lift that this flight showed.", "Its parachutes open at the heights of Artemis I and are sized so that it comes down as fast."),
+                     Long(-5.66, 52.9, (-13.0, 7.0), 1270.0))
     if part.shell == "capsule" and world == "earth":
         k = math.sqrt(mass * (11318.9 / 12095.5) / APOLLO_MASS)
         shell = replace(CAPSULE, diameter=part.diameter, nose=4.694 * part.diameter / 3.9116)

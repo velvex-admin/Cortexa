@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, docking, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -308,6 +308,40 @@ const parts = {
     await p.getByRole("button", { name: "Change something" }).click();
     assert.equal(await above.inputValue(), "strong");
     say("a changed flight keeps its wind");
+  },
+  /** The last way to the station: too fast a touch is refused, the usual one holds and is seen. */
+  async docking({ p, say }) {
+    await p.locator(".rail button").filter({ hasText: "Test" }).click();
+    await p.locator(".starts button").filter({ hasText: "Flight" }).click();
+    const form = p.locator(".panel");
+    await choose(form, "Kind of flight", /^To a space station/);
+    await p.locator(".panel .hint").filter({ hasText: "Pacific Ocean off California" }).waitFor({ timeout: 15000 });
+    const meet = p.locator(".planned li").filter({ hasText: "Meet and dock" });
+    await meet.locator("button").first().click();
+    const touch = meet.locator("label.num").filter({ hasText: "Speed of the first touch" }).locator("input");
+    await touch.fill("0.3");
+    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await p.locator(".panel").getByText(/bears at most 0.10 m\/s/).first().waitFor({ timeout: 90000 });
+    say("a touch at 30 cm/s does not dock, and the limit is named");
+    await p.getByRole("button", { name: "Change something" }).click();
+    await meet.locator("button").first().click();
+    await touch.fill("");
+    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    const at = p.locator("section").filter({ hasText: "Docking with International Space Station" });
+    await at.locator("table.touch").waitFor({ timeout: 90000 });
+    const speed = Number(/Closing speed\s+([\d.]+) cm/.exec(await at.innerText())?.[1]);
+    assert.ok(speed >= 5 && speed <= 10, `the first touch comes at ${speed} cm/s`);
+    assert.equal(await at.locator("figure.chart").count(), 3);
+    if (shots) await at.evaluate((e) => e.scrollIntoView()), await p.screenshot({ path: `${shots}/docking.png` });
+    say("the page shows the way in, the touch and its limits");
+    await p.getByRole("button", { name: "Watch it" }).click();
+    await p.waitForFunction(() => cortexa.game().flight?.ready, null, { timeout: 60000 });
+    await p.evaluate(() => { const f = cortexa.game().flight.show, a = f.file.stretches.find((s) => s.kind === "approach"); cortexa.engine.clock.change(1, false); cortexa.engine.clock.leave(f.liftoff + a.t.at(-1) - 100); });
+    await p.locator(".flight dl div").filter({ hasText: "To the port" }).waitFor({ timeout: 30000 });
+    const far = await p.evaluate(() => cortexa.engine.flightNow.port);
+    assert.ok(far > 2 && far < 12, `it stands ${far} m from the port`);
+    say("the ship is seen on its last metres, with the distance to the port");
+    await p.getByLabel("Leave the flight").click();
   },
   /** A real programme in its order, and one of the owner's own through its first reviews. */
   async programmes({ p, say }) {

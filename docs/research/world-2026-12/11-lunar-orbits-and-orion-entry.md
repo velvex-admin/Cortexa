@@ -95,7 +95,7 @@ Main source: "Orion Artemis I Entry Performance", AAS 24-174 [12], READ. It is t
 | Quantity | Value |
 |---|---|
 | Entry interface (EI), Table 1 | 400,000 ft; lat −25.82847°; lon −120.08071° |
-| | inertial speed 36062.65680 ft/s; flight-path angle −5.66367°; azimuth −4.65389° |
+| | inertial speed 36062.65680 ft/s; flight-path angle −5.66367°; azimuth 4.65389° (this report first said −4.65389°; corrected after reading table 1 again) |
 | | range to target 3176.65 nmi |
 | EI time | 17:20:13 UTC, DERIVED from JPL Horizons; not printed |
 | First dip, lowest altitude | ~198 kft at ~115 s, PLOT; **not printed** |

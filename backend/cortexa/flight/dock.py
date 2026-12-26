@@ -67,7 +67,7 @@ class Approach:
     closing: float = 0.0  # at contact, m/s
     aside: float = 0.0  # m beside the middle of the port
     sideways: float = 0.0  # m/s
-    escape: list[tuple[float, float, float]] = field(default_factory=list)  # distance from the port, nearest distance afterwards if nothing fires any more, hours until then
+    escape: list[tuple[float, float, float, float]] = field(default_factory=list)  # distance from the port, nearest distance afterwards if nothing fires any more, hours until then, minutes since the start
 
 
 def frame(states: np.ndarray, g: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -264,7 +264,7 @@ def _followed(target: Callable[[np.ndarray], np.ndarray], g: float, base: np.nda
     return s
 
 
-def _escape(target: Callable[[np.ndarray], np.ndarray], g: float, a: Approach, drift: float) -> list[tuple[float, float, float]]:
+def _escape(target: Callable[[np.ndarray], np.ndarray], g: float, a: Approach, drift: float) -> list[tuple[float, float, float, float]]:
     """For moments all along the way: where the craft drifts when nothing fires any more. All of them are followed at once."""
     many = 60
     far = np.linalg.norm(a.at, axis=1)
@@ -279,4 +279,4 @@ def _escape(target: Callable[[np.ndarray], np.ndarray], g: float, a: Approach, d
         near[better], when[better] = now[better], (k + 1) * 30.0
 
     _followed(target, g, a.times[pick], np.concatenate([a.at[pick], a.speed[pick]], 1), drift, look)
-    return [(round(float(far[i]), 2), round(float(d), 1), round(float(w) / 3600, 2)) for i, d, w in zip(pick, near, when, strict=True)]
+    return [(round(float(far[i]), 2), round(float(d), 1), round(float(w) / 3600, 2), round(float(a.times[i]) / 60, 2)) for i, d, w in zip(pick, near, when, strict=True)]

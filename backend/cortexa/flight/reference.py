@@ -12,13 +12,14 @@ from typing import Any
 
 import numpy as np
 
+from cortexa.astro import frozen
 from cortexa.astro.service import Astronomy
 from cortexa.core.cases import Case
-from cortexa.flight import coast, decay, recover, wind
+from cortexa.flight import coast, decay, dock, halo, orbits, ports, recover, space, wind
 from cortexa.flight.ascent import SPIN, Climb, Goal, Pad, Problem, blown, climb, gentle, refine, tell
 from cortexa.flight.gravity import field
-from cortexa.flight.landing import Chute, Drop, Gate, Rockets, Shell, brake, layers, look, settle, sides, steer
-from cortexa.flight.sky import Sky
+from cortexa.flight.landing import Chute, Drop, Gate, Rockets, Shell, brake, layers, look, settle, skip, sides, steer
+from cortexa.flight.sky import Sky, gm
 from cortexa.flight.vehicle import G0, Stage, Vehicle, from_register
 from cortexa.industry.craft import parts
 from cortexa.industry.register import register
@@ -145,6 +146,93 @@ def homecoming() -> list[Case]:
         Case("a11-home-drogue", "Apollo 11, return to the Earth", "Seconds until the first parachutes", 541, drogue, "s", 90, A11 + ", table 7-VII", note),
         Case("a11-home-water", "Apollo 11, return to the Earth", "Speed at the water under three parachutes", 32 * FT, float(a[-1, 2]), "m/s", 1.3, A11_CHUTES + ", figure 2",
              "The published speed is a round design value for the heaviest capsule."),
+    ]
+
+
+A1 = "NASA, Orion Artemis I entry performance (AAS 24-174), tables 1 and 2 and figure 10"
+ORION_AIR = "NASA, Orion Artemis I entry performance (AAS 24-174), and Orion aerodynamic databook (NTRS 20110013644, 20160011319)"
+# Apollo's measured course over the Mach number; at high speed the drag at 163 degrees and the lift that Artemis I showed in flight, 0.255 of the drag
+ORION = Shell(198 * 0.0254, tuple((m, d * (1.0 if m < 4 else 1.09)) for m, _, d in APOLLO_AIR), tuple((m, c / d * (1.0 if m < 2 else 0.85)) for m, c, d in APOLLO_AIR), 6.04, ORION_AIR)
+ORION_CHUTES = (round_chute("Drogue parachutes", 23.0, 230.0, 2, 22274 * FT, 1.0), round_chute("Main parachutes", 116.0, 8800.0, 3, 6352.5 * FT, 8.0))
+
+
+def artemis_home() -> tuple[Any, float, float]:
+    """Artemis I, 11 December 2022: from 122 km over the Pacific, with the published state, to the place where it came down."""
+    r = Pad("earth", math.degrees(math.atan(math.tan(math.radians(-25.82847)) / 0.99330562)), -120.08071, 0.0)
+    place = Pad("earth", r.latitude, r.longitude, 400000 * FT).place
+    up, east, north = sides(place)
+    v, down, way = 36062.6568 * FT, math.radians(-5.66367), math.radians(4.65389)
+    fast = v * (math.sin(down) * up + math.cos(down) * (math.sin(way) * east + math.cos(way) * north)) - np.cross([0, 0, SPIN["earth"]], place)
+    site = Pad("earth", 27.34852, -118.10181, 0.0)
+    return skip("earth", np.concatenate([place, fast]), 8800.0, ORION, ORION_CHUTES, need(layers("earth")), site, stop=0.0)
+
+
+def long_way() -> list[Case]:
+    f, _, off = artemis_home()
+    a = np.array(f.rows)
+    up = int(np.argmax(a[:, 3] > 0))
+    top = up + int(np.argmax(a[up:, 3] < 0))
+    again = next(e["at"] for e in f.events if "second time" in e["what"])
+    drogue = next(e["at"] for e in f.events if e["kind"] == "chute")
+    lean = "The mass of the capsule at the entry is not published; 8,800 kg are taken, after its 8,260 kg in the water. The air of that day was about a tenth thinner than the standard air used here."
+    return [
+        Case("a1-dive", "Artemis I, return with a skip", "Greatest load of the first dive", 4.05, float(a[:top, 4].max()), "g", 0.3, A1, lean),
+        Case("a1-again", "Artemis I, return with a skip", "Greatest load of the second dive", 3.89, float(a[top:, 4].max()), "g", 0.4, A1),
+        Case("a1-top", "Artemis I, return with a skip", "Height to which it rises again", 287.4 * 1000 * FT / 1000, float(a[top, 1]) / 1000, "km", 5, A1, "NASA had predicted 89.5 km before the flight."),
+        Case("a1-second", "Artemis I, return with a skip", "Seconds until the second dive", 551.4, again, "s", 40, A1),
+        Case("a1-drogue", "Artemis I, return with a skip", "Seconds until the first parachutes", 950.1, drogue, "s", 50, A1),
+        Case("a1-place", "Artemis I, return with a skip", "Distance from the place aimed at, after 5,880 km", 0.0, abs(off) / 1000, "km", 3.7, A1, "The real capsule came down 3.7 km (2 nautical miles) beside it."),
+    ]
+
+
+ATV = "DLR, timeline for the docking of ATV-3, 28 March 2012; places: ESA, ATV-1 Jules Verne"
+CREW13 = "NASA, launch and docking plan of Crew-13, 1 October 2026"
+
+
+def dockings() -> list[Case]:
+    """The motion beside a station: burns between known places at known hours, and the hours of a whole approach."""
+    g = 3.986004418e14
+    first, last = dock.hop(math.sqrt(g / 6761e3**3), (100.0, -3500.0), (0.0, -249.0), 2065.0)
+    r = 6798e3
+    n = math.sqrt(g / r**3)
+
+    def target(t: np.ndarray) -> np.ndarray:
+        return np.stack([r * np.cos(n * t), r * np.sin(n * t), 0 * t, -r * n * np.sin(n * t), r * n * np.cos(n * t), 0 * t], 1)
+
+    way = ports.WAYS["dragon"]
+    a = dock.approach(target, g, np.array(way.begin), list(way.pieces), 12500, ports.JETS["crew-dragon"], blind=way.blind)
+    split = "The real ship made two small corrections on the way, of 0.4 m/s each; here one burn at either end does it."
+    set_ = "The greatest speeds of the way were set after this plan, so this shows only that the thrusters can follow it."
+    return [
+        Case("atv-first", "European cargo ship ATV-3", "Burn that leaves the place 3.5 km behind the station", 1.49, float(np.linalg.norm(first)), "m/s", 0.15, ATV, split),
+        Case("atv-last", "European cargo ship ATV-3", "Burn that stops it 249 m behind the station", 1.55, float(np.linalg.norm(last)), "m/s", 0.15, ATV, split),
+        Case("dragon-way", "Crew Dragon, Crew-13", "Minutes from 400 m below the station to the first touch", 41, (float(a.times[-1]) - a.marks[0][2]) / 60, "min", 5, CREW13, set_),
+    ]
+
+
+NRHO = "NASA, white paper on the 15-year reference orbit, 2019 (NTRS 20190030294), and its file at NAIF"
+STAGING = "Whitley and Martinez, NASA 2016 (NTRS 20160003079)"
+
+
+def halo_orbit(astro: Astronomy) -> list[Case]:
+    """The nearly rectilinear orbit at the Moon."""
+    sky = Sky(astro, astro.et(frozen.ARRANGEMENT), 80 * 86400.0)
+    h = halo.ride(sky, 5 * 86400.0, 9)
+    low, high = np.array([x for _, x in h.low]) / 1000, np.array([x for _, x in h.high]) / 1000
+    t = 5 * 86400.0
+    m = sky.state("moon", "earth", t)
+    far, r0 = float(np.linalg.norm(m[:3])), 6563e3
+    got = need(orbits.reach(gm("earth"), r0, far, 4.5 * 86400))
+    side = r0 * got[0] / far
+    out = math.sqrt(max(got[0] ** 2 - 2 * gm("earth") * (1 / r0 - 1 / far) - side**2, 0.0))
+    n = np.cross(m[:3], m[3:])
+    v = out * m[:3] / far + side * np.cross(n / np.linalg.norm(n), m[:3] / far) - m[3:]
+    best = min(halo.link(sky, t, v, 1737.4e3 + 130e3, space.pole(sky, "moon", t), longest=1.5), key=lambda x: x.cost)
+    return [
+        Case("halo-round", "Halo orbit at the Moon", "Days of one round", 6.562, h.period / 86400, "days", 0.04, NRHO),
+        Case("halo-low", "Halo orbit at the Moon", "Low points, from the middle of the Moon", 3366, float(low.mean()), "km", 170, NRHO, "They change from round to round: from 3,196 to 3,557 km in NASA's orbit."),
+        Case("halo-high", "Halo orbit at the Moon", "High points, from the middle of the Moon", 71100, float(high.mean()), "km", 700, NRHO),
+        Case("halo-there", "Halo orbit at the Moon", "Both burns that lead into it from a flight to the Moon", 428.5, best.pass_burn + best.orbit_burn, "m/s", 60, STAGING),
     ]
 
 
@@ -365,15 +453,15 @@ def boosters() -> list[Case]:
 
 
 PARTS: tuple[tuple[str, Callable[..., list[Case]]], ...] = (
-    ("Artemis II round the Moon", artemis), ("Apollo 11 from the Moon", lunar_ascent), ("Apollo 11 to the Moon", lunar_descent),
-    ("Apollo 11 back to the Earth", homecoming), ("Saturn V to orbit", saturn), ("Saturn V in the wind", gale), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls), ("First stages that come back", boosters))
+    ("Artemis II round the Moon", artemis), ("Halo orbit at the Moon", halo_orbit), ("Docking", dockings), ("Apollo 11 from the Moon", lunar_ascent), ("Apollo 11 to the Moon", lunar_descent),
+    ("Apollo 11 back to the Earth", homecoming), ("Artemis I back to the Earth", long_way), ("Saturn V to orbit", saturn), ("Saturn V in the wind", gale), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls), ("First stages that come back", boosters))
 
 
 def cases(astro: Astronomy | None, tick: Callable[[float, str], None] = lambda _a, _b: None) -> list[Case]:
     out: list[Case] = []
     for i, (name, f) in enumerate(PARTS):
         tick(i / len(PARTS), name)
-        if f is artemis:
+        if f in (artemis, halo_orbit):
             out += f(astro) if astro else []
         else:
             out += f()

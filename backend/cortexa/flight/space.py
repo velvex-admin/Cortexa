@@ -165,6 +165,7 @@ class Aim:
     roll: float | None = None  # instead of an inclination: which way round it passes, radians from exactly backwards about the pole
     found: Callable[[np.ndarray, float], float] | None = None  # no fixed place: told the direction (J2000) in which it comes down and the moment,
     # it answers how many seconds later the wanted longitude lies there. The inclination then stays as it is, as Apollo's did.
+    over: bool = False  # it flies more than half round the world before it lands: the long way from the side it comes from to the place
     flat: Callable[[float], np.ndarray] | None = None  # the normal of an orbit in whose plane it is to arrive, as nearly as the way allows
 
     def moment(self, far: np.ndarray, energy: float, t: float, axis: np.ndarray, least: float = -math.inf) -> float:
@@ -186,7 +187,7 @@ class Aim:
         def rank(x: float) -> tuple[bool, bool, float]:
             """With the turning of the world rather than against it: that makes the entry slower."""
             assert self.place
-            return x < least, bool(np.cross(back, self.place(x)) @ axis < 0), abs(x - t)
+            return x < least, bool((np.cross(back, self.place(x)) @ axis < 0) != self.over), abs(x - t)
 
         extra = sorted({0.0, *np.linspace(self.spread[0], self.spread[1], 34).tolist()}, key=abs)
         for more in extra:
@@ -225,7 +226,7 @@ class Aim:
         if self.place is None:
             return orbits.aim_for(gm_, far, self.closest, self.inclination, axis, self.north, energy)
         n = np.cross(-far, self.place(t))
-        n /= np.linalg.norm(n)
+        n /= -np.linalg.norm(n) if self.over else np.linalg.norm(n)
         if self.turn and (n @ axis) * self.turn < 0:
             n = -n
         return orbits.aim_through(gm_, far, self.closest, n, energy)

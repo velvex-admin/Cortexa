@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 26 December 2026. Version 2.12.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) on 26 December. The owner has installed 2.8.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
+Updated 26 December 2026. Version 2.13.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) on 26 December. The owner has installed 2.8.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
 
 ## In one paragraph
 
@@ -90,6 +90,10 @@ Three published problems with a known best answer are found by the search within
 | Falcon 9, first stage of CRS-22 (ship) | On the ship | T+461 s | T+469 s |
 | Saturn V, Apollo 8, in its measured wind | Greatest angle of attack | 2.5° | 2.4° |
 | Saturn V, Apollo 8 and 15, in their measured winds | Greatest load, the second with the lag of the steering | 71 and 96 kPa·° | 57 and 97 kPa·° |
+| Cargo ship ATV-3, two burns beside the station | From places and hours alone | 1.49 and 1.55 m/s | 1.57 and 1.56 m/s |
+| Halo orbit at the Moon, against NASA's reference | One round; low points; high points, from the middle | 6.562 days; 3,366 km; 71,100 km | 6.55 days; within 5 %; within 1 % |
+| Orion to the halo orbit and home (study of 2016) | Both burns there; both burns home | 428 and 412 m/s | 478 and 424 m/s |
+| Artemis I, return with a skip | Loads; second dive; rise in between | 4.05 and 3.89 g; T+551 s; 87.6 km | 4.12 and 4.09 g; T+561 s; 90.7 km |
 | Falcon 9, landing on a ship | Payload to low orbit against that without a landing | 81 % | 85 % |
 
 ## Known limits, stated plainly
@@ -105,8 +109,10 @@ Three published problems with a known best answer are found by the search within
 - **A tanker campaign is calculated once** and counted as often as it would be flown.
 - **Launch towers:** 119 of the 161 heights are not published and are estimates, marked as such; 42 are published or measured, among them the main towers of Kennedy, Cape Canaveral, Starbase, Kourou and Sriharikota. On which side of the rocket a tower stands is assumed for some pads, and the page says where. The lattice is drawn, not surveyed. No tower stands on the pads of Proton, Minotaur, Spectrum, Kairos and some smaller rockets, because too little about them could be read.
 - **First stages that come back** fall without the lift of body and fins. A stage may take one percent of its propellant from its reserve because of the wind; that is an assumption. To high orbits the payload that a return costs is calculated too small (Falcon 9: 21 % against 34 %). Starship's booster needs too much propellant for its last burn. Whether legs, net or tower hold is not calculated. Halves of the fairing are not recovered.
-- **The last part of a docking** is not calculated; the way ends between a few metres and some hundred metres beside the other craft, at rest against it.
-- **The orbit of the real plan at the Moon** (nearly rectilinear, up to 70,000 km from the Moon) cannot be calculated yet. Artemis IV uses a low orbit instead. Artemis V uses one of 100 by 8,000 km, and the return of its crew to the Earth is not calculated: from that orbit it needs more than Orion has left. The step says so.
+- **Docking:** how the ship turns about itself, the push of its thrusters on the station, and what bends at the touch are not calculated. For most ships it is not published how many small thrusters work together and how short their pulses are; the page says what is assumed. Every ship is drawn at the front port of a station. Undocking has no calculated way.
+- **Artemis V** rests on assumptions: the size of the stretched orbit (100 by 8,500 km after a chart of NASA), the masses of the three transfer stages, a stay of 34 hours. Orion comes home with 27 m/s to spare, less than the uncertainty of the calculation.
+- **The halo orbit at the Moon** is calculated for about six weeks. The small corrections of real craft are not. The way up from the Moon to it comes out at 805 m/s, within what NASA's studies give (740 to 850).
+- **The skip entry** uses simpler rules of steering than Orion's own. NASA has not said whether later flights will skip.
 - **Lifetimes of low orbits** are right to about a third, and only for the activity of the Sun of autumn 2026.
 - **Dark lunar craters** are calculated with scattered light and heat from their walls. The result is plausible (39 to 85 K) but has not been compared with a measured map.
 - **Rovers:** stones, steps and wear are not calculated. On the finest dune sand real rovers do worse than calculated, on rock better.
@@ -130,7 +136,9 @@ Three published problems with a known best answer are found by the search within
 
 ## Next
 
-1. The owner's impression of 2.12.0 on the Chromebook: is the resting picture sharp, how long does the flight to the station take, how long a film.
+0. Under D-100, without asking again, in this order: lift-off beside the tower, gusts and engine swivel; turns during the climb and payloads that come out too high; Starship's return; boiling propellant and supplies of the crew; the signal of a flight; standing after a landing, stones and driving.
+
+1. The owner's impression of 2.13.0 on the Chromebook: is the resting picture sharp, how long does the flight to the station take, how long a film.
 2. What is open in the register (Stage 2): the owner of two Chinese spacecraft, events of 25 to 31 December 2026, and gaps of spacecraft that orbit or drive.
 3. For a strong computer, each a part of its own with its own published cases, only when the owner asks for it: flowing gas in and behind a nozzle, single grains of soil under a wheel or a foot, particle radiation through walls and suits, wrinkling fabric.
 4. Whether an assistant shall propose concepts (Stage 9, second part): a decision of the owner, because it would need a service outside the computer.

@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Play, Plus, RotateCw, Trash2 } from "lucide-react";
 import type { FlightFile } from "@cortexa/engine";
 import { useEffect, useMemo, useState } from "react";
 import { attempt, playFlight, refresh, runTest, visit } from "./actions";
-import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, type Winds, type Job, get, post, remove, works } from "./api";
+import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, type Winds, type Job, get, post, remove, works, type Docking } from "./api";
 import { useOpenThings } from "./Completing";
 import { Chart, ticks } from "./charts";
 import { ExportButton } from "./Evidence";
@@ -25,6 +25,7 @@ const NUMBERS: { key: "dry_kg" | "propellant_kg" | "thrust_n" | "isp_s" | "diame
 const FIELD: Record<string, { name: string; unit: string }> = {
   days: { name: "Time on the way", unit: "days" }, height_km: { name: "Height", unit: "km" }, high_km: { name: "Far side of the orbit", unit: "km" }, inclination: { name: "Inclination there", unit: "°" },
   hours: { name: "How long", unit: "hours" }, patience_h: { name: "Longest wait for the meeting", unit: "hours" },
+  touch_ms: { name: "Speed of the first touch", unit: "m/s" }, blind_m: { name: "Error of the sensors at the port", unit: "m" },
   kg: { name: "How much (empty: all that fits)", unit: "kg" }, keep_kg: { name: "What the giver keeps", unit: "kg" }, times: { name: "How many tankers do the same", unit: "" },
 };
 const FOLD = "moon-return";
@@ -167,7 +168,7 @@ function Steps({ steps, onChange, shelf, names, others }: { steps: PlanStep[]; o
   const put = (i: number, change: Partial<PlanStep>): void => onChange(steps.map((s, k) => (k === i ? { ...s, ...change } : s)));
   const world = (i: number): string => { // where the craft is when this step begins
     let w = "earth";
-    for (const s of steps.slice(0, i)) { if (s.do === "leave") w = String(s.world); if (s.do === "home") w = "earth"; }
+    for (const s of steps.slice(0, i)) { if (s.do === "leave") w = String(s.world); if (s.do === "halo") w = "moon"; if (s.do === "home") w = "earth"; }
     return w;
   };
   const waits = [...others, ...steps.filter((s) => s.do === "split").map((s) => String(s.keep ?? "Ship in orbit"))];
@@ -480,7 +481,7 @@ function When({ world, pad, night }: { world: string; pad: PlaceRef | null; nigh
 // -- what came of it ---------------------------------------------------------------------------------------------------------------------
 
 interface Gale { day: Winds; station: string; km: number; soundings: number; years: [number, number]; date: string | null; source: string; url: string; at_s: number; at_m: number; speed: number; angle: number; greatest_angle: number; load: number; load_lag: number; beyond: number; of: number; least_break: number; drift_m: number; gain_kg: number; profile: { height: number[]; east: number[]; north: number[]; usual_east: number[]; usual_north: number[] } }
-type Full = FlightFile & { marks?: { wind?: Gale };  ledger: { what: string; part: string; speed_ms: number; burnt_kg: number; seconds: number; t: number; left_kg: number; spare_ms: number }[]; notes: string[]; turn?: unknown };
+type Full = FlightFile & { marks?: { wind?: Gale; docking?: Docking[] };  ledger: { what: string; part: string; speed_ms: number; burnt_kg: number; seconds: number; t: number; left_kg: number; spare_ms: number }[]; notes: string[]; turn?: unknown };
 const WORLDS: Record<string, string> = { earth: "the Earth", moon: "the Moon", mars: "Mars", sun: "the Sun" };
 /** Time since lift-off, as mission control says it. */
 export const since = (t: number): string => {
@@ -547,6 +548,7 @@ export function FlightResult({ t }: { t: Test }) {
           </section>
         );
       })}
+      {(f?.marks?.docking ?? []).map((d) => <Docked key={d.t} d={d} />)}
       {f?.marks?.wind ? <Blown w={f.marks.wind} climb={f.stretches[0]!} /> : null}
       {plays.map((s, i) => (
         <section key={i}>
@@ -577,6 +579,43 @@ export function FlightResult({ t }: { t: Test }) {
       {f ? <div className="actions"><ExportButton what="flight" id={t.id} /></div> : null}
       {off ? <p className="hint">This flight is set aside. What it left behind does not count.</p> : null}
     </>
+  );
+}
+
+/** The last way to a port, and the first touch against what the mechanism bears. */
+function Docked({ d }: { d: Docking }) {
+  const span = (v: number): string => (v < 90 ? `${num(v)} min` : `${num(v / 60, 1)} h`);
+  const [low, high] = d.limits.closing;
+  const x = d.escape.map((e) => e[3]);
+  const risky = d.escape.filter((e) => e[0] > 60);
+  const back = risky.filter((e) => e[1] < 60);
+  const minutes = (v: number): string => `after ${num(v, 1)} min`;
+  const axis = (v: number[]) => ({ at: ticks(0, v.at(-1)!, 5), text: (t: number) => num(t), name: "min" });
+  return (
+    <section>
+      <h3>Docking with {d.name}</h3>
+      <p className="muted">{d.way}</p>
+      <Chart title="Distance from the port" unit="m" x={d.speed_t} courses={[{ name: "Distance", y: d.far }]} along={minutes} times={axis(d.speed_t)} />
+      <Chart title="Speed against the other craft" unit="m/s" x={d.speed_t} courses={[{ name: "Speed", y: d.speed }]} along={minutes} times={axis(d.speed_t)} />
+      <table className="touch">
+        <thead><tr><th>{d.arm ? "When the arm takes it" : "First touch"}</th><th>Calculated</th><th>Limit</th></tr></thead>
+        <tbody>
+          <tr><td>Closing speed</td><td>{num(d.found.closing * 100, 1)} cm/s</td><td>{d.arm ? `${num(high * 100, 1)} cm/s` : `${num(low * 100)} to ${num(high * 100)} cm/s`}</td></tr>
+          <tr><td>Beside the middle</td><td>{num(d.found.aside * 100, 1)} cm</td><td>{num(d.limits.aside * 100)} cm</td></tr>
+          <tr><td>Sideways</td><td>{num(d.found.sideways * 100, 1)} cm/s</td><td>{num(d.limits.sideways * 100, 1)} cm/s</td></tr>
+        </tbody>
+      </table>
+      <p className="muted"><a href={d.url} target="_blank" rel="noreferrer">{d.mechanism}</a>. {d.note}{d.known ? "" : " Which mechanism this ship really has is not published; this one stands in for it."}</p>
+      <div className="facts"><dl>
+        <div><dt>Time for the last way</dt><dd>{span(d.minutes)}</dd></div>
+        <div><dt><Term id="dv">Change of speed</Term> by the small thrusters</dt><dd>{num(d.spent_ms, 1)} m/s</dd></div>
+        <div><dt>Propellant for it</dt><dd>{num(d.kg)} kg in {num(d.pulses)} pulses</dd></div>
+        <div><dt>{d.arm ? "Bolted on" : "Hooks closed"}</dt><dd>{span(d.closed_min)} later</dd></div>
+        {d.open_min ? <div><dt>Hatch opened, usually</dt><dd>{span(d.open_min)} after the touch</dd></div> : null}
+      </dl></div>
+      <Chart title="Nearest distance within a day, if every thruster failed" unit="m" x={x} courses={[{ name: "Nearest", y: d.escape.map((e) => e[1]) }]} along={minutes} times={axis(x)} />
+      <p className="muted">{risky.length ? back.length ? `From ${back.length} of ${risky.length} places farther than 60 m from the port it would drift back to within 60 m of it: there it needs a thruster that still works, to turn away.` : "From no place farther than 60 m from the port would it drift back to within 60 m of it." : ""} {d.jets} <Label kind="Calculated" /></p>
+    </section>
   );
 }
 

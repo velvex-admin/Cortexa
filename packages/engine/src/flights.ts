@@ -13,7 +13,7 @@ import { Track } from "./sky";
 export interface Stretch {
   world: string;
   frame: "fixed" | "stars";
-  kind: "climb" | "coast" | "burn" | "descent" | "ground" | "ascent" | "entry" | "wait";
+  kind: "climb" | "coast" | "burn" | "descent" | "ground" | "ascent" | "entry" | "wait" | "approach";
   name: string;
   t: number[];
   path: V3[];
@@ -31,9 +31,13 @@ export interface Stretch {
   nose?: V3[] | null;
   heat?: number[];
   stage?: number[];
+  /** The last way to another craft: how far it still is from the port, which end of the ship touches it, and whose port it is. */
+  far?: number[];
+  touch?: "nose" | "tail";
+  to?: string;
 }
 
-export interface FlightEvent { t: number; kind: string; what: string; stack?: string[]; name?: string; part?: string; stage?: number | null }
+export interface FlightEvent { t: number; kind: string; what: string; stack?: string[]; name?: string; part?: string; stage?: number | null; turned?: string[] }
 interface Drop { part: number | "fairing"; booster: boolean; all: boolean; t0: number; t: number[]; path: V3[]; lands: boolean; which?: number; v?: V3[]; nose?: V3[]; height?: number[]; speed?: number[]; home?: HomeWay }
 
 export interface FlightFile {
@@ -43,7 +47,7 @@ export interface FlightFile {
   stretches: Stretch[];
   events: FlightEvent[];
   climb?: { dropped: Drop[]; seconds: number };
-  others: { name: string; world: string; t: number[]; path: V3[]; v?: V3[] }[];
+  others: { name: string; world: string; t: number[]; path: V3[]; v?: V3[]; touch?: "top" | "bottom"; turned?: boolean }[];
   orbit?: { world: string; period_s: number; path: V3[] } | null;
 }
 
@@ -78,6 +82,8 @@ export interface FlightNow {
   /** Which piece of the way this is, and how long it lasts, seconds. */
   stretch: number;
   lasts: number;
+  /** Metres to the port, on the last way to another craft. */
+  port: number | null;
   /** Something is seen now that asks for the camera beside the craft, even in the middle of a long way. */
   busy: boolean;
   /** What flies now: the rocket, or the parts of the craft that are left. */
@@ -198,7 +204,7 @@ export class FlightPlayer {
     const first = f.stretches[0]!;
     this.world = first.world;
     this.end = Math.max(...f.stretches.map((s) => s.t.at(-1)!));
-    this.now = { t: 0, phase: "waiting", name: "", world: this.world, height: 0, shown: 0, speed: 0, air: null, downrange: 0, stage: 0, g: null, stretch: 0, lasts: 0, busy: false, craft: show.name };
+    this.now = { t: 0, phase: "waiting", name: "", world: this.world, height: 0, shown: 0, speed: 0, air: null, downrange: 0, stage: 0, g: null, stretch: 0, lasts: 0, busy: false, port: null, craft: show.name };
     this.local = this.focus = first.path[0]!;
     this.dust = new THREE.Color(tint(first.world));
     for (const s of f.stretches) {
@@ -715,7 +721,7 @@ export class FlightPlayer {
       const s = this.stretchAt(t);
       n.stretch = f.stretches.indexOf(s);
       n.lasts = s.t.at(-1)! - s.t[0]!;
-      n.busy = f.events.some((e) => e.kind === "docked" && t > e.t - 20 && t < e.t + 40);
+      n.busy = s.kind === "approach" || f.events.some((e) => e.kind === "docked" && t > e.t - 20 && t < e.t + 40);
       const u = clamp(t, s.t[0]!, s.t.at(-1)!);
       const got = s.kind === "wait" ? { ...this.round(s, u), i: 0, k: 0 } : FlightPlayer.along(s, u);
       ({ at, dir } = got);
@@ -740,6 +746,19 @@ export class FlightPlayer {
       }
       fixed = s.frame === "fixed";
       this.world = s.world;
+      if (s.kind === "approach" && s.touch === "nose") at = add(at, mul(axis, -this.standing(this.namesAt(t)) * smooth(s.t[0]!, s.t[0]! + 90, t))); // the path is that of the nose
+      else {
+        // both are one body now, reckoned from the lower end: what was the port does not jump
+        const met = f.events.findLast((e) => e.kind === "docked" && e.t <= t && t < e.t + 240);
+        const path = met && f.stretches.find((x) => x.kind === "approach" && x.to === met.name && Math.abs(x.t.at(-1)! - met.t) < 1);
+        if (met && path && !this.namesAt(t).some((x) => this.units.get(x)?.port)) {
+          const mine = met.turned && f.others.find((o) => o.name === met.name)?.touch === "top" ? met.turned : null;
+          const all = this.namesAt(t);
+          const other = this.others.get(met.name!)?.names ?? [];
+          const below = path.touch === "tail" || mine ? all.filter((x) => other.includes(x)) : all.filter((x) => !other.includes(x));
+          at = add(at, mul(axis, -this.standing(below) * (1 - smooth(met.t + 60, met.t + 240, t))));
+        }
+      }
       if (fixed) at = this.settled(s.world, at, s.kind === "climb" || s.kind === "ascent" ? s.path[0]! : s.path.at(-1)!);
       if (s.kind === "ground" || s.kind === "ascent") {
         // it stands on what it leaves behind, and rises from there
@@ -752,7 +771,7 @@ export class FlightPlayer {
       n.name = s.name;
       n.speed = t < 0 || n.phase === "down" ? 0 : (get(s.speed) ?? 0);
       n.air = s.air_speed ? (t < 0 ? 0 : get(s.air_speed)) : null;
-      n.g = s.g ? (t < 0 ? 1 : get(s.g)) : s.kind === "coast" || s.kind === "wait" ? 0 : null;
+      n.g = s.g ? (t < 0 ? 1 : get(s.g)) : s.kind === "approach" || s.kind === "coast" || s.kind === "wait" ? 0 : null;
       n.stage = s.stage?.[i] ?? 0;
       n.height = get(s.height) ?? NaN;
     }
@@ -770,8 +789,23 @@ export class FlightPlayer {
     const { low, high } = this.extent(t);
     const cloth = this.canopy(t);
     const top = cloth ? high + cloth.size * 4.4 * smooth(0, 4, t - cloth.t) : high;
+    n.port = null;
     this.tall = Math.max(2, (top - low) * (cloth ? 0.8 : 1));
     this.focus = add(at, mul(axis, (low + top) / 2));
+    const near = t < this.end ? this.stretchAt(t) : null;
+    if (near?.kind === "approach" && near.far) {
+      // both craft are seen: the farther apart, the wider
+      const { i, k } = FlightPlayer.span(near.t, t);
+      const far = lerp(near.far[i]!, near.far[Math.min(i + 1, near.t.length - 1)]!, k);
+      n.port = far;
+      const other = f.others.find((o) => o.name === near.to);
+      const share = smooth(0, 60, t - near.t[0]!);
+      if (other) {
+        const there = fixed ? FlightPlayer.along(other, t).at : rotate(conj(turn(this.world)), FlightPlayer.along(other, t).at);
+        this.focus = mix(this.focus, there, 0.5 * share);
+      }
+      this.tall = Math.max(this.tall, 0.8 * far * share + 10);
+    }
     const x = this.subject === null ? undefined : this.homes[this.subject];
     if (!x || t < x.drop.t0 || this.world !== f.stretches[0]!.world) return;
     const h = this.homeAt(x, t);
@@ -782,6 +816,22 @@ export class FlightPlayer {
   }
 
   private dir: V3 = [1, 0, 0];
+
+  /** How tall these parts stand one above the other. */
+  private standing(names: string[]): number {
+    return names.reduce((h, n) => h + (this.units.get(n)?.high ?? 0), 0);
+  }
+
+  /** The parts that hang nose to nose on the ship: they are drawn upside down for as long as both are together. */
+  private turnedAt(t: number): Set<string> {
+    const out = new Set<string>();
+    for (const e of this.show.file.events) {
+      if (e.t > t) break;
+      if (e.kind === "docked" && e.turned) e.turned.forEach((x) => out.add(x));
+      else if (e.stack && out.size && !e.stack.some((x) => !out.has(x))) out.clear(); // alone again: it stands upright
+    }
+    return out;
+  }
 
   /** How much higher the ground is drawn at a place than the flight was calculated with. Maps of different fineness disagree by metres; on Mars the
       picture counts heights from an even ellipsoid, the flight from the true zero surface, which lies up to some hundred metres off it. */
@@ -813,6 +863,12 @@ export class FlightPlayer {
     if (t < 14) return 1;
     const s = this.stretchAt(t);
     const dock = f.events.find((e) => e.kind === "docked" && e.t + 40 > t);
+    if (s.kind === "approach" && s.far) {
+      const { i, k } = FlightPlayer.span(s.t, t);
+      const j = Math.min(i + 1, s.t.length - 1);
+      const far = lerp(s.far[i]!, s.far[j]!, k);
+      return Math.min(clamp(1.6 * far, 4, 80) * (lerp(s.speed[i]!, s.speed[j]!, k) < 0.01 ? 2 : 1), Math.max(3, (s.t.at(-1)! - t) / 2));
+    }
     if (dock && t > dock.t - 15) return 3;
     if (["coast", "wait", "ground"].includes(s.kind) && t - s.t[0]! < 45 && f.events.some((e) => ["docked", "landed", "split", "drop", "joined"].includes(e.kind) && Math.abs(e.t - s.t[0]!) < 2)) return 3;
     const T = s.t.at(-1)! - s.t[0]!;
@@ -854,7 +910,8 @@ export class FlightPlayer {
       `sun` points to the Sun, as the world turns. */
   facing(sun: V3): { id: number; heading: number } | null {
     const t = this.now.t;
-    const e = this.show.file.events.find((x) => x.kind === "docked" && t > x.t - 20 && t < x.t + 40);
+    const f = this.show.file;
+    const e = f.events.find((x) => x.kind === "docked" && t > (f.stretches.find((s) => s.kind === "approach" && s.to === x.name && Math.abs(s.t.at(-1)! - x.t) < 1)?.t[0] ?? x.t - 20) && t < x.t + 40);
     if (!e) return null;
     const up = normal3(this.local);
     const east = unit(cross([0, 0, 1], up));
@@ -954,12 +1011,13 @@ export class FlightPlayer {
     const hidden = bound && this.nose !== null && t < this.topAt;
     const station = inside.map((n) => this.units.get(n)).find((u) => u?.port) ?? null;
     let y = base;
-    for (const name of inside) {
+    const over = station ? new Set<string>() : this.turnedAt(t);
+    for (const name of [...inside.filter((x) => !over.has(x)), ...inside.filter((x) => over.has(x)).reverse()]) {
       const u = this.units.get(name);
       if (!u || u === station) continue;
       u.group.visible = !hidden;
-      u.group.position.set(0, y, 0);
-      u.group.quaternion.identity();
+      u.group.position.set(0, y + (over.has(name) ? u.high : 0), 0);
+      u.group.quaternion.set(over.has(name) ? 1 : 0, 0, 0, over.has(name) ? 0 : 1);
       y += u.high;
       for (const [b, os] of u.pieces) {
         const shed = (what: RegExp): boolean => this.show.file.events.some((e) => e.kind === "drop" && e.t <= t && what.test(e.what));
@@ -1207,8 +1265,10 @@ export class FlightPlayer {
       if (!o.group.visible || !path || !c) continue;
       const p = FlightPlayer.along(path, t);
       const port = this.units.get(o.names[0] ?? "")?.port;
-      const m = port ? level(port, p.dir, normal3(p.at)) : new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...FlightPlayer.frame(p.dir)));
-      m.setPosition(p.at[0] + c[0], p.at[1] + c[1], p.at[2] + c[2]);
+      const m = port ? level(port, p.dir, normal3(p.at)) : new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...FlightPlayer.frame(path.turned ? mul(p.dir, -1) : p.dir)));
+      // its path is that of the place where the other craft docks
+      const foot = port && path.touch ? new THREE.Vector3(...port.at).applyMatrix4(m) : new THREE.Vector3(0, path.touch === "top" ? this.standing(o.names) : 0, 0).applyMatrix4(m);
+      m.setPosition(p.at[0] + c[0] - foot.x, p.at[1] + c[1] - foot.y, p.at[2] + c[2] - foot.z);
       o.group.matrix.copy(m);
       o.group.updateMatrixWorld(true);
       void turnQ;

@@ -189,11 +189,12 @@ ROW = ("t", "height", "speed", "vertical", "g", "q", "mach", "heat", "mass")
 
 
 def through(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tuple[Chute, ...], drops: tuple[Drop, ...], air: Layers, site: Pad, *, lift: float,
-            stop: float, first: float | None = None, hold: bool = False, off: float = 0.0, align: float = 1100.0, step: float = 0.25, full_lift_below_g: float = 0.2, ground: Callable[[float, float], float] | None = None,
+            stop: float, first: float | None = None, hold: bool = False, off: float = 0.0, align: float = 1100.0, step: float = 0.25, full_lift_below_g: float = 0.2, again: float | None = None, ground: Callable[[float, float], float] | None = None,
             wide: Curve = ((1100.0, 6.0), (3000.0, 4.0), (12000.0, 2.5))) -> Fall:
     """An entry steered by rolling the lift around the direction of flight. `lift` is the share of the lift that points up while
     the craft slows down (`first`: until the first dive is caught); the rest goes to one side and changes over when the target drifts out of the lane `wide` (degrees by speed).
     With `hold`, `lift` is a load in g instead: after the first dive the craft rolls so that the braking stays at that load, as Apollo did.
+    `again`: the way leads up once more (a skip); from the second dive on the share of lift is this one.
     Below the speed `align` the craft turns towards the target. `stop`: height above the ground where this part ends.
     `off`: height of the zero surface above the ellipsoid. State in the frame that turns with the world."""
     f = field(world)
@@ -243,7 +244,7 @@ def through(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tu
             pz += c1 * nz + c2 * (dx * ny - dy * nx)
         return np.array((vx, vy, vz, ax + px, ay + py, az + pz)), q, mach, math.sqrt(px * px + py * py + pz * pz) / G0, h
 
-    roll, near, level_off = 0.0, None, False
+    roll, near, level_off, risen, second = 0.0, None, False, False, False
     for _ in range(40000):
         r, v = y[:3], y[3:]
         distance = math.sqrt(r @ r)
@@ -264,6 +265,11 @@ def through(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tu
         # steering
         was = roll
         level_off = level_off or bool(awake and v @ up > -210.0)  # the descent has nearly stopped, as in Apollo's program 64
+        if again is not None and awake:
+            risen = risen or float(v @ up) > 30
+            if risen and not second and v @ up < 0 and g > full_lift_below_g:
+                second = True
+                events.append({"at": t, "what": "It dives into the air for the second time.", "kind": "steer"})
         if open_ < 0:
             level = v - (v @ up) * up
             level = level / math.sqrt(level @ level)
@@ -283,6 +289,9 @@ def through(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tu
                     events.append({"at": t, "what": "The craft rolls over to the other side.", "kind": "roll"})
                 # rolling to the left (towards the cross product of flight and up being to the right) is counted negative
                 share = lift if level_off or first is None else first
+                if second:
+                    assert again is not None
+                    share = again
                 if hold and level_off:
                     d = 0.5 * air.at(h)[0] * s * s * shell.area * look(shell.drag, mach) / m
                     sink = -2 * SCALE[world] * d / s  # at this rate the air thickens just as fast as the craft slows down
@@ -314,7 +323,7 @@ def through(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tu
     raise CortexaError("The way down through the air did not end.")
 
 
-def steer(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tuple[Chute, ...], drops: tuple[Drop, ...], air: Layers, site: Pad, **k: Any) -> tuple[Fall, float, float]:
+def steer(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tuple[Chute, ...], drops: tuple[Drop, ...], air: Layers, site: Pad, tries: np.ndarray | None = None, **k: Any) -> tuple[Fall, float, float]:
     """The share of lift that brings the craft down at the site: the fall, the share, and what is still missing in metres (long: positive)."""
     goal = site.place / np.linalg.norm(site.place)
     start = state[:3] / np.linalg.norm(state[:3])
@@ -330,7 +339,7 @@ def steer(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tupl
         e = a.state[:3] / np.linalg.norm(a.state[:3])
         return a, math.atan2(float(e @ along), float(e @ goal)) * big
 
-    tries = np.linspace(-1.0, 1.0, 11) if not k.get("hold") else np.geomspace(9.0, 0.5, 15)
+    tries = tries if tries is not None else np.linspace(-1.0, 1.0, 11) if not k.get("hold") else np.geomspace(9.0, 0.5, 15)
     got = [miss(float(x), 1.0)[1] for x in tries]
     lo = next((i for i in range(len(tries) - 1) if got[i] <= 0 <= got[i + 1]), None)
     if lo is None:
@@ -353,6 +362,50 @@ def steer(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tupl
             a_, fa = x, d
     assert best
     return best
+
+
+LANE: Curve = ((1100.0, 6.0), (3000.0, 3.0), (6000.0, 1.0), (12000.0, 0.7))  # narrower than usual: between the two dives nothing can steer
+
+
+def skip(world: str, state: np.ndarray, mass: float, shell: Shell, chutes: tuple[Chute, ...], air: Layers, site: Pad, **k: Any) -> tuple[Fall, float, float]:
+    """A long entry: the craft dives, rises again on its lift and dives a second time, as Orion did on Artemis I. The share of lift between
+    the two dives brings it near the place; that after the second dive is then chosen so that it comes down there."""
+    goal = site.place / np.linalg.norm(site.place)
+    start = state[:3] / np.linalg.norm(state[:3])
+    axis = np.cross(start, goal)
+    axis /= np.linalg.norm(axis) * (1.0 if float(axis @ np.cross(start, state[3:6])) >= 0 else -1.0)
+    along, big = np.cross(axis, goal), float(np.linalg.norm(site.place))
+
+    def fly(share: float, again: float) -> tuple[Fall, float]:
+        a = through(world, state, mass, shell, chutes, (), air, site, first=1.0, lift=share, again=again, wide=LANE, step=0.5, **k)
+        if a.end == "skipped":
+            return a, 1e9
+        e = a.state[:3] / np.linalg.norm(a.state[:3])
+        return a, math.atan2(float(e @ along), float(e @ goal)) * big
+
+    def between(f: Callable[[float], float], xs: np.ndarray, rounds: int) -> tuple[float, float]:
+        """The value at which the way is neither too short nor too long, or the nearest to it: rolling over makes the range jump a little."""
+        ys = [f(float(x)) for x in xs]
+        best = min(zip((float(x) for x in xs), ys, strict=True), key=lambda q: abs(q[1]))
+        n = next((i for i in range(len(xs) - 1) if ys[i] <= 0 <= ys[i + 1]), None)
+        if n is None:
+            return best
+        a, b, fa, fb = float(xs[n]), float(xs[n + 1]), ys[n], ys[n + 1]
+        for r in range(rounds):
+            x = a - fa * (b - a) / (fb - fa) if r % 3 and fb < 1e8 else (a + b) / 2
+            y = f(x)
+            if abs(y) < abs(best[1]):
+                best = (x, y)
+            if abs(y) < 200:
+                break
+            a, b, fa, fb = (a, x, fa, y) if y > 0 else (x, b, y, fb)
+        return best
+
+    # the same steps throughout: where it rolls over depends on them a little, and with it the range
+    share, _ = between(lambda x: fly(x, 0.5)[1], np.linspace(-0.2, 0.4, 13), 9)
+    again, _ = between(lambda x: fly(share, x)[1], np.linspace(-0.2, 1.0, 7), 12)
+    a, off = fly(share, again)
+    return a, share, off
 
 
 # -- on the engine -----------------------------------------------------------------------------------------------------------------

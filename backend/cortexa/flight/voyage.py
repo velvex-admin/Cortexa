@@ -21,7 +21,7 @@ from cortexa.flight.coast import RADIUS, Leg
 from cortexa.flight.craft import BACK, Part, entry, rockets
 from cortexa.flight.gravity import field as field_of
 from cortexa.flight.halo import Halo
-from cortexa.flight.landing import APOLLO, TOP, Descent, Fall, First, Gate, Layers, brake, layers, settle, spot, steer, through, zero
+from cortexa.flight.landing import APOLLO, TOP, Descent, Fall, First, Gate, Layers, brake, layers, settle, skip, spot, steer, through, zero
 from cortexa.flight.meet import Meeting, lap, meet, normal
 from cortexa.flight.sky import FRAMES, Sky, gm
 from cortexa.flight.vehicle import G0, Stage, Vehicle
@@ -31,6 +31,7 @@ NAMES = {"earth": "the Earth", "moon": "the Moon", "mars": "Mars"}
 LOW = {"earth": 200e3, "moon": 100e3, "mars": 250e3}
 EQUATOR = {"earth": 6378136.6, "mars": 3396000.0}  # mean distance of the zero surface of the maps from the centre at the equator
 FLOWN = {"earth": 20.5, "mars": 10.1}  # degrees flown from the top of the air to the ground
+SAN_DIEGO = Pad("earth", 27.34852, -118.10181, 0.0)  # where Artemis I came down
 RECOVERY = -165.0  # degrees east: open sea in the middle of the Pacific, between 50° north and 50° south
 SPREAD = {"earth": (-5.5, 11.0), "mars": (-1.5, 1.5)}  # and how much shorter or longer steering can make it
 TURNING = 2400.0  # seconds after the last burn: on Apollo 11 the docking followed the departure burn after 40 minutes
@@ -640,6 +641,9 @@ class Pilot:
         top = RADIUS[world] + TOP[world]
         g = gm(world)
         flown = {"angle": math.radians(FLOWN[world]), "seconds": 420.0 if world == "mars" else 900.0}
+        spread = SPREAD[world]
+        if e.long:
+            flown, spread = {"angle": math.radians(e.long.flown), "seconds": e.long.seconds}, e.long.spread
         way = site_way(self.sky, site) if site else None
         first = 4.5e6 if world == "mars" else -1.05e6  # energy of a usual arrival, for the first guess of the lowest point
         slope = math.radians(-e.slope)
@@ -647,7 +651,7 @@ class Pilot:
         def angle(energy: float) -> float:
             return orbits.sweep(g, energy, orbits.lowest_for(g, energy, top, slope), top) + flown["angle"]
 
-        return space.Aim(orbits.lowest_for(g, first, top, slope), place=(lambda t: way(t + flown["seconds"] - 100.0)) if way else None, turn=0, angle=angle, spread=tuple(math.radians(x) for x in SPREAD[world]))  # type: ignore[arg-type]
+        return space.Aim(orbits.lowest_for(g, first, top, slope), place=(lambda t: way(t + flown["seconds"] - 100.0)) if way else None, turn=0, angle=angle, over=angle(first) > math.pi, spread=tuple(math.radians(x) for x in spread))  # type: ignore[arg-type]
 
     def _shell(self, world: str) -> Part:
         want = "cone" if world == "mars" else "capsule"
@@ -830,7 +834,7 @@ class Pilot:
             cislunar.rise(self, name)
         what = f"Setting out for {name}"
         part = self.who(20.0, what)
-        chosen = ports.choose(self.stack, other["parts"], station=station_(other["parts"]), world=self.world)
+        chosen = ports.choose(self.stack, other["parts"], station=station_(other["parts"]), world=self.world, below=any(p.works for p in other["parts"]))
         beside = np.array(chosen[2].begin)
         start, delays = self.fresh or (lambda _d: (self.t, self.state)), self.delays
         if other.get("halo"):
@@ -901,19 +905,21 @@ class Pilot:
         there = target(ts)
         ax, sp, _, _ = dock.frame(there, g)
         own = np.array([there[k] + dock.outward(ax[k], float(sp[k]), a.at[i], a.speed[i]) for k, i in enumerate(keep)])
-        lane = np.array(pieces[-1].to) - np.array(pieces[-2].to if len(pieces) > 1 and not how.arm else (-1.0, 0.0, 0.0))
-        if how.arm:
-            lane = np.array([1.0, 0.0, 0.0])
+        lane = np.array([1.0, 0.0, 0.0]) if how.arm else np.array(pieces[-1].to) - np.array(pieces[-2].to)
         lane = lane / np.linalg.norm(lane)
+        below = any(p.works for p in other["parts"])  # its engines push both from now on, so it is drawn below
+        nose = station_(other["parts"]) or any(p.shell == "capsule" or p.look in ("ascent", "lander") for p in (*self.stack, *other["parts"]))  # nose to nose, as ships with a crew dock; else tail to nose
+        if below and not nose:
+            lane = -lane
         self.pay(part, what, a.spent, a.kg, float(a.times[-1]), t0)
         self.out.ledger[-1]["isp_s"] = jets.isp  # the small thrusters use the propellant otherwise than the main engine
         self.out.stretches.append({"world": world, "frame": "stars", "kind": "approach", "name": what, "t": np.round(ts + t0 - self.out.lift_off, 4).tolist(), "path": np.round(own[:, :3], 3).tolist(), "v": np.round(own[:, 3:], 5).tolist(),
-                                   "speed": np.round(np.linalg.norm(a.speed[keep], axis=1), 3).tolist(), "far": np.round(far[keep], 2).tolist(), "nose": np.round(np.einsum("nij,i->nj", ax, lane), 5).tolist(), "to": name, "mass": round(self.mass, 1)})
+                                   "speed": np.round(np.linalg.norm(a.speed[keep], axis=1), 3).tolist(), "far": np.round(far[keep], 2).tolist(), "nose": np.round(np.einsum("nij,i->nj", ax, lane), 5).tolist(), "to": name, "touch": "nose" if nose or not below else "tail", "mass": round(self.mass, 1)})
         for piece, begun, _ in a.marks:
             self.note("approach", f"{piece}.", t0 + begun, name=name)
         self.t = t0 + float(a.times[-1])
         wait = m.target.times[m.target.times < t0]
-        self.out.others.append({"name": name, "world": world, "leg": Leg(world, np.append(wait, t0), np.vstack([m.target.states[:len(wait), :6], start]), m.target.solution), "fine": (t0 + ts, there)})
+        self.out.others.append({"name": name, "world": world, "leg": Leg(world, np.append(wait, t0), np.vstack([m.target.states[:len(wait), :6], start]), m.target.solution), "fine": (t0 + ts, there), "touch": "top" if below or nose else "bottom", "turned": bool(nose and not below)})
         found = {"closing": round(a.closing, 3), "aside": round(a.aside, 3), "sideways": round(a.sideways, 4)}
         self.out.marks.setdefault("docking", []).append({
             "name": name, "t": round(self.t - self.out.lift_off, 1), "mechanism": how.name, "url": how.url, "note": how.note, "known": known, "arm": how.arm, "way": way.said, "jets": jets.said, "jets_basis": jets.basis,
@@ -931,7 +937,8 @@ class Pilot:
         parts = other["parts"]
         self.stack = [*parts, *self.stack] if any(p.works for p in parts) else [*self.stack, *parts]
         touch = f"The arm takes the ship ten metres below {name}." if how.arm else f"First touch at {a.closing * 100:.0f} cm/s, {a.aside * 100:.0f} cm beside the middle of the port."
-        self.note("docked", f"Docked with {name}. {touch}", name=name, miss=round(a.aside, 3), tilt=round(m.tilt, 2))
+        self.note("docked", f"Docked with {name}. {touch}", name=name, miss=round(a.aside, 3), tilt=round(m.tilt, 2),
+                  **({} if station_(parts) or not nose else {"turned": [p.name for p in (self.stack[len(parts):] if below else parts)]}))
         self.rest(way.until_closed, f"Docked with {name}")
         self.note("closed", "The ship is bolted to the station." if how.arm else "All hooks are closed: both craft are one body." + (f" The hatch is usually opened {way.until_open / 3600:.1f} hours after the first touch." if way.until_open and station_(parts) else ""), name=name)
 
@@ -1225,8 +1232,10 @@ class Pilot:
         self.note("entry", f"The craft enters the air at {inertial:,.0f} m/s, {-slope:.2f}° below the horizon.", t1, speed=round(inertial, 1), slope=round(slope, 3))
         air, off = self._air(site, storm)
         steep = slope < -4
+        far = math.degrees(math.acos(max(-1.0, min(1.0, float(y[:3] @ site.place) / float(np.linalg.norm(y[:3]) * np.linalg.norm(site.place))))))
+        long = bool(e.long and steep and far > 36)
         k_: dict[str, Any] = {"stop": e.stop, "off": off} | ({"hold": True, "first": 1.0} if e.hold and steep else {})
-        fall, share, miss = steer(world, y, self.mass, e.shell, e.chutes, e.drops, air, site, **k_)
+        fall, share, miss = skip(world, y, self.mass, e.shell, e.chutes, air, site, stop=e.stop, off=off) if long else steer(world, y, self.mass, e.shell, e.chutes, e.drops, air, site, **k_)
         if fall.end == "skipped" or abs(miss) > 30e3:
             raise CortexaError("The craft bounces off the air and does not come down." if fall.end == "skipped" else f"The craft can be steered no closer than {abs(miss) / 1000:,.0f} km to that place.")
         rows = np.array(fall.rows)
@@ -1464,47 +1473,71 @@ class Pilot:
 
         about = push(days)
         what = f"Leaving {NAMES[world]} for the Earth"
-        part = self.who(0.0 if once else about, what)
         search = search if search is not None else (26 * 3600.0 if world == "moon" else 2 * far)
 
         ship: dict[str, float] = {}
+        shell = next((p for p in reversed(self.stack) if p.shell == "capsule"), None)
+        way_in = entry("earth", shell, self._entering(shell)).long if shell else None
+        lasts = way_in.seconds - 100.0 if way_in else 800.0
 
         def come_down(way: np.ndarray, t: float) -> float:
             """Where the capsule comes down if it arrives at `t`; and how much later the recovery ship's longitude lies there."""
-            u = self.sky.turn(FRAMES["earth"], t + 800.0) @ way
+            u = self.sky.turn(FRAMES["earth"], t + lasts) @ way
             ship["latitude"] = math.degrees(math.atan2(u[2], math.hypot(u[0], u[1]) * 0.99330562))
             off = (math.degrees(math.atan2(u[1], u[0])) - RECOVERY + 180) % 360 - 180  # degrees the world still has to turn
             return off / 360 * 0.99727 * DAY
 
-        aim = self._down("earth", site) if site or land else space.Aim(RADIUS["earth"] + 40e3, 40.0)
-        if land and not site:
-            aim = replace(aim, inclination=40.0, place=None, found=come_down)
-        L, first = None, None
-        # The Moon carries the orbit around the Earth, so that within two weeks its plane points home at least once. Waiting is cheaper than turning.
-        # A way that is half a day shorter or longer often fits at once.
-        near = [x for x in (days, days - 0.5, days + 0.5, days - 1.0) if 2.5 <= x <= 6.0 or x == days]
-        have = part.speed(self.mass - part.mass) * 0.98
-
-        def fair(long: float) -> float:
-            return min(max(1.2 * push(long), 800.0), have)  # out of a stretched orbit it is seldom done along the flight at the lowest point
-
-        tries = [*((x, search, fair(x)) for x in near), (days, 14.5 * DAY, fair(days)), (days, 28.5 * DAY, fair(days)), (days, search, math.inf)] if world == "moon" else [(days, search, math.inf)]
-        if once:
-            tries = []
-            L = cislunar.leave(self, days=days, aim=aim)
-            part = self.who(L.speed, what)
-            if part.engine.after(self.mass, L.speed) < self.mass - part.left:
-                raise Short(part.name, what, self.mass - part.engine.after(self.mass, L.speed), part.left, L.speed)
-        for long, wait, enough in tries:
-            try:
-                L = space.home(self.sky, world, self.state, self.t, self.mass, part.engine, days=long, aim=aim, search=wait, enough=enough)
+        def seek(aim: space.Aim, patient: bool) -> tuple[space.Leave, Part]:
+            """The cheapest way with this aim. `patient`: waiting for weeks and any push are allowed too."""
+            if once:
+                L = cislunar.leave(self, days=days, aim=aim)
+                part = self.who(L.speed, what)
                 if part.engine.after(self.mass, L.speed) < self.mass - part.left:
                     raise Short(part.name, what, self.mass - part.engine.after(self.mass, L.speed), part.left, L.speed)
-                break
-            except CortexaError as e:
-                L, first = None, first or e
-        if L is None:
+                return L, part
+            part = self.who(about, what)
+            have = part.speed(self.mass - part.mass) * 0.99
+
+            def fair(long: float) -> float:
+                return min(max(1.2 * push(long), 800.0), have)  # out of a stretched orbit it is seldom done along the flight at the lowest point
+
+            # The Moon carries the orbit around the Earth, so that within two weeks its plane points home at least once. Waiting is cheaper than turning.
+            # A way that is half a day shorter or longer often fits at once.
+            near = [x for x in (days, days - 0.5, days + 0.5, days - 1.0) if 2.5 <= x <= 6.0 or x == days]
+            tries = [*((x, search, fair(x)) for x in near), *([(days, 14.5 * DAY, fair(days)), (days, 28.5 * DAY, fair(days)), (days, search, math.inf)] if patient else [])] if world == "moon" else [(days, search, math.inf)]
+            first: CortexaError | None = None
+            for long, wait, enough in tries:
+                try:
+                    L = space.home(self.sky, world, self.state, self.t, self.mass, part.engine, days=long, aim=aim, search=wait, enough=enough)
+                    if part.engine.after(self.mass, L.speed) < self.mass - part.left:
+                        raise Short(part.name, what, self.mass - part.engine.after(self.mass, L.speed), part.left, L.speed)
+                    return L, part
+                except CortexaError as e:
+                    first = first or e
             raise first or CortexaError("No way home was found.")
+
+        L: space.Leave | None = None
+        if land and not site:
+            capsule = self._shell("earth")
+            if world == "moon" and entry("earth", capsule, self._entering(capsule)).long:  # the capsule of Artemis: first of all to where Artemis I came down
+                try:
+                    L, part = seek(self._down("earth", SAN_DIEGO), False)
+                    site = SAN_DIEGO
+                    self.out.notes.append("The capsule comes home as on Artemis I, with a skip on the upper air: to the sea off California, where that flight came down.")
+                except CortexaError:
+                    L = None
+        if L is None:
+            aim = self._down("earth", site) if site or land else space.Aim(RADIUS["earth"] + 40e3, 40.0)
+            if land and not site:
+                aim = replace(aim, inclination=40.0, place=None, found=come_down)
+                for steep in (40.0, 65.0, 90.0) if world == "moon" else ():  # over which latitudes it comes home is free: the steeper ways may cost less
+                    try:
+                        L, part = seek(replace(aim, inclination=steep), False)
+                        break
+                    except CortexaError:
+                        L = None
+            if L is None:
+                L, part = seek(aim, True)
         if L.coast > 1.5 * DAY and not once and world == "moon":
             self.note("waits", f"The way home lies beside the plane of this orbit. The craft waits {L.coast / DAY:.1f} days in orbit until the Moon has carried it round.")
         if land and not site:

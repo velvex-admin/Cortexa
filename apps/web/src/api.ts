@@ -112,6 +112,12 @@ export interface CraftPart {
 }
 export interface PlaceRef { site?: string; place?: string; pad?: string; world?: string; latitude?: number; longitude?: number; name?: string }
 export interface WaysTo { world: string; from_km: number; into_km: number; days: number[]; leave: number[]; brake: number[]; arrive: number[]; least: number; arrive_at: string }
+/** The last way of a ship to the port of another craft. */
+export interface Docking {
+  name: string; t: number; mechanism: string; url: string; note: string; known: boolean; arm: boolean; way: string; jets: string; jets_basis: string;
+  limits: { closing: [number, number]; aside: number; sideways: number; tilt: number; turning: number }; found: { closing: number; aside: number; sideways: number };
+  spent_ms: number; kg: number; pulses: number; minutes: number; closed_min: number; open_min: number; speed_t: number[]; far: number[]; speed: number[]; escape: [number, number, number, number][];
+}
 export interface PlanStep { do: string; parts?: string[]; [k: string]: unknown }
 export interface PlanSpec {
   name?: string; rocket?: { register?: string; completion?: string; version?: string; fault?: { stage: number; share: number }; without?: string[]; keep?: Record<string, number>; back?: Record<string, string>; ship?: { name?: string } & Record<string, unknown> }; pad?: PlaceRef; fairing?: boolean; payload_kg?: number; craft?: CraftPart[]; orbit?: Record<string, number>;

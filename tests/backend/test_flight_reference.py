@@ -17,17 +17,18 @@ DATA = os.environ.get("CORTEXA_TEST_DATA")
 REGISTER = Path(__file__).parents[2] / "register"
 
 
-@pytest.mark.parametrize("part", [f for _, f in reference.PARTS if f is not reference.artemis], ids=lambda f: f.__name__)
+@pytest.mark.parametrize("part", [f for _, f in reference.PARTS if f not in (reference.artemis, reference.halo_orbit)], ids=lambda f: f.__name__)
 def test_a_real_flight_is_reproduced(part):
     for c in part():
         assert c.agrees, f"{c.name}: {c.calculated:.3f} against {c.real:.3f} {c.unit}, allowed {c.allowed:.3f}"
 
 
 @pytest.mark.skipif(not DATA, reason="needs the positions of the worlds")
-def test_artemis_two_is_reproduced():
+@pytest.mark.parametrize("part", [reference.artemis, reference.halo_orbit], ids=lambda f: f.__name__)
+def test_what_needs_the_sky_is_reproduced(part):
     astro = Astronomy(Path(str(DATA)) / "datasets")
     try:
-        for c in reference.artemis(astro):
+        for c in part(astro):
             assert c.agrees, f"{c.name}: {c.calculated:.3f} against {c.real:.3f} {c.unit}, allowed {c.allowed:.3f}"
     finally:
         astro.close()

@@ -124,7 +124,7 @@ RIM = {"place": "de-gerlache-rim-2"}
 SHACKLETON = {"place": "change-7-target"}
 RIM_SAID = ("The landing place has not been chosen in reality. One of NASA's nine candidate regions is taken: the rim of de Gerlache.",)
 MARE_SAID = ("The landing place has not been chosen in reality. Rimae Bode is taken, which Chinese scientists proposed in March 2026.",)
-SKIP_SAID = ("Orion reaches the sea off San Diego by skipping on the upper air once. That is not calculated: the recovery ship goes to where the direct return comes down.",)
+SKIP_SAID = ("Orion comes home as Artemis I did, with a skip on the upper air. NASA has not said how later flights will enter; Artemis II flew a shorter way without the skip.",)
 SOUTH = Need("landed", world="moon", below=-80.0)
 
 
@@ -261,11 +261,11 @@ TASKS: dict[str, Task] = {
             (*STAGE_SAID, "NASA said on 23 October 2026 that Blue Moon and Orion meet in a stretched orbit over the poles of the Moon, no longer in the nearly rectilinear one. Its size is not published in figures; a chart of NASA, as Ars Technica reports it, shows the docking about 8,500 km above the ground. Here the orbit reaches from 100 to 8,500 km.")),
         Leg("crew", "Artemis V: landing with Blue Moon and return to Orion", (Need("carries", id="orion"), Need("docked", part="Blue Moon Mark 2"), SOUTH, Need("stayed", world="moon", hours=24), Need("rose", world="moon"), Need("docked", part="Orion in lunar orbit"), Need("home"), Need("crew", n=4)),
             launch("Artemis V", "sls-block-1", "ksc/lc-39b", [ORION],
-                   [{"do": "leave", "world": "moon", "days": 4, "height_km": 100, "high_km": 8500, "to": "Blue Moon Mark 2"}, {"do": "stop", "height_km": 100, "high_km": 8500}, {"do": "meet", "name": "Blue Moon Mark 2", "patience_h": 72},
-                    {"do": "split", "parts": ["Transfer stage 3", "Blue Moon Mark 2"], "keep": "Orion in lunar orbit"}, {"do": "raise", "height_km": 100}, {"do": "land", "site": RIM}, {"do": "rest", "hours": 30},
+                   [{"do": "leave", "world": "moon", "days": 4.6, "height_km": 100, "high_km": 8500, "to": "Blue Moon Mark 2"}, {"do": "stop", "height_km": 100, "high_km": 8500}, {"do": "meet", "name": "Blue Moon Mark 2", "patience_h": 72},
+                    {"do": "split", "parts": ["Transfer stage 3", "Blue Moon Mark 2"], "keep": "Orion in lunar orbit"}, {"do": "raise", "height_km": 100}, {"do": "land", "site": RIM}, {"do": "rest", "hours": 34},
                     {"do": "up", "to": "Orion in lunar orbit"}, {"do": "cast", "parts": ["Blue Moon Mark 2"]}, {"do": "home", "days": 3, "land": True}],
                    orbit={"height_km": 160, "high_km": 1806}, waiting=["Blue Moon Mark 2"]),
-            ("The changed SLS with an upper stage from the Centaur V has no published figures. The present SLS stands in for it.", *RIM_SAID, "How long the crew stays on the ground is assumed: 30 hours. After two days Orion would lack some metres per second for the way home.",
+            ("The changed SLS with an upper stage from the Centaur V has no published figures. The present SLS stands in for it.", *RIM_SAID, "How long the crew stays on the ground is assumed: 34 hours. Orion keeps hardly any propellant beyond the way home from this orbit.",
              *SKIP_SAID), 4))),
     # the Moon Base and the commercial landers
     "moon-base/griffin-1": Task((lander("falcon-heavy", "ksc/lc-39a", GRIFFIN, {"place": "mons-mouton-plateau"}, "Griffin lands with the rover FLIP", SOUTH, GRIFFIN_SAID, "griffin", "Second stage"),)),

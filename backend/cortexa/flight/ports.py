@@ -6,7 +6,7 @@ thruster is not published for a craft, a stand-in is used and said to be one.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from cortexa.flight.dock import Approach, Jets, Piece
@@ -104,8 +104,8 @@ def entry_of(model: str) -> str:
     return model.split(".")[0] if model else ""
 
 
-def choose(own: list[Any], other: list[Any], *, station: bool, world: str) -> tuple[Mechanism, bool, Way, str, Jets | None]:
-    """The mechanism, whether it is published for the ship, the way in, the ship's place in the register, and its thrusters."""
+def choose(own: list[Any], other: list[Any], *, station: bool, world: str, below: bool = False) -> tuple[Mechanism, bool, Way, str, Jets | None]:
+    """`below`: the other craft pushes both later, so this one comes from ahead instead of from behind. What comes back: the mechanism, whether it is published for the ship, the way in, the ship's place in the register, and its thrusters."""
     mine = next((e for p in reversed(own) if (e := entry_of(p.model)) in BY), "")
     theirs = next((e for p in reversed(other) if (e := entry_of(p.model)) in BY), "")
     m = BY.get(mine) or BY.get(theirs) or IDSS
@@ -113,7 +113,14 @@ def choose(own: list[Any], other: list[Any], *, station: bool, world: str) -> tu
         m = IDSS
     kind = OF.get(mine, "") if station else ""
     kind = kind or ("dragon" if station else "moon" if world == "moon" else "free")
-    return m, mine in NAMED, WAYS[kind], mine, JETS.get(mine)
+    way = WAYS[kind]
+    if below and way.begin[1] < 0:
+        way = replace(way, begin=_mirrored(way.begin), pieces=tuple(replace(p, to=_mirrored(p.to)) for p in way.pieces))
+    return m, mine in NAMED, way, mine, JETS.get(mine)
+
+
+def _mirrored(at: tuple[float, float, float]) -> tuple[float, float, float]:
+    return at[0], -at[1], at[2]
 
 
 def judge(m: Mechanism, a: Approach) -> str:

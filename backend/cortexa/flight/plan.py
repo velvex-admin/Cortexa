@@ -485,7 +485,7 @@ def _other(x: dict[str, Any], lift_off: float) -> dict[str, Any]:
     s = np.array([leg.solution(float(u))[:6] for u in t])
     if x.get("fine"):  # beside the approaching ship: at the same moments as its own path, so that both are drawn exactly beside each other
         t, s = np.concatenate([t[:-1], x["fine"][0]]), np.vstack([s[:-1], x["fine"][1]])
-    return {"name": x["name"], "world": x["world"], "t": np.round(t - lift_off, 4).tolist(), "path": np.round(s[:, :3], 3).tolist(), "v": np.round(s[:, 3:], 5).tolist()}
+    return {"name": x["name"], "world": x["world"], "t": np.round(t - lift_off, 4).tolist(), "path": np.round(s[:, :3], 3).tolist(), "v": np.round(s[:, 3:], 5).tolist()} | {k: x[k] for k in ("touch", "turned") if k in x}
 
 
 def _ring(p: Pilot) -> dict[str, Any] | None:
