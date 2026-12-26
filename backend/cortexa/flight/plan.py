@@ -14,7 +14,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.flight import decay, orbits, recover, wind
+from cortexa.flight import cislunar, decay, orbits, recover, wind
 from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad
 from cortexa.flight.craft import Part
 from cortexa.flight.gravity import field
@@ -146,7 +146,7 @@ def _craft(c: dict[str, Any]) -> dict[str, Any]:
     if c.get("ground"):
         g = c["ground"]
         return out | {"ground": Pad(c["world"], g["latitude"], g["longitude"], g["height"])}
-    return out | {"fixed": c["fixed"]}
+    return out | {"fixed": c["fixed"]} | ({"halo": True} if c.get("halo") else {})
 
 
 def _apart(c: dict[str, Any], taken: set[str], owner: str) -> dict[str, Any]:
@@ -175,6 +175,8 @@ def length(plan: dict[str, Any]) -> float:
         do = s.get("do")
         if do == "leave":
             days += float(s.get("days") or DAYS.get(str(s.get("world")), 3.0)) + 12
+        elif do == "halo":
+            days += 60.0
         elif do == "rest":
             days += float(s.get("hours") or 0) / 24
         elif do == "home":
@@ -321,6 +323,14 @@ def step(p: Pilot, s: dict[str, Any]) -> None:
             p.land()
     elif do == "stop":
         p.stop(height=height * 1000 if height else None, high=far)
+    elif do == "halo":
+        if p.world == "earth":
+            p.world_needs("earth")
+            cislunar.arrive(p, days=_number(s, "days", 3.0, 6.0, "The length of the way (days)", 4.0) or 4.0, to=str(s.get("to") or ""))
+        else:
+            cislunar.rise(p)
+    elif do == "lower":
+        cislunar.lower(p, height=(height or 100.0) * 1000, site=site)
     elif do == "rest":
         p.rest((_number(s, "hours", 0, 1000 * 24, "The stay (hours)", 0.0) or 0.0) * 3600)
     elif do == "under":
@@ -462,7 +472,7 @@ def _keep(x: dict[str, Any]) -> dict[str, Any]:
     if x.get("ground"):
         g = x["ground"]
         return out | {"ground": {"latitude": g.latitude, "longitude": g.longitude, "height": g.height}}
-    return out | {"fixed": x["fixed"], "orbit": x["orbit"]}
+    return out | {"fixed": x["fixed"], "orbit": x["orbit"]} | ({"halo": True} if x.get("halo") else {})
 
 
 def _other(x: dict[str, Any], lift_off: float) -> dict[str, Any]:

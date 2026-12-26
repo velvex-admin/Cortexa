@@ -23,6 +23,7 @@ from cortexa.flight.sky import Sky, gm
 SYNODIC = 29.530589 * 86400.0
 ROUNDS = 4.5  # rounds from one new moon to the next: nine in two
 DAY = 86400.0
+OUTER = 25e6  # the orbit is entered and left farther than this from the middle of the Moon
 PIECES = 5  # places on every round between which it is bent
 
 
@@ -85,7 +86,7 @@ def even(rounds: float = ROUNDS) -> tuple[float, Any]:
     return t, q.sol
 
 
-def _into_sky(sky: Sky, t: float, s: np.ndarray) -> np.ndarray:
+def into_sky(sky: Sky, t: float, s: np.ndarray) -> np.ndarray:
     """From the turning axes with their stretching length to the Moon in the real sky."""
     m = _share()
     e = sky.state("moon", "earth", t)
@@ -112,13 +113,16 @@ class Halo:
 
 
 def ride(sky: Sky, t0: float, rounds: int, *, low_at: float | None = None, turns: float = ROUNDS) -> Halo:
-    """The orbit from `t0` over so many rounds. `low_at`: a moment at which it is to pass its low point; else it begins at the high one."""
+    """The orbit from `t0` over so many rounds. `low_at`: a moment at which it is to pass its low point; else it begins at the high one. The path begins up to 1.3 days before `t0`."""
     time, course = even(turns)
     period = SYNODIC / turns
     first = (((t0 - low_at) / period + 0.5) % 1.0) if low_at is not None else 0.0  # share of the round at which it stands at t0
+    # the places between which it is bent keep away from the low point: it begins at the last of them before t0
+    early = first - math.floor(first * PIECES + 1e-9) / PIECES
+    first, t0 = first - early, t0 - early * period
     n = rounds * PIECES + 1
     times = t0 + np.arange(n) * period / PIECES
-    nodes = np.array([_into_sky(sky, float(t), course(((first + k / PIECES) % 1.0) * time)) for k, t in enumerate(times)])
+    nodes = np.array([into_sky(sky, float(t), course(((first + k / PIECES) % 1.0) * time)) for k, t in enumerate(times)])
     size = np.array([1e6] * 3 + [10.0] * 3)
 
     def go(s: np.ndarray, a: float, b: float) -> np.ndarray:
@@ -181,6 +185,7 @@ class Link:
     low_at: float  # when the orbit passes its own low point
     when: float  # when the orbit is entered or left
     speed: float  # at the low point on the side of the orbit, m/s
+    cost: float  # both burns, and what is still to be made good on the way, m/s
 
 
 def pass_at(far: np.ndarray, closest: float, roll: float, axis: np.ndarray, out: bool) -> tuple[np.ndarray, np.ndarray]:
@@ -198,9 +203,10 @@ def pass_at(far: np.ndarray, closest: float, roll: float, axis: np.ndarray, out:
     return closest * low, -ahead if out else ahead
 
 
-def link(sky: Sky, t: float, far: np.ndarray, closest: float, axis: np.ndarray, *, out: bool = False, low_at: float | None = None, longest: float = 3.0) -> list[Link]:
+def link(sky: Sky, t: float, far: np.ndarray, closest: float, axis: np.ndarray, *, out: bool = False, low_at: float | None = None, longest: float = 3.0, roll: float | None = None, table: list[float] | None = None) -> list[Link]:
     """The cheapest ways between a pass at the moment `t` and the halo orbit. `out`: from the orbit to the pass and away. `low_at`: the orbit is
-    taken already and passes its low point then; without it the orbit may lie as it likes. The best comes first."""
+    taken already and passes its low point then; without it the orbit may lie as it likes. `roll`: the pass is flown already. The best comes first.
+    `table`: is filled with what it costs at least if at the pass the orbit stands at 0/90, 1/90 ... of its round (0.5: at its low point)."""
     g, sign = gm("moon"), -1.0 if out else 1.0
     escape = math.sqrt(2 * g / closest)
     came = math.sqrt(float(far @ far) + escape**2)
@@ -209,7 +215,10 @@ def link(sky: Sky, t: float, far: np.ndarray, closest: float, axis: np.ndarray, 
     phases = np.linspace(0, 1, 90, endpoint=False)
     shape = np.array([course(p * time) for p in phases])
     hours = np.arange(12.0, longest * 24 + 1, 3.0) * 3600 * sign
-    ring = np.stack([np.array([_into_sky(sky, t + float(h), s) for s in shape]) for h in hours])  # (hours, phases, 6)
+    ring = np.stack([np.array([into_sky(sky, t + float(h), s) for s in shape]) for h in hours])  # (hours, phases, 6)
+    slow = np.linalg.norm(ring[:, :, :3], axis=2) > OUTER  # near its low point the orbit is fast, and the smallest error of the hour costs much
+    of = np.round((phases[None, :] - hours[:, None] / period) * 90).astype(int) % 90  # where the orbit stands at the pass
+    least = np.full(90, np.inf)
     if low_at is not None:  # only the place where the orbit stands at that hour
         keep = ((t + hours - low_at) / period + 0.5) % 1.0
 
@@ -229,16 +238,22 @@ def link(sky: Sky, t: float, far: np.ndarray, closest: float, axis: np.ndarray, 
         if low_at is not None:
             gap = np.abs((phases[None, :] - keep[:, None] + 0.5) % 1.0 - 0.5) * period  # s beside the time table
             off = off + np.where(gap > period / 90, np.inf, 0.0)
-        cost = kick + off / 86400 * 1.5 + abs(came - speed)  # what is missed has to be made good within about a day
+        cost = np.where(slow, kick + 2.0 * off / np.abs(hours)[:, None] + abs(came - speed), np.inf)  # what is missed has to be made good on the way
+        np.minimum.at(least, of, cost)
         i, j = np.unravel_index(int(np.argmin(cost)), cost.shape)
+        if not np.isfinite(cost[i, j]):
+            return None
         at = float(hours[i])
-        return float(cost[i, j]), Link(abs(came - speed), float(kick[i, j]), roll, t + at - (float(phases[j]) - 0.5) * period, t + at, speed)
+        return float(cost[i, j]), Link(abs(came - speed), float(kick[i, j]), roll, t + at - (float(phases[j]) - 0.5) * period, t + at, speed, float(cost[i, j]))
 
     found: list[tuple[float, Link]] = []
-    for speed in np.linspace(escape - 100, escape - 4, 12):
-        for roll in np.linspace(-math.pi, math.pi, 48, endpoint=False):
-            if (x := judge(float(roll), float(speed))) is not None:
+    for speed in np.linspace(escape - 100, escape - 4, 12 if roll is None else 49):
+        for r in np.linspace(-math.pi, math.pi, 48, endpoint=False) if roll is None else [roll]:
+            if (x := judge(float(r), float(speed))) is not None:
                 found.append(x)
+    if table is not None:
+        table[:] = least.tolist()
+        return []
     found.sort(key=lambda x: x[0])
     best: list[tuple[float, Link]] = []
     for c, x in found:
@@ -246,9 +261,9 @@ def link(sky: Sky, t: float, far: np.ndarray, closest: float, axis: np.ndarray, 
             break
         if any(abs((x.roll - y.roll + math.pi) % (2 * math.pi) - math.pi) < 0.3 for _, y in best):
             continue
-        a, b = 0.07, 5.0
+        a, b = 0.07 if roll is None else 0.0, 5.0
         for _ in range(5):
-            tries = [q for p in (-1, 0, 1) for r in (-1, 0, 1) if (q := judge(x.roll + a * p, x.speed + b * r)) is not None]
+            tries = [q for p in ((-1, 0, 1) if a else (0,)) for r in (-1, 0, 1) if (q := judge(x.roll + a * p, x.speed + b * r)) is not None]
             c, x = min([(c, x), *tries], key=lambda q: q[0])
             a, b = a / 1.8, b / 1.8
         best.append((c, x))

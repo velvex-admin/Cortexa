@@ -82,6 +82,7 @@ class Burn:
     before: float
     after: float
     engine: Power
+    fixed: np.ndarray | None = None  # the change of speed as a vector, where one direction was held
 
     def felt(self, t: float) -> float:
         """Acceleration on board at the moment `t`, m/s²."""
@@ -111,7 +112,7 @@ def burn(sky: Sky, middle: str, state: np.ndarray, t: float, mass: float, engine
 
     step = seconds / 8 if isinstance(engine, Team) else np.inf  # the change from one stage to the next must not be stepped over
     s = solve_ivp(f, (t, t + seconds), state, method="DOP853", rtol=1e-10, atol=[1e-4] * 3 + [1e-7] * 3, dense_output=True, max_step=step)
-    return Burn(Leg(middle, s.t, s.y.T, s.sol, "burn"), abs(speed), seconds, mass, engine.after(mass, speed), engine)
+    return Burn(Leg(middle, s.t, s.y.T, s.sol, "burn"), abs(speed), seconds, mass, engine.after(mass, speed), engine, None if fixed is None else abs(speed) * fixed)
 
 
 def pole(sky: Sky, world: str, t: float) -> np.ndarray:
@@ -288,6 +289,25 @@ def _solve(run: Callable[[np.ndarray], np.ndarray], x: np.ndarray, steps: np.nda
     raise CortexaError("The way there was not found: the search did not settle.")
 
 
+def _beside(target: str, way: list[Leg], then: float, aim: Aim, axis: np.ndarray) -> np.ndarray:
+    """By how much a way misses its aim: two distances at right angles to the way in, and how much too late it comes, as a distance."""
+    g = gm(target)
+    last = way[-1]
+    if last.middle != target:
+        raise CortexaError("The craft misses the world it was sent to.")
+    # At the moment of closest approach, or at the ground if it gets there first.
+    t = last.marks["lowest"][0] if last.marks["lowest"] else float(last.times[-1])
+    assert last.solution
+    s = last.solution(t)
+    p = orbits.passing(g, s[:3], s[3:], axis)
+    goal = aim.point(g, p.far, axis, t, p.energy)
+    w = p.far / np.linalg.norm(p.far)
+    side = np.cross(w, axis)
+    side /= np.linalg.norm(side)
+    d = p.aim - goal
+    return np.array([d @ side, d @ np.cross(w, side), (t - then) * np.linalg.norm(p.far)])
+
+
 def leave(sky: Sky, world: str, target: str, start: Start, mass: float, engine: Power, guess: tuple[float, float, float, float], arrive: float, *,
           aim: Aim, ground: bool, craft: Craft | None = None, draft_only: bool = False,
           straight: bool = False, beside: bool = False) -> Leave | np.ndarray | float:
@@ -332,20 +352,7 @@ def leave(sky: Sky, world: str, target: str, start: Start, mass: float, engine: 
     def fine(x: np.ndarray) -> np.ndarray:
         then = arrive + shift(x)
         _, _, way, _ = flight(x, then + 0.5 * DAY, True, 3e-11)
-        last = way[-1]
-        if last.middle != target:
-            raise CortexaError("The craft misses the world it was sent to.")
-        # At the moment of closest approach, or at the ground if it gets there first.
-        t = last.marks["lowest"][0] if last.marks["lowest"] else float(last.times[-1])
-        assert last.solution
-        s = last.solution(t)
-        p = orbits.passing(g, s[:3], s[3:], axis)
-        goal = aim.point(g, p.far, axis, t, p.energy)
-        w = p.far / np.linalg.norm(p.far)
-        side = np.cross(w, axis)
-        side /= np.linalg.norm(side)
-        d = p.aim - goal
-        return np.array([d @ side, d @ np.cross(w, side), (t - then) * np.linalg.norm(p.far)])
+        return _beside(target, way, then, aim, axis)
 
     if beside:
         _, b, way, _ = flight(np.array([delay0 if ground else yaw0, coast0, speed0]), arrive, False, 1e-9, 4)
@@ -696,6 +703,20 @@ def homeward(days: float, far: float = 384.4e6, low: float = 6.46e6) -> float:
     return math.hypot(math.sqrt(max(2 * (fast + g / far) - across**2, 0.0)), moon - across)
 
 
+def homebound(sky: Sky, t: float, days: float, aim: Aim, north: bool) -> np.ndarray:
+    """The speed against the Moon, far from it, with which the way home begins at the moment `t`."""
+    m = sky.state("moon", "earth", t)
+    far = float(np.linalg.norm(m[:3]))
+    got = orbits.reach(gm("earth"), aim.closest, far, days * DAY)
+    if got is None:
+        raise CortexaError("The way home from the Moon takes less time than that.")
+    low, _ = got
+    side = aim.closest * low / far
+    down = math.sqrt(max(low**2 - 2 * gm("earth") * (1 / aim.closest - 1 / far) - side**2, 0.0))
+    n = _slant(m[:3] / far, pole(sky, "earth", t), aim.inclination, north)
+    return -down * m[:3] / far + side * np.cross(n, m[:3] / far) - m[3:]
+
+
 def home(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine: Power, *, days: float, aim: Aim,
          rest: float = 600.0, search: float = 0.0, enough: float = math.inf, craft: Craft | None = None) -> Leave:
     """From an orbit around the Moon or Mars back to Earth, `days` long. `search`: the craft may wait up to this many seconds for the
@@ -719,16 +740,7 @@ def home(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine:
         for north in (True, False):
             arrive = start + days * DAY
             if world == "moon":
-                m = sky.state("moon", "earth", start)
-                far = float(np.linalg.norm(m[:3]))
-                got = orbits.reach(gm("earth"), aim.closest, far, days * DAY)
-                if got is None:
-                    raise CortexaError("The way home from the Moon takes less time than that.")
-                low, _ = got
-                side = aim.closest * low / far
-                down = math.sqrt(max(low**2 - 2 * gm("earth") * (1 / aim.closest - 1 / far) - side**2, 0.0))
-                n = _slant(m[:3] / far, axis, aim.inclination, north)
-                v_far = -down * m[:3] / far + side * np.cross(n, m[:3] / far) - m[3:]
+                v_far = homebound(sky, float(start), days, aim, north)
             else:
                 a, b = sky.state(world, "sun", start), sky.state("earth", "sun", arrive)
                 v1, _ = orbits.lambert(gm("sun"), a[:3], b[:3], np.array([days * DAY]))
@@ -772,6 +784,55 @@ def home(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine:
             if abs(shift) < 300:
                 break
     return got
+
+
+def past(sky: Sky, world: str, path_: Leg, when: float, mass: float, engine: Power, kick: np.ndarray, arrive: float, aim: Aim) -> Leave:
+    """Home from a path that comes past the Moon only once: a burn around the moment `when`, whose three parts are chosen so that the craft
+    comes down at the Earth where and when it should."""
+    axis = pole(sky, "earth", arrive)
+    assert path_.solution
+
+    def fire(k: np.ndarray) -> tuple[Burn, list[Leg]]:
+        speed = float(np.linalg.norm(k))
+        at = when - engine.seconds(mass, speed) / 2
+        b = burn(sky, world, np.asarray(path_.solution(at))[:6], at, mass, engine, speed, fixed=k / speed)  # type: ignore[misc]
+        return b, fly(sky, world, b.leg.states[-1], float(b.leg.times[-1]), then + 1.2 * DAY, fine=3e-11, detail=8, until_low="earth", floor=-6.0e6)
+
+    def run(k: np.ndarray) -> np.ndarray:
+        return _beside("earth", fire(k)[1], then, now, axis)
+
+    now, then = replace(aim, place=None, angle=None, found=None), arrive
+    small = np.array([200.0, 200.0, 5e5])
+    kick, rounds = _solve(run, kick, np.full(3, 0.005), small * 100, np.full(3, 60.0))
+    for _ in range(3):
+        b, way = fire(kick)
+        last = way[-1]
+        assert last.solution
+        t = last.marks["lowest"][0] if last.marks["lowest"] else float(last.times[-1])
+        s = last.solution(t)
+        found = orbits.passing(gm("earth"), s[:3], s[3:], axis)
+        if aim.angle is None:
+            break
+        new = aim.moment(found.far, found.energy, t, axis)
+        if new - t > 0.5 * DAY:
+            new -= 0.99727 * DAY
+        if abs(new - then) < 200 and now is aim:
+            break
+        # the arrival is moved step by step, so that the search never loses the way
+        for share in np.linspace(0, 1, 2 + int(abs(new - then) / 7200))[1:]:
+            goal = then + (new - then) * share if share < 1 else new
+            then = goal
+            now = aim if share == 1 else now
+            kick, _ = _solve(run, kick, np.full(3, 0.005), small if share == 1 else small * 100, np.full(3, 60.0))
+    b, way = fire(kick)
+    last = way[-1]
+    assert last.solution
+    t = last.marks["lowest"][0] if last.marks["lowest"] else float(last.times[-1])
+    s = last.solution(t)
+    t0 = float(b.leg.times[0])
+    cut = path_.times < t0
+    park = Leg(world, np.append(path_.times[cut], t0), np.vstack([path_.states[cut], b.leg.states[0][:6]]), path_.solution)
+    return Leave(0.0, t0 - float(path_.times[0]), b.speed, 0.0, park, b, way, orbits.passing(gm("earth"), s[:3], s[3:], axis), t, rounds)
 
 
 def entry_point(way: list[Leg], height: float) -> tuple[float, np.ndarray]:
