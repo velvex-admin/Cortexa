@@ -281,6 +281,12 @@
    "publisher": "Wikipedia",
    "url": "https://en.wikipedia.org/wiki/Tracking_and_Data_Relay_Satellite_System",
    "read": "2026-12-24"
+  },
+  "cas-dro-2025": {
+   "title": "China Builds Three-satellite Constellation in Earth-moon Space (16 April 2025)",
+   "publisher": "Chinese Academy of Sciences",
+   "url": "https://english.cas.cn/newsroom/cas_media/202504/t20250416_1041318.shtml",
+   "read": "2026-12-26"
   }
  },
  "entries": [
@@ -707,13 +713,15 @@
    "kind": "spacecraft",
    "tier": "A",
    "name": "DRO-A",
+   "owner": "cas",
    "country": "CN",
    "status": "operating",
-   "summary": "A Chinese craft on a very distant, very steady orbit around the Moon. It works as a beacon: with its sisters it lets other craft find their position between Earth and Moon.",
+   "summary": "A Chinese craft on a very distant, very steady orbit around the Moon. It works as a beacon: with its sisters it lets other craft find their position between Earth and Moon. Developed by the Chinese Academy of Sciences.",
    "now": "Working. In 2026 it passed data to Earth by laser and back.",
    "confirmed": "2026-12",
    "sources": [
-    "moon-monday-291"
+    "moon-monday-291",
+    "cas-dro-2025"
    ],
    "figures": {
     "relay_mbit_s": {
@@ -735,13 +743,15 @@
    "kind": "spacecraft",
    "tier": "A",
    "name": "DRO-B",
+   "owner": "cas",
    "country": "CN",
    "status": "operating",
-   "summary": "The twin of DRO-A. Both reached their orbits although the last stage of their rocket failed.",
+   "summary": "The twin of DRO-A. Both reached their orbits although the last stage of their rocket failed. Developed by the Chinese Academy of Sciences.",
    "now": "Working with damaged solar panels, since April 2025 on an orbit around Earth in step with the Moon.",
    "confirmed": "2026-12",
    "sources": [
-    "moon-monday-291"
+    "moon-monday-291",
+    "cas-dro-2025"
    ],
    "orbit": {
     "text": "An orbit around Earth in step with the Moon, three rounds to two"
