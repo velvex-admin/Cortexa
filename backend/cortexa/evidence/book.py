@@ -19,7 +19,7 @@ GAPS = (
     ("relay", "A relay at the Moon."),
     ("operation", "A base through a year. Only machines have run for years on Mars."),
     ("flight", "The landing of a large crewed craft on Mars. The heaviest that has landed weighed about one tonne."),
-    ("flight", "The forces of wind and air on a rocket that stands or climbs at an angle, and the shaking of a launch."),
+    ("flight", "The wind on a rocket that stands on its pad, gusts, how a rocket bends in the wind, and the shaking of a launch. What the wind aloft does to its angle and its way is compared with two flights of the Saturn V."),
     ("search", "A design that a search has found and that somebody has then built. None is known to Cortexa."),
     ("gaps", "A completed rocket, lander, ship or suit whose true parts were published afterwards. None is known to Cortexa. For the empty masses of rockets the published facts notice hardly any false figure."),
     ("places", "Soil below the first half metre on Mars and beyond the landing places of Apollo on the Moon."),

@@ -27,6 +27,7 @@ from cortexa.flight.ascent import SHAPE, SPIN, Climb, Goal, Pad, gentle
 from cortexa.flight.gravity import field as gravity
 from cortexa.flight.landing import Curve, Layers, layers, look
 from cortexa.flight.vehicle import G0, RESIDUE, Stage, Vehicle
+from cortexa.flight.wind import Wind
 
 DRAG: Curve = ((0.0, 0.9), (0.7, 0.95), (1.0, 1.35), (1.5, 1.5), (2.5, 1.4), (5.0, 1.3), (10.0, 1.25))  # a cylinder that falls tail first, with its fins; referred to its round. Estimate
 FLIP = 10.0  # seconds from separation to the push back: the flight plan of CRS-30
@@ -77,10 +78,12 @@ class Return:
 class Fall:
     """One stage above one world."""
 
-    def __init__(self, world: str, stage: Stage, diameter: float, way: Way, ground: float, air: Layers | None) -> None:
+    def __init__(self, world: str, stage: Stage, diameter: float, way: Way, ground: float, air: Layers | None, wind: Wind | None = None) -> None:
         self.gm, self.j2, self.re = gravity(world).gm, gravity(world).j2, gravity(world).radius
         self.spin, (self.a, self.b) = SPIN[world], SHAPE[world]
         self.stage, self.way, self.ground, self.air = stage, way, ground, air
+        self.wind = wind if air else None
+        self.blows = (wind.east.tolist(), wind.north.tolist()) if wind and air else None
         self.land = way.land, way.share  # engines and throttle of the last burn, raised when they do not suffice
         self.area = math.pi * diameter**2 / 4
         self.one, self.loss, self.flow = stage.thrust / stage.engines, stage.area / stage.engines, stage.flow / stage.engines
@@ -105,18 +108,26 @@ class Fall:
         az = g * z * (1 - k * (5 * s2 - 3))
         v = math.sqrt(vx * vx + vy * vy + vz * vz) or 1e-9
         rho = p = q = 0.0
+        sx, sy, sz, s = vx, vy, vz, v  # through the air
+        if self.blows:
+            a = min(max((h + 1000.0) / 100.0, 0.0), len(self.blows[0]) - 1.001)
+            i = int(a)
+            e, n_ = (t[i] + (a - i) * (t[i + 1] - t[i]) for t in self.blows)
+            flat = math.sqrt(x * x + yy * yy)
+            sx, sy, sz = vx + (e * yy + n_ * z * x / d) / flat, vy - (e * x - n_ * z * yy / d) / flat, vz - n_ * flat / d
+            s = math.sqrt(sx * sx + sy * sy + sz * sz) or 1e-9
         if self.air:
             rho, sound, _, _ = self.air.at(h)
-            q = 0.5 * rho * v * v
+            q = 0.5 * rho * s * s
             p = rho * sound * sound / self.air.gamma
         if n:
             f = (self.one - p * self.loss) * share * n / m
             ux, uy, uz = aim or (-vx / v, -vy / v, -vz / v)
             # a jet against the stream keeps the air away: the stronger it is against the pressure of the stream, the less drag is left
-            b = max(0.0, 1.0 - f * m / (q * self.area)) * q * self.area * look(DRAG, v / sound) / m / v if q > 1.0 else 0.0
-            return (vx, vy, vz, ax + f * ux - b * vx, ay + f * uy - b * vy, az + f * uz - b * vz, -self.flow * n * share), q, (f + b * v) / G0
-        b = q * self.area * look(DRAG, v / sound) / m / v if rho else 0.0
-        return (vx, vy, vz, ax - b * vx, ay - b * vy, az - b * vz, 0.0), q, b * v / G0
+            b = max(0.0, 1.0 - f * m / (q * self.area)) * q * self.area * look(DRAG, s / sound) / m / s if q > 1.0 else 0.0
+            return (vx, vy, vz, ax + f * ux - b * sx, ay + f * uy - b * sy, az + f * uz - b * sz, -self.flow * n * share), q, (f + b * s) / G0
+        b = q * self.area * look(DRAG, s / sound) / m / s if rho else 0.0
+        return (vx, vy, vz, ax - b * sx, ay - b * sy, az - b * sz, 0.0), q, b * s / G0
 
     def step(self, y: tuple[float, ...], dt: float, n: int, share: float, aim: tuple[float, float, float] | None) -> tuple[tuple[float, ...], float, float]:
         a, q, load = self.rate(y, n, share, aim)
@@ -283,10 +294,11 @@ def fly(f: Fall, r: np.ndarray, v: np.ndarray, back: float, heading: tuple[float
     return out, y, rest
 
 
-def solve(stage: Stage, diameter: float, world: str, r: np.ndarray, v: np.ndarray, way: Way, target: Pad | None, *, height: float = 0.0, guess: list[float] | None = None, keep: list[Any] | None = None) -> tuple[Return, list[float], Fall]:
+def solve(stage: Stage, diameter: float, world: str, r: np.ndarray, v: np.ndarray, way: Way, target: Pad | None, *, height: float = 0.0, guess: list[float] | None = None, keep: list[Any] | None = None,
+          wind: Wind | None = None) -> tuple[Return, list[float], Fall]:
     """The way back from the state `r`, `v` at separation (in the frame that turns with the world), and the propellant it takes.
     `target`: the landing place on land; None: a ship stands where the stage comes down by itself. `guess`: the choices of a similar way."""
-    f = Fall(world, stage, diameter, way, target.height if target else height, layers(world))
+    f = Fall(world, stage, diameter, way, target.height if target else height, layers(world), wind)
     here = r / np.linalg.norm(r)
     east = np.array([-here[1], here[0], 0.0]) / math.hypot(here[0], here[1])
     north = np.cross(here, east)
@@ -374,6 +386,9 @@ def solve(stage: Stage, diameter: float, world: str, r: np.ndarray, v: np.ndarra
 
 # -- the climb and the way back together --------------------------------------------------------------------------------------
 
+# How the way back answers, found by trying out Falcon 9 from Florida and California. They only guide the search; the result does not depend on them.
+GAIN, NEED_LEAN = -0.6, 1.5  # propellant that is needed, in empty masses, for each empty mass that is kept, and for each unit of steepness
+PRESS_LEAN, PRESS_KEPT = 4.2, 0.9  # the logarithm of the pressure where it turns, for each unit of steepness, and for each empty mass that is kept
 TURN = 600.0  # Pa: the stage turns round only where the stream presses no harder. So a rocket whose stage returns to land climbs more steeply. Set by the times of CRS-30
 
 
@@ -398,6 +413,7 @@ class Home:
     out: Return
     states: list[Any]
     fall: Fall
+    guess: list[float] | None = None  # the choices that were found, for a similar way
 
 
 def _state(c: Climb, stage: int, world: str) -> tuple[float, np.ndarray, np.ndarray] | None:
@@ -426,7 +442,9 @@ def climb(rocket: Vehicle, pad: Pad, goal: Goal, plans: list[Plan], *, again: bo
     guess: dict[int, list[float] | None] = {p.stage: None for p in plans}
     steep = next((p for p in plans if p.to == "pad"), None)
     found: list[Home] = []
-    leans: list[tuple[float, float]] = []
+    blowing, pad = pad.wind, replace(pad, wind=None)  # first everything in still air
+    answers, seen = GAIN, None  # how the need answers to what is kept: learnt on the way, for a heavy fast stage answers far more strongly
+    free: float | None = None  # how steep the climb would be without a return
     tried: dict[int, list[tuple[float, float]]] = {p.stage: [] for p in plans}  # propellant kept, and what the way back then took
     lean = goal.lean
     c = gentle(loaded(kept, rocket), pad, goal, again=again)
@@ -435,6 +453,7 @@ def climb(rocket: Vehicle, pad: Pad, goal: Goal, plans: list[Plan], *, again: bo
             return c, loaded(kept, rocket), []
         tick(min(0.3 + 0.04 * turn, 0.75), "Working out the way back of the first stage")
         found, change, press = [], 0.0, 0.0
+        before = dict(kept)
         for p in plans:
             at = _state(c, p.stage, pad.world)
             if at is None:
@@ -443,7 +462,7 @@ def climb(rocket: Vehicle, pad: Pad, goal: Goal, plans: list[Plan], *, again: bo
             stage = rocket.stages[p.stage]
             targets = p.places if p.to == "pad" else (("", None),)
             for name, target in targets:
-                o, x, f = solve(stage, p.wide, pad.world, at[1], at[2], p.way, target, height=DECK if p.to == "sea" else pad.height, guess=guess[p.stage])
+                o, x, f = solve(stage, p.wide, pad.world, at[1], at[2], p.way, target, height=DECK if p.to == "sea" else pad.height, guess=guess[p.stage], wind=pad.wind)
                 guess[p.stage] = x if o.ok else None
                 found.append(Home(p, at[0], name, o, [], f))
             need = max(h.out.used for h in found if h.plan is p)
@@ -453,7 +472,13 @@ def climb(rocket: Vehicle, pad: Pad, goal: Goal, plans: list[Plan], *, again: bo
             old.append((kept[p.stage], need))
             below = max((k for k, n in old if n > k), default=None)
             above = min((k for k, n in old if n <= k), default=None)
-            gain = 0.0
+            if p is steep:
+                x = float(c.x[0])
+                if seen is not None and abs(kept[p.stage] - seen[1]) > 0.1 * stage.dry:
+                    learnt = ((need - seen[2]) / stage.dry - NEED_LEAN * (x - seen[0])) / ((kept[p.stage] - seen[1]) / stage.dry)
+                    answers = (answers + min(max(learnt, -6.0), 0.0)) / 2
+                seen = (x, kept[p.stage], need)
+            gain = answers if p is steep else GAIN if p.to == "pad" else 0.0
             if len(old) > 1 and abs(old[-1][0] - old[-2][0]) > 0.01 * stage.dry:
                 gain = min(max((old[-1][1] - old[-2][1]) / (old[-1][0] - old[-2][0]), -4.0), 0.3)
             now = min(max(kept[p.stage] + (need - kept[p.stage]) / (1.0 - gain), 0.05 * stage.dry), 0.8 * stage.usable)
@@ -462,16 +487,18 @@ def climb(rocket: Vehicle, pad: Pad, goal: Goal, plans: list[Plan], *, again: bo
             kept[p.stage] = now
             if p is steep:
                 press = _press(at[1], at[2], found[-1].fall)
-        flat = steep is not None and (press > 1.12 * TURN or lean is not None and press < 0.8 * TURN)
+        far = math.log(max(press, 1.0) / TURN) if steep is not None else 0.0
+        flat = steep is not None and (far > 0.12 or lean is not None and far < -0.2 and lean < (free or 9.0))
         if change < 0.004 and not flat:
             break
-        if flat:  # the pressure falls evenly in its logarithm as the climb grows steeper
-            leans.append((float(c.x[0]), math.log(press / TURN)))
-            tried = {k: v[-1:] for k, v in tried.items()}  # with another steepness the old trials no longer count
-            slope = 3.6
-            if len(leans) > 1 and abs(leans[-1][0] - leans[-2][0]) > 1e-3:
-                slope = min(max((leans[-1][1] - leans[-2][1]) / (leans[-1][0] - leans[-2][0]), 1.0), 12.0)
-            lean = max(0.2, leans[-1][0] - max(-0.5, min(0.5, leans[-1][1] / slope)))
+        if flat and steep is not None:  # steepness and propellant act on each other: both are changed in one step, by how strongly each acts on the other
+            free = float(c.x[0]) if free is None else free
+            dry, i = rocket.stages[steep.stage].dry, steep.stage
+            off = min(max(h.out.used for h in found if h.plan is steep) - before[i], dry) / dry
+            step = max(-0.4, min(0.4, -(far + PRESS_KEPT * off / (1 - answers)) / (PRESS_LEAN + PRESS_KEPT * NEED_LEAN / (1 - answers))))
+            lean = max(0.2, min(float(c.x[0]) + step, free))
+            kept[i] = min(max(before[i] + dry * max(-0.8, min(0.8, (off + NEED_LEAN * step) / (1 - answers))), 0.05 * dry), 0.8 * rocket.stages[i].usable)
+            tried = {k: [] for k in tried}  # with another steepness the old trials no longer count
         near = replace(goal, lean=lean)
         v = loaded(kept, rocket)
         d = ascent.climb(v, pad, near, again=again, start=c.x, bucket=c.throttled)
@@ -479,14 +506,55 @@ def climb(rocket: Vehicle, pad: Pad, goal: Goal, plans: list[Plan], *, again: bo
         if d.state is None:
             d = gentle(v, pad, near, again=again)
         c = d
+    else:
+        c.note = " ".join(x for x in (c.note, "The steepness of the climb and the propellant kept for the way back did not settle fully: this flight is a rough answer.") if x)
+    if blowing is not None and c.state is not None:  # then in the wind, near the way that is known
+        pad = replace(pad, wind=blowing)
+        for _ in range(4):
+            v = loaded(kept, rocket)
+            c = ascent.climb(v, pad, replace(goal, lean=lean if lean is not None else goal.lean), again=again, bucket=c.throttled)
+            if c.state is None:
+                return c, v, []
+            change = 0.0
+            for h in found:
+                at = _state(c, h.plan.stage, pad.world)
+                if at is None or not h.out.ok:
+                    continue
+                i = h.plan.stage
+                target = dict(h.plan.places).get(h.place) if h.plan.to == "pad" else None
+                h.out, x, h.fall = solve(rocket.stages[i], h.plan.wide, pad.world, at[1], at[2], h.plan.way, target, height=h.fall.ground, guess=guess[i], wind=blowing)
+                guess[i] = x if h.out.ok else guess[i]
+            for i in kept:
+                need = max((h.out.used for h in found if h.plan.stage == i and h.out.ok), default=kept[i])
+                change = max(change, abs(need - kept[i]) / rocket.stages[i].dry)
+                if abs(need - kept[i]) / rocket.stages[i].dry >= 0.01:
+                    kept[i] = kept[i] + 0.55 * (need - kept[i])
+            if change < 0.01:
+                break
     for h in found:
         if h.out.ok:
             at = _state(c, h.plan.stage, pad.world)
             assert at
             target = dict(h.plan.places).get(h.place) if h.plan.to == "pad" else None
             h.t0 = at[0]
-            h.out, x, h.fall = solve(rocket.stages[h.plan.stage], h.plan.wide, pad.world, at[1], at[2], h.plan.way, target, height=h.fall.ground, guess=guess[h.plan.stage], keep=h.states)
+            h.out, x, h.fall = solve(rocket.stages[h.plan.stage], h.plan.wide, pad.world, at[1], at[2], h.plan.way, target, height=h.fall.ground, guess=guess[h.plan.stage], keep=h.states, wind=pad.wind)
+            h.guess = x
     return c, loaded(kept, rocket), found
+
+
+def blown(homes: list[Home], c: Climb, rocket: Vehicle, world: str, day: Wind | None) -> list[Home]:
+    """The same ways back on another day: from where the climb in that wind has left the stages, and through that wind."""
+    out = []
+    for h in homes:
+        at = _state(c, h.plan.stage, world)
+        if at is None or not h.out.ok:
+            continue
+        target = dict(h.plan.places).get(h.place) if h.plan.to == "pad" else None
+        states: list[Any] = []
+        stage = replace(rocket.stages[h.plan.stage], kept=0.0)
+        o, x, f = solve(stage, h.plan.wide, world, at[1], at[2], h.plan.way, target, height=h.fall.ground, guess=h.guess, keep=states, wind=day)
+        out.append(Home(h.plan, at[0], h.place, o, states, f, x))
+    return out
 
 
 def usual(stage: Stage) -> Way:

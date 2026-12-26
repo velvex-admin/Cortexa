@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from cortexa.flight import wind
 from cortexa.industry.register import corridor, register
 
 WIDE = 1.0  # degrees: directions are published as whole numbers
@@ -87,6 +88,20 @@ def weather(place: str, rocket: str | None, crew: int) -> list[dict[str, Any]]:
     return out
 
 
+def aloft(w: dict[str, Any]) -> dict[str, Any]:
+    """The load of the wind against what makers of real rockets have stated. The limit of this rocket itself is hardly ever published."""
+    load, least = w["load_lag"] / 1000, w["least_break"] / 1000
+    seen = f"Pressure times angle reaches {load:,.0f} kPa·°, with {wind.LAG}° added for the lag of a real steering."
+    if not w["beyond"]:
+        return {"state": "met", "text": f"The load of the wind lies within what every one of eight rockets withstands whose makers state it; the weakest of them breaks at {least:,.0f} kPa·°. The limit of this rocket is not published.", "seen": seen, "source": wind.BREAKS_FROM}
+    of = f"{w['beyond']} of eight rockets whose makers state a breaking load might break under it. The limit of this rocket is not published."
+    if w["beyond"] <= 2:
+        return {"state": "note", "text": f"The load of the wind is below what most rockets withstand: {of}", "seen": seen, "source": wind.BREAKS_FROM}
+    if w["beyond"] <= 4:
+        return {"state": "action", "text": f"The load of the wind is high: {of} A launch team would weigh whether to wait for another day.", "seen": seen, "source": wind.BREAKS_FROM}
+    return {"state": "open", "text": f"The load of the wind lies within what most rockets withstand: {of} A launch team would wait for another day.", "seen": seen, "source": wind.BREAKS_FROM}
+
+
 def points(e: dict[str, Any], f: dict[str, Any]) -> list[dict[str, Any]]:
     """The gates for one flight. A flight that begins in space, on the Moon or on Mars has none."""
     site, climb = e["lock"].get("site"), next((s for s in f["stretches"] if s["kind"] == "climb"), None)
@@ -98,4 +113,6 @@ def points(e: dict[str, Any], f: dict[str, Any]) -> list[dict[str, Any]]:
     azimuth = heading(climb)
     if azimuth is not None:
         out.append(direction(site["place"], azimuth, float((f.get("climb") or {}).get("inclination_deg") or 0.0)))
+    if w := f["marks"].get("wind"):
+        out.append(aloft(w))
     return out + weather(site["place"], (e["lock"].get("vehicle") or {}).get("register"), int(e["setup"]["plan"].get("crew") or 0))

@@ -18,6 +18,7 @@ from scipy.integrate import DOP853
 from scipy.integrate._ivp import dop853_coefficients as numbers
 from scipy.integrate._ivp.rk import Dop853DenseOutput
 
+from cortexa.flight import wind
 from cortexa.flight.gravity import field
 
 if TYPE_CHECKING:
@@ -41,12 +42,12 @@ class Tableau(ctypes.Structure):
 class Rise(ctypes.Structure):
     _fields_ = [*((n, REAL) for n in ("gm", "j2", "re", "omega", "a_e", "flat", "frontal")), *((n, REAL * 3) for n in ("up0", "east", "north", "start_r", "start_v")),
                 *((n, REAL) for n in ("steer", "span", "rise", "leaning", "blend", "last_light", "zero", "r_goal", "apoapsis")), ("air_last", WHOLE), ("air_top", REAL), ("air_step", REAL),
-                ("rho", AT), ("press", AT), ("sound", AT), ("moments", WHOLE), ("at", AT), ("mass", AT), ("thrust", AT), ("area", AT), ("pieces", WHOLE), ("starts", AT), ("ends", AT), ("has_air", WHOLE)]
+                ("rho", AT), ("press", AT), ("sound", AT), ("moments", WHOLE), ("at", AT), ("mass", AT), ("thrust", AT), ("area", AT), ("pieces", WHOLE), ("starts", AT), ("ends", AT), ("has_air", WHOLE), ("blows", WHOLE), ("wind_e", AT), ("wind_n", AT), ("lift", REAL)]
 
 
 class Down(ctypes.Structure):
     _fields_ = [*((n, REAL) for n in ("gm", "j2", "re", "spin", "a", "b", "area", "one", "loss", "flow", "ground", "dry", "slow", "hard")), ("layers", WHOLE), ("z", AT), ("log", AT), ("temp", AT),
-                ("gas", REAL), ("gamma", REAL), ("fade", REAL), ("first", WHOLE), ("land", WHOLE), ("share", REAL)]
+                ("gas", REAL), ("gamma", REAL), ("fade", REAL), ("first", WHOLE), ("land", WHOLE), ("share", REAL), ("blows", WHOLE), ("wind_e", AT), ("wind_n", AT)]
 
 
 @lru_cache(maxsize=1)
@@ -169,12 +170,13 @@ def climb(p: Problem, xs: np.ndarray, stop: np.ndarray, fine: float, watch: bool
         cuts, t = p._cuts(), p.table
         kept = [_hold(a) for a in (t.at, t.mass, t.thrust, t.area, [c.start for c in cuts], [c.end for c in cuts])]
         air = [_hold(a) for a in (p.air.rho, p.air.p, p.air.sound)] if p.air.top else []
+        blow = [_hold(p.wind.east), _hold(p.wind.north)] if p.wind is not None else []
         three = REAL * 3
         r = Rise(p.gm, p.j2, p.re, float(p.omega[2]), p.a_e, p.flat, p.rocket.frontal, three(*p.up0), three(*p.east), three(*p.north), three(*p.start_r), three(*p.start_v),
                  p.steer, p.span, p.rise, p.leaning, p.BLEND, t.last_light, p.zero, p.r_goal, -1.0 if p.goal.apoapsis is None else p.goal.apoapsis,
                  p.air.last if air else 0, float(p.air.top or 0.0), p.air.STEP, *([a.ctypes.data for a in air] or [None] * 3), len(kept[0]), *(a.ctypes.data for a in kept[:4]), len(cuts),
-                 kept[4].ctypes.data, kept[5].ctypes.data, int(p.has_air))
-        made = p._swift = (r, kept, air)
+                 kept[4].ctypes.data, kept[5].ctypes.data, int(p.has_air), len(blow[0]) if blow else 0, *([a.ctypes.data for a in blow] or [None] * 2), wind.LIFT)
+        made = p._swift = (r, kept, air, blow)
     n = xs.shape[1]
     x, s, out = _hold(xs), _hold(stop), np.zeros((12, n))
     lib.swift_climb(ctypes.byref(made[0]), n, x.ctypes.data, fine, int(watch), s.ctypes.data, out.ctypes.data)
@@ -191,8 +193,9 @@ class Falling:
         a = f.air
         self.lib = lib
         self.kept = [_hold(x) for x in (a.z, a.log, a.t)] if a else []
+        self.blow = [_hold(f.wind.east), _hold(f.wind.north)] if f.wind else []
         self.it = Down(f.gm, f.j2, f.re, f.spin, f.a, f.b, f.area, f.one, f.loss, f.flow, f.ground, f.stage.dry, slow, hard, len(self.kept[0]) if a else 0, *([k.ctypes.data for k in self.kept] or [None] * 3),
-                       a.gas if a else 0.0, a.gamma if a else 1.4, a.fade if a else 0.0, 0, 1, 1.0)
+                       a.gas if a else 0.0, a.gamma if a else 1.4, a.fade if a else 0.0, 0, 1, 1.0, len(self.blow[0]) if self.blow else 0, *([b.ctypes.data for b in self.blow] or [None] * 2))
         self.at = ctypes.addressof(self.it)
         self.io, self.aim = np.zeros(10), np.zeros(3)
         self._io, self._aim = self.io.ctypes.data, self.aim.ctypes.data

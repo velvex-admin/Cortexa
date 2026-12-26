@@ -6,6 +6,7 @@ from functools import lru_cache
 from typing import Any
 
 from cortexa.core.errors import CortexaError
+from cortexa.flight import wind
 from cortexa.flight.vehicle import from_register
 from cortexa.industry.craft import parts
 from cortexa.industry.register import register
@@ -43,7 +44,7 @@ def shelf() -> dict[str, Any]:
     order = {"operating": 0, "flown": 1, "tested": 2, "development": 3, "planned": 4, "paused": 5, "ended": 6}
     for rows in (rockets, craft):
         rows.sort(key=lambda x: (bool(x.get("problem")), order.get(str(x["status"]), 9), x["name"]))
-    return {"rockets": rockets, "pads": pads, "craft": craft, "places": sorted(places, key=lambda p: (p["body"], p["type"], p["name"])),
+    return {"rockets": rockets, "winds": {p: w for p in dict.fromkeys(x["place"] for x in pads) if (w := wind.site(p))}, "pads": pads, "craft": craft, "places": sorted(places, key=lambda p: (p["body"], p["type"], p["name"])),
             "stations": [{"id": i, "name": r.get(i)["name"], "orbit": stations.craft(i)["orbit"]} for i in stations.known()],
             "profiles": [{"id": k, "needs": [], "ships": [], **v} for k, v in PROFILES.items()], "steps": [{"do": k, **v} for k, v in STEPS.items()]}
 

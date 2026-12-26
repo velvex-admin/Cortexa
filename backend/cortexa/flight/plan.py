@@ -14,7 +14,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.flight import decay, orbits, recover
+from cortexa.flight import decay, orbits, recover, wind
 from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad
 from cortexa.flight.craft import Part
 from cortexa.flight.gravity import field
@@ -31,13 +31,14 @@ GOOD_HOME = 14.5e3  # m/s: no capsule has entered the air faster than about 12.9
 ASSUMED = [
     "The craft is a point with mass, thrust and, in air, measured lift and drag.",
     "Gravity: the uneven fields of the Earth, the Moon and Mars, and the pull of the others and of the Sun.",
-    "The air over the Earth is the standard atmosphere of 1976, without wind. The air over Mars follows place, season and hour.",
+    "The air over the Earth is the standard atmosphere of 1976. Its wind is the one chosen for the flight, as weather balloons measured it in December, or none. The air over Mars follows place, season and hour.",
     "Engines burn at their stated thrust and specific impulse; steering is exact.",
 ]
 LIMITS = [
-    "Bending, sloshing, heating of the structure, winds and errors of navigation are not calculated.",
+    "Bending, sloshing, heating of the structure and errors of navigation are not calculated.",
+    "Of the wind: gusts shorter than some hundred metres, how far the engines must swivel, and the wind on a rocket that stands or has just left the pad are not calculated. The wind of a day comes from one balloon, which may have risen far from the pad.",
     "The last metres of a docking are not calculated.",
-    "A stage that comes back falls without wind, and without the lift that the real one draws from its body and fins. For high orbits the payload that its return costs is calculated too small.",
+    "A stage that comes back falls without the lift that the real one draws from its body and fins. For high orbits the payload that its return costs is calculated too small.",
     "Results are for study inside Cortexa, not for real flights.",
 ]
 
@@ -259,6 +260,16 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
         goal = Goal(height * 1000, inclination, bool(o.get("south")), apoapsis=high * 1000 if high and high > height + 1 else None)
         back = returning(v, plan["rocket"].get("back") or [], pad)
         fault = plan["rocket"].get("fault")
+        blows, day = plan.get("wind"), None
+        if blows:
+            if fault:
+                raise CortexaError("A failure and the wind cannot be tested in the same flight.")
+            if pad.world != "earth" or not wind.site(blows.get("site")):
+                raise CortexaError("For this place no soundings of weather balloons are at hand.")
+            if blows["day"] != "usual" and blows["day"] not in wind.DAYS:
+                raise CortexaError("That wind is not known.")
+            pad = replace(pad, wind=wind.usual(blows["site"]))
+            day = wind.day(blows["site"], blows["day"]) if blows["day"] != "usual" else pad.wind
         if fault and back:
             raise CortexaError("A failure and the return of a stage cannot be tested in the same flight.")
         if fault:
@@ -271,7 +282,7 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
                 p.launch(failing, pad, parts, goal, ship=ship)
                 p.out.notes.append("The steering is worked out with the failure known beforehand. A real rocket can only react when it happens and reaches a little less.")
         else:
-            p.launch(v, pad, parts, goal, ship=ship, back=back)
+            p.launch(v, pad, parts, goal, ship=ship, back=back, day=day)
         p.out.notes += [n for n in v.notes if n not in p.out.notes]
     reached = 0
     if p.out.ok:
@@ -395,6 +406,13 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
         out["climb"] = _climb(p, o)
         out["stretches"] = [out["climb"].pop("stretch"), *o.stretches]
         said: list[dict[str, Any]] = []
+        if o.pad.wind is not None and plan.get("wind"):
+            out["marks"]["wind"] = _wind(c, o, plan["wind"])
+            m = out["marks"]["wind"]
+            if m["beyond"] > 2:
+                out["notes"].append(f"The load of the wind reaches {m['load_lag'] / 1000:,.0f} kPa·°. {m['beyond']} of {m['of']} rockets whose makers state a breaking load might break under it. A launch team would wait for another day.")
+            if m["day"] != "usual":
+                said.append({"t": m["at_s"], "kind": "wind", "what": f"The wind presses hardest from the side: {m['speed']:.0f} m/s at {m['at_m'] / 1000:.1f} km. The air meets the rocket {m['angle']:.1f}° off its axis."})
         if o.homes:
             by = {int(w["stage"]): str(w.get("by") or "legs") for w in plan["rocket"].get("back") or []}
             counted: dict[int, int] = {}
@@ -483,6 +501,24 @@ def _climb_events(events: list[dict[str, Any]], tower: bool = False) -> list[dic
     return out
 
 
+def _wind(c: Any, o: Voyage, chosen: dict[str, Any]) -> dict[str, Any]:
+    """What the wind did to this climb, and what it was like, by height."""
+    assert o.pad and o.pad.wind
+    day = c.problem.wind
+    at, high = c.loaded_at
+    grid = np.arange(0.0, 25001.0, 500.0)
+    (e, n), (ue, un) = day.at(grid), o.pad.wind.at(grid)
+    here = day.at(np.array([high]))
+    about = wind.site(chosen["site"]) or {}
+    beyond = wind.beyond(c.pressed)
+    return {"day": chosen["day"], "name": day.name, "station": about.get("station"), "km": about.get("km"), "soundings": about.get("soundings"), "years": [about.get("from"), about.get("to")],
+            "date": (about.get("days") or {}).get(chosen["day"], {}).get("date"), "source": about.get("source"), "url": about.get("url"),
+            "at_s": round(at, 1), "at_m": round(high), "speed": round(float(math.hypot(here[0][0], here[1][0])), 1), "angle": round(float(np.interp(at, c.series["t"], c.series["slant"])), 2), "greatest_angle": round(c.slant, 2),
+            "load": round(c.load), "load_lag": round(c.pressed), "beyond": beyond, "of": len(wind.BREAKS), "least_break": round(min(x[0] for x in wind.BREAKS) * wind.PSF), "drift_m": round(c.drift),
+            "gain_kg": round(c.margin_kg - o.planned.margin_kg) if o.planned is not None else 0,
+            "profile": {"height": grid.tolist(), "east": np.round(e, 1).tolist(), "north": np.round(n, 1).tolist(), "usual_east": np.round(ue, 1).tolist(), "usual_north": np.round(un, 1).tolist()}}
+
+
 def _climb(p: Pilot, o: Voyage) -> dict[str, Any]:
     c, v, pad = o.climb, o.rocket, o.pad
     assert c and v and pad and c.table
@@ -503,7 +539,7 @@ def _climb(p: Pilot, o: Voyage) -> dict[str, Any]:
         "world": pad.world, "frame": "fixed", "kind": "climb", "name": "Climb", "t": np.round(t, 4).tolist(), "path": np.round(path, 1).tolist(), "v": np.round(over, 3).tolist(), "speed": np.round(s["speed"], 1).tolist(),
         "air_speed": np.round(s["air_speed"], 1).tolist(), "height": np.round(s["height"], 1).tolist(), "q": np.round(s["q"], 0).tolist(), "g": np.round(s["g"], 3).tolist(),
         "pitch": np.round(s["pitch"], 2).tolist(), "nose": np.round(fixed(s["nose"], angle), 4).tolist(), "push": np.round(s["thrust"] / max(float(s["thrust"].max()), 1.0), 3).tolist(),
-        "mass": np.round(s["mass"], 0).tolist(), "stage": stage.tolist()}
+        "mass": np.round(s["mass"], 0).tolist(), "stage": stage.tolist()} | ({"slant": np.round(s["slant"], 2).tolist()} if pad.wind is not None else {})
     way = fixed(s["r"][-1:], angle[-1:])[0]
     down = math.acos(max(-1.0, min(1.0, float(way @ path[0]) / float(np.linalg.norm(way) * np.linalg.norm(path[0])))))
     return {
@@ -564,6 +600,9 @@ def summary(f: dict[str, Any], plan: dict[str, Any]) -> tuple[str, str]:
         done = f["steps_done"]
         where = "" if not (plan.get("steps") and done) else f"After {done} of {len(plan['steps'])} steps: "
         return ("not_converged" if f["kind"] == "path" else "exceeds_limit"), where + (f["why"] or "The flight could not be completed.")
+    w = f["marks"].get("wind")
+    if w and w["beyond"] == w["of"]:
+        return "exceeds_limit", f"The wind loads the rocket with {w['load_lag'] / 1000:,.0f} kPa·°: every one of the {w['of']} rockets whose makers state a breaking load might break under it."
     left = f["left"].get("")
     if left and left.get("ground"):
         g = left["ground"]

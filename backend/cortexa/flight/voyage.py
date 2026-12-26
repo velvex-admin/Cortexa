@@ -16,7 +16,7 @@ import numpy as np
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError
 from cortexa.flight import coast, orbits, recover, space
-from cortexa.flight.ascent import MOST_Q, SHAPE, SPIN, Climb, Goal, Pad, climb, gentle
+from cortexa.flight.ascent import MOST_Q, SHAPE, SPIN, Climb, Goal, Pad, blown, climb, gentle
 from cortexa.flight.coast import RADIUS, Leg
 from cortexa.flight.craft import BACK, Part, entry, rockets
 from cortexa.flight.gravity import field as field_of
@@ -51,6 +51,9 @@ class Short(CortexaError):
         self.part, self.need, self.have, self.speed = part, need, have, speed
 
 
+SPARE = 0.01  # of the propellant of a stage that comes back: what may be taken from its reserve because of the wind. An assumption
+
+
 @dataclass(slots=True)
 class Voyage:
     """What came out. `stretches` are the pieces of the path; `ledger` tells who burnt what and why; `others` are craft that waited."""
@@ -62,6 +65,7 @@ class Voyage:
     notes: list[str] = field(default_factory=list)
     others: list[dict[str, Any]] = field(default_factory=list)
     climb: Climb | None = None
+    planned: Climb | None = None  # the climb as it was planned, when another wind blew
     rocket: Vehicle | None = None
     pad: Pad | None = None
     ok: bool = True
@@ -276,7 +280,7 @@ class Pilot:
         return out
 
     # -- steps ------------------------------------------------------------------------------------------------------------------------
-    def launch(self, rocket: Vehicle, pad: Pad, craft: list[Part], goal: Goal, *, again: bool = True, ship: dict[str, Any] | None = None, back: list[recover.Plan] | None = None) -> None:
+    def launch(self, rocket: Vehicle, pad: Pad, craft: list[Part], goal: Goal, *, again: bool = True, ship: dict[str, Any] | None = None, back: list[recover.Plan] | None = None, day: Any = None) -> None:
         """From the ground into an orbit. What is left in the last stage stays on the ledger. `ship`: the last stage is itself a craft and keeps working."""
         self.tick(0.05, "Climbing to orbit")
         self.out.rocket, self.out.pad = rocket, pad
@@ -296,6 +300,22 @@ class Pilot:
             self.out.homes = [h for h in self.out.homes if h.out.ok]
         else:
             c = gentle(rocket, pad, goal, again=again)
+        if day is not None and day is not pad.wind and c.state is not None and c.ok:
+            self.tick(0.8, "Flying it in the wind of the day")
+            self.out.planned = c
+            c = blown(c, day)
+            if c.ok and self.out.homes:
+                kept = {h.plan.stage: h.out.used for h in self.out.homes}
+                self.out.homes = [h for h in recover.blown(self.out.homes, c, rocket, pad.world, day)]
+                for h in self.out.homes:
+                    s, more = rocket.stages[h.plan.stage], h.out.used - kept[h.plan.stage]
+                    if not h.out.ok or more > SPARE * rocket.stages[h.plan.stage].propellant:
+                        self.out.notes.append(f"{s.name}: in this wind its way back " + (f"takes {more:,.0f} kg more than planned. That is more than a reserve of one percent of its tanks; it is lost." if h.out.ok else "does not end softly at the landing place. It is lost."))
+                        self.out.marks.setdefault("lost", []).append(s.name)
+                        h.out.ok = False
+                    elif abs(more) > 50:
+                        self.out.notes.append(f"{s.name}: the wind makes its way back {abs(more):,.0f} kg of propellant {'dearer' if more > 0 else 'cheaper'}.")
+                self.out.homes = [h for h in self.out.homes if h.out.ok]
         self.out.climb = c
         if c.note:
             self.out.notes.append(c.note)

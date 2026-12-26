@@ -18,6 +18,7 @@ from cortexa.flight import orbits, space
 from cortexa.flight.coast import RADIUS, Leg, fly
 from cortexa.flight.sky import Sky, gm
 
+OPPOSITE = math.sin(math.radians(8))  # nearer than this to the point just opposite no meeting is planned: there the plane of the way is not defined and the smallest error of the plane costs much
 FLOOR = {"earth": 150e3, "moon": 10e3, "mars": 110e3}  # no way may dip lower than this
 
 
@@ -63,7 +64,8 @@ def _cost(g: float, own: np.ndarray, other: np.ndarray, tof: np.ndarray, low: fl
         bottom = h2 / g / (1 + e)
         # the lowest point only counts if the craft passes it
         passes = ((r1 * v1).sum(1) < 0) & ((r2 * v2).sum(1) > 0) | (tof > 0.5 * 2 * math.pi * np.sqrt(np.abs(g / (2 * energy)) ** 3 / g))
-    d = np.where(passes & (bottom < low), np.inf, d)
+        across = np.linalg.norm(np.cross(r1, r2), axis=1) / (n1 * np.linalg.norm(r2, axis=1))
+    d = np.where(passes & (bottom < low) | ((r1 * r2).sum(1) < 0) & (across < OPPOSITE), np.inf, d)
     return np.where(np.isfinite(d), d, np.inf)
 
 
@@ -153,6 +155,8 @@ def meet(sky: Sky, world: str, start: Callable[[float], tuple[float, np.ndarray]
         slopes = np.stack([(try_(kick + e * step)[2] - off) / step for e in np.eye(3)], 1)
         kick = kick - np.linalg.lstsq(slopes, off, rcond=1e-6)[0]
         fire, way, off = try_(kick)
+    if np.linalg.norm(kick) > 1.5 * size + 30:
+        raise CortexaError(f"The way to the other craft could not be calculated: instead of the {size:,.0f} m/s that were looked for it would take {np.linalg.norm(kick):,.0f}.")
     if np.linalg.norm(off) > 500:
         raise CortexaError(f"The way to the other craft could not be calculated closely enough: it ends {np.linalg.norm(off) / 1000:,.1f} km beside it.")
     # -- matching speeds: the burn is spread around the meeting ------------------------------------------------------------

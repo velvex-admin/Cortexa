@@ -23,6 +23,7 @@ from cortexa.flight.ascent import SHAPE, SPIN
 from cortexa.flight.gravity import field
 from cortexa.flight.landing import spot
 from cortexa.flight.voyage import EQUATOR, NAMES
+from cortexa.flight import wind
 from cortexa.gaps import ledger as completions
 from cortexa.gaps.stages import filled
 from cortexa.gaps.stages import read as open_rocket
@@ -125,6 +126,13 @@ class Flights:
                 if plan["rocket"].get("without"):
                     raise CortexaError("A rocket flown without one of its stages cannot bring a stage back.")
                 full["rocket"]["back"] = lock["vehicle"]["back"] = self._returning(back, full["rocket"], pad)
+            if plan.get("wind") and plan["wind"] != "none":
+                near = pad.get("place") or self._launch_site(pad)
+                about = wind.site(near)
+                if not about:
+                    raise CortexaError("For this place no soundings of weather balloons are at hand. Choose still air, or a launch site of the register.")
+                full["wind"] = {"site": near, "day": str(plan["wind"])}
+                lock["wind"] = {"site": near, "day": str(plan["wind"]), "station": about["station"], "date": (about["days"].get(str(plan["wind"])) or {}).get("date")}
             lock["site"] = {"id": pad.get("site"), "name": pad["name"], "body": pad["world"], "latitude": pad["latitude"], "longitude": pad["longitude"], "elevation": pad["height"],
                             "place": pad.get("place"), "pad": pad.get("pad")}
         waiting = {}
@@ -205,6 +213,15 @@ class Flights:
         if spec.get("fault"):
             out["fault"] = {"stage": int(spec["fault"].get("stage", 0)), "share": float(spec["fault"].get("share", 0.5))}
         return out, lock
+
+    @staticmethod
+    def _launch_site(pad: dict[str, Any]) -> str | None:
+        """The launch site of the register within 150 km of a place of the owner's own."""
+        if pad["world"] != "earth":
+            return None
+        sites = [(math.hypot(e["lat"] - pad["latitude"], (e["lon"] - pad["longitude"]) * math.cos(math.radians(pad["latitude"]))) * 111.2, e["id"]) for e in register().entries.values() if e.get("type") == "launch_site"]
+        far, id = min(sites)
+        return id if far < 150 else None
 
     def _returning(self, wanted: dict[str, Any], rocket: dict[str, Any], pad: dict[str, Any]) -> list[dict[str, Any]]:
         """Which stages come back, how, and to which places. `wanted`: by the number of the stage, “pad”, “sea” or “far”."""

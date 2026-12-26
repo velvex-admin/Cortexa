@@ -25,6 +25,8 @@ export interface Stretch {
   air_speed?: number[];
   g?: number[];
   q?: number[];
+  /** Degrees between the rocket and the air stream, when it climbs in a wind. */
+  slant?: number[];
   push?: number[];
   nose?: V3[] | null;
   heat?: number[];

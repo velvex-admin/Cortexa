@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Play, Plus, RotateCw, Trash2 } from "lucide-react";
 import type { FlightFile } from "@cortexa/engine";
 import { useEffect, useMemo, useState } from "react";
 import { attempt, playFlight, refresh, runTest, visit } from "./actions";
-import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, type Job, get, post, remove, works } from "./api";
+import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, type Winds, type Job, get, post, remove, works } from "./api";
 import { useOpenThings } from "./Completing";
 import { Chart, ticks } from "./charts";
 import { ExportButton } from "./Evidence";
@@ -237,6 +237,9 @@ const usualWay = (r: Shelf["rockets"][number] | undefined, load: number, far: bo
   return out;
 };
 
+const WINDS: Record<Winds, string> = { middling: "A middling December day", strong: "One December day in 20", strongest: "One December day in 100", usual: "The average December wind", none: "Still air" };
+const day = (iso: string): string => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
 /** From a flight back to the step of the programme for which it was made. */
 export function toProgramme(mission: string): void {
   const [a, b, c] = mission.split("#")[0]!.split("/");
@@ -295,6 +298,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const [fault, setFault] = useState<number | null>(old?.rocket?.fault?.stage ?? null);
   const [share, setShare] = useState((old?.rocket?.fault?.share ?? 0.5) * 100);
   const [busy, setBusy] = useState(false);
+  const [wind, setWind] = useState<Winds>(old?.wind ?? "middling");
   const [homing, setHoming] = useState<Record<string, string> | null>(old?.rocket ? (old.rocket.back ?? {}) : null); // null: as usual for this rocket and this load
 
   const kind = shelf.profiles.find((p) => p.id === profile)!;
@@ -307,6 +311,8 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const nameOf = (w: string): string => called.get(w) ?? (w.startsWith("station:") ? shelf.stations.find((s) => s.id === w.slice(8))?.name : fleet.find((c) => c.id === w.slice(6))?.name) ?? "";
   const partsAt = (w: string): string[] => (w.startsWith("craft:") ? (fleet.find((c) => c.id === w.slice(6))?.parts.map((p) => p.name) ?? []) : [nameOf(w)]);
   const names = [...(last ? [last] : []), ...(from ? from.parts.map((p) => p.name) : parts.length ? parts.map((p) => p.name) : ["Cargo"]), ...waiting.flatMap(partsAt)];
+  const spot = pad?.place ? null : pad?.latitude !== undefined ? pad : held?.places.find((s) => s.id === pad?.site);
+  const site_ = pad?.place ?? (spot?.latitude === undefined ? undefined : shelf.pads.map((p) => ({ id: p.place, km: 111.2 * Math.hypot(p.lat - spot.latitude!, (p.lon - spot.longitude!) * Math.cos((p.lat * Math.PI) / 180)) })).sort((a, b) => a.km - b.km).find((p) => p.km < 150)?.id);
   const world = from?.body ?? (pad?.site ? held?.places.find((s) => s.id === pad.site)?.body : pad?.latitude !== undefined ? pad.world : "earth") ?? "earth";
   const lander = others.find((o) => o.startsWith("craft:") && fleet.find((c) => c.id === o.slice(6))?.body === "moon");
 
@@ -345,6 +351,8 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const say = [...(profile === "own" ? [] : (draft?.say ?? [])), ...(kind.needs.includes("site") && !site && !touched ? ["Choose the landing place."] : [])];
   const load = parts.length ? parts.reduce((s, p) => s + (p.dry_kg ?? designs.find((d) => d.latest?.id === p.version)?.latest?.properties.facts.mass_kg ?? 0) + (p.propellant_kg ?? 0), 0) : weight * 1000;
   const back = fault !== null || world !== "earth" || resume ? {} : (homing ?? usualWay(rocket, load, !(["orbit", "station"].includes(profile) && (orbit.height_km ?? 400) <= 2000)));
+  const over = world === "earth" && !resume && site_ ? shelf.winds[site_] : undefined;
+  const blows: Winds = !over || fault !== null ? "none" : wind;
   const mayLand: { stage: number; to: ("pad" | "sea" | "far")[]; by: string; note: string; name: string }[] = rocket
     ? rocket.back.map((b) => ({ ...b, name: rocket.stages[b.stage]!.name }))
     : (own?.latest?.properties.facts.stages ?? []).slice(0, -1).flatMap((s, i) => (!s.engine || (s.each ?? 1) > 2 ? [] : [{
@@ -360,7 +368,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
       ...(crew ? { crew } : {}), ...(old?.assumed?.length ? { assumed: old.assumed } : {}),
       ...(resume ? { resume } : {
         rocket: { ...(ship.startsWith("version:") ? { version: ship.slice(8) } : mine ? { register: mine.rocket, completion: mine.id } : { register: ship.slice(9), ...Object.fromEntries(Object.entries(shaped).filter(([, v]) => v)) }), ...(Object.keys(back).length ? { back } : {}), ...(fault !== null ? { fault: { stage: fault, share: share / 100 } } : {}) },
-        pad: pad!, orbit: Object.fromEntries(Object.entries(orbit).filter(([, v]) => v !== null)) as Record<string, number>, ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }),
+        pad: pad!, ...(world === "earth" ? { wind: blows } : {}), orbit: Object.fromEntries(Object.entries(orbit).filter(([, v]) => v !== null)) as Record<string, number>, ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }),
       }),
     };
     const id = await runTest("/flights/fly", { project_id: project, plan, mission_id: preset.mission ?? null, et: world !== "earth" && engine ? engine.clock.at(world) : null });
@@ -400,6 +408,15 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
           )) : null}
           <PlaceField label="From" pads worlds={["earth", "moon", "mars"]} first={rocket?.pads} value={pad} onChange={setPad} />
           <When world={world} pad={pad} night={night} />
+          {world !== "earth" ? null : over ? (
+            <>
+              <label className="field">Wind above the pad<select value={blows} disabled={fault !== null} onChange={(e) => setWind(e.target.value as Winds)}>
+                {(["middling", "strong", "strongest"] as const).map((k) => <option key={k} value={k}>{WINDS[k]}: {num(over.days[k]!.off)} m/s off the average</option>)}
+                <option value="usual">{WINDS.usual}</option><option value="none">{WINDS.none}</option>
+              </select></label>
+              <p className="muted">{fault !== null ? "A failure is tested in still air." : blows === "none" ? "As if the air stood still at every height, which never happens." : blows === "usual" ? <>The average of {num(over.soundings)} soundings of {over.from} to {over.to}. <Label kind="Real" /></> : <>As a weather balloon from {over.station}, {num(over.km)} km away, measured it on {day(over.days[blows]!.date)}, up to {num(over.days[blows]!.fastest)} m/s at {num(over.days[blows]!.at / 1000)} km. The climb is planned for the average December wind and then flown in this one. What loads the rocket is how far the two lie apart, so the days are ranked by that and not by their strength. <Label kind="Real" /></>}</p>
+            </>
+          ) : <p className="muted">No soundings of weather balloons are at hand for this place. The rocket climbs in still air.</p>}
 
           <h3>It carries</h3>
           {parts.length ? null : <Slider label="A weight without form" unit="t" value={weight} min={0} max={Math.max(20, Math.ceil(((rocket?.payload_leo_kg ?? 20000) * 1.5) / 1000))} step={0.5} onChange={setWeight} />}
@@ -461,7 +478,8 @@ function When({ world, pad, night }: { world: string; pad: PlaceRef | null; nigh
 
 // -- what came of it ---------------------------------------------------------------------------------------------------------------------
 
-type Full = FlightFile & { ledger: { what: string; part: string; speed_ms: number; burnt_kg: number; seconds: number; t: number; left_kg: number; spare_ms: number }[]; notes: string[]; turn?: unknown };
+interface Gale { day: Winds; station: string; km: number; soundings: number; years: [number, number]; date: string | null; source: string; url: string; at_s: number; at_m: number; speed: number; angle: number; greatest_angle: number; load: number; load_lag: number; beyond: number; of: number; least_break: number; drift_m: number; gain_kg: number; profile: { height: number[]; east: number[]; north: number[]; usual_east: number[]; usual_north: number[] } }
+type Full = FlightFile & { marks?: { wind?: Gale };  ledger: { what: string; part: string; speed_ms: number; burnt_kg: number; seconds: number; t: number; left_kg: number; spare_ms: number }[]; notes: string[]; turn?: unknown };
 const WORLDS: Record<string, string> = { earth: "the Earth", moon: "the Moon", mars: "Mars", sun: "the Sun" };
 /** Time since lift-off, as mission control says it. */
 export const since = (t: number): string => {
@@ -524,10 +542,11 @@ export function FlightResult({ t }: { t: Test }) {
             </dl></div>
             <Chart title="Height above the landing place" unit="km" x={x} courses={[{ name: "Height", y: d.height!.map((v) => v / 1000) }]} along={(v) => `at ${since(v)}`} times={clock(x)} />
             <Chart title="Speed over the ground" unit="km/s" x={x} courses={[{ name: "Speed", y: d.speed!.map((v) => v / 1000) }]} along={(v) => `at ${since(v)}`} times={clock(x)} />
-            <p className="muted"><Label kind="Calculated" /> without wind, and without the lift that the real stage draws from its body and its fins.</p>
+            <p className="muted"><Label kind="Calculated" /> {f?.marks?.wind ? "in the wind of the day" : "in still air"}, and without the lift that the real stage draws from its body and its fins.</p>
           </section>
         );
       })}
+      {f?.marks?.wind ? <Blown w={f.marks.wind} climb={f.stretches[0]!} /> : null}
       {plays.map((s, i) => (
         <section key={i}>
           <h3>{s.name}</h3>
@@ -546,7 +565,7 @@ export function FlightResult({ t }: { t: Test }) {
         </section>
       ) : null}
       <div className="actions">
-        <Button kind="quiet" onClick={() => game().set({ testId: null, launch: { plan: t.setup.plan as PlanSpec, ...(t.mission_id?.includes("#") ? { mission: t.mission_id } : {}) } })}><Plus size={15} />Change something</Button>
+        <Button kind="quiet" onClick={() => game().set({ testId: null, launch: { plan: { wind: "none", ...(t.setup.plan as PlanSpec) }, ...(t.mission_id?.includes("#") ? { mission: t.mission_id } : {}) } })}><Plus size={15} />Change something</Button>
         <Button kind="quiet" busy={busy === "same"} onClick={() => void again({}, "same")}><RotateCw size={15} />Calculate it again</Button>
         {t.lock.vehicle?.version_id ? <Button kind="quiet" busy={busy === "new"} onClick={() => void again({ newest: true }, "new")}>With the newest version</Button> : null}
         {t.verdict === "holds" ? <Button kind="quiet" title="A flight set aside was only a trial: what it left does not count, and what it used is there again" onClick={() => void attempt(async () => { await post(`/tests/${t.id}/aside`, { aside: !off }); await refresh("tests", "fleet"); })}>{off ? "Let it count again" : "Set it aside as a trial"}</Button> : null}
@@ -557,6 +576,41 @@ export function FlightResult({ t }: { t: Test }) {
       {f ? <div className="actions"><ExportButton what="flight" id={t.id} /></div> : null}
       {off ? <p className="hint">This flight is set aside. What it left behind does not count.</p> : null}
     </>
+  );
+}
+
+/** What the wind did to the climb. */
+function Blown({ w, climb }: { w: Gale; climb: FlightFile["stretches"][number] }) {
+  const p = w.profile;
+  const km = p.height.map((h) => h / 1000);
+  const fast = (e: number[], n: number[]): number[] => e.map((v, i) => Math.hypot(v, n[i]!));
+  const real = w.day !== "usual";
+  const q = climb.q!;
+  const slant = climb.slant ?? q.map(() => 0);
+  const last = q.reduce((n, v, i) => (v > 1000 ? i : n), 0) + 1; // while the air presses
+  const first = q.findIndex((v) => v > 3000);
+  const t = climb.t.slice(0, last);
+  const late = climb.t.slice(first, last);
+  return (
+    <section>
+      <h3>The climb in the wind</h3>
+      <p className="muted">{WINDS[w.day]}{w.date ? `: ${day(w.date)}` : ""}. Weather balloons from {w.station}, {num(w.km)} km from the pad, {num(w.soundings)} soundings of December {w.years[0]} to {w.years[1]}. <Label kind="Real" /> <a href={w.url} target="_blank" rel="noreferrer">{w.source}</a></p>
+      <Chart title="Wind by height" unit="m/s" x={km} courses={[...(real ? [{ name: "This day", y: fast(p.east, p.north) }] : []), { name: "Average", y: fast(p.usual_east, p.usual_north) }]} along={(v) => `at ${num(v, 1)} km`} times={{ at: ticks(0, 25, 5), text: (v) => num(v), name: "km" }} />
+      {real ? <Chart title="Angle of attack, while the air presses" unit="°" x={late} courses={[{ name: "Angle", y: slant.slice(first, last) }]} along={(v) => `at ${since(v)}`} times={clock(late)} /> : null}
+      {real ? <Chart title="Load of the wind" unit="kPa·°" x={t} courses={[{ name: "Load", y: t.map((_, i) => (q[i]! * slant[i]!) / 1000) }]} along={(v) => `at ${since(v)}`} times={clock(t)} /> : null}
+      {real ? (
+        <div className="facts"><dl>
+          <div><dt>Presses hardest</dt><dd>{since(w.at_s)}, at {num(w.at_m / 1000, 1)} km</dd></div>
+          <div><dt>Wind there</dt><dd>{num(w.speed)} m/s</dd></div>
+          <div><dt><Term id="attack">Angle of attack</Term> there</dt><dd>{num(w.angle, 1)}°</dd></div>
+          <div><dt><Term id="qalpha">Load of the wind</Term></dt><dd>{num(w.load / 1000)} kPa·°</dd></div>
+          <div><dt>With the lag of a real steering</dt><dd>{num(w.load_lag / 1000)} kPa·°</dd></div>
+          <div><dt>Carried off its planned way</dt><dd>{num(w.drift_m)} m</dd></div>
+          <div><dt>Propellant left, against the plan</dt><dd>{w.gain_kg > 0 ? "+" : ""}{num(w.gain_kg)} kg</dd></div>
+        </dl></div>
+      ) : null}
+      {real ? <p className={w.beyond > 2 ? "hint" : "muted"}>{w.beyond ? `Under this load ${w.beyond} of ${w.of} rockets whose makers state a breaking load might break.` : `Each of ${w.of} rockets whose makers state a breaking load withstands this.`} The weakest of them breaks at {num(w.least_break / 1000)} kPa·°. The limit of this rocket itself is not published. <Label kind="Calculated" /></p> : null}
+    </section>
   );
 }
 

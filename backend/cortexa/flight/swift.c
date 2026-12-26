@@ -221,6 +221,7 @@ typedef struct {
   long moments; const double *at, *mass, *thrust, *area;
   long pieces; const double *starts, *ends;
   long has_air;
+  long blows; const double *wind_e, *wind_n; double lift; /* the wind on the grid of the air; blows 0: still air */
 } Rise;
 
 static const double MACH[9] = {0, 0.6, 0.85, 1.05, 1.3, 2.0, 3.0, 5.0, 10.0}, DRAG[9] = {0.28, 0.28, 0.38, 0.56, 0.52, 0.40, 0.30, 0.24, 0.22};
@@ -248,9 +249,20 @@ static void rate(const Rise *p, double t, double first, const double *r, const d
   double k = 1.5 * p->j2 * p->re * p->re / d2, g0 = -p->gm / d2, fp = g0 * (1 - k * (5 * z2 - 1));
   double g[3] = {fp * up[0], fp * up[1], g0 * (1 - k * (5 * z2 - 3)) * up[2]};
   double w[3] = {v[0] + p->omega * r[1], v[1] - p->omega * r[0], v[2]};
-  double push = thrust, drag = 0;
+  double push = thrust, drag = 0, bend = 0, h = d - p->a_e * (1 - p->flat * z2 * (1 + 1.5 * p->flat * (1 - z2)));
+  double still[3] = {w[0], w[1], w[2]}, pressed = 0;
+  if (p->blows) {
+    double a = (h + 1000.0) / 100.0;
+    if (a < 0) a = 0;
+    if (a > p->blows - 1.001) a = p->blows - 1.001;
+    long i = (long)a;
+    double s = a - i, we = p->wind_e[i] + s * (p->wind_e[i + 1] - p->wind_e[i]), wn = p->wind_n[i] + s * (p->wind_n[i + 1] - p->wind_n[i]);
+    double level = sqrt(up[0] * up[0] + up[1] * up[1]), ex = -up[1] / level, ey = up[0] / level;
+    w[0] -= we * ex - wn * up[2] * ey;
+    w[1] -= we * ey + wn * up[2] * ex;
+    w[2] -= wn * level;
+  }
   if (p->air_last) {
-    double h = d - p->a_e * (1 - p->flat * z2 * (1 + 1.5 * p->flat * (1 - z2)));
     if (h < p->air_top) {
       double w2 = dot3(w, w) + 1e-12, speed = sqrt(w2), a = (h + 1000.0) / p->air_step, c = a < 0 ? 0 : a;
       if (c > p->air_last) c = p->air_last;
@@ -262,6 +274,8 @@ static void rate(const Rise *p, double t, double first, const double *r, const d
       long hint = 0;
       double cd = mach >= 10 ? DRAG[8] : between_(MACH, DRAG, 9, mach, seat(MACH, 9, mach, &hint));
       drag = -0.5 * rho * w2 * cd * p->frontal / m / speed;
+      pressed = 0.5 * rho * w2;
+      if (p->blows) bend = 0.5 * rho * w2 * p->frontal * p->lift / m;
       push = thrust - press * area;
       if (push < 0) push = 0;
     }
@@ -283,14 +297,23 @@ static void rate(const Rise *p, double t, double first, const double *r, const d
       double side[3] = {ahead[1] * up[2] - ahead[2] * up[1], ahead[2] * up[0] - ahead[0] * up[2], ahead[0] * up[1] - ahead[1] * up[0]};
       double n = sqrt(dot3(side, side));
       for (int i = 0; i < 3; i++) side[i] /= n;
-      double a = dot3(w, side);
-      for (int i = 0; i < 3; i++) old[i] = w[i] - a * side[i];
+      double a = dot3(still, side);
+      for (int i = 0; i < 3; i++) old[i] = still[i] - a * side[i];
       unit3(old);
       if (middle < p->rise + p->leaning) {
         double q = sin(TAU / 2 * (first - p->rise) / p->leaning), b = x[0] * (TAU / 360) * (q * q), e = dot3(ahead, old), aside[3];
         for (int i = 0; i < 3; i++) aside[i] = ahead[i] - e * old[i];
         unit3(aside);
         for (int i = 0; i < 3; i++) old[i] = cos(b) * old[i] + sin(b) * aside[i];
+      }
+      if (p->blows) {
+        double u = (pressed - 3e3) / 9e3, ramp = (first - p->rise) / p->blend, speed = sqrt(dot3(w, w) + 1e-12);
+        u = u < 0 ? 0 : u > 1 ? 1 : u;
+        ramp = ramp < 0 ? 0 : ramp > 1 ? 1 : ramp;
+        u = u * u * (3 - 2 * u);
+        double off = x[5] * (TAU / 360) * ramp;
+        for (int i = 0; i < 3; i++) old[i] = (1 - u) * (old[i] + off * side[i]) + u * w[i] / speed;
+        unit3(old);
       }
     }
     if (guided) {
@@ -302,6 +325,13 @@ static void rate(const Rise *p, double t, double first, const double *r, const d
   }
   double a = push / m;
   for (int i = 0; i < 3; i++) out[i] = g[i] + drag * w[i] + a * tilt[i];
+  if (bend > 0) {
+    double flow[3] = {w[0], w[1], w[2]};
+    double speed = sqrt(dot3(w, w) + 1e-12);
+    for (int i = 0; i < 3; i++) flow[i] /= speed;
+    double e = dot3(tilt, flow);
+    for (int i = 0; i < 3; i++) out[i] += bend * (tilt[i] - e * flow[i]);
+  }
 }
 
 /* xs: 8 x n as in Python. out: r 3n, v 3n, t n, low n, found n, at 3n, one after the other. */
@@ -373,6 +403,7 @@ typedef struct {
   double gas, gamma, fade;
   long first, land;
   double share;
+  long blows; const double *wind_e, *wind_n; /* as for the climb */
 } Down;
 
 static const double PULL_M[7] = {0, 0.7, 1.0, 1.5, 2.5, 5.0, 10.0}, PULL_C[7] = {0.9, 0.95, 1.35, 1.5, 1.4, 1.3, 1.25};
@@ -410,17 +441,28 @@ static void fall_rate(const Down *f, const double *y, long n, double share, cons
   double ax = g * y[0] * (1 - k * (5 * s2 - 1)) + 2 * w * y[4] + w * w * y[0], ay = g * y[1] * (1 - k * (5 * s2 - 1)) - 2 * w * y[3] + w * w * y[1], az = g * y[2] * (1 - k * (5 * s2 - 3));
   double v = sqrt(y[3] * y[3] + y[4] * y[4] + y[5] * y[5]), rho = 0, sound = 1, p = 0, q = 0, b = 0, push = 0;
   if (v == 0) v = 1e-9;
-  if (f->layers) { air_at(f, h, &rho, &sound); q = 0.5 * rho * v * v; p = rho * sound * sound / f->gamma; }
+  double sx = y[3], sy = y[4], sz = y[5], s = v; /* through the air */
+  if (f->blows) {
+    double a = (h + 1000.0) / 100.0;
+    if (a < 0) a = 0;
+    if (a > f->blows - 1.001) a = f->blows - 1.001;
+    long i = (long)a;
+    double e = f->wind_e[i] + (a - i) * (f->wind_e[i + 1] - f->wind_e[i]), o = f->wind_n[i] + (a - i) * (f->wind_n[i + 1] - f->wind_n[i]), flat = sqrt(y[0] * y[0] + y[1] * y[1]);
+    sx = y[3] + (e * y[1] + o * y[2] * y[0] / d) / flat; sy = y[4] - (e * y[0] - o * y[2] * y[1] / d) / flat; sz = y[5] - o * flat / d;
+    s = sqrt(sx * sx + sy * sy + sz * sz);
+    if (s == 0) s = 1e-9;
+  }
+  if (f->layers) { air_at(f, h, &rho, &sound); q = 0.5 * rho * s * s; p = rho * sound * sound / f->gamma; }
   double ux = 0, uy = 0, uz = 0, flow = 0;
   if (n) {
     push = (f->one - p * f->loss) * share * n / y[6];
     if (aim) { ux = aim[0]; uy = aim[1]; uz = aim[2]; } else { ux = -y[3] / v; uy = -y[4] / v; uz = -y[5] / v; }
-    if (q > 1.0) { double left = 1.0 - push * y[6] / (q * f->area); if (left > 0) b = left * q * f->area * curve7(v / sound) / y[6] / v; }
+    if (q > 1.0) { double left = 1.0 - push * y[6] / (q * f->area); if (left > 0) b = left * q * f->area * curve7(s / sound) / y[6] / s; }
     flow = -f->flow * n * share;
-  } else if (rho > 0) b = q * f->area * curve7(v / sound) / y[6] / v;
+  } else if (rho > 0) b = q * f->area * curve7(s / sound) / y[6] / s;
   out[0] = y[3]; out[1] = y[4]; out[2] = y[5];
-  out[3] = ax + push * ux - b * y[3]; out[4] = ay + push * uy - b * y[4]; out[5] = az + push * uz - b * y[5]; out[6] = flow;
-  *press = q; *load = (push + b * v) / 9.80665;
+  out[3] = ax + push * ux - b * sx; out[4] = ay + push * uy - b * sy; out[5] = az + push * uz - b * sz; out[6] = flow;
+  *press = q; *load = (push + b * s) / 9.80665;
 }
 
 static void fall_step(const Down *f, double *y, double dt, long n, double share, const double *aim, double *press, double *load) {

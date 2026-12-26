@@ -73,6 +73,7 @@ class Plan(BaseModel):
     resume: str | None = Field(None, max_length=60)
     steps: list[dict[str, Any]] = Field([], max_length=24)
     crew: int | None = Field(None, ge=0, le=20)
+    wind: str | None = Field(None, pattern="^(none|usual|middling|strong|strongest)$")  # over a launch site of the Earth, in December
     assumed: list[Annotated[str, Field(max_length=600)]] | None = Field(None, max_length=20)  # figures that nobody has published, in words
 
 

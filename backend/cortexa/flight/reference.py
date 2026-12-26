@@ -14,8 +14,8 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.cases import Case
-from cortexa.flight import coast, decay, recover
-from cortexa.flight.ascent import SPIN, Goal, Pad, Problem, climb, gentle, refine, tell
+from cortexa.flight import coast, decay, recover, wind
+from cortexa.flight.ascent import SPIN, Climb, Goal, Pad, Problem, blown, climb, gentle, refine, tell
 from cortexa.flight.gravity import field
 from cortexa.flight.landing import Chute, Drop, Gate, Rockets, Shell, brake, layers, look, settle, sides, steer
 from cortexa.flight.sky import Sky
@@ -150,8 +150,8 @@ def homecoming() -> list[Case]:
 
 # -- Saturn V ---------------------------------------------------------------------------------------------------------------------------------
 
-def saturn() -> list[Case]:
-    """Apollo 15's rocket with the masses, thrusts and times its evaluation report gives. Only the way is Cortexa's own."""
+def _saturn() -> Vehicle:
+    """Apollo 15's rocket with the masses, thrusts and times its evaluation report gives."""
     f1 = 2068461 / (135.66 + 0.8 * 23.6)
     a1, a2, thrust = f1 * 135.66, f1 * 0.8 * 23.6, f1 * 304 * G0
     sea = thrust - f1 / 12953 * 33.63e6
@@ -162,14 +162,54 @@ def saturn() -> list[Case]:
               Stage("S-II on five engines", 0, b1, 1250.1 * 424.4 * G0, 424.4, pause=0, throttle=1),
               Stage("S-II on four engines", 216748 - 171308, b2, b2 / 89.5 * 427 * G0, 427, pause=6.6, throttle=1),
               Stage("S-IVB", 11430, 107000, 902.8e3, 427.6, throttle=1))
-    v = Vehicle("Saturn V AS-510", stages, 171308 - 11430 - 107000, 10.06, 4131 + 3504 + 63, most_g=9)
-    p = Problem(v, Pad("earth", 28.608, -80.604, 5), Goal(172.6e3, 29.68), fairing_at=194.0, again=False)
+    return Vehicle("Saturn V AS-510", stages, 171308 - 11430 - 107000, 10.06, 4131 + 3504 + 63, most_g=9)
+
+
+def saturn() -> list[Case]:
+    """Only the way is Cortexa's own."""
+    p = Problem(_saturn(), Pad("earth", 28.608, -80.604, 5), Goal(172.6e3, 29.68), fairing_at=194.0, again=False)
     c = tell(p, refine(p, p.begin())[0], 0)
     return [
         Case("sv-mass", "Saturn V AS-510 (Apollo 15)", "Mass on reaching the parking orbit", 140976, c.mass, "kg", 2100, AS510),
         Case("sv-time", "Saturn V AS-510 (Apollo 15)", "Seconds from lift-off to orbit", 694.67, c.end, "s", 10, AS510),
         Case("sv-air", "Saturn V AS-510 (Apollo 15)", "Greatest pressure of the air stream", 36.8, c.peak_q / 1000, "kPa", 4, AS510),
         Case("sv-load", "Saturn V AS-510 (Apollo 15)", "Greatest load", 3.97, c.peak_g, "g", 0.2, AS510),
+    ]
+
+
+# The wind through which Apollo 8 and Apollo 15 climbed: height in km, speed in m/s along the launch direction and to its right. Read off the plots
+# of both evaluation reports by eye, to about 2 m/s and 0.2 km.
+AS503 = "Saturn V launch vehicle flight evaluation report AS-503, MPR-SAT-FE-69-1"
+GALE_8_AHEAD = ((0, -6), (0.5, -3), (1, 0), (1.7, 6), (2.2, 3), (3, 5), (3.5, 10), (5, 15), (5.7, 16), (6.3, 20), (7.5, 17), (8.3, 19), (8.8, 26), (10, 25), (11, 28), (12, 30), (13, 26), (14, 25), (15.1, 31.2), (15.8, 22), (16.5, 25), (17.5, 21), (18.5, 23), (19.3, 12), (19.8, 15), (20.2, 1), (21, 5), (22, 8), (23, 13), (24, 17), (24.8, 7), (25.5, 17), (26.5, 19), (28, 18), (30.2, 15), (31, 20), (31.5, 30), (32.5, 42), (33.5, 41), (34.5, 28), (35, 34), (36, 34), (37, 27), (38, 9))
+GALE_8_RIGHT = ((0, 4), (1, 5), (2, 2), (3, 5), (4, 9), (5, 11), (6, 8), (7, 11.5), (8, 11), (9, 6), (10, 9), (11, 8), (12, 10), (13.3, 15), (14.5, 7), (15, 12), (15.8, 22.6), (17, 20), (18.5, 18), (19.5, 11), (21, 8), (22.5, 5), (24, 13), (25, 8), (26, 11), (28, 8), (30.5, 4), (33, 15), (35, 10))
+PLAN_8 = ((0, 0), (2, 0), (5, 14), (8, 24), (10, 30), (12.5, 38), (15, 31), (18, 14), (20.2, 3), (24, 3))  # the wind for which its programme was made
+GALE_15_AHEAD = ((0, -1), (1, 1), (3, 0), (4.5, 0), (5.5, 3), (6.5, 5), (7, 4), (8, 0), (9, -2), (10, -5), (10.6, -5), (11, -14), (12, -16), (13.73, -17.8), (14.3, -16), (15, -8), (16.5, -6), (18, -10), (20, -14), (21, -17), (22, -16), (24, -21), (25, -17), (26, -17), (28, -22), (30, -27), (33, -31), (35, -29))
+GALE_15_RIGHT = ((0, -4), (2, -4), (4, -3), (5, 0), (6, -1), (7, -4), (8, -2), (9, 0), (10, 0), (11, -3), (12, 0), (13.43, 7.3), (14.5, 1), (15.5, 4), (16, 1), (17, 5), (18, 0), (20, -3), (22, -8), (23, -7), (25, -2), (28, -3), (30, -5))
+# The average July over Cape Canaveral, every 2 km from the ground up: 560 soundings of 1973 to 1990 (IGRA 2.2), east and north
+JULY = ((-0.3, 0.2, 0.3, -0.3, -1.1, -1.9, -2.9, -3.7, -4.8, -7.1, -11.3, -14.8, -16.0, -17.4, -18.6, -20.2),
+        (0.9, 1.7, 1.2, 0.4, -1.2, -2.5, -4.0, -5.1, -3.6, -1.8, -1.3, -0.2, -0.1, 0.2, -0.3, -0.4))
+
+
+def gale() -> list[Case]:
+    """Two Saturn V through the winds that balloons and the rockets themselves measured on their days."""
+    def flown(plan: wind.Wind, day: wind.Wind, inclination: float) -> Climb:
+        still = Problem(_saturn(), Pad("earth", 28.608, -80.604, 5), Goal(172.6e3, inclination), fairing_at=194.0, again=False)
+        p = Problem(_saturn(), Pad("earth", 28.608, -80.604, 5, plan), Goal(172.6e3, inclination), fairing_at=194.0, again=False)
+        return blown(tell(p, refine(p, refine(still, still.begin())[0][:, None])[0], 0), day)
+
+    def along(ahead: Any, right: Any, azimuth: float) -> wind.Wind:
+        h = np.arange(0, 38.01, 0.25)
+        return wind.along(h * 1000, np.interp(h, *zip(*ahead, strict=True)), np.interp(h, *zip(*right, strict=True)), azimuth)
+
+    a = flown(along(PLAN_8, ((0, 0), (1, 0)), 72.12), along(GALE_8_AHEAD, GALE_8_RIGHT, 72.12), 32.51)
+    b = flown(wind.made(np.arange(16) * 2000.0, *(np.array(x) for x in JULY)), along(GALE_15_AHEAD, GALE_15_RIGHT, 80.09), 29.68)
+    read = "The wind was read off a printed plot. The rocket is calculated with the masses of Apollo 15."
+    return [
+        Case("wind-a8-angle", "Saturn V AS-503 (Apollo 8) in its wind", "Greatest angle between the rocket and the air stream", 2.5, a.slant, "°", 0.7, AS503 + ", table 11-3", read),
+        Case("wind-a8-load", "Saturn V AS-503 (Apollo 8) in its wind", "Greatest pressure times angle", 71.0, a.load / 1000, "kPa·°", 20, AS503 + ", section 11",
+             f"{read} Without the lag of the steering. With the lag that Cortexa adds for its judgement it would be {a.pressed / 1000:.0f}: more than was measured here."),
+        Case("wind-a15-load", "Saturn V AS-510 (Apollo 15) in its wind", "Greatest pressure times angle, with the lag of the steering", 96.2, b.pressed / 1000, "kPa·°", 20, AS510 + ", section 10",
+             f"The wind was read off a printed plot; the wind it was planned for is taken as the average of July. The lag of {wind.LAG}° comes from this flight and from Apollo 8, so this case is no independent proof of it. Without the lag it is {b.load / 1000:.0f}."),
     ]
 
 
@@ -326,7 +366,7 @@ def boosters() -> list[Case]:
 
 PARTS: tuple[tuple[str, Callable[..., list[Case]]], ...] = (
     ("Artemis II round the Moon", artemis), ("Apollo 11 from the Moon", lunar_ascent), ("Apollo 11 to the Moon", lunar_descent),
-    ("Apollo 11 back to the Earth", homecoming), ("Saturn V to orbit", saturn), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls), ("First stages that come back", boosters))
+    ("Apollo 11 back to the Earth", homecoming), ("Saturn V to orbit", saturn), ("Saturn V in the wind", gale), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls), ("First stages that come back", boosters))
 
 
 def cases(astro: Astronomy | None, tick: Callable[[float, str], None] = lambda _a, _b: None) -> list[Case]:

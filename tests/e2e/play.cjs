@@ -281,6 +281,34 @@ const parts = {
     if (shots) await page.evaluate((e) => e.scrollIntoView()), await p.screenshot({ path: `${shots}/pads-page.png` });
     say("the page says how high they are");
   },
+  /** The wind above the pad (D-99): chosen in the form, read on the page, and gone where nobody has measured it. */
+  async wind({ p, say }) {
+    await p.locator(".rail button").filter({ hasText: "Test" }).click();
+    await p.locator(".starts button").filter({ hasText: "Flight" }).click();
+    const form = p.locator(".panel");
+    await choose(form, "Kind of flight", /^To Earth orbit/);
+    await choose(form, "Which", /^Falcon 9 Block 5/);
+    const above = form.locator("label.field").filter({ hasText: /^Wind above the pad/ }).locator("select");
+    assert.equal(await above.inputValue(), "middling");
+    await choose(form, "Wind above the pad", /^One December day in 20:/);
+    await form.getByText(/As a weather balloon from Cape Kennedy.*measured it on 19 December 2009/).waitFor();
+    if (shots) await above.evaluate((e) => e.scrollIntoView({ block: "center" })), await p.screenshot({ path: `${shots}/wind-form.png` });
+    say("the wind of a real day is offered with its date and its station");
+    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
+    const at = p.locator("section").filter({ hasText: "The climb in the wind" });
+    const text = await at.innerText();
+    assert.match(text, /19 December 2009/);
+    const load = Number(/Load of the wind\s+(\d+) kPa/.exec(text)?.[1]);
+    assert.ok(load > 100 && load < 220, `the load of the wind is ${load}`);
+    assert.match(text, /\d of 8 rockets whose makers state a breaking load/);
+    assert.equal(await at.locator("figure.chart").count(), 3);
+    if (shots) await at.evaluate((e) => e.scrollIntoView()), await p.screenshot({ path: `${shots}/wind-result.png` });
+    say("the page says what the wind did, and what others withstand");
+    await p.getByRole("button", { name: "Change something" }).click();
+    assert.equal(await above.inputValue(), "strong");
+    say("a changed flight keeps its wind");
+  },
   /** A real programme in its order, and one of the owner's own through its first reviews. */
   async programmes({ p, say }) {
     const at = p.locator(".programmes");
