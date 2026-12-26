@@ -90,7 +90,7 @@ def test_every_kind_of_flight_has_a_draft_that_the_core_understands(kind):
     ships = {"station": ["crew-dragon"], "moon-around": ["orion"], "moon-return": ["apollo-lm", "apollo-csm"], "mars-land": ["msl-skycrane"]}.get(kind, ["blue-ghost"])
     o = {**stations.craft("iss")["orbit"]}
     d = draft(kind, parts(*ships), last_stage="Second stage", site={"world": "moon", "latitude": 0, "longitude": 0}, target={"name": "ISS", **o}, waiting=[])
-    assert all(x.startswith("It comes home to its usual area") for x in d["say"]) and all(s["do"] in STEPS for s in d["steps"])
+    assert all(x.startswith(("It comes home to its usual area", "It lands where it can be caught")) for x in d["say"]) and all(s["do"] in STEPS for s in d["steps"])
     assert bool(d["steps"]) == (kind != "own")
 
 

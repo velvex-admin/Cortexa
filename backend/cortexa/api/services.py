@@ -42,6 +42,7 @@ from cortexa.environment.climate import Climate
 from cortexa.environment.provider import Environment
 from cortexa.evidence.service import Evidence
 from cortexa.industry.register import register
+from cortexa.operating.drives import Drives
 from cortexa.operating.service import Operations
 from cortexa.proving.trials import Trials as Proving
 from cortexa.geometry.client import GeometryClient
@@ -94,6 +95,7 @@ class Services:
         self.completing = Completing(self.db, self.jobs, self.trials, d, self.paths.horizons)
         self.proving = Proving(self.environment, {k: e for k, e in register().entries.items() if e.get("type") == "test_facility"})
         self.operations = Operations(self.db, self.store, self.jobs, self.environment, d, self.paths.horizons)
+        self.drives = Drives(self.db, self.store, self.environment, self.flights)
         self.searches = Searches(self.db, self.jobs, d, self.paths.horizons)
         self.evidence = Evidence(self.db, self.store, self.jobs, self.proving, self.operations, d, self.paths.horizons, self.searches.cases)
         self.jobs.recover()  # only now: what was cut off is filed as an attempt that was lost

@@ -4,6 +4,7 @@ import { Bench, type TankSkin } from "@cortexa/engine";
 import { useEffect, useRef, useState } from "react";
 import { attempt, refresh, runTest } from "./actions";
 import { type Job, type Test, type TestRow, get, post, works } from "./api";
+import { DriveForm, DriveResult } from "./Drive";
 import { FlightForm, FlightResult, flightOver } from "./Fly";
 import { distance, mass, moment, num, span, speed } from "./format";
 import { game, useGame } from "./store";
@@ -14,7 +15,7 @@ import { useAppState, useTests, useWorlds } from "./worlds";
 export function Tests() {
   const testId = useGame((s) => s.testId);
   const launch = useGame((s) => s.launch);
-  const [making, setMaking] = useState<"flight" | "stress" | null>(null);
+  const [making, setMaking] = useState<"flight" | "drive" | "stress" | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [comparing, setComparing] = useState(false);
   const project = useGame((s) => s.project);
@@ -25,6 +26,7 @@ export function Tests() {
   if (testId) return <Result id={testId} />;
   const back = (): void => { setMaking(null); game().set({ launch: null }); };
   if (launch || making === "flight") return <FlightForm onBack={back} />;
+  if (making === "drive") return <DriveForm onBack={back} />;
   if (making === "stress") return <StressForm onBack={back} />;
   if (comparing) return <Compare ids={chosen} onBack={() => setComparing(false)} />;
   return (
@@ -32,6 +34,7 @@ export function Tests() {
       <h2>Test</h2>
       <div className="starts">
         <button type="button" onClick={() => setMaking("flight")}><b>Flight</b><small>To orbit, a station, the Moon or Mars</small></button>
+        <button type="button" onClick={() => setMaking("drive")}><b>Drive</b><small>A rover over real ground</small></button>
         <button type="button" onClick={() => game().set({ works: {} })}><b>Rocket works</b><small>Design, try out, fly</small></button>
         <button type="button" onClick={() => setMaking("stress")}><b>Pressure tank</b><small>Will it burst?</small></button>
       </div>
@@ -119,11 +122,12 @@ function Result({ id }: { id: string }) {
   return (
     <>
       <button type="button" className="back" onClick={() => game().set({ testId: null })}>← Test</button>
-      <p className="over">{flight ? flightOver(t) : `${old ? "Flight, old method" : trial ? "Trial" : "Stress test"} · ${moment(t.created_at)}`}</p>
+      <p className="over">{flight ? flightOver(t) : `${old ? "Flight, old method" : trial ? "Trial" : t.kind === "drive" ? "Drive" : "Stress test"} · ${moment(t.created_at)}`}</p>
       <h2>{t.title}</h2>
       <p className={`outcome ${t.verdict}`}><Verdict t={t} />{t.assessment.summary}</p>
       {old ? <p className="hint">Calculated with the method of version 2.0, which had known errors and was replaced. Plan the flight anew.</p> : null}
       {flight ? <FlightResult t={t} /> : null}
+      {t.kind === "drive" ? <DriveResult t={t} /> : null}
       {t.files["stress.json"] ? <Tank file={t.files["stress.json"]} /> : null}
       <dl>
         {main.filter((k) => h[k] !== undefined && h[k] !== null).map((k) => <Row key={k} name={named(k)}>{say(k, h[k]!)}</Row>)}

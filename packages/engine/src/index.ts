@@ -12,3 +12,4 @@ export { Bench } from "./bench";
 export type { TankSkin } from "./bench";
 export { Webm } from "./webm";
 export type { Work } from "./pads";
+export type { RouteShow } from "./route";

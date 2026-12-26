@@ -9,7 +9,7 @@ import numpy as np
 from cortexa.astro.service import Astronomy
 from cortexa.core.cases import Case
 from cortexa.environment.martian import SOL, MarsClimate
-from cortexa.operating import links
+from cortexa.operating import drive, links
 from cortexa.proving import habitat
 
 SKYLAB = "NASA, Skylab: A Chronology (SP-4011), appendix 2"
@@ -59,6 +59,9 @@ def storm(astro: Astronomy, climate: MarsClimate) -> list[tuple[str, float, floa
     return [(d, float(r), float(fit * x)) for (d, *_), r, x in zip(STORM, real, light, strict=True)]
 
 
+HAASE = "Haase and others, Coordinates and maps of the Apollo 17 landing site, Earth and Space Science 6 (2019), tables 4 and 6"
+
+
 def cases(astro: Astronomy, climate: MarsClimate) -> list[Case]:
     v: dict[str, Any] = habitat.KIND.begin()
     crew = 3 * (28 + 59 + 84)
@@ -67,7 +70,12 @@ def cases(astro: Astronomy, climate: MarsClimate) -> list[Case]:
     worst = max(power, key=lambda x: abs(x[2] / x[1] - 1))
     best, least = max(power, key=lambda x: x[1]), min(power, key=lambda x: x[1])
     note = "The dust in the air and on the cells is what the rover measured. One number for the size and efficiency of the cells is fitted to all 13 days; the course through the year is not."
+    drives = drive.littrow()
+    mapped = "Mapped are the tracks that the crew left. They went round by a gap in a scarp and to chosen stops, which the way with the least energy does not know."
     return [
+        Case("drive-station-2", "Driving", "Apollo 17, from the lander to station 2", 8.224, drives["2"]["way_m"] / 1000, "km", 0.9, HAASE, mapped),
+        Case("drive-station-6", "Driving", "Apollo 17, from the lander to station 6", 3.476, drives["6"]["way_m"] / 1000, "km", 0.5, HAASE, mapped),
+        Case("drive-rise-2", "Driving", "Height of station 2 above the lander", 178.8, drives["2"]["rises"], "m", 15, HAASE, "The points of the map that is searched lie 79 m apart, on a slope of 16°."),
         Case("operating-pause-2019", "Contact", "Pause in the commands to Mars, 28 August to 7 September 2019", 10, quiet_days(astro, "2019-08-20T00:00:00", 30), "days", 1.0, PAUSE19,
              "The agency gives the dates, not the angle. One angle, 2°, was chosen for both this pause and that of 2023."),
         Case("operating-pause-2023", "Contact", "Pause in the commands to Mars, 11 to 25 November 2023", 14, quiet_days(astro, "2023-11-01T00:00:00", 40), "days", 1.0, PAUSE23),

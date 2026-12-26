@@ -20,6 +20,7 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-103](decisions/D-103.md) | Starship comes back: the ship on its belly, the booster to its tower | yes |
 | [D-104](decisions/D-104.md) | Turns during the climb | yes |
 | [D-105](decisions/D-105.md) | On the way: signal, people, cold propellant, standing after a landing | yes |
+| [D-106](decisions/D-106.md) | A drive over real ground | yes |
 | [D-11](decisions/D-11.md) | Renderer back end: `WebGPURenderer` with TSL, WebGL 2 fallback | yes |
 | [D-12](decisions/D-12.md) | Planet surfaces: NASA-AMMOS `3d-tiles-renderer`, one instance per body | yes |
 | [D-13](decisions/D-13.md) | Scale and precision: 64-bit universe graph, camera-relative rendering, split depth | yes |

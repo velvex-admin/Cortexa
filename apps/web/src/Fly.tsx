@@ -45,7 +45,7 @@ export function Num({ label, unit, value, onChange, hint, bad }: { label: React.
 }
 
 /** A place: of the register, one of the owner's sites, or bare coordinates. */
-function PlaceField({ label, worlds, value, onChange, pads, first, empty }: { label: string; worlds: string[]; value: PlaceRef | null; onChange: (v: PlaceRef | null) => void; pads?: boolean; first?: string[]; empty?: string }) {
+export function PlaceField({ label, worlds, value, onChange, pads, first, empty }: { label: string; worlds: string[]; value: PlaceRef | null; onChange: (v: PlaceRef | null) => void; pads?: boolean; first?: string[]; empty?: string }) {
   const { data: shelf } = useShelf();
   const { data: held } = useHoldings();
   const { data: names = [] } = useWorlds();

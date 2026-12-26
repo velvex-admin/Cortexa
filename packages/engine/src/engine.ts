@@ -13,6 +13,7 @@ import { Shape, between, eastNorthUp, locate, normal, offset, place } from "./ge
 import { Globe, Lens, Surface } from "./globe";
 import { GROUND, Pace, SHARP_ENOUGH, STEPS } from "./pace";
 import { wall } from "./wall";
+import { Route, type RouteShow } from "./route";
 import { Skins } from "./skins";
 import { Surround } from "./surround";
 import { Anchor, Litter, Road, Yard } from "./litter";
@@ -160,6 +161,7 @@ export class Engine {
   private fill = new THREE.HemisphereLight(0x88aaff, 0x554433, 0.2);
   private placing: { state: Placing; ghost: Standing; model: Model; material: THREE.MeshBasicMaterial; width: number; maxSlope: number; hide: string | null } | null = null;
   private player: FlightPlayer | null = null;
+  private route: Route | null = null;
   private fleet!: Fleet;
   private tallSeen = 0; // how long what flies looked to the camera, so that it can come closer when little is left
   private names: { key: string; body: string; list: Place[]; at: number } = { key: "", body: "", list: [], at: 0 };
@@ -1188,6 +1190,11 @@ export class Engine {
           if (p) marks.push({ id: `structure:${item.id}`, kind: "structure", text: item.name, x: p.x - 30, y: p.y - 10, weight: 30 + size / dist });
         }
       }
+    if (this.route) {
+      const here = !!g && this.route.show.world === focus && !this.player;
+      this.route.mesh.visible = here;
+      if (here) this.route.set(turn, at, len(sub(this.route.middle, v.local)));
+    }
     if (this.paintPads(focus, g, turn, at, focal)) any = true;
     thin(seen, this.full || this.pass ? 0.25 : 1.1);
     for (const [s, pixels] of tall) s.spare(pixels);
@@ -1763,6 +1770,15 @@ export class Engine {
   }
 
   // -- flights ------------------------------------------------------------------------------------------------------------------------
+
+  /** A way over the ground, or none. */
+  showRoute(r: RouteShow | null): void {
+    this.route?.free();
+    const shape = r ? this.shapes.get(r.world) : null;
+    this.route = r && shape ? new Route(r, shape) : null;
+    if (this.route) this.scene.add(this.route.mesh);
+    this.wake();
+  }
 
   async showFlight(f: FlightShow | null, follow = true): Promise<void> {
     if (this.player) this.globes.get(this.player.world)?.shared.uFire!.value.set(0, 0, 0, 0);
