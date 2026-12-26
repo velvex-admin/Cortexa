@@ -73,29 +73,36 @@ def save(tx: Tx, id: str, message: str = "") -> dict[str, Any]:
     return v
 
 
+def proofs(tx: Tx, project_id: str) -> dict[str, list[dict[str, Any]]]:
+    """Every test and review of every version, and every calculation of its ranges, newest first."""
+    out: dict[str, list[dict[str, Any]]] = {}
+    for r in tx.rows("experiment", order="created_at", desc=True, project_id=project_id, kind=("proving", "review", "ranges")):
+        out.setdefault(str(r["lock"].get("version_id")), []).append(r)
+    return out
+
+
 def evidence(tx: Tx, version: dict[str, Any], project_id: str) -> list[dict[str, Any]]:
-    """Every test and review of one version, and every calculation of its ranges, newest first."""
-    rows = tx.rows("experiment", order="created_at", desc=True, project_id=project_id, kind=("proving", "review", "ranges"))
-    return [r for r in rows if r["lock"].get("version_id") == version["id"]]
+    return proofs(tx, project_id).get(version["id"], [])
 
 
-def _brief(tx: Tx, row: dict[str, Any]) -> dict[str, Any]:
+def _brief(tx: Tx, row: dict[str, Any], proven: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
     k = kind(row["kind"])
     versions = []
     for v in tx.rows("invention_version", order="number", desc=True, invention_id=row["id"]):
-        s = ladder.standing(k, v, evidence(tx, v, row["project_id"]))
+        s = ladder.standing(k, v, proven.get(v["id"], []))
         versions.append({"id": v["id"], "number": v["number"], "message": v["message"], "created_at": v["created_at"], "level": s["level"], "next": s["next"]})
     return {**{x: row[x] for x in ("id", "project_id", "kind", "name", "purpose", "state", "created_at", "updated_at")}, "kind_name": k.name, "versions": versions}
 
 
 def listing(tx: Tx, project_id: str) -> list[dict[str, Any]]:
-    return [_brief(tx, r) for r in tx.rows("invention", order="updated_at", desc=True, project_id=project_id)]
+    proven = proofs(tx, project_id)  # read once: with many inventions this list is long
+    return [_brief(tx, r, proven) for r in tx.rows("invention", order="updated_at", desc=True, project_id=project_id)]
 
 
 def full(tx: Tx, id: str) -> dict[str, Any]:
     row = tx.need("invention", id)
     k = kind(row["kind"])
-    out = _brief(tx, row)
+    out = _brief(tx, row, proofs(tx, row["project_id"]))
     past = tx.rows("invention_version", order="number", desc=True, invention_id=id)
     mark = digest({"name": row["name"], "purpose": row["purpose"], "values": row["draft"]["values"]})
     return out | {"draft": row["draft"], "missing": [f.id for f in k.missing(row["draft"]["values"])], "parts": ladder.parts(k, row["draft"]["values"]),

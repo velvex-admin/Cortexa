@@ -636,7 +636,7 @@ const parts = {
     if (shots) await p.screenshot({ path: `${shots}/operating-year.png` });
     say("it runs through a whole year of Mars, and each single fault is tried");
     await p.getByRole("tab", { name: "How far to trust it" }).click();
-    assert.ok((await p.locator(".alone tbody tr").count()) === 11 && (await p.locator(".alone tbody .bad").count()) === 0);
+    assert.ok((await p.locator(".alone tbody tr").count()) === 14 && (await p.locator(".alone tbody .bad").count()) === 0);
     await p.getByRole("tab", { name: "Plan" }).click();
     await group("Faults");
     await p.getByRole("button", { name: "Set a fault" }).click();
