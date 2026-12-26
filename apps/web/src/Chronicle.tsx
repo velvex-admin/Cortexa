@@ -35,6 +35,12 @@ function words(e: Event): string {
     case "operation.run": return `${p.title}, ${p.days} days at ${p.place}. ${p.summary}`;
     case "day.passed": return `Days passed: from day ${p.before} to day ${p.day}`;
     case "work.begun": return String(p.title);
+    case "service.begun": return `${p.name}: commissioning begun, until day ${Math.ceil(Number(p.day))}`;
+    case "inquiry.named": return `${p.name}: cause found`;
+    case "inquiry.settled": return `${p.name}: closed with the most probable cause`;
+    case "inquiry.revealed": return `${p.name}: cause revealed, not found`;
+    case "inquiry.closed": return `${p.name} may fly again: ${p.change}`;
+    case "licence.asked": return `Licence asked for: ${p.name}`;
     case "note.written": return p.text as string;
     default: return p.name ? `${p.name}: ${e.kind.replace(".", " ")}` : e.kind.replace(".", " ");
   }
@@ -60,7 +66,8 @@ export function Chronicle() {
     else if (e.subject_type === "mission") game().set({ mode: "programmes", open: true });
     else if (e.subject_type === "programme") game().set({ mode: "programmes", programme: { id: e.subject_id!, own: true } });
     else if (e.kind.startsWith("step.")) { const [id, step] = String(e.payload.step ?? "").split("/"); if (id && step) game().set({ mode: "programmes", programme: { id, step } }); }
-    else if (e.kind === "day.passed" || e.kind === "work.begun") game().set({ mode: "fleet", open: true });
+    else if (e.kind.startsWith("inquiry.")) game().set({ mode: "faults", open: true });
+    else if (["day.passed", "work.begun", "service.begun", "licence.asked"].includes(e.kind)) game().set({ mode: "fleet", open: true });
     else if (e.subject_type === "asset") game().set({ workshop: e.subject_id });
   };
   return (

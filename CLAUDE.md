@@ -24,6 +24,8 @@
 | `backend/cortexa/{simulation,workers}` | Flights, journeys, stress tests, trials, reach, fleet; workers are separate processes |
 | `backend/cortexa/proving` | Inventions: a suit's working day, published cases, the ladder of tests and reviews |
 | `backend/cortexa/operating` | A base or a machine through months and years: weather, net, stores, contact, faults, causes |
+| `backend/cortexa/fleet`, `backend/cortexa/ground` | Days, single things and their work; satellites and their ground part |
+| `backend/cortexa/faults` | How rockets are built, causes of failure, readings, the search for the cause, grounding |
 | `backend/cortexa/evidence` | Ranges, the list of all comparisons, credibility, files for others and their repetition |
 | `backend/cortexa/search` | The automatic search over designs: what parts weigh, the method, its published problems |
 | `backend/cortexa/gaps`, `backend/cortexa/completing` | Real rockets, landers, ships and suits with open parts: ranges, recommendations, the published facts as judges, and how often they are fooled |

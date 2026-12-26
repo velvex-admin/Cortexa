@@ -1,0 +1,560 @@
+{
+ "about": "Real failures. Read on 26 December 2026; “search”: seen only as a search result.",
+ "cases": [
+  {
+   "id": "vulcan-leo-1",
+   "name": "Vulcan, 15 November 2026",
+   "day": "2026-11-15",
+   "cause": "feed",
+   "when": "First stage, just after lift-off",
+   "what": "Too little fuel reached the engines. Preliminary: the part is not named.",
+   "first": "Low thrust from lift-off; the stages part low and slow",
+   "back": "Open",
+   "source": {
+    "title": "Low booster performance in the Vulcan launch failure",
+    "publisher": "SpacePolicyOnline",
+    "url": "https://spacepolicyonline.com/news/ula-investigating-low-booster-performance-in-vulcan-launch-failure/"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "vulcan-vc6",
+    "stage": 1,
+    "at": 0.1,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "vulcan-2",
+   "name": "Vulcan, second flight, 4 October 2024",
+   "day": "2024-10-04",
+   "cause": "nozzle",
+   "when": "37 s after lift-off",
+   "what": "The nozzle of a solid booster fell off; the insulator inside was faulty.",
+   "first": "Sparks in the plume, uneven thrust; the core burned about 20 s longer. The orbit was reached.",
+   "back": "13 August 2025",
+   "source": {
+    "title": "Vulcan Centaur",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Vulcan_Centaur"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "vulcan-vc6",
+    "stage": 0,
+    "at": 0.4,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "new-glenn-3",
+   "name": "New Glenn, third flight, 19 April 2026",
+   "day": "2026-04-19",
+   "cause": "leak",
+   "when": "Second burn of the second stage",
+   "what": "Cold gas from a leak froze a hydraulic line; one engine gave low thrust.",
+   "first": "265 × 465 km instead of 460 km all round",
+   "back": "Cleared on 22 May 2026, after 33 days",
+   "source": {
+    "title": "New Glenn",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_Glenn"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "new-glenn",
+    "stage": 1,
+    "at": 0.75,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "h3-8",
+   "name": "H3, flight 8, 22 December 2025",
+   "day": "2025-12-22",
+   "cause": "pressure",
+   "when": "Second stage",
+   "what": "The support of the payload broke when the fairing opened and damaged the hydrogen tank.",
+   "first": "Tank pressure sinks from about 200 s on; the second burn stops after one second",
+   "back": "12 June 2026, after 172 days",
+   "source": {
+    "title": "H3 (rocket)",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/H3_(rocket)"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "h3-22s",
+    "stage": 2,
+    "at": 0.8,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "h3-1",
+   "name": "H3, first flight, 7 March 2023",
+   "day": "2023-03-07",
+   "cause": "igniter",
+   "when": "Lighting of the second stage, 5 min 27 s",
+   "what": "An electrical fault between the controller and the igniter.",
+   "first": "No thrust; destroyed on command after 14 min 50 s",
+   "back": "17 February 2024",
+   "source": {
+    "title": "H3 (rocket)",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/H3_(rocket)"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "h3-22s",
+    "stage": 2,
+    "at": 0.1,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "alpha-6",
+   "name": "Firefly Alpha, flight 6, 29 April 2025",
+   "day": "2025-04-29",
+   "cause": "contact",
+   "when": "Stage separation",
+   "what": "The exhaust heated one side of the first stage more than foreseen; weakened, it burst at the separation and tore the nozzle extension off the second.",
+   "first": "Burst milliseconds after the separation; about 3 s short of orbital speed",
+   "back": "Cleared on 26 August 2025, after 119 days",
+   "source": {
+    "title": "Firefly Alpha FLTA006, findings",
+    "publisher": "Firefly Aerospace",
+    "url": "https://fireflyspace.com/?p=3149"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "firefly-alpha",
+    "stage": 1,
+    "at": 0.1,
+    "size": 1.3
+   }
+  },
+  {
+   "id": "electron-41",
+   "name": "Electron, 19 September 2023",
+   "day": "2023-09-19",
+   "cause": "electric",
+   "when": "Second stage, 151 s",
+   "what": "An arc in the high-voltage supply, where thin gas and a flaw in the insulation met.",
+   "first": "The voltage collapses; 1.6 s of odd readings",
+   "back": "December 2023",
+   "source": {
+    "title": "Electron, findings of September 2023",
+    "publisher": "Rocket Lab",
+    "url": "https://www.businesswire.com/news/home/20231108713039/en"
+   },
+   "seen": "search",
+   "fly": {
+    "rocket": "electron",
+    "stage": 1,
+    "at": 0.05,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "starlink-9-3",
+   "name": "Falcon 9, Starlink 9-3, 11 July 2024",
+   "day": "2024-07-11",
+   "cause": "leak",
+   "when": "Second stage",
+   "what": "Oxygen leaked from the line of a pressure sensor, cracked by shaking and a loose clamp. The cold slowed the lighting fluid; the hard start damaged the engine.",
+   "first": "Ice on the engine during the first burn; loss at the second",
+   "back": "27 July 2024, after 16 days",
+   "source": {
+    "title": "Falcon 9 returns to flight, July 2024",
+    "publisher": "Spaceflight Now",
+    "url": "https://spaceflightnow.com/2024/07/26/live-coverage-spacex-prepares-for-return-to-flight-mission-with-falcon-9-launch-from-the-kennedy-space-center/"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "falcon-9",
+    "stage": 1,
+    "at": 0.6,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "vega-15",
+   "name": "Vega, flight VV15, 10 July 2019",
+   "day": "2019-07-10",
+   "cause": "case",
+   "when": "Second stage, 130.85 s",
+   "what": "The front dome of the solid motor failed under heat and load.",
+   "first": "A sudden, violent event",
+   "back": "September 2020",
+   "source": {
+    "title": "Vega VV15, findings of the inquiry",
+    "publisher": "ESA",
+    "url": "https://esa.int/Newsroom/Press_Releases/Vega_flight_VV15_findings_of_the_Independent_Inquiry_Commission_s_investigations"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "vega-c",
+    "stage": 1,
+    "at": 0.2,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "vega-17",
+   "name": "Vega, flight VV17, 17 November 2020",
+   "day": "2020-11-17",
+   "cause": "crossed",
+   "when": "Lighting of the fourth stage",
+   "what": "Two control cables of the steering had been swapped.",
+   "first": "Control is lost at once",
+   "back": "April 2021",
+   "source": {
+    "title": "Vega VV17, conclusions",
+    "publisher": "ESA",
+    "url": "https://esa.int/Newsroom/Press_Releases/Loss_of_Vega_flight_VV17_Independent_Enquiry_Commission_announces_conclusions"
+   },
+   "seen": "search"
+  },
+  {
+   "id": "vega-22",
+   "name": "Vega-C, flight VV22, 20 December 2022",
+   "day": "2022-12-20",
+   "cause": "case",
+   "when": "Second stage, 151 s",
+   "what": "The throat of the nozzle wore away far too fast; its material was uneven.",
+   "first": "The pressure in the motor sinks slowly",
+   "back": "End of 2024",
+   "source": {
+    "title": "Vega-C VV22, conclusions",
+    "publisher": "ESA",
+    "url": "https://www.esa.int/Newsroom/Press_Releases/Loss_of_flight_VV22_Independent_Enquiry_Commission_announces_conclusions"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "vega-c",
+    "stage": 1,
+    "at": 0.4,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "challenger",
+   "name": "Space Shuttle Challenger, 28 January 1986",
+   "day": "1986-01-28",
+   "cause": "case",
+   "when": "73 s after lift-off",
+   "what": "Cold rubber rings did not seal a joint of a solid booster.",
+   "first": "Smoke at 0.7 s, a flame at 58.8 s",
+   "back": "After 32 months",
+   "source": {
+    "title": "Space Shuttle Challenger disaster",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Space_Shuttle_Challenger_disaster"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "ariane-501",
+   "name": "Ariane 5, first flight, 4 June 1996",
+   "day": "1996-06-04",
+   "cause": "software",
+   "when": "37 s after lift-off",
+   "what": "A number grew larger than the program, taken over from Ariane 4, allowed for. Both guidance computers stopped.",
+   "first": "The nozzles swing to their stop",
+   "back": "October 1997",
+   "source": {
+    "title": "Ariane flight V88",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ariane_flight_V88"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "ariane-62",
+    "stage": 1,
+    "at": 0.3,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "titan-k11",
+   "name": "Titan IV, 2 August 1993",
+   "day": "1993-08-02",
+   "cause": "case",
+   "when": "101 s after lift-off",
+   "what": "A solid motor burned through where its propellant had been badly repaired.",
+   "first": "Not stated",
+   "back": "Not stated",
+   "source": {
+    "title": "Titan IV",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Titan_IV"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "titan-a20",
+   "name": "Titan IVA, 12 August 1998",
+   "day": "1998-08-12",
+   "cause": "electric",
+   "when": "39 s after lift-off",
+   "what": "Chafed cables made a short circuit; the guidance computer lost its power.",
+   "first": "The power drops; destroyed one second later",
+   "back": "Not stated",
+   "source": {
+    "title": "Titan IV",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Titan_IV"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "delta-241",
+   "name": "Delta II, 17 January 1997",
+   "day": "1997-01-17",
+   "cause": "case",
+   "when": "13 s after lift-off",
+   "what": "The case of a solid booster was cracked, damaged by a new transport support.",
+   "first": "A crack from 6 s on, burst at 12 s",
+   "back": "Not stated",
+   "source": {
+    "title": "GPS IIR-1",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/GPS_IIR-1"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "proton-2013",
+   "name": "Proton-M, July 2013",
+   "day": "2013-07-02",
+   "cause": "sensor",
+   "when": "Lift-off",
+   "what": "The sensors of the turning rate had been built in the wrong way round.",
+   "first": "Control is lost at once",
+   "back": "Not stated",
+   "source": {
+    "title": "Proton-M",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Proton-M"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "proton-m",
+    "stage": 0,
+    "at": 0.3,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "proton-2010",
+   "name": "Proton-M, 5 December 2010",
+   "day": "2010-12-05",
+   "cause": "overload",
+   "when": "Upper stage",
+   "what": "About 1.5 t too much oxygen had been loaded.",
+   "first": "Short of orbital speed",
+   "back": "Not stated",
+   "source": {
+    "title": "Proton-M",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Proton-M"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "proton-m",
+    "stage": 2,
+    "at": 0.5,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "antares-orb-3",
+   "name": "Antares, Cygnus Orb-3, 28 October 2014",
+   "day": "2014-10-28",
+   "cause": "pump",
+   "when": "15 s after lift-off",
+   "what": "The oxygen pump of an engine exploded. Why could not be determined: bearing, dirt or a flaw of making.",
+   "first": "Nothing odd before it",
+   "back": "2016, with other engines",
+   "source": {
+    "title": "Cygnus Orb-3",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cygnus_Orb-3"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "crs-7",
+   "name": "Falcon 9, CRS-7, 28 June 2015",
+   "day": "2015-06-28",
+   "cause": "burst",
+   "when": "139 s after lift-off, during the first stage",
+   "what": "A strut inside the oxygen tank of the second stage broke; a helium bottle shot up through the dome. The cast part was not meant for such use and had not been tested.",
+   "first": "Nothing before the last 0.9 s; nine of 115 indications stayed unexplained",
+   "back": "December 2015",
+   "source": {
+    "title": "SpaceX CRS-7, public summary of the review",
+    "publisher": "NASA",
+    "url": "https://www.nasa.gov/wp-content/uploads/2018/03/public_summary_nasa_irt_spacex_crs-7_final.pdf"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "falcon-9",
+    "stage": 1,
+    "at": 0.6,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "amos-6",
+   "name": "Falcon 9, AMOS-6, 1 September 2016",
+   "day": "2016-09-01",
+   "cause": "burst",
+   "when": "Loading before a static fire",
+   "what": "Oxygen, trapped under the winding of a helium bottle, caught fire.",
+   "first": "Not stated",
+   "back": "January 2017",
+   "source": {
+    "title": "AMOS-6 (satellite)",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/AMOS-6_(satellite)"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "falcon-1-2",
+   "name": "Falcon 1, second flight, 21 March 2007",
+   "day": "2007-03-21",
+   "cause": "slosh",
+   "when": "Second stage",
+   "what": "The oxygen swung in its tank, and the steering could not damp it.",
+   "first": "A growing swing",
+   "back": "August 2008",
+   "source": {
+    "title": "Falcon 1",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Falcon_1"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "falcon-1-3",
+   "name": "Falcon 1, third flight, 3 August 2008",
+   "day": "2008-08-03",
+   "cause": "contact",
+   "when": "Stage separation",
+   "what": "The new engine still pushed a little after it was shut down; the stages touched.",
+   "first": "Not stated",
+   "back": "After 56 days",
+   "source": {
+    "title": "Falcon 1",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Falcon_1"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "h2-8",
+   "name": "H-II, flight 8, 15 November 1999",
+   "day": "1999-11-15",
+   "cause": "pump",
+   "when": "239 s after lift-off",
+   "what": "Vapour bubbles broke a blade of the hydrogen pump.",
+   "first": "The engine stops",
+   "back": "The rocket was given up",
+   "source": {
+    "title": "H-II",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/H-II"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "terran-1",
+   "name": "Terran 1, 23 March 2023",
+   "day": "2023-03-23",
+   "cause": "igniter",
+   "when": "Lighting of the second stage",
+   "what": "Slow valves; vapour stood in the oxygen pump. Preliminary.",
+   "first": "No thrust",
+   "back": "Never flown again",
+   "source": {
+    "title": "Terran 1",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Terran_1"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "peregrine",
+   "name": "Peregrine lander, 8 January 2024",
+   "day": "2024-01-08",
+   "cause": "pressure",
+   "when": "After the separation from its rocket",
+   "what": "A helium valve no longer closed, its thread loosened by shaking; the oxidiser tank burst from too much pressure.",
+   "first": "Not stated",
+   "back": "Not stated",
+   "source": {
+    "title": "Peregrine, independent review",
+    "publisher": "SpacePolicyOnline",
+    "url": "https://spacepolicyonline.com/news/independent-review-confirms-bad-valve-doomed-astrobotics-peregrine-1-mission/"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "apollo-13",
+   "name": "Saturn V, Apollo 13, 11 April 1970",
+   "day": "1970-04-11",
+   "cause": null,
+   "when": "Second stage, 330.6 s",
+   "what": "The centre engine shook along the axis of the rocket until its own guard stopped it, 132 s early.",
+   "first": "The other four burned 34 s longer, the third stage 9 s longer. The orbit was reached.",
+   "back": "The mission went on",
+   "source": {
+    "title": "Apollo by the Numbers, summary of Apollo 13",
+    "publisher": "NASA",
+    "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_13a_Summary.htm"
+   },
+   "seen": "read",
+   "fly": {
+    "rocket": "saturn-v",
+    "cause": "pump",
+    "stage": 1,
+    "at": 0.45,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "columbia",
+   "name": "Space Shuttle Columbia, 1 February 2003",
+   "day": "2003-02-01",
+   "cause": null,
+   "when": "Return, 16 days after the blow",
+   "what": "Foam of the tank struck the wing 81.7 s after lift-off and broke a hole into it.",
+   "first": "A strain reading some 11 minutes before the end",
+   "back": "26 July 2005",
+   "source": {
+    "title": "Space Shuttle Columbia disaster",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Space_Shuttle_Columbia_disaster"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "mars-climate-orbiter",
+   "name": "Mars Climate Orbiter, 23 September 1999",
+   "day": "1999-09-23",
+   "cause": null,
+   "when": "Arrival at Mars",
+   "what": "One program wrote pounds-force, the other read newtons. The craft came to 57 km instead of 226 km.",
+   "first": "The path did not agree with the sums for weeks",
+   "back": "Lost",
+   "source": {
+    "title": "Mars Climate Orbiter",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Mars_Climate_Orbiter"
+   },
+   "seen": "read"
+  }
+ ]
+}

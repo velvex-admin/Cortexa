@@ -73,6 +73,15 @@ class Size(BaseModel):
     axial_hz: float | None = Field(None, gt=0, le=500)
 
 
+class Things(BaseModel):
+    boosters: dict[str, list[str]] = Field({}, max_length=6)
+    capsule: str | None = Field(None, max_length=60)
+    guards: list[str] = Field([], max_length=12)  # tests before the launch
+    accepted: list[str] = Field([], max_length=40)  # what could go wrong and was accepted
+    instruments: str | None = Field(None, pattern="^(small|full)$")
+    days: dict[str, float] | None = None  # for a rocket of the owner's own: days of work between two flights
+
+
 class Plan(BaseModel):
     name: str = Field("", max_length=80)
     rocket: dict[str, Any] | None = None
@@ -87,6 +96,8 @@ class Plan(BaseModel):
     steps: list[dict[str, Any]] = Field([], max_length=24)
     crew: int | None = Field(None, ge=0, le=20)
     wind: str | None = Field(None, pattern="^(none|usual|middling|strong|strongest)$")  # over a launch site of the Earth, in December
+    things: Things | None = None  # which booster and which capsule
+    trial: bool = False  # a calculation beforehand: nothing is used up and nothing stays
     assumed: list[Annotated[str, Field(max_length=600)]] | None = Field(None, max_length=20)  # figures that nobody has published, in words
 
 
@@ -103,6 +114,19 @@ def fly(r: Request, b: Flight) -> dict[str, str]:
         with S(r).db.begin() as tx:
             may_fly(tx, b.project_id, b.mission_id)
     return {"job_id": S(r).flights.fly(project_id=b.project_id, plan=b.plan.model_dump(exclude_none=True), et=b.et, mission_id=b.mission_id)}
+
+
+class Asked(BaseModel):
+    rocket: dict[str, Any]
+    pad: dict[str, Any] | None = None
+    craft: list[dict[str, Any]] = Field([], max_length=20)
+    crew: int = 0
+
+
+@router.post("/flights/things")
+def things(r: Request, b: Asked) -> dict[str, Any]:
+    """The boosters, the pad, the landing ship and the capsules that a flight could use, and when each is free."""
+    return S(r).flights.things(b.model_dump(exclude_none=True))
 
 
 class Fits(BaseModel):

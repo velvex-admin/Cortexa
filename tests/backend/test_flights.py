@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 from conftest import DATA, needs_data
 
+from cortexa.fleet.launch import Busy
 from cortexa.astro import frozen
 from cortexa.core.errors import CortexaError
 from cortexa.experiments import records
@@ -59,7 +60,12 @@ def flown(s, job: str) -> dict:
 def to_orbit(s, project: str, payload: float = 0, craft: list | None = None, **more) -> dict:
     pad = next(p for p in shelf()["pads"] if "falcon-9" in p["rockets"])
     plan = {"rocket": {"register": "falcon-9"}, "pad": {"place": pad["place"], "pad": pad["pad"]}, "orbit": {"height_km": 400}, "steps": [{"do": "cast", "parts": ["Second stage"]}], **more}
-    return s.flights.fly(project_id=project, plan=plan | ({"craft": craft} if craft else {"payload_kg": payload}))
+    try:
+        return s.flights.fly(project_id=project, plan=plan | ({"craft": craft} if craft else {"payload_kg": payload}))
+    except Busy as e:  # the pad or the booster of the flight before: let the days pass
+        with s.db.begin() as tx:
+            s.yard.go(tx, e.detail["day"])
+        return to_orbit(s, project, payload, craft, **more)
 
 
 def test_a_flight_whose_first_stage_comes_back(world):

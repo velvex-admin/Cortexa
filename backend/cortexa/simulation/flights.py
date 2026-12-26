@@ -22,7 +22,10 @@ from cortexa.flight import plan as plans
 from cortexa.flight.ascent import SHAPE, SPIN
 from cortexa.flight.gravity import field
 from cortexa.flight.landing import spot
-from cortexa.fleet import days
+from cortexa.faults import rule
+from cortexa.faults import service as faults
+from cortexa.faults.catalogue import CAUSES, GUARDS, applies
+from cortexa.fleet import days, launch
 from cortexa.fleet.yard import Yard
 from cortexa.flight.voyage import EQUATOR, NAMES
 from cortexa.flight import fit as fitting
@@ -72,9 +75,20 @@ def overload(plan: dict[str, Any]) -> list[str]:
     return [f"{e['name']} carries {load:,.0f} kg here. Its makers state at most {most:,.0f} kg to a low orbit. The calculation allows more, because figures of its stages are outside estimates and nothing is held back; the published limit is the better guide."]
 
 
+def bare(plan: dict[str, Any]) -> dict[str, Any]:
+    """The plan without what was wrong in the rocket: that stays hidden until it is found."""
+    return {**plan, "rocket": {k: v for k, v in plan["rocket"].items() if k != "made"}}
+
+
+def register_rocket(lock: dict[str, Any]) -> dict[str, Any]:
+    return {"entry": register().entries.get(lock["vehicle"].get("register") or "")}
+
+
 class Flights:
     def __init__(self, db: Database, store: BlobStore, jobs: Supervisor, astro: Astronomy, environment: Environment, fleet: Fleet, yard: Yard, datasets: Path) -> None:
         self.db, self.store, self.jobs, self.astro, self.environment, self.fleet, self.yard, self.datasets = db, store, jobs, astro, environment, fleet, yard, datasets
+        self.inquiries = faults.Inquiries(yard)
+        self._reserved: dict[str, set[str]] = {}  # things that belong to flights still being calculated
         jobs.register("flight", Kind(python_worker("flight"), timeout=1200, needs_mb=450, finish=self._finish))
         jobs.register("reference", Kind(python_worker("flight"), timeout=1200, needs_mb=300, finish=self._checked))
 
@@ -87,6 +101,29 @@ class Flights:
             tx.need("project", project_id)
             full, lock, uses = self._look_up(tx, plan)
             day = days.now(tx)
+            trial = bool(plan.get("trial"))
+            hidden = None
+            cause = (plan.get("rocket") or {}).get("cause")
+            rocket = (full.get("rocket") or {}) | ({"asset": lock["vehicle"]["asset_id"]} if lock["vehicle"].get("asset_id") else {})
+            if cause and rocket:  # a failure that the owner has chosen
+                stages = faults.stages_of(rocket)
+                chosen = {"cause": str(cause.get("cause")), "stage": int(cause.get("stage", 0)), "at": float(cause.get("at", 0.5)), "size": float(cause.get("size", 1.0))}
+                if chosen["cause"] not in CAUSES or not 0 <= chosen["stage"] < len(stages) or not applies(CAUSES[chosen["cause"]], chosen["stage"], stages, bool(full["rocket"].get("back"))):
+                    raise CortexaError("That cannot go wrong in this stage of this rocket.")
+                chosen["engines"] = stages[chosen["stage"]]["engines"]
+                hidden = {"stages": {}, "wrong": chosen, "found": [], "stages_": stages, "type": "", "type_name": "", "chosen": True, "made": rule.made({"stages": {}, "wrong": chosen}, stages)}
+                full["rocket"]["made"] = hidden["made"]
+            if (at := lock.get("site")) and at["body"] == "earth" and not trial:  # only what is really flown needs its things
+                self.inquiries.must_fly(tx, rocket)
+                tests = [g for g in ((plan.get("things") or {}).get("guards") or []) if g in GUARDS]
+                if tests:  # the tests before the launch take their days
+                    steps = [{"name": GUARDS[g].name, "days": GUARDS[g].days, "basis": GUARDS[g].basis} for g in tests]
+                    self.yard.begin(tx, kind="tests", title=f"Tests of {lock['vehicle']['name']} before the launch", things=[], steps=steps, project_id=project_id)
+                    day = days.go(tx, day + sum(float(x["days"]) for x in steps))
+                lock["things"] = launch.choose(self.yard, tx, rocket, full["rocket"].get("back"), at.get("place"), at.get("pad"), full["craft"], plan.get("things") or {}, {x for ids in self._reserved.values() for x in ids})
+                if not cause and not rocket.get("fault") and (hidden := self.inquiries.build(tx, rocket, lock["things"], tests, full["rocket"].get("back"))):
+                    full["rocket"]["made"] = hidden["made"]
+                    lock["built"] = {"type": hidden["type"], "guards": tests, "found": [{"name": CAUSES[x["cause"]].name, "stage": hidden["stages_"][x["stage"]]["name"], "by": GUARDS[x["by"]].name} for x in hidden["found"]]}
         site = lock.get("site")
         world = site["body"] if site else full["resume"]["world"]
         start = self.astro.et(frozen.ARRANGEMENT)
@@ -99,9 +136,12 @@ class Flights:
             lock["environment"] = snapshot.as_dict()
         lock["kernels"] = self.astro.proven()
         title = str(plan.get("name") or "").strip()[:80] or f"{lock['vehicle']['name']} from {site['name'] if site else NAMES[world]}"
-        setup = {"plan": plan, "day": day, "et": start, "uses": uses, "arrangement": frozen.ARRANGEMENT, "payload_kg": sum(float(p.get("dry_kg") or 0) + float(p.get("propellant_kg") or 0) for p in full["craft"]) if full.get("craft") else full.get("payload_kg")}
-        inputs = {"kind": "flight", "datasets": str(self.datasets), "start_et": start, "plan": full, "record": {"lock": lock, "setup": setup, "parent_id": parent_id, "mission_id": mission_id}}
-        return self.jobs.submit("flight", title, inputs, project_id=project_id)
+        setup = {"plan": plan, "day": day, **({"trial": True} if trial else {}), "et": start, "uses": uses, "arrangement": frozen.ARRANGEMENT, "payload_kg": sum(float(p.get("dry_kg") or 0) + float(p.get("propellant_kg") or 0) for p in full["craft"]) if full.get("craft") else full.get("payload_kg")}
+        inputs = {"kind": "flight", "datasets": str(self.datasets), "start_et": start, "plan": full, "record": {"lock": lock, "setup": setup, "parent_id": parent_id, "mission_id": mission_id, "hidden": hidden}}
+        id = self.jobs.submit("flight", title, inputs, project_id=project_id)
+        if t := lock.get("things"):
+            self._reserved[id] = {x for b in t["boosters"] for x in b["ids"] if x != "new"} | {x for x in (t["pad"], t["ship"], t["capsule"]) if x}
+        return id
 
     def _look_up(self, tx: Tx, plan: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
         full: dict[str, Any] = {"steps": [], "craft": [], "payload_kg": plan.get("payload_kg"), "orbit": plan.get("orbit") or {}}
@@ -179,6 +219,15 @@ class Flights:
         full["stations"] = {e["id"]: {"name": e["name"], "lat": e["lat"], "lon": e["lon"], "network": e["owner"]} for e in register().entries.values()
                             if e.get("type") == "ground_station" and e.get("status") == "operating" and e.get("owner") in ("nasa", "esa", "cnsa")}
         return full, lock, uses
+
+    def things(self, plan: dict[str, Any]) -> dict[str, Any]:
+        """What there is to choose from for a flight that is being prepared."""
+        with self.db.begin() as tx:
+            rocket, lock = self._rocket(tx, {k: v for k, v in plan["rocket"].items() if k in ("version", "register", "completion", "without")})
+            stages = (rocket.get("entry") or {}).get("stages") or (rocket.get("facts") or {}).get("stages") or []
+            back = [{"stage": int(k), "to": to} for k, to in (plan["rocket"].get("back") or {}).items() if int(k) < len(stages)]
+            pad = plan.get("pad") or {}
+            return launch.offer(self.yard, tx, rocket | ({"asset": lock["asset_id"]} if lock.get("asset_id") else {}), back, pad.get("place"), pad.get("pad"), plan.get("craft") or [], bool(plan.get("crew")))
 
     def fits(self, plan: dict[str, Any]) -> dict[str, Any] | None:
         """The same judgement before a flight is asked for."""
@@ -418,6 +467,7 @@ class Flights:
 
     # -- filing it ------------------------------------------------------------------------------------------------------------
     def _finish(self, id: str, state: str, result: dict[str, Any] | None, folder: Path) -> None:
+        self._reserved.pop(id, None)
         spec = json.loads((folder / "job.json").read_text())
         i, rec = spec["inputs"], spec["inputs"]["record"]
         f = (result or {}).get("flight") if state == "succeeded" else None
@@ -432,6 +482,9 @@ class Flights:
             if (judged := rec["lock"].get("fit")) and judged["state"] == "open":
                 warnings += [x["text"] for x in judged["reasons"] if x["state"] == "open"]
             warnings = [*warnings, *f["notes"], *overload(i["plan"]), *(f"{p['seen']} {p['text'].replace('lies within', 'does not lie within', 1)}" for p in gates.points({"lock": rec["lock"], "setup": rec["setup"]}, f) if p["state"] == "open")]
+        hidden, read = rec.get("hidden"), None
+        if f and hidden:
+            read = self.inquiries.measure(hidden, f, bool((rec["setup"]["plan"].get("things") or {}).get("instruments") == "full"))
         with self.db.begin() as tx:
             job = tx.need("job", id)
             site = rec["lock"].get("site")
@@ -446,21 +499,33 @@ class Flights:
             else:
                 body = site["body"] if site else i["plan"]["resume"]["world"]
                 row = records.create(
-                    tx, **common, warnings=warnings, outcome=outcome, summary=summary, files=self._attach(tx, {"flight.json": f, "plan.json": i["plan"]}),
+                    tx, **common, warnings=warnings, outcome=outcome, summary=summary, files=self._attach(tx, {"flight.json": f, "plan.json": bare(i["plan"]) if hidden and not hidden.get("chosen") else i["plan"], **({"readings.json": read} if read else {})}),
                     metrics={"headline": plans.headline(f), "orbit": f.get("orbit") and {k: v for k, v in f["orbit"].items() if k != "path"}, "marks": f["marks"], "steps": [f["steps_done"], len(i["plan"]["steps"])],
-                             "left": [{"name": k, **v} for k, v in f["left"].items()] if f["ok"] else []},
+                             "left": [{"name": k, **v} for k, v in f["left"].items() if f["ok"] or hidden and (v.get("orbit") or {}).get("low_m", 0) > 120e3]},
                     event=("flight.flown", {"body": body, "body_name": self.astro.body(body).name, "site": site["name"] if site else NAMES[body], "site_id": site["id"] if site else None, "vehicle": rec["lock"]["vehicle"]["name"]}))
-                self._trace(tx, row["id"], rec, f)
+                if rec["setup"].get("trial"):  # a calculation beforehand: it leaves nothing and uses nothing
+                    projects.set_setting(tx, "flights_aside", [*projects.get_setting(tx, "flights_aside", []), row["id"]])
+                else:
+                    self._trace(tx, row["id"], rec, f, job["project_id"])
+                    if hidden and read and not hidden.get("chosen"):
+                        things = rec["setup"]["plan"].get("things") or {}
+                        self.inquiries.open(tx, row["id"], job["project_id"], hidden, f, read, day=float(rec["setup"]["day"]), accepted=list(things.get("accepted") or []), guards=(rec["lock"].get("built") or {}).get("guards") or [])
             tx.update("job", id, experiment_id=row["id"])
 
-    def _trace(self, tx: Tx, flight: str, rec: dict[str, Any], f: dict[str, Any]) -> None:
+    def _trace(self, tx: Tx, flight: str, rec: dict[str, Any], f: dict[str, Any], project_id: str) -> None:
         """What a flight does to the single things it used: written into their history on the day of the flight."""
         site, day = rec["lock"].get("site") or {}, float(rec["setup"].get("day", 0.0))
         if f.get("kind") == "lift":
             return  # it never left the ground
         who = rec["lock"]["vehicle"]["name"]
-        if site.get("place") and site.get("pad"):
-            self.yard.happen(tx, f"pad:{site['place']}.{site['pad']}", "flown", f"Lift-off of {who}" + ("" if f["ok"] else ", which did not reach its aim"), day=day, flight=flight, flown=True)
+        plan = rec["setup"]["plan"]
+        if things := rec["lock"].get("things"):
+            under = launch.fairing_flies(register_rocket(rec["lock"]), bool(rec["lock"].get("fit")), launch.region(site.get("place")))
+            launch.leave(self.yard, tx, flight, things, f, day=day, who=who, place=site.get("place"), project_id=project_id, crew=bool(plan.get("crew")), own_days=(plan.get("things") or {}).get("days"), under=under)
+        if uses := set(rec["setup"].get("uses") or []):
+            for t in self.yard.every(tx, day).values():
+                if t["kind"] == "capsule" and t.get("craft") in uses:
+                    launch.capsule(self.yard, tx, t["id"], flight, f, day=day, who=who)
 
     def _attach(self, tx: Tx, files: dict[str, Any]) -> dict[str, str]:
         return {name: self.store.put(tx, json.dumps(data, separators=(",", ":")).encode(), "application/json") for name, data in files.items()}
@@ -518,10 +583,10 @@ class Flights:
             if newest and (plan.get("rocket") or {}).get("version"):
                 plan["rocket"] = {**plan["rocket"], "version": assets.newest_like(tx, plan["rocket"]["version"])["id"]}
         if newest or overrides or "plan.json" not in e["files"]:
-            return self.fly(project_id=e["project_id"], plan=plan, et=e["setup"]["et"], parent_id=experiment_id, mission_id=e["mission_id"])
+            return self.fly(project_id=e["project_id"], plan={**plan, "trial": True}, et=e["setup"]["et"], parent_id=experiment_id, mission_id=e["mission_id"])
         full = json.loads(self.store.read(e["files"]["plan.json"]))
-        lock = {k: v for k, v in e["lock"].items() if k != "kernels"} | {"kernels": self.astro.proven()}
-        inputs = {"kind": "flight", "datasets": str(self.datasets), "start_et": e["setup"]["et"], "plan": full, "record": {"lock": lock, "setup": e["setup"], "parent_id": experiment_id, "mission_id": e["mission_id"]}}
+        lock = {k: v for k, v in e["lock"].items() if k not in ("kernels", "things")} | {"kernels": self.astro.proven()}
+        inputs = {"kind": "flight", "datasets": str(self.datasets), "start_et": e["setup"]["et"], "plan": full, "record": {"lock": lock, "setup": {**e["setup"], "trial": True}, "parent_id": experiment_id, "mission_id": e["mission_id"]}}
         return self.jobs.submit("flight", e["title"], inputs, project_id=e["project_id"])
 
     # -- the comparison with real flights -----------------------------------------------------------------------------------------

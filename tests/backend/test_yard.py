@@ -76,3 +76,12 @@ def test_what_happened_cannot_be_rewritten_and_a_flight_set_aside_leaves_no_trac
             if "work" in statement:
                 yard.begin(tx, kind="x", title="w", things=[], steps=[{"name": "y", "days": 1}])
             tx.sql(statement)
+
+
+def test_a_work_ends_on_the_day_it_names(db, yard):
+    """3 + 1.88 is a hair more than 4.88 for a computer: going on to that day must end the work all the same."""
+    with db.begin() as tx:
+        days.go(tx, 3)
+        w = yard.begin(tx, kind="pad", title="Pad", things=["pad:ccsfs.slc-40"], steps=[{"name": "Ready", "days": 1.88}])
+        yard.go(tx, w["last"])
+        assert yard.one(tx, "pad:ccsfs.slc-40")["ready"]

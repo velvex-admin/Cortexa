@@ -170,6 +170,7 @@ class Problem:
     def __init__(self, rocket: Vehicle, pad: Pad, goal: Goal, *, fairing_at: float | None = None, bucket: tuple[float, float, float] | None = None,
                  core_throttle: float = 1.0, again: bool = True) -> None:
         self.rocket, self.pad, self.goal = rocket, pad, goal
+        self.given = {"fairing_at": fairing_at, "bucket": bucket, "core_throttle": core_throttle, "again": again}
         f = gravity(pad.world)
         self.gm, self.j2, self.re = f.gm, f.j2, f.radius
         self.air = Air(pad.world)

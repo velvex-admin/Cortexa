@@ -28,7 +28,7 @@ STATES = {
 }
 FLIES = {"ready", "between", "new"}
 # The least number of days from a landing to the next lift-off that has ever been shown. No thing of the freeze is taken as ready earlier.
-SHOWN = {("falcon-9", "sea"): 20.5, ("falcon-9", "land"): 9.15, ("crew-dragon", ""): 137.0, ("cargo-dragon", ""): 164.0}
+SHOWN = {("falcon-9", "sea"): 20.5, ("falcon-9", "land"): 9.15, ("new-glenn", "sea"): 157.0, ("crew-dragon", ""): 137.0, ("cargo-dragon", ""): 164.0}
 PAD_STATE = {"operating": "ready", "tested": "ready", "development": "building", "paused": "closed", "planned": "building"}
 
 
@@ -47,7 +47,7 @@ def real() -> dict[str, dict[str, Any]]:
     r, out = register(), {}
     for x in r.things.values():
         t = {"id": f"real:{x['id']}", "origin": "real", "kind": x["kind"], "type": x["type"], "serial": x["serial"], "name": x["name"], "place": x["place"], "state": x["state"],
-             "flights": x.get("flights"), "note": x["note"], "source": x["source"], "last": x.get("last"), "landed": x.get("landed"), "day": 0.0} | ({"task": x["task"]} if x.get("task") else {})
+             "flights": x.get("flights"), "note": x["note"], "source": x["source"], "last": x.get("last"), "landed": x.get("landed"), "day": 0.0} | {k: x[k] for k in ("task", "role") if x.get(k)}
         if x["state"] == "between" and x.get("last"):
             wait = least(x)
             t["free"] = None if wait is None else max(0.0, math.ceil(days.since(x["last"]) + wait))
@@ -61,6 +61,8 @@ def real() -> dict[str, dict[str, Any]]:
                 id = f"pad:{e['id']}.{p['id']}"
                 out[id] = {"id": id, "origin": "real", "kind": "pad", "type": e["id"], "serial": p["id"].upper(), "name": p["name"], "place": e["id"], "state": state, "flights": None,
                            "note": p.get("note") or "", "source": e["sources"][0], "day": 0.0, "rockets": p.get("rockets", [])}
+                if r_ := r.repairs.get(f"{e['id']}.{p['id']}"):
+                    out[id] |= {"free": days.since(r_["until"]), "note": r_["said"], "source": r_["source"]}
         elif e["kind"] == "station" and e.get("status") == "operating" and "periapsis_km" in (e.get("orbit") or {}):
             id = f"station:{e['id']}"
             out[id] = {"id": id, "origin": "real", "kind": "station", "type": e["id"], "serial": e["name"], "name": e["name"], "place": e["id"], "state": "in_use", "flights": None, "note": e["now"], "source": e["sources"][0], "day": 0.0}
@@ -83,7 +85,7 @@ class Yard:
             if x["flight_id"] in aside:
                 continue
             out[x["id"]] = {"id": x["id"], "origin": "own", "kind": x["kind"], "type": x["type"], "serial": x["serial"], "name": x["name"], "day": x["day"], "project_id": x["project_id"],
-                            "place": None, "state": "new", "flights": 0, "note": "", "source": None} | {k: v for k, v in x["payload"].items() if k in ("place", "state", "note", "landed", "task", "rockets", "type_name", "design")}
+                            "place": None, "state": "new", "flights": 0, "note": "", "source": None} | {k: v for k, v in x["payload"].items() if k in ("place", "state", "note", "landed", "task", "role", "rockets", "type_name", "design")}
         return out
 
     def works(self, tx: Tx, thing: str | None = None) -> list[dict[str, Any]]:
@@ -115,7 +117,7 @@ class Yard:
                 continue
             p = e["payload"]
             seen = True
-            t |= {k: p[k] for k in ("state", "place", "landed", "note") if k in p}
+            t |= {k: p[k] for k in ("state", "place", "landed", "note", "craft") if k in p}
             if p.get("flown"):
                 t["flights"] = (t["flights"] or 0) + 1
                 t["last_day"] = e["day"]
@@ -127,7 +129,9 @@ class Yard:
                 t["work"] = {"id": w["id"], "title": w["title"], "first": w["first"], "last": w["last"], "step": step_on(w, day)}
                 if t["state"] in FLIES:
                     t["state"] = "busy"
-        if t["state"] in ("lost", "expended", "retired", "building", "damaged", "closed", "other"):
+        if t["state"] == "damaged" and t["free_day"] and t["free_day"] <= day:  # rebuilt by then
+            t["state"] = "ready"
+        if t["state"] in ("lost", "expended", "retired", "building", "closed", "other") or t["state"] == "damaged" and not t["free_day"]:
             t["free_day"] = None
         t["ready"] = t["state"] in FLIES and t["free_day"] is not None and t["free_day"] <= day
         t["state_name"] = STATES[t["state"]]
@@ -159,17 +163,17 @@ class Yard:
         tx.insert("thing", id=id, project_id=project_id, kind=kind, type=type, serial=serial, name=name or serial, day=days.now(tx) if day is None else day, flight_id=flight, payload=payload, built=built or {}, created_at=now_iso())
         return id
 
-    def begin(self, tx: Tx, *, kind: str, title: str, things: list[str], steps: list[dict[str, Any]], first: float | None = None, project_id: str | None = None, flight: str | None = None, **payload: Any) -> dict[str, Any]:
-        """Work that takes days. `steps`: name, days, basis. The things it names are busy until it ends."""
+    def begin(self, tx: Tx, *, kind: str, title: str, things: list[str], steps: list[dict[str, Any]], first: float | None = None, project_id: str | None = None, flight: str | None = None, sure: bool = False, **payload: Any) -> dict[str, Any]:
+        """Work that takes days. `steps`: name, days, basis. The things it names are busy until it ends. `sure`: it has been checked before that they are free."""
         first = days.now(tx) if first is None else first
-        last = first + sum(float(s["days"]) for s in steps)
+        last = round(first + sum(float(s["days"]) for s in steps), 4)  # as fine as the count of days itself, or it would never quite end
         known = self.seeds(tx)
         for id in things:
-            if id not in known:
+            if id not in known and not id.startswith("craft:"):  # what flights have left in orbit is worked out from the flights
                 raise NotFound("That thing is not known.")
-            for w in self.works(tx, id):
-                if w["first"] < last and first < w["last"] and w["payload"].get("alone", True):
-                    raise CortexaError(f"{known[id]['name']} is busy until day {math.ceil(w['last'])}: {w['title'].lower()}.")
+            for w in [] if sure else self.works(tx, id):
+                if w["first"] < last and first < w["last"]:
+                    raise CortexaError(f"{known[id]['name'] if id in known else 'It'} is busy until day {math.ceil(w['last'])}: {w['title'].lower()}.")
         id_ = new_id()
         tx.insert("work", id=id_, project_id=project_id, kind=kind, title=title, first=first, last=last, things=things, flight_id=flight, payload={"steps": steps, **payload}, created_at=now_iso())
         return {"id": id_, "first": first, "last": last}
@@ -181,7 +185,7 @@ class Yard:
         out = [{"day": w["last"], "text": f"{w['title']}: finished", "work": w["id"]} for w in self.works(tx) if w["last"] > day]
         out += [{"day": w["first"], "text": f"{w['title']}: begins", "work": w["id"]} for w in self.works(tx) if w["first"] > day]
         seen = {id for w in self.works(tx) for id in w["things"]}
-        out += [{"day": t["free_day"], "text": f"{t['name']} can fly again at the earliest", "thing": t["id"]} for t in self.every(tx).values() if t["origin"] == "real" and t["id"] not in seen and t["free_day"] and t["free_day"] > day]
+        out += [{"day": t["free_day"], "text": f"{t['name']} is rebuilt" if t["kind"] == "pad" else f"{t['name']} can fly again at the earliest", "thing": t["id"]} for t in self.every(tx).values() if t["origin"] == "real" and t["id"] not in seen and t["free_day"] and t["free_day"] > day]
         return sorted(out, key=lambda x: x["day"])
 
     def go(self, tx: Tx, to: float | None = None) -> dict[str, Any]:

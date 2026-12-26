@@ -17,7 +17,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.flight import aboard, balance, cislunar, decay, orbits, recover, signal, standing, wind
+from cortexa.flight import aboard, balance, built, cislunar, decay, orbits, recover, signal, standing, wind
 from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad, beyond
 from cortexa.flight.craft import Part
 from cortexa.flight.gravity import field
@@ -306,7 +306,7 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
                 p.launch(failing, pad, parts, goal, ship=ship)
                 p.out.notes.append("The steering is worked out with the failure known beforehand. A real rocket can only react when it happens and reaches a little less.")
         else:
-            p.launch(v, pad, parts, goal, ship=ship, back=back, day=day)
+            p.launch(v, pad, parts, goal, ship=ship, back=back, day=day, made=plan["rocket"].get("made"))
         p.out.notes += [n for n in v.notes if n not in p.out.notes]
         entry = plan["rocket"].get("entry") or {}
         if entry.get("stages") and p.stack and p.stack[0].from_rocket:
@@ -492,6 +492,13 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
     out["others"] = [_other(x, o.lift_off) for x in o.others]
     out["parts"] = [{**q.as_dict(), "left_kg": round(q.left, 1), "from_rocket": q.from_rocket} for q in p.stack]
     out["turn"] = p.sky.turn(FRAMES[o.pad.world], o.lift_off).tolist() if o.pad else None
+    if (plan.get("rocket") or {}).get("made") is not None and o.planned is not None and o.planned.series:
+        out["planned"] = built.series(o.planned)
+        for e in out["events"]:  # what the instruments show, not why
+            if e["kind"] == "engine out":
+                e["what"] = "Less thrust than planned."
+            elif e["kind"] == "lost":
+                e["what"] = "All signals end." if o.kind in GONE else "It falls back."
     if o.stretches or c is not None:
         out["orbit"] = _ring(p)
     if plan.get("stations") and out["stretches"]:
@@ -722,13 +729,18 @@ def beyond_makers(plan: dict[str, Any]) -> str:
     return f"{r['entry']['name']} carries {load:,.0f} kg here; its makers state at most {most:,.0f} kg to a low orbit. The propellant would do, but whether the rocket bears the load nobody outside knows." if load > 1.02 * most else ""
 
 
+GONE = ("burst", "silent", "control", "buckled")  # nothing is left of the rocket
+
+
 def summary(f: dict[str, Any], plan: dict[str, Any]) -> tuple[str, str]:
     """The outcome class and one sentence."""
     name = NAMES.get
     if not f["ok"]:
         done = f["steps_done"]
         where = "" if not (plan.get("steps") and done) else f"After {done} of {len(plan['steps'])} steps: "
-        return ("not_converged" if f["kind"] == "path" else "exceeds_limit"), where + (f["why"] or "The flight could not be completed.")
+        gone = f["kind"] in GONE
+        crew = gone and (plan.get("people") or {}).get("crew")
+        return ("crew_lost" if crew else "destroyed" if gone else "not_converged" if f["kind"] == "path" else "exceeds_limit"), where + (f["why"] or "The flight could not be completed.")
     w = f["marks"].get("wind")
     if w and w["beyond"] == w["of"]:
         return "exceeds_limit", f"The wind loads the rocket with {w['load_lag'] / 1000:,.0f} kPa·°: every one of the {w['of']} rockets whose makers state a breaking load might break under it."

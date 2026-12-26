@@ -59,6 +59,12 @@
    "publisher": "Wikipedia",
    "url": "https://en.wikipedia.org/wiki/List_of_New_Glenn_launches",
    "read": "2026-12-26"
+  },
+  "w-vulcan-fleet": {
+   "title": "Vulcan Centaur",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Vulcan_Centaur",
+   "read": "2026-12-26"
   }
  },
  "things": [
@@ -120,7 +126,8 @@
    "last": "2026-10-02",
    "landed": "LZ-2",
    "note": "Last flight on 2 October 2026 from LC-39A, landed on Landing Zone 2. It is a side booster of Falcon Heavy.",
-   "source": "w-f9-boosters"
+   "source": "w-f9-boosters",
+   "role": "side"
   },
   {
    "id": "b1075",
@@ -135,7 +142,8 @@
    "last": "2026-04-29",
    "landed": "LZ-40",
    "note": "Last flight on 29 April 2026 from LC-39A, landed on Landing Zone 40. It is a side booster of Falcon Heavy.",
-   "source": "w-f9-boosters"
+   "source": "w-f9-boosters",
+   "role": "side"
   },
   {
    "id": "b1077",
@@ -388,7 +396,8 @@
    "flights": 0,
    "flights_2026": 0,
    "note": "Core of a Falcon Heavy that has not flown.",
-   "source": "w-f9-boosters"
+   "source": "w-f9-boosters",
+   "role": "core"
   },
   {
    "id": "b1100",
@@ -448,7 +457,8 @@
    "last": "2026-10-02",
    "landed": "LZ-1",
    "note": "Last flight on 2 October 2026 from LC-39A, landed on Landing Zone 1. It is a side booster of Falcon Heavy.",
-   "source": "w-f9-boosters"
+   "source": "w-f9-boosters",
+   "role": "side"
   },
   {
    "id": "ocisly",
@@ -778,6 +788,31 @@
    "flights_2026": 1,
    "last": "2026-04-19",
    "landed": "Jacklyn"
+  }
+ ],
+ "repairs": [
+  {
+   "pad": "ccsfs.lc-36",
+   "until": "2027-01-31",
+   "said": "Rebuilt after the explosion of 28 May 2026. The company aims at January 2027 for the next flight; the last day of that month is taken.",
+   "source": "w-new-glenn"
+  }
+ ],
+ "grounded": [
+  {
+   "type": "vulcan-vc6",
+   "since": "2026-11-15",
+   "said": "The real rocket stands still since its failure of 15 November 2026. No date for its next flight is published.",
+   "basis": "the middle of six real returns after a failure, 54 days.",
+   "source": "w-vulcan-fleet"
+  },
+  {
+   "type": "pslv",
+   "since": "2026-01-12",
+   "until": "2027-01-31",
+   "said": "The real rocket has not flown since its second failure in a row, on 12 January 2026. Its return was reported as aimed at January 2027.",
+   "basis": "the last day of that month.",
+   "source": "wiki-pslv"
   }
  ]
 }

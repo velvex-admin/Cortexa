@@ -41,6 +41,7 @@ class Part:
     note: str = ""
     model: str = ""  # whose shape it has: a part of the register or a design of the owner's
     boils: float = 0.0  # share of full tanks that boils away each day
+    dead: bool = False  # its engine does not light again
     tank: float = 0.0  # what its tanks hold when they are full; 0: as much as it was launched with
 
     @property
@@ -53,6 +54,8 @@ class Part:
 
     @property
     def engine(self) -> Engine:
+        if self.dead:
+            raise CortexaError(f"The engine of “{self.name}” does not light again. The craft stays in the orbit it has.")
         return Engine(self.thrust, self.isp)
 
     @property

@@ -8,6 +8,9 @@ import { attempt, playFlight, refresh, runTest, visit } from "./actions";
 import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, type Winds, type Job, get, post, remove, works, type Docking } from "./api";
 import { useOpenThings } from "./Completing";
 import { Chart, ticks } from "./charts";
+import { dayName, useYard } from "./Fleet";
+import { type Care, CareFields, FlightReadings, useSheet, WatchedList } from "./Faults";
+import { type Chosen, hindered, InTheWay, ThingsFields, useOffer } from "./Things";
 import { FitView, type Judged, type Size, SizeFields, useFit } from "./Fit";
 import { ExportButton } from "./Evidence";
 import { distance, hour, mass, moment, num, place, span } from "./format";
@@ -302,6 +305,9 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const [bare, setBare] = useState(!!old?.rocket?.bare);
   const [share, setShare] = useState((old?.rocket?.fault?.share ?? 0.5) * 100);
   const [size, setSize] = useState<Size>((old?.size as Size) ?? {});
+  const [things, setThings] = useState<Chosen>({ boosters: {} });
+  const [cause, setCause] = useState(old?.rocket?.cause ?? preset.cause ?? null);
+  const [care, setCare] = useState<Care>({});
   const [busy, setBusy] = useState(false);
   const [wind, setWind] = useState<Winds>(old?.wind ?? "middling");
   const [homing, setHoming] = useState<Record<string, string> | null>(old?.rocket ? (old.rocket.back ?? {}) : null); // null: as usual for this rocket and this load
@@ -369,13 +375,18 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const { data: judged } = useFit(under && !gaps.length ? { rocket: chosenRocket, ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }) } : null, size);
   const ready = !(under && judged?.state === "no") && !gaps.length && (resume || pad) && !(kind.needs.includes("site") && !site && !touched);
 
-  const go = async (): Promise<void> => {
+  const { data: offer } = useOffer(resume || world !== "earth" ? null : { rocket: { ...chosenRocket, back }, pad, craft: parts, crew });
+  const { data: sheet } = useSheet(resume || world !== "earth" || gaps.length ? null : { ...chosenRocket, back }, care.guards ?? []);
+  const stop = resume || world !== "earth" ? null : sheet?.still ? sheet.still : hindered(offer, things);
+  const used = { ...(Object.keys(things.boosters).length || things.capsule || things.days ? things : {}), ...(care.guards?.length ? { guards: care.guards } : {}), ...(care.accepted?.length ? { accepted: care.accepted } : {}), ...(care.instruments ? { instruments: care.instruments } : {}) };
+  const go = async (trial: boolean): Promise<void> => {
     setBusy(true);
     const plan: PlanSpec = {
+      ...(trial ? { trial: true } : {}), ...(Object.keys(used).length ? { things: used } : {}),
       name: name.trim() || undefined, steps, waiting: waiting.map((w) => (w.startsWith("station:") ? { station: w.slice(8) } : { craft: w.slice(6), ...(called.has(w) ? { name: called.get(w) } : {}) })),
       ...(crew ? { crew } : {}), ...(old?.assumed?.length ? { assumed: old.assumed } : {}),
       ...(resume ? { resume } : {
-        rocket: { ...(ship.startsWith("version:") ? { version: ship.slice(8) } : mine ? { register: mine.rocket, completion: mine.id } : { register: ship.slice(9), ...Object.fromEntries(Object.entries(shaped).filter(([, v]) => v)), ...(bare && rocket?.held_kg ? { bare: true } : {}) }), ...(Object.keys(back).length ? { back } : {}), ...(fault !== null ? { fault: { stage: fault, share: share / 100 } } : {}) },
+        rocket: { ...(ship.startsWith("version:") ? { version: ship.slice(8) } : mine ? { register: mine.rocket, completion: mine.id } : { register: ship.slice(9), ...Object.fromEntries(Object.entries(shaped).filter(([, v]) => v)), ...(bare && rocket?.held_kg ? { bare: true } : {}) }), ...(Object.keys(back).length ? { back } : {}), ...(fault !== null ? { fault: { stage: fault, share: share / 100 } } : cause ? { cause } : {}) },
         pad: pad!, ...(world === "earth" ? { wind: blows } : {}), orbit: Object.fromEntries(Object.entries(orbit).filter(([, v]) => v !== null)) as Record<string, number>, ...(under && Object.values(size).some((v) => v) ? { size: Object.fromEntries(Object.entries(size).filter(([, v]) => v)) as Record<string, number> } : {}), ...(old?.fairing === false ? { fairing: false } : {}), ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }),
       }),
     };
@@ -415,6 +426,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
               <p className="muted">{back[b.stage] ? `${b.by === "legs" ? LANDS[back[b.stage]!]![1] : ""} ${b.note}` : "All its propellant goes into the climb."} {back[b.stage] ? <Label kind="Calculated" /> : null}</p>
             </div>
           )) : null}
+          {offer?.boosters.length ? <ThingsFields offer={{ ...offer, capsules: [] }} chosen={things} onChange={setThings} own={ship.startsWith("version:")} /> : null}
           <PlaceField label="From" pads worlds={["earth", "moon", "mars"]} first={rocket?.pads} value={pad} onChange={setPad} />
           <When world={world} pad={pad} night={night} />
           {world !== "earth" ? null : over ? (
@@ -433,6 +445,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
           {shaped.without?.length ? <p className="muted">The rocket flies without: {shaped.without.join(", ")}.</p> : null}
           {shaped.ship ? <p className="muted">The last stage goes on as a craft of its own, called {shaped.ship.name ?? "Ship"}.</p> : null}
           <p className="muted">{mass(load)} on top of the rocket.{gaps.length ? " Figures that nobody has published stay empty. Enter a value of your own to fly it; it is marked Entered." : ""}</p>
+          {offer?.capsules.length ? <ThingsFields offer={{ ...offer, boosters: [], ship: null, pad: null }} chosen={things} onChange={setThings} own={false} /> : null}
           {under ? <><SizeFields size={size} onChange={setSize} judged={judged} />{judged ? <FitView j={judged} brief /> : null}</> : null}
         </>
       ) : null}
@@ -447,6 +460,8 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
       {error ? <p className="note bad">{error.message}</p> : null}
       {say.map((x) => <p key={x} className="hint">{x}</p>)}
 
+      {sheet ? <CareFields sheet={sheet} care={care} onChange={setCare} /> : null}
+
       <Num label="People on board" unit="" value={crew} onChange={(v) => setCrew(Math.max(0, Math.round(v ?? 0)))} />
 
       <details>
@@ -455,11 +470,12 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
           <label className="field">Name of this flight<input value={name} maxLength={80} placeholder="Given by itself" onChange={(e) => setName(e.target.value)} /></label>
           {fleet.length || shelf.stations.length ? <label className="field">Others that take part<select value="" onChange={(e) => e.target.value && setOthers([...new Set([...others, e.target.value])])}><option value="">Add…</option>{shelf.stations.map((s) => <option key={s.id} value={`station:${s.id}`}>{s.name}</option>)}{fleet.filter((c) => c.id !== resume).map((c) => <option key={c.id} value={`craft:${c.id}`}>{c.name}</option>)}</select></label> : null}
           {others.map((o) => <div key={o} className="run"><span>{nameOf(o)}</span><IconButton label={`Leave out ${nameOf(o)}`} onClick={() => setOthers(others.filter((x) => x !== o))}><Trash2 size={14} /></IconButton></div>)}
-          {!resume ? <label className="field">Failure to test<select value={fault ?? ""} onChange={(e) => setFault(e.target.value === "" ? null : +e.target.value)}><option value="">None</option>{all.map((n, i) => ((rocket?.stages[i]?.role ?? (own?.latest?.properties.facts.stages?.[i]?.drops === "boosters" ? "booster" : "")) === "booster" ? null : <option key={n} value={i}>One engine stops: {n}</option>))}</select></label> : null}
+          {!resume ? <label className="field">Failure to test<select value={fault !== null ? String(fault) : cause ? `${cause.cause}/${cause.stage}` : ""} onChange={(e) => { const [what, at] = e.target.value.split("/"); if (at === undefined) { setCause(null); setFault(what === "" ? null : +what!); } else { setFault(null); setCause({ cause: what!, stage: +at, at: cause?.at ?? 0.5, size: cause?.size ?? 1 }); } }}><option value="">None</option>{all.map((n, i) => ((rocket?.stages[i]?.role ?? (own?.latest?.properties.facts.stages?.[i]?.drops === "boosters" ? "booster" : "")) === "booster" ? null : <option key={n} value={i}>One engine stops: {n}</option>))}{sheet?.lines.map((l) => l.at.map((i, k) => <option key={`${l.id}/${i}`} value={`${l.id}/${i}`}>{l.name}{l.at.length > 1 ? `: ${l.where[k]}` : ""}</option>))}</select></label> : null}
           {fault !== null ? <Slider label="It stops after this much of the burn" unit="%" value={share} min={1} max={99} step={1} onChange={setShare} /> : null}
+          {cause ? <><Slider label="It begins after this much of the burn" unit="%" value={cause.at * 100} min={0} max={95} step={1} onChange={(v) => setCause({ ...cause, at: v / 100 })} /><Slider label="How strong it is, against the usual" unit="%" value={cause.size * 100} min={70} max={130} step={5} onChange={(v) => setCause({ ...cause, size: v / 100 })} /><p className="muted">You know this cause. No investigation is opened, and the type is not grounded.</p></> : null}
         </div>
       </details>
-      <div className="actions sticky"><Button kind="main" busy={busy} disabled={!ready} onClick={() => void go()}>{busy ? "Calculating the flight" : "Calculate the flight"}</Button></div>
+      <div className="foot">{stop && !busy ? <InTheWay stop={stop} /> : null}<div className="actions"><Button kind="main" busy={busy} disabled={!ready || !!stop} title={stop?.text ?? "The flight counts: it uses its booster and its pad, and what it leaves stays"} onClick={() => void go(false)}>{busy ? "Calculating the flight" : "Fly it"}</Button>{busy ? null : <Button disabled={!ready} title="Nothing is used up and nothing stays" onClick={() => void go(true)}>Calculate beforehand</Button>}</div></div>
       {busy ? <Under /> : null}
     </>
   );
@@ -523,8 +539,11 @@ export function FlightResult({ t }: { t: Test }) {
   const watch = async (at?: number): Promise<void> => { await playFlight(t.id, at); };
   return (
     <>
+      {t.setup.trial ? <p className="hint">Calculated beforehand on {dayName(t.setup.day ?? 0)}. It used nothing and left nothing. <button type="button" className="textlink" onClick={() => game().set({ testId: null, launch: { plan: { wind: "none", ...(t.setup.plan as PlanSpec), trial: undefined }, ...(t.mission_id?.includes("#") ? { mission: t.mission_id } : {}) } })}>Prepare the flight itself</button></p> : t.lock.things ? <Used things={t.lock.things as Record<string, unknown>} day={t.setup.day ?? 0} /> : null}
       {t.mission_id?.includes("#") ? <Button className="wide" onClick={() => toProgramme(t.mission_id!)}>Back to the programme, to assess it</Button> : null}
       {f?.stretches.length ? <Button kind="main" className="wide" onClick={() => void watch()}><Play size={16} />Watch it</Button> : null}
+      {t.files["readings.json"] ? <FlightReadings flight={t.id} /> : null}
+      {t.lock.vehicle && f?.climb ? <WatchedList flight={t.id} /> : null}
       {t.assessment.warnings.length ? <details open={t.verdict !== "holds"}><summary>Notes of the calculation</summary><ul>{t.assessment.warnings.map((w) => <li key={w}>{w}</li>)}</ul></details> : null}
       {t.lock.fit && t.lock.fit.state !== "none" ? <details className="fits"><summary>Does it fit?</summary><FitView j={t.lock.fit as Judged} /></details> : null}
       {f?.ledger.length ? (
@@ -587,15 +606,24 @@ export function FlightResult({ t }: { t: Test }) {
         <Button kind="quiet" onClick={() => game().set({ testId: null, launch: { plan: { wind: "none", ...(t.setup.plan as PlanSpec) }, ...(t.mission_id?.includes("#") ? { mission: t.mission_id } : {}) } })}><Plus size={15} />Change something</Button>
         <Button kind="quiet" busy={busy === "same"} onClick={() => void again({}, "same")}><RotateCw size={15} />Calculate it again</Button>
         {t.lock.vehicle?.version_id ? <Button kind="quiet" busy={busy === "new"} onClick={() => void again({ newest: true }, "new")}>With the newest version</Button> : null}
-        {t.verdict === "holds" ? <Button kind="quiet" title="A flight set aside was only a trial: what it left does not count, and what it used is there again" onClick={() => void attempt(async () => { await post(`/tests/${t.id}/aside`, { aside: !off }); await refresh("tests", "fleet"); })}>{off ? "Let it count again" : "Set it aside as a trial"}</Button> : null}
+        {t.verdict === "holds" && !t.setup.trial ? <Button kind="quiet" title="A flight set aside was only a trial: what it left does not count, and what it used is there again" onClick={() => void attempt(async () => { await post(`/tests/${t.id}/aside`, { aside: !off }); await refresh("tests", "fleet"); })}>{off ? "Let it count again" : "Set it aside as a trial"}</Button> : null}
       </div>
       {f?.stretches.length ? (
         <p className="muted">For other programs: <a href={`/api/tests/${t.id}/export/table`} download>the whole way as a table (CSV)</a> or <a href={`/api/tests/${t.id}/export/orbit`} download title="CCSDS Orbit Ephemeris Message, version 2.0">as an orbit file (OEM)</a>, the format professional flight programs read.</p>
       ) : null}
       {f ? <div className="actions"><ExportButton what="flight" id={t.id} /></div> : null}
-      {off ? <p className="hint">This flight is set aside. What it left behind does not count.</p> : null}
+      {off ? <p className="hint">{t.setup.trial ? "This was calculated beforehand. Nothing was used up, and nothing of it stays." : "This flight is set aside. What it left behind does not count."}</p> : null}
     </>
   );
+}
+
+/** The single things that a flight used. */
+function Used({ things, day }: { things: Record<string, unknown>; day: number }) {
+  const { data } = useYard();
+  if (!data) return null;
+  const ids = [...((things.boosters ?? []) as { ids: string[] }[]).flatMap((b) => b.ids), things.capsule, things.ship, things.pad].filter((x): x is string => !!x && x !== "new");
+  const names = ids.map((id) => data.things.find((x) => x.id === id)?.name).filter(Boolean);
+  return <p className="muted">Flown on {dayName(day)}{names.length ? ` with ${names.join(", ")}` : ""}. <button type="button" className="textlink" onClick={() => game().set({ mode: "fleet", open: true })}>What becomes of them</button></p>;
 }
 
 /** The last way to a port, and the first touch against what the mechanism bears. */

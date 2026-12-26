@@ -247,13 +247,20 @@ def check(files: list[Path], links: bool) -> tuple[list[str], dict[str, int]]:
             wanted += [x for x in ((e.get("way") or {}).get("rocket"), (e.get("way") or {}).get("site"), ((e.get("way") or {}).get("like") or {}).get("entry"), (e.get("day") or {}).get("place")) if x]
             wanted += [r for p in e.get("pads", []) for r in p.get("rockets", [])] + [u for s in e.get("steps", []) for u in s.get("uses", [])]
             out += [f"{w}: points to “{x}”, which is not in the register" for x in dict.fromkeys(wanted) if x not in ids]
-        out += single(data, sources, ids) + spaces(data, sources, ids)
+        out += single(data, sources, ids) + spaces(data, sources, ids) + networks(data, sources)
     return out, counts
 
 
 def single(data: dict[Path, dict[str, Any]], sources: set[str], ids: dict[str, str]) -> list[str]:
     """Single things with a serial number: boosters, ships, capsules, as they stood on the day of the freeze (D-107)."""
     out, seen = [], set[str]()
+    for f, d in data.items():
+        for x in d.get("grounded", []):
+            if x.get("type") not in ids or x.get("source") not in sources or not x.get("said") or not x.get("basis") or not re.match(r"^\d{4}-\d\d-\d\d$", str(x.get("since"))):
+                out.append(f"{f.name}: {x.get('type')} stands still: type, since, said, basis and a known source are needed")
+        for x in d.get("repairs", []):
+            if x.get("source") not in sources or not x.get("said") or not re.match(r"^\d{4}-\d\d-\d\d$", str(x.get("until"))) or str(x.get("pad")).split(".")[0] not in ids:
+                out.append(f"{f.name}: the repair of {x.get('pad')} needs a pad, until, said and a known source")
     for f, d in data.items():
         for x in d.get("things", []):
             w = f"{f.name} {x.get('id')}"
@@ -286,6 +293,20 @@ def spaces(data: dict[Path, dict[str, Any]], sources: set[str], ids: dict[str, s
             for a in x.get("adapters", []):
                 if not a.get("name") or "kg" not in a or any(b[0] <= c[0] for c, b in zip(a["limit"], a["limit"][1:], strict=False)):
                     out.append(f"{w}: adapter {a.get('name')}")
+    return out
+
+
+def networks(data: dict[Path, dict[str, Any]], sources: set[str]) -> list[str]:
+    """Ground stations for satellites of the Earth: a name, a place, a source (D-112)."""
+    out, seen = [], set[str]()
+    for f, d in data.items():
+        for n in [*d.get("networks", []), *d.get("relays", [])]:
+            if not n.get("name") or n.get("source") not in sources or not n.get("note"):
+                out.append(f"{f.name}: network {n.get('id')} needs name, note and a known source")
+            for s in n.get("stations", []):
+                if s["id"] in seen or not (-90 <= s["lat"] <= 90 and -180 <= s["lon"] <= 180) or s.get("basis") not in ("published", "estimate"):
+                    out.append(f"{f.name}: station {s['id']}")
+                seen.add(s["id"])
     return out
 
 

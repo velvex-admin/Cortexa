@@ -1,12 +1,12 @@
 # Cortexa: state of the project
 
-Updated 27 December 2026. Version 2.15.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) on 27 December. The owner has installed 2.14.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
+Updated 27 December 2026. Version 2.18.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.14.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
 
 ## In one paragraph
 
 Version 1 drifted into a game. An examination found 106 errors in it (`docs/research/errors-1.2.0.md`). On 24 December 2026 the owner restated the purpose (D-77) and approved a new plan, `docs/PLAN_CORTEXA_2.md`: a private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for the owner's inventions. The date never changes; the planets are held where Mars is reachable (D-79).
 
-**Since 27 December 2026 the plan is `docs/PLAN_CONSEQUENCES.md`:** what is done has consequences. Releases 2.15 to 2.22. Being built: 2.15.
+**Since 27 December 2026 the plan is `docs/PLAN_CONSEQUENCES.md`:** what is done has consequences. Releases 2.15 to 2.22. Built: stages 0 to 4. There is no release 2.16 or 2.17; their content came with 2.18.
 
 ## Stages
 
@@ -29,6 +29,9 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | Wind during the climb (asked for by the owner, D-99) | Built. In the form of a flight, "Wind above the pad": the average December wind or one of three real days, measured by weather balloons near 25 launch sites. Planned for the average, flown in the day. The page of a flight shows the wind by height, the angle of attack, the load and what other rockets withstand |
 | Consequences 0: foundations (`PLAN_CONSEQUENCES.md`, D-107) | Built. A count of days beside the fixed date, moved only by the owner; 52 real things of the freeze with serial number, place, state and history (`register/things.json`), 67 pads and 2 stations beside them; work that takes days. Page Fleet. The craft that flights have left are still worked out from the flights, not copied into a table: nothing had to be converted |
 | Consequences 1: does it fit? (D-110) | Built. Usable space of 18 fairings read from the makers' guides, Atlas V and Vega-C among them, and the outside of 6 more (`register/fairings.json`); in the form of a flight size, stacking of many, adapter, centre of mass, stiffness, with a drawing. What cannot fit is refused before the flight, with the rockets that could take it |
+| Consequences 2: the life of a booster (D-111) | Built. Every real flight uses single things: boosters, pad, landing ship, capsule, pair of fairing halves. Each is busy for the days of its way back, step by step; what does not come back is gone. Falcon Heavy takes two side boosters and a core; the coasts have boosters and ships of their own; new Falcon boosters come one every 59 days; the wrecked pad of New Glenn opens on day 31. A flight can be calculated beforehand without using anything |
+| Consequences 3: satellites that work, or do not (D-112) | Built, under Fleet, "In orbit". Five needs, whose product is the service: commissioning, control, a way for the data, users, a licence. Contact of any orbit around the Earth with 20 stations that can be rented, the owner's own antennas and own relay satellites |
+| Consequences 4: faults with causes (D-108, D-113) | Built. A rocket is a little different from its drawing, and sometimes something is wrong in it, by a fixed rule and hidden. Tests before the launch, a sheet of what could go wrong, two sets of instruments, readings, page Faults with investigations, known faults, the owner's cases and what is not calculated. A type that failed stands still until cause, change and proof are there. Not built: faults after the climb, the strength of walls |
 | 9 Software that researches by itself | First part built (D-91), under Proving, "Search": from a saved version Cortexa changes sizes and parts, calculates every design through the tests, and proposes the best one that holds in 95 of 100 combinations of what is uncertain. It also shows where an improvement would pay. A proposal passes the same gates as the owner's own design. Not built: an assistant that proposes concepts; it would need a service outside the computer and a decision of the owner |
 
 ## What was compared with outside data
@@ -107,7 +110,33 @@ Three published problems with a known best answer are found by the search within
 
 Does it fit (`backend/cortexa/flight/fit_reference.py`, under Evidence): 19 real payloads on the rockets they went or are to go on, and seven that are too large for a published reason. None of the 19 is refused, all seven are. Of the 19 twelve are clearly inside; for seven only the smallest box or cylinder is published, its corners stick out, and the answer stays "cannot be decided".
 
+Boosters, pads and ships (`backend/cortexa/fleet/year.py`): all 135 Falcon launches of 2026, each on its real day, from its real pad, with its real booster and ship, are allowed by the rules; with one landing ship fewer in the Atlantic eight of them would have found no ship. The rules would need at least 6 boosters in California (10 flew) and 8 in Florida (18 flew).
+
+Satellites and their ground part (`backend/cortexa/ground/reference.py`):
+
+| What | Published | Calculated |
+|---|---|---|
+| Longest pass of Landsat at Sioux Falls | 14 min | 14.3 min |
+| Passes of a polar satellite at Svalbard, a day | 14, every one | 14.6, every one |
+| Low orbit with two groups of relay satellites; with three | 85 %; over 99 % | 89 %; 100 % |
+| Low orbit from the ground alone | about 15 % | 15 %, with eleven stations of today |
+
+**Not met:** the Chinese station is published to have been in contact for 70 % of its orbit with three relay satellites; the geometry gives 99 %. What makes the difference is not published. The share through relays is therefore an upper limit.
+
+Faults (`backend/cortexa/faults/reference.py`):
+
+| What | Published | Calculated |
+|---|---|---|
+| Apollo 13: how much longer the other four engines burn; the third stage after them | 34 s; 9 s | 33 s; 9 s |
+| Falcon 9 CRS-7, 139.1 s after lift-off: height; speed | 44.7 km; 1,559 m/s | 37.4 km; 1,530 m/s |
+| Proton of December 2010 with 1.5 t too much oxygen | short of orbital speed | short by 142 m/s |
+
 ## Known limits, stated plainly
+
+- **Faults:** how much engines and stages differ from their drawings, how often each cause occurs and how often a test shows it is not published; these are assumptions of Cortexa. The courses of the readings are drawn after the descriptions of real failures. Faults act during the climb, not in orbit, on a landing or on another world. A real investigation is harder than one in Cortexa: here only one thing is wrong at a time.
+
+- **The way of a booster:** nobody publishes the days of the single steps. Their sum is the shortest turn ever shown; what goes beyond it is waiting, which Cortexa leaves to the owner. Bringing a booster to the other coast is not possible. For rockets without a shown turn Falcon's days are proposed.
+- **Satellites:** whether a rented station has time, rain, interference and negotiations between countries are not calculated. How long a licence takes rests on one case (Swarm, eight months). Users are a number that the owner enters.
 
 - **Does it fit:** the sizes of most real satellites, folded, are not published. For the present Starship and most young or Chinese rockets nothing is known about the space for the payload, so it is not judged. Where only the outside of a fairing is known, 85 % of its width is taken as usable and up to 92.5 % the answer stays open. The limits for the centre of mass are read from graphs of the guides, right to about 15 cm. The usable width at the top of the Soyuz fairing is measured in the drawing.
 - **Days:** the earliest day on which a real thing can fly again is the shortest turn ever shown for its kind, not a plan of its owner. For version 3 of Starship, New Glenn and fairing halves nobody has shown one.

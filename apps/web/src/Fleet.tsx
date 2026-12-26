@@ -7,6 +7,7 @@ import { attempt, refresh, showEntry } from "./actions";
 import { get, post } from "./api";
 import { dates, num } from "./format";
 import { game, useGame } from "./store";
+import { InOrbit } from "./Orbit";
 import { Button, Dialog, Empty, Row } from "./ui";
 
 export interface Thing {
@@ -67,25 +68,29 @@ export function Fleet() {
   const [kind, setKind] = useState("booster");
   const [open, setOpen] = useState<string | null>(null);
   const [days, setDays] = useState(false);
+  const [sky, setSky] = useState(false);
   if (!data) return <span className="spin" />;
   const count = (k: string): number => data.things.filter((t) => t.kind === k).length;
   const rows = data.things.filter((t) => t.kind === kind).sort((a, b) => Number(b.origin === "own") - Number(a.origin === "own") || (b.flights ?? 0) - (a.flights ?? 0) || a.name.localeCompare(b.name));
   return (
     <>
       <h2>Fleet</h2>
-      <p className="muted">Every booster, capsule, ship and pad is a single thing with a number, a place and a history. The real ones stand here as they were on 31 December 2026.</p>
       <button type="button" className="mission today" onClick={() => setDays(true)}><b><CalendarDays size={16} /> Day {num(data.day, data.day % 1 ? 1 : 0)}</b><small>{data.ahead[0] ? `Next: ${data.ahead[0].text.toLowerCase().replace(/\bb(\d{4})/g, "B$1")}, ${dayName(data.ahead[0].day)}` : "Nothing is waiting"}</small><em>Go on <ChevronRight size={14} /></em></button>
+      <div className="seg"><button type="button" aria-pressed={!sky} onClick={() => setSky(false)}>On the ground</button><button type="button" aria-pressed={sky} onClick={() => setSky(true)}>In orbit</button></div>
+      {sky ? <InOrbit /> : <>
+      <p className="muted">Every booster, capsule, ship and pad is a single thing with a number, a place and a history. The real ones stand here as they were on 31 December 2026.</p>
       <div className="chips">{Object.entries(data.kinds).filter(([k]) => count(k)).map(([k, n]) => <button type="button" className={`chip ${k === kind ? "on" : ""}`} aria-pressed={k === kind} key={k} onClick={() => setKind(k)}>{n}<small>{count(k)}</small></button>)}</div>
       {rows.length ? <div className="list things">{rows.map((t) => (
         <button type="button" className="link" key={t.id} onClick={() => setOpen(t.id)}><span>{t.name}{t.flights ? <i>{t.flights} {t.flights === 1 ? "flight" : "flights"}{t.kind === "pad" ? " since day 0" : ""}</i> : null}</span><small className={!t.ready && (TONE[t.state] ?? "") === "good" ? "warn" : TONE[t.state] ?? ""}>{stand(t, data.day)}</small></button>
       ))}</div> : <Empty title="None" />}
+      </>}
       {open ? <One id={open} day={data.day} onClose={() => setOpen(null)} /> : null}
       {days ? <DayDialog onClose={() => setDays(false)} /> : null}
     </>
   );
 }
 
-const PLACES: Record<string, string> = { OCISLY: "the ship Of Course I Still Love You", ASOG: "the ship A Shortfall of Gravitas", JRTI: "the ship Just Read the Instructions", tower: "caught by the tower", Jacklyn: "the ship Jacklyn" };
+const PLACES: Record<string, string> = { OCISLY: "the ship Of Course I Still Love You", ASOG: "the ship A Shortfall of Gravitas", JRTI: "the ship Just Read the Instructions", tower: "the tower that caught it", Jacklyn: "the ship Jacklyn", ship: "a landing ship", land: "a landing place on land" };
 
 function One({ id, day, onClose }: { id: string; day: number; onClose: () => void }) {
   const { data: t } = useQuery({ queryKey: ["yard", id], queryFn: () => get<Thing & { history: Past[] }>(`/yard/${encodeURIComponent(id)}`) });

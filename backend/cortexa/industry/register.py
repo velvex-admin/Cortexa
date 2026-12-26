@@ -137,6 +137,10 @@ class Register:
         self.entries: dict[str, dict[str, Any]] = {}
         self.rules: list[dict[str, Any]] = []
         self.things: dict[str, dict[str, Any]] = {}  # single things with a serial number, as they stood on the day of the freeze (D-107)
+        self.repairs: dict[str, dict[str, Any]] = {}  # pads that are being rebuilt, with the day named by their owner
+        self.networks: list[dict[str, Any]] = []  # ground stations that can be rented for satellites of the Earth (D-112)
+        self.relays: list[dict[str, Any]] = []
+        self.grounded: dict[str, dict[str, Any]] = {}  # rockets that stand still in reality after a failure
         self.fairings: list[dict[str, Any]] = []  # the usable space under them (D-110)
         for file in sorted(folder.glob("*.json")):
             d = json.loads(file.read_text())
@@ -144,6 +148,10 @@ class Register:
             self.rules += d.get("rules", [])
             self.fairings += d.get("fairings", [])
             self.things |= {x["id"]: x for x in d.get("things", [])}
+            self.networks += d.get("networks", [])
+            self.relays += d.get("relays", [])
+            self.grounded |= {x["type"]: x for x in d.get("grounded", [])}
+            self.repairs |= {x["pad"]: x for x in d.get("repairs", [])}
             self.entries |= {e["id"]: e for e in d.get("entries", [])}
         self.towards: dict[str, list[str]] = {}
         for e in self.entries.values():

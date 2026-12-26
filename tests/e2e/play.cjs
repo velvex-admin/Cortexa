@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, docking, ship, drive, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence, wind, fleet, fit.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, docking, ship, drive, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence, wind, fleet, fit, booster, service.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -26,6 +26,21 @@ async function full(p, timeout) {
   const go = p.getByRole("button", { name: "Test it in full" });
   if (await go.count()) await go.click();
   await p.getByRole("button", { name: "Tested in full" }).waitFor({ timeout });
+}
+
+/** Fly what stands in the form. If the pad, the booster or the ship is not free yet, the days pass first. */
+async function fly(p) {
+  const go = p.locator(".panel").getByRole("button", { name: "Fly it", exact: true });
+  for (let i = 0; i < 25; i++) {
+    await go.waitFor({ timeout: 20000 });
+    await p.waitForTimeout(700);
+    const on = p.locator(".stands-in-the-way button").first();
+    if (await on.count()) { await on.click({ timeout: 15000 }).catch(() => {}); continue; } // parts that run side by side share the pads and the days
+    if (!(await go.isEnabled())) continue;
+    await go.click({ timeout: 15000 }).catch(() => {});
+    if (await p.getByRole("button", { name: "Calculating the flight" }).waitFor({ timeout: 6000 }).then(() => true, () => false)) return;
+  }
+  throw new Error("the flight could not begin");
 }
 
 const parts = {
@@ -97,13 +112,82 @@ const parts = {
     await f.getByLabel("Greatest width").fill("5");
     await f.locator(".fitting b").filter({ hasText: "It does not fit" }).waitFor({ timeout: 10000 });
     assert.match(await f.locator(".fitting").innerText(), /35 cm too wide[\s\S]*New Glenn/);
-    assert.ok(await f.getByRole("button", { name: "Calculate the flight" }).isDisabled());
+    assert.ok(await f.getByRole("button", { name: "Calculate beforehand" }).isDisabled());
     say("5 m are refused under the fairing of Falcon 9, and New Glenn is named");
     await f.getByLabel("Greatest width").fill("4.4");
     await f.locator(".fitting b").filter({ hasText: /^It fits/ }).waitFor({ timeout: 10000 });
     await f.locator(".fit-drawing").waitFor();
-    assert.ok(await f.getByRole("button", { name: "Calculate the flight" }).isEnabled());
+    assert.ok(await f.getByRole("button", { name: "Calculate beforehand" }).isEnabled());
     say("4.4 m fit, and the drawing shows it");
+  },
+  /** The same booster again: after its way, not before; and one that is used up is gone (D-111). */
+  async booster({ p, say }) {
+    const form = async () => { await p.evaluate(() => cortexa.game().set({ mode: "test", open: true, testId: null, launch: null })); await p.evaluate(() => cortexa.game().set({ launch: { rocket: "falcon-9" } })); await p.locator("label.field").filter({ hasText: /^Booster/ }).locator("select").waitFor({ timeout: 20000 }); };
+    await form();
+    const list = p.locator("label.field").filter({ hasText: /^Booster/ }).locator("select");
+    const ready = await list.evaluate((e) => [...e.options].filter((o) => /flights, ready/.test(o.textContent)).map((o) => [o.value, o.textContent.split(":")[0]]));
+    assert.ok(ready.length > 3, "boosters stand ready in Florida");
+    const [id, name] = ready.at(-1);
+    await list.selectOption(id);
+    await fly(p);
+    await p.getByText(`with ${name}`).waitFor({ timeout: 90000 });
+    say(`${name} has flown`);
+    await form();
+    await p.locator("label.field").filter({ hasText: /^Booster/ }).locator("select").selectOption(id);
+    await p.locator(".stands-in-the-way").filter({ hasText: /not (ready|free) yet/ }).waitFor({ timeout: 8000 });
+    assert.ok(await p.getByRole("button", { name: "Fly it", exact: true }).isDisabled());
+    say("it cannot fly again on the same day");
+    await p.getByRole("button", { name: "Calculate beforehand" }).click();
+    await p.getByText("It used nothing and left nothing").waitFor({ timeout: 90000 });
+    say("a calculation beforehand is possible all the same, and leaves nothing");
+    await p.locator(".rail button").filter({ hasText: /^Fleet/ }).click();
+    await p.locator(".things button").filter({ hasText: name }).click();
+    await p.locator("dialog").filter({ hasText: "From the landing to the next lift-off" }).waitFor();
+    await p.locator("dialog").filter({ hasText: /At sea, towed to port 3 d|Made safe/ }).waitFor();
+    say("its way back stands in its history, step by step");
+  },
+  /** A satellite serves nobody until it is put into service, heard, licensed and used (D-112). */
+  async service({ p, say }) {
+    await p.evaluate(() => cortexa.game().set({ mode: "test", open: true, testId: null, launch: { rocket: "falcon-9" } }));
+    await p.locator(".panel").getByLabel("Name of this flight").count();
+    await fly(p);
+    await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
+    await p.locator(".rail button").filter({ hasText: /^Fleet/ }).click();
+    await p.getByRole("button", { name: "In orbit" }).click();
+    await p.locator(".things button").filter({ hasText: "Launched, not in service" }).first().click();
+    const d = p.locator("dialog");
+    await d.locator(".needs li.bad").nth(4).waitFor();
+    assert.match(await d.locator(".service").innerText(), /Serves 0 %/);
+    say("a satellite that was just launched serves nobody; all five needs are open");
+    await d.locator("label.field").filter({ hasText: /^What it is for/ }).locator("select").selectOption("observation");
+    await d.getByRole("button", { name: "Begin the commissioning" }).click();
+    await p.locator(".toasts").filter({ hasText: "no control station" }).waitFor({ timeout: 8000 });
+    say("without a control station it cannot be commanded");
+    for (const which of ["Stations that command it", "Stations that receive its data"]) {
+      const s = d.locator("details").filter({ hasText: which });
+      await s.locator("summary").click();
+      await s.locator(".chip").filter({ hasText: "South Point" }).click();
+      await s.locator(".chip.on").filter({ hasText: "South Point" }).waitFor();
+      await s.locator(".chip").filter({ hasText: "Clewiston" }).click();
+      await s.locator(".chip.on").filter({ hasText: "Clewiston" }).waitFor();
+    }
+    await d.locator(".passes .heard").first().waitFor();
+    await d.getByRole("button", { name: "Begin the commissioning" }).click();
+    await d.locator(".service").filter({ hasText: "Being put into service" }).waitFor({ timeout: 8000 });
+    await d.getByRole("button", { name: /^Go on to day/ }).click();
+    await d.locator(".needs li.good").filter({ hasText: "Commissioning" }).waitFor({ timeout: 8000 });
+    say("two stations hear it, and after three months it is commissioned");
+    if (shots) await p.screenshot({ path: `${shots}/service.png` });
+    assert.match(await d.locator(".service").innerText(), /Serves 0 %/);
+    await d.getByRole("button", { name: "Close", exact: true }).click();
+    await p.getByRole("button", { name: "Ask for a licence" }).click();
+    await d.getByLabel("Greatest size of one").fill("0.03");
+    await d.getByRole("button", { name: /^Ask/ }).click();
+    await p.locator(".toasts").filter({ hasText: "hardly be tracked" }).waitFor({ timeout: 8000 });
+    await d.getByLabel("Greatest size of one").fill("2");
+    await d.getByRole("button", { name: /^Ask/ }).click();
+    await p.locator(".things").filter({ hasText: /Answer on day/ }).waitFor({ timeout: 8000 });
+    say("it still serves nobody: the licence takes eight months, and one for three centimetres would be refused");
   },
   /** The date that stands still (D-79). */
   async clocks({ p, state, say }) {
@@ -157,14 +241,14 @@ const parts = {
     await p.getByLabel("Turn right").click();
     await p.waitForFunction(() => cortexa.game().placing?.set && cortexa.game().placing.heading === 15);
     await p.getByRole("button", { name: "Build here" }).click();
-    await p.locator(".toast").filter({ hasText: "built at Test pad" }).waitFor({ timeout: 20000 });
+    await p.locator(".toasts").filter({ hasText: "built at Test pad" }).waitFor({ timeout: 20000 });
     const now = await p.evaluate(async () => (await (await fetch("/api/structures")).json()));
     assert.equal(now.length, n + 1);
     say("placed a habitat");
     await p.evaluate((id) => cortexa.game().set({ selection: { type: "structure", id } }), now.at(-1).id);
     await p.getByRole("button", { name: "Remove" }).click();
     await p.getByRole("button", { name: "Yes, remove it" }).click();
-    await p.locator(".toast").filter({ hasText: "removed" }).getByRole("button", { name: "Put it back" }).click();
+    await p.locator(".toasts").filter({ hasText: "removed" }).getByRole("button", { name: "Put it back" }).click();
     await p.waitForFunction(async (want) => (await (await fetch("/api/structures")).json()).length === want, n + 1, { timeout: 10000 });
     say("removed it and put it back");
   },
@@ -176,7 +260,7 @@ const parts = {
     await choose(form, "Kind of flight", /^To Earth orbit/);
     await choose(form, "Which", /^Falcon 9 Block 5/);
     await choose(form, "From", /^Test pad/);
-    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await fly(p);
     await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
     assert.ok((await p.locator(".events li").count()) >= 5);
     await p.locator(".chart svg").first().waitFor();
@@ -212,8 +296,8 @@ const parts = {
     const form = p.locator(".panel");
     await choose(form, "Kind of flight", /^A landing on Mars/);
     await choose(form, "Landing place", /^Jezero/);
-    await p.waitForFunction(() => !document.querySelector(".panel .actions .btn")?.disabled, null, { timeout: 15000 });
-    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await p.waitForFunction(() => document.querySelector(".panel .stands-in-the-way") || !document.querySelector(".panel .foot .actions .btn")?.disabled, null, { timeout: 15000 });
+    await fly(p);
     await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 110000 });
     say("Mars can be left for at once");
     const stood = (await state()).time;
@@ -230,6 +314,64 @@ const parts = {
     await p.locator(".card .over").filter({ hasText: "Standing on Mars" }).waitFor({ timeout: 15000 });
     await p.waitForFunction(() => cortexa.engine.fleet.near && !cortexa.engine.view.travelling, null, { timeout: 60000 });
     say("the lander stands on Mars");
+  },
+  /** A rocket that fails for a reason nobody has set, the search for it, and the way back to flight. Then the known faults. */
+  async faults({ p, say }) {
+    await p.evaluate(() => cortexa.game().set({ mode: "faults", open: true }));
+    const panel = p.locator(".panel");
+    await panel.getByText("In drills with 92 hidden faults").waitFor();
+    await panel.getByRole("button", { name: "Known faults" }).click();
+    await panel.locator(".link").filter({ hasText: "A tank bursts from within" }).first().click();
+    await p.locator("dialog").getByText("What can show it before the flight").waitFor();
+    await p.locator("dialog").locator(".link").filter({ hasText: "CRS-7" }).click();
+    await p.locator("dialog").getByRole("button", { name: "Fly it in Cortexa" }).click();
+    say("a known fault leads to the real flight that it ended");
+    await panel.locator("details.care > summary").click();
+    await panel.locator(".sheet li").nth(12).waitFor();
+    await panel.locator(".tick").filter({ hasText: "Proof test of the tanks" }).locator("input").check();
+    await panel.locator(".sheet li").filter({ hasText: "A tank bursts" }).filter({ hasText: "80 %" }).waitFor();
+    await panel.locator(".tick").filter({ hasText: "Large set of instruments" }).locator("input").check();
+    if (shots) await p.screenshot({ path: `${shots}/faults-sheet.png` });
+    await fly(p);
+    await panel.locator(".outcome, .verdict").filter({ hasText: "All signals end" }).first().waitFor({ timeout: 90000 });
+    await panel.locator("summary").filter({ hasText: "Instruments" }).click();
+    await panel.locator(".readings .chart").first().waitFor();
+    say("the tank burst, and the readings end with it; nothing showed before");
+    // now a rocket in which something is wrong that nobody has told
+    const hidden = await p.evaluate(async () => {
+      const api = (path, body) => fetch(`/api${path}`, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined).then((r) => r.json());
+      const project = cortexa.game().project;
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      for (let i = 0; i < 60; i++) {
+        const open = (await api("/faults")).inquiries.filter((q) => q.state === "open" && q.grounds);
+        if (open.length) return open[0].id;
+        const r = await api("/flights/fly", { project_id: project, plan: { rocket: { register: ["firefly-alpha", "electron", "angara-a5", "zhuque-3"][i % 4] }, pad: { place: ["vandenberg", "mahia", "plesetsk", "jiuquan"][i % 4], pad: ["slc-2w", "lc-1a", "35-1", "ls-96b"][i % 4] }, payload_kg: 100, steps: [], things: { instruments: "full" } } });
+        if (!r.job_id) { const day = r.detail?.day ?? r.day; await api("/yard/day", { to: day ?? (await api("/yard")).day + 20 }); continue; }
+        for (let k = 0; k < 100; k++) { await wait(500); const j = (await api("/jobs")).find((x) => x.id === r.job_id); if (j?.experiment_id) break; }
+      }
+      return null;
+    });
+    assert.ok(hidden, "no flight failed by itself in sixty");
+    await p.evaluate((id) => cortexa.game().set({ mode: "faults", open: true, testId: null, inquiry: id }), hidden);
+    const d = p.locator("dialog");
+    await d.locator(".branches").first().waitFor();
+    if (shots) await p.screenshot({ path: `${shots}/faults-inquiry.png` });
+    const one = d.locator(".branches").first();
+    await one.locator("summary").click();
+    await one.getByRole("button", { name: "Does it agree?" }).first().click();
+    await one.locator("li.bad, li.good, li.warn").first().waitFor({ timeout: 15000 });
+    say("a branch of the fault tree was compared with the readings");
+    await d.getByRole("button", { name: "Give up and show the cause" }).click();
+    await d.getByRole("button", { name: "Yes, show me the cause" }).click();
+    await d.getByText("The cause, revealed").waitFor();
+    await d.locator(".chips .chip").first().click();
+    await d.getByRole("button", { name: "Change it and show it in a test" }).click();
+    await d.getByText("may fly again").waitFor({ timeout: 15000 });
+    if (shots) await p.screenshot({ path: `${shots}/faults-closed.png` });
+    await d.getByRole("button", { name: "Close", exact: true }).click();
+    await panel.getByRole("button", { name: "Your cases" }).click();
+    await panel.locator(".link").filter({ hasText: "Revealed" }).first().waitFor();
+    say("the cause was revealed, something was changed and shown, and the type may fly again");
   },
   /** A resting picture is laid over itself many times: the ground must not move on beneath it. Then the prepared flight to the station, and a film of it. */
   async film({ p, say }) {
@@ -250,7 +392,7 @@ const parts = {
     const form = p.locator(".panel");
     await choose(form, "Kind of flight", /^To a space station/);
     await p.locator(".panel .hint").filter({ hasText: "Pacific Ocean off California" }).waitFor({ timeout: 15000 });
-    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await fly(p);
     await p.locator(".panel .job").filter({ hasText: "seconds so far" }).waitFor({ timeout: 5000 });
     await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
     assert.match(await p.locator(".outcome").innerText(), /Lands on the Earth/);
@@ -284,7 +426,7 @@ const parts = {
     await choose(form, "First stage afterwards", /^Lands on a ship/);
     await choose(form, "First stage afterwards", /^Lands back at the launch site/);
     if (shots) await after.evaluate((e) => e.scrollIntoView({ block: "center" })), await p.screenshot({ path: `${shots}/return-form.png` });
-    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await fly(p);
     await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
     const back = p.locator("section").filter({ hasText: "First stage, on its way back" });
     assert.match(await back.innerText(), /Landing Zone 2/);
@@ -333,7 +475,7 @@ const parts = {
     await form.getByText(/As a weather balloon from Cape Kennedy.*measured it on 19 December 2009/).waitFor();
     if (shots) await above.evaluate((e) => e.scrollIntoView({ block: "center" })), await p.screenshot({ path: `${shots}/wind-form.png` });
     say("the wind of a real day is offered with its date and its station");
-    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await fly(p);
     await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
     const at = p.locator("section").filter({ hasText: "The climb in the wind" });
     const text = await at.innerText();
@@ -359,13 +501,13 @@ const parts = {
     await meet.locator("button").first().click();
     const touch = meet.locator("label.num").filter({ hasText: "Speed of the first touch" }).locator("input");
     await touch.fill("0.3");
-    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await fly(p);
     await p.locator(".panel").getByText(/bears at most 0.10 m\/s/).first().waitFor({ timeout: 90000 });
     say("a touch at 30 cm/s does not dock, and the limit is named");
     await p.getByRole("button", { name: "Change something" }).click();
     await meet.locator("button").first().click();
     await touch.fill("");
-    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await fly(p);
     const at = p.locator("section").filter({ hasText: "Docking with International Space Station" });
     await at.locator("table.touch").waitFor({ timeout: 90000 });
     const speed = Number(/Closing speed\s+([\d.]+) cm/.exec(await at.innerText())?.[1]);
@@ -405,7 +547,7 @@ const parts = {
     const form = p.locator(".panel");
     await choose(form, "Kind of flight", /^Starship to orbit and back/);
     await p.locator(".panel .hint").filter({ hasText: "at the tower of the Starship pad" }).waitFor({ timeout: 15000 });
-    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await fly(p);
     await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 110000 });
     const page = await p.locator(".panel").innerText();
     assert.match(page, /Lands on the Earth at 28\.608/);
@@ -440,7 +582,7 @@ const parts = {
     }
     await at.getByRole("button", { name: "Assess", exact: true }).waitFor({ timeout: 15000 });
     await at.getByRole("button", { name: "Prepare the flight" }).click();
-    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await fly(p);
     await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
     await p.getByRole("button", { name: /Back to the programme/ }).click();
     await at.getByRole("button", { name: "Assess", exact: true }).click();
@@ -512,7 +654,7 @@ const parts = {
     if (shots) await p.screenshot({ path: `${shots}/workshop.png` });
     await p.getByRole("button", { name: "Save a version" }).click();
     await p.locator("dialog").getByRole("button", { name: "Save", exact: true }).click();
-    await p.locator(".toast").filter({ hasText: "Saved as version 1" }).waitFor({ timeout: 25000 });
+    await p.locator(".toasts").filter({ hasText: "Saved as version 1" }).waitFor({ timeout: 25000 });
     await p.getByRole("tab", { name: "Versions" }).click();
     const [file] = await Promise.all([p.waitForEvent("download"), p.locator(".version a").filter({ hasText: "STEP" }).click()]);
     assert.equal(file.suggestedFilename(), `tower-${mark}-v1.step`);
@@ -561,7 +703,7 @@ const parts = {
     const form = p.locator(".panel");
     await form.locator("h2").filter({ hasText: "Flight" }).waitFor({ timeout: 15000 });
     await choose(form, "From", /^Test pad/);
-    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await fly(p);
     await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
     await p.getByRole("button", { name: "Watch it" }).click();
     await p.waitForFunction(() => cortexa.game().flight?.ready, null, { timeout: 60000 });
@@ -809,7 +951,7 @@ const parts = {
     await shot("found");
     say("a lighter design that holds is found, with what holds it back and where an improvement would pay");
     await p.getByRole("button", { name: /^Take over/ }).last().click();
-    await p.locator(".toast").filter({ hasText: "in the draft" }).waitFor({ timeout: 20000 });
+    await p.locator(".toasts").filter({ hasText: "in the draft" }).waitFor({ timeout: 20000 });
     await p.getByRole("button", { name: "Save version 2" }).click();
     await p.locator(".path .next").filter({ hasText: "Concept review" }).waitFor({ timeout: 20000 });
     say("the proposal becomes a version that begins at the bottom of the ladder");
@@ -871,7 +1013,7 @@ const parts = {
     assert.ok((await p.locator(".plainlist li").count()) >= 3);
     await shot("check");
     await p.locator("input[type=file]").setInputFiles({ name: "other.zip", mimeType: "application/zip", buffer: Buffer.from("something else") });
-    await p.locator(".toast").filter({ hasText: "not a file that Cortexa has exported" }).waitFor({ timeout: 20000 });
+    await p.locator(".toasts").filter({ hasText: "not a file that Cortexa has exported" }).waitFor({ timeout: 20000 });
     say("the file is calculated again from its own content, and a foreign one is refused");
   },
 

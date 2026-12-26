@@ -4,7 +4,7 @@ import type { Engine, FlightShow, Placing, Status } from "@cortexa/engine";
 import { create } from "zustand";
 import type { HangarItem, NamedPlace, PlaceRef, PlanSpec, StructureRow, Test } from "./api";
 
-export type Mode = "explore" | "industry" | "build" | "programmes" | "fleet" | "test" | "proving" | "operating" | "evidence" | "chronicle";
+export type Mode = "explore" | "industry" | "build" | "programmes" | "fleet" | "faults" | "test" | "proving" | "operating" | "evidence" | "chronicle";
 export type Selection =
   | { type: "world"; id: string }
   | { type: "ground"; body: string; lat: number; lon: number; height: number }
@@ -15,7 +15,7 @@ export type Selection =
   | { type: "industry"; id: string };
 
 /** What a new flight begins with: a whole plan, or a single thing chosen elsewhere. */
-export interface Launch { plan?: PlanSpec; mission?: string; siteId?: string; version?: string; rocket?: string; completion?: string; pad?: PlaceRef; craft?: string; cargo?: string; cargoName?: string; resume?: string; profile?: string; landing?: PlaceRef }
+export interface Launch { plan?: PlanSpec; cause?: { cause: string; stage: number; at: number; size: number }; mission?: string; siteId?: string; version?: string; rocket?: string; completion?: string; pad?: PlaceRef; craft?: string; cargo?: string; cargoName?: string; resume?: string; profile?: string; landing?: PlaceRef }
 
 export interface Making {
   /** What is being placed: a Hangar item, a version of a design, or something already standing. */
@@ -32,6 +32,7 @@ interface Game {
   engine: Engine | null;
   status: Status | null;
   mode: Mode;
+  inquiry: string | null;
   open: boolean; // the panel beside the rail
   selection: Selection | null;
   project: string | null;
@@ -67,7 +68,7 @@ interface Game {
 let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
-  engine: null, status: null, mode: "explore", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
+  engine: null, status: null, mode: "explore", inquiry: null, open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
   workshop: null, works: null, proving: null, completing: null, operation: null, book: null, settings: null, photo: false, filming: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {

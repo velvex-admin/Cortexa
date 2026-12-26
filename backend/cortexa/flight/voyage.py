@@ -15,7 +15,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError
-from cortexa.flight import cislunar, coast, dock, orbits, ports, recover, space
+from cortexa.flight import built, cislunar, coast, dock, orbits, ports, recover, space
 from cortexa.flight.ascent import MOST_Q, SHAPE, SPIN, Climb, Goal, Pad, blown, climb, gentle
 from cortexa.flight.coast import RADIUS, Leg
 from cortexa.flight.craft import BACK, Part, entry, rockets
@@ -309,7 +309,7 @@ class Pilot:
         return out
 
     # -- steps ------------------------------------------------------------------------------------------------------------------------
-    def launch(self, rocket: Vehicle, pad: Pad, craft: list[Part], goal: Goal, *, again: bool = True, ship: dict[str, Any] | None = None, back: list[recover.Plan] | None = None, day: Any = None) -> None:
+    def launch(self, rocket: Vehicle, pad: Pad, craft: list[Part], goal: Goal, *, again: bool = True, ship: dict[str, Any] | None = None, back: list[recover.Plan] | None = None, day: Any = None, made: dict[str, Any] | None = None) -> None:
         """From the ground into an orbit. What is left in the last stage stays on the ledger. `ship`: the last stage is itself a craft and keeps working."""
         self.tick(0.05, "Climbing to orbit")
         self.out.rocket, self.out.pad = rocket, pad
@@ -329,13 +329,27 @@ class Pilot:
             self.out.homes = [h for h in self.out.homes if h.out.ok]
         else:
             c = gentle(rocket, pad, goal, again=again)
-        if day is not None and day is not pad.wind and c.state is not None and c.ok:
-            self.tick(0.8, "Flying it in the wind of the day")
+        flown = made is not None and c.state is not None and c.ok and not c.fitted
+        if flown or day is not None and day is not pad.wind and c.state is not None and c.ok:
+            self.tick(0.8, "Flying it as it was built" if flown else "Flying it in the wind of the day")
             self.out.planned = c
-            c = blown(c, day)
-            if c.ok and self.out.homes:
+            if flown:
+                assert made is not None
+                rocket = self.out.rocket = built.apply(rocket, made)
+                c = built.fly(c, rocket, day, stuck=bool(made.get("stuck")))
+                if (end := made.get("ends")) and (at := built.moment(c, end, rocket)) is not None:
+                    c = built.break_off(c, at, str(end.get("kind", "broke")), str(end.get("why") or f"All signals end {at:,.0f} s after lift-off."))
+                if made.get("no_landing") and self.out.homes:
+                    for h in self.out.homes:
+                        self.out.marks.setdefault("lost", []).append(rocket.stages[h.plan.stage].name)
+                    self.out.homes = []
+            else:
+                c = blown(c, day)
+            if self.out.homes and (c.ok or flown and c.series):
                 kept = {h.plan.stage: h.out.used for h in self.out.homes}
                 self.out.homes = [h for h in recover.blown(self.out.homes, c, rocket, pad.world, day)]
+                for i in set(kept) - {h.plan.stage for h in self.out.homes}:  # the flight ended before it was let go
+                    self.out.marks.setdefault("lost", []).append(rocket.stages[i].name)
                 for h in self.out.homes:
                     s, more = rocket.stages[h.plan.stage], h.out.used - kept[h.plan.stage]
                     if not h.out.ok or more > SPARE * rocket.stages[h.plan.stage].propellant:
@@ -384,6 +398,12 @@ class Pilot:
         if not c.ok:
             return
         self.note("orbit", "The engine stops: orbit is reached.", c.end)
+        if made and made.get("no_restart"):
+            top.dead = True
+            if c.second > 0.5:
+                self.out.ok, self.out.kind = False, "limit"
+                self.out.why = f"The engine of “{top.name}” does not light for its second burn. The craft stays in the orbit it has."
+                return
         if c.second > 0.5:
             self._round_off(top, SHAPE[pad.world][0] + goal.height, start)
 

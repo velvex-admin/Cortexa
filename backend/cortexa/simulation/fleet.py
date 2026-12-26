@@ -29,8 +29,8 @@ class Fleet:
         """The flights that count, the newest first, and the craft that later ones have used. If two have used the same craft, the newer counts."""
         aside = set(projects.get_setting(tx, "flights_aside", []))
         away = {p["id"] for p in tx.rows("project", status="archived")}
-        every = [e for e in tx.rows("experiment", order="created_at", desc=True, kind="flight", verdict="holds")
-                 if e["id"] not in aside and e["project_id"] not in away and (project_id is None or e["project_id"] == project_id)]
+        every = [e for e in tx.rows("experiment", order="created_at", desc=True, kind="flight")
+                 if (e["verdict"] == "holds" or e["metrics"].get("left")) and e["id"] not in aside and e["project_id"] not in away and (project_id is None or e["project_id"] == project_id)]
         flights, used = [], set[str]()
         for e in every:
             mine = set(e["setup"].get("uses", []))
@@ -51,7 +51,7 @@ class Fleet:
                     id = f"{e['id']}.{i}"
                     if id in used or id in gone or {p["name"] for p in c["parts"]} <= real:
                         continue
-                    row = {"id": id, "flight": e["id"], "title": e["title"], "name": names.get(id) or self._name(e, c), "project_id": e["project_id"], "body": c["world"], "parts": c["parts"],
+                    row = {"id": id, "flight": e["id"], "title": e["title"], "name": names.get(id) or self._name(e, c), "project_id": e["project_id"], "day": e["setup"].get("day", 0.0), "body": c["world"], "parts": c["parts"],
                            "mass_kg": round(sum(p["dry_kg"] + p["propellant_kg"] for p in c["parts"]), 1)}
                     if c.get("ground"):
                         g = c["ground"]
@@ -113,6 +113,8 @@ class Fleet:
             e = tx.need("experiment", flight)
             if e["kind"] != "flight":
                 raise CortexaError("Only flights can be set aside.")
+            if e["setup"].get("trial") and not on:
+                raise CortexaError("This was a calculation beforehand. To make it count, fly it.")
             rest = [x for x in projects.get_setting(tx, "flights_aside", []) if x != flight]
             projects.set_setting(tx, "flights_aside", [*rest, flight] if on else rest)
 

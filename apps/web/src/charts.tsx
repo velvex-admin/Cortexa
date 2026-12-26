@@ -25,8 +25,8 @@ export function ticks(low: number, high: number, n: number): number[] {
 const digitsFor = (step: number): number => Math.max(0, Math.min(4, -Math.floor(Math.log10(step) + 1e-9)));
 
 /** One quantity against time, or several of the same unit. */
-export function Chart({ title, unit, x, courses, now, zero = true, along, times }: {
-  title: string; unit: string; x: number[]; courses: Course[]; now?: number | null; zero?: boolean;
+export function Chart({ title, unit, x, courses, now, zero = true, room, along, times }: {
+  title: string; unit: string; x: number[]; courses: Course[]; now?: number | null; zero?: boolean; room?: boolean;
   along: (v: number) => string; times?: { at: number[]; text: (v: number) => string; name: string };
 }) {
   const [hover, setHover] = useState<number | null>(null);
@@ -36,7 +36,8 @@ export function Chart({ title, unit, x, courses, now, zero = true, along, times 
   const ys = ticks(zero ? Math.min(0, ...all) : Math.min(...all), zero ? Math.max(0, ...all) : Math.max(...all), 4);
   const step = (ys[1] ?? 1) - (ys[0] ?? 0) || 1;
   const low = Math.min(ys[0] ?? 0, ...all, ...(zero ? [0] : []));
-  const high = Math.max(ys.at(-1) ?? 1, ...all);
+  const most = Math.max(ys.at(-1) ?? 1, ...all);
+  const high = room ? most + (most - low) * 0.14 : most; // room above a course that runs along the top
   const px = (v: number): number => LEFT + ((v - x0) / (x1 - x0 || 1)) * (W - LEFT - RIGHT);
   const py = (v: number): number => H - LOW - ((v - low) / (high - low || 1)) * (H - LOW - TOP);
   const every = Math.max(1, Math.floor(x.length / 300));

@@ -40,6 +40,9 @@ VALIDATION: dict[tuple[str, str], tuple[int, str]] = {
     ("relay", "mars"): (2, "Compared with Mars Reconnaissance Orbiter and the data that it carried for Curiosity."),
     ("operation", "moon"): (1, "No base has run on the Moon, and no year of a machine there is compared."),
     ("operation", "mars"): (2, "Compared with years of machines on Mars: energy of the cells, dust, the storms of 2007 and 2018, pauses of commands and contact. No base has run on Mars."),
+    ("faults", ""): (1, "What a fault does to a flight is compared with Apollo 13, with the place where Falcon 9 CRS-7 was lost, and with the Proton of 2010. That causes are found in the readings has been tried only on faults of Cortexa itself."),
+    ("ground", ""): (2, "Compared with the passes of Landsat, with Svalbard, and with the relay satellites of NASA. The share that a satellite serves has no comparison; only its parts have."),
+    ("fleet", ""): (2, "Compared with all 135 launches of Falcon in 2026. The steps were sized on its shortest turns, so only the whole is supported, not the single steps."),
     ("fit", ""): (2, "Compared with 19 real payloads and the rockets they went or are to go on, none of which is refused, and with seven that are too large for a published reason, all of which are."),
     ("flight", ""): (2, "Compared with the measured path of Artemis II, with Apollo 11, a Saturn V, the landing of Perseverance and first stages of Falcon 9 that came back."),
 }

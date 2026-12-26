@@ -42,6 +42,7 @@ from cortexa.environment.climate import Climate
 from cortexa.environment.provider import Environment
 from cortexa.evidence.service import Evidence
 from cortexa.fleet.yard import Yard
+from cortexa.ground.service import Service
 from cortexa.industry.register import register
 from cortexa.operating.drives import Traverses
 from cortexa.operating.service import Operations
@@ -90,6 +91,7 @@ class Services:
         self.designs = Designs(self.db, self.store, self.kernel)
         self.jobs = Supervisor(self.db, self.paths.runs, self.bus)
         self.fleet, self.yard = Fleet(self.db), Yard(self.db)
+        self.service = Service(self.yard)
         self.flights = Flights(self.db, self.store, self.jobs, self.astro, self.environment, self.fleet, self.yard, d)
         self.stress = StressTests(self.db, self.store, self.jobs)
         self.trials, self.reach = Trials(self.db, self.store), Reach(self.astro)

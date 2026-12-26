@@ -120,8 +120,9 @@ export interface Docking {
 }
 export interface PlanStep { do: string; parts?: string[]; [k: string]: unknown }
 export interface PlanSpec {
-  name?: string; rocket?: { register?: string; completion?: string; version?: string; fault?: { stage: number; share: number }; without?: string[]; bare?: boolean; keep?: Record<string, number>; back?: Record<string, string>; ship?: { name?: string } & Record<string, unknown> }; pad?: PlaceRef; fairing?: boolean; payload_kg?: number; craft?: CraftPart[]; size?: Record<string, number>; orbit?: Record<string, number>;
+  name?: string; rocket?: { register?: string; completion?: string; version?: string; fault?: { stage: number; share: number }; cause?: { cause: string; stage: number; at: number; size: number }; without?: string[]; bare?: boolean; keep?: Record<string, number>; back?: Record<string, string>; ship?: { name?: string } & Record<string, unknown> }; pad?: PlaceRef; fairing?: boolean; payload_kg?: number; craft?: CraftPart[]; size?: Record<string, number>; orbit?: Record<string, number>;
   wind?: Winds; waiting?: { station?: string; craft?: string; name?: string }[]; resume?: string; steps?: PlanStep[]; crew?: number; assumed?: string[];
+  things?: { boosters?: Record<string, string[]>; capsule?: string; days?: Record<string, number>; guards?: string[]; accepted?: string[]; instruments?: "small" | "full" }; trial?: boolean;
 }
 export type Winds = "none" | "usual" | "middling" | "strong" | "strongest";
 /** The wind over a launch site as weather balloons measured it in December. */

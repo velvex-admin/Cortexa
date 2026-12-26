@@ -235,7 +235,11 @@ def good(r):
 
 
 def fly(c, project: str, plan: dict, mission: str) -> dict:
-    job = good(c.post("/api/flights/fly", json={"project_id": project, "plan": plan, "mission_id": mission}))["job_id"]
+    r = c.post("/api/flights/fly", json={"project_id": project, "plan": plan, "mission_id": mission})
+    if r.status_code == 400 and r.json().get("kind") == "busy":  # the pad or the booster is not free yet: let the days pass
+        good(c.post("/api/yard/day", json={"to": r.json()["day"]}))
+        return fly(c, project, plan, mission)
+    job = good(r)["job_id"]
     for _ in range(600):
         j = good(c.get(f"/api/jobs/{job}"))
         if j.get("experiment_id"):

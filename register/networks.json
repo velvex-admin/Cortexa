@@ -1,0 +1,234 @@
+{
+ "sources": {
+  "w-svalsat": {
+   "title": "Svalbard Satellite Station",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Svalbard_Satellite_Station",
+   "read": "2026-12-26"
+  },
+  "w-troll": {
+   "title": "Troll (research station)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Troll_(research_station)",
+   "read": "2026-12-26"
+  },
+  "ssc-stations": {
+   "title": "Our stations",
+   "publisher": "SSC",
+   "url": "https://sscspace.com/services/satellite-ground-stations/our-stations/",
+   "read": "2026-12-26"
+  },
+  "aws-stations": {
+   "title": "AWS Ground Station antenna locations",
+   "publisher": "Amazon Web Services",
+   "url": "https://docs.aws.amazon.com/ground-station/latest/ug/aws-ground-station-antenna-locations.html",
+   "read": "2026-12-26"
+  },
+  "nasa-tdrs-era": {
+   "title": "TDRS: an era of continuous space communications",
+   "publisher": "NASA",
+   "url": "https://www.nasa.gov/missions/tdrs/tdrs-an-era-of-continuous-space-communications",
+   "read": "2026-12-26"
+  }
+ },
+ "networks": [
+  {
+   "id": "ksat",
+   "name": "KSAT, polar stations",
+   "source": "w-svalsat",
+   "note": "The two polar stations of a network of about 28 sites. Svalbard hears a polar satellite on each of its passes. Its licence is for civil satellites only.",
+   "stations": [
+    {
+     "id": "svalbard",
+     "name": "Svalbard, Norway",
+     "lat": 78.2297,
+     "lon": 15.4078,
+     "mask": 5.0,
+     "basis": "published"
+    },
+    {
+     "id": "troll",
+     "name": "Troll, Antarctica",
+     "lat": -72.0117,
+     "lon": 2.5351,
+     "mask": 5.0,
+     "basis": "published"
+    }
+   ]
+  },
+  {
+   "id": "ssc",
+   "name": "SSC",
+   "source": "ssc-stations",
+   "note": "The eleven stations the company owns.",
+   "stations": [
+    {
+     "id": "clewiston",
+     "name": "Clewiston, Florida",
+     "lat": 26.75,
+     "lon": -81.05,
+     "mask": 5.0,
+     "basis": "published"
+    },
+    {
+     "id": "esrange",
+     "name": "Esrange, Sweden",
+     "lat": 67.88,
+     "lon": 21.07,
+     "mask": 5.0,
+     "basis": "published"
+    },
+    {
+     "id": "inuvik",
+     "name": "Inuvik, Canada",
+     "lat": 68.32,
+     "lon": -133.54,
+     "mask": 5.0,
+     "basis": "published"
+    },
+    {
+     "id": "irbene",
+     "name": "Irbene, Latvia",
+     "lat": 56.56,
+     "lon": 21.86,
+     "mask": 5.0,
+     "basis": "published"
+    },
+    {
+     "id": "north-pole",
+     "name": "North Pole, Alaska",
+     "lat": 64.8,
+     "lon": -147.5,
+     "mask": 5.0,
+     "basis": "published"
+    },
+    {
+     "id": "punta-arenas",
+     "name": "Punta Arenas, Chile",
+     "lat": -52.93,
+     "lon": -70.85,
+     "mask": 5.0,
+     "basis": "published"
+    },
+    {
+     "id": "santiago",
+     "name": "Santiago, Chile",
+     "lat": -33.15,
+     "lon": -70.66,
+     "mask": 5.0,
+     "basis": "published"
+    },
+    {
+     "id": "siracha",
+     "name": "Siracha, Thailand",
+     "lat": 13.1,
+     "lon": 100.93,
+     "mask": 5.0,
+     "basis": "published"
+    },
+    {
+     "id": "south-point",
+     "name": "South Point, Hawaii",
+     "lat": 19.01,
+     "lon": -155.66,
+     "mask": 5.0,
+     "basis": "published"
+    },
+    {
+     "id": "western-australia",
+     "name": "Western Australia",
+     "lat": -29.05,
+     "lon": 115.35,
+     "mask": 5.0,
+     "basis": "published"
+    },
+    {
+     "id": "stockholm",
+     "name": "Stockholm, Sweden",
+     "lat": 59.21,
+     "lon": 18.08,
+     "mask": 5.0,
+     "basis": "published"
+    }
+   ]
+  },
+  {
+   "id": "aws",
+   "name": "AWS Ground Station",
+   "source": "aws-stations",
+   "note": "Only the names of the places are published. The positions here are those of the named towns, right to some tens of kilometres; that changes the time of contact by less than a minute a day.",
+   "stations": [
+    {
+     "id": "aws-bahrain",
+     "name": "Bahrain",
+     "lat": 26.0,
+     "lon": 50.5,
+     "mask": 5.0,
+     "basis": "estimate"
+    },
+    {
+     "id": "aws-cape-town",
+     "name": "Cape Town, South Africa",
+     "lat": -33.9,
+     "lon": 18.4,
+     "mask": 5.0,
+     "basis": "estimate"
+    },
+    {
+     "id": "aws-dubbo",
+     "name": "Dubbo, Australia",
+     "lat": -32.2,
+     "lon": 148.6,
+     "mask": 5.0,
+     "basis": "estimate"
+    },
+    {
+     "id": "aws-ireland",
+     "name": "Ireland",
+     "lat": 53.3,
+     "lon": -6.3,
+     "mask": 5.0,
+     "basis": "estimate"
+    },
+    {
+     "id": "aws-ohio",
+     "name": "Ohio, USA",
+     "lat": 40.0,
+     "lon": -83.0,
+     "mask": 5.0,
+     "basis": "estimate"
+    },
+    {
+     "id": "aws-oregon",
+     "name": "Oregon, USA",
+     "lat": 45.5,
+     "lon": -120.0,
+     "mask": 5.0,
+     "basis": "estimate"
+    },
+    {
+     "id": "aws-singapore",
+     "name": "Singapore",
+     "lat": 1.35,
+     "lon": 103.8,
+     "mask": 5.0,
+     "basis": "estimate"
+    }
+   ]
+  }
+ ],
+ "relays": [
+  {
+   "id": "tdrs",
+   "name": "TDRS (NASA)",
+   "lons": [
+    -41.0,
+    -171.0,
+    85.0
+   ],
+   "open": false,
+   "source": "nasa-tdrs-era",
+   "note": "NASA has taken no new missions onto these satellites since 8 November 2024."
+  }
+ ]
+}
