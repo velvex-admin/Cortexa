@@ -119,7 +119,8 @@ class Flights:
             full["resume"] = c["craft"]
             lock["vehicle"] = {"name": c["name"], "craft": c["id"]}
         else:
-            full["rocket"], lock["vehicle"] = self._rocket(tx, plan.get("rocket") or {})
+            home = str((plan.get("rocket") or {}).get("register") or "").startswith("starship") and any(s.get("do") == "land" for s in plan.get("steps") or [])
+            full["rocket"], lock["vehicle"] = self._rocket(tx, {**(plan.get("rocket") or {}), **({"comes_home": True} if home else {})})
             pad = self.place(tx, plan.get("pad") or {})
             full["pad"] = pad
             if back := (plan.get("rocket") or {}).get("back"):
@@ -210,6 +211,8 @@ class Flights:
             out["bare"] = lock["bare"] = True
         if keep := {str(int(k)): float(v) for k, v in (spec.get("keep") or {}).items()}:
             out["keep"], lock["keep_kg"] = keep, keep
+        if spec.get("comes_home") and not spec.get("ship"):  # a ship that lands is a craft of its own, not a spent stage
+            spec = {**spec, "ship": {"name": "Ship", "look": "service"}}
         if ship := spec.get("ship"):  # the last stage is itself a craft that goes on
             out["ship"] = lock["ship"] = {k: v for k, v in ship.items() if k in ("name", "look", "dry_kg", "least", "model", "basis")}
         if spec.get("fault"):

@@ -778,6 +778,8 @@ class Pilot:
     def cast(self, names: list[str]) -> None:
         for n in names:
             p = next((p for p in self.stack if p.name == n), None)
+            if p is None and n == "Cargo":
+                continue  # it flies empty
             if p is None:
                 raise CortexaError(f"{n} is not on board.")
             if len(self.stack) == 1:

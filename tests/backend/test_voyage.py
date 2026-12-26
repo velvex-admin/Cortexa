@@ -289,3 +289,18 @@ def test_the_time_until_two_craft_stand_alike():
 
     slow, fast = (2 * math.pi * math.sqrt((6378.1e3 + h) ** 3 / g) for h in (400e3, 200e3))
     assert lap(g, ring(200e3), ring(400e3)) == pytest.approx(1 / (1 / fast - 1 / slow), rel=0.01)
+
+
+def test_a_starship_comes_home_on_its_belly(astro):
+    tower = {"world": "earth", "latitude": 28.6083, "longitude": -80.6008, "height": 3, "name": "Starship pad"}
+    f = fly(astro, rocket=rocket("starship-v3", ship={"name": "Ship", "look": "service"}, keep={"0": 330000}), pad=tower, payload_kg=40000, fairing=False, orbit={"height_km": 300},
+            steps=[{"do": "cast", "parts": ["Cargo"]}, {"do": "rest", "hours": 20}, {"do": "land", "site": tower}])
+    assert f["ok"], f["why"]
+    unbroken(astro, f)
+    assert 1.2 < f["marks"]["entry"]["peak_g"] < 2.2 and f["marks"]["entry"]["miss_m"] < 300
+    burn = next(x for x in f["ledger"] if x["what"] == "The landing burn")
+    assert 15 < burn["seconds"] < 30 and 250 < burn["speed_ms"] < 500  # flights 4 to 13: 17 to 27 s
+    entry = next(s for s in f["stretches"] if s["kind"] == "entry")
+    path, nose = np.array(entry["path"]), np.array(entry["nose"])
+    up = path / np.linalg.norm(path, axis=1)[:, None]
+    assert abs(float(nose[-1] @ up[-1])) < 0.1  # it lies level when it reaches a thousand metres

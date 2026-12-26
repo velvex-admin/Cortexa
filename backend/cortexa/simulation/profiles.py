@@ -10,6 +10,8 @@ PROFILES: dict[str, dict[str, Any]] = {
     "orbit": {"name": "To Earth orbit", "about": "Lift-off, the climb, and the release of what is carried. The way of every satellite.", "world": "earth"},
     "station": {"name": "To a space station", "about": "The launch waits until the turning Earth carries the pad under the orbit of the station; then the ship catches up, docks, and a capsule returns to the sea.",
                 "world": "earth", "needs": ["craft", "target"], "ships": ["crew-dragon", "soyuz-ms", "shenzhou", "cygnus-xl"]},
+    "ship-home": {"name": "Starship to orbit and back", "about": "Up, one day in orbit, and back on its belly to the tower from which it started. The ship lets go of its load in orbit.",
+                  "world": "earth", "rocket": "starship-v3"},
     "moon-around": {"name": "Round the Moon and back", "about": "Once round the Moon and home again without another large burn, as Artemis II flew in April 2026.", "world": "moon", "needs": ["craft", "capsule"], "ships": ["orion"],
                     "rocket": "sls-block-1"},
     "moon-orbit": {"name": "Into orbit around the Moon", "about": "Three to five days on the way, then a burn behind the Moon that keeps the craft there. The way of relay satellites and mapping craft.", "world": "moon", "needs": ["craft"], "ships": ["orion"]},
@@ -71,6 +73,10 @@ def draft(kind: str, parts: list[dict[str, Any]], *, last_stage: str, site: dict
     steps: list[dict[str, Any]] = []
     if kind == "orbit":
         orbit, steps = {"height_km": 400}, release
+    elif kind == "ship-home":
+        orbit = {"height_km": 300}
+        steps = [{"do": "cast", "parts": ["Cargo"]}, {"do": "rest", "hours": 20}, {"do": "land", "site": {"place": "ksc", "pad": "lc-39a-starship"}}]
+        say.append("It lands where it can be caught: at the tower of the Starship pad at Kennedy. Under the last step you may choose another place.")
     elif kind == "station":
         if target is None:
             say.append("Choose the station or craft to dock with.")

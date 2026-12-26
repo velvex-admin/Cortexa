@@ -2,7 +2,7 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, docking, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, docking, ship, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -341,6 +341,27 @@ const parts = {
     const far = await p.evaluate(() => cortexa.engine.flightNow.port);
     assert.ok(far > 2 && far < 12, `it stands ${far} m from the port`);
     say("the ship is seen on its last metres, with the distance to the port");
+    await p.getByLabel("Leave the flight").click();
+  },
+  /** Starship goes up and comes home; its engines hold it, and it lands at its tower. */
+  async ship({ p, say }) {
+    await p.locator(".rail button").filter({ hasText: "Test" }).click();
+    await p.locator(".starts button").filter({ hasText: "Flight" }).click();
+    const form = p.locator(".panel");
+    await choose(form, "Kind of flight", /^Starship to orbit and back/);
+    await p.locator(".panel .hint").filter({ hasText: "at the tower of the Starship pad" }).waitFor({ timeout: 15000 });
+    await p.getByRole("button", { name: "Calculate the flight" }).click();
+    await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 110000 });
+    const page = await p.locator(".panel").innerText();
+    assert.match(page, /Lands on the Earth at 28\.608/);
+    assert.match(page, /Held upright by its engines/);
+    assert.match(page, /Lift-off beside the tower/);
+    say("it comes back to the pad from which it started, and the page says how it was held upright");
+    await p.getByRole("button", { name: "Watch it" }).click();
+    await p.waitForFunction(() => cortexa.game().flight?.ready, null, { timeout: 60000 });
+    await p.evaluate(() => { const f = cortexa.game().flight.show, a = f.file.stretches.find((s) => s.kind === "entry"); cortexa.engine.clock.change(1, false); cortexa.engine.clock.leave(f.liftoff + a.t.at(-1) - 60); });
+    await p.waitForFunction(() => cortexa.engine.flightNow?.phase === "entry", null, { timeout: 30000 });
+    say("it is seen falling on its belly");
     await p.getByLabel("Leave the flight").click();
   },
   /** A real programme in its order, and one of the owner's own through its first reviews. */
