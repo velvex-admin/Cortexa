@@ -13,7 +13,7 @@ from typing import Any
 
 from cortexa.core.errors import CortexaError
 from cortexa.flight.landing import Chute, Drop, Rockets, Shell
-from cortexa.flight.reference import CAPSULE, DISK_GAP_BAND, FT, LB, ORION, ORION_CHUTES, cone70
+from cortexa.flight.reference import BELLY, CAPSULE, DISK_GAP_BAND, FT, LB, ORION, ORION_CHUTES, cone70
 from cortexa.flight.space import Engine
 from cortexa.flight.vehicle import G0
 
@@ -30,7 +30,7 @@ class Part:
     thrust: float = 0.0
     isp: float = 0.0
     least: float = 0.1  # lowest share of full thrust
-    shell: str = ""  # "capsule" or "cone": what it enters air in
+    shell: str = ""  # "capsule", "cone" or "belly" (a Starship): what it enters air in
     diameter: float = 0.0
     basis: str = "entered"
     from_rocket: bool = False
@@ -82,7 +82,7 @@ class Part:
         p.tank = max(p.tank, p.propellant)
         if p.propellant and not (p.thrust and p.isp) and p.look != "tank":
             raise CortexaError(f"{name}: propellant needs an engine: give its thrust and specific impulse.")
-        if p.shell not in ("", "capsule", "cone"):
+        if p.shell not in ("", "capsule", "cone", "belly"):
             raise CortexaError(f"{name}: that kind of shell is not known.")
         if p.shell and p.diameter < 0.3:
             raise CortexaError(f"{name}: a craft that enters air needs a diameter.")
@@ -124,6 +124,10 @@ def entry(world: str, part: Part, mass: float) -> Entry:
         return Entry(replace(ORION, diameter=part.diameter), chutes, (), -5.66, True, 0.0,
                      ("It enters like the capsule of Artemis I, with the drag of NASA's published curves and the lift that this flight showed.", "Its parachutes open at the heights of Artemis I and are sized so that it comes down as fast."),
                      Long(-5.66, 52.9, (-13.0, 7.0), 1270.0))
+    if part.shell == "belly" and world == "earth":
+        return Entry(replace(BELLY, diameter=part.diameter), (), (), -1.1, False, 1000.0,
+                     ("It enters belly first, like the ships of the test flights, with the drag and lift that the German Aerospace Center calculated for its shape and that fit two recorded flights.",
+                      "At 1,000 m it turns upright and lights three engines, then two, then one; Cortexa counts them as one engine of adjustable thrust. The turning itself is not calculated."))
     if part.shell == "capsule" and world == "earth":
         k = math.sqrt(mass * (11318.9 / 12095.5) / APOLLO_MASS)
         shell = replace(CAPSULE, diameter=part.diameter, nose=4.694 * part.diameter / 3.9116)

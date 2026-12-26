@@ -212,7 +212,7 @@ def returning(v: Vehicle, wanted: list[dict[str, Any]], pad: Pad) -> list[recove
         s = v.stages[i]
         if s.solid:
             raise CortexaError(f"{s.name}: a solid motor cannot be lit again, so it cannot land.")
-        way = recover.Way(**{k: int(x) for k, x in w["way"].items()}) if w.get("way") else recover.usual(s)
+        way = recover.Way(**{k: float(x) if k == "lean" else int(x) for k, x in w["way"].items()}) if w.get("way") else recover.usual(s)
         out.append(recover.Plan(i, float(w["wide"]), str(w["to"]), way, tuple((str(x["name"]), ground(x)) for x in w.get("places") or [])))
     return out
 

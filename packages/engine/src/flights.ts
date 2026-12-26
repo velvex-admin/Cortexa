@@ -728,6 +728,8 @@ export class FlightPlayer {
       const { i, k } = got;
       const j = Math.min(i + 1, s.t.length - 1);
       axis = this.attitude(s, t, dir, at, i, k);
+      const past = f.stretches[f.stretches.indexOf(s) - 1];
+      if (s.kind === "descent" && past?.kind === "entry" && past.nose?.length && t < s.t[0]! + 6) axis = FlightPlayer.swing(past.nose.at(-1)!, axis, smooth(s.t[0]!, s.t[0]! + 6, t), normal3(at)); // from its belly on to its tail
       if (s.kind === "climb") axis = t < 4 ? normal3(at) : axis;
       else if (["coast", "wait", "ground"].includes(s.kind)) {
         // it turns over in time for what comes next
@@ -1122,7 +1124,7 @@ export class FlightPlayer {
     });
     if (!this.jets.length) side = this.rows.some((r) => r.booster && this.lit(r, t) > 0) && s.kind === "climb" ? 1 : 0;
     // the air glows round a craft that comes in fast
-    const hot = s.kind === "entry" && s.heat && t < this.end ? s.heat[FlightPlayer.span(s.t, t).i]! / Math.max(1, ...s.heat.slice(0, 1), this.hottest(s)) : 0;
+    const hot = s.kind === "entry" && s.heat && !s.nose?.length && t < this.end ? s.heat[FlightPlayer.span(s.t, t).i]! / Math.max(1, ...s.heat.slice(0, 1), this.hottest(s)) : 0;
     const body = engine && !("engines" in engine) ? (engine as Unit).radius : 2;
     this.glow.position.y = -0.12 * body;
     this.blow(this.glow, body * 2.3, body * 15, hot > 0.05 ? 0.6 * smooth(0.05, 0.6, hot) : 0, 0.35, seed + 0.61, time, 9);

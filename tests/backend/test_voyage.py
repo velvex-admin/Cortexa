@@ -80,7 +80,7 @@ def test_a_load_reaches_orbit_and_too_much_does_not(astro):
     assert f["ok"] and 185e3 < f["orbit"]["low_m"] <= f["orbit"]["high_m"] < 205e3
     unbroken(astro, f)
     assert [d["part"] for d in f["climb"]["dropped"]] == [0, "fairing"] and all(d["lands"] for d in f["climb"]["dropped"])
-    f = fly(astro, rocket=rocket("falcon-9"), payload_kg=45000)
+    f = fly(astro, rocket=rocket("falcon-9"), payload_kg=40000)
     assert not f["ok"] and f["kind"] == "short" and "kg are missing" in f["why"]
     f = fly(astro, rocket=rocket("falcon-9"), payload_kg=400000)
     assert not f["ok"] and f["kind"] in ("short", "lift")

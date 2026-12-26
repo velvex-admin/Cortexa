@@ -21,7 +21,7 @@ from cortexa.flight.coast import RADIUS, Leg
 from cortexa.flight.craft import BACK, Part, entry, rockets
 from cortexa.flight.gravity import field as field_of
 from cortexa.flight.halo import Halo
-from cortexa.flight.landing import APOLLO, TOP, Descent, Fall, First, Gate, Layers, brake, layers, settle, skip, spot, steer, through, zero
+from cortexa.flight.landing import APOLLO, TOP, Descent, Fall, First, Gate, Layers, Rockets, brake, layers, settle, skip, spot, steer, through, zero
 from cortexa.flight.meet import Meeting, lap, meet, normal
 from cortexa.flight.sky import FRAMES, Sky, gm
 from cortexa.flight.vehicle import G0, Stage, Vehicle
@@ -34,6 +34,8 @@ FLOWN = {"earth": 20.5, "mars": 10.1}  # degrees flown from the top of the air t
 SAN_DIEGO = Pad("earth", 27.34852, -118.10181, 0.0)  # where Artemis I came down
 RECOVERY = -165.0  # degrees east: open sea in the middle of the Pacific, between 50° north and 50° south
 SPREAD = {"earth": (-5.5, 11.0), "mars": (-1.5, 1.5)}  # and how much shorter or longer steering can make it
+KEPT_FOR_LANDING = 45e3  # kg: what a Starship keeps for the entry and the landing, with reserves (German Aerospace Center: 20 t and 36 t of reserves and residuals)
+SEA_ENGINES = 0.45  # share of the thrust of a Starship that its three engines for sea level have
 TURNING = 2400.0  # seconds after the last burn: on Apollo 11 the docking followed the departure burn after 40 minutes
 LONG = 10 * DAY  # a longer stay in orbit is not summed turn by turn
 J2 = {"earth": 1.08263e-3, "moon": 2.0327e-4, "mars": 1.95545e-3}  # flattening of the gravity fields, unnormalised (EGM2008, GRAIL, JGMRO-120F)
@@ -355,6 +357,8 @@ class Pilot:
         top.tank = last.propellant * last.count
         if ship:
             top = replace(top, name=str(ship.get("name") or top.name)[:60], from_rocket=False, look=str(ship.get("look") or "service")[:20], least=float(ship.get("least") or top.least), model=str(ship.get("model") or "")[:80], basis=str(ship.get("basis") or top.basis))
+            if rocket.entry.startswith("starship"):  # it can come home on its belly
+                top = replace(top, shell="belly", diameter=9.0)
         self.stack = [top, *craft] if craft or load <= 0 else [top, Part("Cargo", load)]
         self.world = pad.world
         assert c.state is not None
@@ -656,6 +660,8 @@ class Pilot:
     def _shell(self, world: str) -> Part:
         want = "cone" if world == "mars" else "capsule"
         p = next((p for p in reversed(self.stack) if p.shell == want), None)
+        if p is None and world == "earth":
+            p = next((p for p in reversed(self.stack) if p.shell == "belly"), None)
         if p is None:
             raise CortexaError(f"Nothing on board can enter the air of {NAMES[world]}: a part with a {'blunt cone' if want == 'cone' else 'capsule'} is needed.")
         return p
@@ -1219,6 +1225,10 @@ class Pilot:
         self.way = None
         t1, s = space.entry_point([leg], TOP[world])
         self.t = t1
+        if shell.shell == "belly" and shell.left > KEPT_FOR_LANDING:  # nobody comes down with full tanks
+            gone = shell.left - KEPT_FOR_LANDING
+            shell.used += gone
+            self.note("vented", f"{shell.name} lets go of {gone / 1000:,.0f} t of propellant before the entry and keeps {KEPT_FOR_LANDING / 1000:.0f} t for the landing.", t1 - 300.0, name=shell.name, kg=round(gone))
         alone = shell.shell == "capsule"  # what is docked to its nose, such as the orbital module of a Soyuz, cannot come down either
         for p in list(self.stack[:self.stack.index(shell)]) + ([p for p in self.stack[self.stack.index(shell) + 1:]] if alone else []):
             self.drop(p, " before the entry")
@@ -1244,11 +1254,16 @@ class Pilot:
                                    "heat_load": round(fall.heat_load, 0), "miss_m": round(abs(miss), 0), "lift_share": round(share, 3)}
         for x in fall.events:
             self.note(x["kind"], x["what"], t1 + x["at"], **{k: round(float(v), 2) for k, v in x.items() if k in ("height", "speed", "mach", "q")})
-        self._draw_fall(fall, t1, "Through the air")
+        self._draw_fall(fall, t1, "Through the air", belly=shell.shell == "belly")
         self.t = t1 + fall.time
         gone = self.mass - fall.mass
         shell.dry -= gone
-        if e.stop:  # the engine does the rest
+        if shell.shell == "belly":
+            self.note("flip", f"{shell.name} turns upright, {e.stop:,.0f} m above the ground, and lights its engines.", self.t, name=shell.name)
+            near = Rockets(shell.thrust * SEA_ENGINES, shell.isp * 0.93, least=0.13)  # three of six engines work near the ground, in the end one at 40 percent
+            d, o, _ = settle(world, site, fall.state, self.mass, near, (Gate("Slow", 0.0, 8.0, 0.0, 3.0, 0.0),), end_speed=1.0)
+            self._touch(d, o, shell, site, "The landing burn")
+        elif e.stop:  # the engine does the rest
             back = (shell.mass + gone + sum(p.mass for p in self.stack[self.stack.index(shell) + 1:])) * BACK
             shell.dry -= back
             self.note("drop", "Back shell and parachute are let go.", self.t, name="Back shell", mass_kg=round(back, 1))
@@ -1268,7 +1283,7 @@ class Pilot:
             self.note("landed", f"It reaches the {'water or ground' if world == 'earth' else 'ground'} at {v:.1f} m/s, {abs(miss):,.0f} m from the place aimed at.", self.t, speed=round(v, 2), at=[round(x, 4) for x in at], mass=round(self.mass))
             self.out.marks["landing"] = {"speed_ms": round(v, 2), "miss_m": round(abs(miss), 0)}
 
-    def _draw_fall(self, fall: Fall, t: float, name: str) -> None:
+    def _draw_fall(self, fall: Fall, t: float, name: str, belly: bool = False) -> None:
         rows = np.array(fall.rows)
         every = max(1, len(rows) // 1200)
         keep = np.unique(np.append(np.arange(0, len(rows), every), len(rows) - 1))
@@ -1277,6 +1292,26 @@ class Pilot:
         self.out.stretches.append({"world": self.world, "frame": "fixed", "kind": "entry", "name": name, "t": np.round(x[:, 0] + t - self.out.lift_off, 4).tolist(), "path": np.round(path, 1).tolist(),
                                    "speed": np.round(x[:, 2], 1).tolist(), "height": np.round(x[:, 1], 1).tolist(), "g": np.round(x[:, 4], 3).tolist(), "q": np.round(x[:, 5], 0).tolist(), "mach": np.round(x[:, 6], 2).tolist(),
                                    "heat": np.round(x[:, 7], 0).tolist(), "mass": round(self.mass, 1)})
+        if belly:  # it lies across the stream, its nose raised
+            ahead = np.gradient(path, x[:, 0], axis=0)
+            ahead /= np.linalg.norm(ahead, axis=1)[:, None]
+            up = path / np.linalg.norm(path, axis=1)[:, None]
+            up = up - (up * ahead).sum(1)[:, None] * ahead
+            size = np.linalg.norm(up, axis=1)[:, None]
+            up = np.where(size > 0.05, up / np.maximum(size, 1e-9), 0.0)
+            for i in range(1, len(up)):  # when it falls straight down, it keeps the side to which its nose pointed
+                if not up[i].any():
+                    up[i] = up[i - 1]
+            angle = np.radians(np.interp(x[:, 6], [2.0, 4.0, 18.0, 22.0], [90.0, 53.0, 53.0, 70.0]))[:, None]
+            nose = np.cos(angle) * ahead + np.sin(angle) * up
+            slow = x[:, 6] < 1.5
+            if slow.any() and not slow.all():  # below that it lies level, as it falls
+                k = int(np.argmax(slow))
+                flat = nose[k] - float(nose[k] @ path[k]) / float(path[k] @ path[k]) * path[k]
+                flat /= np.linalg.norm(flat)
+                share = np.clip((x[:, 0] - x[k, 0]) / 20.0, 0.0, 1.0)[:, None]
+                nose = np.where(slow[:, None], nose * (1 - share) + flat * share, nose)
+            self.out.stretches[-1]["nose"] = np.round(nose / np.linalg.norm(nose, axis=1)[:, None], 4).tolist()
 
     def _deorbit(self, site: Pad, storm: bool) -> Leg:
         """From orbit into the air: one burn, on the turn and at the moment that lead to the place."""
@@ -1294,7 +1329,7 @@ class Pilot:
             raise CortexaError(f"On no turn within {wait} days does the orbit come nearer than {math.degrees(side) * 111 * RADIUS[world] / 6371e3:,.0f} km to that place, and the craft cannot steer that far to the side. "
                                "Choose an orbit whose inclination is a little more than the latitude of the place.")
         assert leg.solution
-        slope = math.radians(1.6 if world == "earth" else 12.5 if now["high_m"] > 5000e3 else 6.0)
+        slope = math.radians((1.1 if self._shell(world).shell == "belly" else 1.6) if world == "earth" else 12.5 if now["high_m"] > 5000e3 else 6.0)
         s = leg.solution(above)
         r = float(np.linalg.norm(s[:3]))
         v = float(np.linalg.norm(s[3:6]))
@@ -1333,7 +1368,7 @@ class Pilot:
             shell = self._shell(world)
             e = entry(world, shell, self._entering(shell))
             air, off = self._air(site, storm)
-            fall = through(world, self.fixed(s1, t1, world), self.mass, e.shell, e.chutes, e.drops, air, site, lift=0.35, stop=e.stop, step=1.0, off=off)
+            fall = through(world, self.fixed(s1, t1, world), self.mass, e.shell, e.chutes, e.drops, air, site, lift=0.8 if shell.shell == "belly" else 0.35, stop=e.stop, step=1.0, off=off)
             end, first = fall.state[:3] / np.linalg.norm(fall.state[:3]), self.fixed(s1, t1, world)
             goal = site.place / np.linalg.norm(site.place)
             n = np.cross(first[:3], first[3:6])

@@ -18,7 +18,7 @@ from cortexa.core.cases import Case
 from cortexa.flight import balance, coast, decay, dock, halo, orbits, ports, recover, space, wind
 from cortexa.flight.ascent import SPIN, Climb, Goal, Pad, Problem, blown, climb, gentle, refine, tell
 from cortexa.flight.gravity import field
-from cortexa.flight.landing import Chute, Drop, Gate, Rockets, Shell, brake, layers, look, settle, skip, sides, steer
+from cortexa.flight.landing import Chute, Drop, Gate, Rockets, Shell, brake, layers, look, settle, sides, skip, steer, through
 from cortexa.flight.sky import Sky, gm
 from cortexa.flight.vehicle import G0, Stage, Vehicle, from_register
 from cortexa.industry.craft import parts
@@ -233,6 +233,49 @@ def halo_orbit(astro: Astronomy) -> list[Case]:
         Case("halo-low", "Halo orbit at the Moon", "Low points, from the middle of the Moon", 3366, float(low.mean()), "km", 170, NRHO, "They change from round to round: from 3,196 to 3,557 km in NASA's orbit."),
         Case("halo-high", "Halo orbit at the Moon", "High points, from the middle of the Moon", 71100, float(high.mean()), "km", 700, NRHO),
         Case("halo-there", "Halo orbit at the Moon", "Both burns that lead into it from a flight to the Moon", 428.5, best.pass_burn + best.orbit_burn, "m/s", 60, STAGING),
+    ]
+
+
+# -- Starship ----------------------------------------------------------------------------------------------------------------------------------
+
+SHIP_AIR = "German Aerospace Center, CEAS Space Journal 2025 (elib 214509), figure 9; the recorded path of flight 13, 24 July 2026"
+# The ship falls belly first: about 70 degrees between its axis and the stream above Mach 20, about 53 from there to Mach 4, square to the stream below Mach 2.
+# Above Mach 4 the values are read off the figure of the German study at these angles; below the speed of sound the drag is that of the recorded fall.
+BELLY = Shell(9.0, ((0.3, 5.1), (0.6, 5.4), (0.9, 6.8), (1.2, 8.6), (2.0, 9.3), (3.0, 8.0), (4.5, 6.2), (10, 5.9), (18, 5.4), (22, 6.9), (28, 6.9)),
+              ((0.3, 0.0), (1.2, 0.0), (2.0, 0.05), (3.0, 0.35), (4.5, 0.64), (10, 0.63), (18, 0.60), (22, 0.275), (28, 0.275)), 4.5, SHIP_AIR)
+FLIGHT_15 = ((80.98, 7374), (69.7, 6785), (59.1, 5267), (48.8, 3499), (39.2, 1946), (29.3, 849), (17.2, 249), (7.8, 140))  # km, m/s against the ground
+
+
+def booster() -> list[Case]:
+    """The booster of Starship on its way back to the tower."""
+    e = register().get("starship-v3")
+    v = from_register(e, {b["id"]: b for b in register().entries.values() if b["kind"] == "engine"}, 60e3)
+    way = recover.Way(**{k: e["return"][0][k] for k in ("back", "brake", "land", "first", "lean")})
+    pad = Pad("earth", 25.9968, -97.1581, 3.0)
+    _, _, (h,) = recover.climb(v, pad, Goal(300e3, 26.5), [recover.Plan(0, 9.0, "pad", way, (("the tower", Pad("earth", 25.9968, -97.1581, 20.0)),))])
+    study = "German Aerospace Center, CEAS Space Journal 2025 (elib 214509)"
+    note = "The study fits flights 2 to 4 of an earlier, lighter booster; here it is that of version 3."
+    return [Case("heavy-fuel", "Super Heavy, back to its tower", "Propellant for the return", 265, h.out.used / 1000, "t", 70, study, note),
+            Case("heavy-press", "Super Heavy, back to its tower", "Greatest pressure of the air stream", 150, h.out.press / 1000, "kPa", 25, study, "The drag was raised so that this and the braking come out: it is no independent proof.")]
+
+
+def starship() -> list[Case]:
+    """The ship of flight 15, September 2026, from its recorded state at 100 km down. Its mass is not published."""
+    place = Pad("earth", 14.567, -173.461, 100004.0).place
+    up, east, north = sides(place)
+    v, down, way = 7475.8, math.radians(-0.546), math.radians(60.0)
+    y = np.concatenate([place, v * (math.sin(down) * up + math.cos(down) * (math.sin(way) * east + math.cos(way) * north))])
+    f = through("earth", y, 195e3, BELLY, (), (), need(layers("earth")), Pad("earth", 25.99683, -97.158, 0.0), lift=0.95, first=1.0, stop=1000.0, step=0.5, align=0.0)
+    a = np.array(f.rows)
+    height = np.minimum.accumulate(a[:, 1])
+    at = [float(np.interp(-h * 1000, -height, a[:, 2])) for h, _ in FLIGHT_15]
+    source = "Path of flight 15 as SpaceX's public tracker sent it, recorded by stardash.live"
+    note = "195 t are taken for the ship, so that the last kilometres fit. The attitude between Mach 4 and Mach 20 was chosen so that the recorded paths of flights 13 and 15 come out; the drag and lift at it are those of the German study."
+    return [
+        *(Case(f"ship-{h:.0f}", "Starship, flight 15, coming down", f"Speed at a height of {h:.0f} km", real, x, "m/s", max(0.2 * real, 25), source, note if i == 0 else "") for i, ((h, real), x) in enumerate(zip(FLIGHT_15, at, strict=True)) if i in (1, 2, 3, 5, 7)),
+        *booster(),
+        Case("ship-load", "Starship, flight 15, coming down", "Greatest load", 1.35, float(a[:, 4].max()), "g", 0.4, source),
+        Case("ship-time", "Starship, flight 15, coming down", "Minutes from 100 km to 4 km", 1532.6 / 60, float(np.interp(-4100, -height, a[:, 0])) / 60, "min", 2.5, source),
     ]
 
 
@@ -485,7 +528,7 @@ def boosters() -> list[Case]:
 
 PARTS: tuple[tuple[str, Callable[..., list[Case]]], ...] = (
     ("Artemis II round the Moon", artemis), ("Halo orbit at the Moon", halo_orbit), ("Docking", dockings), ("Apollo 11 from the Moon", lunar_ascent), ("Apollo 11 to the Moon", lunar_descent),
-    ("Apollo 11 back to the Earth", homecoming), ("Artemis I back to the Earth", long_way), ("Saturn V to orbit", saturn), ("Saturn V in the wind", gale), ("Saturn V, held upright", held), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls), ("First stages that come back", boosters))
+    ("Apollo 11 back to the Earth", homecoming), ("Artemis I back to the Earth", long_way), ("Starship back from orbit", starship), ("Saturn V to orbit", saturn), ("Saturn V in the wind", gale), ("Saturn V, held upright", held), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls), ("First stages that come back", boosters))
 
 
 def cases(astro: Astronomy | None, tick: Callable[[float, str], None] = lambda _a, _b: None) -> list[Case]:

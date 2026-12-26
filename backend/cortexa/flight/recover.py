@@ -48,6 +48,7 @@ class Way:
     begin: float = 1000.0  # Pa: the braking burn begins when the stream presses this hard. 54 km and 1,660 m/s, as DLR gives them for Falcon 9, are 950 Pa
     press: float = 60e3  # Pa
     slow: float = 0.6  # throttle of the braking burn: near the least that the engine is known to give (57 percent). An assumption; the time it lasts is compared, not set
+    lean: float = 1.0  # how much harder the air holds it than a stage that falls straight on its tail: a stage that flies slanted against the stream brakes more
     share: float = 0.7  # of the thrust of the engines that land, so that something is left to correct with
 
 
@@ -85,7 +86,7 @@ class Fall:
         self.wind = wind if air else None
         self.blows = (wind.east.tolist(), wind.north.tolist()) if wind and air else None
         self.land = way.land, way.share  # engines and throttle of the last burn, raised when they do not suffice
-        self.area = math.pi * diameter**2 / 4
+        self.area = math.pi * diameter**2 / 4 * way.lean
         self.one, self.loss, self.flow = stage.thrust / stage.engines, stage.area / stage.engines, stage.flow / stage.engines
         lib = swift.library()
         self.quick = swift.Falling(lib, self, SLOW, HARD) if lib else None

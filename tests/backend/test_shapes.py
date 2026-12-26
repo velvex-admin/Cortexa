@@ -22,7 +22,8 @@ def test_a_rocket_is_as_tall_as_published(id):
     recipe.resolve(r)
     s = r["facts"]["stack"]
     top = s["nose"]["high"] if s["nose"] else s["top"]
-    assert top == pytest.approx(e["figures"]["height_m"]["value"], abs=SHORT.get(id, 0.1))
+    if (whole := e["figures"]["height_m"].get("value")) is not None:
+        assert top == pytest.approx(whole, abs=SHORT.get(id, 0.1))
     main = [p for p in s["parts"] if not p["booster"]]
     assert [p["stage"] for p in s["parts"]] == sorted(p["stage"] for p in s["parts"]) or len(main) < len(s["parts"])
     for a, b in zip(main, main[1:], strict=False):

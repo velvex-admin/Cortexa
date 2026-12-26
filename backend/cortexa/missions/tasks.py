@@ -76,7 +76,7 @@ CHANG_E_SAID = ("Chang’e-7: only the whole mass of 8,200 kg is published. The 
 
 # Starship: what its stages keep for their return is published and cannot be used on the way up
 KEEP = {"0": 250000, "1": 20000}
-SHIP_SAID = ("Super Heavy keeps 250 t and the ship 20 t of propellant for their return, as the makers' figures say. The return itself is not calculated: no measured drag and lift of these shapes are published.",)
+SHIP_SAID = ("Super Heavy keeps 250 t and the ship 20 t of propellant for their return, as the makers' figures say. The return itself is not part of this step.",)
 HLS = {"name": "Starship lander", "look": "lander", "least": 0.02, "basis": "assumed", "model": "starship-hls.0"}
 HLS_SAID = ("Starship lander: its masses are not published. It is taken to be as heavy empty (126 t) and to hold as much propellant (1,600 t) as the ship of Starship version 3.",
             "For the last part of the landing it uses smaller engines whose thrust is not published. They stand here as the main engines throttled far down.")
