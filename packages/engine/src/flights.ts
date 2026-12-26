@@ -40,6 +40,21 @@ export interface Stretch {
 export interface FlightEvent { t: number; kind: string; what: string; stack?: string[]; name?: string; part?: string; stage?: number | null; turned?: string[] }
 interface Drop { part: number | "fairing"; booster: boolean; all: boolean; t0: number; t: number[]; path: V3[]; lands: boolean; which?: number; v?: V3[]; nose?: V3[]; height?: number[]; speed?: number[]; home?: HomeWay }
 
+/** Who hears the craft: how long a word takes to it, and when nobody hears it. */
+export interface Signal {
+  t: number[]; delay_s: number[]; total_s: number; silent_s: number; farthest_m: number;
+  silent: { from: number; to: number; why: "earth" | "moon" | "mars" | "glow" }[];
+  networks: { network: string; share: number; stations: { id: string; name: string; hours: number }[] }[];
+}
+
+/** What the flight costs the people on board. */
+export interface Aboard {
+  crew: number; days: number; own_days: number; dose_msv: [number, number]; career_msv: number; storm_msv: [number, number]; belts: number;
+  parts: { where: string; days: number; msv: [number, number] }[];
+  needs: { oxygen_kg: number; water_kg: number; food_kg: number; carbon_kg: number };
+  ship?: { name: string; person_days: number; used: number; enough: boolean };
+}
+
 export interface FlightFile {
   version: number;
   ok: boolean;
@@ -49,6 +64,8 @@ export interface FlightFile {
   climb?: { dropped: Drop[]; seconds: number };
   others: { name: string; world: string; t: number[]; path: V3[]; v?: V3[]; touch?: "top" | "bottom"; turned?: boolean }[];
   orbit?: { world: string; period_s: number; path: V3[] } | null;
+  signal?: Signal | null;
+  aboard?: Aboard | null;
 }
 
 /** Where the shapes are: the rocket, and every part of what it carries by its name. */

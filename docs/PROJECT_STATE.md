@@ -105,7 +105,9 @@ Three published problems with a known best answer are found by the search within
 - **A completed rocket is not the real one.** Published facts exclude most false amounts of propellant, but hardly any false empty mass: of 38 empty masses twice too large only 11 were noticed, of those half as large none. A contradiction is a strong answer, agreement a weak one.
 - **The published figures of some rockets contradict each other** (Long March 2D and 4C, Pallas-1, Soyuz-5, SSLV, Maia). The page names which.
 - **Wind during the climb:** bending and sloshing are not calculated. The swing of the engines follows from the shape of the rocket, without fins; at large angles it comes out up to half too high (Apollo 17). The balloon may have risen far from the pad (up to 306 km, at Mahia), and for Wenchang and Sriharikota the soundings end in 2008 and 2009. Two Saturn V are the only flights it was compared with; the calculated load of Apollo 8 is a fifth too small without the lag of the steering, and two fifths too large with it. The breaking load of the chosen rocket is hardly ever published.
-- **No turns during the climb,** except those of the wind. For Starbase, Jiuquan, Wenchang and Hainan no published limit of the launch direction could be read, so the direction is not judged there. The weather is that of a usual December, not of one day.
+- **Turns during the climb** follow the directions that the register names (D-104). For Starbase, Jiuquan, Wenchang and Hainan none could be read, so the direction is free there. What a turn costs could not be compared with a published figure.
+- **Signal, dose and standing** rest on simple rules (D-105): the length of the silence in an entry can be wrong by half, the dose by a factor of two, and the height of a lander's centre of mass is assumed.
+- **The weather** is that of a usual December, not of one day, unless a measured wind is chosen.
 - **Work on the ground is not calculated.** Assembly, qualification and certification are taken as done by the owner. Every later step shows that it rests on them.
 - **Plans of the real flights rest partly on assumptions,** which are listed beside each. For the Mars Telecommunications Orbiter too little is published for a plan.
 - **A tanker campaign is calculated once** and counted as often as it would be flown.
@@ -139,7 +141,7 @@ Three published problems with a known best answer are found by the search within
 
 ## Next
 
-0. Under D-100, without asking again, in this order: turns during the climb; boiling propellant and supplies of the crew; the signal of a flight; standing after a landing, stones and driving.
+0. Under D-100, without asking again: a drive over the real ground of the Moon or Mars, with its slopes, its time and its energy.
 
 1. The owner's impression of 2.14.0 on the Chromebook: is the resting picture sharp, how long does the flight to the station take, how long a film.
 2. What is open in the register (Stage 2): the owner of two Chinese spacecraft, events of 25 to 31 December 2026, and gaps of spacecraft that orbit or drive.

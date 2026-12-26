@@ -285,8 +285,10 @@ static void rate(const Rise *p, double t, double first, const double *r, const d
   for (int i = 0; i < 3; i++) ahead[i] = sa * p->east[i] + ca * p->north[i];
   int guided = middle > p->steer;
   if (guided) {
-    double a = dot3(ahead, up), flat[3];
-    for (int i = 0; i < 3; i++) flat[i] = ahead[i] - a * up[i];
+    double st = sin(x[1] + x[8]), ct = cos(x[1] + x[8]), later[3], flat[3];
+    for (int i = 0; i < 3; i++) later[i] = st * p->east[i] + ct * p->north[i];
+    double a = dot3(later, up);
+    for (int i = 0; i < 3; i++) flat[i] = later[i] - a * up[i];
     double f2 = dot3(flat, flat), s = (t - p->steer) / p->span, tan_ = x[2] + s * (x[3] + s * x[4]), c = 1 / sqrt(1 + tan_ * tan_), n = c / sqrt(f2);
     for (int i = 0; i < 3; i++) tilt[i] = n * flat[i] + c * tan_ * up[i];
   }
@@ -334,7 +336,7 @@ static void rate(const Rise *p, double t, double first, const double *r, const d
   }
 }
 
-/* xs: 8 x n as in Python. out: r 3n, v 3n, t n, low n, found n, at 3n, one after the other. */
+/* xs: 9 x n as in Python. out: r 3n, v 3n, t n, low n, found n, at 3n, one after the other. */
 void swift_climb(const Rise *p, long n, const double *xs, double fine, long watch, const double *stop, double *out) {
   double *R = out, *V = out + 3 * n, *T = out + 6 * n, *low = out + 7 * n, *found = out + 8 * n, *at = out + 9 * n;
   for (long j = 0; j < n; j++) {
@@ -355,10 +357,10 @@ void swift_climb(const Rise *p, long n, const double *xs, double fine, long watc
     if (k < 1) k = 1;
     double mid = (start + end) / 2, a0 = fmin(start, stop[0]), d0 = (fmin(end, stop[0]) - a0) / k;
     for (long j = 0; j < n; j++) {
-      double a = fmin(start, stop[j]), b = fmin(end, stop[j]), dt = (b - a) / k, h2 = dt / 2, r[3], v[3], x[8];
+      double a = fmin(start, stop[j]), b = fmin(end, stop[j]), dt = (b - a) / k, h2 = dt / 2, r[3], v[3], x[9];
       long hint = 0;
       for (int i = 0; i < 3; i++) { r[i] = R[i * n + j]; v[i] = V[i * n + j]; }
-      for (int i = 0; i < 8; i++) x[i] = xs[i * n + j];
+      for (int i = 0; i < 9; i++) x[i] = xs[i * n + j];
       for (long s = 0; s < k; s++) {
         double now = a + s * dt, first = a0 + s * d0, when[3] = {now, now + h2, now + dt}, m[3], f[3], e[3];
         for (int i = 0; i < 3; i++) {

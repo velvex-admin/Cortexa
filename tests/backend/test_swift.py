@@ -70,9 +70,9 @@ def test_the_climb_is_the_same(monkeypatch, world, rocket):
     p = Problem(v, Pad(world, 28.6, -80.6, 0.0), Goal(250e3, 51.6 if world == "earth" else None))
     rng = np.random.default_rng(1)
     n = 24
-    xs = np.zeros((8, n))
+    xs = np.zeros((9, n))
     xs[0], xs[1], xs[2], xs[3], xs[4] = rng.uniform(0.2, 8, n), 0.8, rng.uniform(0.1, 1.4, n), rng.uniform(-1.5, -0.2, n), rng.uniform(-0.3, 0.3, n)
-    xs[6], xs[7] = p.dry_at - rng.uniform(0, 40, n), 200e3
+    xs[6], xs[7], xs[8] = p.dry_at - rng.uniform(0, 40, n), 200e3, rng.uniform(-0.8, 0.8, n)
     for watch in (False, True):
         fast = p.run(xs, fine=1.0, watch=watch)
         with python_only(monkeypatch):

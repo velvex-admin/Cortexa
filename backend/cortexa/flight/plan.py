@@ -17,8 +17,8 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.flight import balance, cislunar, decay, orbits, recover, wind
-from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad
+from cortexa.flight import aboard, balance, cislunar, decay, orbits, recover, signal, standing, wind
+from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad, beyond
 from cortexa.flight.craft import Part
 from cortexa.flight.gravity import field
 from cortexa.flight.sky import FRAMES, gm
@@ -217,6 +217,13 @@ def returning(v: Vehicle, wanted: list[dict[str, Any]], pad: Pad) -> list[recove
     return out
 
 
+def southward(pad: Pad, height: float, inclination: float | None) -> bool:
+    """Whether an orbit is better reached towards the south: where the site may only be left in certain directions, the smaller turn."""
+    if not pad.lanes or inclination is None:
+        return False
+    return beyond(pad, height, inclination, True) < beyond(pad, height, inclination, False)
+
+
 # -- flying it --------------------------------------------------------------------------------------------------------------------------
 
 def lacking(steps: list[dict[str, Any]]) -> str | None:
@@ -272,7 +279,9 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
                 inclination = round(abs(points) + 1.2, 1)
                 p.out.notes.append(f"The orbit is inclined {inclination:.1f}°, more than a launch due east gives: the way to {NAMES[target]} points {abs(points):.1f}° {'north' if points > 0 else 'south'} of the equator, and an orbit inclined less never points there.")
         high = _number(o, "high_km", 150, 40e3, "The highest point of the first orbit (km)")
-        goal = Goal(height * 1000, inclination, bool(o.get("south")), apoapsis=high * 1000 if high and high > height + 1 else None)
+        sold = inclination is not None and any(a <= inclination <= b for a, b in plan["pad"].get("sold") or [])  # what an operator offers from here lies outside the old limit
+        pad = replace(pad, lanes=() if sold else tuple((float(a), float(b)) for a, b in plan["pad"].get("lanes") or []))
+        goal = Goal(height * 1000, inclination, (sold or southward(pad, height * 1000, inclination)) if o.get("south") is None else bool(o["south"]), apoapsis=high * 1000 if high and high > height + 1 else None)
         back = returning(v, plan["rocket"].get("back") or [], pad)
         fault = plan["rocket"].get("fault")
         blows, day = plan.get("wind"), None
@@ -299,11 +308,14 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
         else:
             p.launch(v, pad, parts, goal, ship=ship, back=back, day=day)
         p.out.notes += [n for n in v.notes if n not in p.out.notes]
+        entry = plan["rocket"].get("entry") or {}
+        if entry.get("stages") and p.stack and p.stack[0].from_rocket:
+            p.stack[0].boils = aboard.S_IVB if entry["id"] == "saturn-v" else aboard.BOILS.get(str(entry["stages"][-1].get("propellants")), 0.0)
     reached = 0
     if p.out.ok:
         try:
             for s in steps:
-                step(p, s)
+                step(p, s, plan)
                 reached += 1
         except (CortexaError, NoData) as e:
             p.out.ok, p.out.why, p.out.kind = False, e.message, "short" if isinstance(e, Short) else "limit"
@@ -314,8 +326,24 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
     return tell(p, start, plan, reached)
 
 
-def step(p: Pilot, s: dict[str, Any]) -> None:
+def _stands(p: Pilot, site: dict[str, Any], plan: dict[str, Any]) -> None:
+    """Does what has landed stay upright, and how many stones lie there?"""
+    if not p.ground or p.ground.world == "earth" or not p.stack:
+        return
+    size = (plan.get("sizes") or {}).get(p.stack[0].model.split(".")[0])
+    down = next((float(e.get("speed") or 1.0) for e in reversed(p.out.events) if e["kind"] == "landed"), 1.0)
+    told = size and standing.tell(p.ground.world, size, site.get("slope"), down)
+    if not told:
+        return
+    p.out.marks["standing"] = told | {"over_m": site.get("over_m")}
+    if told.get("stands") is False:
+        p.out.notes.append(f"The ground slopes {told['slope']:.0f}° at the landing place. By its size {told['name']} falls over from about {told['falls_at']:.0f}° on. The real height of its centre of mass is not published.")
+
+
+def step(p: Pilot, s: dict[str, Any], plan: dict[str, Any] | None = None) -> None:
     """One step of the plan."""
+    if p.fresh is None:
+        p.boil()
     do, site = s.get("do"), ground(s["site"]) if s.get("site") else None
     high = _number(s, "high_km", 50, 100e3, "The far side of the orbit (km)")
     height = _number(s, "height_km", 15, 40e3, "The height (km)")
@@ -361,6 +389,7 @@ def step(p: Pilot, s: dict[str, Any]) -> None:
         if site is None and p.goal is None:
             raise CortexaError("Choose a landing place.")
         p.land(site, storm=bool(s.get("storm")))
+        _stands(p, s.get("site") or {}, plan or {})
     elif do == "up":
         p.up(to=str(s.get("to") or ""), height=height * 1000 if height else None)
     elif do == "meet":
@@ -452,6 +481,9 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
                 said += b
             out["climb"]["dropped"] = [*told, *(x for x in out["climb"]["dropped"] if x["part"] not in counted)]
             out["marks"]["homes"] = [x["home"] for x in told]
+        if c.x is not None and c.problem.lane and abs(c.x[8]) > math.radians(1.0):
+            out["marks"]["turn"] = {"from_deg": round(math.degrees(c.x[1]) % 360, 1), "by_deg": round(math.degrees(c.x[8]), 1), "wanted_deg": round(math.degrees(c.problem.azimuth()) % 360, 1), "at_s": round(c.problem.steer, 1)}
+            said.append({"t": round(c.problem.steer, 1), "kind": "turn", "what": f"The rocket turns {abs(math.degrees(c.x[8])):.0f}° to the {'right' if c.x[8] > 0 else 'left'}: this site may not be left straight towards this orbit."})
         out["events"] = sorted([*_climb_events(c.events, any(x.get("tower_kg") for x in plan.get("craft") or [])), *said, *o.events], key=lambda e: e["t"])
     if c is not None and c.throttled and c.series:
         a, b, share = c.throttled
@@ -462,8 +494,23 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
     out["turn"] = p.sky.turn(FRAMES[o.pad.world], o.lift_off).tolist() if o.pad else None
     if o.stretches or c is not None:
         out["orbit"] = _ring(p)
+    if plan.get("stations") and out["stretches"]:
+        out["signal"] = signal.hear(p.sky, o.lift_off, out["stretches"], plan["stations"])
+    if plan.get("people"):
+        out["aboard"] = aboard.tell(out["stretches"], int(plan["people"]["crew"]), plan["people"], _docked(o.events, out["stretches"], plan["people"].get("stations") or []))
     out["took_s"] = round(max((s["t"][-1] for s in out["stretches"]), default=0.0), 1)
     return out
+
+
+def _docked(events: list[dict[str, Any]], stretches: list[dict[str, Any]], stations: list[str]) -> float:
+    """How long the craft hung on a station that feeds its crew."""
+    total, since = 0.0, None
+    for e in events:
+        if e["kind"] == "docked" and since is None and e.get("name") in stations:
+            since = e["t"]
+        elif e["kind"] == "split" and since is not None:
+            total, since = total + e["t"] - since, None
+    return total + (stretches[-1]["t"][-1] - since if since is not None and stretches else 0.0)
 
 
 def _ideal(v: Vehicle) -> float:

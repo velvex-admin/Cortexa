@@ -176,6 +176,13 @@ const ROOM: Record<string, number> = { climb: 3, burn: 0.7, coast: 1.2, wait: 0.
 type Views = "auto" | "beside" | "path" | "start" | `stage${number}`;
 const RATE: [number, string][] = [[1, "1×"], [10, "10×"], [100, "100×"], [1000, "1,000×"], [10000, "10,000×"], [100000, "100,000×"]];
 
+/** The value of a course at one moment. */
+function between(t: number[], y: number[], at: number): number {
+  const i = t.findIndex((v) => v >= at);
+  if (i <= 0) return i ? y.at(-1) ?? 0 : y[0] ?? 0;
+  return y[i - 1]! + ((y[i]! - y[i - 1]!) * (at - t[i - 1]!)) / (t[i]! - t[i - 1]! || 1);
+}
+
 export function FlightBar() {
   const flight = useGame((s) => s.flight);
   const now = useGame((s) => s.status?.flight);
@@ -212,6 +219,8 @@ export function FlightBar() {
     const [a, b] = [Math.min(p.s.t[0]!, p === pieces[0] ? first : Infinity), p.s.t.at(-1)!];
     return a + ((x - p.from) / (p.to - p.from)) * (b - a);
   };
+  const silent = f.signal?.silent.find((q) => t >= q.from && t <= q.to && q.to - q.from >= 5);
+  const late = f.signal ? between(f.signal.t, f.signal.delay_s, t) : 0;
   const jump = (v: number): void => { seek(flight.show.liftoff + v); };
   const past = f.events.filter((e) => e.t <= t);
   const news = past.at(-1);
@@ -243,6 +252,7 @@ export function FlightBar() {
           {now?.port != null ? <div><dt>Closing speed</dt><dd>{num(now.speed * 100, now.speed < 0.1 ? 1 : 0)} cm/s</dd></div> : <div><dt><Term id="inertial">{now?.world === "sun" ? "Speed round the Sun" : "Speed"}</Term></dt><dd>{speed(now?.speed ?? 0)}</dd></div>}
           {now?.air != null ? <div><dt><Term id="airspeed">In the air</Term></dt><dd>{speed(now.air)}</dd></div> : null}
           <div><dt><Term id="load">Acceleration</Term></dt><dd>{now?.g == null ? "–" : `${num(now.g, now.g > 0 && now.g < 0.1 ? 3 : 1)} g`}</dd></div>
+          {silent ? <div><dt>Signal</dt><dd>{{ earth: "None in sight", moon: "Behind the Moon", mars: "Behind Mars", glow: "Lost in the glow" }[silent.why]}</dd></div> : late > 0.5 ? <div><dt>A word takes</dt><dd>{late < 90 ? `${num(late, 1)} s` : `${num(late / 60, 1)} min`}</dd></div> : null}
           {(now?.phase === "climb" || now?.phase === "return") && near ? <div><dt><Term id="downrange">Downrange</Term></dt><dd>{distance(now.downrange)}</dd></div> : null}
         </dl>
         <Button small disabled={!ready} title="Have this flight drawn picture by picture, in full quality, and saved as a film" onClick={() => { setClock(1, false); game().set({ filming: true }); }}><Film size={15} />Film</Button>

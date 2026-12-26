@@ -8,10 +8,11 @@ import pytest
 
 from cortexa.core import geo
 from cortexa.flight import decay
-from cortexa.flight.ascent import MOST_Q, SHAPE, Goal, Pad, climb, gentle
+from cortexa.flight import plan as flight_plan
+from cortexa.flight.ascent import MOST_Q, SHAPE, Goal, Pad, climb, gentle, outside
 from cortexa.flight.landing import spot
 from cortexa.flight.plan import rocket
-from cortexa.flight.vehicle import G0, timetable
+from cortexa.flight.vehicle import G0, from_register, timetable
 from cortexa.geometry import recipe
 from cortexa.geometry.designs import Designs
 from cortexa.industry.register import register
@@ -119,3 +120,26 @@ def test_the_moon_and_mars_are_easier_to_leave(world, key, load):
     orbit = math.sqrt(gm / (r + LOW[world]))
     assert orbit * 0.93 < c.losses["ideal"] + c.second < orbit * 1.45  # the speed of the orbit, and what weight, air and steering take
     assert bool(c.note) == (key == "two-stage-rocket")  # made for the Earth: it flies with less propellant and less thrust, and says so
+
+
+# -- the turn during the climb (D-104) --------------------------------------------------------------------------------------------------------
+
+def _from_the_cape(inclination: float, lanes: tuple[tuple[float, float], ...] = ((35.0, 120.0),), **k):
+    v = from_register(register().get("falcon-9"), {b["id"]: b for b in register().entries.values() if b["kind"] == "engine"}, 8000.0)
+    return climb(v, Pad("earth", 28.608, -80.604, 3.0, lanes=lanes), Goal(300e3, inclination, **k))
+
+
+def test_a_rocket_turns_where_it_may_not_leave_straight():
+    straight, turned = _from_the_cape(70, ()), _from_the_cape(70)
+    assert straight.ok and turned.ok and turned.inclination == pytest.approx(70, abs=0.05)
+    assert math.degrees(turned.x[1]) == pytest.approx(35, abs=0.1) and math.degrees(turned.x[8]) < -15  # along the edge, then to the left
+    assert 500 < straight.margin_kg - turned.margin_kg < 4000  # it costs payload
+    # an orbit that lies within the directions is reached as before
+    assert _from_the_cape(51.6).margin_kg == pytest.approx(_from_the_cape(51.6, ()).margin_kg, abs=1)
+
+
+def test_the_smaller_turn_is_taken():
+    japan = Pad("earth", 30.4, 130.97, 30.0, lanes=((90.0, 105.5),))
+    assert flight_plan.southward(japan, 400e3, 51.6)  # as H3 flight 7 left with HTV-X
+    assert not flight_plan.southward(Pad("earth", 5.24, -52.77, 0.0, lanes=((349.5, 93.5),)), 400e3, 51.6)
+    assert outside(((349.5, 93.5),), 355.0)[0] < 0 and outside(((349.5, 93.5),), 180.0)[0] == pytest.approx(86.5)

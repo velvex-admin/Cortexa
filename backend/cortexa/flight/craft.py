@@ -40,6 +40,7 @@ class Part:
     used: float = 0.0
     note: str = ""
     model: str = ""  # whose shape it has: a part of the register or a design of the owner's
+    boils: float = 0.0  # share of full tanks that boils away each day
     tank: float = 0.0  # what its tanks hold when they are full; 0: as much as it was launched with
 
     @property

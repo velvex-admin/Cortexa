@@ -99,7 +99,7 @@ def test_the_c_and_the_python_agree_in_the_wind(monkeypatch):
     if swift.library() is None:
         pytest.skip("the C is not built here")
     p = Problem(rocket("falcon-9", 5000), pad("ksc", "lc-39a", wind.day("ksc", "strongest")), Goal(250e3, 51.6))
-    x = np.array([[3.0], [0.8], [0.7], [-0.8], [0.1], [1.5], [p.dry_at - 20], [200e3]])
+    x = np.array([[3.0], [0.8], [0.7], [-0.8], [0.1], [1.5], [p.dry_at - 20], [200e3], [-0.4]])
     fast = p.run(x, fine=1.0)
     s = rocket("falcon-9", 1e4).stages[0]
     y = (math.cos(0.5) * 6392e3, 0.0, math.sin(0.5) * 6392e3, -350.0, 40.0, -150.0, 40e3)  # 18 km up

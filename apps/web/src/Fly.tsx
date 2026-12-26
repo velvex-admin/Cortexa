@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Play, Plus, RotateCw, Trash2 } from "lucide-react";
-import type { FlightFile } from "@cortexa/engine";
+import type { Aboard, FlightFile, Signal } from "@cortexa/engine";
 import { useEffect, useMemo, useState } from "react";
 import { attempt, playFlight, refresh, runTest, visit } from "./actions";
 import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, type Winds, type Job, get, post, remove, works, type Docking } from "./api";
@@ -485,7 +485,7 @@ function When({ world, pad, night }: { world: string; pad: PlaceRef | null; nigh
 interface Gale { day: Winds; station: string; km: number; soundings: number; years: [number, number]; date: string | null; source: string; url: string; at_s: number; at_m: number; speed: number; angle: number; greatest_angle: number; load: number; load_lag: number; beyond: number; of: number; least_break: number; drift_m: number; gain_kg: number; profile: { height: number[]; east: number[]; north: number[]; usual_east: number[]; usual_north: number[] } }
 interface Swing { greatest: number; at_s: number; gust: number; gust_at_s: number; gust_ms: number; gust_load: number; gust_beyond: number; of: number; limit: number | null; limit_basis: string | null; engine: string | null; t: number[]; deg: number[]; deg_gust: number[] }
 interface Liftoff { wind: number; from_deg: number; aside_m: number; aside_gusty_m: number; at_100_s: number; lean: boolean; stands: number; towers: { name: string; still: number; least: number; at_s: number; past_s: number | null; top_m: number; gusty: number; basis: string }[] }
-type Full = FlightFile & { marks?: { wind?: Gale; docking?: Docking[]; swing?: Swing; liftoff?: Liftoff };  ledger: { what: string; part: string; speed_ms: number; burnt_kg: number; seconds: number; t: number; left_kg: number; spare_ms: number }[]; notes: string[]; turn?: unknown };
+type Full = FlightFile & { marks?: { wind?: Gale; docking?: Docking[]; swing?: Swing; liftoff?: Liftoff; standing?: Standing };  ledger: { what: string; part: string; speed_ms: number; burnt_kg: number; seconds: number; t: number; left_kg: number; spare_ms: number }[]; notes: string[]; turn?: unknown };
 const WORLDS: Record<string, string> = { earth: "the Earth", moon: "the Moon", mars: "Mars", sun: "the Sun" };
 /** Time since lift-off, as mission control says it. */
 export const since = (t: number): string => {
@@ -553,6 +553,9 @@ export function FlightResult({ t }: { t: Test }) {
         );
       })}
       {(f?.marks?.docking ?? []).map((d) => <Docked key={d.t} d={d} />)}
+      {f?.marks?.standing ? <Stands s={f.marks.standing} /> : null}
+      {f?.aboard ? <People a={f.aboard} /> : null}
+      {f?.signal ? <Heard s={f.signal} /> : null}
       {f?.marks?.liftoff ? <Rising l={f.marks.liftoff} /> : null}
       {f?.marks?.wind ? <Blown w={f.marks.wind} climb={f.stretches[0]!} /> : null}
       {f?.marks?.swing ? <Held s={f.marks.swing} /> : null}
@@ -621,6 +624,85 @@ function Docked({ d }: { d: Docking }) {
       </dl></div>
       <Chart title="Nearest distance within a day, if every thruster failed" unit="m" x={x} courses={[{ name: "Nearest", y: d.escape.map((e) => e[1]) }]} along={minutes} times={axis(x)} />
       <p className="muted">{risky.length ? back.length ? `From ${back.length} of ${risky.length} places farther than 60 m from the port it would drift back to within 60 m of it: there it needs a thruster that still works, to turn away.` : "From no place farther than 60 m from the port would it drift back to within 60 m of it." : ""} {d.jets} <Label kind="Calculated" /></p>
+    </section>
+  );
+}
+
+interface Standing { name: string; wide: number; high: number; falls_at: number; down: number; slope: number | null; over_m?: number; aside?: number; stands?: boolean; stone: number; stones: Record<string, { count: number; odds: number; said: string }> }
+
+/** Whether it stays upright where it has landed. */
+function Stands({ s }: { s: Standing }) {
+  const odds = (v: number): string => (v < 0.001 ? "less than 1 in 1,000" : v < 0.1 ? `1 in ${num(1 / v)}` : `${num(v * 100)} %`);
+  return (
+    <section>
+      <h3>Standing at the landing place</h3>
+      <div className="facts"><dl>
+        <div><dt>Slope of the ground{s.over_m ? ` over ${num(s.over_m)} m` : ""}</dt><dd>{s.slope === null ? "Not known" : `${num(s.slope, 1)}°`}</dd></div>
+        <div><dt>It falls over by itself from</dt><dd>about {num(s.falls_at)}°</dd></div>
+        {s.aside !== undefined ? <div><dt>Speed to the side it bears there</dt><dd>{num(s.aside, 1)} m/s</dd></div> : null}
+        {Object.entries(s.stones).map(([k, v]) => <div key={k}><dt>Odds of a stone higher than {num(s.stone * 100)} cm below it, {v.said}</dt><dd>{odds(v.odds)}</dd></div>)}
+      </dl></div>
+      <p className="muted"><Label kind="Calculated" /> {s.name} is taken as a stiff body, {num(s.high, 1)} m high and {num(s.wide, 1)} m wide, with its centre of mass at 45 % of its height. That share is an assumption, because the real one is not published; a craft whose legs reach farther out than its body stands more firmly. Smaller hollows and slopes than the map shows are not in it.</p>
+    </section>
+  );
+}
+
+/** Supplies and radiation. */
+function People({ a }: { a: Aboard }) {
+  const both = ([x, y]: [number, number]): string => (num(x, 1) === num(y, 1) ? num(x, 1) : `${num(x, 1)} to ${num(y, 1)}`);
+  return (
+    <section>
+      <h3>The people on board</h3>
+      <p className="muted">{num(a.crew)} {a.crew === 1 ? "person" : "people"} for {num(a.days, 1)} days{a.days - a.own_days > 0.05 ? `, ${num(a.days - a.own_days, 1)} of them at a station that feeds them` : ""}.</p>
+      {a.ship ? <p className={a.ship.enough ? "muted" : "hint bad"}>{a.ship.name} was built for {num(a.ship.person_days)} days of one person. This flight uses {num(a.ship.used, 1)}{a.ship.enough ? "." : ": more than it can supply."}</p> : null}
+      <div className="facts"><dl>
+        <div><dt>Oxygen breathed</dt><dd>{num(a.needs.oxygen_kg, 1)} kg</dd></div>
+        <div><dt>Water drunk</dt><dd>{num(a.needs.water_kg, 1)} kg</dd></div>
+        <div><dt>Food, with the water in it</dt><dd>{num(a.needs.food_kg, 1)} kg</dd></div>
+        <div><dt>Carbon dioxide to be removed</dt><dd>{num(a.needs.carbon_kg, 1)} kg</dd></div>
+      </dl></div>
+      <table className="touch">
+        <thead><tr><th><Term id="dose">Radiation</Term></th><th>Days</th><th>mSv for each person</th></tr></thead>
+        <tbody>
+          {a.parts.map((p) => <tr key={p.where}><td>{p.where[0]!.toUpperCase() + p.where.slice(1)}</td><td>{num(p.days, 1)}</td><td>{both(p.msv)}</td></tr>)}
+          {a.belts ? <tr><td>Through the radiation belts, {a.belts === 1 ? "once" : a.belts === 2 ? "twice" : `${a.belts} times`}</td><td>–</td><td>{both([a.belts, a.belts * 2.05])}</td></tr> : null}
+          <tr><td><b>Together</b></td><td>{num(a.days, 1)}</td><td><b>{both(a.dose_msv)}</b></td></tr>
+        </tbody>
+      </table>
+      <p className="muted"><Label kind="Calculated" /> NASA allows {num(a.career_msv)} mSv in a whole career. The lower figure is for an active Sun, the higher for a quiet one. A great outburst of the Sun on the way would add {num(a.storm_msv[0])} to {num(a.storm_msv[1])} mSv behind the walls of a capsule; none is invented here.</p>
+    </section>
+  );
+}
+
+const HIDES = { earth: "No station or relay satellite in sight", moon: "Behind the Moon", mars: "Behind Mars", glow: "Glowing air round the craft" };
+const NETS: Record<string, string> = { nasa: "Deep Space Network of NASA", esa: "Deep-space antennas of ESA", cnsa: "Deep-space antennas of China" };
+
+/** Who hears the craft on its way, and when nobody does. */
+function Heard({ s }: { s: Signal }) {
+  const most = Math.max(...s.delay_s);
+  const days = s.total_s > 3 * 86400;
+  const x = s.t.map((v) => v / (days ? 86400 : 3600));
+  const long = s.silent.filter((q) => q.to - q.from >= 5);
+  const shown = [...long].sort((a, b) => b.to - b.from - (a.to - a.from)).slice(0, 12).sort((a, b) => a.from - b.from);
+  return (
+    <section>
+      <h3>The signal</h3>
+      <p className="muted">{long.length ? `Nobody hears the craft for ${span(long.reduce((a, q) => a + q.to - q.from, 0))} of the ${span(s.total_s)} that were followed.` : "Somebody on Earth hears the craft all the way."} {most > 0.2 ? `At its farthest, a word takes ${most < 90 ? `${num(most, 1)} s` : `${num(most / 60, 1)} min`} one way.` : null}</p>
+      {shown.length ? (
+        <table className="touch">
+          <thead><tr><th>Silent from</th><th>For</th><th>Why</th></tr></thead>
+          <tbody>{shown.map((q) => <tr key={q.from}><td>{since(q.from)}</td><td>{span(q.to - q.from)}</td><td>{HIDES[q.why]}</td></tr>)}</tbody>
+        </table>
+      ) : null}
+      {long.length > shown.length ? <p className="muted">The {shown.length} longest of {long.length} are shown.</p> : null}
+      {most > 0.2 ? <Chart title="Time that a word takes to the craft" unit={most < 90 ? "s" : "min"} x={x} courses={[{ name: "One way", y: s.delay_s.map((v) => (most < 90 ? v : v / 60)) }]} along={(v) => `after ${num(v, 1)} ${days ? "days" : "h"}`} times={{ at: ticks(0, x.at(-1)!, 5), text: (v) => num(v, x.at(-1)! < 5 ? 1 : 0), name: days ? "days" : "h" }} /> : null}
+      {s.networks.length ? (
+        <table className="touch">
+          <thead><tr><th>Far from the Earth</th><th>In its sight</th></tr></thead>
+          <tbody>{s.networks.map((n) => <tr key={n.network} title={n.stations.map((q) => `${q.name}: ${num(q.hours, 1)} h`).join("\n")}><td>{NETS[n.network] ?? n.network}</td><td>{num(n.share * 100, 1)} % of the time</td></tr>)}</tbody>
+        </table>
+      ) : null}
+      <p className="muted"><Label kind="Calculated" /> Within 30,000 km of the Earth&rsquo;s middle three groups of relay satellites listen, farther out the large antennas from 10° above their horizon. Whether a station has time for this craft, and how much data it can pass on, is not calculated.</p>
     </section>
   );
 }

@@ -15,7 +15,7 @@ import numpy as np
 from cortexa.astro import frozen
 from cortexa.astro.service import Astronomy
 from cortexa.core.cases import Case
-from cortexa.flight import balance, coast, decay, dock, halo, orbits, ports, recover, space, wind
+from cortexa.flight import balance, coast, decay, dock, halo, orbits, ports, recover, signal, space, wind
 from cortexa.flight.ascent import SPIN, Climb, Goal, Pad, Problem, blown, climb, gentle, refine, tell
 from cortexa.flight.gravity import field
 from cortexa.flight.landing import Chute, Drop, Gate, Rockets, Shell, brake, layers, look, settle, sides, skip, steer, through
@@ -129,7 +129,7 @@ def round_chute(name: str, feet: float, drag_area: float, count: int, height: fl
 APOLLO_CHUTES = (round_chute("Drogue parachutes", 16.5, 114, 2, 24000 * FT, 1.0), round_chute("Main parachutes", 83.5, 4200, 3, 10500 * FT, 8.0))
 
 
-def homecoming() -> list[Case]:
+def _apollo_home() -> tuple[Any, float, float]:
     """Apollo 11 from 122 km above the Pacific to the water, with the real figures of its capsule, steered to the real landing place."""
     r = Pad("earth", -3.19, 171.96, 400000 * FT).place
     up = Pad("earth", -3.19, 171.96, 0).up
@@ -137,7 +137,11 @@ def homecoming() -> list[Case]:
     v, down, way = 36194.4 * FT, math.radians(-6.48), math.radians(50.18)
     fast = v * (math.sin(down) * up + math.cos(down) * (math.sin(way) * east + math.cos(way) * north)) - np.cross([0, 0, SPIN["earth"]], r)
     site = Pad("earth", 13.30, -169.15, 0.0)
-    f, _, _ = steer("earth", np.concatenate([r, fast]), 12095.5 * LB, CAPSULE, APOLLO_CHUTES, (), need(layers("earth")), site, stop=0.0, first=1.0, hold=True)
+    return steer("earth", np.concatenate([r, fast]), 12095.5 * LB, CAPSULE, APOLLO_CHUTES, (), need(layers("earth")), site, stop=0.0, first=1.0, hold=True)
+
+
+def homecoming() -> list[Case]:
+    f, _, _ = _apollo_home()
     a = np.array(f.rows)
     drogue = next(e["at"] for e in f.events if e["kind"] == "chute")
     note = "The way was flown by the computer of Apollo with its own rules; Cortexa steers by simpler ones, so the times along the way differ by about a minute."
@@ -526,16 +530,46 @@ def boosters() -> list[Case]:
     return out
 
 
+A2_LOG = "NASA, Artemis II flight day 6, lunar flyby updates (6 April 2026)"
+APOLLO_LOGS = "Mission reports of Apollo 8, 14, 15, 16 and 17"
+APOLLO_DOSE = "NASA SP-368, section 2, chapter 3, table 2"
+
+
+def on_the_way(astro: Astronomy) -> list[Case]:
+    """Who hears a craft, and what its crew takes in."""
+    sky = Sky(astro, A2_ET, 40 * 3600.0)
+    shapes = []
+    for leg in coast.fly(sky, "earth", A2_START, 0, 40 * 3600.0, craft=coast.Craft(26000.0, 80.0)):
+        t = np.arange(float(leg.times[0]), float(leg.times[-1]), 60.0)
+        s = np.array([leg.solution(x)[:6] for x in t])  # type: ignore[misc]
+        shapes.append({"world": leg.middle, "frame": "stars", "kind": "coast", "t": t.tolist(), "path": s[:, :3].tolist(), "v": s[:, 3:].tolist()})
+    dsn = {n: {"name": n, "network": "nasa", "lat": la, "lon": lo} for n, la, lo in (("Goldstone", 35.4259, -116.8895), ("Canberra", -35.4024, 148.9813), ("Madrid", 40.4312, -4.2480))}
+    heard = signal.hear(sky, 0.0, shapes, dsn)
+    assert heard
+    dark = max((x for x in heard["silent"] if x["why"] == "moon"), key=lambda x: x["to"] - x["from"])
+    home = np.array(_apollo_home()[0].rows)
+    sealed = signal.glow(home[:, 0], home[:, 7], home[:, 2])
+    assert sealed
+    # eight flights to the Moon of Apollo: 9.6 days on average, through the belts and back
+    skin = 9.6 * 0.42 + 3.26
+    return [
+        Case("a2-dark", "Artemis II", "Minutes without a signal behind the Moon", 40, (dark["to"] - dark["from"]) / 60, "min", 4, A2_LOG, "The real craft was lost and found again by the minute; Cortexa takes the Moon as a smooth ball."),
+        Case("glow-begin", "Apollo, return to the Earth", "Seconds from 122 km until the glowing air cuts the signal off", 18, sealed[0], "s", 8, APOLLO_LOGS, "Published: 16 to 24 seconds."),
+        Case("glow-long", "Apollo, return to the Earth", "Length of the silence", 243, sealed[1] - sealed[0], "s", 75, APOLLO_LOGS, "Published: 194 to 305 seconds. The rule was chosen between the published silences, so this is no independent proof."),
+        Case("apollo-dose", "Apollo, flights to the Moon", "Radiation taken in, mean of eight flights", 4.9, skin, "mGy", 3, APOLLO_DOSE, "Worked out with what Artemis I measured in its cabin. Apollo kept clear of the middle of the belts, and its flights differed sevenfold among each other."),
+    ]
+
+
 PARTS: tuple[tuple[str, Callable[..., list[Case]]], ...] = (
     ("Artemis II round the Moon", artemis), ("Halo orbit at the Moon", halo_orbit), ("Docking", dockings), ("Apollo 11 from the Moon", lunar_ascent), ("Apollo 11 to the Moon", lunar_descent),
-    ("Apollo 11 back to the Earth", homecoming), ("Artemis I back to the Earth", long_way), ("Starship back from orbit", starship), ("Saturn V to orbit", saturn), ("Saturn V in the wind", gale), ("Saturn V, held upright", held), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls), ("First stages that come back", boosters))
+    ("Apollo 11 back to the Earth", homecoming), ("Artemis I back to the Earth", long_way), ("Starship back from orbit", starship), ("Signal and dose", on_the_way), ("Saturn V to orbit", saturn), ("Saturn V in the wind", gale), ("Saturn V, held upright", held), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls), ("First stages that come back", boosters))
 
 
 def cases(astro: Astronomy | None, tick: Callable[[float, str], None] = lambda _a, _b: None) -> list[Case]:
     out: list[Case] = []
     for i, (name, f) in enumerate(PARTS):
         tick(i / len(PARTS), name)
-        if f in (artemis, halo_orbit):
+        if f in (artemis, halo_orbit, on_the_way):
             out += f(astro) if astro else []
         else:
             out += f()

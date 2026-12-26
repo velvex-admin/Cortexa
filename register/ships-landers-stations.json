@@ -959,6 +959,12 @@
    "publisher": "Wikipedia",
    "url": "https://en.wikipedia.org/wiki/Gaganyaan",
    "read": "2026-12-24"
+  },
+  "ices-2020-333": {
+   "title": "SpaceX Dragon life support (ICES-2020-333)",
+   "publisher": "International Conference on Environmental Systems",
+   "url": "https://web.mit.edu/2.70/Reading%20Materials/SpaceX%20Dragon%20capsule%20ICES-2020-333.pdf",
+   "read": "2026-12-26"
   }
  },
  "entries": [
@@ -1296,7 +1302,8 @@
     "gcat-aux",
     "faa-dragon-gulf",
     "faa-dragon-abort",
-    "sfn-dragon"
+    "sfn-dragon",
+    "ices-2020-333"
    ],
    "figures": {
     "mass_kg": {
@@ -1330,10 +1337,10 @@
      "note": "NASA flights carry four; seven in an emergency."
     },
     "endurance_days": {
-     "value": 10,
+     "value": 5,
      "basis": "published",
-     "source": "wiki-dragon-2",
-     "note": "In free flight."
+     "source": "ices-2020-333",
+     "note": "About five days of free flight for four people, 20 days of one person, by the paper on its life support. An encyclopedia gives 10 days, after a sheet of 2009."
     },
     "docked_days": {
      "value": 210,

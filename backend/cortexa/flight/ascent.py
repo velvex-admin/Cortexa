@@ -47,6 +47,7 @@ class Pad:
     longitude: float
     height: float = 0.0  # of the ground above the sea or the reference surface, metres
     wind: winds.Wind | None = field(default=None, compare=False)  # for which the climb is planned; None: still air
+    lanes: tuple[tuple[float, float], ...] = field(default=(), compare=False)  # directions in which it may be left, degrees from north; empty: any
 
     @property
     def place(self) -> np.ndarray:
@@ -141,10 +142,30 @@ def unit(a: np.ndarray) -> np.ndarray:
     return a / np.sqrt(dot(a, a) + 1e-12)
 
 
+def outside(lanes: tuple[tuple[float, float], ...], azimuth: float) -> tuple[float, float, float]:
+    """By how many degrees a direction lies outside the nearest of the lanes (below zero: inside), and the edges of that lane."""
+    return min((max(a + turn - azimuth, azimuth - (b if b >= a else b + 360.0) - turn), a + turn, (b if b >= a else b + 360.0) + turn) for a, b in lanes for turn in (-360.0, 0.0, 360.0))
+
+
+def beyond(pad: Pad, height: float, inclination: float, south: bool) -> float:
+    """How far the direction to an orbit lies outside what the site allows, degrees; nothing if it is allowed."""
+    lat = abs(pad.latitude)
+    if min(inclination, 180 - inclination) <= lat + 0.15:
+        return 0.0
+    az = math.asin(max(-1.0, min(1.0, math.cos(math.radians(inclination)) / math.cos(math.radians(lat)))))
+    az = math.pi - az if south else az
+    a = SHAPE[pad.world][0]
+    v, ground = math.sqrt(gravity(pad.world).gm / (a + height)), SPIN[pad.world] * a * math.cos(math.radians(lat))
+    return max(outside(pad.lanes, math.degrees(math.atan2(v * math.sin(az) - ground, v * math.cos(az))))[0], 0.0)
+
+
+NEAR = 3.0  # degrees from the edge of what is allowed: here the search may turn as well
+
+
 class Problem:
     """One rocket, one pad, one orbit. `run` flies many choices together."""
 
-    NAMES = ("lean", "azimuth", "slant", "slope", "bend", "side", "burn", "entry")
+    NAMES = ("lean", "azimuth", "slant", "slope", "bend", "side", "burn", "entry", "turn")
 
     def __init__(self, rocket: Vehicle, pad: Pad, goal: Goal, *, fairing_at: float | None = None, bucket: tuple[float, float, float] | None = None,
                  core_throttle: float = 1.0, again: bool = True) -> None:
@@ -192,7 +213,8 @@ class Problem:
         self.east_only = i is None or abs(min(i, 180 - i) - lat) < 0.15 and i < 90 or (i is not None and i < lat)
         self.cos_i = math.cos(math.radians(i)) if i is not None else 0.0
         self.tilt = math.radians(i or 0.0)
-        self.scale = np.array([5.0, 0.2, 0.3, 0.6, 0.4, 2.0, 60.0, 50e3])
+        self.scale = np.array([5.0, 0.2, 0.3, 0.6, 0.4, 2.0, 60.0, 50e3, 0.3])
+        self.lane = self._lane()
 
     @staticmethod
     def _over(rocket: Vehicle) -> Vehicle:
@@ -245,7 +267,7 @@ class Problem:
         first = float(t[0])
         if middle > self.steer:
             # the guidance holds one plane from the pad on: the speed that the turning world gives is allowed for in the heading
-            ahead = np.sin(x[1]) * self.east[:, None] + np.cos(x[1]) * self.north[:, None]
+            ahead = np.sin(x[1] + x[8]) * self.east[:, None] + np.cos(x[1] + x[8]) * self.north[:, None]
             flat = ahead - dot(ahead, up) * up
             f2 = dot(flat, flat)
             s = (t - self.steer) / self.span
@@ -322,7 +344,7 @@ class Problem:
         return out
 
     def run(self, xs: np.ndarray, *, fine: float = 1.0, watch: bool = False, log: list[Any] | None = None, until: float | None = None) -> dict[str, np.ndarray]:
-        """`xs` is (8, many) in natural units. With `watch`, every path is flown to the end of the borrowed propellant and the
+        """`xs` is (9, many) in natural units. With `watch`, every path is flown to the end of the borrowed propellant and the
         moment noted at which it is as fast as the orbit needs."""
         n = xs.shape[1]
         t0, r0, v0 = self.state or (0.0, self.start_r, self.start_v)
@@ -418,6 +440,20 @@ class Problem:
         ground = float(self.start_v @ self.east)
         return math.atan2(v * math.sin(az) - ground, v * math.cos(az))
 
+    def _lane(self) -> tuple[float, float] | None:
+        """The directions, in radians, in which this pad may be left, if the orbit asks for another one (or for one near their edge)."""
+        if not self.pad.lanes or self.east_only:
+            return None
+        out, lo, hi = outside(self.pad.lanes, math.degrees(self.azimuth()))
+        return (math.radians(lo), math.radians(hi)) if out > -NEAR else None
+
+    def first_way(self, az: float) -> tuple[float, float]:
+        """The heading at the pad, and by how much guidance turns away from it later: more than the difference, because half the speed is gained before."""
+        if not self.lane:
+            return az, 0.0
+        a = min(max(az, self.lane[0]), self.lane[1])
+        return a, min(max(1.4 * (az - a), -1.4), 1.4)
+
     def entries(self) -> tuple[float, float]:
         low = LOWEST[self.pad.world] if self.goal.lowest is None else self.goal.lowest
         if not self.again or self.goal.height <= low:
@@ -433,8 +469,9 @@ class Problem:
         starts = np.array([0.05, 0.25, 0.5, 0.8, 1.2, 1.7, 2.4] if self.has_air else [0.1, 0.2, 0.35, 0.5, 0.7, 1.0, 1.4, 1.9, 2.5, 3.3, 4.5])
         ends = np.array([-0.9, -0.55, -0.3, -0.1, 0.05, 0.2])
         g = np.array(np.meshgrid(leans, starts, ends, indexing="ij")).reshape(3, -1)
-        xs = np.zeros((8, g.shape[1]))
+        xs = np.zeros((9, g.shape[1]))
         xs[0], xs[1], xs[2], xs[3], xs[6], xs[7] = g[0], az, g[1], g[2] - g[1], self.dry_at, entry
+        xs[1], xs[8] = self.first_way(az)
         out = self.run(xs, fine=2.5, watch=True)
         d, vr, _ = out["at"]
         # the engine may stop anywhere between the lowest and the highest entry: the nearest of them counts
@@ -505,7 +542,7 @@ class Problem:
 
     def correct(self, x: np.ndarray) -> np.ndarray | None:
         """The smallest change of a planned steering that leads to the orbit from where the rocket is, as guidance on board finds it."""
-        free = [i for i in (1, 2, 3, 4, 6) if not (i == 1 and self.east_only)]
+        free = [i for i in (8 if self.lane else 1, 2, 3, 4, 6) if not (i == 1 and self.east_only)]
         s, x = self.scale[free], x.copy()
         for _ in range(30):
             xs = np.repeat(x[:, None], len(free) + 1, 1)
@@ -540,9 +577,11 @@ class Problem:
         if self.goal.lean is not None:
             x0 = x0.copy()
             x0[0] = self.goal.lean
-        free = [i for i in range(8) if not (i == 0 and (not self.has_air or self.goal.lean is not None)) and not (i == 1 and self.east_only) and not (i == 5 and self.wind is None) and not (self.program is not None and i in (0, 5)) and not (i == 7 and hi - lo < 1)]
+        free = [i for i in range(9) if not (i == 8 and not self.lane) and not (i == 0 and (not self.has_air or self.goal.lean is not None)) and not (i == 1 and self.east_only) and not (i == 5 and self.wind is None) and not (self.program is not None and i in (0, 5)) and not (i == 7 and hi - lo < 1)]
         s = self.scale[free]
-        bounds = {5: (-8.0, 8.0), 0: (0.05, 40), 1: (x0[1] - 0.8, x0[1] + 0.8), 2: (-1.5, 8), 3: (-14, 6), 4: (-6, 8), 6: (self.table.last_light + 2, self.table.end - 1), 7: (lo, hi)}
+        bounds = {5: (-8.0, 8.0), 0: (0.05, 40), 1: (x0[1] - 0.8, x0[1] + 0.8), 2: (-1.5, 8), 3: (-14, 6), 4: (-6, 8), 6: (self.table.last_light + 2, self.table.end - 1), 7: (lo, hi), 8: (-1.5, 1.5)}
+        if self.lane:
+            bounds[1] = self.lane
         memo: dict[bytes, tuple[float, np.ndarray, np.ndarray, np.ndarray]] = {}
         good: list[tuple[float, np.ndarray]] = []  # every choice that met the orbit, in the order found
         eps = 1e-5
@@ -652,6 +691,7 @@ def _by_steps(p: Problem, rocket: Vehicle, pad: Pad, goal: Goal, k: dict[str, An
             else:
                 y = x.copy()
                 y[1], y[7] = x[1] + 0.5 * (q.azimuth() - heading), np.clip(x[7], *q.entries())
+                y[1], y[8] = q.first_way(q.azimuth()) if q.lane else (y[1], 0.0)
                 got = refine(q, y[:, None], 25)
         except LookupError:
             return None

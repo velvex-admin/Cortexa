@@ -158,7 +158,31 @@ class Flights:
             if s.get("site"):
                 s["site"] = self.place(tx, s["site"])
             full["steps"].append(s)
+        people = self._people(plan, full)
+        if people:
+            full["people"] = people | {"stations": list(lock.get("stations") or {})}
+        sizes = {}
+        for q in [*full["craft"], *((full.get("resume") or {}).get("parts") or [])]:
+            e = register().entries.get(str(q.get("model") or "").split(".")[0])
+            high, wide = ((e or {}).get("figures", {}).get(k, {}).get("value") for k in ("height_m", "width_m"))
+            if e and high and wide:
+                sizes[e["id"]] = {"name": e["name"], "high": high, "wide": wide}
+        full["sizes"] = sizes
+        full["stations"] = {e["id"]: {"name": e["name"], "lat": e["lat"], "lon": e["lon"], "network": e["owner"]} for e in register().entries.values()
+                            if e.get("type") == "ground_station" and e.get("status") == "operating" and e.get("owner") in ("nasa", "esa", "cnsa")}
         return full, lock, uses
+
+    @staticmethod
+    def _people(plan: dict[str, Any], full: dict[str, Any]) -> dict[str, Any] | None:
+        """How many fly, and the ship they live in, with the days for which it was built."""
+        parts = full["craft"] or (full.get("resume") or {}).get("parts") or []
+        r = register()
+        ship = next((r.entries[id] for id in (str(p.get("model") or "").split(".")[0] for p in parts) if id in r.entries and r.entries[id]["kind"] == "ship" and (r.entries[id]["figures"].get("crew") or {}).get("value")), None)
+        seats = int(ship["figures"]["crew"]["value"]) if ship else 0
+        crew = plan["crew"] if plan.get("crew") is not None else seats
+        if not crew:
+            return None
+        return {"crew": crew} | ({"name": ship["name"], "days": (ship["figures"].get("endurance_days") or {}).get("value")} if ship else {})
 
     @staticmethod
     def _design(tx: Tx, part: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -289,6 +313,9 @@ class Flights:
             if "lat" not in e:
                 raise CortexaError(f"{e['name']} is not a place.")
             out = {"place": e["id"], "name": e["name"], "world": e["body"], "latitude": e["lat"], "longitude": e["lon"], "height": None}
+            if lanes := [c["azimuth_deg"] for c in e.get("corridors") or [] if c["kind"] in ("limit", "flown") and len(c.get("azimuth_deg") or []) == 2]:
+                out["lanes"] = lanes  # directions in which rockets may leave, or have left so far
+                out["sold"] = [c["inclination_deg"] for c in e["corridors"] if c["kind"] == "offered" and c.get("inclination_deg")]  # towards the south, both at the Cape and at Vandenberg
             if p.get("pad"):
                 pad = next((x for x in e.get("pads", []) if x["id"] == p["pad"]), None)
                 if pad is None or "lat" not in pad:
@@ -308,9 +335,12 @@ class Flights:
             out = {"name": str(p.get("name") or name)[:80], "world": world, "latitude": lat, "longitude": (lon + 180) % 360 - 180, "height": None}
         if out["world"] not in SHAPE:
             raise CortexaError("Flights go to and from the Earth, the Moon and Mars.")
-        if out["height"] is None:
+        if out["height"] is None or out["world"] != "earth":
             g = self.environment.ground(out["world"], out["latitude"], out["longitude"])
-            out["height"] = round(g["height"], 1) if g else 0.0
+            if out["height"] is None:
+                out["height"] = round(g["height"], 1) if g else 0.0
+            if g and out["world"] != "earth":
+                out |= {"slope": round(g["slope"], 2), "over_m": round(max(90.0, 2 * g["spacing"]))}
         return out
 
     # -- filing it ------------------------------------------------------------------------------------------------------------

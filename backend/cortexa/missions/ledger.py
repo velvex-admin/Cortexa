@@ -272,8 +272,7 @@ def prepare(tx: Tx, project_id: str, s: Step, leg_id: str, fleet: list[dict[str,
         for x in p["steps"]:
             if x.get("parts") == ["*"]:
                 x["parts"] = names
-    if leg.crew:
-        p["crew"] = leg.crew
+    p["crew"] = leg.crew
     said = list(leg.assumed)
     if completed and mine:
         said = [*(f"{register().get(id)['name']} flies as you completed it, version {v['number']}, in place of the figures assumed below." for id, v in mine.items()), *said]

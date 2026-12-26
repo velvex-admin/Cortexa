@@ -105,6 +105,7 @@ class Pilot:
         self.halo: Halo | None = None  # the halo orbit at the Moon, once a craft of this flight uses it
         self.inside = False  # whether this craft is in it now
         self.helpers: list[Part] = []  # the parts that go on with a burn when the one below them runs dry
+        self.boiled = 0.0  # until when the loss from cold tanks is counted
         self.begin = 0.0  # when the last take-off from the Moon or Mars began
         self.climbed = (0, 0, 0)  # stretches, events and entries of the ledger before it
 
@@ -115,6 +116,16 @@ class Pilot:
 
     def usable(self, p: Part) -> bool:
         return p.works and not (p.from_rocket and self.t - self.out.lift_off > STAGE_LASTS)
+
+    def boil(self) -> None:
+        """What has boiled out of very cold tanks since the last time."""
+        for p in self.stack:
+            since = max(self.boiled, self.out.lift_off)
+            if p.boils and p.left > 0 and self.t > since:
+                gone = min(p.boils * max(p.tank, p.propellant) * (self.t - since) / DAY, p.left)
+                p.used += gone
+                self.out.marks.setdefault("boiled", {})[p.name] = round(self.out.marks.get("boiled", {}).get(p.name, 0.0) + gone, 1)
+        self.boiled = max(self.t, self.boiled)
 
     def note(self, kind: str, what: str, t: float | None = None, **more: Any) -> None:
         if kind in CHANGES:  # what the craft consists of from now on, from the bottom to the top
