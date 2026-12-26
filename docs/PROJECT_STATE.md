@@ -6,6 +6,8 @@ Updated 26 December 2026. Version 2.14.0. Versions 2.0.0 (Stages 0, 1, 2 in part
 
 Version 1 drifted into a game. An examination found 106 errors in it (`docs/research/errors-1.2.0.md`). On 24 December 2026 the owner restated the purpose (D-77) and approved a new plan, `docs/PLAN_CORTEXA_2.md`: a private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for the owner's inventions. The date never changes; the planets are held where Mars is reachable (D-79).
 
+**Since 27 December 2026 the plan is `docs/PLAN_CONSEQUENCES.md`:** what is done has consequences. Releases 2.15 to 2.22. Being built: 2.15.
+
 ## Stages
 
 | Stage | State |

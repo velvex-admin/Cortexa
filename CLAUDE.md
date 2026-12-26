@@ -2,9 +2,9 @@
 
 - Read `docs/PROJECT_STATE.md` and `docs/DECISIONS.md` before acting. Do not rely on conversation memory.
 - The owner is not a programmer. Whatever they must do is written as numbered steps in plain words with exact commands. Be formal and direct; do not soften bad news.
-- Purpose (D-77): a private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for the owner's inventions. It is not a game: nothing by chance, no invented missions, no money. Correct technical terms, each explained on request; no lessons, no quizzes. Never call anything safe, certified or approved by an agency.
-- The plan is `docs/PLAN_CORTEXA_2.md`. A stage ends only when its "finished only when" is met, by comparison with outside data.
-- The date is always 31 December 2026 (D-79): planets held where Mars is reachable, Earth always in daylight with a night button, the Moon and Mars on their own clocks.
+- Purpose (D-77): a private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for the owner's inventions. It is not a game: nothing by chance (hidden differences of built things follow a fixed rule, rare harm is added up: D-108, D-109), no invented missions, no money. Correct technical terms, each explained on request; no lessons, no quizzes. Never call anything safe, certified or approved by an agency.
+- The plan is `docs/PLAN_CONSEQUENCES.md` (before it `docs/PLAN_CORTEXA_2.md`). A stage ends only when its "finished only when" is met, by comparison with outside data.
+- The date is always 31 December 2026 (D-79), with a count of days beside it that only the owner moves (D-107): planets held where Mars is reachable, Earth always in daylight with a night button, the Moon and Mars on their own clocks.
 - A figure enters `register/` only from a page that was opened and read (D-80). What nobody has published stays empty.
 - This project is private and unrelated to any business of the owner. Do not publish it, connect it to other services, or save anything about it to assistant memory.
 - Do not add, replace or remove a dependency without a decision record and an entry in `docs/dependencies.json`.

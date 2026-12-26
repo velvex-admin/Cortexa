@@ -1,6 +1,6 @@
 # Plan: consequences
 
-Proposal of 26 December 2026. **Not approved. Nothing of it is built.** It answers the owner's message of that day: what counts is the data and the way things are done, not the picture.
+**Replaced on 27 December 2026 by `PLAN_CONSEQUENCES.md`.** Proposal of 26 December 2026. It answers the owner's message of that day: what counts is the data and the way things are done, not the picture.
 
 ## What is there and what is not
 

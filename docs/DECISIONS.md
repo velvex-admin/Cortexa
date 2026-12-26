@@ -21,7 +21,18 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-104](decisions/D-104.md) | Turns during the climb | yes |
 | [D-105](decisions/D-105.md) | On the way: signal, people, cold propellant, standing after a landing | yes |
 | [D-106](decisions/D-106.md) | A drive over real ground | yes |
+| [D-107](decisions/D-107.md) | Days beside the fixed date, things with serial numbers, work that takes days | yes |
+| [D-108](decisions/D-108.md) | As built: hidden differences between a thing and its drawing, by a fixed rule | yes |
+| [D-109](decisions/D-109.md) | Rare harm is added up | yes |
 | [D-11](decisions/D-11.md) | Renderer back end: `WebGPURenderer` with TSL, WebGL 2 fallback | yes |
+| [D-110](decisions/D-110.md) | Does it fit: a payload is judged by the usable space, the adapter and the height of its centre of mass | yes |
+| [D-111](decisions/D-111.md) | The life of reusable things, and the real fleet of the freeze | yes |
+| [D-112](decisions/D-112.md) | A satellite serves only with its ground part | yes |
+| [D-113](decisions/D-113.md) | Limits watched in flight, readings, the investigation, grounding, known faults | yes |
+| [D-114](decisions/D-114.md) | Objectives, prediction and comparison; Starship flight by flight | yes |
+| [D-115](decisions/D-115.md) | Flights that may not be made; destruction, fall and blast | yes |
+| [D-116](decisions/D-116.md) | Orbit: break-up model, clouds, warnings, hits, rules | yes |
+| [D-117](decisions/D-117.md) | Sound, synthesised from calculated figures | yes |
 | [D-12](decisions/D-12.md) | Planet surfaces: NASA-AMMOS `3d-tiles-renderer`, one instance per body | yes |
 | [D-13](decisions/D-13.md) | Scale and precision: 64-bit universe graph, camera-relative rendering, split depth | yes |
 | [D-14](decisions/D-14.md) | Atmospheres physically based; clouds from dated imagery | yes |
