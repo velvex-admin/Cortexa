@@ -1,8 +1,8 @@
 """Two craft in orbit meet: when to start, two burns, and what is left at the end.
 
 First every moment of departure and every length of the way is tried with the plain orbit between two places (Lambert). The cheapest
-is then flown with the whole gravity, and the first burn corrected until the way ends where the other craft is.
-The last metres and the docking itself are not calculated.
+is then flown with the whole gravity, and the first burn corrected until the way ends where the other craft is, or at a chosen place
+beside it. The last way from there to the port is that of `dock.py`.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from cortexa.core.errors import CortexaError
-from cortexa.flight import orbits, space
+from cortexa.flight import dock, orbits, space
 from cortexa.flight.coast import RADIUS, Leg, fly
 from cortexa.flight.sky import Sky, gm
 
@@ -30,7 +30,7 @@ class Meeting:
     way: Leg
     second: space.Burn
     target: Leg
-    miss: float  # metres beside the other craft at the end of the second burn
+    miss: float  # metres beside the place aimed at, at the end of the second burn
     drift: float  # m/s
     tilt: float  # degrees between the two orbits
 
@@ -70,8 +70,8 @@ def _cost(g: float, own: np.ndarray, other: np.ndarray, tof: np.ndarray, low: fl
 
 
 def meet(sky: Sky, world: str, start: Callable[[float], tuple[float, np.ndarray]], delays: np.ndarray, target: tuple[float, np.ndarray], mass: float, engine: space.Engine, *,
-         rest: float = 600.0, patience: float = 0.0) -> Meeting:
-    """`start(delay)` is the own craft in orbit after a take-off that much later; `delays` are the take-offs that may be chosen (one: none).
+         rest: float = 600.0, patience: float = 0.0, beside: np.ndarray | None = None) -> Meeting:
+    """`beside`: where the way ends, up, ahead and aside of the other craft in metres, at rest there. `start(delay)` is the own craft in orbit after a take-off that much later; `delays` are the take-offs that may be chosen (one: none).
     `patience`: how long it may circle until the other craft stands right."""
     g = gm(world)
     low = RADIUS[world] + FLOOR[world]
@@ -90,6 +90,13 @@ def meet(sky: Sky, world: str, start: Callable[[float], tuple[float, np.ndarray]
     def others(t: np.ndarray) -> np.ndarray:
         assert aim.solution
         return np.asarray(aim.solution(t))[:6].T
+
+    def place(s: np.ndarray) -> np.ndarray:
+        """The state in which the way is to end, next to the other craft in the state `s`."""
+        if beside is None:
+            return s
+        axes, spin, _, _ = dock.frame(s[None], g)
+        return s + dock.outward(axes[0], float(spin[0]), beside, np.zeros(3))
 
     # -- look at everything ------------------------------------------------------------------------------------
     best: tuple[float, float, float, float] | None = None
@@ -112,7 +119,7 @@ def meet(sky: Sky, world: str, start: Callable[[float], tuple[float, np.ndarray]
     if best is None:
         whole = lap(g, s_own, target[1]) / 3600
         if not patience and 1.15 * whole * 3600 < 8 * 86400:  # nobody has set a limit: as long as it takes
-            return meet(sky, world, start, delays, target, mass, engine, rest=rest, patience=max(1.15 * whole * 3600, span * 1.5))
+            return meet(sky, world, start, delays, target, mass, engine, rest=rest, patience=max(1.15 * whole * 3600, span * 1.5), beside=beside)
         raise CortexaError(f"Within {span / 3600:,.0f} hours the other craft does not come to the right place ahead. " + (f"In these two orbits that can take up to {whole:,.0f} hours: allow a longer wait, or first bring the craft into an orbit of another height, where it moves faster or slower than the other." if whole * 3600 > span else "The two orbits lie too far apart."))
     _, delay, wait, tof = best
     t0, s0 = start(delay)
@@ -129,11 +136,24 @@ def meet(sky: Sky, world: str, start: Callable[[float], tuple[float, np.ndarray]
             wait, tof = float(ww[i]), float(ff[i])
     t1, t2 = t0 + wait, t0 + wait + tof
     a = np.asarray(leg.solution(t1))[:6]
-    b = others(np.array([t2]))[0]
+    b = place(others(np.array([t2]))[0])
     m = _axes(a)
     v1, _ = orbits.lambert(g, (m @ a[:3])[None], (m @ b[:3])[None], np.array([tof]), True)
     kick = m.T @ v1[0] - a[3:]
+
+    first, fire, middle, second, d = bridge(sky, world, leg, aim, t1, t2, kick, mass, engine, place=place)
+    tilt = math.degrees(math.acos(max(-1.0, min(1.0, float(normal(a) @ normal(np.asarray(aim.solution(t1))[:6]))))))
+    return Meeting(delay, first, fire, middle, second, aim, float(np.linalg.norm(d[:3])), float(np.linalg.norm(d[3:])), tilt)
+
+
+def bridge(sky: Sky, world: str, leg: Leg, aim: Leg, t1: float, t2: float, kick: np.ndarray, mass: float, engine: space.Engine, *,
+           place: Callable[[np.ndarray], np.ndarray] = lambda s: s, slack: float = 0.0) -> tuple[Leg, space.Burn, Leg, space.Burn, np.ndarray]:
+    """From the path `leg` at the moment `t1` to the path `aim` at `t2` with two real burns, the first of them about `kick`. What comes back:
+    the piece before, the first burn, the way, the second burn, and what is missed at its end (place and speed). `slack`: how much more
+    than the first guess the first burn may become, m/s."""
     size = float(np.linalg.norm(kick))
+    assert aim.solution
+    b = place(np.asarray(aim.solution(t2))[:6])
 
     # -- the real burn, corrected until it arrives ------------------------------------------------------------------
     def try_(k: np.ndarray) -> tuple[space.Burn, Leg, np.ndarray]:
@@ -155,7 +175,7 @@ def meet(sky: Sky, world: str, start: Callable[[float], tuple[float, np.ndarray]
         slopes = np.stack([(try_(kick + e * step)[2] - off) / step for e in np.eye(3)], 1)
         kick = kick - np.linalg.lstsq(slopes, off, rcond=1e-6)[0]
         fire, way, off = try_(kick)
-    if np.linalg.norm(kick) > 1.5 * size + 30:
+    if np.linalg.norm(kick) > 1.5 * size + 30 + slack:
         raise CortexaError(f"The way to the other craft could not be calculated: instead of the {size:,.0f} m/s that were looked for it would take {np.linalg.norm(kick):,.0f}.")
     if np.linalg.norm(off) > 500:
         raise CortexaError(f"The way to the other craft could not be calculated closely enough: it ends {np.linalg.norm(off) / 1000:,.1f} km beside it.")
@@ -170,7 +190,7 @@ def meet(sky: Sky, world: str, start: Callable[[float], tuple[float, np.ndarray]
         at = t2 - engine.seconds(left, speed) / 2
         second = space.burn(sky, world, np.asarray(way.solution(at))[:6], at, left, engine, speed, fixed=gap / speed)
         end = float(second.leg.times[-1])
-        d = second.leg.states[-1][:6] - np.asarray(aim.solution(end))[:6]
+        d = second.leg.states[-1][:6] - place(np.asarray(aim.solution(end))[:6])
         if np.linalg.norm(d[3:]) < 0.01:
             break
         gap = gap - d[3:]
@@ -178,8 +198,7 @@ def meet(sky: Sky, world: str, start: Callable[[float], tuple[float, np.ndarray]
     first = Leg(world, np.append(leg.times[cut], fire.leg.times[0]), np.vstack([leg.states[cut], fire.leg.states[0][:6]]), leg.solution)
     cut = way.times < at
     middle = Leg(world, np.append(way.times[cut], at), np.vstack([way.states[cut], np.asarray(way.solution(at))[:6]]), way.solution)
-    tilt = math.degrees(math.acos(max(-1.0, min(1.0, float(normal(a) @ normal(np.asarray(aim.solution(t1))[:6]))))))
-    return Meeting(delay, first, fire, middle, second, aim, float(np.linalg.norm(d[:3])), float(np.linalg.norm(d[3:])), tilt)
+    return first, fire, middle, second, d
 
 
 def _axes(s: np.ndarray) -> np.ndarray:
