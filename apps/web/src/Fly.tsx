@@ -298,6 +298,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const [touched, setTouched] = useState(!!old?.steps);
   const [crew, setCrew] = useState<number>(old?.crew ?? 0);
   const [fault, setFault] = useState<number | null>(old?.rocket?.fault?.stage ?? null);
+  const [bare, setBare] = useState(!!old?.rocket?.bare);
   const [share, setShare] = useState((old?.rocket?.fault?.share ?? 0.5) * 100);
   const [busy, setBusy] = useState(false);
   const [wind, setWind] = useState<Winds>(old?.wind ?? "middling");
@@ -369,7 +370,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
       name: name.trim() || undefined, steps, waiting: waiting.map((w) => (w.startsWith("station:") ? { station: w.slice(8) } : { craft: w.slice(6), ...(called.has(w) ? { name: called.get(w) } : {}) })),
       ...(crew ? { crew } : {}), ...(old?.assumed?.length ? { assumed: old.assumed } : {}),
       ...(resume ? { resume } : {
-        rocket: { ...(ship.startsWith("version:") ? { version: ship.slice(8) } : mine ? { register: mine.rocket, completion: mine.id } : { register: ship.slice(9), ...Object.fromEntries(Object.entries(shaped).filter(([, v]) => v)) }), ...(Object.keys(back).length ? { back } : {}), ...(fault !== null ? { fault: { stage: fault, share: share / 100 } } : {}) },
+        rocket: { ...(ship.startsWith("version:") ? { version: ship.slice(8) } : mine ? { register: mine.rocket, completion: mine.id } : { register: ship.slice(9), ...Object.fromEntries(Object.entries(shaped).filter(([, v]) => v)), ...(bare && rocket?.held_kg ? { bare: true } : {}) }), ...(Object.keys(back).length ? { back } : {}), ...(fault !== null ? { fault: { stage: fault, share: share / 100 } } : {}) },
         pad: pad!, ...(world === "earth" ? { wind: blows } : {}), orbit: Object.fromEntries(Object.entries(orbit).filter(([, v]) => v !== null)) as Record<string, number>, ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }),
       }),
     };
@@ -397,6 +398,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
             {openOnes?.rockets.some((r) => r.latest) || mine ? <optgroup label="Completed by you">{(openOnes?.rockets ?? []).filter((r) => r.latest).map((r) => <option key={r.id} value={mine?.rocket === r.id ? ship : `completed:${r.id}:${r.latest!.id}`}>{r.name}, your version{mine?.rocket === r.id && mine.id !== r.latest!.id ? "" : ` ${r.latest!.number}`}</option>)}</optgroup> : null}
           </select></label>
           {openOnes?.rockets.some((r) => r.open) ? <p className="muted">{openOnes.rockets.filter((r) => r.open).length} more rockets of the register have open parts. <button type="button" className="textlink" onClick={() => game().set({ completing: "" })}>Complete one of them</button></p> : null}
+          {rocket?.held_kg && !mine ? <label className="tick"><input type="checkbox" checked={!bare} onChange={(e) => setBare(!e.target.checked)} />With the {mass(rocket.held_kg)} that its makers hold back</label> : null}
           {rocket ? (
             <p className="muted">{[rocket.who, rocket.height_m && `${num(rocket.height_m, 1)} m tall`, rocket.payload_leo_kg ? `${mass(rocket.payload_leo_kg)} to low orbit as published` : "payload not published"].filter(Boolean).join(" · ")}. Stage figures: <Label kind={mine ? "Entered" : (BASIS[rocket.basis ?? "not_published"] ?? "Estimate")} />{mine ? <> partly by you. <button type="button" className="textlink" onClick={() => game().set({ completing: rocket.id })}>See its parts</button></> : null} <button type="button" className="textlink" onClick={() => game().set({ selection: { type: "industry", id: rocket.id } })}>See its entry</button></p>
           ) : null}
@@ -481,7 +483,9 @@ function When({ world, pad, night }: { world: string; pad: PlaceRef | null; nigh
 // -- what came of it ---------------------------------------------------------------------------------------------------------------------
 
 interface Gale { day: Winds; station: string; km: number; soundings: number; years: [number, number]; date: string | null; source: string; url: string; at_s: number; at_m: number; speed: number; angle: number; greatest_angle: number; load: number; load_lag: number; beyond: number; of: number; least_break: number; drift_m: number; gain_kg: number; profile: { height: number[]; east: number[]; north: number[]; usual_east: number[]; usual_north: number[] } }
-type Full = FlightFile & { marks?: { wind?: Gale; docking?: Docking[] };  ledger: { what: string; part: string; speed_ms: number; burnt_kg: number; seconds: number; t: number; left_kg: number; spare_ms: number }[]; notes: string[]; turn?: unknown };
+interface Swing { greatest: number; at_s: number; gust: number; gust_at_s: number; gust_ms: number; gust_load: number; gust_beyond: number; of: number; limit: number | null; limit_basis: string | null; engine: string | null; t: number[]; deg: number[]; deg_gust: number[] }
+interface Liftoff { wind: number; from_deg: number; aside_m: number; aside_gusty_m: number; at_100_s: number; lean: boolean; stands: number; towers: { name: string; still: number; least: number; at_s: number; past_s: number | null; top_m: number; gusty: number; basis: string }[] }
+type Full = FlightFile & { marks?: { wind?: Gale; docking?: Docking[]; swing?: Swing; liftoff?: Liftoff };  ledger: { what: string; part: string; speed_ms: number; burnt_kg: number; seconds: number; t: number; left_kg: number; spare_ms: number }[]; notes: string[]; turn?: unknown };
 const WORLDS: Record<string, string> = { earth: "the Earth", moon: "the Moon", mars: "Mars", sun: "the Sun" };
 /** Time since lift-off, as mission control says it. */
 export const since = (t: number): string => {
@@ -549,7 +553,9 @@ export function FlightResult({ t }: { t: Test }) {
         );
       })}
       {(f?.marks?.docking ?? []).map((d) => <Docked key={d.t} d={d} />)}
+      {f?.marks?.liftoff ? <Rising l={f.marks.liftoff} /> : null}
       {f?.marks?.wind ? <Blown w={f.marks.wind} climb={f.stretches[0]!} /> : null}
+      {f?.marks?.swing ? <Held s={f.marks.swing} /> : null}
       {plays.map((s, i) => (
         <section key={i}>
           <h3>{s.name}</h3>
@@ -615,6 +621,44 @@ function Docked({ d }: { d: Docking }) {
       </dl></div>
       <Chart title="Nearest distance within a day, if every thruster failed" unit="m" x={x} courses={[{ name: "Nearest", y: d.escape.map((e) => e[1]) }]} along={minutes} times={axis(x)} />
       <p className="muted">{risky.length ? back.length ? `From ${back.length} of ${risky.length} places farther than 60 m from the port it would drift back to within 60 m of it: there it needs a thruster that still works, to turn away.` : "From no place farther than 60 m from the port would it drift back to within 60 m of it." : ""} {d.jets} <Label kind="Calculated" /></p>
+    </section>
+  );
+}
+
+const WAY = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
+
+/** The first seconds beside the tower. */
+function Rising({ l }: { l: Liftoff }) {
+  return (
+    <section>
+      <h3>Lift-off beside the tower</h3>
+      <p className="muted">{l.wind < 0.5 ? "On this day the air at the pad stood nearly still." : `On this day the wind at the pad blew with ${num(l.wind, 1)} m/s from the ${WAY[Math.round(l.from_deg / 45) % 8]}.`} After {num(l.at_100_s, 1)} s, at 100 m, the rocket stands {num(l.aside_m, 1)} m beside the pad, in gusts half as strong again {num(l.aside_gusty_m, 1)} m.{l.lean ? " It leans 1.25° away from its tower between 1.7 and 9.7 s, as every Saturn V did." : ""}</p>
+      {l.towers.length ? (
+        <table className="touch">
+          <thead><tr><th>Room between rocket and</th><th>On the pad</th><th>Least</th><th>In gusts</th></tr></thead>
+          <tbody>{l.towers.map((w, i) => <tr key={i}><td>{w.name}{w.basis === "estimate" ? <small>height estimated</small> : null}</td><td>{num(w.still, 1)} m</td><td>{num(w.least, 1)} m</td><td>{num(w.gusty, 1)} m</td></tr>)}</tbody>
+        </table>
+      ) : null}
+      <p className="muted">Errors of thrust and of the mounting of the engines come on top and are not in it. <Label kind="Calculated" /></p>
+    </section>
+  );
+}
+
+/** How far the engines swing to hold the rocket upright. */
+function Held({ s }: { s: Swing }) {
+  return (
+    <section>
+      <h3>Held upright by its engines</h3>
+      <p className="muted">The air presses on the nose more than on the tail. Without steering the rocket would turn over within seconds; its engines swing against it.</p>
+      <Chart title="Swing of the engines" unit="°" x={s.t} courses={[{ name: "In a gust", y: s.deg_gust }, { name: "Steady", y: s.deg }]} along={(v) => `at ${since(v)}`} times={clock(s.t)} />
+      <div className="facts"><dl>
+        <div><dt>Greatest swing, steady</dt><dd>{num(s.greatest, 2)}° at {since(s.at_s)}</dd></div>
+        <div><dt>In a gust of {num(s.gust_ms, 1)} m/s</dt><dd>{num(s.gust, 2)}° at {since(s.gust_at_s)}</dd></div>
+        <div><dt>The engine can swing</dt><dd>{s.limit ? `${num(s.limit, 1)}°${s.limit_basis === "estimate" ? " (estimate)" : ""}` : "not published"}</dd></div>
+        <div><dt><Term id="qalpha">Load of the wind</Term> in the gust</dt><dd>{num(s.gust_load / 1000)} kPa·°, beyond {s.gust_beyond} of {s.of} rockets</dd></div>
+      </dl></div>
+      {s.limit && s.gust > 0.7 * s.limit ? <p className="hint">That is more than two thirds of what the engine can do. A launch team would wait for another day.</p> : null}
+      <p className="muted">The gust is NASA's standard for the design of rockets, of a kind that no weather balloon shows. The push of the air is reckoned from the shape, without fins; for the Saturn V it is that of the wind tunnel. <Label kind="Calculated" /></p>
     </section>
   );
 }

@@ -46,6 +46,7 @@ FIGURES: dict[str, tuple[str, str]] = {
     "flights": ("Flights", ""), "successes": ("Successful flights", ""), "flights_2026": ("Flights in 2026", ""),
     "chamber_bar": ("Chamber pressure", "bar"), "throttle_min_pct": ("Lowest throttle", "%"), "expansion_ratio": ("Nozzle expansion ratio", ""), "mixture_ratio": ("Mixture ratio, oxidiser to fuel", ""),
     "exit_diameter_m": ("Nozzle exit diameter", "m"),
+    "swing_deg": ("Greatest swing of the engine", "°"),
     "delta_v_ms": ("Delta-v", "m/s"), "crew": ("Crew", ""), "endurance_days": ("Free flight", "days"), "docked_days": ("Docked", "days"), "habitable_m3": ("Habitable volume", "m³"),
     "pressurised_m3": ("Pressurised volume", "m³"), "cabin_pressure_pa": ("Cabin pressure", "Pa"), "power_w": ("Electric power", "W"),
     "engines": ("Engines", ""), "surface_days": ("Time on the surface", "days"), "landing_accuracy_m": ("Landing accuracy", "m"),

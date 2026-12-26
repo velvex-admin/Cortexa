@@ -1287,6 +1287,9 @@ class Pilot:
         reach = {"earth": 0.02, "mars": 0.03}[world]
         wait = {"earth": 3, "mars": 10}[world]
         leg, above, side = self._pass(site, min(wait * DAY, 150 * now["period_s"]), 1.2 * now["period_s"], 0.4 * reach)
+        if side > reach and world == "earth":  # some orbits come back to the same places every few days: then the craft waits longer
+            wait = 9
+            leg, above, side = self._pass(site, wait * DAY, 1.2 * now["period_s"], 0.4 * reach)
         if side > reach:
             raise CortexaError(f"On no turn within {wait} days does the orbit come nearer than {math.degrees(side) * 111 * RADIUS[world] / 6371e3:,.0f} km to that place, and the craft cannot steer that far to the side. "
                                "Choose an orbit whose inclination is a little more than the latitude of the place.")
@@ -1504,7 +1507,7 @@ class Pilot:
             # The Moon carries the orbit around the Earth, so that within two weeks its plane points home at least once. Waiting is cheaper than turning.
             # A way that is half a day shorter or longer often fits at once.
             near = [x for x in (days, days - 0.5, days + 0.5, days - 1.0) if 2.5 <= x <= 6.0 or x == days]
-            tries = [*((x, search, fair(x)) for x in near), *([(days, 14.5 * DAY, fair(days)), (days, 28.5 * DAY, fair(days)), (days, search, math.inf)] if patient else [])] if world == "moon" else [(days, search, math.inf)]
+            tries = [*((x, search, fair(x)) for x in near), *([*((x, 14.5 * DAY, fair(x)) for x in (days, days + 0.5, days + 1.0, days + 1.5) if x <= 4.6 or x == days), (days, 28.5 * DAY, fair(days)), (days, search, math.inf)] if patient else [])] if world == "moon" else [(days, search, math.inf)]
             first: CortexaError | None = None
             for long, wait, enough in tries:
                 try:

@@ -20,6 +20,7 @@ run flight      py tests/backend/test_flight.py
 run swift       py tests/backend/test_swift.py
 run return      py tests/backend/test_recover.py
 run wind        py tests/backend/test_wind.py
+run balance     py tests/backend/test_balance.py
 run flights     py tests/backend/test_flights.py
 run export      py tests/backend/test_export.py
 run reference   py tests/backend/test_flight_reference.py

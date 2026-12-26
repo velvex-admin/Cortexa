@@ -6204,6 +6204,11 @@
      "basis": "published",
      "source": "wiki-rd-191",
      "note": "Diameter of the engine as listed."
+    },
+    "swing_deg": {
+     "value": 8,
+     "basis": "published",
+     "source": "wiki-rd-191"
     }
    },
    "facts": {

@@ -206,6 +206,8 @@ class Flights:
             lock = {"name": e["name"] + (", completed by you" if mine else ""), "register": e["id"], "fingerprint": digest(e)} | ({"without": off} if off else {}) | mine
         else:
             raise CortexaError("Choose a rocket.")
+        if spec.get("bare"):  # as the figures of the register alone would have it
+            out["bare"] = lock["bare"] = True
         if keep := {str(int(k)): float(v) for k, v in (spec.get("keep") or {}).items()}:
             out["keep"], lock["keep_kg"] = keep, keep
         if ship := spec.get("ship"):  # the last stage is itself a craft that goes on
@@ -289,6 +291,8 @@ class Flights:
                 if pad is None or "lat" not in pad:
                     raise CortexaError(f"The position of that pad at {e['name']} is not known.")
                 out |= {"pad": pad["id"], "name": pad["name"], "latitude": pad["lat"], "longitude": pad["lon"]}
+                if pad.get("works"):  # what stands beside the rocket when it leaves
+                    out["works"] = [{k: w[k] for k in ("kind", "name", "e", "n", "h", "w", "basis") if k in w} for w in pad["works"] if w["kind"] in ("table", "platform", "tower", "mast")]
         else:
             try:
                 lat, lon = float(p["latitude"]), float(p["longitude"])

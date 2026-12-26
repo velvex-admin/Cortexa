@@ -1,0 +1,163 @@
+{
+ "angara-a5": {
+  "calculated_kg": 23959,
+  "published_kg": 24500.0,
+  "held_kg": 0,
+  "figure": "payload_leo_kg",
+  "under": "200 km at 63.1 degrees; half of the difference"
+ },
+ "ariane-62": {
+  "calculated_kg": 6457,
+  "published_kg": 4500.0,
+  "held_kg": 1957,
+  "figure": "payload_gto_kg",
+  "under": "the transfer orbit"
+ },
+ "ariane-64": {
+  "calculated_kg": 12733,
+  "published_kg": 11500.0,
+  "held_kg": 1233,
+  "figure": "payload_gto_kg",
+  "under": "the transfer orbit"
+ },
+ "atlas-v-n22": {
+  "calculated_kg": 18930,
+  "published_kg": 13250.0,
+  "held_kg": 2840,
+  "figure": "payload_leo_kg",
+  "under": "407 km at 51.6 degrees; half of the difference"
+ },
+ "electron": {
+  "calculated_kg": 426,
+  "published_kg": 300.0,
+  "held_kg": 63,
+  "figure": "payload_leo_kg",
+  "under": "no orbit stated: 200 km due east; half of the difference"
+ },
+ "falcon-9": {
+  "calculated_kg": 9937,
+  "published_kg": 8300.0,
+  "held_kg": 1637,
+  "figure": "payload_gto_kg",
+  "under": "the transfer orbit"
+ },
+ "falcon-heavy": {
+  "calculated_kg": 27536,
+  "published_kg": 26700.0,
+  "held_kg": 836,
+  "figure": "payload_gto_kg",
+  "under": "the transfer orbit"
+ },
+ "firefly-alpha": {
+  "calculated_kg": 1158,
+  "published_kg": 1030.0,
+  "held_kg": 64,
+  "figure": "payload_leo_kg",
+  "under": "300 km; half of the difference"
+ },
+ "h3-24l": {
+  "calculated_kg": 13651,
+  "published_kg": 6500.0,
+  "held_kg": 7151,
+  "figure": "payload_gto_kg",
+  "under": "the transfer orbit"
+ },
+ "long-march-10a": {
+  "calculated_kg": 23067,
+  "published_kg": 18000.0,
+  "held_kg": 2533,
+  "figure": "payload_leo_kg",
+  "under": "no orbit stated: that of the station's ships; half of the difference"
+ },
+ "long-march-2f": {
+  "calculated_kg": 10648,
+  "published_kg": 8130.0,
+  "held_kg": 1259,
+  "figure": "payload_leo_kg",
+  "under": "the first orbit of a Shenzhou; its height is rounded; half of the difference"
+ },
+ "long-march-5": {
+  "calculated_kg": 15614,
+  "published_kg": 14000.0,
+  "held_kg": 1614,
+  "figure": "payload_gto_kg",
+  "under": "the transfer orbit"
+ },
+ "long-march-5b": {
+  "calculated_kg": 31021,
+  "published_kg": 25000.0,
+  "held_kg": 3011,
+  "figure": "payload_leo_kg",
+  "under": "200 by 400 km, taken as 300 km; half of the difference"
+ },
+ "long-march-7": {
+  "calculated_kg": 16997,
+  "published_kg": 13500.0,
+  "held_kg": 1748,
+  "figure": "payload_leo_kg",
+  "under": "no orbit stated: that of a Tianzhou; half of the difference"
+ },
+ "lvm3": {
+  "calculated_kg": 6817,
+  "published_kg": 4200.0,
+  "held_kg": 2617,
+  "figure": "payload_gto_kg",
+  "under": "the transfer orbit"
+ },
+ "new-glenn": {
+  "calculated_kg": 60466,
+  "published_kg": 45000.0,
+  "held_kg": 7733,
+  "figure": "payload_leo_reused_kg",
+  "under": "first stage lands; no orbit stated: 200 km due east; half of the difference"
+ },
+ "proton-m": {
+  "calculated_kg": 9402,
+  "published_kg": 6300.0,
+  "held_kg": 3102,
+  "figure": "payload_gto_kg",
+  "under": "the transfer orbit"
+ },
+ "soyuz-2-1a": {
+  "calculated_kg": 8597,
+  "published_kg": 7430.0,
+  "held_kg": 583,
+  "figure": "payload_leo_kg",
+  "under": "240 km from Baikonur; half of the difference"
+ },
+ "soyuz-2-1b": {
+  "calculated_kg": 9956,
+  "published_kg": 8670.0,
+  "held_kg": 643,
+  "figure": "payload_leo_kg",
+  "under": "240 km from Baikonur; half of the difference"
+ },
+ "soyuz-5": {
+  "calculated_kg": 6187,
+  "published_kg": 5000.0,
+  "held_kg": 1187,
+  "figure": "payload_gto_kg",
+  "under": "the transfer orbit"
+ },
+ "vega-c": {
+  "calculated_kg": 3650,
+  "published_kg": 3300.0,
+  "held_kg": 175,
+  "figure": "payload_leo_kg",
+  "under": "no orbit stated: 300 km due east; half of the difference"
+ },
+ "vulcan-vc6": {
+  "calculated_kg": 17628,
+  "published_kg": 14500.0,
+  "held_kg": 3128,
+  "figure": "payload_gto_kg",
+  "under": "the transfer orbit"
+ },
+ "zhuque-3": {
+  "calculated_kg": 17108,
+  "published_kg": 11800.0,
+  "held_kg": 2654,
+  "figure": "payload_leo_kg",
+  "under": "450 km, first stage used up; half of the difference"
+ }
+}

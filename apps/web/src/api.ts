@@ -120,7 +120,7 @@ export interface Docking {
 }
 export interface PlanStep { do: string; parts?: string[]; [k: string]: unknown }
 export interface PlanSpec {
-  name?: string; rocket?: { register?: string; completion?: string; version?: string; fault?: { stage: number; share: number }; without?: string[]; keep?: Record<string, number>; back?: Record<string, string>; ship?: { name?: string } & Record<string, unknown> }; pad?: PlaceRef; fairing?: boolean; payload_kg?: number; craft?: CraftPart[]; orbit?: Record<string, number>;
+  name?: string; rocket?: { register?: string; completion?: string; version?: string; fault?: { stage: number; share: number }; without?: string[]; bare?: boolean; keep?: Record<string, number>; back?: Record<string, string>; ship?: { name?: string } & Record<string, unknown> }; pad?: PlaceRef; fairing?: boolean; payload_kg?: number; craft?: CraftPart[]; orbit?: Record<string, number>;
   wind?: Winds; waiting?: { station?: string; craft?: string; name?: string }[]; resume?: string; steps?: PlanStep[]; crew?: number; assumed?: string[];
 }
 export type Winds = "none" | "usual" | "middling" | "strong" | "strongest";
@@ -128,7 +128,7 @@ export type Winds = "none" | "usual" | "middling" | "strong" | "strongest";
 export interface WindSite { station: string; km: number; soundings: number; from: number; to: number; source: string; url: string; days: Record<string, { date: string; off: number; fastest: number; at: number }> }
 export interface Shelf {
   winds: Record<string, WindSite>;
-  rockets: (EntryBrief & { problem: string; basis: string | null; height_m: number | null; diameter_m: number | null; payload_leo_kg: number | null; stages: { name: string; role: string; engines: number; solid: boolean }[]; back: { stage: number; to: ("pad" | "sea" | "far")[]; by: string; note: string; basis: string }[]; pads: string[] })[];
+  rockets: (EntryBrief & { problem: string; basis: string | null; height_m: number | null; diameter_m: number | null; payload_leo_kg: number | null; held_kg: number; stages: { name: string; role: string; engines: number; solid: boolean }[]; back: { stage: number; to: ("pad" | "sea" | "far")[]; by: string; note: string; basis: string }[]; pads: string[] })[];
   pads: { place: string; pad: string; name: string; at: string; lat: number; lon: number; rockets: string[]; status?: string; note?: string }[];
   craft: (EntryBrief & { crew: number | null; parts: CraftPart[]; profile: string | null; rocket: string | null })[];
   places: { id: string; name: string; type: string; body: string; lat: number; lon: number; status: string | null }[];

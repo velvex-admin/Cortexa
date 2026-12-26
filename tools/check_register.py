@@ -27,7 +27,7 @@ VOCABULARY: dict[str, tuple[str, ...]] = {
     "rocket": ("height_m", "diameter_m", "liftoff_mass_kg", "liftoff_thrust_n", "payload_leo_kg", "payload_leo_reused_kg", "payload_sso_kg", "payload_gto_kg",
                "payload_moon_kg", "payload_mars_kg", "fairing_diameter_m", "fairing_length_m", "fairing_mass_kg", "flights", "successes", "flights_2026"),
     "stage": ("propellant_kg", "dry_mass_kg", "thrust_sl_n", "thrust_peak_sl_n", "thrust_vac_n", "isp_sl_s", "isp_vac_s", "burn_s", "diameter_m", "length_m"),
-    "engine": ("thrust_sl_n", "thrust_vac_n", "isp_sl_s", "isp_vac_s", "chamber_bar", "mass_kg", "throttle_min_pct", "expansion_ratio", "mixture_ratio", "exit_diameter_m"),
+    "engine": ("thrust_sl_n", "thrust_vac_n", "isp_sl_s", "isp_vac_s", "chamber_bar", "mass_kg", "throttle_min_pct", "expansion_ratio", "mixture_ratio", "exit_diameter_m", "swing_deg"),
     "ship": ("mass_kg", "dry_mass_kg", "propellant_kg", "delta_v_ms", "crew", "endurance_days", "docked_days", "habitable_m3", "pressurised_m3", "diameter_m",
              "length_m", "main_thrust_n", "isp_s", "cabin_pressure_pa", "cargo_up_kg", "cargo_down_kg", "power_w", "flights"),
     "lander": ("mass_kg", "dry_mass_kg", "propellant_kg", "payload_down_kg", "payload_up_kg", "crew", "main_thrust_n", "engines", "isp_s", "height_m", "width_m",

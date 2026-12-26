@@ -7,6 +7,7 @@ from typing import Any
 
 from cortexa.core.errors import CortexaError
 from cortexa.flight import wind
+from cortexa.flight.plan import held_back
 from cortexa.flight.vehicle import from_register
 from cortexa.industry.craft import parts
 from cortexa.industry.register import register
@@ -34,7 +35,7 @@ def shelf() -> dict[str, Any]:
         except CortexaError as x:
             problem = x.message
         f = e.get("figures", {})
-        rockets.append({**r.brief(e), "problem": problem, "basis": basis, "height_m": _of(f, "height_m"), "diameter_m": _of(f, "diameter_m"), "payload_leo_kg": _of(f, "payload_leo_kg"),
+        rockets.append({**r.brief(e), "problem": problem, "basis": basis, "height_m": _of(f, "height_m"), "diameter_m": _of(f, "diameter_m"), "payload_leo_kg": _of(f, "payload_leo_kg"), "held_kg": (held_back().get(e["id"]) or {}).get("held_kg") or 0,
                         "back": [{"stage": x["stage"], "to": [t for t in x["to"] if t == "pad" or e["stages"][x["stage"]].get("count", 1) == 1], "by": x["by"], "note": x["note"], "basis": x["basis"]} for x in e.get("return") or []],
                         "stages": [{"name": s["name"], "solid": s["propellants"] == "solid", "role": s["role"], "engines": s.get("engines") or 1} for s in e.get("stages", [])],
                         "pads": [f"{p['place']}/{p['pad']}" for p in pads if e["id"] in p["rockets"]]})

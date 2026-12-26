@@ -5,16 +5,19 @@ Whatever cannot be done ends the flight at that step, with the reason, and every
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Callable
 from dataclasses import replace
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.flight import cislunar, decay, orbits, recover, wind
+from cortexa.flight import balance, cislunar, decay, orbits, recover, wind
 from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad
 from cortexa.flight.craft import Part
 from cortexa.flight.gravity import field
@@ -36,7 +39,7 @@ ASSUMED = [
 ]
 LIMITS = [
     "Bending, sloshing, heating of the structure and errors of navigation are not calculated.",
-    "Of the wind: gusts shorter than some hundred metres, how far the engines must swivel, and the wind on a rocket that stands or has just left the pad are not calculated. The wind of a day comes from one balloon, which may have risen far from the pad.",
+    "The wind of a day comes from one balloon, which may have risen far from the pad. The swing of the engines is reckoned from the shape of the rocket, without fins; near the speed of sound the air presses up to half as hard again for a short while.",
     "Of a docking: how the ship turns about itself, the push of its thrusters on the other craft, and what bends or swings when both touch are not calculated.",
     "A stage that comes back falls without the lift that the real one draws from its body and fins. For high orbits the payload that its return costs is calculated too small.",
     "Results are for study inside Cortexa, not for real flights.",
@@ -93,12 +96,22 @@ def works(facts: dict[str, Any], payload: float, name: str) -> Vehicle:
     return Vehicle(name, tuple(stages), payload, float(facts.get("core_m") or facts["diameter_m"]), fairing=nose, drag=drag, basis="entered", beside=beside)
 
 
+@lru_cache(maxsize=1)
+def held_back() -> dict[str, dict[str, Any]]:
+    """What the makers of rockets hold back, made by `tools/derive/held_back.py` (D-102)."""
+    return dict(json.loads(Path(__file__).with_name("held_back.json").read_text()))
+
+
 def rocket(spec: dict[str, Any], payload: float, *, fairing: bool) -> Vehicle:
     if spec.get("facts"):
         v = works(spec["facts"], payload, str(spec.get("name") or "Own rocket"))
     elif spec.get("entry"):
         kept = {int(k): float(x) for k, x in (spec.get("keep") or {}).items()}  # propellant that stages keep for their own return
         v = from_register(spec["entry"], spec.get("engines") or {}, payload, fairing=fairing, kept=kept or None)
+        h = held_back().get(v.entry)
+        if h and h["held_kg"] and not spec.get("bare") and not spec.get("ship"):
+            v = replace(v, stages=(*v.stages[:-1], replace(v.stages[-1], dry=v.stages[-1].dry + h["held_kg"])), notes=(*v.notes,
+                        f"{h['held_kg']:,.0f} kg ride on the last stage that its makers hold back: with the figures of the register alone the rocket would carry {h['calculated_kg']:,.0f} kg where they state {h['published_kg']:,.0f} ({h['under']})."))
     else:
         raise CortexaError("Choose a rocket.")
     return v
@@ -420,6 +433,8 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
         if o.pad.wind is not None and plan.get("wind"):
             out["marks"]["wind"] = _wind(c, o, plan["wind"])
             m = out["marks"]["wind"]
+            if (plan.get("rocket") or {}).get("entry") and not plan["rocket"].get("without"):
+                out["marks"] |= _held(c, o, plan)
             if m["beyond"] > 2:
                 out["notes"].append(f"The load of the wind reaches {m['load_lag'] / 1000:,.0f} kPa·°. {m['beyond']} of {m['of']} rockets whose makers state a breaking load might break under it. A launch team would wait for another day.")
             if m["day"] != "usual":
@@ -511,6 +526,49 @@ def _climb_events(events: list[dict[str, Any]], tower: bool = False) -> list[dic
         w = "The escape tower is let go: the air no longer matters" if tower and e["kind"] == "fairing off" else SAID.get(e["kind"], e["kind"])
         what = f"{w}." if e["kind"] in ("boosters off", "fairing off") else f"{e['name']}: {w}." if e["kind"] == "engine out" else f"{e['name']} {w}."
         out.append({"t": e["t"], "kind": e["kind"], "what": what, "stage": e["stage"], "mass_kg": round(e["mass_kg"]), "dropped_kg": round(e["dropped_kg"])})
+    return out
+
+
+SWINGING = {"saturn-v": 0.8, "starship-v3": 13 / 33}  # part of the thrust that can be swung: the engine in the middle of the Saturn V stood fast, as the outer 20 of Starship do
+
+
+def _held(c: Any, o: Voyage, plan: dict[str, Any]) -> dict[str, Any]:
+    """How far the engines swing to hold the rocket in the wind of the day, what a gust adds, and how it passes its towers."""
+    v, entry_, s = o.rocket, plan["rocket"]["entry"], c.series
+    assert v
+    craft = plan.get("craft") or []
+    fairing = bool(plan.get("fairing", not any(p.get("shell") == "capsule" for p in craft)))
+    b = balance.read(entry_) if fairing or not craft else balance.read(entry_, load=sum(1.3 * float(p.get("diameter_m") or 3.0) for p in craft), wide=max(float(p.get("diameter_m") or 3.0) for p in craft))
+    first = next((e["t"] for e in c.events if e["kind"] in ("dropped", "boosters off", "burnt out")), float(s["t"][-1]))
+    n = int(np.searchsorted(s["t"], first - 0.5))
+    t, q, air = s["t"][:n], s["q"][:n], np.maximum(s["air_speed"][:n], 1.0)
+    dense = q > 3000
+    lag = np.where(dense, wind.LAG, 0.0)
+    slant = np.where(dense, s["slant"][:n], 0.0) + lag
+    gust = np.degrees(np.arctan2(balance.gust(s["height"][:n]), air)) * dense
+    share = SWINGING.get(v.entry, 1.0)
+    steady, struck = (balance.swing(v, b, t, s["mass"][:n], s["thrust"][:n], q, x, share=share) for x in (slant, slant + gust))
+    i, j = int(np.argmax(np.abs(steady))), int(np.argmax(np.abs(struck)))
+    main = next((x for x in entry_["stages"] if x["role"] == "core"), entry_["stages"][0])
+    limit = ((((plan["rocket"].get("engines") or {}).get(str(main.get("engine"))) or {}).get("figures") or {}).get("swing_deg") or {})
+    load = float((q * (slant + gust)).max())
+    out: dict[str, Any] = {"swing": {"greatest": round(abs(float(steady[i])), 2), "at_s": round(float(t[i]), 1), "gust": round(abs(float(struck[j])), 2), "gust_at_s": round(float(t[j]), 1), "gust_ms": round(float(balance.gust(np.array([5e3]))[0]), 1),
+                                     "gust_load": round(load), "gust_beyond": wind.beyond(load), "of": len(wind.BREAKS), "limit": limit.get("value"), "limit_basis": limit.get("basis"), "engine": main.get("engine"),
+                                     "t": np.round(t[::4], 1).tolist(), "deg": np.round(np.abs(steady[::4]), 3).tolist(), "deg_gust": np.round(np.abs(struck[::4]), 3).tolist()}}
+    works_ = (plan.get("pad") or {}).get("works") or []
+    low = o.pad.height if o.pad else 0.0
+    east, north = (float(x[0]) for x in c.problem.wind.at(np.array([low + 10.0])))
+    stands = max((float(w["h"]) for w in works_ if w["kind"] in ("table", "platform")), default=3.0)
+    lean = None
+    tower = next((w for w in works_ if w["kind"] == "tower"), None)
+    if v.entry == "saturn-v" and tower:  # it leaned 1.25 degrees away from its tower
+        far = math.hypot(tower["e"], tower["n"])
+        lean = (-1.25 * tower["e"] / far, -1.25 * tower["n"] / far, 1.7, 9.7)
+    runs = [balance.rise(v, b, east, north, gusty=g, lean=lean, share=share) for g in (1.0, 1.5)]
+    towers = [w for w in works_ if w["kind"] in ("tower", "mast")]
+    k = [int(min(np.searchsorted(r.height, 100.0), len(r.t) - 1)) for r in runs]
+    out["liftoff"] = {"wind": round(math.hypot(east, north), 1), "from_deg": round(math.degrees(math.atan2(-east, -north)) % 360), "aside_m": round(float(np.linalg.norm(runs[0].aside[k[0]])), 1), "aside_gusty_m": round(float(np.linalg.norm(runs[1].aside[k[1]])), 1),
+                      "at_100_s": round(float(runs[0].t[k[0]]), 1), "lean": lean is not None, "stands": round(stands, 1), "towers": [{**x, "gusty": y["least"], "basis": w.get("basis", "estimate")} for x, y, w in zip(balance.clearance(runs[0], b, towers, stands), balance.clearance(runs[1], b, towers, stands), towers, strict=True)]}
     return out
 
 
@@ -606,6 +664,17 @@ def _falling(c: Any, v: Vehicle, pad: Pad) -> list[dict[str, Any]]:
     return out
 
 
+def beyond_makers(plan: dict[str, Any]) -> str:
+    """A load above what the makers state for a low orbit. That figure is often one of strength, which no calculation here knows."""
+    r = plan.get("rocket") or {}
+    figures = (r.get("entry") or {}).get("figures", {})
+    most = ((figures.get("payload_leo_reused_kg") if r.get("back") else None) or figures.get("payload_leo_kg") or {}).get("value")
+    if not most or r.get("ship") or plan.get("resume") or (plan.get("pad") or {}).get("world") != "earth":
+        return ""
+    load = sum(float(c.get("dry_kg") or 0) + float(c.get("propellant_kg") or 0) for c in plan.get("craft") or []) or float(plan.get("payload_kg") or 0)
+    return f"{r['entry']['name']} carries {load:,.0f} kg here; its makers state at most {most:,.0f} kg to a low orbit. The propellant would do, but whether the rocket bears the load nobody outside knows." if load > 1.02 * most else ""
+
+
 def summary(f: dict[str, Any], plan: dict[str, Any]) -> tuple[str, str]:
     """The outcome class and one sentence."""
     name = NAMES.get
@@ -616,6 +685,8 @@ def summary(f: dict[str, Any], plan: dict[str, Any]) -> tuple[str, str]:
     w = f["marks"].get("wind")
     if w and w["beyond"] == w["of"]:
         return "exceeds_limit", f"The wind loads the rocket with {w['load_lag'] / 1000:,.0f} kPa·°: every one of the {w['of']} rockets whose makers state a breaking load might break under it."
+    if too := beyond_makers(plan):
+        return "exceeds_limit", too
     left = f["left"].get("")
     if left and left.get("ground"):
         g = left["ground"]

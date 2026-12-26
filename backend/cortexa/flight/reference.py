@@ -15,7 +15,7 @@ import numpy as np
 from cortexa.astro import frozen
 from cortexa.astro.service import Astronomy
 from cortexa.core.cases import Case
-from cortexa.flight import coast, decay, dock, halo, orbits, ports, recover, space, wind
+from cortexa.flight import balance, coast, decay, dock, halo, orbits, ports, recover, space, wind
 from cortexa.flight.ascent import SPIN, Climb, Goal, Pad, Problem, blown, climb, gentle, refine, tell
 from cortexa.flight.gravity import field
 from cortexa.flight.landing import Chute, Drop, Gate, Rockets, Shell, brake, layers, look, settle, skip, sides, steer
@@ -301,6 +301,37 @@ def gale() -> list[Case]:
     ]
 
 
+AS506, AS512, AS513 = "NASA, Saturn V flight evaluation AS-506", "NASA, Saturn V flight evaluation AS-512", "NASA, Saturn V flight evaluation SA-513"
+
+
+def held() -> list[Case]:
+    """How the Saturn V was held upright: its balance, the angles of its engines in the wind, and the first seconds beside the tower."""
+    entry = register().get("saturn-v")
+    v = from_register(entry, {}, 46000.0)
+    b = balance.read(entry, load=27.8, wide=3.91)
+    _, low, _ = balance.weigh(v, b, {0: 1.0, 1: 1.0, 2: 1.0})
+    _, high, turning = balance.weigh(v, b, {0: 0.02, 1: 1.0, 2: 1.0})
+    burnt = v.stages[0].thrust / (v.stages[0].isp * G0)
+
+    def swing(at: float, q: float, pitch: float, yaw: float) -> float:
+        """At the moment `at` of the greatest pressure `q`, both from table 4-1 of the report of that flight."""
+        t, mass, thrust = np.array([0.0, at]), np.array([v.mass, v.mass - burnt * at]), np.array([v.stages[0].thrust_sea, v.stages[0].thrust])
+        return float(balance.swing(v, b, t, mass, thrust, np.array([0.0, q]), np.array([0.0, math.hypot(pitch, yaw)]), share=0.8)[1])
+
+    south = balance.rise(v, b, 0.0, -5.1 / (18.3 / 10) ** (balance.SHEAR * 5.1**-0.75), lean=(0.0, -1.25, 1.76, 9.72), share=0.8, until=240)
+    peaks = "The greatest angles of pitch and yaw are put together, though they came at slightly different moments."
+    return [
+        Case("sat-rise", "Saturn V, balance", "How far the centre of mass rises while the first stage burns", 16.54, high - low, "m", 1.7, AS510 + ", table 16-10"),
+        Case("sat-turn", "Saturn V, balance", "How hard it is to turn at the end of the first stage", 438.3, turning / 1e6, "10⁶ kg·m²", 60, AS510 + ", table 16-10"),
+        Case("sat-swing-6", "Saturn V AS-506 (Apollo 11)", "Engine angle where the air presses hardest", math.hypot(0.2, 0.3), swing(83.0, 35.2e3, 1.6, 1.4), "°", 0.25, AS506, peaks),
+        Case("sat-swing-10", "Saturn V AS-510 (Apollo 15)", "Engine angle where the air presses hardest", math.hypot(0.54, 0.26), swing(82.0, 36.8e3, 2.63, 1.34), "°", 0.25, AS510, peaks),
+        Case("sat-swing-13", "Saturn V SA-513 (Skylab)", "Engine angle where the air presses hardest", math.hypot(0.34, 0.39), swing(73.5, 32.5e3, 2.02, 1.96), "°", 0.25, AS513, peaks),
+        Case("sat-swing-12", "Saturn V AS-512 (Apollo 17)", "Engine angle where the air presses hardest", math.hypot(0.38, 0.58), swing(82.5, 33.6e3, 2.23, 4.45), "°", 0.45, AS512, f"{peaks} At this large angle the calculation is half too high; the coefficients are those of one speed only."),
+        Case("sat-lean", "Saturn V AS-503 (Apollo 8)", "Engine angle as it leans away from its tower", 0.5, south.swing, "°", 0.2, AS503 + ", figure 11-3"),
+        Case("sat-aside", "Saturn V AS-503 (Apollo 8)", "Way to the south in the first 240 m", 12.0, float(-south.aside[-1][1]), "m", 6, AS503 + ", section 11", "The steering of the Saturn V is replaced by a usual one; its small errors of thrust are not in it."),
+    ]
+
+
 # -- Perseverance ------------------------------------------------------------------------------------------------------------------------------
 
 M20_SHARE = ((0, 1.0), (0.6, 1.05), (0.9, 1.2), (1.5, 1.55), (1.8, 1.5), (2.5, 1.42), (5, 1.41), (8, 1.42), (13, 1.455), (17, 1.48), (20, 1.485), (24, 1.475), (27, 1.42))
@@ -454,7 +485,7 @@ def boosters() -> list[Case]:
 
 PARTS: tuple[tuple[str, Callable[..., list[Case]]], ...] = (
     ("Artemis II round the Moon", artemis), ("Halo orbit at the Moon", halo_orbit), ("Docking", dockings), ("Apollo 11 from the Moon", lunar_ascent), ("Apollo 11 to the Moon", lunar_descent),
-    ("Apollo 11 back to the Earth", homecoming), ("Artemis I back to the Earth", long_way), ("Saturn V to orbit", saturn), ("Saturn V in the wind", gale), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls), ("First stages that come back", boosters))
+    ("Apollo 11 back to the Earth", homecoming), ("Artemis I back to the Earth", long_way), ("Saturn V to orbit", saturn), ("Saturn V in the wind", gale), ("Saturn V, held upright", held), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls), ("First stages that come back", boosters))
 
 
 def cases(astro: Astronomy | None, tick: Callable[[float, str], None] = lambda _a, _b: None) -> list[Case]:

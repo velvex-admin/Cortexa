@@ -1349,7 +1349,8 @@
      "lat": 28.627186,
      "lon": -80.620792,
      "rockets": [
-      "sls-block-1"
+      "sls-block-1",
+      "sls-centaur-v"
      ],
      "status": "operating",
      "note": "Last launch 1 April 2026 (Artemis II).",

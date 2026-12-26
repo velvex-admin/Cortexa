@@ -485,6 +485,30 @@
    "publisher": "NASA",
    "url": "https://www.nasa.gov/blogs/commercialresupply/2024/03/21/nasas-spacex-crs-30-launch-coverage-underway/",
    "read": "2026-12-25"
+  },
+  "nasa-sa504-manual": {
+   "title": "Saturn V flight manual SA-504",
+   "publisher": "NASA",
+   "url": "https://ibiblio.org/apollo/Documents/Saturn_V_Flight_Manual_SA_504.pdf",
+   "read": "2026-12-26"
+  },
+  "nasa-tm78309": {
+   "title": "Space Shuttle, NASA TM-78309",
+   "publisher": "NASA",
+   "url": "https://ntrs.nasa.gov/api/citations/19810002597/downloads/19810002597.pdf",
+   "read": "2026-12-26"
+  },
+  "lpre-rd180": {
+   "title": "RD-180",
+   "publisher": "lpre.de",
+   "url": "http://www.lpre.de/energomash/RD-180/index.htm",
+   "read": "2026-12-26"
+  },
+  "ea-raptor": {
+   "title": "SpaceX Raptor engine comparison",
+   "publisher": "Everyday Astronaut",
+   "url": "https://everydayastronaut.com/spacex-raptor-engine-comparison/",
+   "read": "2026-12-26"
   }
  },
  "entries": [
@@ -750,6 +774,248 @@
     "rs-25",
     "srb-5-segment",
     "rl10b-2"
+   ]
+  },
+  {
+   "id": "sls-centaur-v",
+   "kind": "rocket",
+   "tier": "A",
+   "name": "Space Launch System with Centaur V",
+   "owner": "nasa",
+   "country": "US",
+   "status": "development",
+   "trl": 5,
+   "trl_note": "Estimate: the lower stages have flown twice, the upper stage on another rocket; never together.",
+   "summary": "The present SLS with a larger upper stage from the Vulcan rocket in place of the ICPS. NASA chose it in 2026 for the flights after Artemis IV.",
+   "now": "In development. NASA pursues both the ICPS and a lengthened Centaur V for Artemis IV; Artemis V is to fly with the new stage at the end of 2028. No figures of the changed stage or the changed rocket are published: those shown here are of the Centaur V as Vulcan flies it.",
+   "confirmed": "2026-12",
+   "sources": [
+    "w-sls",
+    "nasa-sls-reference",
+    "w-centaur",
+    "ula-vulcan-sheet",
+    "w-rl10",
+    "w-vulcan",
+    "ng-propulsion-catalog",
+    "w-sls-srb",
+    "nasa-sls-core",
+    "w-rs-25"
+   ],
+   "figures": {
+    "diameter_m": {
+     "value": 8.4,
+     "basis": "published",
+     "source": "w-sls",
+     "note": "Core stage; 27.6 ft"
+    },
+    "height_m": {
+     "basis": "not_published"
+    },
+    "liftoff_mass_kg": {
+     "basis": "not_published"
+    },
+    "liftoff_thrust_n": {
+     "basis": "not_published"
+    },
+    "payload_leo_kg": {
+     "basis": "not_published"
+    },
+    "flights": {
+     "basis": "not_published"
+    },
+    "successes": {
+     "basis": "not_published"
+    }
+   },
+   "stages": [
+    {
+     "name": "Five-segment solid booster",
+     "role": "booster",
+     "count": 2,
+     "engine": "srb-5-segment",
+     "engines": 1,
+     "propellants": "solid",
+     "figures": {
+      "propellant_kg": {
+       "value": 647642,
+       "basis": "published",
+       "source": "ng-propulsion-catalog",
+       "low": 628225,
+       "note": "1,427,807 lb. The maker's 2020 sheet says 1,385,000 lb are burned."
+      },
+      "dry_mass_kg": {
+       "value": 85419,
+       "basis": "published",
+       "source": "ng-propulsion-catalog",
+       "low": 71942,
+       "high": 91000,
+       "note": "Loaded mass 733,061 kg less propellant. The catalogue gives 71,942 kg after burn-out; an encyclopedia gives 91 t."
+      },
+      "thrust_sl_n": {
+       "value": 12410164,
+       "basis": "estimate",
+       "source": "ng-propulsion-catalog",
+       "high": 16013592,
+       "note": "Average thrust in vacuum less air pressure on the nozzle exit (3.80 m across)."
+      },
+      "thrust_vac_n": {
+       "value": 13559305,
+       "basis": "estimate",
+       "source": "ng-propulsion-catalog",
+       "high": 16000000,
+       "note": "Average over the burn, worked out as propellant (647,642 kg) x specific impulse (269 s) / burn time (126 s), so that thrust and time give the true impulse. The highest thrust during the burn is about 16.0 MN."
+      },
+      "isp_vac_s": {
+       "value": 269,
+       "basis": "published",
+       "source": "w-sls"
+      },
+      "burn_s": {
+       "value": 126,
+       "basis": "published",
+       "source": "w-sls",
+       "high": 132.8,
+       "note": "The maker's catalogue says 132.8 s"
+      },
+      "diameter_m": {
+       "value": 3.71,
+       "basis": "published",
+       "source": "w-sls-srb"
+      },
+      "length_m": {
+       "value": 54,
+       "basis": "published",
+       "source": "w-sls",
+       "note": "177 ft"
+      }
+     }
+    },
+    {
+     "name": "Core stage",
+     "role": "core",
+     "count": 1,
+     "engine": "rs-25",
+     "engines": 4,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 987471,
+       "basis": "published",
+       "source": "nasa-sls-core",
+       "note": "317,000 lb of hydrogen and 1.86 million lb of oxygen"
+      },
+      "dry_mass_kg": {
+       "value": 85275,
+       "basis": "published",
+       "source": "nasa-sls-core",
+       "high": 97940,
+       "note": "About 188,000 lb. An encyclopedia gives 97,940 kg."
+      },
+      "thrust_sl_n": {
+       "value": 7440000,
+       "basis": "published",
+       "source": "w-rs-25",
+       "note": "Four engines at 109 % power"
+      },
+      "thrust_vac_n": {
+       "value": 9116000,
+       "basis": "published",
+       "source": "w-rs-25",
+       "note": "Four engines at 109 % power"
+      },
+      "isp_sl_s": {
+       "value": 366,
+       "basis": "published",
+       "source": "w-sls"
+      },
+      "isp_vac_s": {
+       "value": 452.3,
+       "basis": "published",
+       "source": "w-rs-25"
+      },
+      "burn_s": {
+       "value": 480,
+       "basis": "published",
+       "source": "w-sls",
+       "high": 500,
+       "note": "NASA's page says about 500 s"
+      },
+      "diameter_m": {
+       "value": 8.4,
+       "basis": "published",
+       "source": "w-sls"
+      },
+      "length_m": {
+       "value": 64.6,
+       "basis": "published",
+       "source": "w-sls",
+       "note": "212 ft"
+      }
+     }
+    },
+    {
+     "name": "Centaur V for SLS",
+     "role": "stage",
+     "count": 1,
+     "engine": "rl10c",
+     "engines": 2,
+     "propellants": "lox/lh2",
+     "figures": {
+      "propellant_kg": {
+       "value": 54431,
+       "basis": "estimate",
+       "source": "ula-vulcan-sheet",
+       "low": 39000,
+       "note": "Taken over from the Centaur V of Vulcan; NASA has published nothing for the one of SLS, which may become longer. Capacity 120,000 lb. A shorter Centaur V holds 39,000 kg; the flight of November 2026 used a version for low orbit."
+      },
+      "dry_mass_kg": {
+       "value": 5500,
+       "basis": "estimate",
+       "source": "w-centaur",
+       "low": 4600,
+       "high": 6400,
+       "note": "Taken over from the Centaur V of Vulcan; NASA has published nothing for the one of SLS, which may become longer. Not published. Middle of two limits scaled from the two-engine Centaur III (2,462 kg empty, 20,830 kg of propellant): in proportion to tank surface 4,600 kg, in proportion to propellant 6,400 kg."
+      },
+      "thrust_vac_n": {
+       "value": 211960,
+       "basis": "estimate",
+       "source": "w-rl10",
+       "low": 203600,
+       "note": "Taken over from the Centaur V of Vulcan; NASA has published nothing for the one of SLS, which may become longer. Two RL10C-1-1; the Vulcan page gives 203.6 kN in one place"
+      },
+      "isp_vac_s": {
+       "value": 453.8,
+       "basis": "estimate",
+       "source": "w-rl10",
+       "note": "Taken over from the Centaur V of Vulcan; NASA has published nothing for the one of SLS, which may become longer."
+      },
+      "burn_s": {
+       "value": 1077,
+       "basis": "estimate",
+       "source": "w-vulcan",
+       "note": "Taken over from the Centaur V of Vulcan; NASA has published nothing for the one of SLS, which may become longer."
+      },
+      "diameter_m": {
+       "value": 5.4,
+       "basis": "estimate",
+       "source": "ula-vulcan-sheet",
+       "note": "Taken over from the Centaur V of Vulcan; NASA has published nothing for the one of SLS, which may become longer."
+      },
+      "length_m": {
+       "value": 11.7,
+       "basis": "estimate",
+       "source": "ula-vulcan-sheet",
+       "note": "Taken over from the Centaur V of Vulcan; NASA has published nothing for the one of SLS, which may become longer."
+      }
+     }
+    }
+   ],
+   "links": [
+    "orion",
+    "artemis",
+    "rs-25",
+    "srb-5-segment",
+    "rl10c"
    ]
   },
   {
@@ -3066,7 +3332,8 @@
    "sources": [
     "w-merlin",
     "spacex-falcon-guide-2025",
-    "w-falcon-9"
+    "w-falcon-9",
+    "ea-raptor"
    ],
    "figures": {
     "thrust_sl_n": {
@@ -3113,6 +3380,12 @@
      "value": 16,
      "basis": "published",
      "source": "w-merlin"
+    },
+    "swing_deg": {
+     "value": 5,
+     "basis": "estimate",
+     "source": "ea-raptor",
+     "note": "Given by a journalist for the first stage of Falcon 9."
     }
    },
    "facts": {
@@ -3203,7 +3476,8 @@
     "w-starship-launches",
     "w-starship-flight-12",
     "dlr-starship-2026",
-    "dlr-starship-2025"
+    "dlr-starship-2025",
+    "ea-raptor"
    ],
    "figures": {
     "thrust_sl_n": {
@@ -3256,6 +3530,12 @@
      "basis": "published",
      "source": "w-raptor",
      "note": "For the Raptor family"
+    },
+    "swing_deg": {
+     "value": 15,
+     "basis": "estimate",
+     "source": "ea-raptor",
+     "note": "Given by a journalist for an earlier Raptor."
     }
    },
    "facts": {
@@ -3354,7 +3634,8 @@
    "sources": [
     "w-rs-25",
     "l3harris-rocketdyne-sale",
-    "w-sls"
+    "w-sls",
+    "nasa-tm78309"
    ],
    "figures": {
     "thrust_sl_n": {
@@ -3411,6 +3692,12 @@
      "value": 2.3,
      "basis": "published",
      "source": "w-rs-25"
+    },
+    "swing_deg": {
+     "value": 10.5,
+     "basis": "published",
+     "source": "nasa-tm78309",
+     "note": "Up and down; 8.5 degrees to the sides. Other pages give 11 and 12.5 degrees."
     }
    },
    "facts": {
@@ -4114,7 +4401,8 @@
    "sources": [
     "w-f-1",
     "w-saturn-v",
-    "nasa-sp4029-facts"
+    "nasa-sp4029-facts",
+    "nasa-sa504-manual"
    ],
    "figures": {
     "thrust_sl_n": {
@@ -4159,6 +4447,12 @@
      "source": "w-f-1",
      "high": 2.32,
      "note": "2.32 measured on Apollo 11"
+    },
+    "swing_deg": {
+     "value": 5,
+     "basis": "published",
+     "source": "nasa-sa504-manual",
+     "note": "In a square pattern; 5 degrees in a second."
     }
    },
    "facts": {
@@ -4185,7 +4479,8 @@
    "sources": [
     "w-j-2",
     "w-saturn-v",
-    "nasa-sp4029-facts"
+    "nasa-sp4029-facts",
+    "nasa-sa504-manual"
    ],
    "figures": {
     "thrust_sl_n": {
@@ -4233,6 +4528,12 @@
      "value": 5.5,
      "basis": "published",
      "source": "w-j-2"
+    },
+    "swing_deg": {
+     "value": 7,
+     "basis": "published",
+     "source": "nasa-sa504-manual",
+     "note": "8 degrees in a second."
     }
    },
    "facts": {
@@ -5800,7 +6101,8 @@
    "confirmed": "2026-12",
    "sources": [
     "w-rd-180",
-    "w-atlas-v"
+    "w-atlas-v",
+    "lpre-rd180"
    ],
    "figures": {
     "thrust_sl_n": {
@@ -5848,6 +6150,11 @@
      "value": 2.72,
      "basis": "published",
      "source": "w-rd-180"
+    },
+    "swing_deg": {
+     "value": 8,
+     "basis": "published",
+     "source": "lpre-rd180"
     }
    },
    "facts": {

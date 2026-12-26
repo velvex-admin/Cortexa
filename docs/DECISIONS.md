@@ -16,6 +16,7 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-10](decisions/D-10.md) | Main renderer: Three.js only; CesiumJS not used at runtime | yes |
 | [D-100](decisions/D-100.md) | Everything that is necessary for realism, without asking each time; the docking to the last metre | yes |
 | [D-101](decisions/D-101.md) | The halo orbit at the Moon, Artemis IV and V as planned since October 2026, and the skip entry of Orion | yes |
+| [D-102](decisions/D-102.md) | Held upright by its engines, past the tower, and what the makers hold back | yes |
 | [D-11](decisions/D-11.md) | Renderer back end: `WebGPURenderer` with TSL, WebGL 2 fallback | yes |
 | [D-12](decisions/D-12.md) | Planet surfaces: NASA-AMMOS `3d-tiles-renderer`, one instance per body | yes |
 | [D-13](decisions/D-13.md) | Scale and precision: 64-bit universe graph, camera-relative rendering, split depth | yes |
