@@ -18,6 +18,7 @@ import numpy as np
 
 FILE = Path(__file__).with_name("winds.json")
 STEP, LOW = 100.0, 1000.0  # the grid of ascent.Air: metres, and how far below the sea it begins
+SHOWN = np.arange(0.0, 25001.0, 250.0)  # the heights at which a wind is shown: metres
 KEPT, GONE = 30e3, 50e3  # balloons end near 30 km; above, the last wind is kept and fades until 50 km, where the air no longer presses
 LIFT = 2.0  # side force of a slender body per radian and frontal area (Munk 1924): any body that grows from a point to its full width has it
 PSF = 47.880  # Pa: a pound per square foot
@@ -70,7 +71,14 @@ def site(id: str | None) -> dict[str, Any] | None:
         return None
     t = d["stations"][s["station"]]
     return {"station": t["name"], "km": s["km"], "soundings": t["soundings"], "from": t["from"], "to": t["to"], "source": d["source"], "url": d["url"],
-            "days": {k: {n: x[n] for n in ("date", "hour", "top", "off", "fastest", "at")} for k, x in t["days"].items()}}
+            "days": {k: {n: x[n] for n in ("date", "hour", "top", "off")} | _peak(day(id or "", k)) for k, x in t["days"].items()}}
+
+
+def _peak(w: Wind) -> dict[str, float]:
+    """The fastest wind of a day, read as the climb and its chart read it, so that the two never disagree."""
+    v = np.hypot(*w.at(SHOWN))
+    i = int(v.argmax())
+    return {"fastest": round(float(v[i]), 1), "at": float(SHOWN[i])}
 
 
 def usual(id: str) -> Wind:

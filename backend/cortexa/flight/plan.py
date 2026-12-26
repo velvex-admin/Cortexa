@@ -506,7 +506,7 @@ def _wind(c: Any, o: Voyage, chosen: dict[str, Any]) -> dict[str, Any]:
     assert o.pad and o.pad.wind
     day = c.problem.wind
     at, high = c.loaded_at
-    grid = np.arange(0.0, 25001.0, 500.0)
+    grid = wind.SHOWN
     (e, n), (ue, un) = day.at(grid), o.pad.wind.at(grid)
     here = day.at(np.array([high]))
     about = wind.site(chosen["site"]) or {}

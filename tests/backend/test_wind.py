@@ -44,6 +44,13 @@ def test_every_site_has_real_days_in_their_order():
         assert about["soundings"] >= 250 and s["km"] < 400, id
         assert about["days"]["middling"]["off"] < about["days"]["strong"]["off"] < about["days"]["strongest"]["off"], id
         assert all(x["date"][5:7] == "12" and x["fastest"] < 130 for x in about["days"].values()), id
+        for k, x in about["days"].items():  # the peak that is named is the peak of the chart, and that of the sounding
+            v = np.hypot(*wind.day(id, k).at(wind.SHOWN))
+            assert (x["fastest"], x["at"]) == (round(float(v.max()), 1), wind.SHOWN[v.argmax()]), (id, k)
+            assert x["at"] <= x["top"], (id, k)  # measured by the balloon, not continued above it
+            raw = wind._all()["stations"][wind._all()["sites"][id]["station"]]["days"][k]
+            low = v[wind.SHOWN <= 18000]  # the fastest below 18 km, as it was derived from the sounding itself
+            assert abs(low.max() - raw["fastest"]) < 2, (id, k, low.max(), raw["fastest"])
     assert wind.site("nowhere") is None
 
 

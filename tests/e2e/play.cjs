@@ -290,7 +290,7 @@ const parts = {
     await choose(form, "Which", /^Falcon 9 Block 5/);
     const above = form.locator("label.field").filter({ hasText: /^Wind above the pad/ }).locator("select");
     assert.equal(await above.inputValue(), "middling");
-    await choose(form, "Wind above the pad", /^One December day in 20:/);
+    await choose(form, "Wind above the pad", /^One day in 20:/);
     await form.getByText(/As a weather balloon from Cape Kennedy.*measured it on 19 December 2009/).waitFor();
     if (shots) await above.evaluate((e) => e.scrollIntoView({ block: "center" })), await p.screenshot({ path: `${shots}/wind-form.png` });
     say("the wind of a real day is offered with its date and its station");

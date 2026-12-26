@@ -238,6 +238,7 @@ const usualWay = (r: Shelf["rockets"][number] | undefined, load: number, far: bo
 };
 
 const WINDS: Record<Winds, string> = { middling: "A middling December day", strong: "One December day in 20", strongest: "One December day in 100", usual: "The average December wind", none: "Still air" };
+const SHORT = { middling: "Middling day", strong: "One day in 20", strongest: "One day in 100" } as const;
 const day = (iso: string): string => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /** From a flight back to the step of the programme for which it was made. */
@@ -411,7 +412,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
           {world !== "earth" ? null : over ? (
             <>
               <label className="field">Wind above the pad<select value={blows} disabled={fault !== null} onChange={(e) => setWind(e.target.value as Winds)}>
-                {(["middling", "strong", "strongest"] as const).map((k) => <option key={k} value={k}>{WINDS[k]}: {num(over.days[k]!.off)} m/s off the average</option>)}
+                {(["middling", "strong", "strongest"] as const).map((k) => <option key={k} value={k}>{SHORT[k]}: {num(over.days[k]!.off)} m/s off average</option>)}
                 <option value="usual">{WINDS.usual}</option><option value="none">{WINDS.none}</option>
               </select></label>
               <p className="muted">{fault !== null ? "A failure is tested in still air." : blows === "none" ? "As if the air stood still at every height, which never happens." : blows === "usual" ? <>The average of {num(over.soundings)} soundings of {over.from} to {over.to}. <Label kind="Real" /></> : <>As a weather balloon from {over.station}, {num(over.km)} km away, measured it on {day(over.days[blows]!.date)}, up to {num(over.days[blows]!.fastest)} m/s at {num(over.days[blows]!.at / 1000)} km. The climb is planned for the average December wind and then flown in this one. What loads the rocket is how far the two lie apart, so the days are ranked by that and not by their strength. <Label kind="Real" /></>}</p>
