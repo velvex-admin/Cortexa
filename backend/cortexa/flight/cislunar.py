@@ -380,15 +380,15 @@ def where(ring: halo.Halo, t: float) -> np.ndarray:
     return np.asarray(ring.leg.solution(min(t, float(ring.leg.times[-1]))))[:6]
 
 
-def meet(p: Pilot, part: Any) -> Meeting:
-    """From a place some way behind to the other craft, both in the halo orbit: two small burns, half a day apart."""
+def meet(p: Pilot, part: Any, beside: np.ndarray) -> Meeting:
+    """From a place some way behind to one close beside the other craft, both in the halo orbit: two small burns, half a day apart."""
     ring = _inside(p)
     own = fly(p.sky, "moon", p.state, p.t, p.t + 1.5 * DAY, change=False, fine=1e-10, detail=12)[-1]
     assert own.solution
     t1 = p.t + 1.5 * HOUR
     t2 = t1 + 12 * HOUR
     kick = (where(ring, t2)[:3] - np.asarray(own.solution(t2))[:3]) / (t2 - t1)
-    first, fire, way, second, d = bridge(p.sky, "moon", own, ring.leg, t1, t2, kick, p.mass, part.engine, slack=20.0)
+    first, fire, way, second, d = bridge(p.sky, "moon", own, ring.leg, t1, t2, kick, p.mass, part.engine, place=_place(beside), slack=20.0)
     t = np.append(np.arange(p.t, t2, 1800.0), t2 + HOUR)
     assert ring.leg.solution
     target = Leg("moon", t, np.asarray(ring.leg.solution(t))[:6].T, ring.leg.solution)

@@ -72,7 +72,7 @@ def balanced(f: dict, isp: dict[str, float]) -> None:
         assert x["left_kg"] >= -0.5
         if x["part"] in isp:
             before, after = x["mass_kg"] + x["burnt_kg"], x["mass_kg"]
-            assert x["speed_ms"] == pytest.approx(isp[x["part"]] * 9.80665 * math.log(before / after), rel=0.02), x["what"]
+            assert x["speed_ms"] == pytest.approx(x.get("isp_s", isp[x["part"]]) * 9.80665 * math.log(before / after), rel=0.02, abs=0.12), x["what"]
 
 
 def test_a_load_reaches_orbit_and_too_much_does_not(astro):

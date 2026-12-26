@@ -25,6 +25,8 @@ run export      py tests/backend/test_export.py
 run reference   py tests/backend/test_flight_reference.py
 run voyages     py tests/backend/test_voyage.py -k "not (two_flights or down_up or round_the)"
 run missions    py tests/backend/test_voyage.py -k "two_flights or down_up or round_the"
+run docking     py tests/backend/test_docking.py
+run halo        py tests/backend/test_halo.py
 run programmes  py tests/backend/test_programmes.py
 run stress      py tests/backend/test_stress.py tests/backend/test_frozen.py tests/backend/test_skins.py
 run truth       py tests/backend/test_environment_truth.py

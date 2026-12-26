@@ -37,7 +37,7 @@ ASSUMED = [
 LIMITS = [
     "Bending, sloshing, heating of the structure and errors of navigation are not calculated.",
     "Of the wind: gusts shorter than some hundred metres, how far the engines must swivel, and the wind on a rocket that stands or has just left the pad are not calculated. The wind of a day comes from one balloon, which may have risen far from the pad.",
-    "The last metres of a docking are not calculated.",
+    "Of a docking: how the ship turns about itself, the push of its thrusters on the other craft, and what bends or swings when both touch are not calculated.",
     "A stage that comes back falls without the lift that the real one draws from its body and fins. For high orbits the payload that its return costs is calculated too small.",
     "Results are for study inside Cortexa, not for real flights.",
 ]
@@ -351,7 +351,8 @@ def step(p: Pilot, s: dict[str, Any]) -> None:
     elif do == "up":
         p.up(to=str(s.get("to") or ""), height=height * 1000 if height else None)
     elif do == "meet":
-        p.meet(str(s["name"]), patience=(_number(s, "patience_h", 0, 240, "The longest wait (hours)", 0.0) or 0.0) * 3600)
+        p.meet(str(s["name"]), patience=(_number(s, "patience_h", 0, 240, "The longest wait (hours)", 0.0) or 0.0) * 3600,
+               closing=_number(s, "touch_ms", 0.005, 1.5, "The speed of the first touch (m/s)"), blind=_number(s, "blind_m", 0, 3, "The error of the sensors (m)"))
     elif do == "join":
         p.join(str(s["name"]))
     elif do == "raise":  # another height for the orbit, by two burns
@@ -482,7 +483,9 @@ def _other(x: dict[str, Any], lift_off: float) -> dict[str, Any]:
     begin = max(float(leg.times[0]), end - 2 * DAY)
     t = np.linspace(begin, end, 1200)
     s = np.array([leg.solution(float(u))[:6] for u in t])
-    return {"name": x["name"], "world": x["world"], "t": np.round(t - lift_off, 4).tolist(), "path": np.round(s[:, :3], 1).tolist(), "v": np.round(s[:, 3:], 2).tolist()}
+    if x.get("fine"):  # beside the approaching ship: at the same moments as its own path, so that both are drawn exactly beside each other
+        t, s = np.concatenate([t[:-1], x["fine"][0]]), np.vstack([s[:-1], x["fine"][1]])
+    return {"name": x["name"], "world": x["world"], "t": np.round(t - lift_off, 4).tolist(), "path": np.round(s[:, :3], 3).tolist(), "v": np.round(s[:, 3:], 5).tolist()}
 
 
 def _ring(p: Pilot) -> dict[str, Any] | None:

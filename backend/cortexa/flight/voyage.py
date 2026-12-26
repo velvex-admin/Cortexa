@@ -15,7 +15,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError
-from cortexa.flight import cislunar, coast, orbits, recover, space
+from cortexa.flight import cislunar, coast, dock, orbits, ports, recover, space
 from cortexa.flight.ascent import MOST_Q, SHAPE, SPIN, Climb, Goal, Pad, blown, climb, gentle
 from cortexa.flight.coast import RADIUS, Leg
 from cortexa.flight.craft import BACK, Part, entry, rockets
@@ -813,8 +813,9 @@ class Pilot:
         when = min(self.t, last + TURNING)  # on the way, not at its end, where the next burn begins
         self.note("docked", f"{ship[0].name} turns round, docks with {rest[-1].name} and pushes from now on.", when, name=rest[-1].name)
 
-    def meet(self, name: str, *, patience: float = 0.0) -> None:
-        """To a craft that waits in orbit, and docking with it."""
+    def meet(self, name: str, *, patience: float = 0.0, closing: float | None = None, blind: float | None = None) -> None:
+        """To a craft that waits in orbit, and docking with it. `closing`: speed of the first touch, m/s; `blind`: how far beside the middle of the
+        port the sensors believe it to be, m."""
         other = self.waiting.get(name)
         if other is None:
             raise CortexaError(f"No craft called {name} is waiting.")
@@ -829,13 +830,15 @@ class Pilot:
             cislunar.rise(self, name)
         what = f"Setting out for {name}"
         part = self.who(20.0, what)
+        chosen = ports.choose(self.stack, other["parts"], station=station_(other["parts"]), world=self.world)
+        beside = np.array(chosen[2].begin)
         start, delays = self.fresh or (lambda _d: (self.t, self.state)), self.delays
         if other.get("halo"):
-            m = cislunar.meet(self, part)
+            m = cislunar.meet(self, part, beside)
         elif self.fresh and self.world == "earth":
-            m, _ = self._window(start, other, part, patience or min(max(2 * DAY, 1.15 * lap(gm("earth"), start(0.0)[1], other["state"])), 8 * DAY))
+            m, _ = self._window(start, other, part, beside, patience or min(max(2 * DAY, 1.15 * lap(gm("earth"), start(0.0)[1], other["state"])), 8 * DAY))
         else:
-            m = meet(self.sky, self.world, start, delays if self.fresh is not None else np.zeros(1), (other["t"], other["state"]), self.mass, part.engine, patience=patience)
+            m = meet(self.sky, self.world, start, delays if self.fresh is not None else np.zeros(1), (other["t"], other["state"]), self.mass, part.engine, patience=patience, beside=beside)
         if self.fresh and self.world == "earth":
             self._launch_at(m.delay)
         elif self.fresh:
@@ -850,14 +853,87 @@ class Pilot:
         self.burnt(part, what, m.second)
         self.draw(m.second.leg, "burn", what, felt=m.second.felt)
         self.t = float(m.second.leg.times[-1])
+        self.state = m.second.leg.states[-1][:6]
+        self._dock(name, other, m, chosen, closing, blind)
+
+    def _dock(self, name: str, other: dict[str, Any], m: Meeting, chosen: tuple[ports.Mechanism, bool, ports.Way, str, dock.Jets | None], closing: float | None, blind: float | None) -> None:
+        """The last way to the port with the small thrusters, the first touch, and the closing of the hooks."""
+        how, known, way, ship, jets = chosen
+        g, world, t0, mass = gm(self.world), self.world, self.t, self.mass
+        self.tick(0.86, f"The last way to {name}")
         assert m.target.solution
-        self.state = np.asarray(m.target.solution(self.t))[:6]
-        wait = m.target.times[m.target.times < self.t]
-        self.out.others.append({"name": name, "world": self.world, "leg": Leg(self.world, np.append(wait, self.t), m.target.states[:len(wait) + 1], m.target.solution)})
+        if jets is None:
+            isp = min(max((p.isp for p in self.stack if p.works), default=290.0), 290.0)
+            jets = dock.Jets(0.03 * mass, isp, 0.05, "No figures of the small thrusters of this craft are published. Thrusters that change its speed by 0.03 m/s in a second, with pulses from 0.05 s, are assumed.", "assumed")
+        pieces = list(way.pieces)
+        if closing is None and not how.arm:  # as the ship does it, but always within what this mechanism bears
+            usual = min(max(pieces[-1].slow, 1.25 * how.closing[0]), 0.85 * how.closing[1])
+            closing = usual if abs(usual - pieces[-1].slow) > 1e-6 else None
+        if closing is not None and not how.arm:
+            last = pieces[-1]
+            pieces[-1] = replace(last, slow=closing, fast=max(closing * 1.05, min(last.fast, 3 * closing)), share=last.share if closing < last.fast else 0.0)
+        start = np.asarray(m.target.solution(t0))[:6]
+        long = sum(p.hold for p in pieces) + sum(float(np.linalg.norm(np.array(p.to) - np.array(q))) * 1.7 / max(p.fast, 1e-3) + 400 for p, q in zip(pieces, [way.begin, *(p.to for p in pieces)], strict=False)) + 3600.0
+        if other.get("halo") and self.halo:
+            assert self.halo.leg.solution
+            solution = self.halo.leg.solution
+        else:
+            path = coast.fly(self.sky, world, start, t0, t0 + long + dock.DRIFT + 600, change=False, fine=1e-9, detail=8)[-1]
+            assert path.solution
+            solution = path.solution
+
+        def target(t: np.ndarray) -> np.ndarray:
+            return np.asarray(solution(t0 + t))[:6].T  # type: ignore[arg-type]
+
+        axes, spin, _, _ = dock.frame(start[None], g)
+        off = axes[0] @ (self.state[:3] - start[:3]) - np.array(way.begin)
+        a = dock.approach(target, g, np.array(way.begin), pieces, mass, jets, blind=(way.blind[0] if blind is None else blind, way.blind[1]), off=off, drift=dock.DRIFT)
+        what = f"The last way to {name}"
+        part = self.who(a.spent, what)
+        # the way as it is drawn: often enough near the port
+        far = np.linalg.norm(a.at, axis=1)
+        keep, last_t = [0], 0.0
+        for i, t in enumerate(a.times):
+            if t - last_t >= (20.0 if far[i] > 40 else 5.0 if far[i] > 3 else 2.0) or i == len(a.times) - 1:
+                keep.append(i)
+                last_t = float(t)
+        ts = a.times[keep]
+        there = target(ts)
+        ax, sp, _, _ = dock.frame(there, g)
+        own = np.array([there[k] + dock.outward(ax[k], float(sp[k]), a.at[i], a.speed[i]) for k, i in enumerate(keep)])
+        lane = np.array(pieces[-1].to) - np.array(pieces[-2].to if len(pieces) > 1 and not how.arm else (-1.0, 0.0, 0.0))
+        if how.arm:
+            lane = np.array([1.0, 0.0, 0.0])
+        lane = lane / np.linalg.norm(lane)
+        self.pay(part, what, a.spent, a.kg, float(a.times[-1]), t0)
+        self.out.ledger[-1]["isp_s"] = jets.isp  # the small thrusters use the propellant otherwise than the main engine
+        self.out.stretches.append({"world": world, "frame": "stars", "kind": "approach", "name": what, "t": np.round(ts + t0 - self.out.lift_off, 4).tolist(), "path": np.round(own[:, :3], 3).tolist(), "v": np.round(own[:, 3:], 5).tolist(),
+                                   "speed": np.round(np.linalg.norm(a.speed[keep], axis=1), 3).tolist(), "far": np.round(far[keep], 2).tolist(), "nose": np.round(np.einsum("nij,i->nj", ax, lane), 5).tolist(), "to": name, "mass": round(self.mass, 1)})
+        for piece, begun, _ in a.marks:
+            self.note("approach", f"{piece}.", t0 + begun, name=name)
+        self.t = t0 + float(a.times[-1])
+        wait = m.target.times[m.target.times < t0]
+        self.out.others.append({"name": name, "world": world, "leg": Leg(world, np.append(wait, t0), np.vstack([m.target.states[:len(wait), :6], start]), m.target.solution), "fine": (t0 + ts, there)})
+        found = {"closing": round(a.closing, 3), "aside": round(a.aside, 3), "sideways": round(a.sideways, 4)}
+        self.out.marks.setdefault("docking", []).append({
+            "name": name, "t": round(self.t - self.out.lift_off, 1), "mechanism": how.name, "url": how.url, "note": how.note, "known": known, "arm": how.arm, "way": way.said, "jets": jets.said, "jets_basis": jets.basis,
+            "limits": {"closing": list(how.closing), "aside": how.aside, "sideways": how.sideways, "tilt": how.tilt, "turning": how.turning}, "found": found, "spent_ms": round(a.spent, 2), "kg": round(a.kg, 1), "pulses": a.pulses,
+            "minutes": round(float(a.times[-1]) / 60, 1), "closed_min": round(way.until_closed / 60), "open_min": round(way.until_open / 60), "speed_t": np.round(a.times[::20] / 60, 2).tolist(), "far": np.round(far[::20], 2).tolist(),
+            "speed": np.round(np.linalg.norm(a.speed[::20], axis=1), 4).tolist(), "escape": [list(x) for x in a.escape]})
+        bad = ports.judge(how, a)
+        if bad:
+            self.state = own[-1]
+            raise CortexaError(f"The docking with {name} fails: {bad}")
+        # both together from now on
+        whole = mass + sum(p.mass for p in other["parts"])
+        self.state = there[-1] + np.concatenate([np.zeros(3), (own[-1][3:] - there[-1][3:]) * self.mass / whole])
         del self.waiting[name]
         parts = other["parts"]
         self.stack = [*parts, *self.stack] if any(p.works for p in parts) else [*self.stack, *parts]
-        self.note("docked", f"Docked with {name}. The calculated way ends {m.miss:,.0f} m beside it, at {m.drift:.2f} m/s; the last metres are not calculated.", name=name, miss=round(m.miss, 1), tilt=round(m.tilt, 2))
+        touch = f"The arm takes the ship ten metres below {name}." if how.arm else f"First touch at {a.closing * 100:.0f} cm/s, {a.aside * 100:.0f} cm beside the middle of the port."
+        self.note("docked", f"Docked with {name}. {touch}", name=name, miss=round(a.aside, 3), tilt=round(m.tilt, 2))
+        self.rest(way.until_closed, f"Docked with {name}")
+        self.note("closed", "The ship is bolted to the station." if how.arm else "All hooks are closed: both craft are one body." + (f" The hatch is usually opened {way.until_open / 3600:.1f} hours after the first touch." if way.until_open and station_(parts) else ""), name=name)
 
     def under(self, name: str) -> None:
         """Launched at the hour at which the turning Earth carries the pad through the orbit of another craft, which then comes to this one."""
@@ -886,14 +962,14 @@ class Pilot:
 
         return tilt
 
-    def _window(self, start: Callable[[float], tuple[float, np.ndarray]], other: dict[str, Any], part: Part, patience: float) -> tuple[Meeting, float]:
+    def _window(self, start: Callable[[float], tuple[float, np.ndarray]], other: dict[str, Any], part: Part, beside: np.ndarray, patience: float) -> tuple[Meeting, float]:
         """The hour of launch at which the turning Earth carries the pad through the orbit of the other craft."""
         tilt = self._tilt(start, other)
         ds = np.arange(max(0.0, other["t"] - self.t), DAY, 300.0)
         d = float(ds[int(np.argmin([tilt(float(x)) for x in ds]))])
         shift = 0.0
         for _ in range(2):
-            m = meet(self.sky, self.world, start, np.array([max(d + shift, 0.0)]), (other["t"], other["state"]), self.mass, part.engine, patience=patience)
+            m = meet(self.sky, self.world, start, np.array([max(d + shift, 0.0)]), (other["t"], other["state"]), self.mass, part.engine, patience=patience, beside=beside)
             t1 = float(m.first.leg.times[0])
 
             def later(x: float, t1: float = t1, m: Meeting = m) -> float:
@@ -1479,6 +1555,10 @@ def _drifted(world: str, state: np.ndarray, k: np.ndarray, seconds: float) -> np
 
 def _spin(x: np.ndarray, axis: np.ndarray, angle: float) -> np.ndarray:
     return x * math.cos(angle) + np.cross(axis, x) * math.sin(angle) + axis * float(axis @ x) * (1 - math.cos(angle))
+
+
+def station_(parts: list[Part]) -> bool:
+    return any(p.look == "station" for p in parts)
 
 
 def _until(leg: Leg, t: float) -> Leg:

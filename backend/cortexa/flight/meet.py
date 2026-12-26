@@ -141,9 +141,15 @@ def meet(sky: Sky, world: str, start: Callable[[float], tuple[float, np.ndarray]
     v1, _ = orbits.lambert(g, (m @ a[:3])[None], (m @ b[:3])[None], np.array([tof]), True)
     kick = m.T @ v1[0] - a[3:]
 
-    first, fire, middle, second, d = bridge(sky, world, leg, aim, t1, t2, kick, mass, engine, place=place)
+    off = np.zeros(6)
+    for _ in range(3):  # a long burn ends a little beside the place: aim just as far to the other side
+        first, fire, middle, second, d = bridge(sky, world, leg, aim, t1, t2, kick, mass, engine, place=lambda s, off=off: place(s) - off)
+        beyond = second.leg.states[-1][:3] - place(np.asarray(aim.solution(float(second.leg.times[-1])))[:6])[:3]
+        if beside is None or np.linalg.norm(beyond) < 15:
+            break
+        off, kick = off + np.concatenate([beyond, np.zeros(3)]), fire.fixed if fire.fixed is not None else kick
     tilt = math.degrees(math.acos(max(-1.0, min(1.0, float(normal(a) @ normal(np.asarray(aim.solution(t1))[:6]))))))
-    return Meeting(delay, first, fire, middle, second, aim, float(np.linalg.norm(d[:3])), float(np.linalg.norm(d[3:])), tilt)
+    return Meeting(delay, first, fire, middle, second, aim, float(np.linalg.norm(beyond)), float(np.linalg.norm(d[3:])), tilt)
 
 
 def bridge(sky: Sky, world: str, leg: Leg, aim: Leg, t1: float, t2: float, kick: np.ndarray, mass: float, engine: space.Engine, *,
