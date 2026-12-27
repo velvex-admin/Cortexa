@@ -204,9 +204,9 @@ Sound (`backend/cortexa/flight/sound.py`): 21 of 25 comparisons agree.
 - **Turns during the climb** follow the directions that the register names (D-104). For Starbase, Jiuquan, Wenchang and Hainan none could be read, so the direction is free there. What a turn costs could not be compared with a published figure.
 - **Signal, dose and standing** rest on simple rules (D-105): the length of the silence in an entry can be wrong by half, the dose by a factor of two, and the height of a lander's centre of mass is assumed.
 - **The weather** is that of a usual December, not of one day, unless a measured wind is chosen.
-- **Work on the ground is not calculated.** Assembly, qualification and certification are taken as done by the owner. Every later step shows that it rests on them.
+- **Work on the ground** is calculated only for things that return to the pad (days, no hours, people or parts). Assembly, qualification and certification are taken as done by the owner. Every later step shows that it rests on them.
 - **Plans of the real flights rest partly on assumptions,** which are listed beside each. For the Mars Telecommunications Orbiter too little is published for a plan.
-- **A tanker campaign is calculated once** and counted as often as it would be flown.
+- **In the prepared programmes a tanker campaign is still calculated once** and counted as often as it would be flown. Flown one by one it is only for the owner's own depot (Programmes, Starship).
 - **Launch towers:** 119 of the 161 heights are not published and are estimates, marked as such; 42 are published or measured, among them the main towers of Kennedy, Cape Canaveral, Starbase, Kourou and Sriharikota. On which side of the rocket a tower stands is assumed for some pads, and the page says where. The lattice is drawn, not surveyed. No tower stands on the pads of Proton, Minotaur, Spectrum, Kairos and some smaller rockets, because too little about them could be read.
 - **First stages that come back** fall without the lift of body and fins. A stage may take one percent of its propellant from its reserve because of the wind; that is an assumption. To high orbits the payload that a return costs is calculated too small (Falcon 9: 21 % against 34 %). Whether legs, net or tower hold is not calculated. Halves of the fairing are not recovered.
 - **Starship's return** was fitted to two recorded flights (D-103). The mass of the returning ship is not published. The range from the entry to the landing comes out about a twentieth too short; the burn that begins the descent makes up for it.
@@ -219,7 +219,7 @@ Sound (`backend/cortexa/flight/sound.py`): 21 of 25 comparisons agree.
 - **Dark lunar craters** are calculated with scattered light and heat from their walls. The result is plausible (39 to 85 K) but has not been compared with a measured map.
 - **Rovers:** stones, steps and wear are not calculated. On the finest dune sand real rovers do worse than calculated, on rock better.
 - **Habitats, plants, power stations and relays:** launch loads, wear and failures are not calculated, and chemistry only by its balances of mass and energy.
-- **Operations:** nothing wears out by itself, nothing fails unless a fault is set, and people do not fall ill. In a dust storm the true energy of solar cells can lie a third below the calculated one. The search for causes compares Cortexa with itself: it shows that the method separates the causes, not that it would find them in a real machine.
+- **Operations** of bases and machines on the ground: nothing wears out by itself, nothing fails unless a fault is set (hidden faults act only during the climb of a flight), and people do not fall ill. In a dust storm the true energy of solar cells can lie a third below the calculated one. The search for causes compares Cortexa with itself: it shows that the method separates the causes, not that it would find them in a real machine.
 - **Ranges** carry the uncertainty of the values that go in, not that of the method. The usual widths are an assumption of Cortexa.
 - **A search** uses every weakness of the calculations and chooses only among the parts it is given. It proposes, for example, the smallest wheel that climbs the slope, because no calculation knows stones. It is not proven that nothing better exists.
 - **The levels of trust** are Cortexa's own judgement. Nobody outside has examined anything.
@@ -230,7 +230,7 @@ Sound (`backend/cortexa/flight/sound.py`): 21 of 25 comparisons agree.
 - **Close ground, stones, plants, small craters, cloud shapes, fire and smoke are drawn,** not surveyed.
 - **The Chromebook's graphics chip is at its limit.** Measured by the owner at "Balanced", with the drawing at its coarsest step while moving: 59 pictures a second over Mars (2.7.0), 31 at Kennedy Space Center with the slowest twentieth at 11 (2.8.0). The processor is not the brake: it needs about 4 ms a picture here. The limits at which the automatic choice of the picture level changes are an estimate.
 - **How long a flight takes to calculate on the Chromebook** has not been measured since it became faster.
-- **Films:** no sound, though flights now have one. How long one takes on the Chromebook is not known. In the photographs the old shadows of the real towers remain beside the drawn ones.
+- **Films** have no sound; a flight that is watched has one. How long one takes on the Chromebook is not known. In the photographs the old shadows of the real towers remain beside the drawn ones.
 - **A completed lander, ship or suit is not the real one.** Of 236 false figures of landers and ships 93 went unnoticed, of 48 of suits 30. A false thrust is hardly ever noticed.
 - **Photographs of the landing places on the Moon** keep the light and shade of what is smaller than the survey resolves (about 5 m). Ground that lay in deep shadow is shown in the mean tone of its surroundings. At Ranger 6, Apollo 15, Luna 16 and Hakuto-R 1 the slopes explain only a fifth to a quarter of the contrast, so some of the old light may remain there.
 - **The colour of Mars comes from the old global map.** The finest photographs are grey. Jezero is therefore drawn darker and more purple than the pictures of Perseverance show it.
@@ -240,7 +240,7 @@ Sound (`backend/cortexa/flight/sound.py`): 21 of 25 comparisons agree.
 
 0. Under D-100, without asking again: whatever else makes a flight or a stay more realistic and can be compared with something real. Candidates: charging and nights during long drives; a rover followed on its way in the picture; bending and sloshing during the climb.
 
-1. The owner's impression of 2.14.0 on the Chromebook: is the resting picture sharp, how long does the flight to the station take, how long a film.
+1. The owner's impression of 2.22.0 on the Chromebook: does the sound play without gaps, is the resting picture sharp, how long does the flight to the station take, how long a film.
 2. What is open in the register (Stage 2): the owner of two Chinese spacecraft, events of 25 to 31 December 2026, and gaps of spacecraft that orbit or drive.
 3. For a strong computer, each a part of its own with its own published cases, only when the owner asks for it: flowing gas in and behind a nozzle, single grains of soil under a wheel or a foot, particle radiation through walls and suits, wrinkling fabric.
 4. Whether an assistant shall propose concepts (Stage 9, second part): a decision of the owner, because it would need a service outside the computer.

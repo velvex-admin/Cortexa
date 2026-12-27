@@ -119,6 +119,15 @@ def test_a_wrecked_pad_is_closed_until_it_is_rebuilt(db, yard):
         assert yard.one(tx, "real:gs1-2")["free_day"] == 31 + 157
 
 
+def test_a_rebuilt_pad_stays_in_use_after_its_first_launch(db, yard):
+    with db.begin() as tx:
+        days.go(tx, 60)
+        yard.happen(tx, "pad:ccsfs.lc-36", "flown", "Lift-off", day=60, flown=True)
+        days.go(tx, 120)
+        t = yard.one(tx, "pad:ccsfs.lc-36")
+        assert t["ready"] and t["state"] == "ready" and t["flights"] == 1
+
+
 def test_a_capsule_is_in_use_until_it_comes_home(db, yard, project):
     from cortexa.experiments import records
     craft = [{"name": "Dragon", "model": "crew-dragon.0"}]

@@ -224,11 +224,14 @@ class Skies:
         with self.db.begin() as tx:
             own = thicker(clouds, last)
             rows = [(c, self._row(c, clouds, last, own)) for c in mine]
+            gone: set[str] = set()  # nothing happens twice to one craft on the same day
             for key, field in (("hit", "hit_year"), ("harm", "harm_year"), ("burst", "burst_year")):
                 part = [(c, r, float(r[field]) * max(now - max(last, float(r["day"])), 0.0) / 365.25) for c, r in rows if not (key == "harm" and r["harmed"])]
                 total = float(sums.get(key, 0.0)) + sum(x for *_, x in part)
+                part = [x for x in part if x[2] > 0 and x[0]["id"] not in gone]
                 if total >= 1 and part:
                     c, r, _ = max(part, key=lambda x: x[2])
+                    gone.add(c["id"])
                     if key == "harm":
                         self._harm(tx, c["id"], "Struck by a fragment of one to ten centimetres; it no longer answers.")
                         events.record(tx, "orbit.harmed", project_id=c["project_id"], name=c["name"])

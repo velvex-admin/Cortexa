@@ -129,9 +129,9 @@ class Yard:
                 t["work"] = {"id": w["id"], "title": w["title"], "first": w["first"], "last": w["last"], "step": step_on(w, day)}
                 if t["state"] in FLIES:
                     t["state"] = "busy"
-        if t["state"] == "damaged" and t["free_day"] and t["free_day"] <= day:  # rebuilt by then
+        if t["state"] == "damaged" and t["free_day"] is not None and t["free_day"] <= day:  # rebuilt by then
             t["state"] = "ready"
-        if t["state"] in ("lost", "expended", "retired", "building", "closed", "other") or t["state"] == "damaged" and not t["free_day"]:
+        if t["state"] in ("lost", "expended", "retired", "building", "closed", "other"):
             t["free_day"] = None
         t["ready"] = t["state"] in FLIES and t["free_day"] is not None and t["free_day"] <= day
         t["state_name"] = STATES[t["state"]]

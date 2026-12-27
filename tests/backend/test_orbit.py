@@ -109,3 +109,12 @@ def test_a_craft_breaks_up_and_the_world_keeps_it(tmp_path):
         assert c.post("/api/yard/day", json={"to": round(v["day"] + 30)}).json()["orbit"]
         hit = next(x for x in c.get(f"/api/sky?project_id={project}").json()["craft"] if x["harmed"])
         assert next(x for x in c.get("/api/orbit").json()["satellites"] if x["id"] == hit["id"])["state"] == "lost"
+        # two sums that are full on the same day, and one craft for both: it is struck once, and the world goes on
+        with s.db.begin() as tx:
+            projects.set_setting(tx, "sky_sums", {**projects.get_setting(tx, "sky_sums", {}), "hit": 1.0 - 1e-9, "burst": 1.0 - 1e-9})
+            now = days.now(tx)
+        assert c.post("/api/yard/day", json={"to": round(now + 30)}).json()["orbit"] == ["Second"]
+        for more in (60, 90):
+            assert c.post("/api/yard/day", json={"to": round(now + more)}).status_code == 200
+        v = c.get(f"/api/sky?project_id={project}").json()
+        assert len(v["clouds"]) == 2 and not v["craft"]

@@ -60,17 +60,24 @@ def of_stage(s: Any) -> dict[str, Any] | None:
     return g | {"watts": g["watts"] * s.count, "wide": g["wide"] * math.sqrt(s.count) if g["wide"] else None, "engines": n}
 
 
+def fewer(g: dict[str, Any], s: Any) -> dict[str, Any]:
+    """One engine has stopped: less power, and a narrower jet, which sounds higher."""
+    left = s.lost[1] if s.lost else 1 - 1 / g["engines"]
+    return g | {"watts": g["watts"] * left, "wide": g["wide"] * math.sqrt(left) if g["wide"] else None}
+
+
 def tell(c: Any, v: Vehicle, dropped: list[dict[str, Any]]) -> dict[str, Any]:
     """What the player needs: watts and pitch over the time of the climb, the burns of stages that come back, and their booms."""
     lit = {e["stage"]: e["t"] for e in c.table.events if e["kind"] == "lit"}
     out = {e["stage"]: e["t"] for e in c.table.events if e["kind"] in ("burnt out", "boosters off")}
+    weak = {e["stage"]: e["t"] for e in c.table.events if e["kind"] == "engine out"}
     groups = [of_stage(s) for s in v.stages]
-    edges = sorted({0.0, *lit.values(), *out.values(), c.end})
+    edges = sorted({0.0, *lit.values(), *out.values(), *weak.values(), c.end})
     rows = []
     for a, b in zip(edges[:-1], edges[1:], strict=True):
         if b - a < 0.05 or a >= c.end:
             continue
-        on = [g for i, g in enumerate(groups) if g and i in lit and lit[i] <= a + 1e-6 and out.get(i, math.inf) > a + 0.05]
+        on = [fewer(g, v.stages[i]) if weak.get(i, math.inf) <= a + 1e-6 else g for i, g in enumerate(groups) if g and i in lit and lit[i] <= a + 1e-6 and out.get(i, math.inf) > a + 0.05]
         if on:
             rows.append({"from": round(a, 2), "to": round(min(b, c.end), 2)} | together(on))
     homes = []
