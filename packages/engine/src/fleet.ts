@@ -28,6 +28,8 @@ export class Fleet {
   /** Something of it is close enough to need light. */
   near = false;
   chosen: string | null = null;
+  /** Fragments of a break-up, along the axes of the Earth, three numbers each. */
+  shards: Float32Array | null = null;
   /** Whether the real stations are shown. */
   real = true;
 
@@ -87,10 +89,16 @@ export class Fleet {
   }
 
   paint(turnQ: Q4, body: string, focusAt: V3, eye: V3, range: number, radius: number, focal: number, labels: boolean, marks: Mark[],
-    project: (p: V3) => { x: number; y: number } | null, dot: (p: V3, size: number, real: boolean) => void, hidden: (p: V3) => boolean, off: boolean): void {
+    project: (p: V3) => { x: number; y: number } | null, dot: (p: V3, size: number, real: boolean, shard?: boolean) => void, hidden: (p: V3) => boolean, off: boolean): void {
     this.near = false;
     const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...turnQ));
     const centre = sub(focusAt, eye);
+    if (this.shards && body === "earth" && !off && range < radius * 60) {
+      for (let i = 0; i + 2 < this.shards.length; i += 3) {
+        const p = add(centre, rotate(turnQ, [this.shards[i]!, this.shards[i + 1]!, this.shards[i + 2]!]));
+        if (!hidden(p)) dot(p, 4, false, true);
+      }
+    }
     for (const k of this.all.values()) {
       const c = k.craft;
       const here = c.body === body && !off && (!c.real || this.real);

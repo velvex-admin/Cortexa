@@ -33,6 +33,8 @@ interface Game {
   status: Status | null;
   mode: Mode;
   inquiry: string | null;
+  /** Whose fragments are drawn round the Earth. */
+  shards: string | null;
   open: boolean; // the panel beside the rail
   selection: Selection | null;
   project: string | null;
@@ -68,7 +70,7 @@ interface Game {
 let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
-  engine: null, status: null, mode: "explore", inquiry: null, open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
+  engine: null, status: null, mode: "explore", inquiry: null, shards: null, open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
   workshop: null, works: null, proving: null, completing: null, operation: null, book: null, settings: null, photo: false, filming: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {

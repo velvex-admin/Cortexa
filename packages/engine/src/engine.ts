@@ -22,6 +22,8 @@ import { LabelKind, Labels, Mark } from "./labels";
 import { DEG, Q4, V3, add, clamp, conj, cross, dot, len, lerp, mul, rotate, smooth, sub, unit, wrap180 } from "./math";
 import { makeNoise } from "./noise";
 import { Dots, OrbitPath, Sky, orbitTrack } from "./sky";
+import { HomeTrack } from "./homing";
+import { Blast, Heard, Speaker, Way, boom, hear } from "./sound";
 import { Clock, Held, daylight, towards } from "./standing";
 import { TileLoader } from "./tiles";
 import { Pose, View } from "./view";
@@ -110,6 +112,8 @@ export interface Status {
   free: boolean; // a flight or journey is shown on its own, continuing time
   walking: boolean;
   flight: FlightNow | null;
+  /** What is heard where the camera stands, while a flight is shown. */
+  heard: Heard | null;
   following: boolean;
   missing: string | null; // why the focused world cannot be placed at this date
 }
@@ -145,6 +149,7 @@ export class Engine {
   private quality: Quality;
   private sky: Sky;
   private dots = new Dots(140);
+  private pieces = new Dots(1600); // fragments of a break-up
   private labels: Labels;
   private noise = makeNoise();
   private worlds = new Map<string, World>();
@@ -226,7 +231,7 @@ export class Engine {
     this.litter = new Litter(this.skins);
     this.litter.amount = LITTER[this.quality.id];
     this.sky = new Sky(o.sky, this.noise, wake);
-    this.scene.add(this.sky.scene, this.dots.points, this.light, this.light.target, this.fill);
+    this.scene.add(this.sky.scene, this.dots.points, this.pieces.points, this.light, this.light.target, this.fill);
     this.light.shadow.bias = -0.0004;
     this.light.shadow.normalBias = 0.25;
     this.light.shadow.mapSize.setScalar(Math.min(this.quality.shadow, this.renderer.capabilities.maxTextureSize));
@@ -306,6 +311,12 @@ export class Engine {
     this.finish.dispose();
     this.labels.clear();
     this.renderer.dispose();
+  }
+
+  /** Fragments of a break-up, as points round the Earth; null: none. Three numbers each, metres along its axes. */
+  shards(points: ArrayLike<number> | null): void {
+    this.fleet.shards = points ? new Float32Array(points) : null;
+    this.wake();
   }
 
   wake(frames = 3): void {
@@ -733,7 +744,7 @@ export class Engine {
     };
 
     // which worlds show a face, which only a point
-    this.dots.begin();
+    this.dots.begin(); this.pieces.begin();
     this.enlargedNow = false;
     const faces = new Set<string>();
     const seen: { id: string; at: V3; r: number; d: number; scale: number }[] = [];
@@ -764,7 +775,7 @@ export class Engine {
       named.push([w, at, share, d]);
     }
     for (const [w, at, share, d] of named) this.labelWorld(marks, w, at, share, d, project, seen); // once it is known what stands in front
-    this.dots.end();
+    this.dots.end(); this.pieces.end();
 
     for (const [id, g] of this.globes) if (!faces.has(id)) g.hide();
     this.litter.group.visible = false;
@@ -814,7 +825,7 @@ export class Engine {
       const p = this.settings.labels && !this.view.walk && starry > 0.6 && bright < 6 ? project(at) : null;
       if (p && p.x > 0 && p.y > 0 && p.x < this.view.width && p.y < this.view.height) marks.push({ id: `light:${l.name}`, kind: "place", text: l.name, x: p.x + 6, y: p.y, weight: 3 });
     }
-    this.dots.end();
+    this.dots.end(); this.pieces.end();
   }
 
   private labelWorld(marks: Mark[], w: World, at: V3, share: number, d: number, project: (p: V3) => { x: number; y: number } | null, seen: { id: string; at: V3; r: number }[]): void {
@@ -1407,13 +1418,13 @@ export class Engine {
     const w = this.worlds.get(focus)!;
     this.fleet.real = this.settings.industry;
     this.fleet.paint(this.turnOf(focus), focus, focusAt, eye, this.view.pose.range, w.radii[0], focal, this.settings.labels && !this.view.walk, marks, project,
-      (p, size, real) => this.dots.add(p, real ? 0xcfdcf2 : 0x9ff0d4, size * this.renderer.getPixelRatio(), 2.2),
+      (p, size, real, shard) => (shard ? this.pieces.add(p, 0xff8a4a, size * this.renderer.getPixelRatio(), 2.6) : this.dots.add(p, real ? 0xcfdcf2 : 0x9ff0d4, size * this.renderer.getPixelRatio(), 2.2)),
       (p) => {
         const d = len(p);
         const dir = unit(p);
         return seen.some((s) => { const along = dot(s.at, dir); return along > 0 && along < d && len(sub(s.at, mul(dir, along))) < s.r; });
       }, this.player !== null); // during a flight the time runs, and only what takes part in it is known
-    this.dots.end();
+    this.dots.end(); this.pieces.end();
   }
 
   setFleet(list: Craft[]): void {
@@ -1449,10 +1460,52 @@ export class Engine {
     if (!at || !shape) return;
     p.update(this.et, shape, (w) => this.turnOf(w), from, this.sunOf(body), time, this.pass?.seed ?? 0);
     this.globes.get(body)?.shared.uFire!.value.set(...p.blazeAt, p.blaze * p.width ** 2 * 260);
+    this.hearken(p, rotate(conj(this.turnOf(body)), mul(at, -1)), body);
     if (p.group.parent !== this.scene) this.scene.add(p.group);
     const where = add(rotate(this.turnOf(body), p.focus), at);
     const s = project(where);
     if (s && len(where) > 2500 && len(where) > p.tall * 25) marks.push({ id: `craft:${p.show.id}`, kind: "craft", text: p.now.craft, x: s.x, y: s.y - 6, weight: 300 });
+  }
+
+  private ways: { of: string; list: { way: Way; blasts: Blast[] }[]; homes: { way: Way; t0: number }[]; end: number | null } | null = null;
+  private listened = 0;
+  /** What is heard where the camera stands; the loudspeakers play an illustration of it. */
+  readonly speaker = new Speaker();
+
+  private hearken(p: FlightPlayer, ear: V3, body: string): void {
+    const file = p.show.file;
+    if (this.ways?.of !== p.show.id) {
+      const s = file.sound, climb = file.stretches.find((x) => x.kind === "climb");
+      const list: { way: Way; blasts: Blast[] }[] = [], homes: { way: Way; t0: number }[] = [];
+      if (s && climb) {
+        list.push({ way: { t: climb.t, path: climb.path, height: climb.height ?? climb.t.map(() => 0) }, blasts: s.climb });
+        for (const h of s.homes) {
+          const d = (file.climb?.dropped as (HomeTrack & { part: number; which?: number })[] | undefined)?.find((x) => x.part === h.part && (x.which ?? 0) === h.which && x.t0 === h.t0);
+          if (!d) continue;
+          const age: Way = { t: d.t, path: d.path, height: d.height, speed: d.speed };
+          list.push({ way: { ...age, t: d.t.map((v) => v + h.t0) }, blasts: h.burns.map((b) => ({ ...b, from: b.from + h.t0, to: b.to + h.t0 })) });
+          homes.push({ way: age, t0: h.t0 });
+        }
+      }
+      this.ways = { of: p.show.id, list, homes, end: file.events.find((e) => e.kind === "lost")?.t ?? null };
+      this.listened = p.now.t;
+    }
+    const t = p.now.t, w = this.ways, high = len(ear) - (this.shapes.get(body)?.a ?? 6378137);
+    const playing = this.clock.playing && Math.abs(this.clock.rate - 1) < 0.06;
+    const here = body === "earth" ? w.list.map((x) => hear(x.way, x.blasts, ear, high, t)).filter((x): x is Heard => x !== null) : [];
+    this.speaker.set(here, playing);
+    if (playing && body === "earth" && t > this.listened && t - this.listened < 2) {
+      for (const x of w.homes) {
+        const b = boom(x.way, x.t0, ear, high);
+        if (b && b.t > this.listened && b.t <= t) this.speaker.strike(b);
+      }
+      const last = w.end !== null && w.list[0] ? w.list[0].way : null;
+      if (last && high < 40e3) {
+        const r = len(sub(last.path.at(-1)!, ear)), when = w.end! + r / 340;
+        if (when > this.listened && when <= t) this.speaker.strike({ t: when, pascal: Math.min(400, 3e5 / Math.max(r, 300)), count: 1, apart: 0.2 });
+      }
+    }
+    this.listened = t;
   }
 
   private paintAir(a: { id: string; at: V3 } | null, dpr: number, focal: number): void {
@@ -1626,7 +1679,7 @@ export class Engine {
       range: v.pose.range, above: v.above, heading: ((v.pose.heading % 360) + 360) % 360, tilt: v.pose.tilt, tiles: g?.shown.length ?? 0, loading: (g && !g.settled ? this.loader.busy + 1 : 0) + this.skins.busy + (this.soils.get(t.body) === "asked" ? 1 : 0),
       pictureLevel: level, picturePhoto: g?.photoAt(t.lat, t.lon) ?? -1, sharp: !!g?.settled && this.loader.busy === 0, drawnDetail: (g?.shared.uDetail!.value ?? 0) > 0.05 && v.pose.range < 3000, enlarged: this.enlargedNow,
       sunHeight: c && t.body !== "sun" ? this.sunFrom(t.body, t.lat, t.lon).height : 0, hour: c && t.body !== "sun" ? (((12 + (t.lon - this.sunlit(t.body).lon) / 15) % 24) + 24) % 24 : 12, night: this.dark, free: this.clock.free, walking: v.walk !== null,
-      flight: this.player ? { ...this.player.now } : null, following: v.follow !== null,
+      flight: this.player ? { ...this.player.now } : null, heard: this.player ? this.speaker.heard : null, following: v.follow !== null,
       missing: !this.window || t.body === "sun" ? null : { ok: null, no_data: "The position of this world is not known for this moment.", too_fast: `Time runs too fast to show ${this.worlds.get(t.body)?.name ?? "it"}. Slow it down.` }[this.window.status(t.body)],
     };
     this.onStatus(this.status);
@@ -1784,6 +1837,8 @@ export class Engine {
     if (this.player) this.globes.get(this.player.world)?.shared.uFire!.value.set(0, 0, 0, 0);
     this.player?.free();
     this.player = null;
+    this.ways = null;
+    this.speaker.set([], false);
     if (!f) {
       if (this.view.follow) {
         this.view.follow = null;

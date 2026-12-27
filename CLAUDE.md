@@ -27,6 +27,8 @@
 | `backend/cortexa/fleet`, `backend/cortexa/ground` | Days, single things and their work; satellites and their ground part |
 | `backend/cortexa/faults` | How rockets are built, causes of failure, readings, the search for the cause, grounding |
 | `backend/cortexa/campaign` | Objectives and their scores, the sixteen real Starship flights, the depot |
+| `backend/cortexa/safety` | People below a path, stations beside it, blast, falling pieces, refusals |
+| `backend/cortexa/orbit`, `simulation/skies.py` | Break-ups, clouds of fragments, risk and rules in orbit |
 | `backend/cortexa/evidence` | Ranges, the list of all comparisons, credibility, files for others and their repetition |
 | `backend/cortexa/search` | The automatic search over designs: what parts weigh, the method, its published problems |
 | `backend/cortexa/gaps`, `backend/cortexa/completing` | Real rockets, landers, ships and suits with open parts: ranges, recommendations, the published facts as judges, and how often they are fooled |

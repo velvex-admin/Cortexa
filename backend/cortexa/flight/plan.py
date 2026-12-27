@@ -17,7 +17,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.flight import aboard, balance, built, cislunar, decay, falling, orbits, recover, signal, standing, wind
+from cortexa.flight import aboard, balance, built, cislunar, decay, falling, orbits, recover, signal, sound, standing, wind
 from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad, beyond
 from cortexa.flight.craft import Part
 from cortexa.flight.gravity import field
@@ -495,6 +495,8 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
                 said += b
             out["climb"]["dropped"] = [*told, *(x for x in out["climb"]["dropped"] if x["part"] not in counted)]
             out["marks"]["homes"] = [x["home"] for x in told]
+        if o.pad.world == "earth" and c.table:
+            out["sound"] = sound.tell(c, o.rocket, out["climb"]["dropped"])
         if c.x is not None and c.problem.lane and abs(c.x[8]) > math.radians(1.0):
             out["marks"]["turn"] = {"from_deg": round(math.degrees(c.x[1]) % 360, 1), "by_deg": round(math.degrees(c.x[8]), 1), "wanted_deg": round(math.degrees(c.problem.azimuth()) % 360, 1), "at_s": round(c.problem.steer, 1)}
             said.append({"t": round(c.problem.steer, 1), "kind": "turn", "what": f"The rocket turns {abs(math.degrees(c.x[8])):.0f}° to the {'right' if c.x[8] > 0 else 'left'}: this site may not be left straight towards this orbit."})

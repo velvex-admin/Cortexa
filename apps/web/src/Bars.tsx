@@ -1,7 +1,7 @@
 /** Everything along the edges: search, projects, time, and the controls that appear while placing or flying. */
 
 import { useQuery } from "@tanstack/react-query";
-import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Film, Footprints, Home, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, Moon, SkipBack, SkipForward, Sun, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Camera, Check, ChevronDown, CloudOff, Compass, FastForward, Film, Footprints, Home, Moon, Pause, Play, Plus, Rewind, RotateCcw, RotateCw, Search, Settings, SkipBack, SkipForward, Sun, Volume2, VolumeX, X, ZoomIn, ZoomOut } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { attempt, cancelPlacing, confirmPlacing, goPlace, goSite, home, leaveFlight, openProject, refresh, seek, setAuto, setClock, setHour, setNight, showEntry, travel, world } from "./actions";
 import { type Found, type Project, get, post, query } from "./api";
@@ -185,6 +185,9 @@ function between(t: number[], y: number[], at: number): number {
   return y[i - 1]! + ((y[i]! - y[i - 1]!) * (at - t[i - 1]!)) / (t[i]! - t[i - 1]! || 1);
 }
 
+const soundOn = (): boolean => { try { return localStorage.getItem("cortexa-sound") !== "off"; } catch { return true; } };
+const keepSound = (on: boolean): void => { try { localStorage.setItem("cortexa-sound", on ? "on" : "off"); } catch { /* only for this visit then */ } };
+
 export function FlightBar() {
   const flight = useGame((s) => s.flight);
   const now = useGame((s) => s.status?.flight);
@@ -192,6 +195,8 @@ export function FlightBar() {
   const engine = useGame((s) => s.engine);
   const [watch, setWatch] = useState<Views>("auto");
   const [list, setList] = useState(false);
+  const heard = useGame((s) => s.status?.heard);
+  const [loud, setLoud] = useState(soundOn);
   const f = flight?.show.file;
   const pieces = useMemo(() => {
     let at = 0;
@@ -255,8 +260,10 @@ export function FlightBar() {
           {now?.air != null ? <div><dt><Term id="airspeed">In the air</Term></dt><dd>{speed(now.air)}</dd></div> : null}
           <div><dt><Term id="load">Acceleration</Term></dt><dd>{now?.g == null ? "–" : `${num(now.g, now.g > 0 && now.g < 0.1 ? 3 : 1)} g`}</dd></div>
           {silent ? <div><dt>Signal</dt><dd>{{ earth: "None in sight", moon: "Behind the Moon", mars: "Behind Mars", glow: "Lost in the glow" }[silent.why]}</dd></div> : late > 0.5 ? <div><dt>A word takes</dt><dd>{late < 90 ? `${num(late, 1)} s` : `${num(late / 60, 1)} min`}</dd></div> : null}
+          {f.sound && now?.world === "earth" ? <div title={heard ? `Calculated. It left ${num(heard.late, 1)} s ago, ${distance(heard.metres)} away${heard.hz ? `; the loudest pitch is ${num(heard.hz)} Hz, too deep for small loudspeakers. What you hear is an illustration of it.` : ". How wide its nozzles are is neither published nor calculable, so it has no voice here."}` : "No air carries a sound from it to you."}><dt>Heard here</dt><dd>{heard ? `${num(heard.db)} dB` : "Nothing"}</dd></div> : null}
           {(now?.phase === "climb" || now?.phase === "return") && near ? <div><dt><Term id="downrange">Downrange</Term></dt><dd>{distance(now.downrange)}</dd></div> : null}
         </dl>
+        {f.sound ? <IconButton label={loud ? "Turn the sound off" : "Turn the sound on"} onClick={() => { setLoud(!loud); keepSound(!loud); engine.speaker.on = !loud; engine.speaker.wake(); }}>{loud ? <Volume2 size={18} /> : <VolumeX size={18} />}</IconButton> : null}
         <Button small disabled={!ready} title="Have this flight drawn picture by picture, in full quality, and saved as a film" onClick={() => { setClock(1, false); game().set({ filming: true }); }}><Film size={15} />Film</Button>
         <IconButton label="Leave the flight" onClick={() => { leaveFlight(); game().set({ mode: "test", open: true, testId: flight.test.id }); }}><X size={18} /></IconButton>
       </div>

@@ -334,6 +334,55 @@ const parts = {
     if (shots) { await panel.getByText("Where its pieces come down").scrollIntoViewIfNeeded(); await p.screenshot({ path: `${shots}/safety-debris.png` }); }
     say("a lost rocket says where its pieces fall, and when");
   },
+  /** A craft in orbit breaks up: what it would do, then what it does, and its fragments round the Earth. */
+  async orbit({ p, say }) {
+    await p.evaluate(() => cortexa.game().set({ mode: "test", open: true, testId: null, launch: { rocket: "falcon-9" } }));
+    await fly(p);
+    await p.getByRole("button", { name: "Watch it" }).waitFor({ timeout: 90000 });
+    await p.locator(".rail button").filter({ hasText: /^Fleet/ }).click();
+    await p.getByRole("button", { name: "In orbit" }).click();
+    await p.getByRole("button", { name: "Fragments and rules" }).click();
+    await p.locator(".things button").filter({ hasText: "manoeuvres a year" }).first().click();
+    const d = p.locator("dialog");
+    await d.locator(".needs li").nth(2).waitFor();
+    await d.getByRole("button", { name: "Calculate it" }).click();
+    await d.getByText("What it does to others").waitFor({ timeout: 20000 });
+    await d.locator(".chart").waitFor();
+    if (shots) await p.screenshot({ path: `${shots}/orbit-what.png` });
+    say("what a break-up would do is calculated, and nothing has happened");
+    await d.getByRole("button", { name: "Let it happen" }).click();
+    await d.getByRole("button", { name: "Yes, let it happen" }).click();
+    await d.getByText("How it looks after").waitFor({ timeout: 20000 });
+    await d.getByRole("button", { name: "1 day", exact: true }).click();
+    await d.getByText(/are drawn/).waitFor({ timeout: 20000 });
+    await d.getByRole("button", { name: "Look at it round the Earth" }).click();
+    await p.locator(".shardbar").waitFor();
+    await p.waitForTimeout(6000);
+    if (shots) await p.screenshot({ path: `${shots}/orbit-cloud.png` });
+    await p.getByRole("button", { name: "Take them away" }).click();
+    await p.locator(".things button").filter({ hasText: "left" }).first().waitFor();
+    say("it broke up, its fragments were drawn, and the record keeps it");
+  },
+  /** A flight is heard where the camera stands, and falls silent in space. */
+  async sound({ p, say }) {
+    await p.evaluate(() => cortexa.game().set({ mode: "test", open: true, testId: null, launch: { rocket: "falcon-9" } }));
+    await fly(p);
+    await p.getByRole("button", { name: "Watch it" }).click({ timeout: 90000 });
+    await p.waitForFunction(() => cortexa.game().flight?.ready, null, { timeout: 90000 });
+    await p.waitForFunction(() => (cortexa.engine.speaker.heard?.db ?? 0) > 120, null, { timeout: 60000 });
+    const first = await p.evaluate(() => cortexa.engine.speaker.heard);
+    assert.ok(first.hz > 10 && first.hz < 40, `pitch ${first.hz}`);
+    await p.locator(".flight dl").filter({ hasText: "Heard here" }).filter({ hasText: "dB" }).waitFor({ timeout: 10000 });
+    say(`it is heard beside the pad: ${Math.round(first.db)} dB at ${Math.round(first.hz)} Hz`);
+    await p.getByRole("button", { name: "Turn the sound off" }).click();
+    assert.equal(await p.evaluate(() => cortexa.engine.speaker.on), false);
+    await p.getByRole("button", { name: "Turn the sound on" }).click();
+    await p.locator(".flight .clock").click();
+    await p.locator(".flight li button").last().click();
+    await p.waitForFunction(() => cortexa.game().status?.flight && cortexa.engine.speaker.heard === null, null, { timeout: 40000 });
+    say("in space it is silent");
+    await p.getByLabel("Leave the flight").click();
+  },
   /** The real Starship flights, a depot that loses propellant, and a flight with objectives. */
   async starship({ p, say }) {
     await p.evaluate(() => cortexa.game().set({ mode: "programmes", open: true, programme: null }));

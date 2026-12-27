@@ -108,7 +108,7 @@ class Service:
         if self._commissioning(tx, c["id"]):
             raise CortexaError("Its commissioning has already begun.")
         if self.lost(tx, c, plan):
-            raise CortexaError("It is lost: nobody spoke to it before its battery was empty.")
+            raise CortexaError(str(c.get("harmed") or "It is lost: nobody spoke to it before its battery was empty."))
         known = stations(own)
         chosen = [known[i] for i in plan["control"] if i in known]
         k = contact(orbit_of(c), chosen, [relays[i] for i in plan["relays"] if i in relays])
@@ -122,6 +122,8 @@ class Service:
 
     def lost(self, tx: Tx, c: dict[str, Any], plan: dict[str, Any]) -> bool:
         """One that waits for a command to open its panels dies when its battery is empty before anybody has spoken to it."""
+        if c.get("harmed"):
+            return True
         if not plan["waits"] or self._commissioning(tx, c["id"]):
             return False
         return days.now(tx) > float(c.get("day") or 0) + plan["battery_h"] / 24
@@ -139,7 +141,7 @@ class Service:
         dead = self.lost(tx, c, plan)
         w = self._commissioning(tx, c["id"])
         if dead:
-            row("commissioning", "Commissioning", 0, f"Lost. It waited for the command to open its panels, and its battery was empty after {plan['battery_h']:g} hours.")
+            row("commissioning", "Commissioning", 0, str(c["harmed"]) if c.get("harmed") else f"Lost. It waited for the command to open its panels, and its battery was empty after {plan['battery_h']:g} hours.")
         elif w is None:
             row("commissioning", "Commissioning", 0, "Not begun. It flies, but nobody has spoken to it." + (f" It waits for a command to open its panels; its battery lasts {plan['battery_h']:g} hours." if plan["waits"] else ""))
         elif w["last"] > day:

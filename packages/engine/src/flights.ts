@@ -2,6 +2,7 @@
 
 import * as THREE from "three";
 import { Gear, HomeTrack, HomeWay, onWay, paceHome } from "./homing";
+import { Loud } from "./sound";
 import { Model, Models, PartShow, StackRow, flat, level, pose } from "./builds";
 import { Shape, locate } from "./geo";
 import { PadNow } from "./pads";
@@ -66,6 +67,7 @@ export interface FlightFile {
   orbit?: { world: string; period_s: number; path: V3[] } | null;
   signal?: Signal | null;
   aboard?: Aboard | null;
+  sound?: Loud | null;
 }
 
 /** Where the shapes are: the rocket, and every part of what it carries by its name. */

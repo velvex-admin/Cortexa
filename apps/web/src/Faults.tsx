@@ -97,7 +97,7 @@ function RealCase({ c, onClose }: { c: Real; onClose: () => void }) {
   const go = (): void => { onClose(); game().set({ mode: "test", open: true, testId: null, launch: { rocket: f!.rocket, cause: { cause: f!.cause ?? c.cause!, stage: f!.stage, at: f!.at, size: f!.size } } }); };
   return (
     <Dialog title={c.name} onClose={onClose} foot={f ? <Button kind="main" onClick={go}>Fly it in Cortexa</Button> : undefined}>
-      <dl className="rows">
+      <dl className="facts-list">
         <div><dt>When</dt><dd>{c.when}</dd></div>
         <div><dt>What broke</dt><dd>{c.what}</dd></div>
         <div><dt>First signs and end</dt><dd>{c.first}</dd></div>

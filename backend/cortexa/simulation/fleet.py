@@ -55,6 +55,7 @@ class Fleet:
             flights, used = self._counted(tx, project_id)
             gone = set(projects.get_setting(tx, "fleet_retired", []))
             names = projects.get_setting(tx, "fleet_names", {})
+            harmed = projects.get_setting(tx, "fleet_harmed", {})
             now = days.now(tx)
             for e in flights:
                 real = set(e["lock"].get("stations", {}))
@@ -65,6 +66,8 @@ class Fleet:
                         continue
                     row = {"id": id, "flight": e["id"], "title": e["title"], "name": names.get(id) or self._name(e, c), "project_id": e["project_id"], "day": e["setup"].get("day", 0.0), "body": c["world"], "parts": c["parts"],
                            "mass_kg": round(sum(p["dry_kg"] + p["propellant_kg"] for p in c["parts"]), 1)}
+                    if id in harmed:
+                        row["harmed"] = harmed[id]
                     if c.get("ground"):
                         g = c["ground"]
                         row |= {"ground": {"lat": g["latitude"], "lon": g["longitude"], "height": g["height"]}}

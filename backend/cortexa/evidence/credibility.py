@@ -41,6 +41,8 @@ VALIDATION: dict[tuple[str, str], tuple[int, str]] = {
     ("operation", "moon"): (1, "No base has run on the Moon, and no year of a machine there is compared."),
     ("operation", "mars"): (2, "Compared with years of machines on Mars: energy of the cells, dust, the storms of 2007 and 2018, pauses of commands and contact. No base has run on Mars."),
     ("faults", ""): (1, "What a fault does to a flight is compared with Apollo 13, with the place where Falcon 9 CRS-7 was lost, and with the Proton of 2010. That causes are found in the readings has been tried only on faults of Cortexa itself."),
+    ("sound", ""): (2, "Compared with 22 measurements of seven rockets; 18 agree within 3 dB or the stated width. Far away, close to the pad and for widely spaced nozzles it does not. What a laptop plays is an illustration of it."),
+    ("orbit", ""): (2, "The model of the break-ups is NASA's own. How long the clouds stay agrees with four real ones within a fifth, how far they spread with one. The manoeuvres of a Starlink satellite set the one free number; those of the station come out ten times too many."),
     ("safety", ""): (1, "Four real directions are judged as in reality, the falling point is exact without air, and the blast agrees with the one real explosion whose reach is known. The number of casualties itself has no comparison."),
     ("campaign", ""): (1, "The rule that scores objectives gives the published outcome of all 24 objectives of flights 12 to 16. The number of tankers lies inside a very wide published range, which proves little."),
     ("ground", ""): (2, "Compared with the passes of Landsat, with Svalbard, and with the relay satellites of NASA. The share that a satellite serves has no comparison; only its parts have."),

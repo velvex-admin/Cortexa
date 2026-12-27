@@ -54,5 +54,8 @@ def go(r: Request, b: Go) -> dict[str, Any]:
     """On to that day, or to the next event."""
     with S(r).db.begin() as tx:
         out = S(r).yard.go(tx, b.to)
+    if struck := S(r).skies.settle():  # what the days have done in orbit
+        out["orbit"] = struck
+        S(r).bus.publish("changed", what="fleet")
     S(r).bus.publish("changed", what="yard")
     return out

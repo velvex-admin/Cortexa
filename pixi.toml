@@ -4,7 +4,7 @@
 
 [workspace]
 name = "cortexa"
-version = "2.20.0"
+version = "2.22.0"
 description = "A private, faithful copy of the space industry of 31 December 2026, and a proving ground"
 channels = ["conda-forge"]
 platforms = ["linux-64"]

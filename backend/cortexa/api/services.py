@@ -53,6 +53,7 @@ from cortexa.registry import backup, projects
 from cortexa.registry.db import Database
 from cortexa.registry.store import BlobStore
 from cortexa.simulation.fleet import Fleet
+from cortexa.simulation.skies import Skies
 from cortexa.simulation.flights import Flights
 from cortexa.search.service import Searches
 from cortexa.simulation.jobs import ACTIVE, Supervisor
@@ -91,6 +92,7 @@ class Services:
         self.designs = Designs(self.db, self.store, self.kernel)
         self.jobs = Supervisor(self.db, self.paths.runs, self.bus)
         self.fleet, self.yard = Fleet(self.db), Yard(self.db)
+        self.skies = Skies(self.db, self.fleet)
         self.service = Service(self.yard)
         self.flights = Flights(self.db, self.store, self.jobs, self.astro, self.environment, self.fleet, self.yard, d)
         self.stress = StressTests(self.db, self.store, self.jobs)

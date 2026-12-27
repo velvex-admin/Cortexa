@@ -6,6 +6,7 @@ import { Build } from "./Build";
 import { Chronicle } from "./Chronicle";
 import { Completing } from "./Completing";
 import { Explore } from "./Explore";
+import { ShardBar } from "./Debris";
 import { Faults } from "./Faults";
 import { Fleet } from "./Fleet";
 import { CompareEntries, Industry } from "./Industry";
@@ -272,6 +273,7 @@ export function App() {
         </>
       ) : null}
       {bare && !photo && !filming ? <button type="button" className="unbare" onClick={() => setBare(false)}>Show the controls</button> : null}
+      {chrome ? <ShardBar /> : null}
       <PhotoBar />
       <FilmBar />
       <Toasts />

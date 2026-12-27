@@ -303,6 +303,8 @@ export async function playFlight(id: string, from?: number): Promise<void> {
     const show: FlightShow = { id, name: t.lock.vehicle?.name ?? t.title, liftoff: f.lift_off_et, file: f, outfit };
     const start = from ?? (f.stretches[0]!.kind === "climb" ? -9 : f.stretches[0]!.t[0]!);
     set({ flight: { show, test: t, ready: false }, selection: null, open: false });
+    try { engine.speaker.on = localStorage.getItem("cortexa-sound") !== "off"; } catch { /* as it is */ }
+    engine.speaker.wake(); // sound may only begin after a click, and this follows one
     engine.auto = false;
     engine.clock.leave(show.liftoff + start);
     setClock(1, false); // the clock starts once everything to be seen on the way has been prepared

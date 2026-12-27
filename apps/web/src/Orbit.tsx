@@ -5,6 +5,7 @@ import { Check, ChevronRight, Radio, X } from "lucide-react";
 import { useState } from "react";
 import { attempt, refresh } from "./actions";
 import { get, post, put } from "./api";
+import { Fragments } from "./Debris";
 import { dayName, goDay } from "./Fleet";
 import { Num } from "./Fly";
 import { num } from "./format";
@@ -32,10 +33,13 @@ export function InOrbit() {
   const project = useGame((s) => s.project);
   const [open, setOpen] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  const [risk, setRisk] = useState(false);
   if (!data) return <span className="spin" />;
   const one = data.satellites.find((s) => s.id === open);
   return (
     <>
+      <div className="seg"><button type="button" aria-pressed={!risk} onClick={() => setRisk(false)}>Service</button><button type="button" aria-pressed={risk} onClick={() => setRisk(true)}>Fragments and rules</button></div>
+      {risk ? <Fragments /> : <>
       <p className="muted">A satellite in orbit serves nobody by itself. It has to be put into service, commanded, heard, licensed, and somebody must be able to use it.</p>
       {data.satellites.length ? <div className="list things">{data.satellites.map((s) => (
         <button type="button" className="link" key={s.id} onClick={() => setOpen(s.id)}><span>{s.name}<i>{num(s.orbit.low_m / 1000)} km{s.purpose ? `, ${data.purposes[s.purpose]!.name.toLowerCase()}` : ""}</i></span><small className={TONE[s.state]}>{s.state === "serving" ? `Serves ${share(s.service)}` : SAYS[s.state]}</small></button>
@@ -46,6 +50,7 @@ export function InOrbit() {
       <div className="actions"><Button onClick={() => setAsking(true)}>Ask for a licence</Button></div>
       {one ? <One s={one} sky={data} onClose={() => setOpen(null)} /> : null}
       {asking && project ? <Ask sky={data} project={project} onClose={() => setAsking(false)} /> : null}
+      </>}
     </>
   );
 }

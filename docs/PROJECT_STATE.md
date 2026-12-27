@@ -1,12 +1,12 @@
 # Cortexa: state of the project
 
-Updated 27 December 2026. Version 2.20.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.14.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
+Updated 27 December 2026. Version 2.22.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.14.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
 
 ## In one paragraph
 
 Version 1 drifted into a game. An examination found 106 errors in it (`docs/research/errors-1.2.0.md`). On 24 December 2026 the owner restated the purpose (D-77) and approved a new plan, `docs/PLAN_CORTEXA_2.md`: a private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for the owner's inventions. The date never changes; the planets are held where Mars is reachable (D-79).
 
-**Since 27 December 2026 the plan is `docs/PLAN_CONSEQUENCES.md`:** what is done has consequences. Releases 2.15 to 2.22. Built: stages 0 to 6. There are no releases 2.16 to 2.19; their content came with 2.20.
+**Since 27 December 2026 the plan is `docs/PLAN_CONSEQUENCES.md`:** what is done has consequences. Releases 2.15 to 2.22. Built: all stages, 0 to 8. There are no releases 2.16 to 2.21; their content came with 2.22.
 
 ## Stages
 
@@ -34,6 +34,8 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | Consequences 4: faults with causes (D-108, D-113) | Built. A rocket is a little different from its drawing, and sometimes something is wrong in it, by a fixed rule and hidden. Tests before the launch, a sheet of what could go wrong, two sets of instruments, readings, page Faults with investigations, known faults, the owner's cases and what is not calculated. A type that failed stands still until cause, change and proof are there. Not built: faults after the climb, the strength of walls |
 | Consequences 5: Starship goes on (D-114) | Built, under Programmes, "Starship, flight by flight": the sixteen real flights with 24 objectives of the last five, the next steps, and a depot that fills one tanker at a time while propellant boils away. Any flight can be given objectives, which are scored. Stages of Starship travel by barge. Not built: the sixteen flights as calculated flights, because their masses and faults are not published |
 | Consequences 6: flights that may not be made (D-115) | Built. Before a flight counts it is judged: people below its path, direction, a way out for the crew, crewed stations and own craft beside the path. A flight that breaks a rule stays on the ground; what was calculated is kept. After a loss: where the pieces fall and when, and what an explosion on the pad does to what stands around. Closed areas for ships and aircraft are not drawn |
+| Consequences 7: fragments in orbit (D-116) | Built, under Fleet, "In orbit", "Fragments and rules": how near other things come to each craft, three rules for leaving orbit clean, the added-up danger, and what a break-up does: number, orbits, years, manoeuvres of others. The owner can let it happen; the fragments stay, are drawn round the Earth, and count for everything else. Launch windows do not become fewer through fragments |
+| Consequences 8: sound (D-117) | Built. While a flight is shown at its real speed: the noise of the engines, late by its way and duller with distance, three shocks of a returning stage, the shock of a rocket that bursts. The bar of the flight shows the calculated level where the camera stands. Nothing is recorded. Nothing is heard in space. Films have no sound |
 | 9 Software that researches by itself | First part built (D-91), under Proving, "Search": from a saved version Cortexa changes sizes and parts, calculates every design through the tests, and proposes the best one that holds in 95 of 100 combinations of what is uncertain. It also shows where an improvement would pay. A proposal passes the same gates as the owner's own design. Not built: an assistant that proposes concepts; it would need a service outside the computer and a decision of the owner |
 
 ## What was compared with outside data
@@ -152,7 +154,35 @@ Flights that may not be made (`backend/cortexa/safety/reference.py`):
 | From Vandenberg to the east; from Israel to the east | never flown | refused: 3 in 1,000; 9 in 100 |
 | 59 prepared flights of real programmes; ordinary launches of 13 rockets from 17 pads | allowed | none is refused |
 
+Fragments in orbit (`backend/cortexa/orbit/reference.py`):
+
+| What | Published | Calculated |
+|---|---|---|
+| Fragments over 10 cm by NASA's formula: Fengyun-1C, Cosmos 2251, Iridium 33 | 878; 843; 587 | the same. Really found: 3,532; 1,714; 657 |
+| Fengyun-1C: greatest change of period and inclination | 33.4 min; 5.0° | 28 min; 3.1° |
+| Still in orbit: Fengyun-1C after 15 years, Cosmos 2251 and Iridium 33 after 13, Cosmos 1408 after half a year | 80; 62; 50; 56 % | 76; 69; 68; 46 % |
+| Manoeuvres a year: a Starlink satellite; a satellite of ESA | 41; more than 1 | 40 (set); 1.05 |
+| Collisions in twenty years without new launches | 1.8 | 2.0 |
+
+**Not met:** the station ISS moves aside about 1.6 times a year, the calculation gives 17.
+
+Sound (`backend/cortexa/flight/sound.py`): 21 of 25 comparisons agree.
+
+| What | Measured | Calculated |
+|---|---|---|
+| Falcon 9: power; 285 m; 8.45 km; pitch at launch and landing | 195.4 dB; 147; 115 dB; 25; 75 Hz | 195.4; 146; 116 dB; 21; 62 Hz |
+| SLS: 1.5 and 5.2 km | 136.1; 129.0 dB | 138.1; 127.2 dB |
+| Saturn V: 81, 183, 366 m | 163.5; 155.3; 152.0 dB | 163.0; 155.9; 149.9 dB |
+| Starship: 1, 2, 5 km | 145.4; 139.4; 131.4 dB | 145.6; 139.5; 131.6 dB |
+| Width of the nozzle of Merlin 1D, RS-25, F-1, from the difference of the thrusts | 0.92; 2.30; 3.76 m | 0.93; 2.30; 3.54 m |
+
+**Not met:** SLS at 12 km (117 against 120 dB) and at 50 km (81 against 108), Antares at 100 m (145 against 152), the pitch of the Saturn V (18 against 7 Hz).
+
 ## Known limits, stated plainly
+
+- **Sound:** what the loudspeakers play is an illustration; the number beside it is the calculated level. Crackle, the dulling by distance and the strength of the shocks are set by ear after published descriptions. Reflections from the pad and the weather are not calculated. No launch outside the United States could be compared.
+
+- **Fragments:** NASA's model gives one to four times too few for modern craft; it is not corrected. Above 1,000 km the air is drawn out from its table. How well the place of a fragment is known is one number for all operators. Fragments of millimetres are not calculated. The day of a hit is a rule of Cortexa. Space is wide: a single satellite of 10 m² is struck once in thousands of years, so in Cortexa too it hardly ever happens unless the owner lets it.
 
 - **People below a path:** the sum can be wrong by a factor of three and more. It counts nobody within 12 km of the pad and takes stages that are let go almost in orbit as aimed at the sea. For China, India, Russia, New Zealand and others no limit is published; there the number is shown and nothing is refused. Between one and three times the limit Cortexa says so and does not refuse.
 
@@ -200,7 +230,7 @@ Flights that may not be made (`backend/cortexa/safety/reference.py`):
 - **Close ground, stones, plants, small craters, cloud shapes, fire and smoke are drawn,** not surveyed.
 - **The Chromebook's graphics chip is at its limit.** Measured by the owner at "Balanced", with the drawing at its coarsest step while moving: 59 pictures a second over Mars (2.7.0), 31 at Kennedy Space Center with the slowest twentieth at 11 (2.8.0). The processor is not the brake: it needs about 4 ms a picture here. The limits at which the automatic choice of the picture level changes are an estimate.
 - **How long a flight takes to calculate on the Chromebook** has not been measured since it became faster.
-- **Films:** no sound. How long one takes on the Chromebook is not known. In the photographs the old shadows of the real towers remain beside the drawn ones.
+- **Films:** no sound, though flights now have one. How long one takes on the Chromebook is not known. In the photographs the old shadows of the real towers remain beside the drawn ones.
 - **A completed lander, ship or suit is not the real one.** Of 236 false figures of landers and ships 93 went unnoticed, of 48 of suits 30. A false thrust is hardly ever noticed.
 - **Photographs of the landing places on the Moon** keep the light and shade of what is smaller than the survey resolves (about 5 m). Ground that lay in deep shadow is shown in the mean tone of its surroundings. At Ranger 6, Apollo 15, Luna 16 and Hakuto-R 1 the slopes explain only a fifth to a quarter of the contrast, so some of the old light may remain there.
 - **The colour of Mars comes from the old global map.** The finest photographs are grey. Jezero is therefore drawn darker and more purple than the pictures of Perseverance show it.
