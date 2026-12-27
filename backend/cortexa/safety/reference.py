@@ -11,7 +11,7 @@ import numpy as np
 from cortexa.core.cases import Case
 from cortexa.flight import falling
 from cortexa.flight.ascent import SPIN, Climb, Goal, Pad, Problem, refine, tell
-from cortexa.safety import blast, fall, people
+from cortexa.safety import areas, blast, fall, people
 
 N1 = "N1, launch 5L of 3 July 1969: windows broken at 6 km (encyclopedia)"
 SEVEN = "FAA: airspace closed for 71 to 86 minutes after the loss of Starship on flight 7, 16 January 2025"
@@ -58,6 +58,27 @@ def shreds() -> float:
 
 
 @lru_cache(maxsize=1)
+def closures() -> list[Case]:
+    """How long the closed air of a Starship flight is: with the general rates of failure, and after two flights in a row had failed."""
+    from cortexa.flight.plan import rocket
+    from cortexa.industry.register import register
+    v = rocket({"entry": register().get("starship-v3"), "keep": {"0": 250000}}, 20000.0, fairing=False)
+    p = Problem(v, Pad("earth", 25.997, -97.155, 5), Goal(200e3, 26.4), again=False)
+    c = tell(p, refine(p, p.begin())[0], 0)
+    ends, kinds = [q.end for q in c.table.pieces], [q.stage for q in c.table.pieces]  # type: ignore[union-attr]
+    track = falling.track(c.series, [kinds[min(int(np.searchsorted(ends, t)), len(kinds) - 1)] for t in c.series["t"]], "earth")
+    stages = [{"solid": False, "dry_kg": s.dry, "burn_s": s.usable / s.flow, "count": 1} for s in v.stages]
+
+    def long(whole: float) -> float:
+        got = areas.closed(track, stages, [whole / 2, whole / 2], [])
+        return float(next((a["km"] for a in (got or {"areas": []})["areas"] if a["id"] == "air"), 0.0))
+
+    said = "The rocket is that of version 3; the real one was version 2."
+    return [Case("air-eight", "Starship, flight 8", "Length of the air that was closed beforehand", 885 * 1.852, long(2 * people.LIQUID), "km", 400, "FAA, assessment of further trajectories, February 2026; 885 nautical miles seen in a search result only", said + " With the general rates of failure."),
+            Case("air-nine", "Starship, flight 9, after two failures in eight flights", "Length of the air that was closed beforehand", 1600 * 1.852, long(3 / 10), "km", 600, "FAA, assessment of further trajectories, February 2026: about 1,600 nautical miles", said + " With three failures in ten flights: the two that had just happened and one more, as an agency would count them.")]
+
+
+@lru_cache(maxsize=1)
 def cases() -> list[Case]:
     n1 = blast.yields(2.35e6, "kerosene")
     ways = (("polar-cape", "South from Cape Canaveral past Cuba, the first stage coming back, as flown since 2020", 28.56, -80.58, 97.5, True, False), ("east-cape", "East from Cape Canaveral", 28.56, -80.58, 28.6, False, False),
@@ -67,4 +88,4 @@ def cases() -> list[Case]:
     for id, name, lat, lon, tilt, south, refused in ways:
         c = risk(lat, lon, tilt, south, TURN if id == "polar-cape" else CAPE if id == "east-cape" else (), back=id == "polar-cape")["casualties"]
         out.append(Case(f"way-{id}", name, "Refused for the people below", float(refused), float(not c <= 1e-4), "", 0.1, "14 CFR 450.101; the real practice of these sites", f"1: refused. Expected casualties {c:.1e}, allowed 1e-04."))
-    return out
+    return out + closures()

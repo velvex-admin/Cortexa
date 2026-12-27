@@ -333,6 +333,16 @@ const parts = {
     await panel.getByText("Where its pieces come down").waitFor();
     if (shots) { await panel.getByText("Where its pieces come down").scrollIntoViewIfNeeded(); await p.screenshot({ path: `${shots}/safety-debris.png` }); }
     say("a lost rocket says where its pieces fall, and when");
+    // the closed sea and air on the globe (D-121)
+    await panel.locator("details.closed > summary").click();
+    await panel.locator("details.closed li").filter({ hasText: "Closed for aircraft" }).waitFor();
+    await panel.getByRole("button", { name: "Show them on the globe" }).click();
+    await p.locator(".shardbar").filter({ hasText: "Closed for this launch" }).waitFor();
+    await p.waitForFunction(() => !cortexa.engine.view.travelling, null, { timeout: 60000 });
+    await p.waitForTimeout(4000);
+    if (shots) await p.screenshot({ path: `${shots}/safety-closed.png` });
+    await p.locator(".shardbar").getByRole("button", { name: "Take them away" }).click();
+    say("the closed sea and air are outlined on the globe");
   },
   /** A craft in orbit breaks up: what it would do, then what it does, and its fragments round the Earth. */
   async orbit({ p, say }) {

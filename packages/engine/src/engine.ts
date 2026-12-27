@@ -23,6 +23,7 @@ import { DEG, Q4, V3, add, clamp, conj, cross, dot, len, lerp, mul, rotate, smoo
 import { makeNoise } from "./noise";
 import { Dots, OrbitPath, Sky, orbitTrack } from "./sky";
 import { HomeTrack } from "./homing";
+import { Outline, Ring } from "./outline";
 import { Blast, Heard, Speaker, Way, boom, hear } from "./sound";
 import { Clock, Held, daylight, towards } from "./standing";
 import { TileLoader } from "./tiles";
@@ -316,6 +317,23 @@ export class Engine {
   /** Fragments of a break-up, as points round the Earth; null: none. Three numbers each, metres along its axes. */
   shards(points: ArrayLike<number> | null): void {
     this.fleet.shards = points ? new Float32Array(points) : null;
+    this.wake();
+  }
+
+  private rings: Outline[] = [];
+  /** Outlines on the Earth, such as closed sea and air; null: none. The camera goes to where all of them are seen. */
+  outlines(list: Ring[] | null): void {
+    for (const r of this.rings) r.free();
+    const shape = this.shapes.get("earth");
+    this.rings = list && shape ? list.map((r) => new Outline(r, shape)) : [];
+    for (const r of this.rings) this.scene.add(r.mesh);
+    if (list?.length && shape) {
+      const at = list.flatMap((r) => r.lat.map((lat, i) => place(shape, lat, r.lon[i]!, 0)));
+      const middle = unit(at.reduce((s, p) => add(s, p), [0, 0, 0] as V3));
+      const far = Math.max(...at.map((p) => len(sub(p, mul(middle, shape.a)))));
+      this.view.follow = null;
+      void this.view.go({ body: "earth", lat: Math.asin(middle[2]) * 57.29578, lon: Math.atan2(middle[1], middle[0]) * 57.29578, range: Math.max(far * 3.2, 60e3), tilt: 0, heading: 0 });
+    }
     this.wake();
   }
 
@@ -1417,6 +1435,10 @@ export class Engine {
   private paintFleet(focus: string, focusAt: V3, eye: V3, focal: number, marks: Mark[], project: (p: V3) => { x: number; y: number } | null, seen: { id: string; at: V3; r: number }[]): void {
     const w = this.worlds.get(focus)!;
     this.fleet.real = this.settings.industry;
+    for (const r of this.rings) {
+      r.mesh.visible = focus === "earth";
+      if (r.mesh.visible) r.set(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion(...this.turnOf(focus))), sub(focusAt, eye));
+    }
     this.fleet.paint(this.turnOf(focus), focus, focusAt, eye, this.view.pose.range, w.radii[0], focal, this.settings.labels && !this.view.walk, marks, project,
       (p, size, real, shard) => (shard ? this.pieces.add(p, 0xff8a4a, size * this.renderer.getPixelRatio(), 2.6) : this.dots.add(p, real ? 0xcfdcf2 : 0x9ff0d4, size * this.renderer.getPixelRatio(), 2.2)),
       (p) => {

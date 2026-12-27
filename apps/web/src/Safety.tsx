@@ -2,18 +2,49 @@
 
 import { Ban, Check, Clock, HelpCircle } from "lucide-react";
 import { num } from "./format";
-import { Label } from "./ui";
+import { game, useGame } from "./store";
+import { Button, Label } from "./ui";
 
 interface Row { id: string; state: "kept" | "refused" | "open" | "moved"; text: string; rule: string }
 interface Ring { id: string; psi: number; kpa: number; m: number; text: string }
 interface Blast { tnt_kg: number; fireball_m: number; fireball_s: number; source: string; rings: Ring[]; near: { name: string; m: number; kpa: number; does: string }[]; left_kg?: number }
 interface Expected { casualties: number; climb: number; inhabited_s: number; planned: { name: string; lat: number; lon: number; people_km2: number; casualties: number; aimed?: boolean }[]; worst: { t: number; lat: number; lon: number; people_km2: number }[] }
-export interface Judgement { rows: Row[]; refused: string[]; people: Expected; blast: Blast; sources: { people: string; rates: string } }
+interface Area { id: "sea" | "air" | "drop"; name: string; km: number; wide_km: number; until_s: number; lat: number[]; lon: number[] }
+export interface Judgement { areas?: { rule: string; areas: Area[]; minutes: number; lost_minutes: number } | null; rows: Row[]; refused: string[]; people: Expected; blast: Blast; sources: { people: string; rates: string } }
 export interface Debris { pieces: number; area_m2: number; t: number; height_m: number; casualties: number; first_s: number; last_s: number; source: string; rows: { beta: number; name: string; pieces: number; seconds: number; lat: number; lon: number; speed: number; people_km2: number; from_pad_km: number }[]; pad?: Blast }
 
-const NAMES: Record<string, string> = { people: "People below", direction: "Direction", crew: "A way out for the crew", near: "Craft beside the path" };
+const NAMES: Record<string, string> = { people: "People below", direction: "Direction", crew: "A way out for the crew", near: "Craft beside the path", sea: "The sea, if the crew must leave", litter: "Fragments in orbit" };
 const place = (lat: number, lon: number): string => `${num(Math.abs(lat), 1)}° ${lat < 0 ? "south" : "north"}, ${num(Math.abs(lon), 1)}° ${lon < 0 ? "west" : "east"}`;
 const far = (m: number): string => (m < 1000 ? `${num(m)} m` : `${num(m / 1000, 1)} km`);
+
+const COLOUR = { sea: 0x57c7ff, air: 0xffb454, drop: 0xffffff } as const;
+const WHAT = { sea: "Closed for ships", air: "Closed for aircraft", drop: "Kept clear for" } as const;
+
+/** Over the picture while the closed areas are outlined. */
+export function AreaBar() {
+  const name = useGame((s) => s.areas);
+  const engine = useGame((s) => s.engine);
+  if (!name) return null;
+  return <div className="shardbar"><span>{name}: <i className="sea" />ships, <i className="air" />aircraft, <i className="drop" />spent stages</span><Button small onClick={() => { engine?.outlines(null); game().set({ areas: null }); }}>Take them away</Button></div>;
+}
+
+function Closed({ a, title }: { a: NonNullable<Judgement["areas"]>; title: string }) {
+  const show = (): void => {
+    const { engine, set } = game();
+    engine?.outlines(a.areas.map((x) => ({ lat: x.lat, lon: x.lon, colour: COLOUR[x.id] })));
+    set({ areas: title, ...(innerWidth < 900 ? { open: false } : {}) });
+  };
+  return (
+    <details className="closed"><summary>Closed sea and air<small>{a.areas.length ? `${num(Math.max(...a.areas.map((x) => x.km)))} km` : "none"}</small></summary>
+      {a.areas.length ? <>
+        <ul className="plainlist">{a.areas.map((x, i) => <li key={i}><b>{WHAT[x.id]}{x.id === "drop" ? ` ${x.name}` : ""}</b>: {num(x.km)} km long and up to {num(x.wide_km)} km wide</li>)}</ul>
+        <p>They are free again {num(a.minutes)} minutes after lift-off if all goes well. If the rocket is lost, the air stays closed until the lightest pieces are down: about {num(a.lost_minutes)} minutes.</p>
+        <Button small onClick={show}>Show them on the globe</Button>
+      </> : <p>Nowhere is a ship or an aircraft in more danger than the rule allows.</p>}
+      <p className="muted">{a.rule}. The spread of the pieces and the size of what they hit are assumptions of Cortexa. <Label kind="Calculated" /></p>
+    </details>
+  );
+}
 
 export function SafetyView({ j, open }: { j: Judgement; open: boolean }) {
   const p = j.people;
@@ -25,6 +56,7 @@ export function SafetyView({ j, open }: { j: Judgement; open: boolean }) {
         {p.planned.length ? <ul className="plainlist">{p.planned.map((d, i) => <li key={i}>{d.aimed ? `${d.name} is let go almost in orbit. Its makers aim it at the open sea; that is taken for granted and not counted.` : `${d.name} comes down at ${place(d.lat, d.lon)}, ${num(d.people_km2, 1)} people on a square kilometre there.`}</li>)}</ul> : null}
         <p className="muted">Without air and with the general rates of failure: {j.sources.rates}. People: <a href="https://www.worldpop.org" target="_blank" rel="noreferrer">{j.sources.people}</a>. <Label kind="Calculated" /></p>
       </details>
+      {j.areas ? <Closed a={j.areas} title="Closed for this launch" /> : null}
       {j.blast.rings.length ? <details><summary>If it burst on its pad<small>{num(j.blast.tnt_kg / 1000)} t of TNT</small></summary><BlastView b={j.blast} /></details> : null}
     </>
   );

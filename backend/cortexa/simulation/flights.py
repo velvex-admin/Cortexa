@@ -37,10 +37,11 @@ from cortexa.gaps import ledger as completions
 from cortexa.gaps.stages import filled
 from cortexa.gaps.stages import read as open_rocket
 from cortexa.industry.register import register
+from cortexa.orbit import risk
 from cortexa.registry import assets, projects
 from cortexa.registry.db import Database, Tx
 from cortexa.registry.store import BlobStore
-from cortexa.simulation import stations, verify
+from cortexa.simulation import skies, stations, verify
 from cortexa.simulation.fleet import Fleet
 from cortexa.simulation.jobs import Kind, Supervisor, python_worker
 
@@ -201,7 +202,8 @@ class Flights:
                     m = math.hypot((p["lat"] - at["latitude"]) * 111320, (p["lon"] - at["longitude"]) * 111320 * math.cos(math.radians(at["latitude"])))
                     if 60 < m < 25000:
                         beside.append({"id": f"pad:{e['id']}.{p['id']}", "name": p.get("name") or p["id"], "m": round(m)})
-        return {"place": at.get("place"), "site": site, "stages": stages, "record": [n, good if good is not None else n] if n is not None else None, "flown": self.inquiries.flown(tx, faults.type_of(rocket)[0]), "near": near, "around": sorted(beside, key=lambda b: b["m"])[:8]}
+        litter = {"km": (skies.HEIGHTS / 1000).tolist(), "usual": risk.background(skies.HEIGHTS / 1000).tolist(), "own": skies.thicker(tx.rows("cloud", order="day"), days.now(tx)).tolist()}
+        return {"litter": litter, "place": at.get("place"), "site": site, "stages": stages, "record": [n, good if good is not None else n] if n is not None else None, "flown": self.inquiries.flown(tx, faults.type_of(rocket)[0]), "near": near, "around": sorted(beside, key=lambda b: b["m"])[:8]}
 
     def _look_up(self, tx: Tx, plan: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
         full: dict[str, Any] = {"steps": [], "craft": [], "payload_kg": plan.get("payload_kg"), "orbit": plan.get("orbit") or {}}

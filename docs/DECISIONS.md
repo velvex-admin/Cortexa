@@ -37,6 +37,7 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-119](decisions/D-119.md) | Walls of tanks: buckling and bursting | yes |
 | [D-12](decisions/D-12.md) | Planet surfaces: NASA-AMMOS `3d-tiles-renderer`, one instance per body | yes |
 | [D-120](decisions/D-120.md) | The real Starship flights as calculated flights | yes |
+| [D-121](decisions/D-121.md) | Closed sea and air, the sea below an escaping crew, and seconds closed by fragments | yes |
 | [D-13](decisions/D-13.md) | Scale and precision: 64-bit universe graph, camera-relative rendering, split depth | yes |
 | [D-14](decisions/D-14.md) | Atmospheres physically based; clouds from dated imagery | yes |
 | [D-15](decisions/D-15.md) | Native engines and existing viewers rejected | yes |

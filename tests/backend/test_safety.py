@@ -85,3 +85,32 @@ def test_ordinary_launches_are_allowed_and_forbidden_ones_stay_on_the_ground(wor
     with s.db.begin() as tx:
         assert e["id"] in __import__("cortexa.registry.projects", fromlist=["x"]).get_setting(tx, "flights_aside", [])
         assert not any(w["title"].startswith("The pad") and w["flight_id"] == e["id"] for w in s.yard.works(tx))
+
+
+def test_the_sea_and_the_air_are_closed_as_far_as_in_reality():
+    """D-121: Starship flights 8 and 9."""
+    got = reference.closures()
+    assert all(c.agrees for c in got), [(c.name, c.real, c.calculated) for c in got]
+
+
+def test_a_riskier_rocket_closes_more_and_a_break_up_in_orbit_closes_seconds():
+    import numpy as np
+
+    from cortexa.safety import areas, sea, windows
+    t = np.arange(0.0, 400.0, 2.0)
+    track = {"t": t.tolist(), "lat": (28.5 + 0.02 * t).tolist(), "lon": (-80.6 + 0.0002 * t**2).tolist(), "fall_s": np.minimum(t, 300).tolist(), "stage": [0] * len(t)}
+    stages = [{"solid": False, "dry_kg": 20000, "burn_s": 400}]
+    few, many = areas.closed(track, stages, [0.01], []), areas.closed(track, stages, [0.4], [])
+    long = lambda a, id: next((x["km"] for x in a["areas"] if x["id"] == id), 0)  # noqa: E731
+    assert long(many, "air") > long(few, "air") > long(few, "sea") and long(many, "sea") > long(few, "sea") and 80 < few["lost_minutes"] < 110
+    ring = many["areas"][0]
+    assert ring["lat"][0] == ring["lat"][-1] and len(ring["lat"]) > 20
+    below = sea.judge(track)
+    assert below["state"] == "open" and "41010" in below["text"] and "7 degrees" in below["rule"]
+    assert "no measurements" in sea.judge({**track, "lat": [0.0] * len(t), "lon": [60.0] * len(t)})["text"]
+    r = np.stack([6378137 + 1000 * t, 0 * t, 0 * t], 1)
+    way = {"t": t, "r": r, "end": [[6378137 + 400e3, 0, 0], [0, 7668.6, 0]]}
+    clean = {"km": [200, 400, 1000], "usual": [1e-9, 1.3e-8, 1.6e-8], "own": [0, 0, 0]}
+    a, b = windows.share(way, clean), windows.share(way, {**clean, "own": [0, 2e-6, 0]})
+    assert 0.01 < a["usual"] < 0.06 and a["now"] == a["usual"] and b["now"] > 0.9
+    assert windows.judge(a)["state"] == "kept" and windows.judge(b)["state"] in ("open", "refused") and "break-ups" in windows.judge(b)["text"]

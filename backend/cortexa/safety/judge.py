@@ -8,7 +8,7 @@ import numpy as np
 
 from cortexa.flight import gates
 from cortexa.flight.ascent import SPIN
-from cortexa.safety import blast, fall, people
+from cortexa.safety import areas, blast, fall, people, sea, windows
 
 ROUGH = 3.0  # how far the expected casualties can be wrong: the area that pieces hit is known to a half, the failure rate of a rocket to a factor of two
 CREW = "NASA-STD-8719.29: an abort from the pad until the orbit is reached"
@@ -63,6 +63,10 @@ def look(f: dict[str, Any], plan: dict[str, Any]) -> dict[str, Any] | None:
         rows.append({"id": "direction", "state": {"met": "kept", "open": "refused"}.get(d["state"], "open"), "text": f"{d['seen']} {d['text']}" if d["state"] != "open" else f"{d['seen']} That lies outside what is allowed: {d['text'].partition(': ')[2]}", "rule": d.get("source", "")})
     if c := crew(plan):
         rows.append(c)
+        if c["state"] == "kept":
+            rows.append(sea.judge(down["track"]))
+    if x := windows.judge(down.get("litter")):
+        rows.append(x)
     n = down.get("near") or {}
     bad = [r for r in n.get("rows") or [] if r["closest_m"] < r["need_m"]]
     if n.get("rows"):
@@ -72,7 +76,7 @@ def look(f: dict[str, Any], plan: dict[str, Any]) -> dict[str, Any] | None:
             who = ", ".join(f"{r['name']} at {r['closest_m'] / 1000:,.0f} km" for r in bad)
             rows.append({"id": "near", "state": "moved" if n["delay"] is not None else "refused", "text": f"The planned second of lift-off is closed: it would pass {who}. " + (f"The next open one comes {n['delay']:,.0f} s later, and it is taken." if n["delay"] is not None else "No open second comes in the next hour and a half."), "rule": n["rule"]})
     tanks = [(float(x["propellant_kg"]) * int(x.get("count") or 1), blast.kind(x.get("propellants"), x["solid"])) for x in stages]
-    return {"rows": rows, "refused": [r["text"] for r in rows if r["state"] == "refused"], "people": e, "odds": [round(o, 4) for o in odds], "blast": blast.pad(tanks, s.get("around")), "sources": {"people": people.WHERE, "rates": people.RATES}}
+    return {"rows": rows, "refused": [r["text"] for r in rows if r["state"] == "refused"], "people": e, "odds": [round(o, 4) for o in odds], "areas": areas.closed(down["track"], stages, odds, drops), "blast": blast.pad(tanks, s.get("around")), "sources": {"people": people.WHERE, "rates": people.RATES}}
 
 
 def debris(f: dict[str, Any], plan: dict[str, Any]) -> dict[str, Any] | None:
