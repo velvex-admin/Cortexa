@@ -6,7 +6,7 @@ from typing import Any
 
 from cortexa.faults.catalogue import OUTSIDE
 
-NOT = ("The strength of the walls. No maker publishes how thick they are and how they are stiffened, and a design of your own does not say it either.",
+NOT = ("The strength of the walls of real rockets. No maker publishes how thick they are and how they are stiffened.",
        *(n + "." for n, _, _ in OUTSIDE))
 
 
@@ -29,6 +29,9 @@ def look(f: dict[str, Any], before: list[dict[str, Any]], booster: tuple[int, in
         row("wind", "Air pressing askew", w["load_lag"] / 1000, "kPa·°", w["least_break"] / 1000, f"The lowest of the {w['of']} breaking loads that makers of other rockets state.")
     if (s := marks.get("swing")) and s.get("greatest") is not None:
         row("swing", "Swing of the engines", s["greatest"], "°", s.get("limit"), s.get("limit_basis") or "Not published for this rocket.", 2)
+    for x in marks.get("walls") or []:
+        row(f"wall{x['stage']}", f"Wall of {x['name']}, against buckling", 100 * x["buckling"], "%", 100.0, f"NASA's guide on buckling (SP-8007); {x['skin_mm']:.1f} mm of skin with ribs. Real walls bear up to half as much again.", 0)
+        row(f"ring{x['stage']}", f"Wall of {x['name']}, against bursting", 100 * x["bursting"], "%", 100.0, "The strength of its metal.", 0)
     if booster:
         row("booster", "Flights of its booster", booster[0], "", booster[1], "The most that any booster has flown.", 0)
     return out

@@ -12,10 +12,11 @@ from cortexa.flight import fit_reference, sound
 from cortexa.ground import reference as ground_reference
 from cortexa.orbit import reference as orbit_reference
 from cortexa.proving.judges import JUDGES, trust
+from cortexa.rocketry import walls
 from cortexa.safety import reference as safety_reference
 
 AREAS: tuple[tuple[str, str], ...] = (("places", "The three worlds"), ("flight", "Flights"), ("suit", "Suits"), ("rover", "Rovers"), ("habitat", "Houses"), ("power", "Power"), ("plant", "Local material"),
-                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("search", "Searching for designs"), ("gaps", "Things with open parts"), ("fit", "Does it fit?"), ("fleet", "Boosters, pads and ships"), ("ground", "Satellites and their ground part"), ("faults", "Faults and their causes"), ("campaign", "Starship, flight by flight"), ("safety", "Flights that may not be made"), ("orbit", "Fragments in orbit"), ("sound", "Sound"))
+                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("search", "Searching for designs"), ("gaps", "Things with open parts"), ("fit", "Does it fit?"), ("fleet", "Boosters, pads and ships"), ("ground", "Satellites and their ground part"), ("faults", "Faults and their causes"), ("campaign", "Starship, flight by flight"), ("safety", "Flights that may not be made"), ("orbit", "Fragments in orbit"), ("sound", "Sound"), ("walls", "Walls of tanks"))
 GAPS = (
     ("suit", "The stiffness of joints and gloves, comfort, wear and tear. No published measurement could be turned into a calculation."),
     ("suit", "A whole suit in the air of Mars. Nobody has worn one there."),
@@ -33,7 +34,8 @@ GAPS = (
     ("faults", "How much engines and stages differ from their drawings, how often each cause occurs, and how often a test shows it. No maker has published it. The widths and shares are assumptions of Cortexa; only the share of first flights that fail is taken from reality, and that was seen in a search result only."),
     ("faults", "What instruments write when something breaks. The courses of the readings are drawn after the descriptions of real failures; the search for a cause has been tried only on Cortexa's own faults."),
     ("faults", "The third flight of New Glenn, flight 8 of H3 and the longer burn of the second Vulcan. What is published does not suffice to calculate them."),
-    ("faults", "The strength of tanks and walls. No thickness of a real stage is published, so nothing breaks here because it was calculated to be too weak."),
+    ("walls", "The walls of real rockets. No maker publishes how thick they are, so only the owner's own rockets can give way."),
+    ("walls", "Joints, domes, the skirts between the stages, the fairing, shaking and heat. Only the cylinder of each tank is calculated. That its ribs have the proportions of one test tank is an assumption."),
     ("sound", "The level more than ten kilometres away and close beside the pad, and the pitch of a rocket whose nozzles stand far apart, as on the Saturn V. There the calculation misses the measurements."),
     ("sound", "Any rocket outside the United States. No measurement of one is published."),
     ("orbit", "How often the station ISS moves aside. Published are about 1.6 times a year, the calculation gives 17: NASA follows what comes near it far more closely than Cortexa assumes for all."),
@@ -55,7 +57,7 @@ def comparisons(verification: dict[str, Any], operations: list[dict[str, Any]], 
     out = [c | {"area": "places"} for c in verification.get("place_cases") or []] + [c | {"area": "flight"} for c in verification.get("flight_cases") or []]
     for id in JUDGES:
         out += [{k: v for k, v in c.items() if k != "kind"} | {"area": id} for c in trust(id)]
-    out += [c | {"area": "operation"} for c in operations] + [c | {"area": "search"} for c in searching] + [c | {"area": "gaps"} for c in gaps or []] + [c.as_dict() | {"area": "fit"} for c in fit_reference.cases()] + [c.as_dict() | {"area": "fleet"} for c in year.cases()] + [c.as_dict() | {"area": "ground"} for c in ground_reference.cases()] + [c.as_dict() | {"area": "faults"} for c in fault_reference.cases()] + [c.as_dict() | {"area": "campaign"} for c in campaign_reference.cases()] + [c.as_dict() | {"area": "safety"} for c in safety_reference.cases()] + [c.as_dict() | {"area": "orbit"} for c in orbit_reference.cases()] + [c.as_dict() | {"area": "sound"} for c in sound.cases()]
+    out += [c | {"area": "operation"} for c in operations] + [c | {"area": "search"} for c in searching] + [c | {"area": "gaps"} for c in gaps or []] + [c.as_dict() | {"area": "fit"} for c in fit_reference.cases()] + [c.as_dict() | {"area": "fleet"} for c in year.cases()] + [c.as_dict() | {"area": "ground"} for c in ground_reference.cases()] + [c.as_dict() | {"area": "faults"} for c in fault_reference.cases()] + [c.as_dict() | {"area": "campaign"} for c in campaign_reference.cases()] + [c.as_dict() | {"area": "safety"} for c in safety_reference.cases()] + [c.as_dict() | {"area": "orbit"} for c in orbit_reference.cases()] + [c.as_dict() | {"area": "sound"} for c in sound.cases()] + [c.as_dict() | {"area": "walls"} for c in walls.cases()]
     plain = ("%", "°C", "K", "°")  # a difference in these units is said in the unit itself
     return [c | {"key": f"{c['area']}:{c['id']}", "off": None if not c["real"] or c["unit"] in plain else round((c["calculated"] - c["real"]) / abs(c["real"]) * 100, 1)} for c in out]
 

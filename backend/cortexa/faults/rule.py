@@ -65,6 +65,7 @@ def build(world: str, type_: str, number: int, stages: list[dict[str, Any]], *, 
     for i, _ in enumerate(stages):
         s = (serials or {}).get(i) or f"{type_}/{number}/{i}"
         given[str(i)] = {k: round(1 + WIDTH[k] * scatter(world, s, k), 5) for k in WIDTH}
+        given[str(i)]["wall"] = round(0.65 + 0.35 * share(world, s, "wall"), 3)  # how sound the wall is: the share of its ideal strength that tests of real ones reached (D-119)
     p = likely(number, record)
     found: list[dict[str, Any]] = []
     wrong: dict[str, Any] | None = None

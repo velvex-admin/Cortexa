@@ -15,7 +15,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError
-from cortexa.flight import broken, built, cislunar, coast, dock, orbits, ports, recover, space
+from cortexa.flight import bearing, broken, built, cislunar, coast, dock, orbits, ports, recover, space
 from cortexa.flight.ascent import MOST_Q, SHAPE, SPIN, WEIGHT, Climb, Goal, Pad, blown, climb, gentle
 from cortexa.flight.coast import RADIUS, Leg
 from cortexa.flight.craft import BACK, Part, entry, rockets
@@ -107,6 +107,7 @@ class Pilot:
         self.helpers: list[Part] = []  # the parts that go on with a burn when the one below them runs dry
         self.boiled = 0.0  # until when the loss from cold tanks is counted
         self.begin = 0.0  # when the last take-off from the Moon or Mars began
+        self.bears: dict[str, Any] | None = None  # the walls of a rocket of the owner's own (D-119)
         self.ill: dict[str, Any] | None = None  # what is wrong with the craft in the step that is being flown (D-118)
         self.climbed = (0, 0, 0)  # stretches, events and entries of the ledger before it
 
@@ -365,6 +366,20 @@ class Pilot:
                     elif abs(more) > 50:
                         self.out.notes.append(f"{s.name}: the wind makes its way back {abs(more):,.0f} kg of propellant {'dearer' if more > 0 else 'cheaper'}.")
                 self.out.homes = [h for h in self.out.homes if h.out.ok]
+        if (bears := self.bears) and c.series:  # a rocket of the owner's own, whose walls are known
+            rows = bearing.bears(c, rocket, bears["walls"], bears["tall"])
+            self.out.marks["walls"] = bearing.told(rows)
+            sound = {int(k): float(x["wall"]) for k, x in ((made or {}).get("stages") or {}).items() if x.get("wall")}
+            if (hit := bearing.gives_way(rows, c.series["t"], sound)) and hit["at"] < c.end - 0.01:
+                said = f"The wall of “{hit['name']}” {'buckles' if hit['kind'] == 'buckled' else 'tears'} {hit['at']:,.0f} s after lift-off."
+                c = built.break_off(c, hit["at"], hit["kind"], said + (" It bore more than NASA's guide allows for such a wall; how much more it stands, only the test of a built one tells." if hit["kind"] == "buckled" else " The pressure in the tank was higher than its metal bears."))
+                for h in self.out.homes:
+                    self.out.marks.setdefault("lost", []).append(rocket.stages[h.plan.stage].name)
+                self.out.homes = []
+            for x in rows:
+                if x["buckling"] > 1 or x["bursting"] > 1 / 1.25:
+                    what, share = ("buckling", x["buckling"]) if x["buckling"] > 1 else ("bursting", x["bursting"])
+                    self.out.notes.append(f"{x['name']}: its wall of {x['skin_mm']:.1f} mm is loaded with {share * 100:.0f} percent of what {'NASA’s guide allows' if what == 'buckling' else 'its metal bears'} against {what}. Choose a greater strength margin or another metal.")
         self.out.climb = c
         if c.note:
             self.out.notes.append(c.note)

@@ -10,7 +10,7 @@ import math
 from typing import Any
 
 from cortexa.core.errors import CortexaError
-from cortexa.rocketry import engines
+from cortexa.rocketry import engines, walls
 from cortexa.rocketry.engines import FEEDS, FUELS, G0
 
 # relative mass of a tank wall, and the alloy it stands for
@@ -122,11 +122,15 @@ def work_out(spec: dict[str, Any]) -> dict[str, Any]:
         if e["unproven"] and e["unproven"] not in hints:
             hints.append(e["unproven"])
         skirt = 0.55 * r
+        wall = walls.wall(str(spec.get("metal") or "aluminium"), margin, r, length, bar - 1.0, fuel.density)
+        if wall and wall["more_kg"] > 0.6 * 0.0371 * prop * strong:
+            dry += wall["more_kg"] - 0.6 * 0.0371 * prop * strong  # so wide a tank needs a thicker wall than the weight of real stages allows for
+            hints.append(f"The tank of stage {i + 1} is so wide that its wall must be {wall['skin_mm']:.1f} mm thick to hold the pressure. That makes the stage heavier than real ones of its size.")
         rings = arrange(n, e["exit_m"] / 2, r * (1.12 if i == 0 else 0.97))
         if rings is None:
             problems.append(f"The engines of stage {i + 1} do not fit under it. Make the rocket wider or the nozzles smaller.")
         made.append({"index": i, "engine": {**e, "name": g["engine"].get("name", "Engine")}, "count": n, "propellant_kg": prop, "dry_kg": dry, "tank_m": length, "skirt_m": skirt, "rings": rings or [(1, 0.0)],
-                     "volume_m3": v, "thrust_vac_n": push, "thrust_sea_n": n * e["thrust_sea_n"], "isp_vac_s": e["isp_vac_s"], "carried_kg": above})
+                     "volume_m3": v, "thrust_vac_n": push, "thrust_sea_n": n * e["thrust_sea_n"], "isp_vac_s": e["isp_vac_s"], "carried_kg": above, "wall": wall})
         above += dry + prop
     made.reverse()
     z = made[0]["engine"]["length_m"] * 0.86
@@ -219,7 +223,7 @@ def _phases(stages: list[dict[str, Any]], boosters: dict[str, Any] | None, probl
     for i, s in enumerate(stages):
         out.append({"dry_kg": s["dry_kg"], "propellant_kg": s["propellant_kg"], "thrust_vac_n": s["thrust_vac_n"], "isp_vac_s": s["isp_vac_s"],
                     "thrust_sea_n": s["thrust_sea_n"], "separates_at_m": s["parts_m"] if i + 1 < len(stages) else 0.0, "name": f"Stage {i + 1}",
-                    "engines": s["count"], "engine": brief(s["engine"])})
+                    "engines": s["count"], "engine": brief(s["engine"]), "wall": s["wall"]})
     if not boosters:
         return out
     core, n = out[0], boosters["count"]
@@ -250,7 +254,7 @@ def facts(spec: dict[str, Any], f: dict[str, Any]) -> dict[str, Any]:
     """What the rest of Cortexa needs to place it and fly it."""
     return {
         "mass_kg": f["liftoff_kg"], "core_m": f["diameter_m"], "payload_kg": f["payload_kg"], "diameter_m": max(f["diameter_m"], 0.8 * f["nose_m"]), "max_slope_deg": 2, "drag_factor": 1.1 + (0.35 if f["boosters"] else 0.0),
-        "stages": f["phases"], "strength": f["margin"], "metal": f["metal"], "own_works": 1,
+        "stages": f["phases"], "tall_m": f["height_m"], "strength": f["margin"], "metal": f["metal"], "own_works": 1,
         "fairing_kg": f["fairing_kg"],  # counted into the last stage above; a flight takes it out again and lets it go
         "nose_wide_m": f["nose_m"], "nose_long_m": float(spec["nose_length"]) + 1.05 * f["nose_m"],
         "nose_from_m": f["height_m"] - 2.1 * f["nose_m"] / 2 - float(spec["nose_length"]) - f["flare_m"],

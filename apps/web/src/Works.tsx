@@ -21,7 +21,7 @@ interface Spec {
 }
 interface Figures {
   height_m: number; liftoff_kg: number; speed_ms: number; thrust_to_weight: number; problems: string[]; hints: string[];
-  stages: { dry_kg: number; propellant_kg: number; tank_m: number; thrust_vac_n: number; push?: number }[];
+  stages: { wall?: { skin_mm: number; by: string } | null; dry_kg: number; propellant_kg: number; tank_m: number; thrust_vac_n: number; push?: number }[];
   strength: { designed: number; needed: number; proof: number; holds: boolean; source: string };
   reach: { lifts: boolean; rows: { id: string; name: string; kg: number; stay_kg: number | null; days: number }[] };
 }
@@ -213,6 +213,7 @@ function Yard({ kit, reload, first, name: named, number }: { kit: Kit; reload: (
               <Slider label="Nose, length" unit="m" value={spec.nose_length} min={1} max={30} step={0.5} onChange={(nose_length) => change({ nose_length })} />
               <label className="field">Metal<select value={spec.metal} onChange={(e) => change({ metal: e.target.value })}>{Object.entries(kit.metals).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
               <Slider label="Strength to spare" unit="×" value={spec.margin} min={1.05} max={2.5} step={0.05} onChange={(margin) => change({ margin })} />
+              {f?.stages.some((s) => s.wall) ? <p className="muted">{f.stages.map((s, i) => (s.wall ? `Stage ${i + 1}: ${num(s.wall.skin_mm, 1)} mm of skin with ribs${s.wall.by === "pressure" ? ", as the pressure asks" : ""}` : null)).filter(Boolean).join(". ")}. A flight shows how much of its strength is used; beyond it the wall gives way.</p> : <p className="muted">Of this material no strength is known here, so its walls are not judged.</p>}
               <div className="paints" role="group" aria-label="Paint">{kit.coats.map((c) => <button type="button" key={c} aria-label={c} aria-pressed={spec.coat === c} className={spec.coat === c ? "on" : ""} style={{ background: PAINT[c] }} onClick={() => change({ coat: c })} />)}</div>
             </section>
           </>

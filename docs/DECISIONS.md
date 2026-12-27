@@ -34,6 +34,7 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-116](decisions/D-116.md) | Orbit: break-up model, clouds, warnings, hits, rules | yes |
 | [D-117](decisions/D-117.md) | Sound, synthesised from calculated figures | yes |
 | [D-118](decisions/D-118.md) | Faults of the craft after the climb | yes |
+| [D-119](decisions/D-119.md) | Walls of tanks: buckling and bursting | yes |
 | [D-12](decisions/D-12.md) | Planet surfaces: NASA-AMMOS `3d-tiles-renderer`, one instance per body | yes |
 | [D-13](decisions/D-13.md) | Scale and precision: 64-bit universe graph, camera-relative rendering, split depth | yes |
 | [D-14](decisions/D-14.md) | Atmospheres physically based; clouds from dated imagery | yes |

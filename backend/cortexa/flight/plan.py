@@ -17,7 +17,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.flight import aboard, balance, broken, built, cislunar, decay, falling, orbits, recover, signal, sound, standing, wind
+from cortexa.flight import aboard, balance, bearing, broken, built, cislunar, decay, falling, orbits, recover, signal, sound, standing, wind
 from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad, beyond
 from cortexa.flight.craft import Part
 from cortexa.flight.gravity import field
@@ -267,6 +267,8 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
         load = sum(x.mass for x in parts) if parts else float(plan.get("payload_kg") or 0.0)
         shell = any(x.shell == "capsule" for x in parts)
         v = rocket(plan["rocket"], load, fairing=bool(plan.get("fairing", not shell)))
+        if (made_by := plan["rocket"].get("facts")) and made_by.get("tall_m"):
+            p.bears = {"walls": bearing.own(made_by, v), "tall": float(made_by["tall_m"])}
         ship = plan["rocket"].get("ship")  # the last stage is itself the craft, as with Starship
         if ship and ship.get("dry_kg"):
             v = replace(v, stages=(*v.stages[:-1], replace(v.stages[-1], dry=_number(ship, "dry_kg", 100, 2e6, "The empty mass of the ship (kg)") or 0.0)))
