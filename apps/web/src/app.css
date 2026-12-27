@@ -274,3 +274,4 @@ summary > small { margin-left: 9px; color: var(--soft); font-size: 13px; }
 .facts-list { margin: 0; display: grid; } .facts-list > div { display: grid; grid-template-columns: minmax(110px, 42%) 1fr; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); } .facts-list dt { color: var(--soft); } .facts-list dd { margin: 0; }
 .shardbar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shardbar .btn { flex: none; }
+table.plain { border-collapse: collapse; width: 100%; margin: 8px 0; } table.plain th, table.plain td { text-align: left; font-weight: 400; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); } table.plain thead th { color: var(--soft); font-size: 13px; }

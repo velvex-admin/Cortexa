@@ -89,9 +89,9 @@ def test_the_book_names_every_comparison_and_what_has_none(shared):
 
     v = {"place_cases": [c.as_dict() for c in places.cases(shared.environment)], "flight_cases": []}
     b = book.whole(v, [c.as_dict() for c in operating.cases(shared.astro, shared.environment.mars)], [c.as_dict() for c in searching.cases()])
-    # these six do not agree; the book says so with the reason beside each, and docs/PROJECT_STATE.md names them
+    # these seven do not agree; the book says so with the reason beside each, and docs/PROJECT_STATE.md names them
     unmet = {c["key"]: c["note"] for c in b["cases"] if not c["agrees"]}
-    assert set(unmet) == {"faults:genesis", "orbit:moves-station", "sound:sls-12100", "sound:sls-49500", "sound:saturn-pitch", "sound:antares-near"} and len(b["cases"]) >= 60
+    assert set(unmet) == {"campaign:ss16-back", "faults:genesis", "orbit:moves-station", "sound:sls-12100", "sound:sls-49500", "sound:saturn-pitch", "sound:antares-near"} and len(b["cases"]) >= 60
     assert all(b_["agreeing"] <= b_["count"] for b_ in b["areas"]) and all(note.startswith("Not met") for note in unmet.values()), unmet
     assert len({c["key"] for c in b["cases"]}) == len(b["cases"])
     areas = {a["id"] for a in b["areas"]}

@@ -177,7 +177,35 @@
       "planned": 3
      }
     }
-   ]
+   ],
+   "times": {
+    "press": 45,
+    "off": 142,
+    "back": 150,
+    "back_end": 210,
+    "land": 394,
+    "down": 419,
+    "orbit": 491
+   },
+   "fly": {
+    "payload_kg": 20000,
+    "height_km": 200,
+    "inclination": 26.5,
+    "stays": false,
+    "cause": {
+     "cause": "pump",
+     "stage": 1,
+     "at": 0.5,
+     "size": 1.0
+    },
+    "said": [
+     "One of the ship's six engines is lost, as then. That the booster turned back only in part is not flown.",
+     "The real booster aimed at the water of the Gulf; here it aims at its tower.",
+     "20 t of dummies; how heavy they were is not published.",
+     "The real flight kept just below an orbit; here the ship goes into one.",
+     "The masses of booster and ship are estimates of the German Aerospace Center."
+    ]
+   }
   },
   {
    "n": 13,
@@ -245,7 +273,35 @@
       "planned": 3
      }
     }
-   ]
+   ],
+   "times": {
+    "press": 58,
+    "off": 138,
+    "back": 145,
+    "back_end": 183,
+    "land": 387,
+    "down": 413,
+    "orbit": 485
+   },
+   "fly": {
+    "payload_kg": 40000,
+    "height_km": 200,
+    "inclination": 26.5,
+    "stays": false,
+    "cause": {
+     "cause": "landing",
+     "stage": 0,
+     "at": 0.5,
+     "size": 1.0
+    },
+    "said": [
+     "The landing burn of the booster fails, as then. Its cause was not found.",
+     "The real booster aimed at the water of the Gulf; here it aims at its tower.",
+     "20 satellites of about 2,000 kg each.",
+     "The real flight kept just below an orbit; here the ship goes into one.",
+     "The masses of booster and ship are estimates of the German Aerospace Center."
+    ]
+   }
   },
   {
    "n": 14,
@@ -306,7 +362,34 @@
       "elsewhere": true
      }
     }
-   ]
+   ],
+   "times": {
+    "press": 58,
+    "off": 140,
+    "back": 147,
+    "back_end": 187,
+    "land": 396,
+    "down": 421,
+    "orbit": 491
+   },
+   "fly": {
+    "payload_kg": 52000,
+    "height_km": 268,
+    "inclination": 30.5,
+    "stays": false,
+    "cause": {
+     "cause": "pump",
+     "stage": 1,
+     "at": 0.6,
+     "size": 1.0
+    },
+    "said": [
+     "One of the ship's six engines stops early, as then. When it stopped is not published.",
+     "The real booster aimed at the water of the Gulf; here it aims at its tower.",
+     "26 satellites of about 2,000 kg each.",
+     "The masses of booster and ship are estimates of the German Aerospace Center."
+    ]
+   }
   },
   {
    "n": 15,
@@ -355,7 +438,33 @@
       "caught": true
      }
     }
-   ]
+   ],
+   "times": {
+    "press": 58,
+    "off": 139,
+    "back": 146,
+    "back_end": 182,
+    "land": 370,
+    "down": 395,
+    "orbit": 489
+   },
+   "fly": {
+    "payload_kg": 52000,
+    "height_km": 268,
+    "inclination": 30.5,
+    "stays": true,
+    "cause": {
+     "cause": "landing",
+     "stage": 0,
+     "at": 0.5,
+     "size": 1.0
+    },
+    "said": [
+     "The booster is lost on its way back, as then; the lack of fuel itself is not flown.",
+     "26 satellites of about 2,000 kg each.",
+     "The masses of booster and ship are estimates of the German Aerospace Center."
+    ]
+   }
   },
   {
    "n": 16,
@@ -394,7 +503,27 @@
       "caught": true
      }
     }
-   ]
+   ],
+   "times": {
+    "press": 58,
+    "off": 138,
+    "back": 145,
+    "back_end": 182,
+    "land": 364,
+    "down": 389,
+    "orbit": 488
+   },
+   "fly": {
+    "payload_kg": 48000,
+    "height_km": 268,
+    "inclination": 30.5,
+    "stays": true,
+    "said": [
+     "Nothing is set to fail. The engine that did not light for the landing is not flown.",
+     "24 satellites of about 2,000 kg each.",
+     "The masses of booster and ship are estimates of the German Aerospace Center."
+    ]
+   }
   }
  ],
  "next": [

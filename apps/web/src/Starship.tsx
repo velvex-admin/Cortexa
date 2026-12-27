@@ -13,9 +13,9 @@ import { Button, Dialog, Label, Slider } from "./ui";
 
 type Result = "met" | "partly" | "missed";
 interface Goal { kind: string; text: string; outcome: Result; ours: Result; published: string }
-interface Real { n: number; date: string; booster: string; ship: string; done: string; broke: string; changed: string; objectives: Goal[] }
+interface Real { n: number; date: string; booster: string; ship: string; done: string; broke: string; changed: string; objectives: Goal[]; times?: Record<string, number>; fly?: { said: string[] } }
 interface Tank { id: string; name: string; day: number; part: string; held_kg: number; tank_kg: number; loss_kg_day: number }
-interface Story { day: number; flights: Real[]; next: { id: string; name: string; about: string; step?: string; shown: boolean }[]; loss: number; leak_kw: number; tanks: Tank[]; tanker_kg: number; tank_kg: number; words: Record<Result, string> }
+interface Story { ours: Record<string, number>; names: Record<string, string>; day: number; flights: Real[]; next: { id: string; name: string; about: string; step?: string; shown: boolean }[]; loss: number; leak_kw: number; tanks: Tank[]; tanker_kg: number; tank_kg: number; words: Record<Result, string> }
 interface Filled { tankers: number | null; days: number | null; gone_kg: number; never: boolean; ceiling_kg?: number; rows: { n: number; day: number; held_kg: number }[] }
 
 const TONE = { met: "good", partly: "warn", missed: "bad" } as const;
@@ -23,6 +23,8 @@ export function ResultMark({ r, words }: { r: Result; words?: Record<string, str
   const w = words ?? { met: "Met", partly: "Partly met", missed: "Missed" };
   return <span className={`mark ${TONE[r]}`}>{r === "met" ? <Check size={14} /> : r === "partly" ? <Minus size={14} /> : <X size={14} />}{w[r]}</span>;
 }
+
+const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
 export function StarshipDialog({ onClose }: { onClose: () => void }) {
   const project = useGame((s) => s.project);
@@ -52,6 +54,12 @@ export function StarshipDialog({ onClose }: { onClose: () => void }) {
             <h3>Flight {f.n}, {f.date}</h3>
             <dl className="facts-list"><div><dt>Shown</dt><dd>{f.done}</dd></div>{f.broke ? <div><dt>What broke</dt><dd>{f.broke}</dd></div> : null}{f.changed ? <div><dt>Changed after it</dt><dd>{f.changed}</dd></div> : null}</dl>
             {f.objectives.length ? <><h3>Objectives</h3><ul className="goals">{f.objectives.map((o) => <li key={o.text}><div><b>{o.text}</b><p>{o.published}</p></div><ResultMark r={o.outcome} words={data.words} /></li>)}</ul></> : <p className="muted">Its objectives were not read one by one.</p>}
+            {f.times ? <>
+              <h3>Its time line, and the one calculated here</h3>
+              <table className="plain"><thead><tr><th /><th>Published plan</th><th>Cortexa</th></tr></thead><tbody>{Object.entries(f.times).map(([k, t]) => <tr key={k}><th>{data.names[k]}</th><td>{clock(t)}</td><td>{data.ours[k] === undefined ? "" : clock(data.ours[k]!)}</td></tr>)}</tbody></table>
+              <div className="actions"><Button kind="main" onClick={() => void attempt(() => get<PlanSpec>(`/starship/flight/${f.n}`)).then((p) => p && fly({ plan: p }))}>Fly it in Cortexa</Button></div>
+              <ul className="plainlist muted">{f.fly?.said.map((x) => <li key={x}>{x}</li>)}</ul>
+            </> : <p className="muted">It cannot be calculated: no masses of that version of Starship are in the register.</p>}
             <p className="muted"><a href={`https://www.spacex.com/launches/starship-flight-${f.n}`} target="_blank" rel="noreferrer">SpaceX, flight {f.n}<ExternalLink size={12} /></a>, <a href="https://en.wikipedia.org/wiki/List_of_Starship_launches" target="_blank" rel="noreferrer">Wikipedia, list of launches<ExternalLink size={12} /></a>. Which outcome belongs to which objective is Cortexa's reading of these pages.</p>
           </section>
         </div>

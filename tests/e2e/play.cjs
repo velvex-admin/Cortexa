@@ -393,6 +393,16 @@ const parts = {
     await d.locator(".link").filter({ hasText: "Flight 14" }).click();
     await d.locator(".goals li").filter({ hasText: "Six orbits" }).filter({ hasText: "Missed" }).waitFor();
     say("the real flights stand there with what they were to show");
+    await d.locator(".link").filter({ hasText: "Flight 16" }).click();
+    await d.locator("tr").filter({ hasText: "It is down" }).filter({ hasText: "6:29" }).waitFor();
+    if (shots) await p.screenshot({ path: `${shots}/starship-real.png` });
+    await d.getByRole("button", { name: "Fly it in Cortexa" }).click();
+    await panel.getByText("What is assumed in this plan").waitFor();
+    await panel.locator("details").filter({ hasText: "Name of this flight" }).locator("summary").first().click();
+    assert.match(await panel.getByLabel("Name of this flight").inputValue(), /flight 16, flown again/);
+    say("a real flight stands ready to be flown again, beside its published time line");
+    await p.evaluate(() => cortexa.game().set({ mode: "programmes", open: true, programme: null, launch: null }));
+    await panel.getByRole("button", { name: /Starship, flight by flight/ }).click();
     await d.getByRole("button", { name: "Depot", exact: true }).click();
     await d.locator(".outcome.good").filter({ hasText: "tankers in" }).waitFor();
     if (shots) await p.screenshot({ path: `${shots}/starship-depot.png` });
@@ -1074,12 +1084,12 @@ const parts = {
     await p.locator(".cases tbody tr").first().waitFor();
     const count = await p.locator(".cases tbody tr").count();
     assert.ok(count >= 90, `only ${count} comparisons`);
-    assert.equal(await p.locator(".band .out").count(), 6); // docs/PROJECT_STATE.md names them, and beside each stands why
-    assert.equal(await p.locator(".cases small").filter({ hasText: "Not met" }).count(), 6);
+    assert.equal(await p.locator(".band .out").count(), 7); // docs/PROJECT_STATE.md names them, and beside each stands why
+    assert.equal(await p.locator(".cases small").filter({ hasText: "Not met" }).count(), 7);
     await shot("cases");
     await p.locator(".groups .link").filter({ hasText: "The three worlds" }).click();
     assert.ok((await p.locator(".cases tbody tr").count()) >= 18);
-    say("every published case is shown with what is calculated, and the six that do not agree say why");
+    say("every published case is shown with what is calculated, and the seven that do not agree say why");
     await p.getByRole("tab", { name: "How far to trust each calculation" }).click();
     await p.locator(".groups .link").filter({ hasText: "Suits, Mars" }).click();
     assert.equal(await p.locator(".factors li").count(), 5);

@@ -9,8 +9,8 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from cortexa.api.services import Services
-from cortexa.campaign import depot, objectives, reference
-from cortexa.core.errors import CortexaError
+from cortexa.campaign import depot, flown, objectives, reference
+from cortexa.core.errors import CortexaError, NotFound
 from cortexa.fleet import days
 from cortexa.missions import tasks
 from cortexa.registry import events
@@ -62,7 +62,7 @@ def starship(r: Request, project_id: str | None = None) -> dict[str, Any]:
              for c in s.fleet.listing(project_id) if c["body"] == "earth" and c.get("orbit") for p in c["parts"] if p.get("boils")]
     rows = {(o["flight"], o["text"]): o["ours"] for o in reference.scored()}
     flights = [f | {"objectives": [{k: o[k] for k in ("kind", "text", "outcome", "published")} | {"ours": rows[(f["n"], o["text"])]} for o in f["objectives"]]} for f in story["flights"]]
-    return {"day": day, "flights": flights, "next": [n | {"shown": shown[n["flown"]]} for n in story["next"]], "loss": loss, "leak_kw": round(depot.leak(loss), 1), "tanks": tanks, "tanker_kg": round(reference.tanker_kg()), "tank_kg": depot.TANK, "words": objectives.WORDS}
+    return {"day": day, "ours": flown.times(), "names": flown.NAMES, "flights": flights, "next": [n | {"shown": shown[n["flown"]]} for n in story["next"]], "loss": loss, "leak_kw": round(depot.leak(loss), 1), "tanks": tanks, "tanker_kg": round(reference.tanker_kg()), "tank_kg": depot.TANK, "words": objectives.WORDS}
 
 
 class Loss(BaseModel):
@@ -84,6 +84,15 @@ def plan(need_t: float = 1200, each_t: float = 100, every: float = 6, loss: floa
     if not (0 < need_t <= 5000 and 0 < each_t <= 1000 and 0 < every <= 400 and 0 <= loss <= 5):
         raise CortexaError("These figures are outside what can be calculated.")
     return depot.fill(need_t * 1000, each_t * 1000, every, loss, max(depot.TANK, need_t * 1000))
+
+
+@router.get("/starship/flight/{n}")
+def again(n: int) -> dict[str, Any]:
+    """A real flight, to be flown here."""
+    f = next((x for x in reference.story()["flights"] if x["n"] == n and x.get("fly")), None)
+    if f is None:
+        raise NotFound("Of that flight no plan can be made: the masses of its version are not in the register.")
+    return flown.plan(f)
 
 
 @router.get("/starship/tanker/{craft}")

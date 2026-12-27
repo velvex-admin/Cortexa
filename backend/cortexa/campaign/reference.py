@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from cortexa.campaign import depot, objectives
+from cortexa.campaign import depot, flown, objectives
 from cortexa.core.cases import Case
 
 PAGES = "SpaceX, mission pages and updates of flights 12 to 16"
@@ -57,4 +57,4 @@ def cases() -> list[Case]:
     for loss in (0.05, 0.5):
         n = depot.fill(1200e3, each, 6, loss)["tankers"]
         out.append(Case(f"depot-{loss:g}", "Depot for a lunar Starship of 1,200 t of propellant, a tanker every 6 days", f"Tankers, if {loss:g} percent boil away each day", 13, float(n or 99), "", 9, SAID, f"Inside the published range of 4 to 22. A tanker brings {each / 1000:,.0f} t as calculated here; the makers state about 100 t."))
-    return out
+    return out + flown.cases(story()["flights"])
