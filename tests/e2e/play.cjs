@@ -412,7 +412,7 @@ const parts = {
   async faults({ p, say }) {
     await p.evaluate(() => cortexa.game().set({ mode: "faults", open: true }));
     const panel = p.locator(".panel");
-    await panel.getByText("In drills with 92 hidden faults").waitFor();
+    await panel.getByText("In drills with 166 hidden faults").waitFor();
     await panel.getByRole("button", { name: "Known faults" }).click();
     await panel.locator(".link").filter({ hasText: "A tank bursts from within" }).first().click();
     await p.locator("dialog").getByText("What can show it before the flight").waitFor();
@@ -430,6 +430,20 @@ const parts = {
     await panel.locator("summary").filter({ hasText: "Instruments" }).click();
     await panel.locator(".readings .chart").first().waitFor();
     say("the tank burst, and the readings end with it; nothing showed before");
+    // a craft that is lost on its landing, as a real one was (D-118)
+    await p.evaluate(() => cortexa.game().set({ mode: "faults", open: true, testId: null }));
+    await panel.getByRole("button", { name: "Known faults" }).click();
+    await panel.locator(".link").filter({ hasText: "Hakuto-R 1" }).click();
+    await p.locator("dialog").getByRole("button", { name: "Fly it in Cortexa" }).click();
+    await panel.locator("details").filter({ hasText: "Name of this flight" }).locator("summary").first().click();
+    await panel.getByLabel("Failure of the craft").locator('option[value="terrain"]').waitFor({ state: "attached", timeout: 20000 });
+    assert.equal(await panel.getByLabel("Failure of the craft").inputValue(), "terrain");
+    await fly(p);
+    await panel.locator(".outcome, .verdict").filter({ hasText: "above the ground for" }).first().waitFor({ timeout: 120000 });
+    await panel.locator("summary").filter({ hasText: "Instruments" }).click();
+    await panel.getByText("Height by its own instruments").first().waitFor();
+    if (shots) await p.screenshot({ path: `${shots}/faults-hakuto.png` });
+    say("a lander hung above a cliff until it was empty, as Hakuto-R 1 did, and its instruments tell it");
     // now a rocket in which something is wrong that nobody has told
     const hidden = await p.evaluate(async () => {
       const api = (path, body) => fetch(`/api${path}`, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined).then((r) => r.json());
@@ -1060,12 +1074,12 @@ const parts = {
     await p.locator(".cases tbody tr").first().waitFor();
     const count = await p.locator(".cases tbody tr").count();
     assert.ok(count >= 90, `only ${count} comparisons`);
-    assert.equal(await p.locator(".band .out").count(), 5); // docs/PROJECT_STATE.md names them, and beside each stands why
-    assert.equal(await p.locator(".cases small").filter({ hasText: "Not met" }).count(), 5);
+    assert.equal(await p.locator(".band .out").count(), 6); // docs/PROJECT_STATE.md names them, and beside each stands why
+    assert.equal(await p.locator(".cases small").filter({ hasText: "Not met" }).count(), 6);
     await shot("cases");
     await p.locator(".groups .link").filter({ hasText: "The three worlds" }).click();
     assert.ok((await p.locator(".cases tbody tr").count()) >= 18);
-    say("every published case is shown with what is calculated, and the five that do not agree say why");
+    say("every published case is shown with what is calculated, and the six that do not agree say why");
     await p.getByRole("tab", { name: "How far to trust each calculation" }).click();
     await p.locator(".groups .link").filter({ hasText: "Suits, Mars" }).click();
     assert.equal(await p.locator(".factors li").count(), 5);

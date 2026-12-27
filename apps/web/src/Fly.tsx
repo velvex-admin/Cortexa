@@ -309,6 +309,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const [size, setSize] = useState<Size>((old?.size as Size) ?? {});
   const [things, setThings] = useState<Chosen>({ boosters: {} });
   const [cause, setCause] = useState(old?.rocket?.cause ?? preset.cause ?? null);
+  const [ill, setIll] = useState(old?.ill ?? preset.ill ?? null); // what goes wrong in the craft itself
   const [care, setCare] = useState<Care>({});
   const [goals, setGoals] = useState<Objective[]>(old?.objectives ?? []);
   const [busy, setBusy] = useState(false);
@@ -379,15 +380,15 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const ready = !(under && judged?.state === "no") && !gaps.length && (resume || pad) && !(kind.needs.includes("site") && !site && !touched);
 
   const { data: offer } = useOffer(resume || world !== "earth" ? null : { rocket: { ...chosenRocket, back }, pad, craft: parts, crew });
-  const { data: sheet } = useSheet(resume || world !== "earth" || gaps.length ? null : { ...chosenRocket, back }, care.guards ?? []);
-  const stop = resume || world !== "earth" ? null : sheet?.still ? sheet.still : hindered(offer, things);
+  const { data: sheet } = useSheet(gaps.length ? null : { rocket: resume || world !== "earth" ? null : { ...chosenRocket, back }, craft: resume ? [] : parts.map(({ missing: _, ...p }) => p), steps, resume: resume || null, world }, care.guards ?? []);
+  const stop = sheet?.still ? sheet.still : resume || world !== "earth" ? null : hindered(offer, things);
   const used = { ...(Object.keys(things.boosters).length || things.capsule || things.days ? things : {}), ...(care.guards?.length ? { guards: care.guards } : {}), ...(care.accepted?.length ? { accepted: care.accepted } : {}), ...(care.instruments ? { instruments: care.instruments } : {}) };
   const go = async (trial: boolean): Promise<void> => {
     setBusy(true);
     const plan: PlanSpec = {
       ...(trial ? { trial: true } : {}), ...(Object.keys(used).length ? { things: used } : {}), ...(goals.length ? { objectives: goals } : {}),
       name: name.trim() || undefined, steps, waiting: waiting.map((w) => (w.startsWith("station:") ? { station: w.slice(8) } : { craft: w.slice(6), ...(called.has(w) ? { name: called.get(w) } : {}) })),
-      ...(crew ? { crew } : {}), ...(old?.assumed?.length ? { assumed: old.assumed } : {}),
+      ...(crew ? { crew } : {}), ...(ill ? { ill } : {}), ...(old?.assumed?.length ? { assumed: old.assumed } : {}),
       ...(resume ? { resume } : {
         rocket: { ...(ship.startsWith("version:") ? { version: ship.slice(8) } : mine ? { register: mine.rocket, completion: mine.id } : { register: ship.slice(9), ...Object.fromEntries(Object.entries(shaped).filter(([, v]) => v)), ...(bare && rocket?.held_kg ? { bare: true } : {}) }), ...(Object.keys(back).length ? { back } : {}), ...(fault !== null ? { fault: { stage: fault, share: share / 100 } } : cause ? { cause } : {}) },
         pad: pad!, ...(world === "earth" ? { wind: blows } : {}), orbit: Object.fromEntries(Object.entries(orbit).filter(([, v]) => v !== null)) as Record<string, number>, ...(under && Object.values(size).some((v) => v) ? { size: Object.fromEntries(Object.entries(size).filter(([, v]) => v)) as Record<string, number> } : {}), ...(old?.fairing === false ? { fairing: false } : {}), ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }),
@@ -464,7 +465,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
       {say.map((x) => <p key={x} className="hint">{x}</p>)}
 
       <ObjectiveFields value={goals} onChange={setGoals} />
-      {sheet ? <CareFields sheet={sheet} care={care} onChange={setCare} /> : null}
+      {sheet?.lines.length ? <CareFields sheet={sheet} care={care} onChange={setCare} /> : null}
 
       <Num label="People on board" unit="" value={crew} onChange={(v) => setCrew(Math.max(0, Math.round(v ?? 0)))} />
 
@@ -474,9 +475,11 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
           <label className="field">Name of this flight<input value={name} maxLength={80} placeholder="Given by itself" onChange={(e) => setName(e.target.value)} /></label>
           {fleet.length || shelf.stations.length ? <label className="field">Others that take part<select value="" onChange={(e) => e.target.value && setOthers([...new Set([...others, e.target.value])])}><option value="">Add…</option>{shelf.stations.map((s) => <option key={s.id} value={`station:${s.id}`}>{s.name}</option>)}{fleet.filter((c) => c.id !== resume).map((c) => <option key={c.id} value={`craft:${c.id}`}>{c.name}</option>)}</select></label> : null}
           {others.map((o) => <div key={o} className="run"><span>{nameOf(o)}</span><IconButton label={`Leave out ${nameOf(o)}`} onClick={() => setOthers(others.filter((x) => x !== o))}><Trash2 size={14} /></IconButton></div>)}
-          {!resume ? <label className="field">Failure to test<select value={fault !== null ? String(fault) : cause ? `${cause.cause}/${cause.stage}` : ""} onChange={(e) => { const [what, at] = e.target.value.split("/"); if (at === undefined) { setCause(null); setFault(what === "" ? null : +what!); } else { setFault(null); setCause({ cause: what!, stage: +at, at: cause?.at ?? 0.5, size: cause?.size ?? 1 }); } }}><option value="">None</option>{all.map((n, i) => ((rocket?.stages[i]?.role ?? (own?.latest?.properties.facts.stages?.[i]?.drops === "boosters" ? "booster" : "")) === "booster" ? null : <option key={n} value={i}>One engine stops: {n}</option>))}{sheet?.lines.map((l) => l.at.map((i, k) => <option key={`${l.id}/${i}`} value={`${l.id}/${i}`}>{l.name}{l.at.length > 1 ? `: ${l.where[k]}` : ""}</option>))}</select></label> : null}
+          {!resume ? <label className="field">Failure to test<select value={fault !== null ? String(fault) : cause ? `${cause.cause}/${cause.stage}` : ""} onChange={(e) => { const [what, at] = e.target.value.split("/"); if (at === undefined) { setCause(null); setFault(what === "" ? null : +what!); } else { setFault(null); setCause({ cause: what!, stage: +at, at: cause?.at ?? 0.5, size: cause?.size ?? 1 }); } }}><option value="">None</option>{all.map((n, i) => ((rocket?.stages[i]?.role ?? (own?.latest?.properties.facts.stages?.[i]?.drops === "boosters" ? "booster" : "")) === "booster" ? null : <option key={n} value={i}>One engine stops: {n}</option>))}{sheet?.lines.filter((l) => !l.craft).map((l) => l.at.map((i, k) => <option key={`${l.id}/${i}`} value={`${l.id}/${i}`}>{l.name}{l.at.length > 1 ? `: ${l.where[k]}` : ""}</option>))}</select></label> : null}
           {fault !== null ? <Slider label="It stops after this much of the burn" unit="%" value={share} min={1} max={99} step={1} onChange={setShare} /> : null}
           {cause ? <><Slider label="It begins after this much of the burn" unit="%" value={cause.at * 100} min={0} max={95} step={1} onChange={(v) => setCause({ ...cause, at: v / 100 })} /><Slider label="How strong it is, against the usual" unit="%" value={cause.size * 100} min={70} max={130} step={5} onChange={(v) => setCause({ ...cause, size: v / 100 })} /><p className="muted">You know this cause. No investigation is opened, and the type is not grounded.</p></> : null}
+          {sheet?.craft || ill ? <label className="field">Failure of the craft<select value={ill?.cause ?? ""} onChange={(e) => setIll(e.target.value ? { cause: e.target.value, at: ill?.at ?? 0.5, size: ill?.size ?? 1 } : null)}><option value="">None</option>{sheet?.lines.filter((l) => l.craft).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label> : null}
+          {ill ? <>{["blocked", "restart"].includes(ill.cause) ? <Slider label="It begins after this much of the burn" unit="%" value={ill.at * 100} min={5} max={95} step={1} onChange={(v) => setIll({ ...ill, at: v / 100 })} /> : null}<Slider label="How strong it is, against the usual" unit="%" value={ill.size * 100} min={70} max={130} step={5} onChange={(v) => setIll({ ...ill, size: v / 100 })} /><p className="muted">{sheet?.lines.find((l) => l.id === ill.cause)?.how ?? "This plan has no step in which that can go wrong."} You know this cause, so no investigation is opened.</p></> : null}
         </div>
       </details>
       <div className="foot">{stop && !busy ? <InTheWay stop={stop} /> : null}<div className="actions"><Button kind="main" busy={busy} disabled={!ready || !!stop} title={stop?.text ?? "The flight counts: it uses its booster and its pad, and what it leaves stays"} onClick={() => void go(false)}>{busy ? "Calculating the flight" : "Fly it"}</Button>{busy ? null : <Button disabled={!ready} title="Nothing is used up and nothing stays" onClick={() => void go(true)}>Calculate beforehand</Button>}</div></div>

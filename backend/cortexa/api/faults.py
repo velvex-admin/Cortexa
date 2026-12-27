@@ -12,11 +12,14 @@ from pydantic import BaseModel, Field
 
 from cortexa.api.services import Services
 from cortexa.core.errors import CortexaError
+from cortexa.faults import afar, catalogue
 from cortexa.faults import readings as reading
 from cortexa.faults import reference
 from cortexa.faults import service as faults
 from cortexa.faults import watch
-from cortexa.faults.catalogue import CAUSES, CHANNELS, GUARDS, OUTSIDE
+from cortexa.faults.afar import ALL as CAUSES
+from cortexa.faults.afar import TESTS as GUARDS
+from cortexa.faults.catalogue import CHANNELS, OUTSIDE
 from cortexa.fleet import days, flows
 from cortexa.industry.register import register
 from cortexa.registry import events, projects
@@ -179,21 +182,43 @@ def change(r: Request, id: str, b: Change) -> dict[str, Any]:
 
 
 class Rocket(BaseModel):
-    rocket: dict[str, Any]
-    guards: list[str] = Field([], max_length=12)
+    rocket: dict[str, Any] | None = None
+    craft: list[dict[str, Any]] = Field([], max_length=24)
+    steps: list[dict[str, Any]] = Field([], max_length=60)
+    resume: str | None = None
+    world: str = "earth"
+    guards: list[str] = Field([], max_length=20)
 
 
 @router.post("/faults/sheet")
 def sheet(r: Request, b: Rocket) -> dict[str, Any]:
-    """What could go wrong with this rocket, and what the chosen tests would show."""
+    """What could go wrong with this rocket and its craft, and what the chosen tests would show."""
     s = S(r)
+    out: dict[str, Any] = {"type": "", "name": "", "flown": 0, "real_flights": None, "still": None, "lines": [], "guards": []}
+
+    def tests(some: dict[str, Any]) -> list[dict[str, Any]]:
+        return [{"id": g.id, "name": g.name, "days": g.days, "about": g.about, "basis": g.basis} for g in some.values()]
+
     with s.db.begin() as tx:
-        spec, lock = s.flights._rocket(tx, {k: v for k, v in b.rocket.items() if k in ("version", "register", "completion", "without")})
-        spec = spec | ({"asset": lock["asset_id"]} if lock.get("asset_id") else {})
-        t, name = faults.type_of(spec)
-        flown = s.flights.inquiries.flown(tx, t)
-        still = s.flights.inquiries.grounded(tx, t)
-        changed = s.flights.inquiries.changed(tx, t)
-    f = (spec.get("entry") or {}).get("figures") or {}
-    return {"type": t, "name": name, "flown": flown, "real_flights": (f.get("flights") or {}).get("value"), "still": still, "lines": [x | {"changed": x["id"] in changed} for x in faults.sheet(faults.stages_of(spec), bool(b.rocket.get("back")), b.guards)],
-            "guards": [{"id": g.id, "name": g.name, "days": g.days, "about": g.about, "basis": g.basis} for g in GUARDS.values()]}
+        if b.rocket:
+            spec, lock = s.flights._rocket(tx, {k: v for k, v in b.rocket.items() if k in ("version", "register", "completion", "without")})
+            spec = spec | ({"asset": lock["asset_id"]} if lock.get("asset_id") else {})
+            t, name = faults.type_of(spec)
+            changed = s.flights.inquiries.changed(tx, t)
+            f = (spec.get("entry") or {}).get("figures") or {}
+            out |= {"type": t, "name": name, "flown": s.flights.inquiries.flown(tx, t), "real_flights": (f.get("flights") or {}).get("value"), "still": s.flights.inquiries.grounded(tx, t), "guards": tests(catalogue.GUARDS),
+                    "lines": [x | {"changed": x["id"] in changed, "craft": False} for x in faults.sheet(faults.stages_of(spec), bool(b.rocket.get("back")), b.guards)]}
+        parts, world = [s.flights._design(tx, dict(p))[0] if p.get("version") else dict(p) for p in b.craft], b.world
+        if b.resume:
+            held = s.fleet.craft(tx, b.resume)["craft"]
+            parts, world = held["parts"], held["world"]
+        if parts and (row := afar.stage(b.steps, parts, world)):
+            t, name = afar.type_of(parts)
+            changed = s.flights.inquiries.changed(tx, t)
+            f = (register().entries.get(t[6:]) or {}).get("figures") or {}
+            still = s.flights.inquiries.grounded(tx, t)
+            out["craft"] = {"type": t, "name": name, "flown": s.flights.inquiries.flown(tx, t), "real_flights": (f.get("flights") or {}).get("value"), "flying": bool(b.resume)}
+            out["still"] = out["still"] or still
+            out["lines"] += [x | {"changed": x["id"] in changed, "craft": True} for x in faults.sheet([row], False, b.guards)]
+            out["guards"] += [] if b.resume else tests({k: g for k, g in afar.GUARDS.items() if any(k in c.guards for c in afar.CAUSES.values() if c.needs in row["does"])})
+    return out

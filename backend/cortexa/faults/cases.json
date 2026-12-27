@@ -489,7 +489,7 @@
    "id": "peregrine",
    "name": "Peregrine lander, 8 January 2024",
    "day": "2024-01-08",
-   "cause": "pressure",
+   "cause": "rupture",
    "when": "After the separation from its rocket",
    "what": "A helium valve no longer closed, its thread loosened by shaking; the oxidiser tank burst from too much pressure.",
    "first": "Not stated",
@@ -499,7 +499,18 @@
     "publisher": "SpacePolicyOnline",
     "url": "https://spacepolicyonline.com/news/independent-review-confirms-bad-valve-doomed-astrobotics-peregrine-1-mission/"
    },
-   "seen": "read"
+   "seen": "read",
+   "fly": {
+    "profile": "moon-land",
+    "at": 0.8,
+    "size": 1.0,
+    "site": {
+     "world": "moon",
+     "latitude": 36.0,
+     "longitude": -40.0,
+     "name": "Gruithuisen, where Peregrine was to land"
+    }
+   }
   },
   {
    "id": "apollo-13",
@@ -528,7 +539,7 @@
    "id": "columbia",
    "name": "Space Shuttle Columbia, 1 February 2003",
    "day": "2003-02-01",
-   "cause": null,
+   "cause": "shield",
    "when": "Return, 16 days after the blow",
    "what": "Foam of the tank struck the wing 81.7 s after lift-off and broke a hole into it.",
    "first": "A strain reading some 11 minutes before the end",
@@ -553,6 +564,290 @@
     "title": "Mars Climate Orbiter",
     "publisher": "Wikipedia",
     "url": "https://en.wikipedia.org/wiki/Mars_Climate_Orbiter"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "hakuto-r-1",
+   "name": "Hakuto-R 1, 25 April 2023",
+   "day": "2023-04-25",
+   "cause": "terrain",
+   "when": "Last kilometres of the landing on the Moon",
+   "what": "The computer took its good measurement of the height for a wrong one after the ground had fallen away below it.",
+   "first": "It hung 5 km above the ground until its propellant was gone, and fell",
+   "back": "Another craft of the same maker was lost in June 2025",
+   "source": {
+    "title": "Hakuto-R Mission 1",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hakuto-R_Mission_1"
+   },
+   "seen": "read",
+   "fly": {
+    "profile": "moon-land",
+    "at": 0.8,
+    "size": 1.0,
+    "site": {
+     "world": "moon",
+     "latitude": 47.581,
+     "longitude": 44.094,
+     "name": "Where Hakuto-R 1 came down"
+    }
+   }
+  },
+  {
+   "id": "hakuto-r-2",
+   "name": "Hakuto-R 2, 5 June 2025",
+   "day": "2025-06-05",
+   "cause": "laser",
+   "when": "Landing on the Moon",
+   "what": "The laser range finder failed; the craft could not brake enough.",
+   "first": "The signal ended some 90 s before the planned touch",
+   "back": "Not stated",
+   "source": {
+    "title": "Hakuto-R Mission 2",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hakuto-R_Mission_2"
+   },
+   "seen": "read",
+   "fly": {
+    "profile": "moon-land",
+    "at": 0.8,
+    "size": 1.0,
+    "site": {
+     "world": "moon",
+     "latitude": 60.4445,
+     "longitude": -4.588,
+     "name": "Where Hakuto-R 2 came down"
+    }
+   }
+  },
+  {
+   "id": "im-1",
+   "name": "Nova-C Odysseus, IM-1, 22 February 2024",
+   "day": "2024-02-22",
+   "cause": "laser",
+   "when": "Landing on the Moon",
+   "what": "A safety switch of the laser range finder had not been released before the launch.",
+   "first": "It came down too fast on a slope of 12°, broke a leg and rested at 30°",
+   "back": "6 March 2025",
+   "source": {
+    "title": "IM-1",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/IM-1"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "im-2",
+   "name": "Nova-C Athena, IM-2, 6 March 2025",
+   "day": "2025-03-06",
+   "cause": "laser",
+   "when": "Landing on the Moon",
+   "what": "The altimeter failed.",
+   "first": "It ended on its side in a crater and was silent within 13 hours",
+   "back": "Not stated",
+   "source": {
+    "title": "IM-2",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/IM-2"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "schiaparelli",
+   "name": "Schiaparelli, 19 October 2016",
+   "day": "2016-10-19",
+   "cause": "spin",
+   "when": "Under the parachute at Mars",
+   "what": "The sensor of the turning rate ran into its stop for about a second. From that the computer worked out a height below the ground.",
+   "first": "The parachute was let go; the engines fired for 3 s instead of 30; it fell from 3.7 km and struck at 540 km/h",
+   "back": "Not stated",
+   "source": {
+    "title": "Schiaparelli landing investigation completed",
+    "publisher": "ESA",
+    "url": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Exploration/ExoMars/Schiaparelli_landing_investigation_completed"
+   },
+   "seen": "read",
+   "fly": {
+    "profile": "mars-land",
+    "at": 0.8,
+    "size": 1.0,
+    "site": {
+     "world": "mars",
+     "latitude": -2.05,
+     "longitude": -6.21,
+     "name": "Where Schiaparelli came down"
+    }
+   }
+  },
+  {
+   "id": "beresheet",
+   "name": "Beresheet, 11 April 2019",
+   "day": "2019-04-11",
+   "cause": "restart",
+   "when": "Braking for the landing on the Moon",
+   "what": "A sensor of the turning rate stopped; the command to wake it made the computer start anew again and again.",
+   "first": "The main engine stopped; at 150 m it still flew faster than 500 km/h",
+   "back": "Not stated",
+   "source": {
+    "title": "Beresheet",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Beresheet"
+   },
+   "seen": "read",
+   "fly": {
+    "profile": "moon-land",
+    "at": 0.8,
+    "size": 1.0,
+    "site": {
+     "world": "moon",
+     "latitude": 32.5956,
+     "longitude": 19.3496,
+     "name": "Where Beresheet came down"
+    }
+   }
+  },
+  {
+   "id": "luna-25",
+   "name": "Luna 25, 19 August 2023",
+   "day": "2023-08-19",
+   "cause": "overrun",
+   "when": "Lowering the orbit before the landing",
+   "what": "The engine could not be shut down.",
+   "first": "It burned 127 s instead of 84; 47 minutes after the start of the burn the signal ended",
+   "back": "Not stated",
+   "source": {
+    "title": "Luna 25",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Luna_25"
+   },
+   "seen": "read",
+   "fly": {
+    "profile": "moon-land",
+    "at": 0.8,
+    "size": 1.0,
+    "site": {
+     "world": "moon",
+     "latitude": -57.865,
+     "longitude": 61.36,
+     "name": "Where Luna 25 came down"
+    }
+   }
+  },
+  {
+   "id": "akatsuki",
+   "name": "Akatsuki, 7 December 2010",
+   "day": "2010-12-07",
+   "cause": "blocked",
+   "when": "Arrival at Venus",
+   "what": "Salt jammed the valve between the helium tank and the fuel tank.",
+   "first": "The engine burned less than three of twelve minutes; the craft flew past Venus",
+   "back": "It was caught by Venus five years later with its small thrusters",
+   "source": {
+    "title": "Akatsuki (spacecraft)",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Akatsuki_(spacecraft)"
+   },
+   "seen": "read",
+   "fly": {
+    "profile": "moon-orbit",
+    "at": 0.23,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "phobos-grunt",
+   "name": "Fobos-Grunt, 9 November 2011",
+   "day": "2011-11-09",
+   "cause": "restart",
+   "when": "Before the burn towards Mars",
+   "what": "Both computers aboard started anew at the same time.",
+   "first": "The burns did not take place; it stayed in a low orbit and fell on 15 January 2012",
+   "back": "Not stated",
+   "source": {
+    "title": "Fobos-Grunt",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Fobos-Grunt"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "lunar-trailblazer",
+   "name": "Lunar Trailblazer, 27 February 2025",
+   "day": "2025-02-27",
+   "cause": "wings",
+   "when": "The day after its launch",
+   "what": "A wrong sign in the software turned the solar wings away from the Sun.",
+   "first": "No power; the signal was lost for ever",
+   "back": "Not stated",
+   "source": {
+    "title": "Lunar Trailblazer",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Lunar_Trailblazer"
+   },
+   "seen": "read",
+   "fly": {
+    "profile": "moon-orbit",
+    "at": 0.8,
+    "size": 1.0
+   }
+  },
+  {
+   "id": "starliner-1",
+   "name": "Starliner, first flight, 20 December 2019",
+   "day": "2019-12-20",
+   "cause": "clock",
+   "when": "31 minutes after lift-off",
+   "what": "The craft had taken over the time from its rocket 11 hours wrong.",
+   "first": "Its small thrusters used far too much propellant; the station could not be reached",
+   "back": "19 May 2022",
+   "source": {
+    "title": "Boeing Orbital Flight Test",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Boeing_Orbital_Flight_Test"
+   },
+   "seen": "read"
+  },
+  {
+   "id": "mars-polar-lander",
+   "name": "Mars Polar Lander, 3 December 1999",
+   "day": "1999-12-03",
+   "cause": "touch",
+   "when": "Last metres above Mars",
+   "what": "Most probably the legs, when they folded out, made their switches report the ground.",
+   "first": "The engines stopped about 40 m above the ground; it struck at some 22 m/s. Never proven",
+   "back": "Not stated",
+   "source": {
+    "title": "Mars Polar Lander",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Mars_Polar_Lander"
+   },
+   "seen": "read",
+   "fly": {
+    "profile": "mars-land",
+    "at": 0.8,
+    "size": 1.0,
+    "site": {
+     "world": "mars",
+     "latitude": -76,
+     "longitude": 165,
+     "name": "Where Mars Polar Lander was to land"
+    }
+   }
+  },
+  {
+   "id": "genesis",
+   "name": "Genesis, 8 September 2004",
+   "day": "2004-09-08",
+   "cause": "chute",
+   "when": "Return to the Earth",
+   "what": "The switches that should have fired the parachute had been built in the wrong way round.",
+   "first": "It struck the desert of Utah at 86 m/s",
+   "back": "Not stated",
+   "source": {
+    "title": "Genesis (spacecraft)",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Genesis_(spacecraft)"
    },
    "seen": "read"
   }

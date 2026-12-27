@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from functools import lru_cache
 from typing import Any
@@ -9,10 +10,11 @@ from typing import Any
 import numpy as np
 
 from cortexa.core.cases import Case
-from cortexa.faults import inquiry, readings, rule
+from cortexa.faults import afar, inquiry, readings, rule
 from cortexa.faults.catalogue import CAUSES, applies
-from cortexa.flight import built
+from cortexa.flight import broken, built
 from cortexa.flight.ascent import Climb, Goal, Pad, Problem, refine, tell
+from cortexa.flight.landing import layers
 from cortexa.flight.vehicle import G0, Stage, Vehicle
 
 NUMBERS = "Apollo by the Numbers, NASA SP-2000-4029, summary of Apollo 13"
@@ -127,6 +129,55 @@ def drill(full: bool) -> dict[str, Any]:
     return {"of": n, "alone": alone, "among": among, "missed": missed}
 
 
+PHASES = (("moon", {"burn", "land", "land_moon"}), ("mars", {"burn", "land", "land_mars", "entry", "chute"}), ("home", {"burn", "entry", "chute"}), ("leave", {"burn", "wait"}), ("station", {"burn", "dock"}))
+WINDOWS = {"terrain": (755, 755, 1240), "wings": (25200, 0, 25200), "rupture": (1800, 900, 1800), "clock": (1800, 900, 1800), "latch": (1200, 900, 1200), "overrun": (120, 120, 180), "shield": (900, 200, 201), "spark": (600, 0, 300), "laser": (600, 0, 300)}
+
+
+@lru_cache(maxsize=2)
+def drill_afar(full: bool) -> dict[str, Any]:
+    """The same for the craft after the climb: every cause in every phase of a flight in which it can act."""
+    alone = among = missed = 0
+    for _, does in PHASES:
+        row = {"name": "The craft", "role": "craft", "solid": False, "engines": 1, "propellant_kg": 500, "does": sorted(does)}
+        for c in afar.CAUSES.values():
+            if c.needs not in does:
+                continue
+            for at, size in ((0.35, 0.85), (0.75, 1.15)):
+                b, act, end = WINDOWS.get(c.id, (600, 600 * at, min(600, 600 * at + 40)))
+                r = readings.record_afar({"cause": c.id, "stage": 0, "size": size}, {"marks": {"afar": {"a": 5e4, "b": 5e4 + b, "at": 5e4 + act, "end": 5e4 + end}}}, row, full)
+                w = inquiry.weigh(r, [row])[f"{c.id}/0"]["word"]
+                alone, among, missed = alone + (w == "most"), among + (w == "probable"), missed + (w not in ("most", "probable"))
+    return {"of": alone + among + missed, "alone": alone, "among": among, "missed": missed}
+
+
+ESA = "ESA: Schiaparelli landing investigation completed, 24 May 2017"
+
+
+def _down(world: str, lat: float, lon: float, height: float, high: float, down: float, mass: float, area: float, season: float = 0.0) -> float:
+    """How fast something strikes that is let go so high."""
+    s = Pad(world, lat, lon, height)
+    base = float(np.linalg.norm(s.place))
+    up = s.place / base
+    air = layers(world, lat, lon, height, ls=season, hour=13.0) if world != "moon" else None
+    f = broken.fall(world, s.place + high * up, -down * up, mass, base, drag=(lambda _m: area) if air else None, air=air)
+    return float(np.linalg.norm(f["v"][-1]))
+
+
+@lru_cache(maxsize=1)
+def far_cases() -> list[Case]:
+    """Craft that were lost after the climb, by the same sums that a flight uses."""
+    lowest, seconds = broken.overrun("moon", 100e3, 18e3, 127 / 84 - 1)
+    left = broken.hover(450.0, 340.0, 300.0, 1.625)
+    return [
+        Case("luna25-hits", "Luna 25, burn of 127 s instead of 84", "Its new orbit meets the Moon", 1, float(lowest < 0), "", 0.1, "Luna 25, encyclopedia", f"1: yes. Its lowest point lies {-lowest / 1000:.0f} km below the ground. The orbit before is taken as round, 100 km high."),
+        Case("luna25-time", "Luna 25, burn of 127 s instead of 84", "From the start of the burn to the end of the signal", 47, (seconds + 127) / 60, "min", 6, "Luna 25, encyclopedia"),
+        Case("schiaparelli", "Schiaparelli, let go 3.7 km above Mars", "Speed at which it struck", 540, 3.6 * _down("mars", -2.05, -6.2, -1400, 3700, 70, 280, math.pi * 1.65**2 / 4, 244), "km/h", 60, ESA, "It is let go at 70 m/s, as fast as its parachute lets it fall; that and the width of the lander are taken, not read."),
+        Case("polar-lander", "Mars Polar Lander, engines stopped at 40 m and 13 m/s", "Speed at which it struck", 22, _down("mars", -76, 165, 2000, 40, 13, 290, 1.0, 250), "m/s", 2, "Mars Polar Lander, encyclopedia"),
+        Case("hakuto", "Hakuto-R 1, hanging 5 km above the Moon", "Ends in a fall when the propellant is gone", 1, float(left > 0), "", 0.1, "Hakuto-R Mission 1, encyclopedia", f"1: yes. With 110 kg left it would hang there for {left / 60:.0f} minutes; how much was left has not been published."),
+        Case("genesis", "Genesis, 225 kg, no parachute", "Speed at which it struck", 86, _down("earth", 40.2, -113.2, 1300, 9000, 120, 225, 1.0 * math.pi * 1.5**2 / 4), "m/s", 13, "Genesis (spacecraft), encyclopedia", "Not met. The capsule tumbled; Cortexa lets it fall with its blunt side forward, which brakes more."),
+    ]
+
+
 def loaded() -> list[Case]:
     """1.5 t too much oxygen in the last stage of a rocket that was planned to its limit."""
     from cortexa.flight.plan import rocket
@@ -144,9 +195,9 @@ def loaded() -> list[Case]:
 
 
 # what the two drills gave: how many of the causes the readings single out. A test repeats them.
-DRILL = {"of": 92, "full": 92, "small": 70}
+DRILL = {"of": 166, "full": 166, "small": 144}
 
 
 @lru_cache(maxsize=1)
 def cases() -> list[Case]:
-    return [*apollo(), *strut(), *loaded()]
+    return [*apollo(), *strut(), *loaded(), *far_cases()]

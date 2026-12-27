@@ -14,7 +14,7 @@ import { Button, Dialog, Empty, Label } from "./ui";
 
 interface Brief { id: string; flight: string; type: string; type_name: string; day: number; state: "open" | "named" | "revealed" | "closed"; grounds: boolean; ok: boolean; why: string; how: "found" | "probable" | "revealed" | null; cause: string | null; cause_id: string | null; change: string | null; spent: number; foreseen: boolean; shown_day: number | null; first?: boolean }
 export interface Channel { id: string; kind: string; stage: number | null; name: string; unit: string; planned: number; step: number; y: (number | null)[] }
-export interface Written { t: number[]; end: number; full: boolean; channels: Channel[] }
+export interface Written { t: number[]; t0?: number; craft?: boolean; end: number; full: boolean; channels: Channel[] }
 export interface Leaves { id: string; name: string; t: number; value: number; planned: number; unit: string }
 interface Branch { id: string; cause: string; stage: number; part: string; name: string; in: string; how: string }
 interface Weighed { word: "no" | "credible" | "probable" | "most"; off: number; against: { name: string; off: number }[] }
@@ -22,7 +22,7 @@ interface Whole extends Brief {
   stages: string[]; full: boolean; readings: Written; leaves: Leaves[]; tree: Branch[]; asked: Record<string, Weighed>; tests: Record<string, { same: boolean; text: string }>; tries: number; named: string | null; guards: string[]; acts: Record<string, number>; advice?: string[];
   truth?: { branch: string; name: string; stage: string | null; how: string; advice: string[]; signs: string[]; guards: { name: string; share: number }[] };
 }
-interface Real { id: string; name: string; day: string; cause: string | null; cause_name: string | null; when: string; what: string; first: string; back: string; seen: "read" | "search"; source: { title: string; publisher: string; url: string }; fly?: { rocket: string; cause?: string; stage: number; at: number; size: number } }
+interface Real { id: string; name: string; day: string; cause: string | null; cause_name: string | null; when: string; what: string; first: string; back: string; seen: "read" | "search"; source: { title: string; publisher: string; url: string }; fly?: { rocket?: string; cause?: string; stage?: number; at: number; size: number; profile?: string; site?: { world: string; latitude: number; longitude: number; name: string } } }
 interface Known { id: string; name: string; part: string; how: string; advice: string[]; signs: { name: string; small: boolean }[]; guards: { id: string; name: string; share: number }[]; real: Real[]; mine: string[] }
 export interface Guard { id: string; name: string; days: number; about: string; basis: string }
 interface Page { day: number; inquiries: Brief[]; known: Known[]; outside: { name: string; why: string; real: Real | null }[]; cases: Real[]; guards: Guard[]; still: { type: string; name: string; until: number; text: string; basis: string }[]; drill: { of: number; full: number; small: number } }
@@ -94,7 +94,7 @@ function KnownFault({ k, onReal, onClose }: { k: Known; onReal: (id: string) => 
 
 function RealCase({ c, onClose }: { c: Real; onClose: () => void }) {
   const f = c.fly;
-  const go = (): void => { onClose(); game().set({ mode: "test", open: true, testId: null, launch: { rocket: f!.rocket, cause: { cause: f!.cause ?? c.cause!, stage: f!.stage, at: f!.at, size: f!.size } } }); };
+  const go = (): void => { onClose(); game().set({ mode: "test", open: true, testId: null, launch: f!.profile ? { profile: f!.profile, ...(f!.site ? { landing: f!.site } : {}), ill: { cause: c.cause!, at: f!.at, size: f!.size } } : { rocket: f!.rocket!, cause: { cause: f!.cause ?? c.cause!, stage: f!.stage!, at: f!.at, size: f!.size } } }); };
   return (
     <Dialog title={c.name} onClose={onClose} foot={f ? <Button kind="main" onClick={go}>Fly it in Cortexa</Button> : undefined}>
       <dl className="facts-list">
@@ -104,17 +104,17 @@ function RealCase({ c, onClose }: { c: Real; onClose: () => void }) {
         <div><dt>Next flight</dt><dd>{c.back}</dd></div>
       </dl>
       <p className="muted"><a href={c.source.url} target="_blank" rel="noreferrer">{c.source.publisher}: {c.source.title}<ExternalLink size={12} /></a>{c.seen === "search" ? " This page could not be opened; what stands here was seen in a search result only." : ""}</p>
-      {f ? <p className="muted">Cortexa flies the same kind of failure on the rocket of today. It is not the same flight.</p> : null}
+      {f ? <p className="muted">{f.profile ? "Cortexa flies the same kind of failure with a craft of today. It is not the same flight." : "Cortexa flies the same kind of failure on the rocket of today. It is not the same flight."}</p> : null}
     </Dialog>
   );
 }
 
 /** One channel of the instruments, beside what was planned. */
-function Reading({ c, t }: { c: Channel; t: number[] }) {
+function Reading({ c, t, t0 }: { c: Channel; t: number[]; t0: number }) {
   const k = c.y.map((v, i) => (v === null ? -1 : i)).filter((i) => i >= 0);
   if (k.length < 3) return null;
   const x = k.map((i) => t[i]!);
-  return <Chart room title={c.name} unit={c.unit} x={x} courses={[{ name: "Measured", y: k.map((i) => c.y[i]!) }, { name: "Planned", y: k.map(() => c.planned) }]} along={(v) => since(v)} times={{ at: ticks(x[0]!, x.at(-1)!, 5), text: (v) => num(v), name: "seconds" }} />;
+  return <Chart room title={c.name} unit={c.unit} x={x} courses={[{ name: "Measured", y: k.map((i) => c.y[i]!) }, { name: "Planned", y: k.map(() => c.planned) }]} along={(v) => since(t0 + v)} times={{ at: ticks(x[0]!, x.at(-1)!, 5), text: (v) => num(v), name: "seconds" }} />;
 }
 
 export function Instruments({ w, leaves }: { w: Written; leaves: Leaves[] }) {
@@ -124,10 +124,10 @@ export function Instruments({ w, leaves }: { w: Written; leaves: Leaves[] }) {
   return (
     <section>
       <h3>What the instruments wrote</h3>
-      {leaves.length ? <ol className="events">{leaves.map((l) => <li key={l.id}><button type="button" disabled><time>{since(l.t)}</time><span>{l.name} leaves its plan: {num(l.value, 1)} {l.unit} instead of {num(l.planned, 1)}</span></button></li>)}</ol> : <p>No reading left its plan by more than its instrument trembles.</p>}
-      <div className="readings">{shown.map((c) => <Reading key={c.id} c={c} t={w.t} />)}</div>
+      {leaves.length ? <ol className="events">{leaves.map((l) => <li key={l.id}><button type="button" disabled><time>{since((w.t0 ?? 0) + l.t)}</time><span>{l.name} leaves its plan: {num(l.value, 1)} {l.unit} instead of {num(l.planned, 1)}</span></button></li>)}</ol> : <p>No reading left its plan by more than its instrument trembles.</p>}
+      <div className="readings">{shown.map((c) => <Reading key={c.id} c={c} t={w.t} t0={w.t0 ?? 0} />)}</div>
       <div className="actions"><Button small kind="quiet" onClick={() => setAll(!all)}>{all ? "Only those off the plan" : `Show all ${w.channels.length} channels`}</Button></div>
-      <p className="muted">{w.full ? "The large set of instruments was aboard." : "The small set of instruments was aboard: thrust, tank pressures, voltage, swing and turning."} The record ends {num(w.end, 1)} s after lift-off. <Label kind="Calculated" /></p>
+      <p className="muted">{w.full ? "The large set of instruments was aboard." : w.craft ? "The small set of instruments was aboard." : "The small set of instruments was aboard: thrust, tank pressures, voltage, swing and turning."} {w.craft ? `These are the instruments of the craft, from ${since(w.t0 ?? 0)} to ${since((w.t0 ?? 0) + w.end)}. The curves count from the first of these.` : `The record ends ${num(w.end, 1)} s after lift-off.`} <Label kind="Calculated" /></p>
     </section>
   );
 }
@@ -238,11 +238,11 @@ export function WatchedList({ flight }: { flight: string }) {
   );
 }
 
-interface Line { id: string; part: string; name: string; where: string[]; at: number[]; how: string; guards: { id: string; name: string; share: number }[]; covered: number; changed: boolean }
-export interface Sheet { type: string; name: string; flown: number; real_flights: number | null; still: { text: string; day: number | null } | null; lines: Line[]; guards: Guard[] }
+interface Line { id: string; part: string; name: string; where: string[]; at: number[]; how: string; guards: { id: string; name: string; share: number }[]; covered: number; changed: boolean; craft: boolean }
+export interface Sheet { craft?: { name: string; flown: number; real_flights: number | null; flying: boolean }; type: string; name: string; flown: number; real_flights: number | null; still: { text: string; day: number | null } | null; lines: Line[]; guards: Guard[] }
 export interface Care { guards?: string[]; accepted?: string[]; instruments?: "small" | "full" }
 
-export const useSheet = (rocket: object | null, guards: string[]) => useQuery({ queryKey: ["yard", "sheet", rocket, guards], queryFn: () => post<Sheet>("/faults/sheet", { rocket, guards }), enabled: !!rocket, placeholderData: (x: Sheet | undefined) => x });
+export const useSheet = (plan: object | null, guards: string[]) => useQuery({ queryKey: ["yard", "sheet", plan, guards], queryFn: () => post<Sheet>("/faults/sheet", { ...plan, guards }), enabled: !!plan, placeholderData: (x: Sheet | undefined) => x });
 
 /** Before the flight: what could go wrong, and what is done about it. */
 export function CareFields({ sheet, care, onChange }: { sheet: Sheet; care: Care; onChange: (c: Care) => void }) {

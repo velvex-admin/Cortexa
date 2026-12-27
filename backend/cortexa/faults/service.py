@@ -8,7 +8,11 @@ from typing import Any
 from cortexa.core.errors import CortexaError
 from cortexa.core.ids import new_id, now_iso
 from cortexa.faults import inquiry, readings, rule
-from cortexa.faults.catalogue import CAUSES, CHANNELS, GUARDS, applies
+from cortexa.faults import afar
+from cortexa.faults.afar import ALL as CAUSES
+from cortexa.faults.afar import TESTS as GUARDS
+from cortexa.faults.afar import fits as applies
+from cortexa.faults.catalogue import CHANNELS
 from cortexa.fleet import days
 from cortexa.fleet.launch import Busy
 from cortexa.fleet.yard import Yard
@@ -34,6 +38,19 @@ def type_of(rocket: dict[str, Any]) -> tuple[str, str]:
     return (e["id"], e["name"]) if e else (f"design:{rocket.get('asset') or rocket.get('version')}", rocket["name"])
 
 
+def craft_of(full: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
+    """The parts of the craft of a plan, and the world where it begins."""
+    if full.get("resume"):
+        return list(full["resume"]["parts"]), str(full["resume"]["world"])
+    return list(full.get("craft") or []), str((full.get("pad") or {}).get("world") or "earth")
+
+
+def row_of(far: dict[str, Any]) -> dict[str, Any]:
+    """The craft as the inquiry sees it: with the phases of the step in which it failed."""
+    k = int(far["wrong"]["step"])
+    return far["stage"] | {"does": far["phases"][k] if k < len(far["phases"]) else far["stage"]["does"]}
+
+
 class Inquiries:
     def __init__(self, yard: Yard) -> None:
         self.yard = yard
@@ -42,7 +59,7 @@ class Inquiries:
     def flown(self, tx: Tx, type_: str) -> int:
         """Real flights of this type since the freeze that count."""
         aside = set(projects.get_setting(tx, "flights_aside", []))
-        return sum(1 for e in tx.rows("experiment", kind="flight") if e["id"] not in aside and (e["lock"].get("built") or {}).get("type") == type_)
+        return sum(1 for e in tx.rows("experiment", kind="flight") if e["id"] not in aside and type_ in ((e["lock"].get("built") or {}).get("type"), (e["lock"].get("afar") or {}).get("type")))
 
     def changed(self, tx: Tx, type_: str) -> set[str]:
         """Causes for which a change of this type has been shown to work."""
@@ -84,6 +101,35 @@ class Inquiries:
         if got["wrong"]:
             got["wrong"]["engines"] = stages[int(got["wrong"]["stage"])]["engines"]
         return got | {"type": t, "type_name": name, "stages_": stages, "made": rule.made(got, stages)}
+
+    def craft(self, tx: Tx, full: dict[str, Any], guards: list[str]) -> dict[str, Any] | None:
+        """The craft that will fly, as it was built (D-118). None: this is switched off, or after the climb nothing is left for it to do."""
+        parts, world = craft_of(full)
+        row = afar.stage(full["steps"], parts, world)
+        if not rule.on() or row is None:
+            return None
+        t, name = afar.type_of(parts)
+        if g := self.grounded(tx, t):
+            raise Busy(g["text"], g["day"])
+        f = (register().entries.get(t[6:]) or {}).get("figures") or {}
+        n, good = ((f.get(k) or {}).get("value") for k in ("flights", "successes"))
+        record = (float(n), float(good if good is not None else n)) if n is not None else None
+        got = afar.build(rule.key(tx), t, self.flown(tx, t), full["steps"], parts, world, record=record, guards=[g for g in guards if g in afar.GUARDS], fixed=self.changed(tx, t))
+        return got | {"type": t, "type_name": name, "stage": row, "phases": [sorted(x) for x in afar.phases(full["steps"], {str(p.get("shell") or "") for p in parts}, world)]}
+
+    @staticmethod
+    def measure_craft(far: dict[str, Any], f: dict[str, Any], full: bool) -> dict[str, Any] | None:
+        """The readings of the craft around its failure. None: nothing went wrong in it."""
+        if not far.get("wrong") or not (f.get("marks") or {}).get("afar"):
+            return None
+        return readings.record_afar(far["wrong"], f, row_of(far), full)
+
+    @staticmethod
+    def open_craft(tx: Tx, flight: str, project_id: str, far: dict[str, Any], f: dict[str, Any], r: dict[str, Any], *, day: float, accepted: list[str], guards: list[str]) -> str:
+        id = new_id()
+        tx.insert("inquiry", id=id, project_id=project_id, flight_id=flight, type=far["type"], type_name=far["type_name"], day=day, grounds=int(not f["ok"]), hidden={"wrong": far["wrong"], "stages": {}, "found": far["found"]},
+                  setup={"stages": [row_of(far)], "returned": False, "accepted": accepted, "guards": guards, "full": r["full"], "ok": f["ok"], "why": f["why"], "end": r["end"]}, state="open", result={"asked": {}, "spent": 0.0}, updated_at=now_iso(), created_at=now_iso())
+        return id
 
     # -- after it --------------------------------------------------------------------------------------------------------------------
     @staticmethod

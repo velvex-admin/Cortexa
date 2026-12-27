@@ -15,7 +15,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError
-from cortexa.flight import built, cislunar, coast, dock, orbits, ports, recover, space
+from cortexa.flight import broken, built, cislunar, coast, dock, orbits, ports, recover, space
 from cortexa.flight.ascent import MOST_Q, SHAPE, SPIN, WEIGHT, Climb, Goal, Pad, blown, climb, gentle
 from cortexa.flight.coast import RADIUS, Leg
 from cortexa.flight.craft import BACK, Part, entry, rockets
@@ -107,6 +107,7 @@ class Pilot:
         self.helpers: list[Part] = []  # the parts that go on with a burn when the one below them runs dry
         self.boiled = 0.0  # until when the loss from cold tanks is counted
         self.begin = 0.0  # when the last take-off from the Moon or Mars began
+        self.ill: dict[str, Any] | None = None  # what is wrong with the craft in the step that is being flown (D-118)
         self.climbed = (0, 0, 0)  # stretches, events and entries of the ledger before it
 
     # -- the ledger ----------------------------------------------------------------------------------------------------------------
@@ -195,6 +196,8 @@ class Pilot:
         self.out.ledger[-1]["spare_ms"] = round(part.speed(sum(q.mass for q in self.stack[self.stack.index(part) + 1:])), 1)
 
     def burnt(self, part: Part, what: str, b: space.Burn) -> None:
+        if self.ill:
+            broken.burn(self, part, what, b, self.ill)
         t, rest, mass, row = float(b.leg.times[0]), b.speed, b.before, [part, *self.helpers]
         end = t + b.seconds
         for k, p in enumerate(row):
@@ -904,6 +907,8 @@ class Pilot:
 
     def _dock(self, name: str, other: dict[str, Any], m: Meeting, chosen: tuple[ports.Mechanism, bool, ports.Way, str, dock.Jets | None], closing: float | None, blind: float | None) -> None:
         """The last way to the port with the small thrusters, the first touch, and the closing of the hooks."""
+        if self.ill:
+            broken.dock(self, name, self.ill)
         how, known, way, ship, jets = chosen
         g, world, t0, mass = gm(self.world), self.world, self.t, self.mass
         self.tick(0.86, f"The last way to {name}")
@@ -1207,6 +1212,8 @@ class Pilot:
 
     def _touch(self, d: Descent, o: dict[str, Any], part: Part, site: Pad, what: str, begins: Part | None = None) -> None:
         """Files a powered landing: path, propellant, touchdown."""
+        if self.ill and begins is None:
+            broken.touch(self, o, part, site, what, self.ill)
         rows = o["rows"]
         burnt, seconds, gained = self.mass - float(o["mass"][0]), float(o["seconds"][0]), float(o["gained"][0])
         if float(o["miss"][0]) > 60 or float(o["speed"][0]) > 3.5 or float(o["lowest"][0]) < np.linalg.norm(site.place) - 40:
@@ -1288,6 +1295,8 @@ class Pilot:
         peak = int(rows[:, 4].argmax())
         self.out.marks["entry"] = {"speed_ms": round(inertial, 1), "slope_deg": round(slope, 2), "peak_g": round(float(rows[peak, 4]), 2), "peak_q": round(float(rows[:, 5].max()), 0), "peak_heat": round(float(rows[:, 7].max()), 0),
                                    "heat_load": round(fall.heat_load, 0), "miss_m": round(abs(miss), 0), "lift_share": round(share, 3)}
+        if self.ill:
+            broken.air(self, fall, e.shell, shell.diameter, air, site, t1, self.ill)
         for x in fall.events:
             self.note(x["kind"], x["what"], t1 + x["at"], **{k: round(float(v), 2) for k, v in x.items() if k in ("height", "speed", "mach", "q")})
         self._draw_fall(fall, t1, "Through the air", belly=shell.shell == "belly")

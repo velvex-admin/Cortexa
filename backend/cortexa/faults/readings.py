@@ -6,7 +6,10 @@ from typing import Any
 
 import numpy as np
 
-from cortexa.faults.catalogue import CAUSES, CHANNELS
+from cortexa.faults import afar
+from cortexa.faults.catalogue import AFAR, CHANNELS
+
+CAUSES = afar.ALL
 
 EVERY = 2.0  # seconds between two readings
 RIPPLE = 0.3  # of a step: every instrument trembles a little
@@ -40,6 +43,8 @@ def when(wrong: dict[str, Any], fr: dict[str, Any]) -> float:
     """The moment at which a cause begins to act."""
     a, b = fr["burns"].get(int(wrong["stage"]), (0.0, fr["end"]))
     end, cause = float(fr["end"]), wrong["cause"]
+    if cause in afar.CAUSES:
+        return float(fr.get("act", a))
     if cause in ("burst", "electric", "software", "slosh", "case", "body", "landing") or cause == "pump" and int(wrong.get("engines") or 1) < 3:
         return end  # with it the record ends
     if cause == "sensor":
@@ -52,7 +57,7 @@ def when(wrong: dict[str, Any], fr: dict[str, Any]) -> float:
 
 def times(fr: dict[str, Any]) -> np.ndarray:
     end = fr["end"]
-    return np.unique(np.append(np.arange(0.0, end, EVERY), end))
+    return np.unique(np.append(np.arange(0.0, end, max(EVERY, end / 400)), end))
 
 
 def names(fr: dict[str, Any], stages: list[dict[str, Any]], full: bool) -> list[tuple[str, str, int | None]]:
@@ -60,6 +65,13 @@ def names(fr: dict[str, Any], stages: list[dict[str, Any]], full: bool) -> list[
     out: list[tuple[str, str, int | None]] = []
     for c, (*_, small) in CHANNELS.items():
         if not (small or full):
+            continue
+        if stages and stages[0].get("role") == "craft":
+            does = stages[0]["does"]
+            if c in afar.KINDS or c in AFAR and (not AFAR[c] or AFAR[c] in does):
+                out.append((c + "0" if c.endswith(".") else c, c, 0 if c.endswith(".") else None))
+            continue
+        if c in AFAR:
             continue
         if not c.endswith("."):
             out.append((c, c, None))
@@ -102,6 +114,8 @@ def value(wrong: dict[str, Any] | None, given: dict[str, Any], t: np.ndarray, fr
         if channel == "left.":
             y = y + 100 * (float(mine.get("load", 1.0)) - 1)
         a, b = fr["burns"][stage]
+        if fr.get("craft"):  # what belongs to the burn or to the parachute is measured only while it lasts
+            return np.where((t >= a - 1e-6) & (t <= max(b, fr["end"] if channel == "lines." else b) + 1e-6), np.maximum(y, 0.0), np.nan) if channel in ("push.", "speed.", "lines.") else np.maximum(y, 0.0) if planned else y
         if channel != "case.":
             y = np.maximum(y, 0.0) if planned else y
         y = np.where((t >= a - 1e-6) & (t <= max(b, a) * 1.03 + 1e-6), y, np.nan)
@@ -121,6 +135,21 @@ def record(wrong: dict[str, Any] | None, given: dict[str, Any], f: dict[str, Any
         y = np.round(np.round(y / step) * step, 4)
         rows.append({"id": id, "kind": kind, "stage": stage, "name": name + (f", {stages[stage]['name']}" if stage is not None else ""), "unit": unit, "planned": planned, "step": step, "y": [None if np.isnan(v) else float(v) for v in y]})
     return {"t": np.round(t, 2).tolist(), "end": fr["end"], "burns": {str(i): list(b) for i, b in fr["burns"].items()}, "channels": rows, "full": full}
+
+
+def record_afar(wrong: dict[str, Any], f: dict[str, Any], craft: dict[str, Any], full: bool) -> dict[str, Any]:
+    """What the instruments of the craft wrote around the moment of its failure. Times count from `t0` seconds after lift-off."""
+    m = f["marks"]["afar"]
+    t0 = m["a"] - 300.0
+    fr = {"end": m["end"] - t0, "burns": {0: (300.0, m["b"] - t0)}, "act": m["at"] - t0, "craft": True}
+    t = times(fr)
+    rows = []
+    for k, (id, kind, stage) in enumerate(names(fr, [craft], full)):
+        name, unit, planned, step, _ = CHANNELS[kind]
+        y = value(wrong, {}, t, fr, kind, stage) + RIPPLE * step * np.sin(t * (0.9 + 0.13 * k) + k)
+        y = np.round(np.round(y / step) * step, 4)
+        rows.append({"id": id, "kind": kind, "stage": stage, "name": name, "unit": unit, "planned": planned, "step": step, "y": [None if np.isnan(v) else float(v) for v in y]})
+    return {"t": np.round(t, 2).tolist(), "t0": round(t0, 2), "end": fr["end"], "burns": {"0": list(fr["burns"][0])}, "craft": True, "channels": rows, "full": full}
 
 
 def leaves(r: dict[str, Any]) -> list[dict[str, Any]]:

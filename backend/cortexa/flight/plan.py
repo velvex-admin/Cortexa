@@ -17,7 +17,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.flight import aboard, balance, built, cislunar, decay, falling, orbits, recover, signal, sound, standing, wind
+from cortexa.flight import aboard, balance, broken, built, cislunar, decay, falling, orbits, recover, signal, sound, standing, wind
 from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad, beyond
 from cortexa.flight.craft import Part
 from cortexa.flight.gravity import field
@@ -328,9 +328,15 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
     reached = 0
     if p.out.ok:
         try:
-            for s in steps:
+            ill = plan.get("ill")
+            for k, s in enumerate(steps):
+                p.ill = ill if ill and int(ill["step"]) == k else None
+                if p.ill:
+                    broken.before(p, s, p.ill)
                 step(p, s, plan)
                 reached += 1
+        except broken.Broke as e:
+            p.out.ok, p.out.why, p.out.kind = False, e.message, e.how
         except (CortexaError, NoData) as e:
             p.out.ok, p.out.why, p.out.kind = False, e.message, "short" if isinstance(e, Short) else "limit"
             if isinstance(e, Short):
@@ -775,7 +781,7 @@ def summary(f: dict[str, Any], plan: dict[str, Any]) -> tuple[str, str]:
     if not f["ok"]:
         done = f["steps_done"]
         where = "" if not (plan.get("steps") and done) else f"After {done} of {len(plan['steps'])} steps: "
-        gone = f["kind"] in GONE
+        gone = f["kind"] in GONE or f["kind"] in broken.GONE
         crew = gone and (plan.get("people") or {}).get("crew")
         return ("crew_lost" if crew else "destroyed" if gone else "not_converged" if f["kind"] == "path" else "exceeds_limit"), where + (f["why"] or "The flight could not be completed.")
     w = f["marks"].get("wind")

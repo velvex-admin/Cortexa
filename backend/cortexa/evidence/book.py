@@ -32,7 +32,7 @@ GAPS = (
     ("ground", "The three relay satellites of China: published are 70 percent of an orbit, the geometry gives 99. What makes the difference, the swing of the antennas or the time that is shared, is not published. Cortexa's share of contact through relays is therefore an upper limit."),
     ("faults", "How much engines and stages differ from their drawings, how often each cause occurs, and how often a test shows it. No maker has published it. The widths and shares are assumptions of Cortexa; only the share of first flights that fail is taken from reality, and that was seen in a search result only."),
     ("faults", "What instruments write when something breaks. The courses of the readings are drawn after the descriptions of real failures; the search for a cause has been tried only on Cortexa's own faults."),
-    ("faults", "The third flight of New Glenn, flight 8 of H3, the longer burn of the second Vulcan, Hakuto-R and Schiaparelli. What is published does not suffice to calculate them."),
+    ("faults", "The third flight of New Glenn, flight 8 of H3 and the longer burn of the second Vulcan. What is published does not suffice to calculate them."),
     ("faults", "The strength of tanks and walls. No thickness of a real stage is published, so nothing breaks here because it was calculated to be too weak."),
     ("sound", "The level more than ten kilometres away and close beside the pad, and the pitch of a rocket whose nozzles stand far apart, as on the Saturn V. There the calculation misses the measurements."),
     ("sound", "Any rocket outside the United States. No measurement of one is published."),

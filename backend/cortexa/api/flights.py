@@ -76,8 +76,8 @@ class Size(BaseModel):
 class Things(BaseModel):
     boosters: dict[str, list[str]] = Field({}, max_length=6)
     capsule: str | None = Field(None, max_length=60)
-    guards: list[str] = Field([], max_length=12)  # tests before the launch
-    accepted: list[str] = Field([], max_length=40)  # what could go wrong and was accepted
+    guards: list[str] = Field([], max_length=20)  # tests before the launch
+    accepted: list[str] = Field([], max_length=60)  # what could go wrong and was accepted
     instruments: str | None = Field(None, pattern="^(small|full)$")
     days: dict[str, float] | None = None  # for a rocket of the owner's own: days of work between two flights
 
@@ -85,6 +85,13 @@ class Things(BaseModel):
 class Objective(BaseModel):
     kind: str = Field(max_length=20)
     value: float | None = Field(None, ge=0, le=1e6)
+
+
+class Ill(BaseModel):
+    cause: str = Field(max_length=20)
+    at: float = Field(0.5, ge=0, le=1)
+    size: float = Field(1.0, ge=0.5, le=1.5)
+    step: int | None = Field(None, ge=0, le=60)
 
 
 class Plan(BaseModel):
@@ -101,6 +108,7 @@ class Plan(BaseModel):
     steps: list[dict[str, Any]] = Field([], max_length=24)
     crew: int | None = Field(None, ge=0, le=20)
     objectives: list[Objective] | None = Field(None, max_length=10)  # what the flight is to show
+    ill: Ill | None = None  # what the owner lets go wrong in the craft itself (D-118)
     wind: str | None = Field(None, pattern="^(none|usual|middling|strong|strongest)$")  # over a launch site of the Earth, in December
     things: Things | None = None  # which booster and which capsule
     trial: bool = False  # a calculation beforehand: nothing is used up and nothing stays

@@ -15,7 +15,7 @@ export type Selection =
   | { type: "industry"; id: string };
 
 /** What a new flight begins with: a whole plan, or a single thing chosen elsewhere. */
-export interface Launch { plan?: PlanSpec; cause?: { cause: string; stage: number; at: number; size: number }; mission?: string; siteId?: string; version?: string; rocket?: string; completion?: string; pad?: PlaceRef; craft?: string; cargo?: string; cargoName?: string; resume?: string; profile?: string; landing?: PlaceRef }
+export interface Launch { plan?: PlanSpec; cause?: { cause: string; stage: number; at: number; size: number }; mission?: string; siteId?: string; version?: string; rocket?: string; completion?: string; pad?: PlaceRef; craft?: string; cargo?: string; cargoName?: string; resume?: string; profile?: string; landing?: PlaceRef; ill?: { cause: string; at: number; size: number } }
 
 export interface Making {
   /** What is being placed: a Hangar item, a version of a design, or something already standing. */

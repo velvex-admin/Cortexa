@@ -38,7 +38,7 @@ export interface Stretch {
   to?: string;
 }
 
-export interface FlightEvent { t: number; kind: string; what: string; stack?: string[]; name?: string; part?: string; stage?: number | null; turned?: string[] }
+export interface FlightEvent { t: number; kind: string; what: string; stack?: string[]; name?: string; part?: string; stage?: number | null; turned?: string[]; speed?: number }
 interface Drop { part: number | "fairing"; booster: boolean; all: boolean; t0: number; t: number[]; path: V3[]; lands: boolean; which?: number; v?: V3[]; nose?: V3[]; height?: number[]; speed?: number[]; home?: HomeWay }
 
 /** Who hears the craft: how long a word takes to it, and when nobody hears it. */
@@ -204,6 +204,8 @@ export class FlightPlayer {
   private ready = false;
   private made: THREE.Material[] = [];
   private dust: THREE.Color;
+  /** When it strikes the ground instead of landing on it: from then on there is no craft any more, only what the blow throws up. */
+  private struck: { t: number; speed: number; dust: THREE.Color } | null = null;
   private back = new THREE.Matrix4();
   readonly end: number;
   /** The world within whose reach the craft is now. */
@@ -226,6 +228,8 @@ export class FlightPlayer {
     this.now = { t: 0, phase: "waiting", name: "", world: this.world, height: 0, shown: 0, speed: 0, air: null, downrange: 0, stage: 0, g: null, stretch: 0, lasts: 0, busy: false, port: null, craft: show.name };
     this.local = this.focus = first.path[0]!;
     this.dust = new THREE.Color(tint(first.world));
+    const hit = show.file.events.find((x) => x.kind === "crashed");
+    if (hit) this.struck = { t: hit.t, speed: hit.speed ?? 100, dust: new THREE.Color(tint(show.file.stretches.at(-1)!.world)) };
     for (const s of f.stretches) {
       if (s.kind === "ground" || s.kind === "wait" || s.path.length < 2) continue;
       const colour = s.kind === "burn" ? 0xff6a3c : s.frame === "fixed" ? 0xffb35c : 0x8fc7ff;
@@ -1113,7 +1117,7 @@ export class FlightPlayer {
     this.rocket.updateMatrixWorld(true);
     const lost = this.show.file.climb?.dropped.find((d) => d.all);
     const gone = !!lost && t >= lost.t0;
-    this.rocket.visible = this.ready && !gone;
+    this.rocket.visible = this.ready && !gone && !(this.struck && t >= this.struck.t);
     if (this.ready) this.shed(t, turn, centre, turnQ, spin, centreOf);
 
     // the fire
@@ -1186,7 +1190,8 @@ export class FlightPlayer {
     if (this.ring && oc) this.ring.set(oc, (t >= this.end ? 0.7 : 0.1) * away, 1);
     else if (this.ring) this.ring.line.visible = false;
     if (this.ready) this.home(t, turn, centreOf, time, seed);
-    if (start.kind === "climb") {
+    if (this.struck && t >= this.struck.t && t < this.struck.t + 90) this.spray(this.struck, t - this.struck.t, turn, centre, sun);
+    else if (start.kind === "climb") {
       const c = centreOf(start.world);
       const touch = this.homes.filter((x) => t > x.drop.t0 + x.drop.t.at(-1)! - 7 && t < x.drop.t0 + x.drop.t.at(-1)! + 45);
       if (c && touch.length && this.world === start.world) this.whirl(touch, t, turn, centre, sun);
@@ -1386,6 +1391,38 @@ export class FlightPlayer {
       this.all[i] = [p[0], p[1], p[2], w * (1.5 + 3.4 * (1 - Math.exp(-age * 0.4)) + age * 0.14), (x.drop.home.to === "sea" ? 0.2 : 0.3) * smooth(0, 0.8, age) * smooth(22, 5, age), at(i + 77)];
     }
     this.lay(m, origin, up, sun, turn, false);
+  }
+
+  /** What a blow throws up: each clod on its own arc, as high as the gravity of that world lets it. Drawn, not calculated. */
+  private spray(hit: { speed: number; dust: THREE.Color }, age: number, turn: THREE.Matrix4, centre: V3, sun: V3): void {
+    const origin = this.local;
+    const up = normal3(origin);
+    const e = unit(cross([0, 0, 1], up));
+    const n = cross(up, e);
+    const at = (i: number): number => ((Math.sin(i * 127.1) * 43758.5453) % 1 + 1) % 1;
+    const m = new THREE.Matrix4().copy(turn);
+    const o = new THREE.Vector3(...origin).applyMatrix4(turn);
+    m.setPosition(o.x + centre[0], o.y + centre[1], o.z + centre[2]);
+    this.puffs.matrix.copy(m);
+    this.puffs.matrixWorldNeedsUpdate = true;
+    this.puffs.visible = true;
+    const g = { moon: 1.62, mars: 3.71 }[this.world as string] ?? 9.81;
+    const fast = Math.min(hit.speed, 300) * 0.3;
+    for (let i = 0; i < PUFFS; i++) {
+      const v = fast * at(i + 31) ** 1.6;
+      const lift = 0.6 + 0.8 * at(i + 211);
+      const air = this.airless(this.world) ? age : 3 * (1 - Math.exp(-age / 3)); // air stops it
+      const h = v * Math.sin(lift) * air - 0.5 * g * age * age * (this.airless(this.world) ? 1 : 0.04);
+      const a = at(i) * Math.PI * 2;
+      const reach = v * Math.cos(lift) * air;
+      const lies = h < 0 && this.airless(this.world);
+      const p = add(add(mul(e, Math.cos(a) * reach), mul(n, Math.sin(a) * reach)), mul(up, Math.max(h, 0) + 0.8));
+      this.all[i] = [p[0], p[1], p[2], 1.2 + 0.05 * reach + age * 0.12, lies ? 0 : 0.42 * smooth(0, 0.15, age) * smooth(80, 12, age), at(i + 77)];
+    }
+    const was = this.dust;
+    this.dust = hit.dust;
+    this.lay(m, origin, up, sun, turn, true);
+    this.dust = was;
   }
 
   /** Puts what is in `all` before the eye. */

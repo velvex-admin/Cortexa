@@ -10,7 +10,10 @@ from typing import Any
 
 import numpy as np
 
-from cortexa.faults.catalogue import CAUSES, CHANNELS, applies
+from cortexa.faults import afar
+from cortexa.faults.afar import ALL as CAUSES
+from cortexa.faults.afar import fits as applies
+from cortexa.faults.catalogue import CHANNELS
 from cortexa.faults.readings import value
 
 CAP = 6.0  # a reading that is further off counts no more than this many steps
@@ -24,7 +27,7 @@ def branches(stages: list[dict[str, Any]], returned: bool) -> list[dict[str, Any
     for c in CAUSES.values():
         for i in range(len(stages)):
             if applies(c, i, stages, returned) and (c.id != "landing" or returned):
-                whole = c.where in ("whole", "first") or c.where == "return"
+                whole = c.where in ("whole", "first", "return", "craft")
                 out.append({"id": f"{c.id}/{i}", "cause": c.id, "stage": i, "part": c.part, "name": c.name, "in": "" if whole else stages[i]["name"], "how": c.how})
     return out
 
@@ -45,7 +48,7 @@ def _far(wrong: dict[str, Any], t: np.ndarray, fr: dict[str, Any], seen: list[tu
 def _off(cause: str, stage: int, r: dict[str, Any], engines: int) -> tuple[float, list[tuple[str, float]]]:
     """The smallest distance between what this cause would have written and what was written, over all moments and sizes."""
     t = np.array(r["t"], float)
-    fr = {"end": r["end"], "burns": {int(i): tuple(b) for i, b in r["burns"].items()}}
+    fr = {"end": r["end"], "burns": {int(i): tuple(b) for i, b in r["burns"].items()}} | ({"craft": True} if r.get("craft") else {})
     if stage not in fr["burns"]:
         return 99.0, []
     a, b = fr["burns"][stage]
@@ -64,7 +67,14 @@ def _off(cause: str, stage: int, r: dict[str, Any], engines: int) -> tuple[float
                     near, rows_, where = m, rows, at
         return near, rows_, where
 
-    if free:  # first roughly over the whole burn, then closely round the best moment
+    if cause == "shield":  # with it the record ends
+        best, against, _ = look([r["end"] - 1.0], afar.SIZES)
+    elif cause in afar.CAUSES:
+        last = max(min(b, r["end"] - 1.0), a)
+        gap = (last - a) / 15
+        _, _, mid = look([*np.linspace(a, last, 16)], afar.SIZES)
+        best, against, _ = look([*np.linspace(max(a, (mid or a) - gap), min(last, (mid or a) + gap), 9)], afar.SIZES)
+    elif free:  # first roughly over the whole burn, then closely round the best moment
         last = min(b, r["end"] - 4.0)
         gap = (last - a) / 15
         _, _, mid = look([*np.linspace(a, last, 16)], (0.8, 1.15))
@@ -78,7 +88,7 @@ def _off(cause: str, stage: int, r: dict[str, Any], engines: int) -> tuple[float
 def _all(key: str, stages: tuple[tuple[Any, ...], ...], returned: bool) -> tuple[tuple[str, float, tuple[tuple[str, float], ...]], ...]:
     import json
     r = json.loads(key)
-    rows = [dict(zip(("name", "role", "solid", "engines", "propellant_kg"), s, strict=True)) for s in stages]
+    rows = [dict(zip(("name", "role", "solid", "engines", "propellant_kg", "does"), s, strict=True)) for s in stages]
     out = []
     for b in branches(rows, returned):
         m, against = _off(b["cause"], b["stage"], r, int(rows[b["stage"]]["engines"] or 1))
@@ -89,8 +99,8 @@ def _all(key: str, stages: tuple[tuple[Any, ...], ...], returned: bool) -> tuple
 def weigh(r: dict[str, Any], stages: list[dict[str, Any]], returned: bool = False) -> dict[str, dict[str, Any]]:
     """Every branch with its distance and the word for it."""
     import json
-    key = json.dumps({k: r[k] for k in ("t", "end", "burns", "channels")}, separators=(",", ":"))
-    got = _all(key, tuple((s["name"], s["role"], bool(s["solid"]), s["engines"], s.get("propellant_kg") or 0) for s in stages), returned)
+    key = json.dumps({k: r[k] for k in ("t", "end", "burns", "channels", "craft") if k in r}, separators=(",", ":"))
+    got = _all(key, tuple((s["name"], s["role"], bool(s["solid"]), s["engines"], s.get("propellant_kg") or 0, tuple(s.get("does") or ())) for s in stages), returned)
     near = min((m for _, m, _ in got), default=99.0)
     alike = [i for i, m, _ in got if m <= max(near * 1.35, near + 0.25) and m <= FAR]  # what lies further off explains nothing
     out = {}

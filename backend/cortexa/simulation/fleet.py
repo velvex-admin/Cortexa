@@ -40,7 +40,7 @@ class Fleet:
         aside = set(projects.get_setting(tx, "flights_aside", []))
         away = {p["id"] for p in tx.rows("project", status="archived")}
         every = [e for e in tx.rows("experiment", order="created_at", desc=True, kind="flight")
-                 if (e["verdict"] == "holds" or e["metrics"].get("left")) and e["id"] not in aside and e["project_id"] not in away and (project_id is None or e["project_id"] == project_id)]
+                 if (e["verdict"] == "holds" or e["metrics"].get("left") or e["metrics"].get("gone")) and e["id"] not in aside and e["project_id"] not in away and (project_id is None or e["project_id"] == project_id)]
         flights, used = [], set[str]()
         for e in every:
             mine = set(e["setup"].get("uses", []))

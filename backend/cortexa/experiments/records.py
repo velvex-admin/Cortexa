@@ -14,8 +14,8 @@ from cortexa.registry.db import Tx
 OUTCOMES: dict[str, tuple[str, str]] = {
     "within_limits": ("holds", "Holds under these assumptions"),
     "exceeds_limit": ("fails", "Fails under these assumptions"),
-    "destroyed": ("fails", "The rocket was lost"),
-    "crew_lost": ("fails", "The rocket and its crew were lost"),
+    "destroyed": ("fails", "It was lost"),
+    "crew_lost": ("fails", "It was lost with its crew"),
     "not_allowed": ("no_answer", "This flight may not be made"),
     "invalid_input": ("no_answer", "Something is missing or cannot be used"),
     "insufficient_data": ("no_answer", "Not enough data to run this honestly"),

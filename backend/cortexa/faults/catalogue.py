@@ -26,7 +26,18 @@ CHANNELS: dict[str, tuple[str, str, float, float, bool]] = {
     "swing": ("Swing of the engines", "°", 0.4, 0.1, True),
     "roll": ("Turning about its own axis", "° a second", 0.0, 0.2, True),
     "load": ("Load on the body, against the greatest allowed", "%", 60.0, 2.0, False),
+    # only in a craft
+    "speed.": ("Change of speed by its own sensor", "% of the plan", 100.0, 2.0, True),
+    "boots.": ("Restarts of the computer", "", 0.0, 0.5, True),
+    "jets.": ("Firing of the small thrusters", "% of the plan", 100.0, 4.0, False),
+    "latch.": ("Latches that have closed", "% of all", 100.0, 5.0, True),
+    "height.": ("Height by its own instruments, against the path", "m", 0.0, 20.0, True),
+    "range.": ("Signal of the range finder", "% of the plan", 100.0, 5.0, False),
+    "legs.": ("Contact switches of the legs that report the ground", "% of all", 0.0, 5.0, True),
+    "lines.": ("Load on the lines of the parachute", "% of the plan", 100.0, 3.0, True),
+    "skin.": ("Temperature behind the heat shield", "°C above the plan", 0.0, 5.0, False),
 }
+AFAR = {"speed.": "burn", "boots.": "", "jets.": "", "latch.": "dock", "height.": "land", "range.": "land", "legs.": "land", "lines.": "chute", "skin.": "entry"}  # and for which phase
 Shape = Callable[[np.ndarray, float, float], np.ndarray]  # times, the moment it begins to act, the end of the record → share of the whole change
 
 
@@ -94,6 +105,7 @@ class Cause:
     where: str = "any"  # any, upper (not the first), first, last, booster, solid, liquid, whole
     real: tuple[str, ...] = ()
     advice: tuple[str, ...] = field(default=())  # what can be changed afterwards
+    needs: str = ""  # for a cause in the craft: what the flight must do for it to act (D-118)
 
 
 CAUSES: dict[str, Cause] = {c.id: c for c in (
@@ -107,7 +119,7 @@ CAUSES: dict[str, Cause] = {c.id: c for c in (
           ("Larger filters", "Another valve, tested in the cold")),
     Cause("pressure", "The tank loses its pressure", "Tanks and gas",
           "The gas that keeps the tank under pressure runs out or escapes. The pressure sinks for a minute or more, the pumps draw vapour, and the engines stop.",
-          (("tank.", -60.0, before(80)), ("inlet.", -70.0, before(50)), ("push.", -100.0, ramp(2)), ("shake.", 3.0, before(6))), {"rehearsal": 0.5, "static": 0.5, "proof": 0.4}, 0.08, "liquid", ("h3-8", "peregrine"),
+          (("tank.", -60.0, before(80)), ("inlet.", -70.0, before(50)), ("push.", -100.0, ramp(2)), ("shake.", 3.0, before(6))), {"rehearsal": 0.5, "static": 0.5, "proof": 0.4}, 0.08, "liquid", ("h3-8",),
           ("More gas and a second valve", "A stronger wall where it was damaged")),
     Cause("burst", "A tank bursts from within", "Tanks and gas",
           "Something inside the tank breaks far below its rated load, such as the strut of a gas bottle. The pressure jumps, the wall tears, and all is over in less than a second. Nothing shows before.",

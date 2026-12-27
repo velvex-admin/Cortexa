@@ -10,7 +10,7 @@ from conftest import DATA, needs_data
 
 from cortexa.core.errors import CortexaError
 from cortexa.experiments import records
-from cortexa.faults import readings, reference, rule
+from cortexa.faults import afar, readings, reference, rule
 from cortexa.faults.catalogue import CAUSES, CHANNELS, GUARDS, applies
 from cortexa.fleet import days
 from cortexa.fleet.launch import Busy
@@ -54,13 +54,16 @@ def test_every_cause_is_whole():
                     assert rule.effect({"cause": c.id, "stage": i, "at": 0.5, "size": 1.0}, stages), c.id
     from cortexa.api.faults import real
     for c in real().values():
-        assert c["source"]["url"].startswith("https://") and (c["cause"] is None or c["cause"] in CAUSES), c["id"]
+        assert c["source"]["url"].startswith("https://") and (c["cause"] is None or c["cause"] in afar.ALL), c["id"]
         if f := c.get("fly"):
             from cortexa.faults.service import stages_of
             from cortexa.industry.register import register
             stages = stages_of({"entry": register().get(f["rocket"])})
             assert applies(CAUSES[f.get("cause") or c["cause"]], f["stage"], stages), c["id"]
-    assert all(i in real() for c in CAUSES.values() for i in c.real)
+    assert all(i in real() for c in afar.ALL.values() for i in c.real)
+    for c in afar.CAUSES.values():
+        assert c.how and c.advice and c.signs and all(n in CHANNELS for n, *_ in c.signs) and all(g in afar.GUARDS for g in c.guards), c.id
+        assert c.needs in {"burn", "dock", "land", "land_moon", "land_mars", "chute", "entry", "wait"}, c.id
 
 
 def test_a_sound_rocket_writes_what_was_planned():
@@ -76,9 +79,31 @@ def test_the_real_failures_come_out():
     assert all(c.agrees for c in got), [(c.name, c.real, c.calculated) for c in got if not c.agrees]
 
 
+def test_craft_are_lost_after_the_climb_as_real_ones_were():
+    """D-118. Genesis is not met: its capsule tumbled."""
+    got = reference.far_cases()
+    assert {c.id for c in got if not c.agrees} == {"genesis"} and next(c for c in got if c.id == "genesis").note.startswith("Not met")
+
+
 def test_hidden_causes_are_found_with_many_instruments():
-    d = reference.drill(True)
+    d, far = reference.drill(True), reference.drill_afar(True)
     assert d["missed"] == 0 and d["alone"] >= 0.9 * d["of"], d
+    assert far["missed"] == 0 and d["of"] + far["of"] == reference.DRILL["of"] and d["alone"] + far["alone"] == reference.DRILL["full"], far
+
+
+def test_a_craft_fails_as_often_as_a_new_rocket_and_tests_help():
+    parts = [{"name": "Lander", "dry_kg": 300, "propellant_kg": 700, "look": "lander"}]
+    steps = [{"do": "leave", "world": "moon"}, {"do": "stop"}, {"do": "land"}]
+
+    def bad(number: int, guards: list[str]) -> float:
+        return sum(afar.build(f"w{i}", "craft:x", number, steps, parts, "earth", guards=guards)["wrong"] is not None for i in range(600)) / 600
+
+    assert 0.40 < bad(0, []) < 0.50 and bad(6, []) < 0.06 and bad(0, list(afar.GUARDS)) < 0.5 * bad(0, [])
+    assert afar.build("w1", "craft:x", 0, steps, parts, "earth") == afar.build("w1", "craft:x", 0, steps, parts, "earth")
+    assert afar.stage([{"do": "cast", "parts": ["Second stage"]}], parts, "earth") is None  # a satellite that is only let go does nothing more
+    for i in range(300):
+        w = afar.build(f"w{i}", "craft:x", 0, steps, parts, "earth")["wrong"]
+        assert w is None or afar.CAUSES[w["cause"]].needs in afar.phases(steps, {""}, "earth")[w["step"]]
 
 
 def test_with_few_instruments_some_causes_look_alike():
@@ -167,6 +192,53 @@ def test_a_failure_that_the_owner_has_chosen_opens_no_inquiry(world, monkeypatch
     assert r["inquiry"] is None and any(x["name"].startswith("Voltage") for x in r["leaves"])
     with pytest.raises(CortexaError, match="cannot go wrong"):
         fly(s, project, "w2", "electron", rocket={"register": "electron", "cause": {"cause": "case", "stage": 1}})
+
+
+@needs_data
+def test_a_craft_fails_in_space_and_its_kind_stands_still(world, monkeypatch):
+    s, c, project = world
+    monkeypatch.setenv("CORTEXA_BUILT", "1")
+    parts = [{"name": "Probe", "dry_kg": 1500, "propellant_kg": 1500, "thrust_n": 4000, "isp_s": 320, "diameter_m": 2.5, "look": "probe"}]
+    steps = [{"do": "leave", "world": "moon", "days": 4, "height_km": 100}, {"do": "stop", "height_km": 100}]
+    n = afar.type_of(parts)[0]
+    with s.db.begin() as tx:
+        t = days.now(tx)
+        days.go(tx, t + 60)
+    # a world in which the rocket is sound and the engine of the probe stops on the way
+    key = next(f"far{i}" for i in range(4000) if (w := afar.build(f"far{i}", n, 0, steps, parts, "earth")["wrong"]) and w["cause"] == "blocked" and w["step"] == 1
+               and not rule.build(f"far{i}", "falcon-9", 0, reference.STAGES, record=(600.0, 598.0))["wrong"])
+    e = fly(s, project, key, "falcon-9", rocket={"register": "falcon-9"}, craft=parts, steps=steps, payload_kg=None, orbit={"height_km": 200}, things={"accepted": ["blocked"]})
+    assert e["verdict"] == "fails" and "Braking into orbit" in e["assessment"]["summary"], e["assessment"]
+    told = json.dumps([e["lock"], {k: v for k, v in e["setup"].items() if k != "plan"}, e["metrics"], e["assessment"], json.loads(s.store.read(e["files"]["plan.json"]))])
+    assert "blocked" not in told  # what was wrong stays hidden
+    q = next(x for x in c.get("/api/faults").json()["inquiries"] if x["flight"] == e["id"])
+    assert q["type"] == n and q["grounds"]
+    whole = c.get(f"/api/faults/{q['id']}").json()
+    assert whole["readings"]["craft"] and whole["readings"]["t0"] > 80 * 3600 and {b["cause"] for b in whole["tree"]} >= {"spark", "blocked", "restart"} and "leak" not in {b["cause"] for b in whole["tree"]}
+    with pytest.raises(Busy, match="stands still since the failure"):
+        fly(s, project, key, "falcon-9", rocket={"register": "falcon-9"}, craft=parts, steps=steps, payload_kg=None, orbit={"height_km": 200})
+    assert c.post(f"/api/faults/{q['id']}/ask", json={"branch": "restart/0"}).json()["word"] == "no"
+    assert c.post(f"/api/faults/{q['id']}/name", json={"branch": "blocked/0"}).json()["answer"] == "confirmed"
+    sheet = c.post("/api/faults/sheet", json={"rocket": {"register": "falcon-9"}, "craft": parts, "steps": steps, "guards": ["hotfire"]}).json()
+    assert sheet["still"] and any(x["craft"] and x["id"] == "blocked" and x["covered"] == 0.5 for x in sheet["lines"]) and any(g["id"] == "hotfire" for g in sheet["guards"])
+
+
+@needs_data
+def test_a_failure_of_the_craft_can_be_chosen(world, monkeypatch):
+    s, c, project = world
+    monkeypatch.setenv("CORTEXA_BUILT", "1")
+    crew = [{"name": "Trunk", "dry_kg": 800, "stays": True}, {"name": "Capsule", "dry_kg": 8000, "propellant_kg": 1400, "thrust_n": 6400, "isp_s": 300, "shell": "capsule", "diameter_m": 3.7}]
+    steps = [{"do": "cast", "parts": ["Second stage"]}, {"do": "land", "site": {"world": "earth", "latitude": 29, "longitude": -79, "height": 0}}]
+    with s.db.begin() as tx:
+        days.go(tx, days.now(tx) + 60)
+    e = fly(s, project, "w2", "falcon-9", rocket={"register": "falcon-9"}, craft=crew, steps=steps, payload_kg=None, orbit={"height_km": 300}, crew=2, ill={"cause": "chute"})
+    assert e["outcome"] == "crew_lost" and "parachute" in e["assessment"]["summary"] and not e["metrics"]["left"]
+    r = c.get(f"/api/faults/readings/{e['id']}").json()
+    assert r["inquiry"] is None and any(x["name"].startswith("Load on the lines") for x in r["leaves"])
+    from cortexa.api.flights import Plan
+    assert Plan(**{"ill": {"cause": "chute"}, "steps": steps}).model_dump()["ill"]["cause"] == "chute"  # the page can ask for it
+    with pytest.raises(CortexaError, match="cannot go wrong"):
+        fly(s, project, "w2", "falcon-9", rocket={"register": "falcon-9"}, craft=crew, steps=steps, payload_kg=None, orbit={"height_km": 300}, ill={"cause": "terrain"})
 
 
 @needs_data
