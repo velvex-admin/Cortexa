@@ -80,7 +80,7 @@ export function EvidenceBook() {
 
 /** How much of the allowed difference is used: the band is the allowed range, the point the difference. */
 function Band({ c }: { c: Compared }) {
-  const x = Math.max(-1.25, Math.min(1.25, (c.calculated - c.real) / c.allowed));
+  const x = Math.max(-1.25, Math.min(1.25, c.allowed ? (c.calculated - c.real) / c.allowed : c.agrees ? 0 : 1.25));
   const at = 60 + x * 44;
   return (
     <svg className="band" viewBox="0 0 120 18" width={120} height={18} role="img" aria-label={`${num(Math.abs(x) * 100)} per cent of the allowed difference`}>

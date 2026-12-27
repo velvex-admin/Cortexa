@@ -13,6 +13,7 @@ from typing import Any
 from cortexa.flight import wind
 from cortexa.industry.register import corridor, register
 
+UNFINISHED = {"development", "planned"}
 WIDE = 1.0  # degrees: directions are published as whole numbers
 DOWNRANGE = 150e3  # metres from the pad at which the direction is read
 
@@ -110,6 +111,9 @@ def points(e: dict[str, Any], f: dict[str, Any]) -> list[dict[str, Any]]:
     if not site.get("place"):
         return [{"state": "note", "text": "The flight starts at co-ordinates that are no launch site of the register. Direction and weather are not judged.", "seen": ""}]
     out = []
+    pad = next((p for p in register().get(site["place"]).get("pads", []) if p["id"] == site.get("pad")), None)
+    if pad and pad.get("status") in UNFINISHED:
+        out.append({"state": "note", "text": f"{pad['name']} was not finished on 31 December 2026. This flight takes it as finished; that is an assumption.", "seen": pad.get("note") or ""})
     azimuth = heading(climb)
     if azimuth is not None:
         out.append(direction(site["place"], azimuth, float((f.get("climb") or {}).get("inclination_deg") or 0.0)))

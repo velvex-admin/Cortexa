@@ -121,6 +121,8 @@ class Yard:
             if p.get("flown"):
                 t["flights"] = (t["flights"] or 0) + 1
                 t["last_day"] = e["day"]
+                if t["kind"] == "pad" and t["state"] == "building":  # who starts from it takes it as finished
+                    t["state"], free = "ready", 0.0
         t["free_day"] = None if free is None else free if not seen else 0.0
         for w in busy:
             if w["last"] > day and (t["free_day"] is None or w["last"] > t["free_day"]):

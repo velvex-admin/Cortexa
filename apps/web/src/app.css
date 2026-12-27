@@ -244,7 +244,7 @@ main:has(.workshop) .toasts { top: auto; bottom: 18px; }
 .daychip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 9px; background: var(--raise); font-size: 14px; white-space: nowrap; } .daychip:hover { background: var(--raise2); }
 .today b { display: flex; align-items: center; gap: 7px; } .today em { display: flex; align-items: center; gap: 3px; }
 .things .link span i { font-style: normal; color: var(--soft); font-size: 13px; margin-left: 8px; } .things .good { color: var(--good); } .things .warn { color: var(--warn); } .things .bad { color: var(--bad); }
-.chip.on { background: var(--mine); color: var(--mine-ink); } .chip small { opacity: .7; color: inherit; }
+.chip.on, button.chip.on:hover { background: var(--mine); color: var(--mine-ink); } .chip small { opacity: .7; color: inherit; }
 .coming { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 14px; } .coming li { display: grid; grid-template-columns: 104px 1fr auto; gap: 10px; align-items: baseline; } .coming b { font-weight: 500; color: var(--soft); } .coming small { display: block; color: var(--soft); }
 .inline-form { display: flex; align-items: end; gap: 10px; } .inline-form label { display: grid; gap: 4px; font-size: 14px; } .inline-form input { width: 130px; }
 
@@ -273,4 +273,4 @@ summary > small { margin-left: 9px; color: var(--soft); font-size: 13px; }
 .shardbar { position: absolute; bottom: 88px; left: 446px; max-width: calc(100% - 690px); min-width: 260px; display: flex; gap: 12px; align-items: center; background: var(--panel); border-radius: 12px; padding: 7px 8px 7px 14px; z-index: 2; }
 .facts-list { margin: 0; display: grid; } .facts-list > div { display: grid; grid-template-columns: minmax(110px, 42%) 1fr; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); } .facts-list dt { color: var(--soft); } .facts-list dd { margin: 0; }
 .shardbar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.shardbar .btn { flex: none; } .things .link small { white-space: nowrap; }
+.shardbar .btn { flex: none; }

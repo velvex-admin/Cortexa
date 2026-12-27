@@ -128,6 +128,18 @@ def test_a_rebuilt_pad_stays_in_use_after_its_first_launch(db, yard):
         assert t["ready"] and t["state"] == "ready" and t["flights"] == 1
 
 
+def test_a_pad_that_is_being_built_counts_as_finished_once_it_was_used(db, yard):
+    id = "pad:ksc.lc-39a-starship"
+    with db.begin() as tx:
+        assert yard.one(tx, id)["state"] == "building"
+        yard.happen(tx, id, "flown", "Lift-off", day=0, flown=True)
+        yard.begin(tx, kind="pad", title="Made ready", things=[id], steps=[{"name": "Checked", "days": 5, "basis": "estimate"}])
+        t = yard.one(tx, id)
+        assert t["state"] == "busy" and not t["ready"] and t["free_day"] == 5
+        days.go(tx, 6)
+        assert yard.one(tx, id)["ready"]
+
+
 def test_a_capsule_is_in_use_until_it_comes_home(db, yard, project):
     from cortexa.experiments import records
     craft = [{"name": "Dragon", "model": "crew-dragon.0"}]
