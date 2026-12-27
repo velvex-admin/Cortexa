@@ -1835,8 +1835,10 @@
      "by": "tower",
      "source": "w-super-heavy",
      "basis": "published",
-     "note": "The push back begins with 33 engines and goes on with 13; the landing begins with 13, goes on with 5 and ends with 3. Cortexa uses 13 for the push back, and 13 and then 5 for the landing. There is no braking burn. It comes down slanted against the stream, which brakes it more: the German Aerospace Center needed 25 degrees to match the recorded flights. Cortexa takes 1.7 times the drag of a stage that falls straight.",
-     "lean": 1.7
+     "note": "The push back begins with 33 engines and goes on with 13; the landing begins with 13, goes on with 5 and ends with 3. Cortexa uses 13 for the push back, and 13 and then 5 for the landing. There is no braking burn. It comes down slanted against the stream, which brakes it more: the German Aerospace Center needed 25 degrees to match the recorded flights. Cortexa takes 1.7 times the drag of a stage that falls straight. The push back begins 7 seconds after separation (flight plans of SpaceX), and its thrust falls with the mass, so that the load stays even, as the same study read from the picture of flight 4. How hard version 3 pushes is not published; Cortexa takes 13 engines at full thrust at the beginning.",
+     "lean": 1.7,
+     "even": true,
+     "flip": 7
     }
    ]
   },

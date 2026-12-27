@@ -25,6 +25,7 @@ HEIGHTS = np.arange(200e3, 2000e3, 25e3)
 SPIN_ = np.array([0, 0, SPIN["earth"]])
 LEAVE, OLD = 5.0, 25.0  # years: the rule of the FCC since 29 September 2024, and the older one of the United States
 STORED = 50.0  # kg of propellant left aboard that can still burst the craft
+STATION = 55.0  # m: half the width of the station with its panels
 NEAR = 60.0  # how much denser the fragments lie on the way of their own craft than all round the Earth, until the planes have spread
 
 
@@ -59,6 +60,11 @@ def around(low: float, high: float, clouds: list[dict[str, Any]], day: float, ow
     return float(risk.background(h / 1000).mean()), float(np.interp(h, HEIGHTS, extra).mean())
 
 
+def adrift(low: float, high: float) -> float:
+    """What cannot steer on such an orbit, in each cubic kilometre: only that can hit something, or has to be dodged by a station."""
+    return float(risk.loose(np.linspace(low, high, 9) / 1000).mean())
+
+
 class Skies:
     def __init__(self, db: Database, fleet: Fleet) -> None:
         self.db, self.fleet = db, fleet
@@ -71,7 +77,8 @@ class Skies:
         low, high = float(c["orbit"]["low_m"]), float(c["orbit"]["high_m"])
         usual, more = around(low, high, clouds, day, own)
         area, radius = risk.wide(c["parts"])
-        ratio = float(risk.background(np.array((low + high) / 2000), 0.01)) / max(float(risk.background(np.array((low + high) / 2000))), 1e-30)
+        loose = adrift(low, high)
+        ratio = float(risk.background(np.array((low + high) / 2000), 0.01)) / max(float(risk.loose(np.array((low + high) / 2000))), 1e-30)
         dry, wet = sum(float(p["dry_kg"]) for p in c["parts"]), sum(float(p["propellant_kg"]) for p in c["parts"])
         since = float(c.get("day") or 0.0)
         for x in clouds:  # those that flew along with it are in its way from the first day
@@ -82,7 +89,7 @@ class Skies:
         years = (day - since) / 365.25
         stays = c.get("stays") or {"days": 1e6, "least": True}
         return {"id": c["id"], "name": c["name"], "low_m": low, "high_m": high, "inclination_deg": c["orbit"]["inclination_deg"], "day": since, "dry_kg": round(dry), "propellant_kg": round(wet), "area_m2": round(area, 1),
-                "moves": round(risk.moves(usual + more, radius + 0.5), 2), "moves_before": round(risk.moves(usual, radius + 0.5), 2), "hit_year": risk.hits(usual + more, area), "harm_year": risk.hits((usual + more) * max(ratio - 1, 0), area),
+                "moves": round(risk.moves(usual + more, radius + 0.5), 2), "moves_before": round(risk.moves(usual, radius + 0.5), 2), "hit_year": risk.hits(loose + more, area), "harm_year": risk.hits((loose + more) * max(ratio - 1, 0), area),
                 "burst_year": risk.BURSTS if wet > STORED and years < risk.CALM else 0.0, "harmed": c.get("harmed"), "rules": self._rules(low, high, dry, wet, stays)}
 
     @staticmethod
@@ -112,14 +119,14 @@ class Skies:
         for id in stations.known():
             c = stations.craft(id)
             u, m = around(c["orbit"]["low_m"], c["orbit"]["high_m"], clouds, day, own)
-            others.append({"name": c["parts"][0]["name"], "km": round((c["orbit"]["low_m"] + c["orbit"]["high_m"]) / 2000), "count": 1, "thicker": round(m / u, 4) if u else 0.0, "moves_before": None, "moves": None, "crewed": True})
+            others.append({"name": c["parts"][0]["name"], "km": round((c["orbit"]["low_m"] + c["orbit"]["high_m"]) / 2000), "count": 1, "thicker": round(m / u, 4) if u else 0.0, "moves_before": round(risk.moves(adrift(c["orbit"]["low_m"], c["orbit"]["high_m"]), STATION), 1), "moves": round(risk.moves(adrift(c["orbit"]["low_m"], c["orbit"]["high_m"]) + m, STATION), 1), "crewed": True})
         for name, km, _, n, area in risk.SHELLS:
             u, m = around(km * 1000.0, km * 1000.0 + 1, clouds, day, own)
             r = math.sqrt(area / math.pi) + 0.5
             acts = risk.ACTS["starlink" if name == "Starlink" else "agency"]
             others.append({"name": name, "km": km, "count": n, "thicker": round(m / u, 4) if u else 0.0, "moves_before": round(risk.moves(u, r, acts) * n), "moves": round(risk.moves(u + m, r, acts) * n), "crewed": False})
         return {"day": day, "craft": rows, "others": others, "sums": {k: float(sums.get(k, 0.0)) for k in ("hit", "harm", "burst")}, "clouds": [self._brief(c, day) for c in reversed(clouds)],
-                "dense": {"km": (HEIGHTS / 1000).tolist(), "usual": risk.background(HEIGHTS / 1000).tolist(), "own": own.tolist()}, "sources": {"population": risk.ESA, "model": breakup.MODEL, "air": upper.STANDARD}}
+                "dense": {"km": (HEIGHTS / 1000).tolist(), "usual": risk.background(HEIGHTS / 1000).tolist(), "own": own.tolist()}, "sources": {"population": f"{risk.tracked()['source']}, {risk.tracked()['state'][:11]}; {risk.ESA}", "model": breakup.MODEL, "air": upper.STANDARD}}
 
     @staticmethod
     def _brief(c: dict[str, Any], day: float) -> dict[str, Any]:
@@ -155,7 +162,7 @@ class Skies:
             k = stations.craft(s)["orbit"]
             u, a = around(k["low_m"], k["high_m"], clouds, day, before)
             _, b = around(k["low_m"], k["high_m"], clouds, day, after)
-            same.append({"name": stations.craft(s)["parts"][0]["name"], "thicker": round((u + b) / (u + a), 3)})
+            same.append({"name": stations.craft(s)["parts"][0]["name"], "thicker": round((u + b) / (u + a), 3), "moves_before": round(risk.moves(adrift(k["low_m"], k["high_m"]) + a, STATION), 1), "moves": round(risk.moves(adrift(k["low_m"], k["high_m"]) + b, STATION), 1)})
         for name, km, _, n, area in risk.SHELLS:
             u, a = around(km * 1000.0, km * 1000.0 + 1, clouds, day, before)
             _, b = around(km * 1000.0, km * 1000.0 + 1, clouds, day, after)

@@ -15,7 +15,7 @@ import numpy as np
 from cortexa.core.errors import CortexaError
 from cortexa.flight import coast, space
 from cortexa.flight.ascent import SHAPE, SPIN, Pad
-from cortexa.flight.landing import Fall, Layers, look, spot, zero
+from cortexa.flight.landing import Fall, Layers, Shell, look, spot, zero
 from cortexa.flight.sky import gm
 from cortexa.flight.vehicle import G0
 
@@ -314,6 +314,14 @@ def touch(p: Pilot, o: dict[str, Any], part: Part, site: Pad, what: str, ill: di
                 np.concatenate([push, still, 0 * f["t"][1:]]), f"The craft hangs {high / 1000:,.1f} km above the ground for {left:,.0f} s, until its tanks are empty, and falls.")
 
 
+ROLLS, ROUND = 0.9, 0.63  # Mach number below which a blunt body without a parachute begins to roll over, and its drag from then on, of the area of its front: Genesis, by radar and infrared film (Desai and others, NASA, 2008)
+
+
+def rolling(shell: Shell) -> Callable[[float], float]:
+    """Area times drag of a capsule whose parachute stays shut: its blunt front ahead while it is fast, then over and over."""
+    return lambda m: shell.area * (ROUND if m < ROLLS else look(shell.drag, m))
+
+
 def air(p: Pilot, way: Fall, shell: Any, wide: float, layers: Layers, site: Pad, t1: float, ill: dict[str, Any]) -> None:
     """In the air: heat shield, parachute, or a wrong sum of the height."""
     cause, size = ill["cause"], float(ill.get("size", 1.0))
@@ -345,7 +353,7 @@ def air(p: Pilot, way: Fall, shell: Any, wide: float, layers: Layers, site: Pad,
         k = int(low[0]) if len(low) else len(rows) - 2
     v = (path[k + 1] - path[k - 1]) / (rows[k + 1, 0] - rows[k - 1, 0])
     mass = float(rows[k, 8]) if cause == "chute" else float(p.mass * 0.6)
-    drag = (lambda m: shell.area * look(shell.drag, m)) if cause == "chute" else (lambda _m: 1.0 * 0.5 * math.pi * wide**2 / 4)
+    drag = rolling(shell) if cause == "chute" else (lambda _m: 1.0 * 0.5 * math.pi * wide**2 / 4)
     f = fall(p.world, path[k], v, mass, base, drag=drag, air=layers)
     _mark(p, t1 + float(rows[0, 0]), t1 + float(rows[-1, 0]), t1 + float(rows[k, 0]), t1 + float(rows[k, 0] + f["t"][-1]))
     high = rows[k, 1] - site.height

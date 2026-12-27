@@ -21,7 +21,7 @@ def times(load: float = 48000.0) -> dict[str, float]:
     from cortexa.industry.register import register
     e = register().get("starship-v3")
     v = from_register(e, {b["id"]: b for b in register().entries.values() if b["kind"] == "engine"}, load)
-    way = recover.Way(**{k: e["return"][0][k] for k in ("back", "brake", "land", "first", "lean")})
+    way = recover.way(e["return"][0])
     c, _, homes = recover.climb(v, Pad("earth", 25.9968, -97.1581, 3.0), Goal(268e3, 30.5), [recover.Plan(0, 9.0, "pad", way, (("the tower", Pad("earth", 25.9968, -97.1581, 20.0)),))])
     off = next(x["t"] for x in c.table.events if x["kind"] == "burnt out" and x["stage"] == 0)  # type: ignore[union-attr]
     out = {"press": float(c.series["t"][int(c.series["q"].argmax())]), "off": float(off), "orbit": float(c.end)}
@@ -52,6 +52,5 @@ def cases(flights: list[dict[str, Any]]) -> list[Case]:
             continue
         for k, allowed in (("off", 10.0), ("down", 32.0), ("orbit", 30.0)):
             out.append(Case(f"ss{f['n']}-{k}", WHO.format(n=f["n"]), NAMES[k], t[k], ours[k], "s", allowed, PLANS, "The real ship first flew just below an orbit and burned again later; here it goes into its orbit at once." if k == "orbit" else ""))
-    last = flights[-1]
-    out.append(Case("ss16-back", WHO.format(n=last["n"]), "How long the booster burns back", last["times"]["back_end"] - last["times"]["back"], ours["back_end"] - ours["back"], "s", 5, PLANS, "Not met. The real booster burns longer, with fewer engines or less thrust than the 13 at full power that are taken here; which is not published."))
+        out.append(Case(f"ss{f['n']}-back", WHO.format(n=f["n"]), "How long the booster burns back", t["back_end"] - t["back"], ours["back_end"] - ours["back"], "s", 5, PLANS, "The thrust falls with the mass, so that the load stays even, as it was recorded on flight 4 (German Aerospace Center, 2025). It begins with 13 engines at full thrust; how hard version 3 really pushes is not published."))
     return out

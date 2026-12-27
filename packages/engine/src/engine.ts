@@ -1489,7 +1489,7 @@ export class Engine {
     if (s && len(where) > 2500 && len(where) > p.tall * 25) marks.push({ id: `craft:${p.show.id}`, kind: "craft", text: p.now.craft, x: s.x, y: s.y - 6, weight: 300 });
   }
 
-  private ways: { of: string; list: { way: Way; blasts: Blast[] }[]; homes: { way: Way; t0: number }[]; end: number | null } | null = null;
+  private ways: { of: string; list: { way: Way; blasts: Blast[]; home: boolean }[]; homes: { way: Way; t0: number }[]; end: number | null } | null = null;
   private listened = 0;
   private filmed = 1; // how fast the time of the flight runs in the film that is being made
   /** What is heard where the camera stands; the loudspeakers play an illustration of it. */
@@ -1499,14 +1499,14 @@ export class Engine {
     const file = p.show.file;
     if (this.ways?.of !== p.show.id) {
       const s = file.sound, climb = file.stretches.find((x) => x.kind === "climb");
-      const list: { way: Way; blasts: Blast[] }[] = [], homes: { way: Way; t0: number }[] = [];
+      const list: { way: Way; blasts: Blast[]; home: boolean }[] = [], homes: { way: Way; t0: number }[] = [];
       if (s && climb) {
-        list.push({ way: { t: climb.t, path: climb.path, height: climb.height ?? climb.t.map(() => 0) }, blasts: s.climb });
+        list.push({ way: { t: climb.t, path: climb.path, height: climb.height ?? climb.t.map(() => 0) }, blasts: s.climb, home: false });
         for (const h of s.homes) {
           const d = (file.climb?.dropped as (HomeTrack & { part: number; which?: number })[] | undefined)?.find((x) => x.part === h.part && (x.which ?? 0) === h.which && x.t0 === h.t0);
           if (!d) continue;
           const age: Way = { t: d.t, path: d.path, height: d.height, speed: d.speed };
-          list.push({ way: { ...age, t: d.t.map((v) => v + h.t0) }, blasts: h.burns.map((b) => ({ ...b, from: b.from + h.t0, to: b.to + h.t0 })) });
+          list.push({ way: { ...age, t: d.t.map((v) => v + h.t0) }, blasts: h.burns.map((b) => ({ ...b, from: b.from + h.t0, to: b.to + h.t0 })), home: true });
           homes.push({ way: age, t0: h.t0 });
         }
       }
@@ -1515,7 +1515,7 @@ export class Engine {
     }
     const t = p.now.t, w = this.ways, high = len(ear) - (this.shapes.get(body)?.a ?? 6378137);
     const playing = this.filming ? Math.abs(this.filmed - 1) < 0.06 : this.clock.playing && Math.abs(this.clock.rate - 1) < 0.06;
-    const here = body === "earth" ? w.list.map((x) => hear(x.way, x.blasts, ear, high, t)).filter((x): x is Heard => x !== null) : [];
+    const here = body === "earth" ? w.list.map((x) => hear(x.way, x.blasts, ear, high, t, p.show.file.sound?.far, x.home)).filter((x): x is Heard => x !== null) : [];
     this.speaker.set(here, playing);
     if (playing && body === "earth" && t > this.listened && t - this.listened < 2) {
       for (const x of w.homes) {

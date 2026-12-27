@@ -85,7 +85,7 @@ def test_the_real_failures_come_out():
 def test_craft_are_lost_after_the_climb_as_real_ones_were():
     """D-118. Genesis is not met: its capsule tumbled."""
     got = reference.far_cases()
-    assert {c.id for c in got if not c.agrees} == {"genesis"} and next(c for c in got if c.id == "genesis").note.startswith("Not met")
+    assert {c.id for c in got if not c.agrees} == set()
 
 
 def test_hidden_causes_are_found_with_many_instruments():

@@ -23,7 +23,7 @@ def test_the_real_objectives_are_scored_as_published():
 
 def test_the_depot_needs_as_many_tankers_as_is_published():
     """"Finished only when" of stage 5."""
-    assert all(c.agrees or c.id == "ss16-back" for c in reference.cases()), [(c.name, c.real, c.calculated) for c in reference.cases() if not c.agrees]
+    assert all(c.agrees for c in reference.cases()), [(c.name, c.real, c.calculated) for c in reference.cases() if not c.agrees]
 
 
 def test_a_depot_that_loses_more_than_it_gets_never_fills():
@@ -108,7 +108,7 @@ def test_the_flights_of_version_3_keep_their_published_times():
     """D-120. Not met: the booster burns back shorter than the real one."""
     from cortexa.campaign import flown
     got = flown.cases(reference.story()["flights"])
-    assert len(got) == 13 and {c.id for c in got if not c.agrees} == {"ss16-back"}, [(c.id, c.real, c.calculated) for c in got if not c.agrees]
+    assert len(got) == 16 and all(c.agrees for c in got), [(c.id, c.real, c.calculated) for c in got if not c.agrees]
     plans = [flown.plan(f) for f in reference.story()["flights"] if f.get("fly")]
     assert len(plans) == 5 and [p["rocket"].get("cause", {}).get("cause") for p in plans] == ["pump", "landing", "pump", "landing", None]
     from cortexa.api.flights import Plan

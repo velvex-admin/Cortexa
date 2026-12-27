@@ -212,7 +212,7 @@ def returning(v: Vehicle, wanted: list[dict[str, Any]], pad: Pad) -> list[recove
         s = v.stages[i]
         if s.solid:
             raise CortexaError(f"{s.name}: a solid motor cannot be lit again, so it cannot land.")
-        way = recover.Way(**{k: float(x) if k == "lean" else int(x) for k, x in w["way"].items()}) if w.get("way") else recover.usual(s)
+        way = recover.way(w["way"]) if w.get("way") else recover.usual(s)
         out.append(recover.Plan(i, float(w["wide"]), str(w["to"]), way, tuple((str(x["name"]), ground(x)) for x in w.get("places") or [])))
     return out
 
@@ -504,7 +504,7 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
             out["climb"]["dropped"] = [*told, *(x for x in out["climb"]["dropped"] if x["part"] not in counted)]
             out["marks"]["homes"] = [x["home"] for x in told]
         if o.pad.world == "earth" and c.table:
-            out["sound"] = sound.tell(c, o.rocket, out["climb"]["dropped"])
+            out["sound"] = sound.tell(c, o.rocket, out["climb"]["dropped"], o.pad.wind)
         if c.x is not None and c.problem.lane and abs(c.x[8]) > math.radians(1.0):
             out["marks"]["turn"] = {"from_deg": round(math.degrees(c.x[1]) % 360, 1), "by_deg": round(math.degrees(c.x[8]), 1), "wanted_deg": round(math.degrees(c.problem.azimuth()) % 360, 1), "at_s": round(c.problem.steer, 1)}
             said.append({"t": round(c.problem.steer, 1), "kind": "turn", "what": f"The rocket turns {abs(math.degrees(c.x[8])):.0f}° to the {'right' if c.x[8] > 0 else 'left'}: this site may not be left straight towards this orbit."})

@@ -1,12 +1,12 @@
 # Cortexa: state of the project
 
-Updated 27 December 2026. Version 2.23.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.14.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
+Updated 27 December 2026. Version 2.24.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.14.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
 
 ## In one paragraph
 
 Version 1 drifted into a game. An examination found 106 errors in it (`docs/research/errors-1.2.0.md`). On 24 December 2026 the owner restated the purpose (D-77) and approved a new plan, `docs/PLAN_CORTEXA_2.md`: a private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for the owner's inventions. The date never changes; the planets are held where Mars is reachable (D-79).
 
-**Since 27 December 2026 the plan is `docs/PLAN_CONSEQUENCES.md`:** what is done has consequences. Releases 2.15 to 2.22. Built: all stages, 0 to 8. There are no releases 2.16 to 2.21; their content came with 2.22. What 2.22 had left out came with 2.23 (D-118 to D-121).
+**Since 27 December 2026 the plan is `docs/PLAN_CONSEQUENCES.md`:** what is done has consequences. Releases 2.15 to 2.22. Built: all stages, 0 to 8. There are no releases 2.16 to 2.21; their content came with 2.22. What 2.22 had left out came with 2.23 (D-118 to D-121). Release 2.24 took up the seven comparisons that did not agree (D-122).
 
 ## Stages
 
@@ -20,7 +20,7 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | 5 Programmes | Built (D-87). 16 real programmes with 204 steps, 100 of them done before the freeze. 41 steps are flown (60 flights, 59 with a prepared plan), 57 are work on the ground that the owner takes as done. A step before its turn is always refused, with the reason. Programmes of the owner's own go through the reviews NASA prescribes, and an invention that was used reaches readiness 9. The direction of a launch and the usual December weather are judged where rules are published |
 | 6 Proving ground, second part | Built (D-88). Beside the suit, five more kinds of invention: rover, habitat, power station, oxygen plant and relay satellite. Each is calculated, tested and reviewed on the same ladder, and compared with real ones where these are published |
 | 7 Operating day by day | Built (D-89), under Operate: a base or a machine through up to 1,500 days on Mars or the Moon, with seasons, dust, nights, stores, deliveries, walks, drives and contact with real ground stations; named faults; a search for the cause in the measured values. A base runs through a full Martian year and one on the Moon through 365 days with closed books |
-| 8 Evidence book | Built (D-90), under Evidence: all 275 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
+| 8 Evidence book | Built (D-90), under Evidence: all 285 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
 | Open parts (asked for by the owner, D-92, D-93) | Built, under Industry, "Open parts": 41 rockets, 19 landers, 8 ships and 7 suits whose figures are partly not published can be completed with recommendations, compared with the published facts, tested in full, saved and used in flights, programmes and the proving ground. The page says how often a false part goes unnoticed, measured on real ones whose parts are known |
 | Quality for a stronger computer (asked for by the owner, D-94) | Built. The picture level "Full" and an automatic choice; searches and flights side by side; the finest measured ground of 35 places on the Moon, 10 on Mars and both lunar poles, read piece by piece or fetched whole; the light of the day taken out of the photographs. Settings, "This computer", says what is held back. Never seen on a real graphics card |
 | Speed and films (D-95, D-96) | Built. The longest sums of a flight also in C, three to eight times faster; a flight can be drawn picture by picture as a film |
@@ -40,7 +40,7 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 
 ## What was compared with outside data
 
-All 275 cases stand in the program under Evidence; 268 agree within their tolerance, seven do not and are named below. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
+All 285 cases stand in the program under Evidence; 281 agree within their tolerance, four do not and are named below under Sound. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
 
 | What | Compared with | Remaining difference |
 |---|---|---|
@@ -139,7 +139,7 @@ Faults (`backend/cortexa/faults/reference.py`):
 | Mars Polar Lander, engines stopped at 40 m | 22 m/s | 21.6 m/s |
 | Hakuto-R 1, hanging 5 km above the Moon | falls when the propellant is gone | the same |
 
-**Not met:** Genesis, without its parachute, struck at 86 m/s; the calculation gives 48.
+Genesis, whose parachute stayed shut: 238.3 s from 33 km to the ground, 65.5 m/s over the last 42 s; calculated 246 s and 62 m/s (D-122).
 
 Walls (`backend/cortexa/rocketry/walls.py`):
 
@@ -158,7 +158,7 @@ Starship and the way to the Moon (`backend/cortexa/campaign/reference.py`, `flig
 | Flights 13 to 16: most engines of the booster stop; it is down; the engines of the ship stop | T+138 to 140; 389 to 421; 485 to 491 s | T+131; 412; 463 s |
 | Outcome of 24 objectives of flights 12 to 16 | 14 met, 5 partly, 5 missed | the same, by rule from facts that were read |
 
-**Not met:** the burn with which the booster of flight 16 turns back lasted 37 s; the calculation gives 28.
+The burn with which the booster turns back lasts 38, 40, 36 and 37 s in the plans of flights 13 to 16; calculated 37 s (D-122).
 
 Flights that may not be made (`backend/cortexa/safety/reference.py`):
 
@@ -166,7 +166,7 @@ Flights that may not be made (`backend/cortexa/safety/reference.py`):
 |---|---|---|
 | N1 of 1969: glass broken | up to 6 km | pressure of 0.1 psi at 6.2 km |
 | Starship, flight 7: pieces down after | 71 to 86 minutes | 81 minutes for pieces of 0.15 pounds per square foot (set) |
-| Starship, flights 8 and 9: length of the air closed beforehand | 1,639; 2,963 km | 1,316; 3,322 km, inside wide tolerances |
+| Starship, flights 8 and 9: length of the air closed beforehand | 1,639; 2,963 km | 1,662; 3,325 km |
 | From Cape Canaveral to the east; to the south past Cuba | flown | allowed: 1.4 in ten million; 1.4 in 100,000 |
 | From Vandenberg to the east; from Israel to the east | never flown | refused: 3 in 1,000; 9 in 100 |
 | 59 prepared flights of real programmes; ordinary launches of 13 rockets from 17 pads | allowed | none is refused |
@@ -178,22 +178,24 @@ Fragments in orbit (`backend/cortexa/orbit/reference.py`):
 | Fragments over 10 cm by NASA's formula: Fengyun-1C, Cosmos 2251, Iridium 33 | 878; 843; 587 | the same. Really found: 3,532; 1,714; 657 |
 | Fengyun-1C: greatest change of period and inclination | 33.4 min; 5.0° | 28 min; 3.1° |
 | Still in orbit: Fengyun-1C after 15 years, Cosmos 2251 and Iridium 33 after 13, Cosmos 1408 after half a year | 80; 62; 50; 56 % | 76; 69; 68; 46 % |
-| Manoeuvres a year: a Starlink satellite; a satellite of ESA | 41; more than 1 | 40 (set); 1.05 |
-| Collisions in twenty years without new launches | 1.8 | 2.0 |
+| Manoeuvres a year: a Starlink satellite; a satellite of ESA | 41; more than 1 | 36 (set); 1.6 |
+| Collisions in twenty years without new launches | 1.8 | 2.9 |
 
-**Not met:** the station ISS moves aside about 1.6 times a year, the calculation gives 17.
+The station ISS: 1.6 manoeuvres a year from 1999 to April 2025; calculated 2.3 (D-122). It has to dodge only what cannot steer.
 
-Sound (`backend/cortexa/flight/sound.py`): 21 of 25 comparisons agree.
+Sound (`backend/cortexa/flight/sound.py`, `hearing.py`): 27 of 31 comparisons agree.
 
 | What | Measured | Calculated |
 |---|---|---|
-| Falcon 9: power; 285 m; 8.45 km; pitch at launch and landing | 195.4 dB; 147; 115 dB; 25; 75 Hz | 195.4; 146; 116 dB; 21; 62 Hz |
+| Falcon 9: power; 285 m; 8.45 km; pitch at launch and landing | 195.4 dB; 147; 115 dB; 25; 75 Hz | 195.4; 146; 116 dB; 25 (set); 74 Hz |
 | SLS: 1.5 and 5.2 km | 136.1; 129.0 dB | 138.1; 127.2 dB |
+| SLS, in the air of that night: 12, 18, 22 and 30 km, in four directions | 116.6; 112.6; 106.7; 100.4 dB | 115.1; 109.8; 106.8; 101.8 dB |
+| Pitch of SLS; of the Delta IV Heavy | 10 to 20; 30 Hz | 13; 29 Hz |
 | Saturn V: 81, 183, 366 m | 163.5; 155.3; 152.0 dB | 163.0; 155.9; 149.9 dB |
 | Starship: 1, 2, 5 km | 145.4; 139.4; 131.4 dB | 145.6; 139.5; 131.6 dB |
 | Width of the nozzle of Merlin 1D, RS-25, F-1, from the difference of the thrusts | 0.92; 2.30; 3.76 m | 0.93; 2.30; 3.54 m |
 
-**Not met:** SLS at 12 km (117 against 120 dB) and at 50 km (81 against 108), Antares at 100 m (145 against 152), the pitch of the Saturn V (18 against 7 Hz).
+**Not met:** SLS at 50 km (80.5 against 84.0 dB; half a decibel outside the tolerance); SLS at 32 km due west, where it could hardly be heard (below 65 against 99 dB) and nobody knows why; Antares at 100 m (145 against 152 dB); the loudest octave of the Saturn V (16 against 8 Hz).
 
 ## Known limits, stated plainly
 
@@ -205,11 +207,11 @@ Sound (`backend/cortexa/flight/sound.py`): 21 of 25 comparisons agree.
 
 - **Starship:** how much of its propellant boils away, what a tanker brings, and how long a transfer takes are not published. The share that boils away (0.1 percent of full tanks a day at first) is the owner's to state. That the number of tankers lies inside a range from 4 to 22 proves little.
 
-- **Faults of the craft:** how often they occur is taken from new rockets, because no series for craft was found. A battery without Sun lasts seven hours, a lander without its range finder is wrong by 250 m: assumptions. A flight ends where its plan can no longer be followed; a rescue with what is left aboard is the owner's to fly. Genesis falls at 48 instead of 86 m/s, because the tumbling of its capsule is not calculated.
+- **Faults of the craft:** how often they occur is taken from new rockets, because no series for craft was found. A battery without Sun lasts seven hours, a lander without its range finder is wrong by 250 m: assumptions. A flight ends where its plan can no longer be followed; a rescue with what is left aboard is the owner's to fly. A capsule without its parachute rolls over below Mach 0.9, with the drag that NASA found for Genesis.
 
 - **Walls:** only the cylinder of each tank of the owner's own rockets. That its ribs have the proportions of one test tank of NASA is an assumption. The loads of a whole flight could be compared with nothing.
 
-- **Closed areas:** the size of what is hit and how far pieces are thrown are assumptions; the length for two Starship flights is a fifth too short and an eighth too long. Lightning and rain are not judged. The limits for the sea are those of a planned splashdown; those for an escape are not published.
+- **Closed areas:** the size of what is hit and how far pieces are thrown are assumptions; the length agrees for one Starship flight and is an eighth too long for another. Lightning and rain are not judged. The limits for the sea are those of a planned splashdown; those for an escape are not published.
 
 - **Faults:** how much engines and stages differ from their drawings, how often each cause occurs and how often a test shows it is not published; these are assumptions of Cortexa. The courses of the readings are drawn after the descriptions of real failures. Faults act during the climb, not in orbit, on a landing or on another world. A real investigation is harder than one in Cortexa: here only one thing is wrong at a time.
 

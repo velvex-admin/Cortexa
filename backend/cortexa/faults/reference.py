@@ -15,6 +15,7 @@ from cortexa.faults.catalogue import CAUSES, applies
 from cortexa.flight import broken, built
 from cortexa.flight.ascent import Climb, Goal, Pad, Problem, refine, tell
 from cortexa.flight.landing import layers
+from cortexa.flight.reference import CAPSULE
 from cortexa.flight.vehicle import G0, Stage, Vehicle
 
 NUMBERS = "Apollo by the Numbers, NASA SP-2000-4029, summary of Apollo 13"
@@ -150,6 +151,7 @@ def drill_afar(full: bool) -> dict[str, Any]:
     return {"of": alone + among + missed, "alone": alone, "among": among, "missed": missed}
 
 
+DESAI = "P. Desai and others, Reconstruction of the Genesis Entry, NASA, 2008"
 ESA = "ESA: Schiaparelli landing investigation completed, 24 May 2017"
 
 
@@ -163,18 +165,34 @@ def _down(world: str, lat: float, lon: float, height: float, high: float, down: 
     return float(np.linalg.norm(f["v"][-1]))
 
 
+def _genesis() -> tuple[float, float, float]:
+    """The capsule from the point where its parachute should have opened: seconds to the ground, mean speed of the last 42 seconds, speed at which it strikes."""
+    s = Pad("earth", 40.2, -113.2, 1300)
+    base = float(np.linalg.norm(s.place))
+    up = s.place / base
+    east = np.cross([0.0, 0.0, 1.0], up)
+    east /= np.linalg.norm(east)
+    down, fast = 229.0, 560.0  # m/s, read from figure 14 at 127 s
+    f = broken.fall("earth", s.place + (33100 - 1300) * up, -down * up + math.sqrt(fast**2 - down**2) * east, 205.6, base, drag=broken.rolling(replace(CAPSULE, diameter=1.52)), air=layers("earth", 40.2, -113.2, 1300))
+    t, high = f["t"], np.linalg.norm(f["r"], axis=1) - base
+    k = int(np.searchsorted(t, t[-1] - 42.0))
+    return float(t[-1]), float((high[k] - high[-1]) / (t[-1] - t[k])), float(np.linalg.norm(f["v"][-1]))
+
+
 @lru_cache(maxsize=1)
 def far_cases() -> list[Case]:
     """Craft that were lost after the climb, by the same sums that a flight uses."""
     lowest, seconds = broken.overrun("moon", 100e3, 18e3, 127 / 84 - 1)
     left = broken.hover(450.0, 340.0, 300.0, 1.625)
+    rolled = _genesis()
     return [
         Case("luna25-hits", "Luna 25, burn of 127 s instead of 84", "Its new orbit meets the Moon", 1, float(lowest < 0), "", 0.1, "Luna 25, encyclopedia", f"1: yes. Its lowest point lies {-lowest / 1000:.0f} km below the ground. The orbit before is taken as round, 100 km high."),
         Case("luna25-time", "Luna 25, burn of 127 s instead of 84", "From the start of the burn to the end of the signal", 47, (seconds + 127) / 60, "min", 6, "Luna 25, encyclopedia"),
         Case("schiaparelli", "Schiaparelli, let go 3.7 km above Mars", "Speed at which it struck", 540, 3.6 * _down("mars", -2.05, -6.2, -1400, 3700, 70, 280, math.pi * 1.65**2 / 4, 244), "km/h", 60, ESA, "It is let go at 70 m/s, as fast as its parachute lets it fall; that and the width of the lander are taken, not read."),
         Case("polar-lander", "Mars Polar Lander, engines stopped at 40 m and 13 m/s", "Speed at which it struck", 22, _down("mars", -76, 165, 2000, 40, 13, 290, 1.0, 250), "m/s", 2, "Mars Polar Lander, encyclopedia"),
         Case("hakuto", "Hakuto-R 1, hanging 5 km above the Moon", "Ends in a fall when the propellant is gone", 1, float(left > 0), "", 0.1, "Hakuto-R Mission 1, encyclopedia", f"1: yes. With 110 kg left it would hang there for {left / 60:.0f} minutes; how much was left has not been published."),
-        Case("genesis", "Genesis, 225 kg, no parachute", "Speed at which it struck", 86, _down("earth", 40.2, -113.2, 1300, 9000, 120, 225, 1.0 * math.pi * 1.5**2 / 4), "m/s", 13, "Genesis (spacecraft), encyclopedia", "Not met. The capsule tumbled; Cortexa lets it fall with its blunt side forward, which brakes more."),
+        Case("genesis-time", "Genesis, 206 kg, its parachute stays shut", "From 33.1 km to the ground", 238.3, rolled[0], "s", 12, DESAI, "Radar and clock. Set in part: NASA found the drag of the capsule as it rolls over, 0.63, from this same fall; that it is slower above Mach 0.9, where it still flies with its shield ahead, is Cortexa's."),
+        Case("genesis-end", "Genesis, 206 kg, its parachute stays shut", "Mean speed of the last 42 seconds", 65.5, rolled[1], "m/s", 7, DESAI, f"Read from figure 14. It strikes at {rolled[2]:.0f} m/s. The report of the accident board names 193 miles an hour (86 m/s); that does not fit the path that radar measured, and is not used."),
     ]
 
 

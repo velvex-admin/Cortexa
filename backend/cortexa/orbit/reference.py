@@ -12,6 +12,7 @@ from cortexa.orbit import breakup, cloud, risk
 
 HISTORY = "NASA, History of On-Orbit Satellite Fragmentations, 16th edition (2022)"
 MODEL = "Calculated by hand from NASA's formula in the research of 26 December 2026"
+FLUX = 0.3  # tracked objects a year through each square kilometre at the height of the station, as NASA took it when it set its limits
 MOVES = "SpaceX, reports to the FCC: 207,152 manoeuvres from December 2025 to May 2026"
 EVENTS: dict[str, dict[str, Any]] = {
     "fengyun": {"name": "Fengyun-1C, 2007", "low": 845e3, "high": 865e3, "tilt": 98.6, "at": 0.1, "mass": 950.0, "found": 3532, "left": 0.803, "years": 15.0, "minutes": 33.4, "degrees": 5.0},
@@ -57,16 +58,15 @@ def cases() -> list[Case]:
         out.append(Case(f"left-{id}", e["name"], f"Share of the fragments still in orbit after {e['years']:g} years", 100 * e["left"], 100 * left(id, e["years"]), "%", 22, HISTORY, "The Sun was taken as it is on the average of its eleven years."))
     out.append(Case("moves-starlink", "A Starlink satellite at 480 km", "Manoeuvres a year", 41, risk.moves(float(risk.background(np.array(480.0))), 5.0, risk.ACTS["starlink"]), "", 6, MOVES, "Set: the one free number, how well the place of a fragment is known, was chosen with this."))
     out.append(Case("moves-esa", "A satellite of ESA at 700 km", "Manoeuvres a year, published as more than one", 1.5, risk.moves(float(risk.background(np.array(700.0))), 5.0), "", 1.0, "ESA, collision avoidance: more than one manoeuvre for each satellite and year"))
-    out.append(Case("moves-station", "The station ISS", "Manoeuvres a year", 1.6, risk.moves(float(risk.background(np.array(418.0))), 55.0), "", 1.5, "NASA: 41 manoeuvres from 1999 to April 2025", "Not met. NASA follows what comes near the station far more closely than an operator of satellites can, and moves for a small part of the warnings."))
+    out.append(Case("moves-station", "The station ISS", "Manoeuvres a year, 1999 to April 2025", 1.6, risk.moves((FLUX / risk.CLOSING / risk.YEAR + float(risk.loose(np.array(418.0)))) / 2, 55.0), "", 1.5, "NASA: 41 manoeuvres from 1999 to April 2025", "It has to dodge only what cannot steer: 0.3 objects a year through each square kilometre when it was planned (NASA), 1.4 today (counted from the catalogue); the middle of both is taken. The calculation lies above the truth: what comes near the station is measured again, and many a warning is withdrawn."))
+    out.append(Case("moves-nasa", "The station ISS, as NASA planned it", "Manoeuvres a year with 0.3 objects through each square kilometre and a limit of 1 in 10,000", 1.2, risk.moves(FLUX / risk.CLOSING / risk.YEAR, 60.0), "", 0.5, "NASA, L. Howorth, Conjunction Operations, 2011: diagram of the risk that is left against the manoeuvres a year", "Read from the diagram."))
     out.append(Case("collisions", "All that flies without control below 2,000 km", "Collisions in twenty years", 1.8, 20 * collisions(), "", 1.8, "NASA, long-term model without new launches: 18.2 collisions in 200 years"))
     return out
 
 
 def collisions() -> float:
-    """Collisions a year between things longer than 10 cm: half of the 35,789 catalogued are active and avoid each other."""
+    """Collisions a year between tracked things that cannot steer."""
     h = np.arange(300.0, 2000.0, 25.0)
-    n = risk.background(h)
+    n, craft = risk.loose(h), risk._of("whole", h)
     volume = 4 / 3 * np.pi * ((6378 + h + 12.5) ** 3 - (6378 + h - 12.5) ** 3)
-    dead = 0.6 * n * volume  # rocket stages, dead satellites and fragments
-    whole = 0.25 * dead  # of them so many are whole craft of about 8 m²
-    return float((whole * risk.hits(1.0, 8.0) * 0.6 * n).sum())
+    return float((craft * volume * risk.hits(1.0, 8.0) * n).sum())  # stages and dead satellites of about 8 m² against all that is loose

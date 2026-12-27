@@ -13,7 +13,7 @@ from cortexa.fleet import days
 from cortexa.orbit import breakup, cloud, reference, risk, upper
 from cortexa.registry import projects
 
-UNMET = {"moves-station"}  # stated in the program and in docs/PROJECT_STATE.md
+UNMET: set[str] = set()
 
 
 def test_the_real_break_ups_come_out():

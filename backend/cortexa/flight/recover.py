@@ -50,6 +50,16 @@ class Way:
     slow: float = 0.6  # throttle of the braking burn: near the least that the engine is known to give (57 percent). An assumption; the time it lasts is compared, not set
     lean: float = 1.0  # how much harder the air holds it than a stage that falls straight on its tail: a stage that flies slanted against the stream brakes more
     share: float = 0.7  # of the thrust of the engines that land, so that something is left to correct with
+    even: bool = False  # the push back is throttled as the stage grows lighter, so that the load stays what it was at the beginning. So it was recorded on flight 4 of Starship (DLR, 2025, figure 16)
+    flip: float = FLIP  # seconds from separation to the push back
+
+
+KEYS = ("back", "brake", "land", "first", "lean", "even", "flip")  # what the register may say of a way back
+
+
+def way(said: dict[str, Any]) -> Way:
+    """As the register or a plan describes it."""
+    return Way(**{k: float(said[k]) if k in ("lean", "flip") else bool(said[k]) if k == "even" else int(said[k]) for k in KEYS if k in said})
 
 
 @dataclass(slots=True)
@@ -90,6 +100,7 @@ class Fall:
         self.one, self.loss, self.flow = stage.thrust / stage.engines, stage.area / stage.engines, stage.flow / stage.engines
         lib = swift.library()
         self.quick = swift.Falling(lib, self, SLOW, HARD) if lib else None
+        self.held = 0.0  # kg: the mass at the beginning of a burn whose thrust follows the mass; 0: it does not
 
     def height(self, x: float, y: float, z: float) -> tuple[float, float]:
         d = math.sqrt(x * x + y * y + z * z)
@@ -122,6 +133,8 @@ class Fall:
             q = 0.5 * rho * s * s
             p = rho * sound * sound / self.air.gamma
         if n:
+            if self.held:
+                share *= min(m / self.held, 1.0)
             f = (self.one - p * self.loss) * share * n / m
             ux, uy, uz = aim or (-vx / v, -vy / v, -vz / v)
             # a jet against the stream keeps the air away: the stronger it is against the pressure of the stream, the less drag is left
@@ -173,7 +186,7 @@ class Fall:
         return y, t, most, load
 
     def burn(self, y: tuple[float, ...], t: float, seconds: float, n: int, share: float, aim: tuple[float, float, float] | None, keep: list[Any] | None, step: float = 1.0) -> tuple[tuple[float, ...], float]:
-        if self.quick and keep is None:
+        if self.quick and keep is None and not self.held:
             return self.quick.burn(y, t, seconds, n, share, aim, step)
         k = max(int(math.ceil(seconds / step)), 1)
         for _ in range(k if seconds > 0 else 0):
@@ -257,12 +270,21 @@ def fly(f: Fall, r: np.ndarray, v: np.ndarray, back: float, heading: tuple[float
     w, out = f.way, Return(True)
     empty = f.stage.dry + RESIDUE * f.stage.propellant
     back = back if heading else 0.0
-    start = (*r.tolist(), *v.tolist(), empty + rest + f.flow * (w.back * back + w.brake * w.slow * brake))
-    y, t = f.burn(start, 0.0, FLIP, 0, 0.0, None, keep)
+    after = empty + rest + f.flow * w.brake * w.slow * brake  # what it weighs after the push back
+    push = f.flow * w.back * back
+    if w.even and push > 0:  # with a thrust that follows the mass the mass falls as an exponential
+        whole = after + push
+        for _ in range(30):
+            whole = after * math.exp(push / whole)
+        push = whole - after
+    start = (*r.tolist(), *v.tolist(), after + push)
+    y, t = f.burn(start, 0.0, w.flip, 0, 0.0, None, keep)
     if back > 0 and heading:
         t0 = t
+        f.held = start[6] if w.even else 0.0
         y, t = f.burn(y, t, back, w.back, 1.0, heading, keep)
-        out.parts["back"] = f.flow * w.back * back
+        f.held = 0.0
+        out.parts["back"] = push
         out.burns.append(("back", t0, t, w.back))
     y, t, _, _ = f.down(y, t, f.ground + 2e3, keep, press=w.begin)
     out.braking = f.height(*y[:3])[0], math.sqrt(y[3] ** 2 + y[4] ** 2 + y[5] ** 2)
@@ -587,14 +609,15 @@ def told(h: Home, name: str, by: str, which: int) -> tuple[dict[str, Any], list[
     nose = np.zeros_like(r)
     now = along[0]
     push = next((np.array(x[3]) for x in h.states if x[3] is not None), None)
+    flip = h.plan.way.flip
     for i in range(n):
         fall = min(max(-rise[i] / 200.0, 0.0), 1.0)
-        wish = push if push is not None and t[i] < FLIP else np.array(h.states[i][3]) if h.states[i][3] is not None else (1 - fall) * up[i] - fall * along[i] if speed[i] > 15 else up[i]
+        wish = push if push is not None and t[i] < flip else np.array(h.states[i][3]) if h.states[i][3] is not None else (1 - fall) * up[i] - fall * along[i] if speed[i] > 15 else up[i]
         wish = wish / np.linalg.norm(wish)
-        if h.states[i][2] and t[i] >= FLIP:
+        if h.states[i][2] and t[i] >= flip:
             now = wish
         elif i:
-            most = math.radians(18.0 if t[i] < FLIP else 5.0) * (t[i] - t[i - 1])
+            most = math.radians(18.0 if t[i] < flip else 5.0) * (t[i] - t[i - 1])
             angle = math.acos(max(-1.0, min(1.0, float(now @ wish))))
             if angle <= most:
                 now = wish

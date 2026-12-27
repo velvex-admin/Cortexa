@@ -3,8 +3,10 @@
 
 import { V3, len, sub } from "./math";
 
-export interface Blast { from: number; to: number; watts: number; hz: number | null }
-export interface Loud { climb: Blast[]; homes: { part: number; which: number; t0: number; burns: Blast[]; boom: boolean }[]; missing: string[]; source: string }
+export interface Blast { from: number; to: number; watts: number; hz: number | null; jet?: number | null }
+/** What the air of the day does to the noise, worked out with the flight: dB lost by direction, distance and height of the rocket, how far the horizon of sound lies, and dB beside the loudest direction. */
+export interface Carry { dirs: number[]; km: number[]; high: number[]; loss: number[][][]; horizon: number[][]; angles: number[]; away: number[]; power: number; thin: number }
+export interface Loud { climb: Blast[]; homes: { part: number; which: number; t0: number; burns: Blast[]; boom: boolean }[]; missing: string[]; source: string; far?: Carry | null }
 /** A way through the air: seconds after lift-off, places along the axes of the world, heights, and speed against the ground. */
 export interface Way { t: number[]; path: V3[]; height: number[]; speed?: number[] }
 export interface Heard { db: number; hz: number; metres: number; late: number; dull: number }
@@ -13,6 +15,7 @@ export interface Bang { t: number; pascal: number; count: number; apart: number 
 const SPEED = 340;
 const LOUDEST = 5 + 20 * Math.log10(1.9);
 const THIN = 7200; // metres in which the air falls to a third
+const DEG = 57.29578;
 const db = (watts: number): number => 10 * Math.log10(Math.max(watts, 1e-12) / 1e-12);
 
 function at(w: Way, t: number): { p: V3; h: number; v: number } | null {
@@ -25,8 +28,30 @@ function at(w: Way, t: number): { p: V3; h: number; v: number } | null {
   return { p: [0, 1, 2].map((i) => mix(w.path[a]![i]!, w.path[b]![i]!)) as V3, h: mix(w.height[a]!, w.height[b]!), v: w.speed ? mix(w.speed[a]!, w.speed[b]!) : 0 };
 }
 
-/** What arrives now at `ear` from something that moved along `way`: it left there earlier. */
-export function hear(way: Way, blasts: Blast[], ear: V3, high: number, now: number): Heard | null {
+/** Between which two of a rising row `x` lies, and how far along. */
+function between(row: number[], x: number): [number, number] {
+  let i = 0;
+  while (i < row.length - 2 && row[i + 1]! <= x) i++;
+  return [i, Math.min(1, Math.max(0, (x - row[i]!) / (row[i + 1]! - row[i]!)))];
+}
+const along = (xs: number[], ys: number[], x: number): number => { const [i, f] = between(xs, x); return ys[i]! + f * (ys[i + 1]! - ys[i]!); };
+
+/** dB that the air takes on the way: a rocket behind the horizon of sound is heard less. An ear that stands high sees further. */
+export function bent(c: Carry, bearing: number, metres: number, height: number, ear: number): number {
+  const step = 360 / c.dirs.length, b = (((bearing % 360) + 360) % 360) / step;
+  const [h, g] = between(c.high, Math.max(height, 0));
+  const one = (d: number): number => {
+    const seen = ear > 5 ? along(c.high, c.horizon[d]!, ear) : 0;
+    const [k, f] = between(c.km, Math.max(0, metres - seen) / 1000);
+    const at = (i: number): number => { const l = c.loss[d]![i]!; return l[h]! + g * (l[h + 1]! - l[h]!); };
+    return at(k) + f * (at(k + 1) - at(k));
+  };
+  const i = Math.floor(b) % c.dirs.length;
+  return one(i) + (b - Math.floor(b)) * (one((i + 1) % c.dirs.length) - one(i));
+}
+
+/** What arrives now at `ear` from something that moved along `way`: it left there earlier. `home`: a stage that comes back pushes its jet ahead of it. */
+export function hear(way: Way, blasts: Blast[], ear: V3, high: number, now: number, air?: Carry | null, home = false): Heard | null {
   if (high > 90e3) return null; // no air to carry it
   let left = now;
   let s = at(way, Math.max(left, way.t[0]!));
@@ -38,12 +63,22 @@ export function hear(way: Way, blasts: Blast[], ear: V3, high: number, now: numb
   const b = blasts.find((x) => left >= x.from && left < x.to);
   if (!b || !b.watts) return null;
   const metres = Math.max(len(sub(s.p, ear)), 20);
-  const air = -4.34 * (Math.max(s.h, 0) / THIN + Math.max(high, 0) / THIN); // thin air takes up less sound, and carries less
+  const thin = -4.34 * (Math.max(s.h, 0) / (air?.thin ?? THIN) + Math.max(high, 0) / THIN); // thin air takes up less sound, and carries less
   const up = s.p.map((x) => x / len(s!.p)) as V3;
   const to = sub(ear, s.p);
-  const down = Math.acos(Math.max(-1, Math.min(1, -(to[0] * up[0] + to[1] * up[1] + to[2] * up[2]) / Math.max(len(to), 1)))) * 57.3; // from the jet, which points down
-  const side = -12 * Math.min(1, Math.max(0, Math.abs(down - 68) - 24) / 70);
-  const level = db(b.watts) - 10 * Math.log10(4 * Math.PI * metres * metres) + LOUDEST + air + side;
+  const a = at(way, Math.max(left - 0.5, way.t[0]!)), z = at(way, Math.min(left + 0.5, way.t.at(-1)!));
+  const v = a && z ? sub(z.p, a.p) : ([0, 0, 0] as V3), fast = len(v) / Math.max(Math.min(left + 0.5, way.t.at(-1)!) - Math.max(left - 0.5, way.t[0]!), 0.01);
+  const jet = (home || fast < 30 ? up.map((x) => -x) : v.map((x) => -x / len(v))) as V3; // the way the jet goes
+  const angle = Math.acos(Math.max(-1, Math.min(1, (to[0] * jet[0] + to[1] * jet[1] + to[2] * jet[2]) / Math.max(len(to), 1)))) * DEG;
+  let side = -12 * Math.min(1, Math.max(0, Math.abs(angle - 68) - 24) / 70); // flights calculated before release 2.24 carry nothing better
+  if (air) {
+    const flat = Math.hypot(up[0], up[1]) || 1, east: V3 = [-up[1] / flat, up[0] / flat, 0];
+    const north: V3 = [-up[2] * east[1], up[2] * east[0], up[0] * east[1] - up[1] * east[0]];
+    const e = to[0] * east[0] + to[1] * east[1], n = to[0] * north[0] + to[1] * north[1] + to[2] * north[2];
+    side = along(air.angles, air.away, angle) + bent(air, Math.atan2(e, n) * DEG, Math.hypot(e, n), s.h, high);
+    if (b.jet) side += 10 * air.power * Math.log10(Math.max(1 + ((home ? 1 : -1) * fast) / b.jet, 0.05));
+  }
+  const level = db(b.watts) - 10 * Math.log10(4 * Math.PI * metres * metres) + LOUDEST + thin + side;
   return level < 20 ? null : { db: level, hz: b.hz ?? 0, metres, late: now - left, dull: 18000 / (1 + metres / 350) };
 }
 

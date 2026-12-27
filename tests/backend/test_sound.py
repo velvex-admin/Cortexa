@@ -2,18 +2,20 @@
 
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
-from cortexa.flight import sound
+from cortexa.flight import hearing, sound, wind
 from cortexa.flight.vehicle import from_register
 from cortexa.industry.register import register
 
-UNMET = {"sls-12100", "sls-49500", "saturn-pitch", "antares-near"}
+UNMET = {"sls-31900", "sls-49500", "saturn-pitch", "antares-near"}
 
 
 def test_measured_launches_come_out():
     cases = sound.cases()
-    assert {c.id for c in cases if not c.agrees} == UNMET and len(cases) == 25
-    assert all(c.note.startswith("Not met") for c in cases if c.id in UNMET)
+    assert {c.id for c in cases if not c.agrees} == UNMET and len(cases) == 31
+    assert all("Not met" in c.note for c in cases if c.id in UNMET)
+    assert {c.id: abs(c.calculated - c.real) < 4 for c in cases if c.id.startswith("sls-") and c.unit == "dB"} == {**{c.id: True for c in cases if c.id.startswith("sls-") and c.unit == "dB"}, "sls-31900": False}
 
 
 def test_distance_and_power_follow_their_laws():
@@ -27,6 +29,24 @@ def test_a_flight_carries_its_sound_and_a_lost_engine_is_heard():
     climb = lambda *more: SimpleNamespace(end=500.0, table=SimpleNamespace(events=[{"kind": "lit", "stage": 0, "t": 0.0}, *more, {"kind": "burnt out", "stage": 0, "t": 150.0}, {"kind": "lit", "stage": 1, "t": 155.0}]))  # noqa: E731
     whole = sound.tell(climb(), v, [])
     assert [(r["from"], r["to"]) for r in whole["climb"]] == [(0.0, 150.0)]  # the upper stage burns where no air carries its sound
+    assert whole["climb"][0]["jet"] == pytest.approx(2828, abs=60) and len(whole["far"]["loss"]) == 8
     assert sound.power(whole["climb"][0]["watts"]) == pytest.approx(195.4, abs=1) and 15 < whole["climb"][0]["hz"] < 30
     a, b = sound.tell(climb({"kind": "engine out", "stage": 0, "t": 80.0}), v, [])["climb"]
     assert a["to"] == b["from"] == 80.0 and b["watts"] == pytest.approx(a["watts"] * 8 / 9) and b["hz"] > a["hz"]
+
+
+def test_the_horizon_of_sound():
+    still, day = hearing.tables(21.0), hearing.tables(21.0, wind.usual("ksc"))
+    a = [r[3] for r in still["loss"][0]]
+    assert a[2] > -1.5 and a == sorted(a, reverse=True) and a[-1] <= -50  # 700 m up it is heard 4 km away, and not at 55 km
+    assert all(r == still["loss"][0] for r in still["loss"])  # without wind no direction is better than another
+    west, east = day["horizon"][6], day["horizon"][2]
+    assert east[8] > west[8] * 1.3  # the wind of December blows to the east and carries the sound with it
+    assert still["loss"][0][5][12] > -3  # from 50 km up everything is seen
+    low, high = hearing.behind(np.array([5.0, 50.0]), 12100.0, 1.0, 2500.0)
+    assert low > high + 10  # low tones come through, high ones do not
+
+
+def test_direction_and_speed_make_it_weaker():
+    assert hearing.away(65) == 0 and hearing.away(20) == pytest.approx(-10.4) and hearing.away(180) < -15
+    assert hearing.moving(0, 2700) == 0 and hearing.moving(1350, 2700) == pytest.approx(-9.03, abs=0.01)

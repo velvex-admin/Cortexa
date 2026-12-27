@@ -287,7 +287,7 @@ def booster() -> list[Case]:
     """The booster of Starship on its way back to the tower."""
     e = register().get("starship-v3")
     v = from_register(e, {b["id"]: b for b in register().entries.values() if b["kind"] == "engine"}, 60e3)
-    way = recover.Way(**{k: e["return"][0][k] for k in ("back", "brake", "land", "first", "lean")})
+    way = recover.way(e["return"][0])
     pad = Pad("earth", 25.9968, -97.1581, 3.0)
     _, _, (h,) = recover.climb(v, pad, Goal(300e3, 26.5), [recover.Plan(0, 9.0, "pad", way, (("the tower", Pad("earth", 25.9968, -97.1581, 20.0)),))])
     study = "German Aerospace Center, CEAS Space Journal 2025 (elib 214509)"

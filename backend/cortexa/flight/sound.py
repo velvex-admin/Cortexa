@@ -1,4 +1,4 @@
-"""How loud and how deep a rocket sounds, from its thrust, its exhaust speed and its nozzles (D-117). Nothing is recorded."""
+"""How loud and how deep a rocket sounds, from its thrust, its exhaust speed and its nozzles (D-117, D-122). Nothing is recorded."""
 
 from __future__ import annotations
 
@@ -6,14 +6,17 @@ import math
 from functools import lru_cache
 from typing import Any
 
+import numpy as np
 
 from cortexa.core.cases import Case
+from cortexa.flight import hearing
 from cortexa.flight.vehicle import G0, Vehicle
 
 SHARE = 0.0033  # of the power of the jet that becomes sound: measured on Falcon 9, SLS and Saturn V
 QUIET = 1e-12  # watts
 LOUDEST = 5.0 + 20 * math.log10(1.9)  # dB: more in the loudest direction than all round, and what the ground throws back
-STROUHAL = 0.021  # of the loudest third of an octave: pitch times width of the jet by its speed
+STROUHAL = 0.025  # of the loudest third of an octave: pitch times width of the jet by its speed. Set with the launch of Falcon 9
+APART = 1.25  # so much wider than one of them sounds a group of bodies that stand side by side, such as boosters: their jets join only in part (BYU on Delta IV Heavy, AIAA 2026-3594)
 AIR = 101325.0
 SPEED = 340.0  # m/s
 FROM = "Brigham Young University, measurements of launches (publications 12109, 12188, 12208, 12209, 12231); NASA SP-8072"
@@ -38,9 +41,9 @@ def together(groups: list[dict[str, Any]]) -> dict[str, Any]:
     known = [g for g in groups if g["wide"]]
     k = sum(g["watts"] for g in known)
     if not w or not known:
-        return {"watts": w, "hz": None}
+        return {"watts": w, "hz": None, "jet": round(sum(g["speed"] * g["watts"] for g in groups) / w) if w else None}
     wide, speed = sum(g["wide"] * g["watts"] for g in known) / k, sum(g["speed"] * g["watts"] for g in known) / k
-    return {"watts": w, "hz": round(STROUHAL * speed / wide, 1)}
+    return {"watts": w, "hz": round(STROUHAL * speed / wide, 1), "jet": round(speed)}
 
 
 def power(watts: float) -> float:
@@ -57,7 +60,7 @@ def of_stage(s: Any) -> dict[str, Any] | None:
         return None
     n = max(int(s.engines), 1)
     g = group(s.thrust, s.isp * s.thrust_sea / s.thrust, s.thrust_sea, n)
-    return g | {"watts": g["watts"] * s.count, "wide": g["wide"] * math.sqrt(s.count) if g["wide"] else None, "engines": n}
+    return g | {"watts": g["watts"] * s.count, "wide": g["wide"] * (APART if s.count > 1 else 1.0) if g["wide"] else None, "engines": n}
 
 
 def fewer(g: dict[str, Any], s: Any) -> dict[str, Any]:
@@ -66,7 +69,7 @@ def fewer(g: dict[str, Any], s: Any) -> dict[str, Any]:
     return g | {"watts": g["watts"] * left, "wide": g["wide"] * math.sqrt(left) if g["wide"] else None}
 
 
-def tell(c: Any, v: Vehicle, dropped: list[dict[str, Any]]) -> dict[str, Any]:
+def tell(c: Any, v: Vehicle, dropped: list[dict[str, Any]], wind: Any = None) -> dict[str, Any]:
     """What the player needs: watts and pitch over the time of the climb, the burns of stages that come back, and their booms."""
     lit = {e["stage"]: e["t"] for e in c.table.events if e["kind"] == "lit"}
     out = {e["stage"]: e["t"] for e in c.table.events if e["kind"] in ("burnt out", "boosters off")}
@@ -95,15 +98,54 @@ def tell(c: Any, v: Vehicle, dropped: list[dict[str, Any]]) -> dict[str, Any]:
             burns.append({"from": b["from"], "to": b["to"]} | together([one | {"watts": one["watts"] * n, "wide": one["wide"] * math.sqrt(n) if one["wide"] else None}]))
         homes.append({"part": d["part"], "which": d.get("which", 0), "t0": d["t0"], "burns": burns, "boom": True})
     missing = [s.name for s, g in zip(v.stages, groups, strict=True) if g and not g["wide"]]
-    return {"climb": rows, "homes": homes, "missing": missing, "source": FROM}
+    pitch = next((x["hz"] for x in rows if x["hz"]), None) or 20.0  # a rocket whose nozzles are not known is taken as one of the usual
+    return {"climb": rows, "homes": homes, "missing": missing, "source": FROM, "far": hearing.tables(pitch, wind)}
+
+
+@lru_cache(maxsize=1)
+def artemis() -> dict[str, Any]:
+    """SLS as it flew in the night of Artemis I, until its boosters burn out: places in metres east, north and above the pad."""
+    from cortexa.flight.ascent import SPIN, Goal, Pad, Problem, refine, tell as path
+    from cortexa.flight.vehicle import from_register
+    from cortexa.industry.register import register
+    v = from_register(register().get("sls-block-1"), {e["id"]: e for e in register().entries.values() if e["kind"] == "engine"}, 27000.0)
+    p = Problem(v, Pad("earth", 28.6272, -80.6208, 10.0), Goal(200e3, 28.7), again=False)
+    s = path(p, refine(p, p.begin())[0], 0).series
+    t = np.asarray(s["t"], float)
+    keep = np.flatnonzero((t > 1) & (t < 126))[::3]
+    a = -SPIN["earth"] * t[keep]
+    r, nose = np.asarray(s["r"], float), np.asarray(s["nose"], float)
+
+    def fixed(x: np.ndarray) -> np.ndarray:
+        return np.stack([x[:, 0] * np.cos(a) - x[:, 1] * np.sin(a), x[:, 0] * np.sin(a) + x[:, 1] * np.cos(a), x[:, 2]], 1)
+
+    up = r[0] / np.linalg.norm(r[0])
+    east = np.array([-up[1], up[0], 0.0]) / math.hypot(up[0], up[1])
+    axes = np.stack([east, np.cross(up, east), up], 1)
+    at = (fixed(r[keep]) - r[0]) @ axes
+    at[:, 2] = np.asarray(s["height"], float)[keep]
+    return {"t": t[keep], "at": at, "nose": fixed(nose[keep]) @ axes, "speed": np.asarray(s["air_speed"], float)[keep]}
+
+
+def far(sls: dict[str, Any]) -> list[Case]:
+    """Six stations 12 to 50 km away, in four directions, in the air of that night."""
+    note = {"C3": "West of the pad.", "R1": "Not met. Straight west the launch could hardly be heard, though 18 km further on it could. The authors of the measurement have no explanation either.",
+            "R2": "Not met, by half a decibel. Up to release 2.23 it was 27 dB, because the air was left out."}
+    out = []
+    for s in hearing.night()["stations"]:
+        db, heard, high = hearing.loudest(sls["watts"], sls["hz"], sls["jet"], LOUDEST, artemis(), s["bearing"], s["m"])
+        out.append(Case(f"sls-{s['m']}", "SLS, Artemis I", f"{s['m'] / 1000:g} km from the pad" + (", less than" if s["id"] == "R1" else ""), s["db"], db, "dB", 3, "Kellison and others, Proceedings of Meetings on Acoustics 51, 040004; air: NOAA, two weather balloons of that night",
+                        f"{note.get(s['id'], '')} By this calculation it was loudest {heard:.0f} s after the launch, from {high / 1000:.0f} km up.".strip()))
+    return out
 
 
 @lru_cache(maxsize=1)
 def cases() -> list[Case]:
     falcon = group(9 * 914e3, 282, 7607e3, 9)
     landing = group(914e3, 282, 845e3, 1)
-    boosters, core = group(2 * 16.0e6, 236, 2 * 14.6e6, 2), group(4 * 2279e3, 366, 4 * 1859e3, 4)
-    sls = boosters["watts"] + core["watts"]
+    booster, core = group(16.0e6, 236, 14.6e6, 1), group(4 * 2279e3, 366, 4 * 1859e3, 4)
+    both = together([booster | {"watts": 2 * booster["watts"], "wide": APART * booster["wide"]}, core])
+    sls = both["watts"]
     saturn = group(5 * 7770e3, 263, 5 * 6770e3, 5)
     antares = group(2 * 2085e3, 311, 2 * 1922e3, 2)
     ship = group(33 * 2.39e6, 327, 33 * 2.256e6, 33)
@@ -111,13 +153,16 @@ def cases() -> list[Case]:
     byu = "Brigham Young University"
     out = [
         Case("f9-power", "Falcon 9", "Power of its sound", 195.4, power(falcon["watts"]), "dB", 3, f"{byu}, 12208"), Case("f9-near", "Falcon 9", "285 m from the pad", 147, level(falcon["watts"], 285), "dB", 3, f"{byu}, 12208"),
-        Case("f9-far", "Falcon 9", "8.45 km from the pad, mean of twelve launches", 115, level(falcon["watts"], 8450), "dB", 3, f"{byu}, 12188"), Case("f9-pitch", "Falcon 9", "Loudest pitch at the launch", 25, float(together([falcon])["hz"]), "Hz", 6.5, f"{byu}, 12208"),
+        Case("f9-far", "Falcon 9", "8.45 km from the pad, mean of twelve launches", 115, level(falcon["watts"], 8450), "dB", 3, f"{byu}, 12188"), Case("f9-pitch", "Falcon 9", "Loudest pitch at the launch", 25, float(together([falcon])["hz"]), "Hz", 6.5, f"{byu}, 12208", "Set: the one number of the pitch was chosen with this."),
         Case("f9-landing", "Falcon 9, first stage landing on one engine", "Loudest pitch", 75, float(together([landing])["hz"]), "Hz", 19, f"{byu}, 12208"),
         Case("sls-power", "SLS, Artemis I", "Power of its sound", 202.4, power(sls), "dB", 3, f"{byu}, measurements of Artemis I"),
-        *(Case(f"sls-{m}", "SLS, Artemis I", f"{m / 1000:g} km from the pad", real, level(sls, m), "dB", 3, f"{byu}, measurements of Artemis I", note) for m, real, note in ((1480, 136.1, ""), (5200, 129.0, ""), (12100, 116.6, "Not met. From ten kilometres on the sound loses more than by distance alone; that is not calculated."), (49500, 80.5, "Not met. So far away the air itself bends and swallows the sound; that is not calculated."))),
+        *(Case(f"sls-{m}", "SLS, Artemis I", f"{m / 1000:g} km from the pad", real, level(sls, m), "dB", 3, f"{byu}, measurements of Artemis I") for m, real in ((1480, 136.1), (5200, 129.0))),
+        *far(both),
+        Case("sls-pitch", "SLS, Artemis I", "Loudest pitch", 17, float(both["hz"]), "Hz", 4.5, "Kellison and Gee, AIAA 2024-3033", "Measured between 10 and 20 Hz, 17 on the average. The two boosters stand apart and join only in part."),
+        Case("delta-pitch", "Delta IV Heavy", "Loudest pitch", 30, STROUHAL * 3500 / (APART * 2.44), "Hz", 7.5, "BYU, AIAA 2026-3594", "Set in part: how far its three jets join was found on this rocket."),
         *(Case(f"saturn-{m}", "Saturn V, Apollo 8", f"{m:g} m from the pad", real, level(saturn["watts"], m), "dB", 3, "NASA, measurements of Apollo 8") for m, real in ((81.5, 163.5), (183, 155.3), (366, 152.0))),
-        Case("saturn-pitch", "Saturn V, Apollo 8", "Loudest pitch", 17.5, float(together([saturn])["hz"]), "Hz", 4.5, "NASA, measurements of Apollo 8", "Not met. Five nozzles that stand far apart do not sound like one large one."),
-        Case("antares-power", "Antares 230", "Power of its sound", 191.5, power(antares["watts"]), "dB", 3, f"{byu}, Antares"), Case("antares-near", "Antares 230", "100 m from the pad", 144.9, level(antares["watts"], 100), "dB", 3, f"{byu}, Antares", "Not met. So near, and to the side of a pad that leads the jet away, it is quieter than the rule says."),
+        Case("saturn-pitch", "Saturn V, Apollo 8", "Loudest octave, by its middle", 16, float(together([saturn])["hz"]), "Hz", 4.5, "Gee and others, Saturn-V sound levels, 2022, figure 3", "Not met, by one octave. Measured in whole octaves: that of 16 Hz is 0 to 3 dB louder than that of 8 Hz. The calculation takes the five nozzles as one large one, as a test of 1964 with eight engines side by side showed; why it does not fit here is not known."),
+        Case("antares-power", "Antares 230", "Power of its sound", 191.5, power(antares["watts"]), "dB", 3, f"{byu}, Antares"), Case("antares-near", "Antares 230", "100 m from the pad", 144.9, level(antares["watts"], 100), "dB", 3, f"{byu}, Antares", "Not met. All five stations within 200 m were 4 to 8 dB quieter than the rule, though the whole power of the sound agrees. The authors blame the pad and the channel that leads the jet away; that is not calculated."),
         *(Case(f"starship-{m}", "Starship, flights 5 and 6", f"{m / 1000:g} km from the pad", real, level(ship["watts"], m), "dB", 3, f"{byu}, 12231") for m, real in ((1000, 145.4), (2000, 139.4), (5000, 131.4))),
         Case("alpha-near", "Firefly Alpha, first flight", "300 m from the pad", 133, level(alpha["watts"], 300), "dB", 3, f"{byu}, Firefly Alpha"),
         Case("alpha-less", "Firefly Alpha, one of four engines lost", "How much quieter it became", 0.75, power(alpha["watts"]) - power(three["watts"]), "dB", 3, f"{byu}, Firefly Alpha"),

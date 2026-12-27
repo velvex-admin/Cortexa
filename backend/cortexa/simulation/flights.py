@@ -22,6 +22,7 @@ from cortexa.flight import plan as plans
 from cortexa.flight.ascent import SHAPE, SPIN
 from cortexa.flight.gravity import field
 from cortexa.flight.landing import spot
+from cortexa.flight.recover import KEYS
 from cortexa.campaign import depot
 from cortexa.campaign.objectives import score
 from cortexa.faults import rule
@@ -454,7 +455,7 @@ class Flights:
             wide = ((s.get("figures") or {}).get("diameter_m") or {}).get("value") or s.get("diameter_m") or s.get("wide_m") or (rocket.get("facts") or {}).get("diameter_m") or ((entry.get("figures") or {}).get("diameter_m") or {}).get("value")
             if not wide:
                 raise CortexaError(f"{s.get('name') or 'That stage'}: its diameter is not known, so its fall cannot be calculated.")
-            made: dict[str, Any] = {"stage": i, "to": to, "wide": float(wide), "by": k.get("by", "legs"), "way": {n: k[n] for n in ("back", "brake", "land", "first", "lean") if n in k} or None}
+            made: dict[str, Any] = {"stage": i, "to": to, "wide": float(wide), "by": k.get("by", "legs"), "way": {n: k[n] for n in KEYS if n in k} or None}
             many = int(s.get("count") or s.get("each") or 1)
             if many > 1 and to != "pad":
                 raise CortexaError("Boosters that are let go side by side can only come back to land near the pad. Several ships are not calculated.")
