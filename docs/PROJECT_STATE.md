@@ -1,12 +1,12 @@
 # Cortexa: state of the project
 
-Updated 27 December 2026. Version 2.18.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.14.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
+Updated 27 December 2026. Version 2.20.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.14.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
 
 ## In one paragraph
 
 Version 1 drifted into a game. An examination found 106 errors in it (`docs/research/errors-1.2.0.md`). On 24 December 2026 the owner restated the purpose (D-77) and approved a new plan, `docs/PLAN_CORTEXA_2.md`: a private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for the owner's inventions. The date never changes; the planets are held where Mars is reachable (D-79).
 
-**Since 27 December 2026 the plan is `docs/PLAN_CONSEQUENCES.md`:** what is done has consequences. Releases 2.15 to 2.22. Built: stages 0 to 4. There is no release 2.16 or 2.17; their content came with 2.18.
+**Since 27 December 2026 the plan is `docs/PLAN_CONSEQUENCES.md`:** what is done has consequences. Releases 2.15 to 2.22. Built: stages 0 to 6. There are no releases 2.16 to 2.19; their content came with 2.20.
 
 ## Stages
 
@@ -32,6 +32,8 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | Consequences 2: the life of a booster (D-111) | Built. Every real flight uses single things: boosters, pad, landing ship, capsule, pair of fairing halves. Each is busy for the days of its way back, step by step; what does not come back is gone. Falcon Heavy takes two side boosters and a core; the coasts have boosters and ships of their own; new Falcon boosters come one every 59 days; the wrecked pad of New Glenn opens on day 31. A flight can be calculated beforehand without using anything |
 | Consequences 3: satellites that work, or do not (D-112) | Built, under Fleet, "In orbit". Five needs, whose product is the service: commissioning, control, a way for the data, users, a licence. Contact of any orbit around the Earth with 20 stations that can be rented, the owner's own antennas and own relay satellites |
 | Consequences 4: faults with causes (D-108, D-113) | Built. A rocket is a little different from its drawing, and sometimes something is wrong in it, by a fixed rule and hidden. Tests before the launch, a sheet of what could go wrong, two sets of instruments, readings, page Faults with investigations, known faults, the owner's cases and what is not calculated. A type that failed stands still until cause, change and proof are there. Not built: faults after the climb, the strength of walls |
+| Consequences 5: Starship goes on (D-114) | Built, under Programmes, "Starship, flight by flight": the sixteen real flights with 24 objectives of the last five, the next steps, and a depot that fills one tanker at a time while propellant boils away. Any flight can be given objectives, which are scored. Stages of Starship travel by barge. Not built: the sixteen flights as calculated flights, because their masses and faults are not published |
+| Consequences 6: flights that may not be made (D-115) | Built. Before a flight counts it is judged: people below its path, direction, a way out for the crew, crewed stations and own craft beside the path. A flight that breaks a rule stays on the ground; what was calculated is kept. After a loss: where the pieces fall and when, and what an explosion on the pad does to what stands around. Closed areas for ships and aircraft are not drawn |
 | 9 Software that researches by itself | First part built (D-91), under Proving, "Search": from a saved version Cortexa changes sizes and parts, calculates every design through the tests, and proposes the best one that holds in 95 of 100 combinations of what is uncertain. It also shows where an improvement would pay. A proposal passes the same gates as the owner's own design. Not built: an assistant that proposes concepts; it would need a service outside the computer and a decision of the owner |
 
 ## What was compared with outside data
@@ -131,7 +133,30 @@ Faults (`backend/cortexa/faults/reference.py`):
 | Falcon 9 CRS-7, 139.1 s after lift-off: height; speed | 44.7 km; 1,559 m/s | 37.4 km; 1,530 m/s |
 | Proton of December 2010 with 1.5 t too much oxygen | short of orbital speed | short by 142 m/s |
 
+Starship and the way to the Moon (`backend/cortexa/campaign/reference.py`, `flight/reference.py`):
+
+| What | Published | Calculated |
+|---|---|---|
+| Speed change that leaves the Earth; landing on the Moon; back up into a low orbit | 3,200; 2,050; 1,860 m/s | 3,112; 2,049; 1,829 m/s |
+| Orbit with one of six engines of the ship lost (flight 14) | reached | reached |
+| Tankers for 1,200 t, one every 6 days, 0.05 or 0.5 percent boiling away a day | 4 to 22 | 9 or 12 |
+| Outcome of 24 objectives of flights 12 to 16 | 14 met, 5 partly, 5 missed | the same, by rule from facts that were read |
+
+Flights that may not be made (`backend/cortexa/safety/reference.py`):
+
+| What | Published or real | Calculated |
+|---|---|---|
+| N1 of 1969: glass broken | up to 6 km | pressure of 0.1 psi at 6.2 km |
+| Starship, flight 7: pieces down after | 71 to 86 minutes | 81 minutes for pieces of 0.15 pounds per square foot (set) |
+| From Cape Canaveral to the east; to the south past Cuba | flown | allowed: 1.4 in ten million; 1.4 in 100,000 |
+| From Vandenberg to the east; from Israel to the east | never flown | refused: 3 in 1,000; 9 in 100 |
+| 59 prepared flights of real programmes; ordinary launches of 13 rockets from 17 pads | allowed | none is refused |
+
 ## Known limits, stated plainly
+
+- **People below a path:** the sum can be wrong by a factor of three and more. It counts nobody within 12 km of the pad and takes stages that are let go almost in orbit as aimed at the sea. For China, India, Russia, New Zealand and others no limit is published; there the number is shown and nothing is refused. Between one and three times the limit Cortexa says so and does not refuse.
+
+- **Starship:** how much of its propellant boils away, what a tanker brings, and how long a transfer takes are not published. The share that boils away (0.1 percent of full tanks a day at first) is the owner's to state. That the number of tankers lies inside a range from 4 to 22 proves little.
 
 - **Faults:** how much engines and stages differ from their drawings, how often each cause occurs and how often a test shows it is not published; these are assumptions of Cortexa. The courses of the readings are drawn after the descriptions of real failures. Faults act during the climb, not in orbit, on a landing or on another world. A real investigation is harder than one in Cortexa: here only one thing is wrong at a time.
 

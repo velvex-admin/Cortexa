@@ -82,7 +82,7 @@ class Part:
         p = Part(name, n("dry_kg", 1, 2e6, "the empty mass (kg)"), n("propellant_kg", 0, 6e6, "the propellant (kg)"), n("thrust_n", 0, 1e9, "the thrust (N)"),
                  n("isp_s", 0, 1200, "the specific impulse (s)"), n("least", 0, 1, "the lowest throttle") or 0.1, str(d.get("shell") or ""), n("diameter_m", 0, 30, "the diameter (m)"),
                  str(d.get("basis") or "entered"), stays=bool(d.get("stays")), look=str(d.get("look") or "")[:20], tower=n("tower_kg", 0, 1e5, "the escape tower (kg)"),
-                 model=str(d.get("model") or "")[:80], tank=n("tank_kg", 0, 6e6, "the size of the tanks (kg)"))
+                 model=str(d.get("model") or "")[:80], tank=n("tank_kg", 0, 6e6, "the size of the tanks (kg)"), boils=n("boils", 0, 1, "the share that boils away each day"))
         p.tank = max(p.tank, p.propellant)
         if p.propellant and not (p.thrust and p.isp) and p.look != "tank":
             raise CortexaError(f"{name}: propellant needs an engine: give its thrust and specific impulse.")
@@ -94,7 +94,7 @@ class Part:
 
     def as_dict(self) -> dict[str, Any]:
         return {"name": self.name, "dry_kg": self.dry, "propellant_kg": self.propellant, "thrust_n": self.thrust, "isp_s": self.isp, "least": self.least, "shell": self.shell,
-                "diameter_m": self.diameter, "basis": self.basis, "stays": self.stays, "look": self.look, "tower_kg": self.tower, "model": self.model, "tank_kg": self.tank}
+                "diameter_m": self.diameter, "basis": self.basis, "stays": self.stays, "look": self.look, "tower_kg": self.tower, "model": self.model, "tank_kg": self.tank} | ({"boils": self.boils} if self.boils else {})
 
 
 @dataclass(frozen=True, slots=True)

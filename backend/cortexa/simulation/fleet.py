@@ -11,6 +11,7 @@ from typing import Any
 import numpy as np
 
 from cortexa.core.errors import CortexaError, NotFound
+from cortexa.fleet import days
 from cortexa.flight import decay, orbits
 from cortexa.flight.ascent import SPIN
 from cortexa.flight.sky import gm
@@ -18,6 +19,15 @@ from cortexa.registry import projects
 from cortexa.registry.db import Database, Tx
 
 MOST = 120
+
+
+def aged(parts: list[dict[str, Any]], waited: float) -> list[dict[str, Any]]:
+    """The parts of a craft after so many days in space: from very cold tanks a share boils away each day, whether they are full or not (D-114)."""
+    out = []
+    for p in parts:
+        gone = min(float(p.get("boils") or 0) * max(float(p.get("tank_kg") or 0), float(p["propellant_kg"])) * max(waited, 0.0), float(p["propellant_kg"]))
+        out.append(p | {"propellant_kg": round(float(p["propellant_kg"]) - gone, 2)} if gone > 0 else p)
+    return out
 
 
 class Fleet:
@@ -45,9 +55,11 @@ class Fleet:
             flights, used = self._counted(tx, project_id)
             gone = set(projects.get_setting(tx, "fleet_retired", []))
             names = projects.get_setting(tx, "fleet_names", {})
+            now = days.now(tx)
             for e in flights:
                 real = set(e["lock"].get("stations", {}))
                 for i, c in enumerate(e["metrics"].get("left", [])):
+                    c = c | {"parts": aged(c["parts"], now - float(e["setup"].get("day") or 0.0))} if not c.get("ground") else c
                     id = f"{e['id']}.{i}"
                     if id in used or id in gone or {p["name"] for p in c["parts"]} <= real:
                         continue
@@ -90,6 +102,8 @@ class Fleet:
         if not number.isdigit() or int(number) >= len(left):
             raise NotFound("That craft is not known.")
         c = left[int(number)]
+        if not c.get("ground"):
+            c = c | {"parts": aged(c["parts"], days.now(tx) - float(e["setup"].get("day") or 0.0))}  # type: ignore[index]
         names = projects.get_setting(tx, "fleet_names", {})
         return {"id": id, "name": names.get(id) or self._name(e, c), "craft": {k: v for k, v in c.items() if k not in ("name", "orbit")}, "orbit": c.get("orbit")}
 

@@ -1,0 +1,442 @@
+{
+ "about": "Read on 26 December 2026; the reports are docs/research/world-2026-12/14 and 24. The outcome of each objective is the research's reading of what SpaceX published.",
+ "flights": [
+  {
+   "n": 1,
+   "date": "2023-04-20",
+   "booster": "B7",
+   "ship": "S24",
+   "done": "Lift-off, about 39 km high",
+   "broke": "Fires from leaks cut the link to the flight computer; the destruct system acted late; the ground under the pad broke",
+   "changed": "Protection against leaks and fire, a new destruct system, a flame deflector, separation with burning engines, electric steering",
+   "objectives": []
+  },
+  {
+   "n": 2,
+   "date": "2023-11-18",
+   "booster": "B9",
+   "ship": "S25",
+   "done": "All 33 engines through the climb, separation with burning engines, about 150 km high",
+   "broke": "Booster: a blocked oxygen filter. Ship: a leak and fire while oxygen was let out",
+   "changed": "Filters, protection against leaks and fire",
+   "objectives": []
+  },
+  {
+   "n": 3,
+   "date": "2024-03-14",
+   "booster": "B10",
+   "ship": "S28",
+   "done": "The ship's whole climb, a test of its door, propellant moved from tank to tank, the first entry",
+   "broke": "Booster: a blocked filter, lost at 462 m. Ship: clogged valves of its roll control, lost at about 65 km",
+   "changed": "More filters, more roll thrusters, the ring between the stages is dropped",
+   "objectives": []
+  },
+  {
+   "n": 4,
+   "date": "2024-06-06",
+   "booster": "B11",
+   "ship": "S29",
+   "done": "Both came down softly on the sea",
+   "broke": "",
+   "changed": "",
+   "objectives": []
+  },
+  {
+   "n": 5,
+   "date": "2024-10-13",
+   "booster": "B12",
+   "ship": "S30",
+   "done": "First booster caught by the tower; the ship down on the sea",
+   "broke": "Damage at a chine and a flap",
+   "changed": "",
+   "objectives": []
+  },
+  {
+   "n": 6,
+   "date": "2024-11-19",
+   "booster": "B13",
+   "ship": "S31",
+   "done": "First engine lit again in space; both down on the sea",
+   "broke": "The catch was called off by the tower's own checks",
+   "changed": "Protection of the tower's sensors",
+   "objectives": []
+  },
+  {
+   "n": 7,
+   "date": "2025-01-16",
+   "booster": "B14",
+   "ship": "S33",
+   "done": "Second booster caught",
+   "broke": "Ship: shaking stronger than in the tests, leaks, fire",
+   "changed": "A static fire of 60 s, new propellant lines, vents and purging",
+   "objectives": []
+  },
+  {
+   "n": 8,
+   "date": "2025-03-06",
+   "booster": "B15",
+   "ship": "S34",
+   "done": "Third booster caught",
+   "broke": "Ship: hardware of a centre engine failed. Booster: igniters too warm for lighting again",
+   "changed": "Bolts tightened otherwise, purging, insulated igniters",
+   "objectives": []
+  },
+  {
+   "n": 9,
+   "date": "2025-05-27",
+   "booster": "B14",
+   "ship": "S35",
+   "done": "First booster flown twice, 29 of its 33 engines used again; the ship's whole climb",
+   "broke": "Booster: about 17° of angle to the air overloaded a pipe. Ship: a part of the tank pressurisation failed",
+   "changed": "A smaller angle; the part redesigned and tested to ten times its life",
+   "objectives": []
+  },
+  {
+   "n": 10,
+   "date": "2025-08-26",
+   "booster": "B16",
+   "ship": "S37",
+   "done": "Every major objective; first payload set free; engine lit again",
+   "broke": "Damage at the tail",
+   "changed": "",
+   "objectives": []
+  },
+  {
+   "n": 11,
+   "date": "2025-10-13",
+   "booster": "B15",
+   "ship": "S38",
+   "done": "All major objectives; a new order of engines for the landing",
+   "broke": "",
+   "changed": "Version 3",
+   "objectives": []
+  },
+  {
+   "n": 12,
+   "date": "2026-05-22",
+   "booster": "B19",
+   "ship": "S39",
+   "done": "First flight of version 3, from the second pad",
+   "broke": "Booster: boostback only in part, hard impact. Ship: one vacuum engine lost",
+   "changed": "Heat on parts of the propulsion, wrong limits of engine alarms: four corrections (seen in a search result). Another order of engine start",
+   "objectives": [
+    {
+     "kind": "climb",
+     "text": "Show each new element in flight",
+     "outcome": "partly",
+     "published": "One booster engine and one ship engine lost",
+     "facts": {
+      "climb": "engine out"
+     }
+    },
+    {
+     "kind": "landing",
+     "text": "Booster: boostback, landing burn, the Gulf",
+     "outcome": "missed",
+     "published": "Partial boostback, hard splashdown",
+     "facts": {
+      "touch": "hard"
+     }
+    },
+    {
+     "kind": "freed",
+     "text": "Set free 20 test bodies and 2 imaging satellites",
+     "outcome": "met",
+     "published": "All set free",
+     "facts": {
+      "freed": 22,
+      "of": 22
+     }
+    },
+    {
+     "kind": "relight",
+     "text": "Light an engine again after 38 min 37 s",
+     "outcome": "missed",
+     "published": "Not done",
+     "facts": {
+      "relit": false
+     }
+    },
+    {
+     "kind": "entry",
+     "text": "Entry with one tile removed, flaps under stress, a turn",
+     "outcome": "met",
+     "published": "Data gathered",
+     "facts": {
+      "whole": true
+     }
+    },
+    {
+     "kind": "landing",
+     "text": "Ship: flip and landing burn on three, two, one engines",
+     "outcome": "partly",
+     "published": "Splashdown on two engines",
+     "facts": {
+      "touch": "soft",
+      "engines": 2,
+      "planned": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "date": "2026-07-24",
+   "booster": "B20",
+   "ship": "S40",
+   "done": "20 real Starlink satellites set free, engine lit again, the ship intact on the Indian Ocean",
+   "broke": "The booster's landing burn did not light fully; hard impact. The cause was not found",
+   "changed": "Upgrades and software, not described",
+   "objectives": [
+    {
+     "kind": "climb",
+     "text": "Climb on 33 engines, separation with burning engines",
+     "outcome": "met",
+     "published": "Done",
+     "facts": {
+      "climb": "whole"
+     }
+    },
+    {
+     "kind": "boostback",
+     "text": "Boostback burn from 2 min 25 s to 3 min 3 s",
+     "outcome": "partly",
+     "published": "All 33 lit, the burn ended early",
+     "facts": {
+      "share": 0.8
+     }
+    },
+    {
+     "kind": "landing",
+     "text": "Booster: landing burn, splashdown",
+     "outcome": "missed",
+     "published": "Only some engines lit, hard splashdown",
+     "facts": {
+      "touch": "hard"
+     }
+    },
+    {
+     "kind": "freed",
+     "text": "Set free 20 Starlink satellites",
+     "outcome": "met",
+     "published": "Done",
+     "facts": {
+      "freed": 20,
+      "of": 20
+     }
+    },
+    {
+     "kind": "relight",
+     "text": "Light an engine again after 38 min 58 s",
+     "outcome": "met",
+     "published": "Done",
+     "facts": {
+      "relit": true
+     }
+    },
+    {
+     "kind": "landing",
+     "text": "Ship: entry, turn, soft splashdown",
+     "outcome": "met",
+     "published": "Intact in the Indian Ocean",
+     "facts": {
+      "touch": "soft",
+      "engines": 3,
+      "planned": 3
+     }
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "date": "2026-09-28",
+   "booster": "B21",
+   "ship": "S41",
+   "done": "First orbit, 26 satellites, first burn to come down from orbit",
+   "broke": "A vacuum engine of the ship stopped early; the cause was not found. Six orbits were cut to fewer than two",
+   "changed": "",
+   "objectives": [
+    {
+     "kind": "landing",
+     "text": "Booster: boostback, landing burn, the Gulf",
+     "outcome": "partly",
+     "published": "31 of 33, then 11 of 13 engines; splashed down",
+     "facts": {
+      "touch": "soft",
+      "engines": 11,
+      "planned": 13
+     }
+    },
+    {
+     "kind": "orbit",
+     "text": "From a safe path to orbit with a burn at 25 min 17 s",
+     "outcome": "met",
+     "published": "An engine stopped early, the others made up for it; orbit reached",
+     "facts": {
+      "reached": true
+     }
+    },
+    {
+     "kind": "freed",
+     "text": "Set free 26 satellites",
+     "outcome": "met",
+     "published": "Done",
+     "facts": {
+      "freed": 26,
+      "of": 26
+     }
+    },
+    {
+     "kind": "hours",
+     "text": "Six orbits, about ten hours",
+     "outcome": "missed",
+     "published": "Cut short out of caution",
+     "facts": {
+      "hours": 3,
+      "planned": 8.9
+     }
+    },
+    {
+     "kind": "landing",
+     "text": "First burn to come down; splashdown off Chile",
+     "outcome": "partly",
+     "published": "Burn done; came down in the northern Pacific",
+     "facts": {
+      "touch": "soft",
+      "elsewhere": true
+     }
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "date": "2026-11-13",
+   "booster": "B22",
+   "ship": "S42",
+   "done": "First ship caught, after 22.5 hours; 26 satellites",
+   "broke": "The boostback burn ended early for lack of fuel; the booster turned away by itself and was destroyed over the Gulf",
+   "changed": "Two satellites fewer; most booster engines stop one second earlier; more reserve",
+   "objectives": [
+    {
+     "kind": "caught",
+     "text": "Booster caught at 6 min 35 s",
+     "outcome": "missed",
+     "published": "32 of 33 lit; ended early; turned away",
+     "facts": {
+      "caught": false
+     }
+    },
+    {
+     "kind": "freed",
+     "text": "Orbit, 26 satellites, three of them look at the heat shield",
+     "outcome": "met",
+     "published": "Done",
+     "facts": {
+      "freed": 26,
+      "of": 26
+     }
+    },
+    {
+     "kind": "hours",
+     "text": "About 21 hours in orbit with three checks for the return",
+     "outcome": "met",
+     "published": "Done",
+     "facts": {
+      "hours": 21.6,
+      "planned": 21
+     }
+    },
+    {
+     "kind": "caught",
+     "text": "Ship: entry over land, catch",
+     "outcome": "met",
+     "published": "Caught after 22.5 hours",
+     "facts": {
+      "caught": true
+     }
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "date": "2026-12-21",
+   "booster": "B23",
+   "ship": "S43",
+   "done": "Both stages caught; 24 satellites",
+   "broke": "One centre engine of the booster did not light for the landing; the other two made up for it. About 2 of 19,000 tiles were lost",
+   "changed": "",
+   "objectives": [
+    {
+     "kind": "caught",
+     "text": "Booster caught at 6 min 29 s",
+     "outcome": "met",
+     "published": "Caught on two of three centre engines",
+     "facts": {
+      "caught": true
+     }
+    },
+    {
+     "kind": "freed",
+     "text": "Set free 24 satellites",
+     "outcome": "met",
+     "published": "Done",
+     "facts": {
+      "freed": 24,
+      "of": 24
+     }
+    },
+    {
+     "kind": "caught",
+     "text": "Ship caught at 22 h 32 min 9 s",
+     "outcome": "met",
+     "published": "Caught",
+     "facts": {
+      "caught": true
+     }
+    }
+   ]
+  }
+ ],
+ "next": [
+  {
+   "id": "florida",
+   "name": "First flight from Florida",
+   "about": "Booster 24 stands at Kennedy Space Center since 12 December 2026. In reality the flight is meant for the end of January 2027.",
+   "flown": "florida"
+  },
+  {
+   "id": "again",
+   "name": "A booster and a ship of version 3 fly a second time",
+   "about": "No stage of version 3 has flown twice. SpaceX says that both stages of flight 16 will.",
+   "flown": "again"
+  },
+  {
+   "id": "long",
+   "name": "A long stay in orbit",
+   "about": "How fast the propellant boils away in a real ship is not published; this flight is to measure it. In Cortexa you state the share.",
+   "flown": "long",
+   "step": "starship-development/long-duration"
+  },
+  {
+   "id": "transfer",
+   "name": "Propellant passes from ship to ship",
+   "about": "Two ships meet, dock, and one fills the other. NASA expects it in 2027.",
+   "flown": "transfer",
+   "step": "artemis/propellant-transfer"
+  },
+  {
+   "id": "depot",
+   "name": "A depot, filled tanker by tanker",
+   "about": "Each tanker is a flight of its own, with its pad, its booster and its days. Meanwhile the depot loses propellant.",
+   "flown": "depot",
+   "step": "artemis/hls-tanking"
+  },
+  {
+   "id": "landing",
+   "name": "Uncrewed landing on the Moon and lift-off",
+   "about": "The lander fills its tanks at the depot, flies to the Moon, lands within 100 m, waits and lifts off again.",
+   "flown": "landing",
+   "step": "artemis/hls-uncrewed"
+  }
+ ]
+}

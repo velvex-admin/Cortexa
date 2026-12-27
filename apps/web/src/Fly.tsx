@@ -10,6 +10,8 @@ import { useOpenThings } from "./Completing";
 import { Chart, ticks } from "./charts";
 import { dayName, useYard } from "./Fleet";
 import { type Care, CareFields, FlightReadings, useSheet, WatchedList } from "./Faults";
+import { type Debris, DebrisView, type Judgement, SafetyView } from "./Safety";
+import { type Objective, ObjectiveFields, Scores } from "./Starship";
 import { type Chosen, hindered, InTheWay, ThingsFields, useOffer } from "./Things";
 import { FitView, type Judged, type Size, SizeFields, useFit } from "./Fit";
 import { ExportButton } from "./Evidence";
@@ -308,6 +310,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const [things, setThings] = useState<Chosen>({ boosters: {} });
   const [cause, setCause] = useState(old?.rocket?.cause ?? preset.cause ?? null);
   const [care, setCare] = useState<Care>({});
+  const [goals, setGoals] = useState<Objective[]>(old?.objectives ?? []);
   const [busy, setBusy] = useState(false);
   const [wind, setWind] = useState<Winds>(old?.wind ?? "middling");
   const [homing, setHoming] = useState<Record<string, string> | null>(old?.rocket ? (old.rocket.back ?? {}) : null); // null: as usual for this rocket and this load
@@ -382,7 +385,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const go = async (trial: boolean): Promise<void> => {
     setBusy(true);
     const plan: PlanSpec = {
-      ...(trial ? { trial: true } : {}), ...(Object.keys(used).length ? { things: used } : {}),
+      ...(trial ? { trial: true } : {}), ...(Object.keys(used).length ? { things: used } : {}), ...(goals.length ? { objectives: goals } : {}),
       name: name.trim() || undefined, steps, waiting: waiting.map((w) => (w.startsWith("station:") ? { station: w.slice(8) } : { craft: w.slice(6), ...(called.has(w) ? { name: called.get(w) } : {}) })),
       ...(crew ? { crew } : {}), ...(old?.assumed?.length ? { assumed: old.assumed } : {}),
       ...(resume ? { resume } : {
@@ -460,6 +463,7 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
       {error ? <p className="note bad">{error.message}</p> : null}
       {say.map((x) => <p key={x} className="hint">{x}</p>)}
 
+      <ObjectiveFields value={goals} onChange={setGoals} />
       {sheet ? <CareFields sheet={sheet} care={care} onChange={setCare} /> : null}
 
       <Num label="People on board" unit="" value={crew} onChange={(v) => setCrew(Math.max(0, Math.round(v ?? 0)))} />
@@ -507,7 +511,7 @@ function When({ world, pad, night }: { world: string; pad: PlaceRef | null; nigh
 interface Gale { day: Winds; station: string; km: number; soundings: number; years: [number, number]; date: string | null; source: string; url: string; at_s: number; at_m: number; speed: number; angle: number; greatest_angle: number; load: number; load_lag: number; beyond: number; of: number; least_break: number; drift_m: number; gain_kg: number; profile: { height: number[]; east: number[]; north: number[]; usual_east: number[]; usual_north: number[] } }
 interface Swing { greatest: number; at_s: number; gust: number; gust_at_s: number; gust_ms: number; gust_load: number; gust_beyond: number; of: number; limit: number | null; limit_basis: string | null; engine: string | null; t: number[]; deg: number[]; deg_gust: number[] }
 interface Liftoff { wind: number; from_deg: number; aside_m: number; aside_gusty_m: number; at_100_s: number; lean: boolean; stands: number; towers: { name: string; still: number; least: number; at_s: number; past_s: number | null; top_m: number; gusty: number; basis: string }[] }
-type Full = FlightFile & { marks?: { wind?: Gale; docking?: Docking[]; swing?: Swing; liftoff?: Liftoff; standing?: Standing };  ledger: { what: string; part: string; speed_ms: number; burnt_kg: number; seconds: number; t: number; left_kg: number; spare_ms: number }[]; notes: string[]; turn?: unknown };
+type Full = FlightFile & { safety?: Judgement | null; debris?: Debris | null; marks?: { wind?: Gale; docking?: Docking[]; swing?: Swing; liftoff?: Liftoff; standing?: Standing };  ledger: { what: string; part: string; speed_ms: number; burnt_kg: number; seconds: number; t: number; left_kg: number; spare_ms: number }[]; notes: string[]; turn?: unknown };
 const WORLDS: Record<string, string> = { earth: "the Earth", moon: "the Moon", mars: "Mars", sun: "the Sun" };
 /** Time since lift-off, as mission control says it. */
 export const since = (t: number): string => {
@@ -539,9 +543,12 @@ export function FlightResult({ t }: { t: Test }) {
   const watch = async (at?: number): Promise<void> => { await playFlight(t.id, at); };
   return (
     <>
-      {t.setup.trial ? <p className="hint">Calculated beforehand on {dayName(t.setup.day ?? 0)}. It used nothing and left nothing. <button type="button" className="textlink" onClick={() => game().set({ testId: null, launch: { plan: { wind: "none", ...(t.setup.plan as PlanSpec), trial: undefined }, ...(t.mission_id?.includes("#") ? { mission: t.mission_id } : {}) } })}>Prepare the flight itself</button></p> : t.lock.things ? <Used things={t.lock.things as Record<string, unknown>} day={t.setup.day ?? 0} /> : null}
+      {t.outcome === "not_allowed" ? <p className="hint">It stayed on the ground. What was calculated is kept; it used nothing and left nothing.</p> : t.setup.trial ? <p className="hint">Calculated beforehand on {dayName(t.setup.day ?? 0)}. It used nothing and left nothing. <button type="button" className="textlink" onClick={() => game().set({ testId: null, launch: { plan: { wind: "none", ...(t.setup.plan as PlanSpec), trial: undefined }, ...(t.mission_id?.includes("#") ? { mission: t.mission_id } : {}) } })}>Prepare the flight itself</button></p> : t.lock.things ? <Used things={t.lock.things as Record<string, unknown>} day={t.setup.day ?? 0} /> : null}
       {t.mission_id?.includes("#") ? <Button className="wide" onClick={() => toProgramme(t.mission_id!)}>Back to the programme, to assess it</Button> : null}
       {f?.stretches.length ? <Button kind="main" className="wide" onClick={() => void watch()}><Play size={16} />Watch it</Button> : null}
+      {f?.safety ? <SafetyView j={f.safety} open={!!f.safety.refused.length} /> : null}
+      {f?.debris ? <DebrisView d={f.debris} /> : null}
+      {t.metrics.objectives?.length ? <Scores rows={t.metrics.objectives} /> : null}
       {t.files["readings.json"] ? <FlightReadings flight={t.id} /> : null}
       {t.lock.vehicle && f?.climb ? <WatchedList flight={t.id} /> : null}
       {t.assessment.warnings.length ? <details open={t.verdict !== "holds"}><summary>Notes of the calculation</summary><ul>{t.assessment.warnings.map((w) => <li key={w}>{w}</li>)}</ul></details> : null}

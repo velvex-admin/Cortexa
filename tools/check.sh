@@ -26,6 +26,8 @@ run fit         py tests/backend/test_fit.py
 run year        py tests/backend/test_fleet_year.py
 run service     py tests/backend/test_service.py
 run faults      py tests/backend/test_faults.py
+run campaign    py tests/backend/test_campaign.py
+run safety      py tests/backend/test_safety.py
 run ontheway    py tests/backend/test_on_the_way.py
 run drives      py tests/backend/test_drives.py
 run flights     py tests/backend/test_flights.py

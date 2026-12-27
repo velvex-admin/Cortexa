@@ -16,6 +16,7 @@ OUTCOMES: dict[str, tuple[str, str]] = {
     "exceeds_limit": ("fails", "Fails under these assumptions"),
     "destroyed": ("fails", "The rocket was lost"),
     "crew_lost": ("fails", "The rocket and its crew were lost"),
+    "not_allowed": ("no_answer", "This flight may not be made"),
     "invalid_input": ("no_answer", "Something is missing or cannot be used"),
     "insufficient_data": ("no_answer", "Not enough data to run this honestly"),
     "mesh_failure": ("no_answer", "The shape could not be divided up well enough"),

@@ -107,6 +107,7 @@ function One({ id, day, onClose }: { id: string; day: number; onClose: () => voi
         {t.landed ? <Row name="Came down on">{PLACES[t.landed] ?? t.landed.replace("LZ-", "Landing Zone ")}</Row> : null}
       </dl>
       {t.note ? <p>{t.note}</p> : null}
+      {t.type === "starship-v3" && ["booster", "ship"].includes(t.kind) && t.ready ? <Button small onClick={() => void attempt(() => post(`/yard/${encodeURIComponent(t.id)}/ship`)).then(() => refresh("yard", "chronicle"))}>Send it by barge to {t.place === "starbase" ? "Florida" : "Texas"}, 6 days</Button> : null}
       {t.free_day !== null && t.free_day > day && !t.work ? <p className="muted">The day is the shortest turn that has ever been shown for this kind, counted from its last landing. It is no plan of its owner.</p> : null}
       {t.free_day === null && ["between", "ready", "new"].includes(t.state) ? <p className="muted">Nobody has shown or published how long the next turn takes.</p> : null}
       {t.source ? <p className="muted">Source: <a href={t.source.url} target="_blank" rel="noreferrer">{t.source.title}</a></p> : null}

@@ -815,7 +815,49 @@ def climb(rocket: Vehicle, pad: Pad, goal: Goal, *, again: bool = True, start: n
     return tell(p, x, used, full)
 
 
+AHEAD = 45e3  # metres before the pad where a rocket must come down if it fails 40 km high
+
+
+def ahead(c: Climb) -> float:
+    """How far before its pad, in the direction of the flight, a rocket would come down if its engines stopped 40 km high."""
+    from cortexa.flight import falling
+    p = c.problem
+    high = np.flatnonzero(c.series["height"] > 40e3) if len(c.series) and p else np.zeros(0, int)
+    if not len(high):
+        return math.inf
+    k = high[:1]
+    lat, lon, _ = falling.point(c.series["r"][k], c.series["v"][k], c.series["t"][k])
+    if not np.isfinite(lat[0]):
+        return math.inf
+    pad, x = p.pad, c.series["r"][-1]
+    turn = -SPIN["earth"] * float(c.series["t"][-1])
+    end = np.array([x[0] * math.cos(turn) - x[1] * math.sin(turn), x[0] * math.sin(turn) + x[1] * math.cos(turn), x[2]])
+    way = unit(end - (end @ p.up0) * p.up0)
+    there = Pad("earth", float(lat[0]), float(lon[0]), 0.0).place
+    return float((there - pad.place) @ way)
+
+
 def gentle(rocket: Vehicle, pad: Pad, goal: Goal, *, again: bool = True, limit: float = MOST_Q) -> Climb:
+    """The climb as `_gentle` finds it. A rocket whose lower stages alone bring its load almost into orbit wastes what is too much by rising straight up at
+    first; it would then fall back on the coast for minutes, which no range allows. An operator stops the lower stage early instead."""
+    c = _gentle(rocket, pad, goal, again=again, limit=limit)
+    if pad.world != "earth" or not c.ok or c.fitted or goal.lean is not None or len(rocket.stages) < 2 or ahead(c) >= AHEAD:
+        return c
+    i = len(rocket.stages) - 2
+    s = rocket.stages[i]
+    if s.solid or s.role == "booster":
+        return c
+    for share in (0.97, 0.94, 0.9, 0.86, 0.82, 0.77, 0.7, 0.62):
+        v = replace(rocket, stages=(*rocket.stages[:i], replace(s, kept=s.kept + (1 - share) * s.usable), rocket.last))
+        d = _gentle(v, pad, goal, again=again, limit=limit)
+        if d.ok and ahead(d) >= AHEAD:
+            d.fitted = v
+            d.note = " ".join(x for x in (d.note, f"{s.name} stops with {(1 - share) * s.usable / 1000:,.0f} t of propellant left. With all of it the rocket would be too fast for this orbit, and could only lose the surplus by rising straight up over the coast.") if x)
+            return d
+    return c
+
+
+def _gentle(rocket: Vehicle, pad: Pad, goal: Goal, *, again: bool = True, limit: float = MOST_Q) -> Climb:
     """The climb, with less thrust while the air presses hardest, as liquid rockets do it. A solid motor cannot be throttled."""
     c = climb(rocket, pad, goal, again=again)
     if not len(c.series) or c.peak_q <= 1.02 * limit or c.fitted or not atmosphere.top(pad.world):

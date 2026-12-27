@@ -218,6 +218,9 @@ NRHO = "NASA, white paper on the 15-year reference orbit, 2019 (NTRS 20190030294
 STAGING = "Whitley and Martinez, NASA 2016 (NTRS 20160003079)"
 
 
+HALO_BUDGET = "NASA Architecture Workshop, June 2023: the near-rectilinear halo orbit, approximate speed changes"
+
+
 def halo_orbit(astro: Astronomy) -> list[Case]:
     """The nearly rectilinear orbit at the Moon."""
     sky = Sky(astro, astro.et(frozen.ARRANGEMENT), 80 * 86400.0)
@@ -237,6 +240,36 @@ def halo_orbit(astro: Astronomy) -> list[Case]:
         Case("halo-low", "Halo orbit at the Moon", "Low points, from the middle of the Moon", 3366, float(low.mean()), "km", 170, NRHO, "They change from round to round: from 3,196 to 3,557 km in NASA's orbit."),
         Case("halo-high", "Halo orbit at the Moon", "High points, from the middle of the Moon", 71100, float(high.mean()), "km", 700, NRHO),
         Case("halo-there", "Halo orbit at the Moon", "Both burns that lead into it from a flight to the Moon", 428.5, best.pass_burn + best.orbit_burn, "m/s", 60, STAGING),
+    ]
+
+
+def lander(astro: Astronomy) -> list[Case]:
+    """A Starship, filled in Earth orbit, to the Moon, down beside the pole and up again: every burn against NASA's round figures."""
+    from cortexa.flight.craft import Part
+    from cortexa.flight.voyage import Pilot
+    pilot = Pilot(astro, astro.et(frozen.ARRANGEMENT), 40)
+    ship = Part("Starship lander", 126000.0, 1.45e6, 6 * 2.7e6, 372.0, least=0.02, look="lander")
+    r = 6378137.0 + 300e3
+    v = math.sqrt(gm("earth") / r)
+    tilt = math.radians(28.6)
+    state = np.array([r, 0, 0, 0, v * math.cos(tilt), v * math.sin(tilt)])
+    pilot.resume({"parts": [ship], "world": "earth", "fixed": pilot.fixed(state, 0.0, "earth").tolist()})
+    site = Pad("moon", -88.7, -68.0, 1500.0)
+    pilot.leave("moon", days=4.0, height=100e3, site=site)
+    pilot.stop(height=100e3)
+    pilot.rest(4 * 3600.0)
+    pilot.land(site)
+    pilot.rest(24 * 3600.0)
+    pilot.up(height=100e3)
+    said = "NASA states round figures, without the control of attitude and without reserves."
+    spent = [(x["what"].lower(), x["speed_ms"]) for x in pilot.out.ledger]
+    away = spent[0][1]
+    down = sum(s for w, s in spent if "land" in w or "brak" in w and "orbit" not in w)
+    up = sum(s for w, s in spent[[w for w, _ in spent].index("from the moon into orbit"):])
+    return [
+        Case("hls-away", "A Starship lander to the Moon", "Speed change that leaves the Earth", 3200, away, "m/s", 120, HALO_BUDGET, said),
+        Case("hls-down", "A Starship lander to the Moon", "Speed change of the landing from a low orbit", 2050, down, "m/s", 130, HALO_BUDGET, said),
+        Case("hls-up", "A Starship lander to the Moon", "Speed change back up into a low orbit", 1860, up, "m/s", 100, HALO_BUDGET, said + " Published: 2,610 m/s to the halo orbit, of which about 750 lie between the two orbits."),
     ]
 
 
@@ -561,7 +594,7 @@ def on_the_way(astro: Astronomy) -> list[Case]:
 
 
 PARTS: tuple[tuple[str, Callable[..., list[Case]]], ...] = (
-    ("Artemis II round the Moon", artemis), ("Halo orbit at the Moon", halo_orbit), ("Docking", dockings), ("Apollo 11 from the Moon", lunar_ascent), ("Apollo 11 to the Moon", lunar_descent),
+    ("Artemis II round the Moon", artemis), ("Halo orbit at the Moon", halo_orbit), ("A Starship lander to the Moon", lander), ("Docking", dockings), ("Apollo 11 from the Moon", lunar_ascent), ("Apollo 11 to the Moon", lunar_descent),
     ("Apollo 11 back to the Earth", homecoming), ("Artemis I back to the Earth", long_way), ("Starship back from orbit", starship), ("Signal and dose", on_the_way), ("Saturn V to orbit", saturn), ("Saturn V in the wind", gale), ("Saturn V, held upright", held), ("Perseverance to Mars", perseverance), ("Three balls in low orbit", balls), ("First stages that come back", boosters))
 
 
@@ -569,7 +602,7 @@ def cases(astro: Astronomy | None, tick: Callable[[float, str], None] = lambda _
     out: list[Case] = []
     for i, (name, f) in enumerate(PARTS):
         tick(i / len(PARTS), name)
-        if f in (artemis, halo_orbit, on_the_way):
+        if f in (artemis, halo_orbit, lander, on_the_way):
             out += f(astro) if astro else []
         else:
             out += f()

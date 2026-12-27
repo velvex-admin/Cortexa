@@ -82,6 +82,11 @@ class Things(BaseModel):
     days: dict[str, float] | None = None  # for a rocket of the owner's own: days of work between two flights
 
 
+class Objective(BaseModel):
+    kind: str = Field(max_length=20)
+    value: float | None = Field(None, ge=0, le=1e6)
+
+
 class Plan(BaseModel):
     name: str = Field("", max_length=80)
     rocket: dict[str, Any] | None = None
@@ -95,6 +100,7 @@ class Plan(BaseModel):
     resume: str | None = Field(None, max_length=60)
     steps: list[dict[str, Any]] = Field([], max_length=24)
     crew: int | None = Field(None, ge=0, le=20)
+    objectives: list[Objective] | None = Field(None, max_length=10)  # what the flight is to show
     wind: str | None = Field(None, pattern="^(none|usual|middling|strong|strongest)$")  # over a launch site of the Earth, in December
     things: Things | None = None  # which booster and which capsule
     trial: bool = False  # a calculation beforehand: nothing is used up and nothing stays

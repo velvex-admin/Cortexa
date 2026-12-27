@@ -1,0 +1,54 @@
+/** May this flight be made, what stands around the pad if it bursts, and where its pieces come down (D-115). */
+
+import { Ban, Check, Clock, HelpCircle } from "lucide-react";
+import { num } from "./format";
+import { Label } from "./ui";
+
+interface Row { id: string; state: "kept" | "refused" | "open" | "moved"; text: string; rule: string }
+interface Ring { id: string; psi: number; kpa: number; m: number; text: string }
+interface Blast { tnt_kg: number; fireball_m: number; fireball_s: number; source: string; rings: Ring[]; near: { name: string; m: number; kpa: number; does: string }[]; left_kg?: number }
+interface Expected { casualties: number; climb: number; inhabited_s: number; planned: { name: string; lat: number; lon: number; people_km2: number; casualties: number; aimed?: boolean }[]; worst: { t: number; lat: number; lon: number; people_km2: number }[] }
+export interface Judgement { rows: Row[]; refused: string[]; people: Expected; blast: Blast; sources: { people: string; rates: string } }
+export interface Debris { pieces: number; area_m2: number; t: number; height_m: number; casualties: number; first_s: number; last_s: number; source: string; rows: { beta: number; name: string; pieces: number; seconds: number; lat: number; lon: number; speed: number; people_km2: number; from_pad_km: number }[]; pad?: Blast }
+
+const NAMES: Record<string, string> = { people: "People below", direction: "Direction", crew: "A way out for the crew", near: "Craft beside the path" };
+const place = (lat: number, lon: number): string => `${num(Math.abs(lat), 1)}° ${lat < 0 ? "south" : "north"}, ${num(Math.abs(lon), 1)}° ${lon < 0 ? "west" : "east"}`;
+const far = (m: number): string => (m < 1000 ? `${num(m)} m` : `${num(m / 1000, 1)} km`);
+
+export function SafetyView({ j, open }: { j: Judgement; open: boolean }) {
+  const p = j.people;
+  return (
+    <>
+      <details className="allowed" open={open}><summary>May it fly?<small>{j.refused.length ? "no" : j.rows.some((r) => r.state === "moved") ? "yes, a little later" : "yes"}</small></summary>
+        <ol className="needs">{j.rows.map((r) => <li key={r.id} className={r.state === "kept" ? "good" : r.state === "refused" ? "bad" : r.state === "moved" ? "warn" : ""}>{r.state === "kept" ? <Check size={16} /> : r.state === "refused" ? <Ban size={16} /> : r.state === "moved" ? <Clock size={16} /> : <HelpCircle size={16} />}<div><b>{NAMES[r.id]}</b><p>{r.text}</p>{r.rule ? <small className="muted">{r.rule}</small> : null}</div></li>)}</ol>
+        {p.worst.length ? <p className="muted">Its falling point runs over inhabited land for {num(p.inhabited_s)} s. The most dangerous second is {num(p.worst[0]!.t)} s after lift-off: the pieces would come down at {place(p.worst[0]!.lat, p.worst[0]!.lon)}, where {num(p.worst[0]!.people_km2, 1)} people live on a square kilometre.</p> : <p className="muted">Its falling point touches no inhabited land.</p>}
+        {p.planned.length ? <ul className="plainlist">{p.planned.map((d, i) => <li key={i}>{d.aimed ? `${d.name} is let go almost in orbit. Its makers aim it at the open sea; that is taken for granted and not counted.` : `${d.name} comes down at ${place(d.lat, d.lon)}, ${num(d.people_km2, 1)} people on a square kilometre there.`}</li>)}</ul> : null}
+        <p className="muted">Without air and with the general rates of failure: {j.sources.rates}. People: <a href="https://www.worldpop.org" target="_blank" rel="noreferrer">{j.sources.people}</a>. <Label kind="Calculated" /></p>
+      </details>
+      {j.blast.rings.length ? <details><summary>If it burst on its pad<small>{num(j.blast.tnt_kg / 1000)} t of TNT</small></summary><BlastView b={j.blast} /></details> : null}
+    </>
+  );
+}
+
+function BlastView({ b }: { b: Blast }) {
+  return (
+    <>
+      <p>As much as {num(b.tnt_kg / 1000)} t of TNT by the standard with which NASA keeps people away. The fireball is about {num(b.fireball_m * 2)} m wide and stands {num(b.fireball_s)} s.</p>
+      <ul className="plainlist">{b.rings.map((r) => <li key={r.id}><b>{far(r.m)}</b>, {num(r.kpa, 1)} kPa. {r.text}</li>)}</ul>
+      {b.near.length ? <><h3>What stands around</h3><ul className="plainlist">{b.near.map((n) => <li key={n.name}><b>{n.name}</b>, {far(n.m)}: {num(n.kpa, 1)} kPa. {n.does}</li>)}</ul></> : null}
+      <p className="muted">{b.source}. It lies on the high side. For no real explosion on a pad is the strength published.</p>
+    </>
+  );
+}
+
+export function DebrisView({ d }: { d: Debris }) {
+  return (
+    <section>
+      <h3>Where its pieces come down</h3>
+      <p>About {num(d.pieces)} pieces heavier than 300 g, let go {far(d.height_m)} high. The heavy ones are down after {num(d.first_s / 60, 1)} minutes, the lightest shreds after {num(d.last_s / 60)}. So long ships and aircraft stay away.</p>
+      <div className="scroll"><table><thead><tr><th>Pieces</th><th>Down after</th><th>From the pad</th><th>Place</th><th>People per km²</th></tr></thead><tbody>{d.rows.map((r) => <tr key={r.beta}><td>{r.name}</td><td>{num(r.seconds / 60, 1)} min</td><td>{num(r.from_pad_km)} km</td><td>{place(r.lat, r.lon)}</td><td>{num(r.people_km2, 1)}</td></tr>)}</tbody></table></div>
+      <p className="muted">{d.rows.some((r) => r.people_km2 > 0) ? `On the average of these places ${num(d.casualties, 4)} casualties are to be expected on the ground.` : "Nobody lives there."} {d.source}. For no real rocket is a list of its fragments public. <Label kind="Calculated" /></p>
+      {d.pad ? <><h3>It fell back on its pad</h3><BlastView b={d.pad} /></> : null}
+    </section>
+  );
+}

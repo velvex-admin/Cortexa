@@ -4,15 +4,17 @@ from __future__ import annotations
 
 from typing import Any
 
+from cortexa.campaign import reference as campaign_reference
 from cortexa.evidence import credibility
 from cortexa.faults import reference as fault_reference
 from cortexa.fleet import year
 from cortexa.flight import fit_reference
 from cortexa.ground import reference as ground_reference
 from cortexa.proving.judges import JUDGES, trust
+from cortexa.safety import reference as safety_reference
 
 AREAS: tuple[tuple[str, str], ...] = (("places", "The three worlds"), ("flight", "Flights"), ("suit", "Suits"), ("rover", "Rovers"), ("habitat", "Houses"), ("power", "Power"), ("plant", "Local material"),
-                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("search", "Searching for designs"), ("gaps", "Things with open parts"), ("fit", "Does it fit?"), ("fleet", "Boosters, pads and ships"), ("ground", "Satellites and their ground part"), ("faults", "Faults and their causes"))
+                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("search", "Searching for designs"), ("gaps", "Things with open parts"), ("fit", "Does it fit?"), ("fleet", "Boosters, pads and ships"), ("ground", "Satellites and their ground part"), ("faults", "Faults and their causes"), ("campaign", "Starship, flight by flight"), ("safety", "Flights that may not be made"))
 GAPS = (
     ("suit", "The stiffness of joints and gloves, comfort, wear and tear. No published measurement could be turned into a calculation."),
     ("suit", "A whole suit in the air of Mars. Nobody has worn one there."),
@@ -31,6 +33,9 @@ GAPS = (
     ("faults", "What instruments write when something breaks. The courses of the readings are drawn after the descriptions of real failures; the search for a cause has been tried only on Cortexa's own faults."),
     ("faults", "The third flight of New Glenn, flight 8 of H3, the longer burn of the second Vulcan, Hakuto-R and Schiaparelli. What is published does not suffice to calculate them."),
     ("faults", "The strength of tanks and walls. No thickness of a real stage is published, so nothing breaks here because it was calculated to be too weak."),
+    ("safety", "The expected casualties of a real flight. Agencies do not publish them, so only the answer, allowed or refused, can be compared. The sum can be wrong by a factor of three and more."),
+    ("safety", "The strength of a real explosion on a pad, the pieces of a real rocket, and the closed area of a Starship flight. None is published in a form that could be compared."),
+    ("campaign", "How fast propellant boils away in a Starship, how much a tanker brings, how long the transfer takes. Nothing is published; the first flight that measures it has not been flown."),
     ("ground", "How long a licence takes. One case with both dates was found."),
     ("fleet", "The days of the single steps between a landing and the next lift-off, the hours and people they take, and the parts that are replaced. None of it is published."),
     ("fit", "The true outline of a satellite. Published is at best the smallest box around it; where its corners stick out, the answer stays open."),
@@ -44,7 +49,7 @@ def comparisons(verification: dict[str, Any], operations: list[dict[str, Any]], 
     out = [c | {"area": "places"} for c in verification.get("place_cases") or []] + [c | {"area": "flight"} for c in verification.get("flight_cases") or []]
     for id in JUDGES:
         out += [{k: v for k, v in c.items() if k != "kind"} | {"area": id} for c in trust(id)]
-    out += [c | {"area": "operation"} for c in operations] + [c | {"area": "search"} for c in searching] + [c | {"area": "gaps"} for c in gaps or []] + [c.as_dict() | {"area": "fit"} for c in fit_reference.cases()] + [c.as_dict() | {"area": "fleet"} for c in year.cases()] + [c.as_dict() | {"area": "ground"} for c in ground_reference.cases()] + [c.as_dict() | {"area": "faults"} for c in fault_reference.cases()]
+    out += [c | {"area": "operation"} for c in operations] + [c | {"area": "search"} for c in searching] + [c | {"area": "gaps"} for c in gaps or []] + [c.as_dict() | {"area": "fit"} for c in fit_reference.cases()] + [c.as_dict() | {"area": "fleet"} for c in year.cases()] + [c.as_dict() | {"area": "ground"} for c in ground_reference.cases()] + [c.as_dict() | {"area": "faults"} for c in fault_reference.cases()] + [c.as_dict() | {"area": "campaign"} for c in campaign_reference.cases()] + [c.as_dict() | {"area": "safety"} for c in safety_reference.cases()]
     plain = ("%", "°C", "K", "°")  # a difference in these units is said in the unit itself
     return [c | {"key": f"{c['area']}:{c['id']}", "off": None if not c["real"] or c["unit"] in plain else round((c["calculated"] - c["real"]) / abs(c["real"]) * 100, 1)} for c in out]
 

@@ -9,6 +9,7 @@ from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
 from cortexa.environment import reference as worlds
 from cortexa.flight import plan, reference
+from cortexa.safety import judge, near
 from cortexa.workers.harness import Job, Refused, main
 from cortexa.workers.worlds import opened
 
@@ -25,6 +26,11 @@ def work(job: Job) -> dict[str, Any]:
         try:
             f = plan.fly(astro, i["start_et"], i["plan"], job.progress)
             outcome, summary = plan.summary(f, i["plan"])
+            if f.get("fall"):
+                f["fall"]["near"] = near.beside(f["fall"].pop("way"), i["plan"]["safety"].get("near") or [])
+                f["safety"] = judge.look(f, i["plan"])
+                if f["kind"] in plan.GONE:
+                    f["debris"] = judge.debris(f, i["plan"])
             return {"flight": f, "outcome": outcome, "summary": summary}
         finally:
             astro.close()

@@ -7,6 +7,7 @@ import { attempt, refresh, showEntry } from "./actions";
 import { type Mission, type MissionRow, type PlanSpec, get, post, put, query } from "./api";
 import { Num } from "./Fly";
 import { dates, moment } from "./format";
+import { StarshipDialog } from "./Starship";
 import { game, useGame } from "./store";
 import { Term } from "./terms";
 import { Ask, Button, Dialog, Empty, IconButton, Rename } from "./ui";
@@ -48,6 +49,7 @@ export function ProgrammeList() {
   const [naming, setNaming] = useState(false);
   const [plan, setPlan] = useState("");
   const [old, setOld] = useState(false);
+  const [ship, setShip] = useState(false);
   const rows = mine.filter((m) => old || m.state === "active");
   return (
     <>
@@ -63,6 +65,8 @@ export function ProgrammeList() {
           </button>
         ))}</div>
       )}
+      <button type="button" className="mission" onClick={() => setShip(true)}><b><Rocket size={15} /> Starship, flight by flight</b><small>The sixteen real flights with their objectives, what comes next, and a depot</small></button>
+      {ship ? <StarshipDialog onClose={() => setShip(false)} /> : null}
       <h3>Your own</h3>
       {rows.length ? <div className="list">{rows.map((p) => (
         <button type="button" className="mission" key={p.id} onClick={() => game().set({ programme: { id: p.id, own: true } })}>

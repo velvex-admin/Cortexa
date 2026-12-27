@@ -315,6 +315,50 @@ const parts = {
     await p.waitForFunction(() => cortexa.engine.fleet.near && !cortexa.engine.view.travelling, null, { timeout: 60000 });
     say("the lander stands on Mars");
   },
+  /** A flight that may not be made stays on the ground, and one that is lost says where its pieces fall. */
+  async safety({ p, say }) {
+    const fail = (launch) => p.evaluate((l) => cortexa.game().set({ mode: "test", open: true, testId: null, launch: l }), launch);
+    await fail({ plan: { rocket: { register: "falcon-9" }, pad: { world: "earth", latitude: 31.9, longitude: 34.7, name: "A hill in the east" }, payload_kg: 5000, steps: [], orbit: { height_km: 300 }, wind: "none" } });
+    const panel = p.locator(".panel");
+    await fly(p);
+    await panel.locator(".outcome").filter({ hasText: "may not be made" }).waitFor({ timeout: 90000 });
+    await panel.locator(".allowed li.bad").filter({ hasText: "People below" }).waitFor();
+    if (shots) await p.screenshot({ path: `${shots}/safety-refused.png` });
+    say("a launch over towns is refused, with its number");
+    await panel.locator("summary").filter({ hasText: "If it burst on its pad" }).click();
+    await panel.getByText("The fireball is about").waitFor();
+    await fail({ rocket: "falcon-9", cause: { cause: "software", stage: 0, at: 0.5, size: 1 } });
+    await fly(p);
+    await panel.locator(".outcome").filter({ hasText: "All signals end" }).waitFor({ timeout: 90000 });
+    await panel.getByText("Where its pieces come down").waitFor();
+    if (shots) { await panel.getByText("Where its pieces come down").scrollIntoViewIfNeeded(); await p.screenshot({ path: `${shots}/safety-debris.png` }); }
+    say("a lost rocket says where its pieces fall, and when");
+  },
+  /** The real Starship flights, a depot that loses propellant, and a flight with objectives. */
+  async starship({ p, say }) {
+    await p.evaluate(() => cortexa.game().set({ mode: "programmes", open: true, programme: null }));
+    const panel = p.locator(".panel");
+    await panel.getByRole("button", { name: /Starship, flight by flight/ }).click();
+    const d = p.locator("dialog");
+    await d.getByRole("button", { name: "The sixteen flights" }).click();
+    await d.locator(".link").filter({ hasText: "Flight 14" }).click();
+    await d.locator(".goals li").filter({ hasText: "Six orbits" }).filter({ hasText: "Missed" }).waitFor();
+    say("the real flights stand there with what they were to show");
+    await d.getByRole("button", { name: "Depot", exact: true }).click();
+    await d.locator(".outcome.good").filter({ hasText: "tankers in" }).waitFor();
+    if (shots) await p.screenshot({ path: `${shots}/starship-depot.png` });
+    await d.getByRole("button", { name: "What comes next" }).click();
+    await d.getByRole("button", { name: "Prepare a flight from Florida" }).click();
+    say("the number of tankers is calculated from four figures that nobody has published");
+    await panel.locator("summary").filter({ hasText: "Objectives" }).click();
+    await panel.getByLabel("Add an objective").selectOption("orbit");
+    await panel.getByLabel("Add an objective").selectOption("landing");
+    await fly(p);
+    await panel.getByText(/Objectives: \d of 2 met/).waitFor({ timeout: 90000 });
+    await panel.locator(".goals .mark").nth(1).waitFor();
+    if (shots) await p.screenshot({ path: `${shots}/starship-goals.png` });
+    say("its objectives were scored");
+  },
   /** A rocket that fails for a reason nobody has set, the search for it, and the way back to flight. Then the known faults. */
   async faults({ p, say }) {
     await p.evaluate(() => cortexa.game().set({ mode: "faults", open: true }));

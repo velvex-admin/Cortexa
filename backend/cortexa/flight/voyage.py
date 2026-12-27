@@ -16,7 +16,7 @@ import numpy as np
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError
 from cortexa.flight import built, cislunar, coast, dock, orbits, ports, recover, space
-from cortexa.flight.ascent import MOST_Q, SHAPE, SPIN, Climb, Goal, Pad, blown, climb, gentle
+from cortexa.flight.ascent import MOST_Q, SHAPE, SPIN, WEIGHT, Climb, Goal, Pad, blown, climb, gentle
 from cortexa.flight.coast import RADIUS, Leg
 from cortexa.flight.craft import BACK, Part, entry, rockets
 from cortexa.flight.gravity import field as field_of
@@ -121,7 +121,7 @@ class Pilot:
         """What has boiled out of very cold tanks since the last time."""
         for p in self.stack:
             since = max(self.boiled, self.out.lift_off)
-            if p.boils and p.left > 0 and self.t > since:
+            if p.boils and p.left > 0 and self.t > since:  # the share that the owner or a measurement states
                 gone = min(p.boils * max(p.tank, p.propellant) * (self.t - since) / DAY, p.left)
                 p.used += gone
                 self.out.marks.setdefault("boiled", {})[p.name] = round(self.out.marks.get("boiled", {}).get(p.name, 0.0) + gone, 1)
@@ -329,6 +329,9 @@ class Pilot:
             self.out.homes = [h for h in self.out.homes if h.out.ok]
         else:
             c = gentle(rocket, pad, goal, again=again)
+        if c.fitted and pad.world == "earth":  # a stage that stops early: the same rocket, flown otherwise
+            rocket = self.out.rocket = c.fitted
+            c.fitted = None
         flown = made is not None and c.state is not None and c.ok and not c.fitted
         if flown or day is not None and day is not pad.wind and c.state is not None and c.ok:
             self.tick(0.8, "Flying it as it was built" if flown else "Flying it in the wind of the day")
@@ -381,7 +384,7 @@ class Pilot:
         top.propellant = max(c.mass - carried - top.dry, 0.0)
         top.tank = last.propellant * last.count
         if ship:
-            top = replace(top, name=str(ship.get("name") or top.name)[:60], from_rocket=False, look=str(ship.get("look") or "service")[:20], least=float(ship.get("least") or top.least), model=str(ship.get("model") or "")[:80], basis=str(ship.get("basis") or top.basis))
+            top = replace(top, name=str(ship.get("name") or top.name)[:60], from_rocket=False, look=str(ship.get("look") or "service")[:20], least=float(ship.get("least") or top.least), boils=float(ship.get("boils") or 0.0), model=str(ship.get("model") or "")[:80], basis=str(ship.get("basis") or top.basis))
             if rocket.entry.startswith("starship"):  # it can come home on its belly
                 top = replace(top, shell="belly", diameter=9.0)
         self.stack = [top, *craft] if craft or load <= 0 else [top, Part("Cargo", load)]
@@ -1448,7 +1451,13 @@ class Pilot:
             delays = np.linspace(0, 1.02 * turn, 22)
         parts = self._lifters(what)
         above = sum(p.mass for p in self.stack[self.stack.index(parts[-1]) + 1:])
-        stages = tuple(Stage(p.name, p.dry, p.left, p.thrust, p.isp, role="core" if i == 0 else "stage", throttle=max(p.least, 0.1), basis=p.basis) for i, p in enumerate(parts))
+        heavy = self.mass * WEIGHT["moon"] / SHAPE["moon"][0] ** 2 if world == "moon" else math.inf
+
+        def push(p: Part) -> float:
+            """A craft with far more thrust than it needs lifts off from the Moon on as few engines as do: with all of them it would shoot over the low orbit."""
+            return min(p.thrust, max(p.least * p.thrust, 2.5 * heavy)) if world == "moon" else p.thrust
+
+        stages = tuple(Stage(p.name, p.dry, p.left, push(p), p.isp, role="core" if i == 0 else "stage", throttle=max(p.least, 0.1), basis=p.basis) for i, p in enumerate(parts))
         rocket = Vehicle(parts[0].name, stages, above, max((p.diameter for p in self.stack), default=0) or 4.0, most_g=6)
         far = height or (min(LOW["moon"], 83e3) if to and world == "moon" else LOW[world])
         goal = Goal(site.height + 18.0e3, inclination, south, apoapsis=site.height + far) if world == "moon" else Goal(far, inclination, south)

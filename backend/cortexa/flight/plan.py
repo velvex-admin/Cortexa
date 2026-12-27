@@ -17,7 +17,7 @@ import numpy as np
 
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
-from cortexa.flight import aboard, balance, built, cislunar, decay, orbits, recover, signal, standing, wind
+from cortexa.flight import aboard, balance, built, cislunar, decay, falling, orbits, recover, signal, standing, wind
 from cortexa.flight.ascent import SHAPE, SPIN, Air, Goal, Pad, beyond
 from cortexa.flight.craft import Part
 from cortexa.flight.gravity import field
@@ -217,6 +217,14 @@ def returning(v: Vehicle, wanted: list[dict[str, Any]], pad: Pad) -> list[recove
     return out
 
 
+def sideways(latitude: float, lanes: list[Any]) -> tuple[float, float] | None:
+    """The orbit that is reached in the allowed direction nearest to due east, and that direction. None: due east is allowed."""
+    if not lanes or any((90 - float(a)) % 360 <= (float(b) - float(a)) % 360 for a, b in lanes):  # a lane may run across north
+        return None
+    edge = min((float(x) + s for a, b in lanes for x, s in ((a, 1.0 if (float(b) - float(a)) % 360 > 2 else 0.0), (b, -1.0 if (float(b) - float(a)) % 360 > 2 else 0.0))), key=lambda x: abs((x - 90 + 180) % 360 - 180))
+    return round(math.degrees(math.acos(math.cos(math.radians(latitude)) * math.sin(math.radians(edge)))), 1), edge
+
+
 def southward(pad: Pad, height: float, inclination: float | None) -> bool:
     """Whether an orbit is better reached towards the south: where the site may only be left in certain directions, the smaller turn."""
     if not pad.lanes or inclination is None:
@@ -278,6 +286,12 @@ def fly(astro: Astronomy, start: float, plan: dict[str, Any], tick: Progress = l
             if abs(points) + 0.8 > abs(pad.latitude):
                 inclination = round(abs(points) + 1.2, 1)
                 p.out.notes.append(f"The orbit is inclined {inclination:.1f}°, more than a launch due east gives: the way to {NAMES[target]} points {abs(points):.1f}° {'north' if points > 0 else 'south'} of the equator, and an orbit inclined less never points there.")
+        if inclination is None and pad.world == "earth" and (only := plan["pad"].get("only")):
+            inclination = float(only[0])
+            p.out.notes.append(f"The orbit is inclined {inclination:.1f}°: from this site rockets may leave in a few directions only, and this is the one nearest to due east.")
+        if inclination is None and pad.world == "earth" and (side := sideways(pad.latitude, plan["pad"].get("lanes") or [])):
+            inclination = side[0]
+            p.out.notes.append(f"The orbit is inclined {inclination:.1f}°: due east is not allowed from this site, and this is the nearest direction that is.")
         high = _number(o, "high_km", 150, 40e3, "The highest point of the first orbit (km)")
         sold = inclination is not None and any(a <= inclination <= b for a, b in plan["pad"].get("sold") or [])  # what an operator offers from here lies outside the old limit
         pad = replace(pad, lanes=() if sold else tuple((float(a), float(b)) for a, b in plan["pad"].get("lanes") or []))
@@ -499,6 +513,8 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
                 e["what"] = "Less thrust than planned."
             elif e["kind"] == "lost":
                 e["what"] = "All signals end." if o.kind in GONE else "It falls back."
+    if c is not None and c.series and o.pad and o.pad.world == "earth" and plan.get("safety"):
+        out["fall"] = _fall(o.planned if (plan.get("rocket") or {}).get("made") is not None and o.planned is not None and o.planned.series else c, o)
     if o.stretches or c is not None:
         out["orbit"] = _ring(p)
     if plan.get("stations") and out["stretches"]:
@@ -507,6 +523,25 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
         out["aboard"] = aboard.tell(out["stretches"], int(plan["people"]["crew"]), plan["people"], _docked(o.events, out["stretches"], plan["people"].get("stations") or []))
     out["took_s"] = round(max((s["t"][-1] for s in out["stretches"]), default=0.0), 1)
     return out
+
+
+def _fall(c: Any, o: Voyage) -> dict[str, Any]:
+    """Where the rocket would come down at every second of the planned climb, and where its spent stages do."""
+    assert o.rocket and c.table
+    pieces, t = c.table.pieces, c.series["t"]
+    stage = [int(next((q.stage for q in pieces if x < q.end - 1e-6), pieces[-1].stage)) for x in t]
+    track = falling.track(c.series, stage, "earth")
+    drops, homes = [], {h.plan.stage for h in o.homes}
+    for e in c.events:
+        if e["kind"] not in ("dropped", "boosters off") or e["stage"] is None or e["stage"] in homes:
+            continue
+        r, v = (np.array([[np.interp(e["t"], t, c.series[k][:, i]) for i in range(3)]]) for k in ("r", "v"))
+        lat, lon, left = falling.point(r, v, np.array([e["t"]]))
+        s = o.rocket.stages[e["stage"]]
+        if np.isfinite(lat[0]):
+            drops += [{"name": s.name, "dry_kg": round(s.dry), "lat": round(float(lat[0]), 3), "lon": round(float(lon[0]), 3), "t": round(e["t"] + float(left[0])), "speed": round(float(np.linalg.norm(v[0] - np.cross([0, 0, SPIN["earth"]], r[0]))))} for _ in range(s.count)]
+    every = max(1, len(t) // 150)
+    return {"track": track, "drops": drops, "way": {"t": np.round(t[::every], 2).tolist(), "r": np.round(c.series["r"][::every], 0).tolist(), "end": [c.series["r"][-1].tolist(), c.series["v"][-1].tolist()] if c.ok else None, "lift_off": o.lift_off}}
 
 
 def _docked(events: list[dict[str, Any]], stretches: list[dict[str, Any]], stations: list[str]) -> float:

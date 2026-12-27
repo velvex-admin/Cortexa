@@ -22,6 +22,8 @@ from cortexa.flight import plan as plans
 from cortexa.flight.ascent import SHAPE, SPIN
 from cortexa.flight.gravity import field
 from cortexa.flight.landing import spot
+from cortexa.campaign import depot
+from cortexa.campaign.objectives import score
 from cortexa.faults import rule
 from cortexa.faults import service as faults
 from cortexa.faults.catalogue import CAUSES, GUARDS, applies
@@ -75,6 +77,10 @@ def overload(plan: dict[str, Any]) -> list[str]:
     return [f"{e['name']} carries {load:,.0f} kg here. Its makers state at most {most:,.0f} kg to a low orbit. The calculation allows more, because figures of its stages are outside estimates and nothing is held back; the published limit is the better guide."]
 
 
+REBUILT = 240.0  # days: the pad of New Glenn, destroyed on 28 May 2026, is to be used again in January 2027
+HARMED = 8.3  # kPa (1.2 psi), at which doors and frames break in
+
+
 def bare(plan: dict[str, Any]) -> dict[str, Any]:
     """The plan without what was wrong in the rocket: that stays hidden until it is found."""
     return {**plan, "rocket": {k: v for k, v in plan["rocket"].items() if k != "made"}}
@@ -97,6 +103,7 @@ class Flights:
         """`plan` names things (a rocket of the register, a pad, a craft in orbit); here they are looked up and written out in full."""
         if missing := plans.lacking(plan.get("steps") or []):
             raise CortexaError(missing)
+        above = self.fleet.listing(project_id)[:8]
         with self.db.begin() as tx:
             tx.need("project", project_id)
             full, lock, uses = self._look_up(tx, plan)
@@ -124,6 +131,8 @@ class Flights:
                 if not cause and not rocket.get("fault") and (hidden := self.inquiries.build(tx, rocket, lock["things"], tests, full["rocket"].get("back"))):
                     full["rocket"]["made"] = hidden["made"]
                     lock["built"] = {"type": hidden["type"], "guards": tests, "found": [{"name": CAUSES[x["cause"]].name, "stage": hidden["stages_"][x["stage"]]["name"], "by": GUARDS[x["by"]].name} for x in hidden["found"]]}
+            if (at := lock.get("site")) and at["body"] == "earth" and rocket:
+                full["safety"] = self._around(tx, rocket, lock, full, uses, above)
         site = lock.get("site")
         world = site["body"] if site else full["resume"]["world"]
         start = self.astro.et(frozen.ARRANGEMENT)
@@ -142,6 +151,34 @@ class Flights:
         if t := lock.get("things"):
             self._reserved[id] = {x for b in t["boosters"] for x in b["ids"] if x != "new"} | {x for x in (t["pad"], t["ship"], t["capsule"]) if x}
         return id
+
+    def _around(self, tx: Tx, rocket: dict[str, Any], lock: dict[str, Any], full: dict[str, Any], uses: list[str], above: list[dict[str, Any]]) -> dict[str, Any]:
+        """What the judgement of a launch needs to know: the stages, the record of the type, what flies above and what stands beside the pad (D-115)."""
+        v = plans.rocket({k: x for k, x in rocket.items() if k != "made"}, 0.0, fairing=False)
+        fuels = {s["name"]: s.get("propellants") for s in (rocket.get("entry") or {}).get("stages") or []}
+        wet = [s.get("propellants") for s in (rocket.get("entry") or {}).get("stages") or [] if s.get("propellants")]
+        own = [str(s.get("fuel") or "") for s in (rocket.get("facts") or {}).get("stages") or []]
+        stages = [{"name": s.name, "solid": s.solid, "count": s.count, "dry_kg": round(s.dry), "propellant_kg": round(s.propellant), "burn_s": round(s.usable / max(s.flow, 1e-6), 1), "propellants": fuels.get(s.name) or (own[i] if i < len(own) else None) or (wet[0] if wet else None)} for i, s in enumerate(v.stages)]
+        f = (rocket.get("entry") or {}).get("figures") or {}
+        n, good = ((f.get(k) or {}).get("value") for k in ("flights", "successes"))
+        waits = full.get("waiting") or {}
+        meets = {str(w.get("station")) for w in (waits.values() if isinstance(waits, dict) else waits) if isinstance(w, dict) and w.get("station")} | set((lock.get("stations") or {}).values())
+        near = [{"name": s["parts"][0]["name"], "crewed": True, "fixed": s["fixed"]} for id in stations.known() if id not in meets for s in [stations.craft(id)]]
+        for c in above:
+            if c["body"] == "earth" and c.get("orbit") and c["id"] not in uses:
+                near.append({"name": c["name"], "crewed": False, "fixed": self.fleet.craft(tx, c["id"])["craft"]["fixed"]})
+        at = lock["site"]
+        beside: list[dict[str, Any]] = []
+        site = at.get("place")
+        for e in register().entries.values():
+            if site is None and e["kind"] == "place" and e.get("pads") and e.get("body") == "earth" and abs(e["lat"] - at["latitude"]) < 0.6 and abs(e["lon"] - at["longitude"]) < 0.6:
+                site = e["id"]  # co-ordinates beside a launch site belong to it
+            for p in e.get("pads") or []:
+                if "lat" in p and abs(p["lat"] - at["latitude"]) < 0.25 and abs(p["lon"] - at["longitude"]) < 0.4:
+                    m = math.hypot((p["lat"] - at["latitude"]) * 111320, (p["lon"] - at["longitude"]) * 111320 * math.cos(math.radians(at["latitude"])))
+                    if 60 < m < 25000:
+                        beside.append({"id": f"pad:{e['id']}.{p['id']}", "name": p.get("name") or p["id"], "m": round(m)})
+        return {"place": at.get("place"), "site": site, "stages": stages, "record": [n, good if good is not None else n] if n is not None else None, "flown": self.inquiries.flown(tx, faults.type_of(rocket)[0]), "near": near, "around": sorted(beside, key=lambda b: b["m"])[:8]}
 
     def _look_up(self, tx: Tx, plan: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
         full: dict[str, Any] = {"steps": [], "craft": [], "payload_kg": plan.get("payload_kg"), "orbit": plan.get("orbit") or {}}
@@ -361,6 +398,8 @@ class Flights:
             spec = {**spec, "ship": {"name": "Ship", "look": "service"}}
         if ship := spec.get("ship"):  # the last stage is itself a craft that goes on
             out["ship"] = lock["ship"] = {k: v for k, v in ship.items() if k in ("name", "look", "dry_kg", "least", "model", "basis")}
+            if str(spec.get("register") or "").startswith("starship"):  # how much of its cold propellant boils away is not published: the owner states it
+                out["ship"]["boils"] = depot.stated(tx) / 100
         if spec.get("fault"):
             out["fault"] = {"stage": int(spec["fault"].get("stage", 0)), "share": float(spec["fault"].get("share", 0.5))}
         return out, lock
@@ -438,6 +477,8 @@ class Flights:
             if lanes := [c["azimuth_deg"] for c in e.get("corridors") or [] if c["kind"] in ("limit", "flown") and len(c.get("azimuth_deg") or []) == 2]:
                 out["lanes"] = lanes  # directions in which rockets may leave, or have left so far
                 out["sold"] = [c["inclination_deg"] for c in e["corridors"] if c["kind"] == "offered" and c.get("inclination_deg")]  # towards the south, both at the Cape and at Vandenberg
+            if only := sorted(float(i) for c in e.get("corridors") or [] if c["kind"] == "fixed" for i in c.get("inclination_deg") or []):
+                out["only"] = only  # the inclinations into which rockets may leave, and no other
             if p.get("pad"):
                 pad = next((x for x in e.get("pads", []) if x["id"] == p["pad"]), None)
                 if pad is None or "lat" not in pad:
@@ -477,11 +518,17 @@ class Flights:
             struck = self.under_ground(f) if f["ok"] else ""
             if struck:
                 outcome, summary, f["ok"], f["why"], f["kind"] = "exceeds_limit", struck, False, struck, "ground"
-            elif lost := f["marks"].get("lost"):
+            elif (lost := f["marks"].get("lost")) and f["kind"] not in plans.GONE:
                 summary += f" But {' and '.join(dict.fromkeys(lost))} does not come back: no way was found that ends softly at the landing place."
             if (judged := rec["lock"].get("fit")) and judged["state"] == "open":
                 warnings += [x["text"] for x in judged["reasons"] if x["state"] == "open"]
             warnings = [*warnings, *f["notes"], *overload(i["plan"]), *(f"{p['seen']} {p['text'].replace('lies within', 'does not lie within', 1)}" for p in gates.points({"lock": rec["lock"], "setup": rec["setup"]}, f) if p["state"] == "open")]
+            if refused := (f.get("safety") or {}).get("refused") or []:
+                if rec["setup"].get("trial"):
+                    warnings = [f"This flight may not be made. {x}" for x in refused] + warnings
+                else:  # it stays on the ground: what was calculated is kept, but nothing is used and nothing is left
+                    outcome, summary, rec["setup"]["trial"], rec["hidden"] = "not_allowed", "This flight may not be made. " + " ".join(refused), True, None
+                    f["left"] = {}
         hidden, read = rec.get("hidden"), None
         if f and hidden:
             read = self.inquiries.measure(hidden, f, bool((rec["setup"]["plan"].get("things") or {}).get("instruments") == "full"))
@@ -500,7 +547,7 @@ class Flights:
                 body = site["body"] if site else i["plan"]["resume"]["world"]
                 row = records.create(
                     tx, **common, warnings=warnings, outcome=outcome, summary=summary, files=self._attach(tx, {"flight.json": f, "plan.json": bare(i["plan"]) if hidden and not hidden.get("chosen") else i["plan"], **({"readings.json": read} if read else {})}),
-                    metrics={"headline": plans.headline(f), "orbit": f.get("orbit") and {k: v for k, v in f["orbit"].items() if k != "path"}, "marks": f["marks"], "steps": [f["steps_done"], len(i["plan"]["steps"])],
+                    metrics={"headline": plans.headline(f), "orbit": f.get("orbit") and {k: v for k, v in f["orbit"].items() if k != "path"}, **({"objectives": score(asked, f, i["plan"])} if (asked := rec["setup"]["plan"].get("objectives")) else {}), "marks": f["marks"], "steps": [f["steps_done"], len(i["plan"]["steps"])],
                              "left": [{"name": k, **v} for k, v in f["left"].items() if f["ok"] or hidden and (v.get("orbit") or {}).get("low_m", 0) > 120e3]},
                     event=("flight.flown", {"body": body, "body_name": self.astro.body(body).name, "site": site["name"] if site else NAMES[body], "site_id": site["id"] if site else None, "vehicle": rec["lock"]["vehicle"]["name"]}))
                 if rec["setup"].get("trial"):  # a calculation beforehand: it leaves nothing and uses nothing
@@ -522,6 +569,11 @@ class Flights:
         if things := rec["lock"].get("things"):
             under = launch.fairing_flies(register_rocket(rec["lock"]), bool(rec["lock"].get("fit")), launch.region(site.get("place")))
             launch.leave(self.yard, tx, flight, things, f, day=day, who=who, place=site.get("place"), project_id=project_id, crew=bool(plan.get("crew")), own_days=(plan.get("things") or {}).get("days"), under=under)
+            if (burst := (f.get("debris") or {}).get("pad")) and things.get("pad"):  # it fell back on its pad and burst there
+                self.yard.begin(tx, kind="repair", title="The pad is rebuilt after the explosion", things=[things["pad"]], steps=[{"name": "Cleared, examined and rebuilt", "days": REBUILT, "basis": "published"}], first=day, project_id=project_id, flight=flight, sure=True)
+                for n in burst["near"]:
+                    if n["kpa"] >= HARMED and str(n.get("id", "")).startswith("pad:") and n["id"] != things["pad"]:
+                        self.yard.begin(tx, kind="repair", title="Examined after the explosion next to it", things=[n["id"]], steps=[{"name": "Doors, windows and pipes are examined and repaired", "days": 30.0, "basis": "estimate"}], first=day, project_id=project_id, flight=flight, sure=True)
         if uses := set(rec["setup"].get("uses") or []):
             for t in self.yard.every(tx, day).values():
                 if t["kind"] == "capsule" and t.get("craft") in uses:

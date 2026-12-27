@@ -134,7 +134,8 @@ table { border-collapse: collapse; width: 100%; font-size: 14px; } th { text-ali
 .welcome { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(780px, 94vw); background: #0a0f17f0; border-radius: 18px; padding: 26px 30px; display: grid; gap: 14px; justify-items: start; z-index: 20; } .welcome > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; } .welcome > div button { background: var(--raise2); border-radius: 12px; padding: 14px 15px; display: grid; gap: 3px; } .welcome > div button:hover { background: rgba(240, 183, 101, .24); }
 @media (max-width: 1100px) { .card { width: 300px; } .panel { width: 290px; } .time .date { min-width: 160px; } }
 @media (max-width: 1500px) { .time:has(.hours) { left: 14px; transform: none; } .time:has(.hours) .date { min-width: 150px; } }
-@media (max-height: 760px) { .rail button { padding: 7px 0 5px; gap: 2px; } } @media (max-height: 620px) { .rail button { padding: 5px 2px 3px; } .rail { gap: 2px; } .panel, .card, .rail { top: 66px; } }
+/* the bar on the left must end above the time bar, which can reach under it on a narrow screen */
+@media (max-height: 900px) { .rail button { padding: 7px 0 5px; gap: 2px; } } @media (max-height: 760px) { .rail { gap: 2px; } .rail button { padding: 4px 0 3px; gap: 1px; } } @media (max-height: 690px) { .rail { gap: 1px; } .rail button { padding: 3px 0 2px; gap: 0; font-size: 12px; } .rail button svg { width: 18px; height: 18px; } } @media (max-height: 620px) { .panel, .card, .rail { top: 66px; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition: none !important; } }
 .tank canvas { width: 100%; height: 210px; display: block; border-radius: 12px; background: #0a0f17; } .tank figcaption { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: 13px; color: var(--soft); margin-top: 7px; } .tank i { height: 8px; border-radius: 4px; } .tank small { grid-column: 1 / -1; }
 
@@ -266,3 +267,6 @@ main:has(.workshop) .toasts { top: auto; bottom: 18px; }
 .branches li > div:first-child { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; } .branches li span { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; font-size: 13px; } .branches li p { margin: 4px 0 8px; }
 .told { border: 1px solid currentColor; border-radius: 8px; padding: 10px 12px; }
 .sheet { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .sheet li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; border-bottom: 1px solid #1c2533; padding-bottom: 8px; } .sheet li small { display: block; opacity: .7; } .sheet li.met output { color: var(--good); }
+.goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .goals li { display: flex; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 10px; } .goals p { margin: 2px 0 0; color: var(--soft); font-size: 14px; }
+.mark { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; font-size: 13px; } .run .short { width: 84px; }
+summary > small { margin-left: 9px; color: var(--soft); font-size: 13px; }
