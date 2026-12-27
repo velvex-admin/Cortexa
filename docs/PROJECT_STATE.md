@@ -20,7 +20,7 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | 5 Programmes | Built (D-87). 16 real programmes with 204 steps, 100 of them done before the freeze. 41 steps are flown (60 flights, 59 with a prepared plan), 57 are work on the ground that the owner takes as done. A step before its turn is always refused, with the reason. Programmes of the owner's own go through the reviews NASA prescribes, and an invention that was used reaches readiness 9. The direction of a launch and the usual December weather are judged where rules are published |
 | 6 Proving ground, second part | Built (D-88). Beside the suit, five more kinds of invention: rover, habitat, power station, oxygen plant and relay satellite. Each is calculated, tested and reviewed on the same ladder, and compared with real ones where these are published |
 | 7 Operating day by day | Built (D-89), under Operate: a base or a machine through up to 1,500 days on Mars or the Moon, with seasons, dust, nights, stores, deliveries, walks, drives and contact with real ground stations; named faults; a search for the cause in the measured values. A base runs through a full Martian year and one on the Moon through 365 days with closed books |
-| 8 Evidence book | Built (D-90), under Evidence: all 112 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
+| 8 Evidence book | Built (D-90), under Evidence: all 275 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
 | Open parts (asked for by the owner, D-92, D-93) | Built, under Industry, "Open parts": 41 rockets, 19 landers, 8 ships and 7 suits whose figures are partly not published can be completed with recommendations, compared with the published facts, tested in full, saved and used in flights, programmes and the proving ground. The page says how often a false part goes unnoticed, measured on real ones whose parts are known |
 | Quality for a stronger computer (asked for by the owner, D-94) | Built. The picture level "Full" and an automatic choice; searches and flights side by side; the finest measured ground of 35 places on the Moon, 10 on Mars and both lunar poles, read piece by piece or fetched whole; the light of the day taken out of the photographs. Settings, "This computer", says what is held back. Never seen on a real graphics card |
 | Speed and films (D-95, D-96) | Built. The longest sums of a flight also in C, three to eight times faster; a flight can be drawn picture by picture as a film |
@@ -40,7 +40,7 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 
 ## What was compared with outside data
 
-All 112 cases stand in the program under Evidence. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
+All 275 cases stand in the program under Evidence; 268 agree within their tolerance, seven do not and are named below. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
 
 | What | Compared with | Remaining difference |
 |---|---|---|
@@ -134,6 +134,19 @@ Faults (`backend/cortexa/faults/reference.py`):
 | Apollo 13: how much longer the other four engines burn; the third stage after them | 34 s; 9 s | 33 s; 9 s |
 | Falcon 9 CRS-7, 139.1 s after lift-off: height; speed | 44.7 km; 1,559 m/s | 37.4 km; 1,530 m/s |
 | Proton of December 2010 with 1.5 t too much oxygen | short of orbital speed | short by 142 m/s |
+| Luna 25, burn of 127 s instead of 84: from its start to the end of the signal | 47 min | 43 min |
+| Schiaparelli, let go 3.7 km above Mars: speed at which it struck | 540 km/h | 582 km/h |
+| Mars Polar Lander, engines stopped at 40 m | 22 m/s | 21.6 m/s |
+| Hakuto-R 1, hanging 5 km above the Moon | falls when the propellant is gone | the same |
+
+**Not met:** Genesis, without its parachute, struck at 86 m/s; the calculation gives 48.
+
+Walls (`backend/cortexa/rocketry/walls.py`):
+
+| What | Published | Calculated |
+|---|---|---|
+| Test tank TA02 of NASA: buckling load of a perfect one; of the real one, pressed and bent | 2,977; 1,273 kN | 2,934; 1,175 kN |
+| Second test tank of Starship, 4 mm of steel: burst | 8.5 bar | 7.1 bar |
 
 Starship and the way to the Moon (`backend/cortexa/campaign/reference.py`, `flight/reference.py`):
 
@@ -142,7 +155,10 @@ Starship and the way to the Moon (`backend/cortexa/campaign/reference.py`, `flig
 | Speed change that leaves the Earth; landing on the Moon; back up into a low orbit | 3,200; 2,050; 1,860 m/s | 3,112; 2,049; 1,829 m/s |
 | Orbit with one of six engines of the ship lost (flight 14) | reached | reached |
 | Tankers for 1,200 t, one every 6 days, 0.05 or 0.5 percent boiling away a day | 4 to 22 | 9 or 12 |
+| Flights 13 to 16: most engines of the booster stop; it is down; the engines of the ship stop | T+138 to 140; 389 to 421; 485 to 491 s | T+131; 412; 463 s |
 | Outcome of 24 objectives of flights 12 to 16 | 14 met, 5 partly, 5 missed | the same, by rule from facts that were read |
+
+**Not met:** the burn with which the booster of flight 16 turns back lasted 37 s; the calculation gives 28.
 
 Flights that may not be made (`backend/cortexa/safety/reference.py`):
 
@@ -150,6 +166,7 @@ Flights that may not be made (`backend/cortexa/safety/reference.py`):
 |---|---|---|
 | N1 of 1969: glass broken | up to 6 km | pressure of 0.1 psi at 6.2 km |
 | Starship, flight 7: pieces down after | 71 to 86 minutes | 81 minutes for pieces of 0.15 pounds per square foot (set) |
+| Starship, flights 8 and 9: length of the air closed beforehand | 1,639; 2,963 km | 1,316; 3,322 km, inside wide tolerances |
 | From Cape Canaveral to the east; to the south past Cuba | flown | allowed: 1.4 in ten million; 1.4 in 100,000 |
 | From Vandenberg to the east; from Israel to the east | never flown | refused: 3 in 1,000; 9 in 100 |
 | 59 prepared flights of real programmes; ordinary launches of 13 rockets from 17 pads | allowed | none is refused |
@@ -192,7 +209,7 @@ Sound (`backend/cortexa/flight/sound.py`): 21 of 25 comparisons agree.
 
 - **Walls:** only the cylinder of each tank of the owner's own rockets. That its ribs have the proportions of one test tank of NASA is an assumption. The loads of a whole flight could be compared with nothing.
 
-- **Closed areas:** the size of what is hit and how far pieces are thrown are assumptions; the length agrees for two Starship flights. Lightning and rain are not judged. The limits for the sea are those of a planned splashdown; those for an escape are not published.
+- **Closed areas:** the size of what is hit and how far pieces are thrown are assumptions; the length for two Starship flights is a fifth too short and an eighth too long. Lightning and rain are not judged. The limits for the sea are those of a planned splashdown; those for an escape are not published.
 
 - **Faults:** how much engines and stages differ from their drawings, how often each cause occurs and how often a test shows it is not published; these are assumptions of Cortexa. The courses of the readings are drawn after the descriptions of real failures. Faults act during the climb, not in orbit, on a landing or on another world. A real investigation is harder than one in Cortexa: here only one thing is wrong at a time.
 
