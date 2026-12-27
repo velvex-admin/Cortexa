@@ -13,5 +13,6 @@ export type { TankSkin } from "./bench";
 export { Webm } from "./webm";
 export type { Work } from "./pads";
 export type { RouteShow } from "./route";
-export type { Heard, Loud } from "./sound";
+export type { Heard, Loud, Note } from "./sound";
+export { soundtrack } from "./sound";
 export type { Ring } from "./outline";

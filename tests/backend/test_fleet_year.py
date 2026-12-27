@@ -140,6 +140,15 @@ def test_a_pad_that_is_being_built_counts_as_finished_once_it_was_used(db, yard)
         assert yard.one(tx, id)["ready"]
 
 
+def test_a_capsule_in_space_is_not_promised_for_a_day_that_has_passed(db, yard):
+    with db.begin() as tx:
+        days.go(tx, 5)
+        every = yard.every(tx)
+        t = every["real:c213"]
+        assert t["state"] == "in_use" and not t["ready"] and t["free_day"] is None
+        assert launch.capsules(every, t["type"])[0]["id"] != "real:c213"  # what is free, or will be on a known day, is offered first
+
+
 def test_a_capsule_is_in_use_until_it_comes_home(db, yard, project):
     from cortexa.experiments import records
     craft = [{"name": "Dragon", "model": "crew-dragon.0"}]

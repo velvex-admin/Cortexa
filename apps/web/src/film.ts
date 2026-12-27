@@ -1,6 +1,6 @@
 /** Turns the flight that is being shown into a film file, on this computer and without any service. */
 
-import { type Engine, type FlightShow, Webm } from "@cortexa/engine";
+import { type Engine, type FlightShow, type Note, Webm, soundtrack } from "@cortexa/engine";
 import { distance, speed } from "./format";
 
 export const SIZES = [["HD", 1280, 720], ["Full HD", 1920, 1080], ["4K", 3840, 2160]] as const;
@@ -18,10 +18,46 @@ async function encoder(width: number, height: number, bits: number): Promise<{ k
   throw new Error("This browser offers no way to write a film of this size. Try a smaller one.");
 }
 
+/** Works out what was heard beside the pictures and puts it into the file. False: there was nothing to hear, or this browser cannot write sound. */
+async function sounds(out: Webm, notes: Note[]): Promise<boolean> {
+  if (typeof AudioEncoder === "undefined" || !notes.some((n) => n.heard?.hz || n.bangs.length)) return false;
+  const rate = 48000;
+  const config: AudioEncoderConfig = { codec: "opus", sampleRate: rate, numberOfChannels: 1, bitrate: 112000 };
+  if (!(await AudioEncoder.isConfigSupported(config).catch(() => null))?.supported) return false;
+  const wave = (await soundtrack(notes, FPS, 0.7, rate)).getChannelData(0);
+  const packets: { ms: number; bytes: Uint8Array }[] = [];
+  let head: Uint8Array | undefined;
+  let wrong = false;
+  const enc = new AudioEncoder({
+    output: (chunk, about) => {
+      const d = about?.decoderConfig?.description;
+      if (d) head = new Uint8Array(d instanceof ArrayBuffer ? d.slice(0) : (d as ArrayBufferView).buffer.slice((d as ArrayBufferView).byteOffset, (d as ArrayBufferView).byteOffset + (d as ArrayBufferView).byteLength) as ArrayBuffer);
+      const bytes = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(bytes);
+      packets.push({ ms: Math.round(chunk.timestamp / 1000), bytes });
+    },
+    error: () => (wrong = true),
+  });
+  enc.configure(config);
+  for (let i = 0; i < wave.length && !wrong; i += rate) {
+    const data = wave.slice(i, i + rate);
+    const d = new AudioData({ format: "f32-planar", sampleRate: rate, numberOfFrames: data.length, numberOfChannels: 1, timestamp: Math.round((i * 1e6) / rate), data });
+    enc.encode(d);
+    d.close();
+    while (enc.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 4));
+  }
+  if (!wrong) await enc.flush().catch(() => (wrong = true));
+  if (enc.state !== "closed") enc.close();
+  if (wrong || !packets.length) return false;
+  out.tone = { rate, channels: 1, ...(head ? { head } : {}) };
+  for (const p of packets) out.hear(p.ms, p.bytes);
+  return true;
+}
+
 export interface Progress { pictures: number; seconds: number; t: number; each: number }
 
 /** `since`: how the time of the flight is written. */
-export async function film(engine: Engine, show: FlightShow, since: (t: number) => string, o: { size: number; care: number; from?: number; until?: number; captions: boolean; progress: (p: Progress) => void; stop: () => boolean }): Promise<{ file: Blob; seconds: number }> {
+export async function film(engine: Engine, show: FlightShow, since: (t: number) => string, o: { size: number; care: number; from?: number; until?: number; captions: boolean; sound: boolean; progress: (p: Progress) => void; stop: () => boolean }): Promise<{ file: Blob; seconds: number; sound: boolean }> {
   const [, width, height] = SIZES[o.size]!;
   const passes = CARES[o.care]![1];
   const { kind, config } = await encoder(width, height, width * height * 7);
@@ -103,8 +139,11 @@ export async function film(engine: Engine, show: FlightShow, since: (t: number) 
     if (!wrong) await enc.flush();
     if (wrong) throw wrong;
     if (!pictures) throw new Error("Nothing was filmed.");
-    return { file: out.file(), seconds: pictures / FPS };
+    const notes = engine.speaker.tape ?? [];
+    const sound = o.sound && await sounds(out, notes.slice(0, pictures)).catch((e: unknown) => { console.error("The film stays silent:", e); return false; }); // a film without sound is better than none
+    return { file: out.file(), seconds: pictures / FPS, sound };
   } finally {
+    engine.speaker.tape = null;
     if (enc.state !== "closed") enc.close();
     void awake?.release();
   }

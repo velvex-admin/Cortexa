@@ -526,16 +526,27 @@ const parts = {
     say("the prepared Falcon 9 flight takes Dragon to the station and home");
     await p.getByRole("button", { name: "Watch it" }).click();
     await p.waitForFunction(() => cortexa.game().flight?.ready, null, { timeout: 90000 });
+    await p.evaluate(() => { const e = cortexa.engine; e.auto = false; e.clock.change(1, false); e.clock.leave(cortexa.game().flight.show.liftoff + 6); }); // six seconds after lift-off, and the clock stands
     await p.locator(".flight").getByRole("button", { name: "Film", exact: true }).click();
     const bar = p.locator(".photobar");
     await bar.locator("select").selectOption("short");
     await bar.getByRole("button", { name: "Quick" }).click();
     await bar.getByRole("button", { name: "Make the film" }).click();
-    await p.waitForFunction(() => cortexa.engine.filming && cortexa.engine.flightNow.t > -8.9, null, { timeout: 60000 });
+    await p.waitForFunction(() => cortexa.engine.filming && cortexa.engine.speaker.tape?.length > 3, null, { timeout: 60000 });
     await p.waitForTimeout(9000);
     await bar.getByRole("button", { name: "Stop and keep it" }).click({ timeout: 60000 });
     await p.waitForFunction(() => { const v = document.querySelector(".cinema video"); return v && v.videoWidth === 1280 && v.duration > 0 && !v.error; }, null, { timeout: 60000 });
     assert.equal(await p.locator(".cinema a").innerText(), "Save to Downloads");
+    // it can be heard: the file is decoded again, and there is something in it
+    await p.locator(".cinema").getByText("with sound").waitFor();
+    const loud = await p.evaluate(async () => {
+      const b = await (await fetch(document.querySelector(".cinema video").src)).arrayBuffer();
+      const a = await new OfflineAudioContext(1, 48000, 48000).decodeAudioData(b);
+      const d = a.getChannelData(0);
+      return { seconds: a.duration, film: document.querySelector(".cinema video").duration, end: Math.sqrt(d.slice(-24000).reduce((s, x) => s + x * x, 0) / 24000) };
+    });
+    assert.ok(Math.abs(loud.seconds - loud.film) < 0.3 && loud.end > 0.02, JSON.stringify(loud));
+    say(`the film has sound: ${loud.seconds.toFixed(1)} s`);
     if (shots) await p.screenshot({ path: `${shots}/film.png` });
     await p.locator(".cinema").getByRole("button", { name: "Close" }).click();
     await p.getByLabel("Leave the flight").click();

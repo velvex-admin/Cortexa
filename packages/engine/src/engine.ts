@@ -1491,6 +1491,7 @@ export class Engine {
 
   private ways: { of: string; list: { way: Way; blasts: Blast[] }[]; homes: { way: Way; t0: number }[]; end: number | null } | null = null;
   private listened = 0;
+  private filmed = 1; // how fast the time of the flight runs in the film that is being made
   /** What is heard where the camera stands; the loudspeakers play an illustration of it. */
   readonly speaker = new Speaker();
 
@@ -1513,7 +1514,7 @@ export class Engine {
       this.listened = p.now.t;
     }
     const t = p.now.t, w = this.ways, high = len(ear) - (this.shapes.get(body)?.a ?? 6378137);
-    const playing = this.clock.playing && Math.abs(this.clock.rate - 1) < 0.06;
+    const playing = this.filming ? Math.abs(this.filmed - 1) < 0.06 : this.clock.playing && Math.abs(this.clock.rate - 1) < 0.06;
     const here = body === "earth" ? w.list.map((x) => hear(x.way, x.blasts, ear, high, t)).filter((x): x is Heard => x !== null) : [];
     this.speaker.set(here, playing);
     if (playing && body === "earth" && t > this.listened && t - this.listened < 2) {
@@ -2208,6 +2209,7 @@ export class Engine {
     let et = o.from ?? this.et;
     let n = 0;
     this.posing = this.filming = true;
+    this.speaker.tape = [];
     this.auto = false;
     this.settings.labels = false;
     this.clock.change(1, false);
@@ -2234,6 +2236,7 @@ export class Engine {
       let stood = -1;
       for (; et < end && !o.stop(); n++) {
         const rate = v.travelling && !v.follow ? 1 : p.pace(step);
+        this.filmed = rate;
         // the camera is led as in the show: beside the craft, and on long ways where all of the way is seen
         const s = p.now;
         const long = s.lasts > 10800 && ["coast", "wait"].includes(s.phase) && s.t > (p.show.file.stretches[s.stretch]?.t[0] ?? 0) + 45 && !s.busy;
@@ -2278,6 +2281,7 @@ export class Engine {
           if (k < o.passes - 1) await finished();
         }
         o.take(c, n);
+        this.speaker.note(Math.abs(rate - 1) < 0.06);
         await finished();
         await o.next?.();
         et += rate * step;

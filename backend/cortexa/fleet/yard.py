@@ -135,6 +135,8 @@ class Yard:
             t["state"] = "ready"
         if t["state"] in ("lost", "expended", "retired", "building", "closed", "other"):
             t["free_day"] = None
+        if t["state"] not in FLIES and t["free_day"] is not None and t["free_day"] <= day:
+            t["free_day"] = None  # it is away, as a capsule at a station is, and nobody has said for how long
         t["ready"] = t["state"] in FLIES and t["free_day"] is not None and t["free_day"] <= day
         t["state_name"] = STATES[t["state"]]
         return t

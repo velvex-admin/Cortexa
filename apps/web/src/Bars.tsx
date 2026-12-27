@@ -393,8 +393,9 @@ export function FilmBar() {
   const [care, setCare] = useState(1);
   const [part, setPart] = useState<(typeof PARTS)[number][1]>("climb");
   const [captions, setCaptions] = useState(true);
+  const [sound, setSound] = useState(true);
   const [state, setState] = useState<Progress | null>(null);
-  const [made, setMade] = useState<{ url: string; name: string; mb: number; seconds: number } | null>(null);
+  const [made, setMade] = useState<{ url: string; name: string; mb: number; seconds: number; sound: boolean } | null>(null);
   const halt = useRef(false);
   if (!on || !engine || !flight) return null;
   const f = flight.show.file;
@@ -409,11 +410,11 @@ export function FilmBar() {
     setState({ pictures: 0, seconds: 0, t: now, each: 0 });
     let count = 0;
     try {
-      const { file, seconds } = await film(engine, flight.show, since, {
-        size, care, captions, from: which === "climb" || which === "home" ? -5 : undefined, until: which === "home" && home ? home.to + 9 : which === "climb" && orbit !== null ? orbit + 12 : undefined, stop: () => halt.current || (which === "short" && count >= 600),
+      const { file, seconds, sound: heard } = await film(engine, flight.show, since, {
+        size, care, captions, sound: sound && !!f.sound, from: which === "climb" || which === "home" ? -5 : undefined, until: which === "home" && home ? home.to + 9 : which === "climb" && orbit !== null ? orbit + 12 : undefined, stop: () => halt.current || (which === "short" && count >= 600),
         progress: (p) => { count = p.pictures; if (p.pictures % 5 === 1) setState(p); },
       });
-      setMade({ url: URL.createObjectURL(file), name: `Cortexa ${flight.show.name} ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}.webm`.replace(/[\\/:*?"<>|]/g, " "), mb: file.size / 1e6, seconds });
+      setMade({ url: URL.createObjectURL(file), name: `Cortexa ${flight.show.name} ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")}.webm`.replace(/[\\/:*?"<>|]/g, " "), mb: file.size / 1e6, seconds, sound: heard });
     } finally {
       setState(null);
     }
@@ -421,7 +422,7 @@ export function FilmBar() {
   if (made) return (
     <div className="cinema">
       <video src={made.url} controls autoPlay loop />
-      <div className="actions"><a className="btn btn-main" href={made.url} download={made.name}>Save to Downloads</a><span className="muted">{span(made.seconds)} long, {num(made.mb, 1)} MB</span><Button kind="quiet" onClick={close}>Close</Button></div>
+      <div className="actions"><a className="btn btn-main" href={made.url} download={made.name}>Save to Downloads</a><span className="muted">{span(made.seconds)} long, {num(made.mb, 1)} MB, {made.sound ? "with sound" : "without sound"}</span><Button kind="quiet" onClick={close}>Close</Button></div>
     </div>
   );
   if (state) return (
@@ -436,6 +437,7 @@ export function FilmBar() {
       <div className="seg" role="group" aria-label="Care">{CARES.map(([n, , about], i) => <button type="button" key={n} title={about} aria-pressed={care === i} onClick={() => setCare(i)}>{n}</button>)}</div>
       <div className="seg" role="group" aria-label="Size">{SIZES.map(([n], i) => <button type="button" key={n} aria-pressed={size === i} onClick={() => setSize(i)}>{n}</button>)}</div>
       <label className="tick"><input type="checkbox" checked={captions} onChange={(e) => setCaptions(e.target.checked)} />Captions</label>
+      {f.sound ? <label className="tick" title="Only where the film runs as fast as the flight, and where there is air"><input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} />Sound</label> : null}
       <Button kind="main" onClick={go}><Film size={16} />Make the film</Button>
       <Button kind="quiet" onClick={close}>Done</Button>
     </div>

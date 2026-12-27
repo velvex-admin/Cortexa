@@ -55,7 +55,10 @@ def test_every_cause_is_whole():
     from cortexa.api.faults import real
     for c in real().values():
         assert c["source"]["url"].startswith("https://") and (c["cause"] is None or c["cause"] in afar.ALL), c["id"]
-        if f := c.get("fly"):
+        if (f := c.get("fly")) and f.get("profile"):  # a craft that is lost after the climb
+            from cortexa.simulation.profiles import PROFILES
+            assert c["cause"] in afar.CAUSES and f["profile"] in PROFILES and ("site" in f) == ("site" in PROFILES[f["profile"]]["needs"]), c["id"]
+        elif f:
             from cortexa.faults.service import stages_of
             from cortexa.industry.register import register
             stages = stages_of({"entry": register().get(f["rocket"])})
