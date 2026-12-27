@@ -20,7 +20,7 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | 5 Programmes | Built (D-87). 16 real programmes with 204 steps, 100 of them done before the freeze. 41 steps are flown (60 flights, 59 with a prepared plan), 57 are work on the ground that the owner takes as done. A step before its turn is always refused, with the reason. Programmes of the owner's own go through the reviews NASA prescribes, and an invention that was used reaches readiness 9. The direction of a launch and the usual December weather are judged where rules are published |
 | 6 Proving ground, second part | Built (D-88). Beside the suit, five more kinds of invention: rover, habitat, power station, oxygen plant and relay satellite. Each is calculated, tested and reviewed on the same ladder, and compared with real ones where these are published |
 | 7 Operating day by day | Built (D-89), under Operate: a base or a machine through up to 1,500 days on Mars or the Moon, with seasons, dust, nights, stores, deliveries, walks, drives and contact with real ground stations; named faults; a search for the cause in the measured values. A base runs through a full Martian year and one on the Moon through 365 days with closed books |
-| 8 Evidence book | Built (D-90), under Evidence: all 285 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
+| 8 Evidence book | Built (D-90), under Evidence: all 286 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
 | Open parts (asked for by the owner, D-92, D-93) | Built, under Industry, "Open parts": 41 rockets, 19 landers, 8 ships and 7 suits whose figures are partly not published can be completed with recommendations, compared with the published facts, tested in full, saved and used in flights, programmes and the proving ground. The page says how often a false part goes unnoticed, measured on real ones whose parts are known |
 | Quality for a stronger computer (asked for by the owner, D-94) | Built. The picture level "Full" and an automatic choice; searches and flights side by side; the finest measured ground of 35 places on the Moon, 10 on Mars and both lunar poles, read piece by piece or fetched whole; the light of the day taken out of the photographs. Settings, "This computer", says what is held back. Never seen on a real graphics card |
 | Speed and films (D-95, D-96) | Built. The longest sums of a flight also in C, three to eight times faster; a flight can be drawn picture by picture as a film |
@@ -40,7 +40,7 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 
 ## What was compared with outside data
 
-All 285 cases stand in the program under Evidence; 281 agree within their tolerance, four do not and are named below under Sound. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
+All 286 cases stand in the program under Evidence; 282 agree within their tolerance, four do not and are named below under Sound. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
 
 | What | Compared with | Remaining difference |
 |---|---|---|
