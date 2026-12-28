@@ -183,7 +183,7 @@ def _number(s: dict[str, Any], key: str, low: float, high: float, word: str, oth
 
 def length(plan: dict[str, Any]) -> float:
     """How many days the positions of the worlds must be known for."""
-    days = 12.0
+    days = 12.0 + (60.0 if ((plan.get("resume") or {}).get("halo")) or any(isinstance(c, dict) and c.get("halo") for c in (plan.get("waiting") or {}).values()) else 0.0)
     for s in plan["steps"]:
         do = s.get("do")
         if do == "leave":
@@ -504,7 +504,7 @@ def tell(p: Pilot, start: float, plan: dict[str, Any], reached: int) -> dict[str
             out["climb"]["dropped"] = [*told, *(x for x in out["climb"]["dropped"] if x["part"] not in counted)]
             out["marks"]["homes"] = [x["home"] for x in told]
         if o.pad.world == "earth" and c.table:
-            out["sound"] = sound.tell(c, o.rocket, out["climb"]["dropped"], o.pad.wind)
+            out["sound"] = sound.tell(c, o.rocket, out["climb"]["dropped"], wind.day(w["site"], w["day"]) if (w := plan.get("wind")) and o.pad.wind is not None and w["day"] != "usual" else o.pad.wind)
         if c.x is not None and c.problem.lane and abs(c.x[8]) > math.radians(1.0):
             out["marks"]["turn"] = {"from_deg": round(math.degrees(c.x[1]) % 360, 1), "by_deg": round(math.degrees(c.x[8]), 1), "wanted_deg": round(math.degrees(c.problem.azimuth()) % 360, 1), "at_s": round(c.problem.steer, 1)}
             said.append({"t": round(c.problem.steer, 1), "kind": "turn", "what": f"The rocket turns {abs(math.degrees(c.x[8])):.0f}° to the {'right' if c.x[8] > 0 else 'left'}: this site may not be left straight towards this orbit."})

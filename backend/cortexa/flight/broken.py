@@ -34,12 +34,13 @@ EARLY = 3700.0  # metres: Schiaparelli
 HOURS = 7.0  # until a battery without solar cells is empty; an assumption
 
 
-class Broke(CortexaError):
-    """The plan can no longer be followed. `how`: fault (the craft still answers), dead, crashed, torn."""
+class Broke(Exception):
+    """The plan can no longer be followed. `how`: fault (the craft still answers), dead, crashed, torn. Not one of the errors that a search for a cheaper way
+    may pass over: once something has broken, the flight is over."""
 
     def __init__(self, how: str, message: str) -> None:
         super().__init__(message)
-        self.how = how
+        self.message, self.how = message, how
 
 
 # -- falling ---------------------------------------------------------------------------------------------------------------------------
@@ -187,6 +188,8 @@ def burn(p: Pilot, part: Part, what: str, b: space.Burn, ill: dict[str, Any]) ->
         p.note("fault", f"{what}: the engine burns {whole + extra:,.0f} s instead of {whole:,.0f}.", p.t)
     else:
         p.note("fault", f"{what}: the engine stops after {lasted:,.0f} of {whole:,.0f} s.", p.t)
+    if cause != "spark":
+        p.inside = False  # what still burnt has carried it out of the halo orbit
     at = p.t if cause != "spark" else t0
     _mark(p, t0, t0 + whole, at if cause != "overrun" else t0 + whole, max(p.t, t0 + whole) + 60)
     for q in p.stack:
@@ -201,6 +204,13 @@ def _drift(p: Pilot, what: str) -> None:
     leg = coast.fly(p.sky, p.world, p.state, p.t, p.t + seconds, change=False, fine=1e-9, detail=8)[-1]
     p.draw(leg, "coast", "After the failure")
     p.t, p.state = float(leg.times[-1]), np.asarray(leg.states[-1])[:6]
+    now = p.orbit()
+    if leg.end != "ground" and p.world != "earth" and (now["low_m"] < 0 or now["high_m"] > 8e6):  # so far out the Earth and the Sun pull at it: it may still come down
+        on = coast.fly(p.sky, p.world, p.state, p.t, p.t + 10 * 86400.0, change=False, fine=1e-9, detail=8)[-1]
+        if on.end == "ground":
+            leg = on
+            p.draw(leg, "coast", "After the failure")
+            p.t, p.state = float(leg.times[-1]), np.asarray(leg.states[-1])[:6]
     if leg.end == "ground":
         v = float(np.linalg.norm(p.fixed(p.state, p.t, p.world)[3:]))
         p.note("crashed", f"It strikes {NAMES[p.world]} at {v:,.0f} m/s.", p.t, speed=round(v, 1))
@@ -209,7 +219,12 @@ def _drift(p: Pilot, what: str) -> None:
         raise Broke("crashed", f"{what} did not go as planned. {(p.t - p.out.lift_off) / 3600:,.1f} hours after lift-off the craft strikes {NAMES[p.world]} at {v:,.0f} m/s.")
     o = p.orbit()
     if not math.isfinite(q["period"]) or o["high_m"] < 0:
-        raise Broke("fault", f"{what} did not go as planned. The craft is not caught by {NAMES[p.world]} and flies on around the Sun.")
+        around = "the Sun"
+        if p.world == "moon":
+            v = p.state[:6] + p.sky.state("moon", "earth", p.t)[:6]
+            if float(v[3:] @ v[3:]) / 2 < gm("earth") / float(np.linalg.norm(v[:3])):
+                around = "the Earth, in a wide orbit"
+        raise Broke("fault", f"{what} did not go as planned. The craft is not caught by {NAMES[p.world]} and flies on around {around}.")
     raise Broke("fault", f"{what} did not go as planned. The craft is left {o['low_m'] / 1000:,.0f} × {o['high_m'] / 1000:,.0f} km above {NAMES[p.world]}, and the plan cannot be followed any further.")
 
 
@@ -263,6 +278,11 @@ def touch(p: Pilot, o: dict[str, Any], part: Part, site: Pad, what: str, ill: di
         wide = 0.6 * math.pi * max((q.diameter for q in p.stack), default=2.0) ** 2 / 4
         drag = lambda _m: 1.0 * wide  # noqa: E731
 
+    def grows(u: np.ndarray) -> np.ndarray:
+        """The error of the height comes little by little, so that the way that is drawn does not jump."""
+        x = np.clip((u - u[0]) / max(0.6 * (u[-1] - u[0]), 1.0), 0, 1)
+        return x * x * (3 - 2 * x)
+
     def drop(k: int, moment: float, said: str, end: float | None = None) -> None:
         mass = float(rows[k][3])
         f = fall(p.world, r[k], v[k], mass, base, drag=drag, air=air)
@@ -293,10 +313,10 @@ def touch(p: Pilot, o: dict[str, Any], part: Part, site: Pad, what: str, ill: di
             return
         _mark(p, start, start + seconds, start, start + float(t[k]))
         part.used += min(p.mass - float(rows[k][3]), part.left)
-        _strike(p, what, start + t[: k + 1], r[: k + 1] - off * up[: k + 1], v[: k + 1], push[: k + 1], f"The craft comes to the ground {seconds - t[k]:,.0f} s too early, while it is still braking.")
+        _strike(p, what, start + t[: k + 1], r[: k + 1] - off * grows(t[: k + 1])[:, None] * up[: k + 1], v[: k + 1], push[: k + 1], f"The craft comes to the ground {seconds - t[k]:,.0f} s too early, while it is still braking.")
     if cause == "terrain":
         high = TERRAIN * size
-        above = r + high * up
+        above = r + high * grows(t)[:, None] * up
         after = float(o["mass"][0])
         dry = after - max(part.left - (p.mass - after), 0.0)
         left = hover(after, dry, part.isp, g)

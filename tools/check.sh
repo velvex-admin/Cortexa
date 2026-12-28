@@ -31,6 +31,7 @@ run safety      py tests/backend/test_safety.py
 run orbit       py tests/backend/test_orbit.py
 run sound       py tests/backend/test_sound.py
 run walls       py tests/backend/test_walls.py
+run repairs     py tests/backend/test_repairs.py
 run ontheway    py tests/backend/test_on_the_way.py
 run drives      py tests/backend/test_drives.py
 run flights     py tests/backend/test_flights.py

@@ -296,6 +296,7 @@ export class Engine {
   }
 
   start(): void {
+    document.addEventListener("visibilitychange", this.unseen);
     this.stopped = false;
     const loop = (): void => {
       if (this.stopped) return;
@@ -308,6 +309,8 @@ export class Engine {
   stop(): void {
     this.stopped = true;
     cancelAnimationFrame(this.raf);
+    document.removeEventListener("visibilitychange", this.unseen);
+    this.speaker.free();
     for (const g of this.globes.values()) g.free();
     this.finish.dispose();
     this.labels.clear();
@@ -586,6 +589,7 @@ export class Engine {
     // a hand that only pauses goes on in a moment: the careful drawing waits until the view really rests
     const rests = !busy && !this.view.holding && now - this.movedAt > 320;
     const settled = rests && !this.nearSea && !this.unsettled && !waiting && !this.skins.busy;
+    if (this.covered) this.speaker.hush();
     if (this.covered || !this.window || (!busy && !rests)) {
       this.lastFrame = now;
       return;
@@ -1494,6 +1498,7 @@ export class Engine {
   private filmed = 1; // how fast the time of the flight runs in the film that is being made
   /** What is heard where the camera stands; the loudspeakers play an illustration of it. */
   readonly speaker = new Speaker();
+  private unseen = (): void => { if (document.hidden) this.speaker.hush(); }; // nothing is drawn in a hidden window, so nobody would lower the sound
 
   private hearken(p: FlightPlayer, ear: V3, body: string): void {
     const file = p.show.file;
@@ -1862,6 +1867,7 @@ export class Engine {
     this.player = null;
     this.ways = null;
     this.speaker.set([], false);
+    this.speaker.hush();
     if (!f) {
       if (this.view.follow) {
         this.view.follow = null;

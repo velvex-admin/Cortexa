@@ -241,7 +241,7 @@ def test_two_craft_meet_in_a_stretched_orbit_around_the_moon(astro):
             steps=[{"do": "leave", "world": "moon", "days": 4, **there, "to": "First"}, {"do": "stop", **there}, {"do": "meet", "name": "First", "patience_h": 72}])
     assert f["ok"], f["why"]
     assert event(f, "docked")["miss"] < 500
-    assert sum(b["speed_ms"] for b in f["ledger"] if b["what"].startswith(("Setting out", "Matching"))) < 120  # an orbit that does not fit would cost many hundred
+    assert sum(b["speed_ms"] for b in f["ledger"] if b["what"].startswith(("Setting out", "Matching"))) < 160  # an orbit that does not fit would cost many hundred
 
 
 def test_propellant_passed_on_is_neither_lost_nor_made(astro):

@@ -18,6 +18,7 @@ from scipy.integrate import solve_ivp
 from cortexa.core.errors import CortexaError
 from cortexa.flight import orbits
 from cortexa.flight.coast import RADIUS, Craft, Leg, about, fly, pull
+from cortexa.flight.gravity import field as gravity
 from cortexa.flight.sky import FRAMES, REACH, Sky, gm
 from cortexa.flight.vehicle import G0
 
@@ -129,6 +130,37 @@ def path(gm_: float, r: np.ndarray, v: np.ndarray, pole_: np.ndarray) -> dict[st
     low = float(h @ h) / gm_ / (1 + e)
     return {"low": low, "high": a * (1 + e) if e < 1 else math.inf, "e": e, "inclination": math.degrees(math.acos(max(-1, min(1, float(h @ pole_) / float(np.linalg.norm(h)))))),
             "period": 2 * math.pi * math.sqrt(a**3 / gm_) if e < 1 else math.inf}
+
+
+def around(world: str, r: np.ndarray, v: np.ndarray, pole_: np.ndarray, turns: float = 1.0) -> np.ndarray:
+    """The distances from the centre on the next turn of an orbit round the Earth, with the pull of its bulge: 97 of them, evenly spaced in time."""
+    g, f = gm(world), gravity(world)
+    k = 1.5 * f.j2 * f.radius**2
+    dt = path(g, r, v, pole_)["period"] * turns / 96
+
+    def pull(x: np.ndarray) -> np.ndarray:
+        d2 = float(x @ x)
+        z = float(x @ pole_)
+        return -g / d2**1.5 * (x * (1 + k / d2 * (1 - 5 * z * z / d2)) + 2 * k / d2 * z * pole_)
+
+    out = [float(np.linalg.norm(r))]
+    for _ in range(96):
+        a = pull(r)
+        b = pull(r + dt / 2 * v)
+        c = pull(r + dt / 2 * v + dt * dt / 4 * a)
+        d = pull(r + dt * v + dt * dt / 2 * b)
+        r, v = r + dt * v + dt * dt / 6 * (a + b + c), v + dt / 6 * (a + 2 * b + 2 * c + d)
+        out.append(float(np.linalg.norm(r)))
+    return np.array(out)
+
+
+def extent(world: str, r: np.ndarray, v: np.ndarray, pole_: np.ndarray) -> dict[str, float]:
+    """`path`, but close to the Earth with the lowest and highest point that it really passes: there the bulge shifts them by up to twenty kilometres."""
+    p = path(gm(world), r, v, pole_)
+    if world == "earth" and p["e"] < 0.05 and p["low"] < 2e7:
+        d = around(world, r, v, pole_)
+        p |= {"low": float(d.min()), "high": float(d.max())}
+    return p
 
 
 # -- leaving a world ---------------------------------------------------------------------------------------------------------
@@ -670,6 +702,18 @@ def shape(sky: Sky, world: str, state: np.ndarray, t: float, mass: float, engine
         return (2 / (other + r) - inverse) * (other + r) ** 2 / 2 * (1 if speed < 0 else -1)
 
     b = _push(sky, world, lambda x: wait.solution(x), when, mass, engine, abs(speed), back=speed < 0, miss=miss)  # type: ignore[misc]
+    if world == "earth" and other < 2e7:  # aimed again until the far side really comes to lie there
+        wanted = other
+        for _ in range(3):
+            end = b.leg.states[-1]
+            off = wanted - float(around(world, end[:3], end[3:6], pole(sky, world, float(b.leg.times[-1])))[48])
+            if abs(off) < 200:
+                break
+            other += off
+            speed = math.sqrt(2 * g * (1 / r - 1 / (r + other))) - float(np.linalg.norm(s[3:]))
+            if abs(speed) < 0.3:
+                break
+            b = _push(sky, world, lambda x: wait.solution(x), when, mass, engine, abs(speed), back=speed < 0, miss=miss)  # type: ignore[misc]
     cut = wait.times < b.leg.times[0]
     first = Leg(world, np.append(wait.times[cut], b.leg.times[0]), np.vstack([wait.states[cut], b.leg.states[0]]), wait.solution)
     return first, b

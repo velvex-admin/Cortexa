@@ -28,6 +28,8 @@ export interface Making {
 
 export interface Toast { id: number; text: string; tone: "plain" | "good" | "bad"; action?: { label: string; run: () => void } }
 
+export type Views = "auto" | "beside" | "path" | "start" | `stage${number}`;
+
 interface Game {
   engine: Engine | null;
   status: Status | null;
@@ -36,7 +38,9 @@ interface Game {
   /** Whose fragments are drawn round the Earth. */
   shards: string | null;
   /** What is outlined on the Earth: the closed areas of a launch. */
-  areas: string | null;
+  areas: { title: string; of: string | null } | null;
+  /** From where a flight is watched; kept while a picture or a film is made. */
+  watch: Views;
   open: boolean; // the panel beside the rail
   selection: Selection | null;
   project: string | null;
@@ -55,6 +59,7 @@ interface Game {
   settings: string | null; // which page of the settings is open
   photo: boolean;
   filming: boolean;
+  selfPaced: boolean; // the time of the flight ran by itself before a film was made
   compareSites: string[];
   industry: { text: string; kind: string; region: string; status: string; near: boolean }; // what is looked for in the register
   compareEntries: string[]; // entries of the register chosen for the comparison
@@ -72,8 +77,8 @@ interface Game {
 let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
-  engine: null, status: null, mode: "explore", inquiry: null, shards: null, areas: null, open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
-  workshop: null, works: null, proving: null, completing: null, operation: null, book: null, settings: null, photo: false, filming: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
+  engine: null, status: null, mode: "explore", inquiry: null, shards: null, areas: null, watch: "auto", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
+  workshop: null, works: null, proving: null, completing: null, operation: null, book: null, settings: null, photo: false, filming: false, selfPaced: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {
     const id = next++;

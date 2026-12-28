@@ -22,7 +22,7 @@ import { Works } from "./Works";
 import { Workshop } from "./Workshop";
 import { CompareSites } from "./CompareSites";
 import { useQuery } from "@tanstack/react-query";
-import { showEntry, attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, home, HOME, jobNews, leaveFlight, refresh, reloadWhenReady, saveState, setClock, structures, travel } from "./actions";
+import { showEntry, attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, home, HOME, jobNews, leaveFlight, refresh, reloadWhenReady, saveState, setAuto, setClock, structures, travel } from "./actions";
 import type { AppState, Job } from "./api";
 import { get, post, put } from "./api";
 import { type Mode, game, useGame } from "./store";
@@ -102,7 +102,7 @@ export function App() {
       resume.current = { ...e.view.pose };
       leaveFlight();
       e.stop();
-      game().set({ engine: null, status: null, placing: null, making: null });
+      game().set({ engine: null, status: null, placing: null, making: null, shards: null, areas: null });
       const less = ({ full: "high", high: "medium" } as Record<string, string>)[e.qualityId]; // the best levels ask for much graphics memory
       game().say(less ? "This computer could not carry that picture quality. The next lower one is used; nothing was lost." : "This computer interrupted the graphics. The view is being drawn anew; nothing was lost.");
       const kept = less ? put("/preferences", { preferences: { quality: less } }).then(() => refresh("state")).catch(() => {}) : Promise.resolve();
@@ -237,7 +237,7 @@ export function App() {
         else if (g.flight) leaveFlight();
         else { g.set({ selection: null }); g.engine?.setPin(null); }
         setBare(false);
-      } else if (e.key === "p") setClock(g.clock.rate, !g.clock.playing);
+      } else if (e.key === "p") { if (g.clock.auto) setAuto(!g.clock.playing); else setClock(g.clock.rate, !g.clock.playing); }
       else if (e.key === "h") setBare((b) => !b);
       else if (e.key === "[" && g.making) g.engine?.adjustPlacing({ heading: ((g.placing?.heading ?? 0) + 345) % 360 });
       else if (e.key === "]" && g.making) g.engine?.adjustPlacing({ heading: ((g.placing?.heading ?? 0) + 15) % 360 });
@@ -274,8 +274,7 @@ export function App() {
         </>
       ) : null}
       {bare && !photo && !filming ? <button type="button" className="unbare" onClick={() => setBare(false)}>Show the controls</button> : null}
-      {chrome ? <ShardBar /> : null}
-      {chrome ? <AreaBar /> : null}
+      {chrome ? <div className="shardbars"><ShardBar /><AreaBar /></div> : null}
       <PhotoBar />
       <FilmBar />
       <Toasts />

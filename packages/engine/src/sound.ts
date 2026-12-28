@@ -13,7 +13,7 @@ export interface Heard { db: number; hz: number; metres: number; late: number; d
 export interface Bang { t: number; pascal: number; count: number; apart: number }
 
 const SPEED = 340;
-const LOUDEST = 5 + 20 * Math.log10(1.9);
+const LOUDEST = 5 + 20 * Math.log10(1.9) - 20 * Math.log10(Math.sin((65 * Math.PI) / 180)); // as in backend/cortexa/flight/sound.py
 const THIN = 7200; // metres in which the air falls to a third
 const DEG = 57.29578;
 const db = (watts: number): number => 10 * Math.log10(Math.max(watts, 1e-12) / 1e-12);
@@ -195,16 +195,41 @@ export class Speaker {
     this.heard = loud ? { ...loud, db: 10 * Math.log10(all.reduce((s, x) => s + 10 ** (x.db / 10), 0)) } : null;
     if (this.tape) return;
     if (!this.ctx || !this.v) return;
+    this.rest(!(this.on && playing && this.heard));
     const t = this.ctx.currentTime;
     this.v.out.gain.setTargetAtTime(this.on && playing ? this.volume : 0, t, 0.05);
     speak(this.v, this.on && playing ? this.heard : null, t, this.ctx.sampleRate * 0.45);
+  }
+
+  private quiet: ReturnType<typeof setTimeout> | null = null; // runs while there is nothing to hear
+  /** While there is nothing to hear the computer is not made to work out silence. */
+  private rest(silent: boolean): void {
+    if (!this.ctx) return;
+    if (!silent) {
+      if (this.quiet) clearTimeout(this.quiet);
+      this.quiet = null;
+      if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => {});
+    } else this.quiet ??= setTimeout(() => { this.quiet = null; void this.ctx?.suspend().catch(() => {}); }, 2500); // the last thunder dies away first
+  }
+
+  /** At once and completely still: the window is hidden, or something else covers the world. */
+  hush(): void {
+    if (this.tape || !this.ctx || !this.v || this.ctx.state !== "running") return;
+    this.heard = null;
+    this.v.out.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.v.out.gain.value = 0;
+    void this.ctx.suspend().catch(() => {});
   }
 
   /** Shocks that arrive now. */
   strike(b: Bang): void {
     this.bangs += 1;
     if (this.tape) this.pending.push(b);
-    else if (this.ctx && this.v && this.on) shock(this.ctx, b, this.v.out, 0);
+    else if (this.ctx && this.v && this.on) {
+      this.rest(false);
+      this.v.out.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.01);
+      shock(this.ctx, b, this.v.out, 0);
+    }
   }
 
   /** One more picture of a film. `sounds`: it runs as fast as the flight, so there is something to hear. */
@@ -215,6 +240,6 @@ export class Speaker {
 
   free(): void {
     void this.ctx?.close().catch(() => {});
-    this.ctx = null;
+    this.ctx = this.v = null;
   }
 }

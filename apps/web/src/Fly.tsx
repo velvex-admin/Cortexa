@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Play, Plus, RotateCw, Trash2 } from "lucide-react";
 import type { Aboard, FlightFile, Signal } from "@cortexa/engine";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { attempt, playFlight, refresh, runTest, visit } from "./actions";
 import { type CraftPart, type PlaceRef, type PlanSpec, type PlanStep, type Shelf, type Test, type WaysTo, type Winds, type Job, get, post, remove, works, type Docking } from "./api";
 import { useOpenThings } from "./Completing";
@@ -12,7 +12,7 @@ import { dayName, useYard } from "./Fleet";
 import { type Care, CareFields, FlightReadings, useSheet, WatchedList } from "./Faults";
 import { type Debris, DebrisView, type Judgement, SafetyView } from "./Safety";
 import { type Objective, ObjectiveFields, Scores } from "./Starship";
-import { type Chosen, hindered, InTheWay, ThingsFields, useOffer } from "./Things";
+import { type Chosen, fitting, hindered, InTheWay, ThingsFields, useOffer } from "./Things";
 import { FitView, type Judged, type Size, SizeFields, useFit } from "./Fit";
 import { ExportButton } from "./Evidence";
 import { distance, hour, mass, moment, num, place, span } from "./format";
@@ -307,10 +307,10 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
   const [bare, setBare] = useState(!!old?.rocket?.bare);
   const [share, setShare] = useState((old?.rocket?.fault?.share ?? 0.5) * 100);
   const [size, setSize] = useState<Size>((old?.size as Size) ?? {});
-  const [things, setThings] = useState<Chosen>({ boosters: {} });
+  const [things, setThings] = useState<Chosen>({ boosters: old?.things?.boosters ?? {}, capsule: old?.things?.capsule, days: old?.things?.days });
   const [cause, setCause] = useState(old?.rocket?.cause ?? preset.cause ?? null);
   const [ill, setIll] = useState(old?.ill ?? preset.ill ?? null); // what goes wrong in the craft itself
-  const [care, setCare] = useState<Care>({});
+  const [care, setCare] = useState<Care>({ guards: old?.things?.guards, accepted: old?.things?.accepted, instruments: old?.things?.instruments });
   const [goals, setGoals] = useState<Objective[]>(old?.objectives ?? []);
   const [busy, setBusy] = useState(false);
   const [wind, setWind] = useState<Winds>(old?.wind ?? "middling");
@@ -349,16 +349,19 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
     setProfile(id);
     setTouched(id === "own");
     if (id === "own") return;
+    setIll(null);
     const p = shelf.profiles.find((x) => x.id === id)!;
     if (p.ships.length || p.needs.includes("craft")) setParts(usual(id));
     else setParts([]);
     const r = usable(p.rocket);
-    if (r && ship.startsWith("register:")) { setShip(`register:${r}`); setPad(home(r)); setFault(null); }
+    if (r && ship.startsWith("register:")) { setShip(`register:${r}`); setPad(home(r)); setFault(null); if (`register:${r}` !== ship) { setCause(null); setThings({ boosters: {} }); } }
     setSite(null);
   };
   const pick = (v: string): void => {
     setShip(v);
     setFault(null);
+    setCause(null); // what was chosen for the other rocket
+    setThings((t) => ({ ...t, boosters: {} }));
     setHoming(null);
     if (!v.startsWith("version:") && !pad?.site && pad?.latitude === undefined) setPad(home(v.split(":")[1]));
   };
@@ -381,8 +384,11 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
 
   const { data: offer } = useOffer(resume || world !== "earth" ? null : { rocket: { ...chosenRocket, back }, pad, craft: parts, crew });
   const { data: sheet } = useSheet(gaps.length ? null : { rocket: resume || world !== "earth" ? null : { ...chosenRocket, back }, craft: resume ? [] : parts.map(({ missing: _, ...p }) => p), steps, resume: resume || null, world }, care.guards ?? []);
-  const stop = sheet?.still ? sheet.still : resume || world !== "earth" ? null : hindered(offer, things);
-  const used = { ...(Object.keys(things.boosters).length || things.capsule || things.days ? things : {}), ...(care.guards?.length ? { guards: care.guards } : {}), ...(care.accepted?.length ? { accepted: care.accepted } : {}), ...(care.instruments ? { instruments: care.instruments } : {}) };
+  const kept = fitting(offer, things);
+  const stop = sheet?.still ? sheet.still : resume || world !== "earth" ? null : hindered(offer, kept);
+  const used = { ...(Object.keys(kept.boosters).length || kept.capsule || kept.days ? kept : {}), ...(care.guards?.length ? { guards: care.guards } : {}), ...(care.accepted?.length ? { accepted: care.accepted } : {}), ...(care.instruments ? { instruments: care.instruments } : {}) };
+  const here = useRef(true);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const go = async (trial: boolean): Promise<void> => {
     setBusy(true);
     const plan: PlanSpec = {
@@ -394,9 +400,8 @@ function Form({ shelf, preset, onBack }: { shelf: Shelf; preset: Launch; onBack:
         pad: pad!, ...(world === "earth" ? { wind: blows } : {}), orbit: Object.fromEntries(Object.entries(orbit).filter(([, v]) => v !== null)) as Record<string, number>, ...(under && Object.values(size).some((v) => v) ? { size: Object.fromEntries(Object.entries(size).filter(([, v]) => v)) as Record<string, number> } : {}), ...(old?.fairing === false ? { fairing: false } : {}), ...(parts.length ? { craft: parts.map(({ missing: _, ...p }) => p) } : { payload_kg: weight * 1000 }),
       }),
     };
-    const id = await runTest("/flights/fly", { project_id: project, plan, mission_id: preset.mission ?? null, et: world !== "earth" && engine ? engine.clock.at(world) : null });
+    await runTest("/flights/fly", { project_id: project, plan, mission_id: preset.mission ?? null, et: world !== "earth" && engine ? engine.clock.at(world) : null }, () => here.current);
     setBusy(false);
-    if (id) game().set({ launch: null });
   };
   return (
     <>

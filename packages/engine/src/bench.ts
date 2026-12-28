@@ -96,9 +96,21 @@ export class Bench {
     this.dirty = true;
   }
 
+  /** Every change of a design brings a new shape: the old one must not stay in the graphics memory. */
+  private drop(): void {
+    if (!this.shown) return;
+    this.scene.remove(this.shown);
+    this.shown.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      o.geometry.dispose();
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.dispose();
+    });
+    this.shown = null;
+  }
+
   async show(model: ArrayBuffer): Promise<void> {
     const m = await this.models.parse(model);
-    if (this.shown) this.scene.remove(this.shown);
+    this.drop();
     this.shown = m.scene;
     this.scene.add(m.scene);
     const size = m.box.getSize(new THREE.Vector3());
@@ -225,7 +237,7 @@ export class Bench {
     const tank = new THREE.Group();
     tank.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide })));
     tank.rotation.z = Math.PI / 2;
-    if (this.shown) this.scene.remove(this.shown);
+    this.drop();
     this.shown = tank;
     this.scene.add(tank);
     this.person.visible = false;

@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Check, ChevronRight, Radio, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { attempt, refresh } from "./actions";
 import { get, post, put } from "./api";
 import { Fragments } from "./Debris";
@@ -58,7 +58,18 @@ export function InOrbit() {
 function One({ s, sky, onClose }: { s: Sat; sky: Sky; onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const p = sky.purposes[s.purpose];
-  const set = async (change: Partial<Plan>): Promise<void> => { await attempt(() => put(`/orbit/${s.id}`, change)); await refresh("yard"); };
+  // what the owner arranges is kept here at once and sent in order, so that a second click never builds on an old list
+  const [plan, setPlan] = useState(s.plan);
+  const held = useRef(s.plan), sending = useRef(0), line = useRef<Promise<unknown>>(Promise.resolve());
+  held.current = s.plan;
+  useEffect(() => { if (!sending.current) setPlan(s.plan); }, [s.plan]);
+  const set = async (change: Partial<Plan>): Promise<void> => {
+    setPlan((o) => ({ ...o, ...change }));
+    sending.current++;
+    await (line.current = line.current.then(() => attempt(() => put(`/orbit/${s.id}`, change))));
+    await refresh("yard");
+    if (!--sending.current) setPlan(held.current);
+  };
   const begin = async (): Promise<void> => { setBusy(true); await attempt(() => post(`/orbit/${s.id}/begin`)); await refresh("yard", "chronicle"); setBusy(false); };
   const others = sky.relays.filter((r) => r.id !== s.id);
   const fitting = sky.licences.filter((l) => l.purpose === s.purpose);
@@ -77,15 +88,15 @@ function One({ s, sky, onClose }: { s: Sat; sky: Sky; onClose: () => void }) {
           <label className="field">What it is for<select value={s.purpose} disabled={!!s.work || s.state === "lost"} onChange={(e) => void set({ purpose: e.target.value })}><option value="" disabled>Choose</option>{Object.entries(sky.purposes).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}</select></label>
           {s.purpose ? (
             <>
-              <Stations title="Stations that command it" sky={sky} chosen={s.plan.control} onChange={(control) => void set({ control })} />
-              <Stations title="Stations that receive its data" sky={sky} chosen={s.plan.data} onChange={(data) => void set({ data })} />
-              {others.length ? <label className="field">Your relay satellites{others.map((r) => <span className="tick" key={r.id}><input type="checkbox" checked={s.plan.relays.includes(r.id)} onChange={(e) => void set({ relays: e.target.checked ? [...s.plan.relays, r.id] : s.plan.relays.filter((x) => x !== r.id) })} />{r.name}, over {num(Math.abs(r.lon), 0)}° {r.lon < 0 ? "west" : "east"}</span>)}</label> : <p className="muted">{sky.closed[0]!.name}: {sky.closed[0]!.note} A relay satellite of your own, standing still over one longitude and in service, can be used here.</p>}
-              <Late label={`How many ${p!.users}`} unit="" value={s.plan.users} onDone={(v) => void set({ users: v })} />
-              {p!.live ? null : <><Late label="Data it makes" unit="GB a day" value={s.plan.gb_day} onDone={(v) => void set({ gb_day: v })} /><Late label="Speed of its radio" unit="Mbit/s" value={s.plan.rate_mbit_s} onDone={(v) => void set({ rate_mbit_s: v || 1 })} /></>}
-              <label className="field">Licence<select value={s.plan.licence} onChange={(e) => void set({ licence: e.target.value })}><option value="">None</option>{fitting.map((l) => <option key={l.id} value={l.id}>{l.name}: {l.text}</option>)}</select></label>
+              <Stations title="Stations that command it" sky={sky} chosen={plan.control} onChange={(control) => void set({ control })} />
+              <Stations title="Stations that receive its data" sky={sky} chosen={plan.data} onChange={(data) => void set({ data })} />
+              {others.length ? <label className="field">Your relay satellites{others.map((r) => <span className="tick" key={r.id}><input type="checkbox" checked={plan.relays.includes(r.id)} onChange={(e) => void set({ relays: e.target.checked ? [...plan.relays, r.id] : plan.relays.filter((x) => x !== r.id) })} />{r.name}, over {num(Math.abs(r.lon), 0)}° {r.lon < 0 ? "west" : "east"}</span>)}</label> : <p className="muted">{sky.closed[0]!.name}: {sky.closed[0]!.note} A relay satellite of your own, standing still over one longitude and in service, can be used here.</p>}
+              <Late label={`How many ${p!.users}`} unit="" value={plan.users} onDone={(v) => void set({ users: v })} />
+              {p!.live ? null : <><Late label="Data it makes" unit="GB a day" value={plan.gb_day} onDone={(v) => void set({ gb_day: v })} /><Late label="Speed of its radio" unit="Mbit/s" value={plan.rate_mbit_s} onDone={(v) => void set({ rate_mbit_s: v || 1 })} /></>}
+              <label className="field">Licence<select value={plan.licence} onChange={(e) => void set({ licence: e.target.value })}><option value="">None</option>{fitting.map((l) => <option key={l.id} value={l.id}>{l.name}: {l.text}</option>)}</select></label>
               {!s.work && s.state !== "lost" ? <>
-                <label className="tick"><input type="checkbox" checked={s.plan.waits} onChange={(e) => void set({ waits: e.target.checked })} />It waits for a command to open its panels</label>
-                {s.plan.waits ? <Late label="Its battery lasts" unit="hours" value={s.plan.battery_h} onDone={(v) => void set({ battery_h: v || 1 })} /> : null}
+                <label className="tick"><input type="checkbox" checked={plan.waits} onChange={(e) => void set({ waits: e.target.checked })} />It waits for a command to open its panels</label>
+                {plan.waits ? <Late label="Its battery lasts" unit="hours" value={plan.battery_h} onDone={(v) => void set({ battery_h: v || 1 })} /> : null}
                 <Button kind="main" busy={busy} onClick={() => void begin()}>Begin the commissioning</Button></> : null}
             </>
           ) : null}

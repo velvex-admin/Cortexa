@@ -9,7 +9,7 @@ import { DayChip } from "./Fleet";
 import { since } from "./Fly";
 import { CARES, type Progress, SIZES, film } from "./film";
 import { FASTEST, RATES, distance, hour, num, place, span, speed } from "./format";
-import { game, useGame } from "./store";
+import { type Views, game, useGame } from "./store";
 import { Term } from "./terms";
 import { Ask, Button, IconButton, useAway } from "./ui";
 import { useAppState, useStanding } from "./worlds";
@@ -88,7 +88,7 @@ function SearchBox() {
     <div className="search">
       <Search size={16} />
       <input ref={field} value={text} placeholder="Find a place, rocket, company or design" aria-label="Search" onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)} onChange={(e) => (setText(e.target.value), setIndex(0), setOpen(true))}
-        onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setIndex(Math.min(index + 1, data.length - 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setIndex(Math.max(0, index - 1)); } else if (e.key === "Enter" && data[index]) pick(data[index]); else if (e.key === "Escape") { setText(""); field.current?.blur(); } }} />
+        onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setIndex(Math.min(index + 1, data.length - 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setIndex(Math.max(0, index - 1)); } else if (e.key === "Enter" && shown && data[index]) pick(data[index]); else if (e.key === "Escape") { setText(""); field.current?.blur(); } }} />
       <kbd>/</kbd>
       {shown ? <div className="found">{data.length ? data.map((f, i) => <button type="button" key={`${f.type}${f.id}`} className={i === index ? "on" : ""} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(f)}><span>{f.name}</span><small>{[f.kind, f.body && f.type !== "world" ? world(f.body)?.name : "", f.region].filter(Boolean).join(" · ")}</small></button>) : <p>Nothing by that name.</p>}</div> : null}
     </div>
@@ -175,7 +175,6 @@ export function PlacingBar() {
 
 /** How much room a piece of the way gets on the bar: a burn of seconds and a way of months must both be found. */
 const ROOM: Record<string, number> = { climb: 3, burn: 0.7, coast: 1.2, wait: 0.8, approach: 1.6, entry: 2, descent: 2, ascent: 1.6, ground: 0.6 };
-type Views = "auto" | "beside" | "path" | "start" | `stage${number}`;
 const RATE: [number, string][] = [[1, "1×"], [10, "10×"], [100, "100×"], [1000, "1,000×"], [10000, "10,000×"], [100000, "100,000×"]];
 
 /** The value of a course at one moment. */
@@ -193,7 +192,7 @@ export function FlightBar() {
   const now = useGame((s) => s.status?.flight);
   const { playing, rate, auto } = useGame((s) => s.clock);
   const engine = useGame((s) => s.engine);
-  const [watch, setWatch] = useState<Views>("auto");
+  const watch = useGame((s) => s.watch);
   const [list, setList] = useState(false);
   const heard = useGame((s) => s.status?.heard);
   const [loud, setLoud] = useState(soundOn);
@@ -236,7 +235,7 @@ export function FlightBar() {
   const site = flight.test.lock.site;
   const homes = ready ? engine.returns : [];
   const look = (v: Views): void => {
-    setWatch(v);
+    game().set({ watch: v });
     const i = v.startsWith("stage") ? +v.slice(5) : null;
     engine.watchStage(i);
     if (i !== null) {
@@ -264,7 +263,7 @@ export function FlightBar() {
           {(now?.phase === "climb" || now?.phase === "return") && near ? <div><dt><Term id="downrange">Downrange</Term></dt><dd>{distance(now.downrange)}</dd></div> : null}
         </dl>
         {f.sound ? <IconButton label={loud ? "Turn the sound off" : "Turn the sound on"} onClick={() => { setLoud(!loud); keepSound(!loud); engine.speaker.on = !loud; engine.speaker.wake(); }}>{loud ? <Volume2 size={18} /> : <VolumeX size={18} />}</IconButton> : null}
-        <Button small disabled={!ready} title="Have this flight drawn picture by picture, in full quality, and saved as a film" onClick={() => { setClock(1, false); game().set({ filming: true }); }}><Film size={15} />Film</Button>
+        <Button small disabled={!ready} title="Have this flight drawn picture by picture, in full quality, and saved as a film" onClick={() => { game().set({ selfPaced: !!auto }); setClock(1, false); game().set({ filming: true }); }}><Film size={15} />Film</Button>
         <IconButton label="Leave the flight" onClick={() => { leaveFlight(); game().set({ mode: "test", open: true, testId: flight.test.id }); }}><X size={18} /></IconButton>
       </div>
       {news ? <p className="news" role="status"><time>{since(news.t)}</time>{news.what}</p> : null}
@@ -404,7 +403,7 @@ export function FilmBar() {
   const home = engine.watched;
   const parts = PARTS.filter(([, id]) => (id === "home" ? home !== null : id !== "climb" || (orbit !== null && home === null)));
   const which = parts.some(([, id]) => id === part) ? part : home ? "home" : "end";
-  const close = (): void => { if (made) URL.revokeObjectURL(made.url); setMade(null); game().set({ filming: false }); };
+  const close = (): void => { if (made) URL.revokeObjectURL(made.url); setMade(null); game().set({ filming: false }); if (game().selfPaced) setAuto(false); };
   const go = (): void => void attempt(async () => {
     halt.current = false;
     setState({ pictures: 0, seconds: 0, t: now, each: 0 });

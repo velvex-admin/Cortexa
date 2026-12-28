@@ -122,9 +122,13 @@ function Yard({ about, first }: { about: About; first: Full }) {
     const r = await attempt(() => put<Full>(`/proving/inventions/${inv.id}`, what));
     if (r) setInv(r);
   };
+  const unsent = useRef<() => Promise<void>>(async () => {}); // the last value typed, which waits a moment before it is sent
   const save = async (): Promise<void> => {
     setSaving(true);
-    const r = await attempt(() => post<Full>(`/proving/inventions/${inv.id}/versions`, { message }));
+    const r = await attempt(async () => {
+      await unsent.current();
+      return post<Full>(`/proving/inventions/${inv.id}/versions`, { message });
+    });
     setSaving(false);
     if (!r) return;
     setInv(r);
@@ -148,7 +152,7 @@ function Yard({ about, first }: { about: About; first: Full }) {
         {tab === "design" ? <><input value={message} maxLength={200} placeholder="What is new in this version?" aria-label="Remark for the version" onChange={(e) => setMessage(e.target.value)} /><Button kind="main" busy={saving} disabled={!inv.unsaved} title={inv.unsaved ? "" : "Nothing has changed since the last version"} onClick={() => void save()}>Save version {(inv.versions[0]?.number ?? 0) + 1}</Button></> : null}
         <IconButton label="Close the proving ground" onClick={close}><X size={19} /></IconButton>
       </header>
-      {tab === "design" ? <Design kind={kind} inv={inv} onInv={setInv} onPurpose={(purpose) => void change({ purpose })} onState={(state) => void change({ state }).then(() => state === "archived" && close())} />
+      {tab === "design" ? <Design kind={kind} inv={inv} onInv={setInv} unsent={unsent} onPurpose={(purpose) => void change({ purpose })} onState={(state) => void change({ state }).then(() => state === "archived" && close())} />
         : tab === "trust" ? <Trust kind={kind} />
         : !version ? <div className="alone"><Empty title="No version yet"><p>Tests and reviews belong to a saved version, so that nobody can change the design under its evidence. Save the first version under Design.</p><Button kind="main" onClick={() => setTab("design")}>Back to the design</Button></Empty></div>
         : tab === "sure" ? <Sure key={version} version={version} />
@@ -170,7 +174,7 @@ export function Source({ o }: { o?: Origin }) {
   return <span className={`basis basis-${o.basis}`} title={why} aria-label={why}>{LETTER[o.basis] ?? "?"}</span>;
 }
 
-function Design({ kind, inv, onInv, onPurpose, onState }: { kind: Kind; inv: Full; onInv: (i: Full) => void; onPurpose: (t: string) => void; onState: (s: string) => void }) {
+function Design({ kind, inv, onInv, onPurpose, onState, unsent }: { kind: Kind; inv: Full; onInv: (i: Full) => void; unsent: { current: () => Promise<void> }; onPurpose: (t: string) => void; onState: (s: string) => void }) {
   const [values, setValues] = useState<Values>(inv.draft.values);
   const [group, setGroup] = useState(kind.groups[0]!.id);
   const [which, setWhich] = useState<"today" | "worst">("today");
@@ -198,6 +202,15 @@ function Design({ kind, inv, onInv, onPurpose, onState }: { kind: Kind; inv: Ful
     const t = setTimeout(() => void work(values, which), tried ? 450 : 0);
     return () => clearTimeout(t);
   }, [values, which]);
+  const sending = useRef<Promise<unknown>>(Promise.resolve());
+  unsent.current = async () => {
+    const plain = JSON.stringify(values);
+    await sending.current;
+    if ((sent.current || JSON.stringify(inv.draft.values)) === plain) return;
+    sent.current = plain;
+    onInv(await (sending.current = put<Full>(`/proving/inventions/${inv.id}`, { values })) as Full);
+  };
+  useEffect(() => () => { const last = unsent.current; unsent.current = async () => {}; void last().catch(() => {}); }, []);
   const set = (id: string, v: Value): void => setValues((o) => ({ ...o, [id]: v }));
   const visible = kind.fields.filter((f) => !f.only || f.only[1].includes(String(values[f.only[0]])));
   const empty = new Set(visible.filter((f) => !f.optional && (values[f.id] === undefined || values[f.id] === null || values[f.id] === "")).map((f) => f.id));

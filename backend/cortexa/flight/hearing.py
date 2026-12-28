@@ -120,10 +120,19 @@ def night() -> dict[str, Any]:
     return dict(json.loads(Path(__file__).with_name("artemis_night.json").read_text()))
 
 
-def loudest(watts: float, hz: float, jet: float, more: float, track: dict[str, np.ndarray], bearing: float, metres: float) -> tuple[float, float, float]:
-    """The greatest level at a station on the ground, dB, when it was heard, and the height of the rocket then. `track`: t, east, north, up (m), speed, and the way the nose points."""
-    n = night()["air"]
-    x = horizon(toward(bearing, *(np.interp(Z, n["z"], n[k]) for k in ("warm", "east", "north"))))
+@lru_cache(maxsize=64)
+def far_side(bearing: float, wind: Any = None) -> np.ndarray:
+    """The horizon of sound in this direction."""
+    if wind is None:
+        n = night()["air"]
+        return horizon(toward(bearing, *(np.interp(Z, n["z"], n[k]) for k in ("warm", "east", "north"))))
+    return horizon(toward(bearing, np.array([atmosphere.earth(float(z)).temperature for z in Z]), *wind.at(Z)))
+
+
+def loudest(watts: float, hz: float, jet: float, more: float, track: dict[str, np.ndarray], bearing: float, metres: float, wind: Any = None) -> tuple[float, float, float]:
+    """The greatest level at a station on the ground, dB, when it was heard, and the height of the rocket then. `track`: t, east, north, up (m), speed, and the way the nose points.
+    `wind`: the air of another day; None: that of the night of Artemis I."""
+    x = far_side(bearing, wind)
     b = math.radians(bearing)
     ear = np.array([metres * math.sin(b), metres * math.cos(b), 0.0])
     best = (-math.inf, 0.0, 0.0)

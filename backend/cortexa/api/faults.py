@@ -218,7 +218,7 @@ def sheet(r: Request, b: Rocket) -> dict[str, Any]:
             f = (register().entries.get(t[6:]) or {}).get("figures") or {}
             still = s.flights.inquiries.grounded(tx, t)
             out["craft"] = {"type": t, "name": name, "flown": s.flights.inquiries.flown(tx, t), "real_flights": (f.get("flights") or {}).get("value"), "flying": bool(b.resume)}
-            out["still"] = out["still"] or still
+            out["still"] = out["still"] or (None if b.resume else still)  # what already flies may go on
             out["lines"] += [x | {"changed": x["id"] in changed, "craft": True} for x in faults.sheet([row], False, b.guards)]
             out["guards"] += [] if b.resume else tests({k: g for k, g in afar.GUARDS.items() if any(k in c.guards for c in afar.CAUSES.values() if c.needs in row["does"])})
     return out

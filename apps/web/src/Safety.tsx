@@ -25,14 +25,14 @@ export function AreaBar() {
   const name = useGame((s) => s.areas);
   const engine = useGame((s) => s.engine);
   if (!name) return null;
-  return <div className="shardbar"><span>{name}: <i className="sea" />ships, <i className="air" />aircraft, <i className="drop" />spent stages</span><Button small onClick={() => { engine?.outlines(null); game().set({ areas: null }); }}>Take them away</Button></div>;
+  return <div className="shardbar"><span>{name.title}: <i className="sea" />ships, <i className="air" />aircraft, <i className="drop" />spent stages</span><Button small onClick={() => { engine?.outlines(null); game().set({ areas: null }); }}>Take them away</Button></div>;
 }
 
 function Closed({ a, title }: { a: NonNullable<Judgement["areas"]>; title: string }) {
   const show = (): void => {
     const { engine, set } = game();
     engine?.outlines(a.areas.map((x) => ({ lat: x.lat, lon: x.lon, colour: COLOUR[x.id] })));
-    set({ areas: title, ...(innerWidth < 900 ? { open: false } : {}) });
+    set({ areas: { title, of: game().testId }, ...(innerWidth < 900 ? { open: false } : {}) });
   };
   return (
     <details className="closed"><summary>Closed sea and air<small>{a.areas.length ? `${num(Math.max(...a.areas.map((x) => x.km)))} km` : "none"}</small></summary>

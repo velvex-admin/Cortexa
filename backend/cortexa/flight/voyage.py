@@ -246,7 +246,7 @@ class Pilot:
         return np.concatenate([m.T @ state[:3], m.T @ (state[3:6] + np.cross([0, 0, SPIN[world]], state[:3]))])
 
     def orbit(self) -> dict[str, float]:
-        p = space.path(gm(self.world), self.state[:3], self.state[3:], space.pole(self.sky, self.world, self.t))
+        p = space.extent(self.world, self.state[:3], self.state[3:], space.pole(self.sky, self.world, self.t))
         r = SHAPE[self.world][0]
         return {"low_m": round(p["low"] - r, 0), "high_m": round(p["high"] - r, 0) if math.isfinite(p["high"]) else -1.0, "inclination_deg": round(p["inclination"], 2), "period_s": round(p["period"], 0)}
 
@@ -306,7 +306,7 @@ class Pilot:
                 c = {**c, "t": t, "state": cislunar.where(self.halo, t)}
             if t - c["t"] > 1 and math.isfinite(space.path(gm(c["world"]), c["state"][:3], c["state"][3:6], pole)["period"]):  # all of them as they stand at the end of the flight
                 c = {**c, "t": t, "state": _drifted(c["world"], np.asarray(c["state"]), pole, t - c["t"])}
-            q = space.path(gm(c["world"]), c["state"][:3], c["state"][3:6], pole)
+            q = space.extent(c["world"], np.asarray(c["state"][:3], float), np.asarray(c["state"][3:6], float), pole)
             base = SHAPE[c["world"]][0]
             out[name] = {"world": c["world"], "parts": c["parts"], "fixed": self.fixed(c["state"], c["t"], c["world"]).tolist(),
                          "orbit": {"low_m": round(q["low"] - base), "high_m": round(q["high"] - base), "inclination_deg": round(q["inclination"], 2), "period_s": round(q["period"])}} | ({"halo": True} if c.get("halo") else {})
@@ -367,7 +367,7 @@ class Pilot:
                         self.out.notes.append(f"{s.name}: the wind makes its way back {abs(more):,.0f} kg of propellant {'dearer' if more > 0 else 'cheaper'}.")
                 self.out.homes = [h for h in self.out.homes if h.out.ok]
         if (bears := self.bears) and c.series:  # a rocket of the owner's own, whose walls are known
-            rows = bearing.bears(c, rocket, bears["walls"], bears["tall"])
+            rows = bearing.bears(c, rocket, bears["walls"], bears["tall"], pad.world)
             self.out.marks["walls"] = bearing.told(rows)
             sound = {int(k): float(x["wall"]) for k, x in ((made or {}).get("stages") or {}).items() if x.get("wall")}
             if (hit := bearing.gives_way(rows, c.series["t"], sound)) and hit["at"] < c.end - 0.01:

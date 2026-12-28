@@ -28,7 +28,7 @@ def own(facts: dict[str, Any], v: Vehicle) -> list[dict[str, Any] | None]:
     return (out + [None] * len(v.stages))[: len(v.stages)]
 
 
-def bears(c: Any, v: Vehicle, ws: list[dict[str, Any] | None], height: float) -> list[dict[str, Any]]:
+def bears(c: Any, v: Vehicle, ws: list[dict[str, Any] | None], height: float, world: str = "earth") -> list[dict[str, Any]]:
     """For every stage with a known wall: how much of its strength was used at each moment, by NASA's guide and against a perfect cylinder."""
     s, out = c.series, []
     if not s or c.table is None or len(s["t"]) < 4:
@@ -37,7 +37,7 @@ def bears(c: Any, v: Vehicle, ws: list[dict[str, Any] | None], height: float) ->
     slant = np.radians(np.where(q > 3000, s["slant"] + wind.LAG, 0.0)) if "slant" in s and len(s["slant"]) == len(t) else np.zeros_like(t)
     gone = {e["stage"]: e["t"] for e in c.table.events if e["kind"] in ("dropped", "boosters off")}
     line = [i for i, x in enumerate(v.stages) if x.role != "booster"]
-    outside = 101325 * np.exp(-np.maximum(s["height"], 0) / 7200)
+    outside = {"earth": 101325, "mars": 700}.get(world, 0) * np.exp(-np.maximum(s["height"], 0) / 7200)
     for k, i in enumerate(line):
         w = ws[i]
         if not w:

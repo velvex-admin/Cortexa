@@ -85,8 +85,9 @@ HARMED = 8.3  # kPa (1.2 psi), at which doors and frames break in
 
 
 def bare(plan: dict[str, Any]) -> dict[str, Any]:
-    """The plan without what was wrong in the rocket or the craft: that stays hidden until it is found."""
-    return {k: {x: y for x, y in v.items() if x != "made"} if k == "rocket" else v for k, v in plan.items() if k != "ill"}
+    """The plan without what was hidden in the rocket or the craft: that stays hidden until it is found. A failure that the owner chose stays in it."""
+    secret = plan.get("secret") or []
+    return {k: {x: y for x, y in v.items() if x != "made" or "made" not in secret} if k == "rocket" else v for k, v in plan.items() if k != "secret" and not (k == "ill" and "ill" in secret)}
 
 
 def register_rocket(lock: dict[str, Any]) -> dict[str, Any]:
@@ -150,6 +151,8 @@ class Flights:
         lock["kernels"] = self.astro.proven()
         title = str(plan.get("name") or "").strip()[:80] or f"{lock['vehicle']['name']} from {site['name'] if site else NAMES[world]}"
         setup = {"plan": plan, "day": day, **({"trial": True} if trial else {}), "et": start, "uses": uses, "arrangement": frozen.ARRANGEMENT, "payload_kg": sum(float(p.get("dry_kg") or 0) + float(p.get("propellant_kg") or 0) for p in full["craft"]) if full.get("craft") else full.get("payload_kg")}
+        if secret := [*(["made"] if hidden and not hidden.get("chosen") else []), *(["ill"] if far and not far.get("chosen") else [])]:
+            full["secret"] = secret
         inputs = {"kind": "flight", "datasets": str(self.datasets), "start_et": start, "plan": full, "record": {"lock": lock, "setup": setup, "parent_id": parent_id, "mission_id": mission_id, "hidden": hidden, "far": far}}
         id = self.jobs.submit("flight", title, inputs, project_id=project_id)
         if t := lock.get("things"):
@@ -222,6 +225,8 @@ class Flights:
             full["craft"].append(dict(part))
         if plan.get("resume"):
             c = self.fleet.craft(tx, str(plan["resume"]))
+            if hurt := projects.get_setting(tx, "fleet_harmed", {}).get(c["id"]):
+                raise CortexaError(f"{c['name']} cannot fly on. {hurt}")
             uses.append(c["id"])
             full["resume"] = c["craft"]
             lock["vehicle"] = {"name": c["name"], "craft": c["id"]}
@@ -553,14 +558,19 @@ class Flights:
                 if rec["setup"].get("trial"):
                     warnings = [f"This flight may not be made. {x}" for x in refused] + warnings
                 else:  # it stays on the ground: what was calculated is kept, but nothing is used and nothing is left
-                    outcome, summary, rec["setup"]["trial"], rec["hidden"], rec["far"] = "not_allowed", "This flight may not be made. " + " ".join(refused), True, None, None
+                    outcome, summary, rec["setup"]["trial"], rec["hidden"], rec["far"] = "not_allowed", "This flight may not be made. " + " ".join(refused), True, None, None  # the worker has flown it again as drawn, so nothing hidden is given away
                     f["left"] = {}
-        hidden, read = rec.get("hidden"), None
+        hidden, read, rocket_read = rec.get("hidden"), None, None
         if f and hidden:
-            read = self.inquiries.measure(hidden, f, bool((rec["setup"]["plan"].get("things") or {}).get("instruments") == "full"))
+            read = rocket_read = self.inquiries.measure(hidden, f, bool((rec["setup"]["plan"].get("things") or {}).get("instruments") == "full"))
         far, there = rec.get("far"), None
         if f and far and (there := self.inquiries.measure_craft(far, f, bool((rec["setup"]["plan"].get("things") or {}).get("instruments") == "full"))):
             read = there
+        # a failure of the craft is not one of the rocket: the rocket is asked about only if something of its own went wrong
+        climbed = {**f, "ok": True, "kind": "within_limits"} if f and there else f
+        due = bool(hidden and not hidden.get("chosen") and not (there and not far.get("chosen")) and self.inquiries.due(hidden, climbed, rocket_read))  # type: ignore[union-attr]
+        if due:
+            read = rocket_read
         with self.db.begin() as tx:
             job = tx.need("job", id)
             site = rec["lock"].get("site")
@@ -575,7 +585,7 @@ class Flights:
             else:
                 body = site["body"] if site else i["plan"]["resume"]["world"]
                 row = records.create(
-                    tx, **common, warnings=warnings, outcome=outcome, summary=summary, files=self._attach(tx, {"flight.json": f, "plan.json": bare(i["plan"]) if hidden and not hidden.get("chosen") or far and not far.get("chosen") else i["plan"], **({"readings.json": read} if read else {})}),
+                    tx, **common, warnings=warnings, outcome=outcome, summary=summary, files=self._attach(tx, {"flight.json": f, "plan.json": bare(i["plan"]), **({"readings.json": read} if read else {})}),
                     metrics={"headline": plans.headline(f), "orbit": f.get("orbit") and {k: v for k, v in f["orbit"].items() if k != "path"}, **({"objectives": score(asked, f, i["plan"])} if (asked := rec["setup"]["plan"].get("objectives")) else {}), "marks": f["marks"], "steps": [f["steps_done"], len(i["plan"]["steps"])],
                              "left": [{"name": k, **v} for k, v in f["left"].items() if f["ok"] or hidden and (v.get("orbit") or {}).get("low_m", 0) > 120e3 or there and (v.get("ground") or (v.get("orbit") or {}).get("low_m", 0) > (120e3 if v["world"] == "earth" else 10e3))], **({"gone": True} if there and not rec["setup"].get("trial") else {})},
                     event=("flight.flown", {"body": body, "body_name": self.astro.body(body).name, "site": site["name"] if site else NAMES[body], "site_id": site["id"] if site else None, "vehicle": rec["lock"]["vehicle"]["name"]}))
@@ -588,9 +598,9 @@ class Flights:
                     if there and not far.get("chosen"):  # type: ignore[union-attr]
                         things = rec["setup"]["plan"].get("things") or {}
                         self.inquiries.open_craft(tx, row["id"], job["project_id"], far, f, there, day=float(rec["setup"]["day"]), accepted=list(things.get("accepted") or []), guards=(rec["lock"].get("afar") or {}).get("guards") or [])  # type: ignore[arg-type]
-                    elif hidden and read and not hidden.get("chosen"):
+                    elif due:
                         things = rec["setup"]["plan"].get("things") or {}
-                        self.inquiries.open(tx, row["id"], job["project_id"], hidden, f, read, day=float(rec["setup"]["day"]), accepted=list(things.get("accepted") or []), guards=(rec["lock"].get("built") or {}).get("guards") or [])
+                        self.inquiries.open(tx, row["id"], job["project_id"], hidden, climbed, rocket_read, day=float(rec["setup"]["day"]), accepted=list(things.get("accepted") or []), guards=(rec["lock"].get("built") or {}).get("guards") or [])
             tx.update("job", id, experiment_id=row["id"])
 
     def _trace(self, tx: Tx, flight: str, rec: dict[str, Any], f: dict[str, Any], project_id: str) -> None:

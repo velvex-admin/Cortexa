@@ -121,7 +121,8 @@ class Skies:
             u, m = around(c["orbit"]["low_m"], c["orbit"]["high_m"], clouds, day, own)
             others.append({"name": c["parts"][0]["name"], "km": round((c["orbit"]["low_m"] + c["orbit"]["high_m"]) / 2000), "count": 1, "thicker": round(m / u, 4) if u else 0.0, "moves_before": round(risk.moves(adrift(c["orbit"]["low_m"], c["orbit"]["high_m"]), STATION), 1), "moves": round(risk.moves(adrift(c["orbit"]["low_m"], c["orbit"]["high_m"]) + m, STATION), 1), "crewed": True})
         for name, km, _, n, area in risk.SHELLS:
-            u, m = around(km * 1000.0, km * 1000.0 + 1, clouds, day, own)
+            _, m = around(km * 1000.0, km * 1000.0 + 1, clouds, day, own)
+            u = risk.others(name, km)
             r = math.sqrt(area / math.pi) + 0.5
             acts = risk.ACTS["starlink" if name == "Starlink" else "agency"]
             others.append({"name": name, "km": km, "count": n, "thicker": round(m / u, 4) if u else 0.0, "moves_before": round(risk.moves(u, r, acts) * n), "moves": round(risk.moves(u + m, r, acts) * n), "crewed": False})
@@ -164,7 +165,8 @@ class Skies:
             _, b = around(k["low_m"], k["high_m"], clouds, day, after)
             same.append({"name": stations.craft(s)["parts"][0]["name"], "thicker": round((u + b) / (u + a), 3), "moves_before": round(risk.moves(adrift(k["low_m"], k["high_m"]) + a, STATION), 1), "moves": round(risk.moves(adrift(k["low_m"], k["high_m"]) + b, STATION), 1)})
         for name, km, _, n, area in risk.SHELLS:
-            u, a = around(km * 1000.0, km * 1000.0 + 1, clouds, day, before)
+            _, a = around(km * 1000.0, km * 1000.0 + 1, clouds, day, before)
+            u = risk.others(name, km)
             _, b = around(km * 1000.0, km * 1000.0 + 1, clouds, day, after)
             r, acts = math.sqrt(area / math.pi) + 0.5, risk.ACTS["starlink" if name == "Starlink" else "agency"]
             same.append({"name": name, "moves_before": round(risk.moves(u + a, r, acts) * n), "moves": round(risk.moves(u + b, r, acts) * n)})

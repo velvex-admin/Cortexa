@@ -206,7 +206,11 @@ class Problem:
             self.steer = self.rise + self.leaning + 60.0 if self.has_air else self.rise
         self.span = max(self.dry_at - self.steer, 30.0)
         self.zero = self.a_e  # heights of orbits count from the equator
-        self.r_goal = self.zero + goal.height
+        # the bulge of the Earth pulls harder over the equator: an orbit that is to come out round there needs a little more speed than the formula for a round Earth
+        # gives, as if its far side lay so much higher
+        tilt = math.radians(max(goal.inclination, abs(pad.latitude)) if goal.inclination is not None else abs(pad.latitude))
+        self.bulge = 3 * self.j2 * self.re**2 / (self.zero + goal.height) * (1 - 1.5 * math.sin(tilt) ** 2) if pad.world == "earth" else 0.0
+        self.r_goal = self.zero + goal.height + self.bulge
         self.again = again and goal.apoapsis is None
         lat = abs(math.degrees(math.asin(self.start_r[2] / math.sqrt(self.start_r @ self.start_r))))
         self.lat = lat
@@ -425,7 +429,7 @@ class Problem:
         """The burn at the top that rounds the orbit off, m/s."""
         if self.goal.apoapsis is not None:
             return np.zeros_like(entry) if isinstance(entry, np.ndarray) else 0.0
-        a, b = self.zero + entry, self.r_goal
+        a, b = self.zero + entry, self.r_goal - self.bulge
         return np.maximum(math.sqrt(self.gm / b) - np.sqrt(np.maximum(2 * self.gm * (1 / b - 1 / (a + b)), 0.0)), 0.0)
 
     # -- the search --------------------------------------------------------------------------------------------------
@@ -437,7 +441,7 @@ class Problem:
         az = math.asin(s)
         if self.goal.south:
             az = math.pi - az
-        v = math.sqrt(self.gm / self.r_goal)
+        v = math.sqrt(self.gm / (self.r_goal - self.bulge))
         ground = float(self.start_v @ self.east)
         return math.atan2(v * math.sin(az) - ground, v * math.cos(az))
 

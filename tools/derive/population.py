@@ -18,6 +18,7 @@ OUT = Path(__file__).resolve().parents[2] / "backend" / "cortexa" / "orbit" / "p
 EDGES = np.arange(150.0, 2201.0, 25.0)  # km
 GONE = ("Lost", "Docked", "Attached", "Reentered", "Landed", "solar", "Deorbited", "Grappled", "Berthed")
 EARTH = 6371.0
+NETS = {"Kuiper": "Kuiper", "Qianfan": "Qianfan", "Guowang": "WHDW", "OneWeb": "OneWeb"}  # how their satellites are called in the catalogue
 
 
 def rows(file: Path) -> tuple[str, list[dict[str, str]]]:
@@ -65,7 +66,7 @@ def main() -> None:
     loose = [o for o in there if not o["Active"].startswith("A")]
     whole = [o for o in loose if o["Type"][:1] in ("P", "R")]
     OUT.write_text(json.dumps({"source": "GCAT (J. McDowell, planet4589.org/space/gcat), CC-BY 4.0", "state": date, "counts": {"loose": len(loose), "whole": len(whole), "steers": len(steers), "starlink": len(star)},
-                               "km": ((EDGES[1:] + EDGES[:-1]) / 2).tolist(), "loose": dense(loose), "whole": dense(whole), "steers": dense(steers), "starlink": dense(star)}, indent=1).replace(",\n  ", ", ") + "\n")
+                               "km": ((EDGES[1:] + EDGES[:-1]) / 2).tolist(), "loose": dense(loose), "whole": dense(whole), "steers": dense(steers), "starlink": dense(star), "own": {k: dense([o for o in steers if o["Name"].startswith(n)]) for k, n in NETS.items()}}, indent=1).replace(",\n  ", ", ") + "\n")
     print(date, len(loose), len(whole), len(steers), len(star))
 
 

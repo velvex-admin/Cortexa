@@ -19,6 +19,17 @@ export function useOffer(plan: { rocket: PlanSpec["rocket"]; pad: PlaceRef | nul
 const when = (t: Brief): string => (t.here === false ? "on the other coast" : t.ready ? "ready" : t.free_day !== null ? `free on ${dayName(t.free_day)}` : t.work ?? "day not known");
 const usual = (n: Need): Brief[] => n.things.filter((t) => t.ready && t.here !== false);
 
+/** What was chosen and can still be chosen: a booster of another rocket, or one that is gone, falls away. */
+export function fitting(o: Offer | undefined, c: Chosen): Chosen {
+  if (!o) return c;
+  const boosters: Chosen["boosters"] = {};
+  for (const n of o.boosters) {
+    const ids = (c.boosters[n.stage] ?? []).slice(0, n.count).map((id) => (id === "new" || n.things.some((t) => t.id === id) ? id : ""));
+    if (ids.some(Boolean)) boosters[n.stage] = ids;
+  }
+  return { boosters, ...(c.capsule && o.capsules.some((x) => x.id === c.capsule) ? { capsule: c.capsule } : {}), ...(c.days ? { days: c.days } : {}) };
+}
+
 /** What stands in the way today, with the first day on which it does not. */
 export function hindered(o: Offer | undefined, c: Chosen): { text: string; day: number | null } | null {
   if (!o) return null;

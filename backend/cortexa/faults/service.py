@@ -42,13 +42,22 @@ def craft_of(full: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
     """The parts of the craft of a plan, and the world where it begins."""
     if full.get("resume"):
         return list(full["resume"]["parts"]), str(full["resume"]["world"])
-    return list(full.get("craft") or []), str((full.get("pad") or {}).get("world") or "earth")
+    parts = list(full.get("craft") or [])
+    if ship := (full.get("rocket") or {}).get("ship"):  # the last stage is itself a craft that goes on, as with Starship: what fails on its way home is its own
+        entry = (full.get("rocket") or {}).get("entry") or {}
+        last = ((entry.get("stages") or [{}])[-1].get("figures") or {})
+        parts.append({"name": f"The ship of {entry['name']}" if entry.get("name") else str(ship.get("name") or "Ship"), "model": f"{entry.get('id') or 'own'}{SHIP}", "shell": "belly",
+                      "dry_kg": float(ship.get("dry_kg") or (last.get("dry_mass_kg") or {}).get("value") or 1e5), "propellant_kg": float((last.get("propellant_kg") or {}).get("value") or 0.0)})
+    return parts, str((full.get("pad") or {}).get("world") or "earth")
 
 
 def row_of(far: dict[str, Any]) -> dict[str, Any]:
     """The craft as the inquiry sees it: with the phases of the step in which it failed."""
     k = int(far["wrong"]["step"])
     return far["stage"] | {"does": far["phases"][k] if k < len(far["phases"]) else far["stage"]["does"]}
+
+
+SHIP = "-ship"  # a craft that is the last stage of its rocket
 
 
 class Inquiries:
@@ -109,9 +118,9 @@ class Inquiries:
         if not rule.on() or row is None:
             return None
         t, name = afar.type_of(parts)
-        if g := self.grounded(tx, t):
+        if not full.get("resume") and (g := self.grounded(tx, t)):  # what already flies may go on: the owner can still try to save it
             raise Busy(g["text"], g["day"])
-        f = (register().entries.get(t[6:]) or {}).get("figures") or {}
+        f = (register().entries.get(t[6:].removesuffix(SHIP)) or {}).get("figures") or {}
         n, good = ((f.get(k) or {}).get("value") for k in ("flights", "successes"))
         record = (float(n), float(good if good is not None else n)) if n is not None else None
         got = afar.build(rule.key(tx), t, self.flown(tx, t), full["steps"], parts, world, record=record, guards=[g for g in guards if g in afar.GUARDS], fixed=self.changed(tx, t))
@@ -140,13 +149,19 @@ class Inquiries:
         return readings.record(built["wrong"], built["stages"], f, built["stages_"], full)
 
     @staticmethod
+    def due(built: dict[str, Any], f: dict[str, Any], r: dict[str, Any] | None) -> bool:
+        """Did something go wrong in the rocket that the plan did not foresee?"""
+        failed, marks = not f["ok"], f.get("marks") or {}
+        weak = bool(f.get("planned")) and failed and f.get("kind") == "short" and not f["steps_done"]  # planned to reach its orbit, and did not
+        return r is not None and bool(built["wrong"] and (failed or marks.get("lost") or readings.leaves(r)) or weak)
+
+    @staticmethod
     def open(tx: Tx, flight: str, project_id: str, built: dict[str, Any], f: dict[str, Any], r: dict[str, Any], *, day: float, accepted: list[str], guards: list[str]) -> str | None:
         """Opens an inquiry if something went wrong that the plan did not foresee."""
+        if not Inquiries.due(built, f, r):
+            return None
         wrong, failed = built["wrong"], not f["ok"]
         lost = bool((f.get("marks") or {}).get("lost"))
-        weak = bool(f.get("planned")) and failed and f.get("kind") == "short" and not f["steps_done"]  # planned to reach its orbit, and did not
-        if not (wrong and (failed or lost or readings.leaves(r)) or weak):
-            return None
         id = new_id()
         tx.insert("inquiry", id=id, project_id=project_id, flight_id=flight, type=built["type"], type_name=built["type_name"], day=day, grounds=int(failed), hidden={"wrong": wrong, "stages": built["stages"], "found": built["found"]},
                   setup={"stages": built["stages_"], "returned": lost, "accepted": accepted, "guards": guards, "full": r["full"], "ok": f["ok"], "why": f["why"], "end": r["end"]}, state="open", result={"asked": {}, "spent": 0.0}, updated_at=now_iso(), created_at=now_iso())

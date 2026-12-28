@@ -47,6 +47,12 @@ def background(km: np.ndarray, size: float = 0.1) -> np.ndarray:
     return np.asarray(np.where((km < 150) | (km > 2200), 0.0, np.exp(np.interp(km, x, np.log([r[1] for r in SMALL])))))
 
 
+def others(name: str, km: float) -> float:
+    """What a constellation must keep clear of at its height: everything but its own satellites, which it keeps apart by itself."""
+    t = tracked()
+    return max(float(background(np.array(km))) - (float(np.interp(km, t["km"], t["own"][name])) if name in t["own"] else 0.0), 0.0)
+
+
 def hits(density: float, area: float) -> float:
     """Hits a year on so many square metres."""
     return density * CLOSING * YEAR * area / 1e6

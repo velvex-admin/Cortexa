@@ -107,8 +107,10 @@ function Desk({ about, first }: { about: About; first: Full }) {
   const close = (): void => { game().set({ operation: null }); void refresh("operations", "chronicle"); };
   const again = async (): Promise<void> => { const r = await attempt(() => get<Full>(`/operating/operations/${op.id}`)); if (r) setOp(r); };
   const change = async (what: object): Promise<void> => { const r = await attempt(() => put<Full>(`/operating/operations/${op.id}`, what)); if (r) setOp(r); };
+  const unsent = useRef<() => Promise<void>>(async () => {}); // the last value typed, which waits a moment before it is sent
   const start = async (): Promise<void> => {
     setBusy(true);
+    if ((await attempt(async () => { await unsent.current(); return true; })) === undefined) return setBusy(false);
     const id = await runJob(`/operating/operations/${op.id}/runs`);
     setBusy(false);
     await again();
@@ -128,7 +130,7 @@ function Desk({ about, first }: { about: About; first: Full }) {
         <Button kind="main" busy={busy} disabled={op.lacking.length > 0} title={op.lacking.join(" ")} onClick={() => void start()}>Run it</Button>
         <IconButton label="Close the operation" onClick={close}><X size={19} /></IconButton>
       </header>
-      {tab === "plan" ? <Planning about={about} op={op} busy={busy} onOp={setOp} onState={(state) => void change({ state }).then(() => state === "archived" && close())} />
+      {tab === "plan" ? <Planning about={about} op={op} busy={busy} onOp={setOp} unsent={unsent} onState={(state) => void change({ state }).then(() => state === "archived" && close())} />
         : tab === "trust" ? <Trust about={about} />
         : !run ? <div className="alone"><Empty title="Not run yet"><p>The plan is ready to be run when nothing is missing under Plan.</p><Button kind="main" onClick={() => setTab("plan")}>Back to the plan</Button></Empty></div>
         : <Shown key={`${run}${tab}`} run={run} tab={tab} onSearched={() => void again()} />}
@@ -140,7 +142,7 @@ function Desk({ about, first }: { about: About; first: Full }) {
 
 const EXTRA = [["parts", "Hardware"], ["supplies", "Supplies that arrive"], ["faults", "Faults"]] as const;
 
-function Planning({ about, op, busy, onOp, onState }: { about: About; op: Full; busy: boolean; onOp: (o: Full) => void; onState: (s: string) => void }) {
+function Planning({ about, op, busy, onOp, onState, unsent }: { about: About; op: Full; busy: boolean; onOp: (o: Full) => void; unsent: { current: () => Promise<void> }; onState: (s: string) => void }) {
   const [plan, setPlan] = useState<Plan>(op.plan);
   const [group, setGroup] = useState<string>("aim");
   const [problem, setProblem] = useState("");
@@ -161,6 +163,14 @@ function Planning({ about, op, busy, onOp, onState }: { about: About; op: Full; 
     })(), 400);
     return () => clearTimeout(t);
   }, [plan]);
+  unsent.current = async () => {
+    const plain = JSON.stringify(plan);
+    if (plain === sent.current) return;
+    turn.current++; // what still waits need not be sent any more
+    sent.current = plain;
+    onOp(await put<Full>(`/operating/operations/${op.id}`, { plan }));
+  };
+  useEffect(() => () => { const last = unsent.current; unsent.current = async () => {}; void last().catch(() => {}); }, []);
   const set = (id: string, v: Value): void => setPlan((o) => ({ ...o, values: { ...o.values, [id]: v } }));
   const fields = about.plan.fields.filter((f) => !f.only || f.only[1].includes(String(plan.values[f.only[0]])));
   const now = about.plan.groups.find((g) => g.id === group);

@@ -101,6 +101,8 @@ def phases(steps: list[dict[str, Any]], shells: set[str], world: str) -> list[se
         down = do == "land" or do in ("home", "around") and s.get("land", True)
         if do == "leave":
             world = str(s.get("world") or world)
+        if do == "halo":
+            world = "moon"
         if do in ("home", "around"):
             world = "earth"
         if down and world == "moon":
@@ -110,7 +112,7 @@ def phases(steps: list[dict[str, Any]], shells: set[str], world: str) -> list[se
             if shells - {"belly", ""}:
                 has.add("chute")
             if world == "mars":
-                has |= {"land_mars", "land", "burn"}
+                has |= {"land_mars", "land", "burn", "short"}  # short: the ground ends this burn, so it cannot last too long
         out.append(has)
     return out
 
@@ -131,7 +133,7 @@ def type_of(parts: list[dict[str, Any]]) -> tuple[str, str]:
 
 
 def where(c: Cause, steps: list[dict[str, Any]], parts: list[dict[str, Any]], world: str) -> list[int]:
-    return [k for k, has in enumerate(phases(steps, {str(p.get("shell") or "") for p in parts}, world)) if c.needs in has]
+    return [k for k, has in enumerate(phases(steps, {str(p.get("shell") or "") for p in parts}, world)) if c.needs in has and not (c.id == "overrun" and "short" in has)]
 
 
 def build(key: str, type_: str, number: int, steps: list[dict[str, Any]], parts: list[dict[str, Any]], world: str, *, record: tuple[float, float] | None = None, guards: list[str] | None = None,

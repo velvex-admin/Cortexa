@@ -256,14 +256,19 @@ async function finished(id: string): Promise<Job> {
   return j.experiment_id ? j : get<Job>(`/jobs/${id}`);
 }
 
-export async function runTest(path: string, body: unknown): Promise<string | null> {
+/** Has a test calculated and shows its result where it was asked for. `here`: whether the page that asked is still open; what the owner does meanwhile elsewhere is never replaced. */
+export async function runTest(path: string, body: unknown, here: () => boolean = () => true): Promise<string | null> {
+  const project = game().project;
   return (await attempt(async () => {
     const { job_id } = await post<{ job_id: string }>(path, body);
     const j = await finished(job_id);
     await refresh("tests", "programmes", "step", "own", "chronicle", "holdings", "fleet", "yard");
     if (!j.experiment_id) throw new Error(j.message ?? "It did not finish.");
-    game().set({ testId: j.experiment_id });
-    return j.experiment_id;
+    const id = j.experiment_id, g = game();
+    const idle = g.mode !== "test" && !g.launch && !g.testId; // the Test page is not open and holds nothing: the result waits there
+    if (g.project === project && (here() || idle)) g.set({ testId: id, launch: null });
+    if (!here() || g.project !== project) g.say("The calculation is finished.", "good", { label: "Show the result", run: () => game().set({ mode: "test", open: true, testId: id }) });
+    return id;
   })) ?? null;
 }
 
@@ -302,7 +307,8 @@ export async function playFlight(id: string, from?: number): Promise<void> {
     if (!f.stretches.length) throw new Error(t.assessment.summary);
     const show: FlightShow = { id, name: t.lock.vehicle?.name ?? t.title, liftoff: f.lift_off_et, file: f, outfit };
     const start = from ?? (f.stretches[0]!.kind === "climb" ? -9 : f.stretches[0]!.t[0]!);
-    set({ flight: { show, test: t, ready: false }, selection: null, open: false });
+    if (game().areas && game().areas!.of !== id) { engine.outlines(null); set({ areas: null }); } // the closed areas of another launch
+    set({ flight: { show, test: t, ready: false }, selection: null, open: false, watch: "auto" });
     try { engine.speaker.on = localStorage.getItem("cortexa-sound") !== "off"; } catch { /* as it is */ }
     engine.speaker.wake(); // sound may only begin after a click, and this follows one
     engine.auto = false;

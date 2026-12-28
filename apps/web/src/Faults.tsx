@@ -244,6 +244,14 @@ export interface Care { guards?: string[]; accepted?: string[]; instruments?: "s
 
 export const useSheet = (plan: object | null, guards: string[]) => useQuery({ queryKey: ["yard", "sheet", plan, guards], queryFn: () => post<Sheet>("/faults/sheet", { ...plan, guards }), enabled: !!plan, placeholderData: (x: Sheet | undefined) => x });
 
+/** How often it has flown, which decides how rarely something hidden is wrong in it. */
+function record(x: { name: string; flown: number; real_flights: number | null }, rocket: boolean): string {
+  const n = (x.real_flights ?? 0) + x.flown;
+  const said = `${x.name} has flown ${n ? `${num(n)} ${n === 1 ? "time" : "times"}` : "never"}.`;
+  if (n > 5) return `${said} The more it has flown, the more rarely something hidden is wrong in it.`;
+  return rocket ? `${said} Of new rockets in reality, 45 in 100 fail on their first flight.` : `${said} Cortexa takes new craft to fail as often as new rockets: 45 in 100 on their first flight.`;
+}
+
 /** Before the flight: what could go wrong, and what is done about it. */
 export function CareFields({ sheet, care, onChange }: { sheet: Sheet; care: Care; onChange: (c: Care) => void }) {
   const guards = care.guards ?? [];
@@ -253,7 +261,7 @@ export function CareFields({ sheet, care, onChange }: { sheet: Sheet; care: Care
   const met = (l: Line): boolean => l.covered >= 0.5 || l.changed || accepted.includes(l.id);
   return (
     <details className="care"><summary>What could go wrong<small>{guards.length ? `${guards.length} tests, ${num(days)} days` : "no tests"}</small></summary>
-      <p className="muted">{sheet.real_flights ? `${sheet.name} has flown ${num(sheet.real_flights + sheet.flown)} times. The more it has flown, the more rarely something hidden is wrong in it.` : `${sheet.name} has flown ${sheet.flown ? `${num(sheet.flown)} times` : "never"}. Of new rockets in reality, 45 in 100 fail on their first flight.`} A test before the launch takes days and can show what is wrong.</p>
+      <p className="muted">{[...(sheet.name ? [record(sheet, true)] : []), ...(sheet.craft ? [record(sheet.craft, false)] : [])].join(" ")} A test before the launch takes days and can show what is wrong.</p>
       {sheet.guards.map((g) => <label className="tick" key={g.id} title={g.about}><input type="checkbox" checked={guards.includes(g.id)} onChange={() => onChange({ ...care, guards: flip(guards, g.id) })} /><span>{g.name}<small className="muted">, {num(g.days)} days. {g.about}</small></span></label>)}
       <label className="tick"><input type="checkbox" checked={care.instruments === "full"} onChange={(e) => onChange({ ...care, instruments: e.target.checked ? "full" : undefined })} /><span>Large set of instruments<small className="muted">. More channels: after a failure more causes can be told apart.</small></span></label>
       <h3>The sheet</h3>

@@ -1105,12 +1105,12 @@ const parts = {
     await p.locator(".cases tbody tr").first().waitFor();
     const count = await p.locator(".cases tbody tr").count();
     assert.ok(count >= 90, `only ${count} comparisons`);
-    assert.equal(await p.locator(".band .out").count(), 4); // docs/PROJECT_STATE.md names them, and beside each stands why
-    assert.equal(await p.locator(".cases small").filter({ hasText: "Not met" }).count(), 4);
+    assert.equal(await p.locator(".band .out").count(), 5); // docs/PROJECT_STATE.md names them, and beside each stands why
+    assert.equal(await p.locator(".cases small").filter({ hasText: "Not met" }).count(), 5);
     await shot("cases");
     await p.locator(".groups .link").filter({ hasText: "The three worlds" }).click();
     assert.ok((await p.locator(".cases tbody tr").count()) >= 18);
-    say("every published case is shown with what is calculated, and the four that do not agree say why");
+    say("every published case is shown with what is calculated, and the five that do not agree say why");
     await p.getByRole("tab", { name: "How far to trust each calculation" }).click();
     await p.locator(".groups .link").filter({ hasText: "Suits, Mars" }).click();
     assert.equal(await p.locator(".factors li").count(), 5);
