@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 27 December 2026. Version 2.25.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.14.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
+Updated 28 December 2026. Version 2.25.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.24.0 and reports no lag. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
 
 ## In one paragraph
 
@@ -199,7 +199,7 @@ Sound (`backend/cortexa/flight/sound.py`, `hearing.py`): 26 of 31 comparisons ag
 
 ## Known limits, stated plainly
 
-- **Sound:** what the loudspeakers play is an illustration; the number beside it is the calculated level. Crackle, the dulling by distance and the strength of the shocks are set by ear after published descriptions. Reflections from the pad and the weather are not calculated. No launch outside the United States could be compared.
+- **Sound:** what the loudspeakers play is an illustration; the number beside it is the calculated level. Crackle, the dulling by distance and the strength of the shocks are set by ear after published descriptions. Reflections from the pad are not calculated; the wind and warmth of the air are, since 2.24. No launch outside the United States could be compared.
 
 - **Fragments:** NASA's model gives one to four times too few for modern craft; it is not corrected. Above 1,000 km the air is drawn out from its table. How well the place of a fragment is known is one number for all operators. Fragments of millimetres are not calculated. The day of a hit is a rule of Cortexa. Space is wide: a single satellite of 10 m² is struck once in thousands of years, so in Cortexa too it hardly ever happens unless the owner lets it.
 
@@ -213,7 +213,7 @@ Sound (`backend/cortexa/flight/sound.py`, `hearing.py`): 26 of 31 comparisons ag
 
 - **Closed areas:** the size of what is hit and how far pieces are thrown are assumptions; the length agrees for one Starship flight and is an eighth too long for another. Lightning and rain are not judged. The limits for the sea are those of a planned splashdown; those for an escape are not published.
 
-- **Faults:** how much engines and stages differ from their drawings, how often each cause occurs and how often a test shows it is not published; these are assumptions of Cortexa. The courses of the readings are drawn after the descriptions of real failures. Faults act during the climb, not in orbit, on a landing or on another world. A real investigation is harder than one in Cortexa: here only one thing is wrong at a time.
+- **Faults:** how much engines and stages differ from their drawings, how often each cause occurs and how often a test shows it is not published; these are assumptions of Cortexa. The courses of the readings are drawn after the descriptions of real failures. Since 2.23 they act after the climb too. A real investigation is harder than one in Cortexa: here only one thing is wrong at a time.
 
 - **The way of a booster:** nobody publishes the days of the single steps. Their sum is the shortest turn ever shown; what goes beyond it is waiting, which Cortexa leaves to the owner. Bringing a booster to the other coast is not possible. For rockets without a shown turn Falcon's days are proposed.
 - **Satellites:** whether a rented station has time, rain, interference and negotiations between countries are not calculated. How long a licence takes rests on one case (Swarm, eight months). Users are a number that the owner enters.
@@ -265,7 +265,7 @@ Sound (`backend/cortexa/flight/sound.py`, `hearing.py`): 26 of 31 comparisons ag
 
 0. Under D-100, without asking again: whatever else makes a flight or a stay more realistic and can be compared with something real. Candidates: charging and nights during long drives; a rover followed on its way in the picture; bending and sloshing during the climb.
 
-1. The owner's impression of 2.23.0 on the Chromebook: does the sound play without gaps, is the resting picture sharp, how long does the flight to the station take, how long a film.
+1. The owner's decision on `docs/PROPOSAL_NEXT.md`: the unknown, the Moon Base as one system, a laboratory of principles, a second mind, Mars with people.
 2. What is open in the register (Stage 2): the owner of two Chinese spacecraft, events of 25 to 31 December 2026, and gaps of spacecraft that orbit or drive.
 3. For a strong computer, each a part of its own with its own published cases, only when the owner asks for it: flowing gas in and behind a nozzle, single grains of soil under a wheel or a foot, particle radiation through walls and suits, wrinkling fabric.
 4. Whether an assistant shall propose concepts (Stage 9, second part): a decision of the owner, because it would need a service outside the computer.
