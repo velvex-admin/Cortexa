@@ -1,12 +1,12 @@
 # Cortexa: state of the project
 
-Updated 27 December 2026. Version 2.24.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.14.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
+Updated 27 December 2026. Version 2.25.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.14.0. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
 
 ## In one paragraph
 
 Version 1 drifted into a game. An examination found 106 errors in it (`docs/research/errors-1.2.0.md`). On 24 December 2026 the owner restated the purpose (D-77) and approved a new plan, `docs/PLAN_CORTEXA_2.md`: a private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for the owner's inventions. The date never changes; the planets are held where Mars is reachable (D-79).
 
-**Since 27 December 2026 the plan is `docs/PLAN_CONSEQUENCES.md`:** what is done has consequences. Releases 2.15 to 2.22. Built: all stages, 0 to 8. There are no releases 2.16 to 2.21; their content came with 2.22. What 2.22 had left out came with 2.23 (D-118 to D-121). Release 2.24 took up the seven comparisons that did not agree (D-122).
+**Since 27 December 2026 the plan is `docs/PLAN_CONSEQUENCES.md`:** what is done has consequences. Releases 2.15 to 2.22. Built: all stages, 0 to 8. There are no releases 2.16 to 2.21; their content came with 2.22. What 2.22 had left out came with 2.23 (D-118 to D-121). Release 2.24 took up the seven comparisons that did not agree (D-122). Release 2.25 repairs the errors of a search through the whole program (D-123).
 
 ## Stages
 
@@ -40,7 +40,7 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 
 ## What was compared with outside data
 
-All 286 cases stand in the program under Evidence; 282 agree within their tolerance, four do not and are named below under Sound. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
+All 286 cases stand in the program under Evidence; 281 agree within their tolerance, five do not and are named below under Sound. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
 
 | What | Compared with | Remaining difference |
 |---|---|---|
@@ -183,19 +183,19 @@ Fragments in orbit (`backend/cortexa/orbit/reference.py`):
 
 The station ISS: 1.6 manoeuvres a year from 1999 to April 2025; calculated 2.3 (D-122). It has to dodge only what cannot steer.
 
-Sound (`backend/cortexa/flight/sound.py`, `hearing.py`): 27 of 31 comparisons agree.
+Sound (`backend/cortexa/flight/sound.py`, `hearing.py`): 26 of 31 comparisons agree, all of them by the rule that is heard in the program.
 
 | What | Measured | Calculated |
 |---|---|---|
-| Falcon 9: power; 285 m; 8.45 km; pitch at launch and landing | 195.4 dB; 147; 115 dB; 25; 75 Hz | 195.4; 146; 116 dB; 25 (set); 74 Hz |
-| SLS: 1.5 and 5.2 km | 136.1; 129.0 dB | 138.1; 127.2 dB |
-| SLS, in the air of that night: 12, 18, 22 and 30 km, in four directions | 116.6; 112.6; 106.7; 100.4 dB | 115.1; 109.8; 106.8; 101.8 dB |
+| Falcon 9: power; 285 m; 8.45 km; pitch at launch and landing | 195.4 dB; 147; 115 dB; 25; 75 Hz | 195.4; 146; 113 dB; 25 (set); 74 Hz |
+| SLS: 1.5 km | 136.1 dB | 137.4 dB |
+| SLS, in the air of that night: 12, 18, 22 and 30 km, in four directions | 116.6; 112.6; 106.7; 100.4 dB | 116.0; 110.7; 107.7; 102.6 dB |
 | Pitch of SLS; of the Delta IV Heavy | 10 to 20; 30 Hz | 13; 29 Hz |
-| Saturn V: 81, 183, 366 m | 163.5; 155.3; 152.0 dB | 163.0; 155.9; 149.9 dB |
-| Starship: 1, 2, 5 km | 145.4; 139.4; 131.4 dB | 145.6; 139.5; 131.6 dB |
+| Saturn V: 81, 183, 366 m | 163.5; 155.3; 152.0 dB | 162.9; 155.8; 149.7 dB |
+| Starship: 1, 2, 5 km | 145.4; 139.4; 131.4 dB | 145.1; 138.7; 129.7 dB |
 | Width of the nozzle of Merlin 1D, RS-25, F-1, from the difference of the thrusts | 0.92; 2.30; 3.76 m | 0.93; 2.30; 3.54 m |
 
-**Not met:** SLS at 50 km (80.5 against 84.0 dB; half a decibel outside the tolerance); SLS at 32 km due west, where it could hardly be heard (below 65 against 99 dB) and nobody knows why; Antares at 100 m (145 against 152 dB); the loudest octave of the Saturn V (16 against 8 Hz).
+**Not met:** SLS at 5.2 km (129.0 against 125.0 dB) and at 50 km (80.5 against 84.8 dB); SLS at 32 km due west, where it could hardly be heard (below 65 against 99 dB) and nobody knows why; Antares at 100 m (145 against 152 dB); the loudest octave of the Saturn V (16 against 8 Hz).
 
 ## Known limits, stated plainly
 

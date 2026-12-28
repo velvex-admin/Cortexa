@@ -1279,6 +1279,66 @@ const parts = {
     assert.match(shot.suggestedFilename(), /^Cortexa .*\.png$/);
     say("took a picture");
   },
+  /** What the owner has entered, chosen or is watching is never lost (D-123). */
+  async kept({ p, say }) {
+    const panel = p.locator(".panel");
+    const form = (launch) => p.evaluate((l) => cortexa.game().set({ mode: "test", open: true, testId: null, launch: l }), launch);
+    await form({ rocket: "falcon-9" });
+    await panel.locator("details.care summary").click();
+    await panel.locator("details.care label.tick input").first().check();
+    await panel.locator("details.care label.tick").filter({ hasText: "Large set of instruments" }).locator("input").check();
+    await panel.getByRole("button", { name: "Calculate beforehand" }).click();
+    await p.getByRole("button", { name: "Calculating the flight" }).waitFor({ timeout: 15000 });
+    // meanwhile the owner begins another flight
+    await form({ rocket: "electron" });
+    await panel.locator("label.field").filter({ hasText: /^Which/ }).locator("select").first().waitFor();
+    const mark = await p.evaluate(() => { const e = document.querySelector(".panel h2"); e.dataset.mine = "1"; return !!e; });
+    assert.ok(mark);
+    const show = p.locator(".toast").getByRole("button", { name: "Show the result" });
+    await show.waitFor({ timeout: 90000 });
+    assert.equal(await p.locator(".panel h2[data-mine]").count(), 1, "the form was thrown away");
+    say("a calculation that ends does not touch the form the owner is filling in");
+    await show.click();
+    const id = await p.evaluate(() => cortexa.game().testId);
+    await panel.locator(".outcome").waitFor({ timeout: 15000 });
+    await panel.getByRole("button", { name: /^Change something/ }).click();
+    await panel.locator("details.care summary").click();
+    assert.ok(await panel.locator("details.care label.tick input").first().isChecked() && await panel.locator("details.care label.tick").filter({ hasText: "Large set of instruments" }).locator("input").isChecked(), "the tests were dropped");
+    say("the chosen tests and instruments stay when a flight is changed");
+    // a booster belongs to its rocket
+    const which = panel.locator("label.field").filter({ hasText: /^Which/ }).locator("select").first();
+    const booster = panel.locator("label.field").filter({ hasText: /^Booster/ }).locator("select").first();
+    await booster.waitFor({ timeout: 15000 });
+    const one = await booster.evaluate((e) => [...e.options].find((o) => o.value.startsWith("real:"))?.value);
+    await booster.selectOption(one);
+    await which.selectOption("register:new-glenn");
+    await p.waitForTimeout(1500);
+    await which.selectOption("register:falcon-9");
+    await booster.waitFor({ timeout: 15000 });
+    assert.equal(await booster.inputValue(), "", "the booster of the rocket before was still chosen");
+    say("what was chosen for another rocket falls away");
+    // watching: the view, the pace and the silence
+    await p.evaluate((testId) => cortexa.game().set({ launch: null, testId }), id);
+    await p.getByRole("button", { name: "Watch it" }).click({ timeout: 30000 });
+    await p.waitForFunction(() => cortexa.game().flight?.ready && (cortexa.engine.speaker.heard?.db ?? 0) > 100, null, { timeout: 120000 });
+    await p.locator(".flight").getByRole("button", { name: "The pad" }).click();
+    await p.evaluate(() => cortexa.game().set({ photo: true }));
+    await p.waitForTimeout(700);
+    await p.evaluate(() => cortexa.game().set({ photo: false }));
+    assert.equal(await p.locator(".flight").getByRole("button", { name: "The pad" }).getAttribute("aria-pressed"), "true");
+    assert.equal(await p.evaluate(() => cortexa.engine.view.follow), null, "the camera jumped away from the pad");
+    await p.evaluate(() => { cortexa.engine.covered = true; });
+    await p.waitForFunction(() => cortexa.engine.speaker.heard === null, null, { timeout: 10000 });
+    await p.evaluate(() => { cortexa.engine.covered = false; });
+    await p.getByLabel("Leave the flight").click();
+    say("the view stays after a picture, and nothing roars behind another window");
+    await p.locator(".search input").focus();
+    const pose = await p.evaluate(() => JSON.stringify(cortexa.engine.view.pose.body));
+    await p.locator(".search input").fill("Jezero"); await p.locator(".found button").first().waitFor(); await p.locator(".search input").fill("");
+    await p.keyboard.press("Enter"); await p.waitForTimeout(800);
+    assert.equal(await p.evaluate(() => JSON.stringify(cortexa.engine.view.pose.body)), pose);
+    say("Enter in an empty search goes nowhere");
+  },
   /** What a careful reviewer broke once: haste, interruptions, a server that goes away. */
   async limits({ p, say }) {
     const still = () => p.waitForFunction(() => !cortexa.engine.view.travelling, null, { timeout: 30000 });

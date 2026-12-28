@@ -39,6 +39,7 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-120](decisions/D-120.md) | The real Starship flights as calculated flights | yes |
 | [D-121](decisions/D-121.md) | Closed sea and air, the sea below an escaping crew, and seconds closed by fragments | yes |
 | [D-122](decisions/D-122.md) | The comparisons that did not agree | yes |
+| [D-123](decisions/D-123.md) | A search for errors, and what it found | yes |
 | [D-13](decisions/D-13.md) | Scale and precision: 64-bit universe graph, camera-relative rendering, split depth | yes |
 | [D-14](decisions/D-14.md) | Atmospheres physically based; clouds from dated imagery | yes |
 | [D-15](decisions/D-15.md) | Native engines and existing viewers rejected | yes |
