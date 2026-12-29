@@ -47,7 +47,7 @@ class Ground:
 
 def costs(v: dict[str, Any], weight: float) -> tuple[np.ndarray, np.ndarray]:
     """Wh for each metre at slopes from -45 to 45 degrees along the way, with what the electronics use meanwhile; and only what the wheels use."""
-    soil = rover.SOILS[v["ground"]]
+    soil = rover.soil_of(v)
     power = np.array([rover.drive(v, soil, weight, v["speed"], float(s)).power for s in range(-STEEPEST, STEEPEST + 1)])
     metres = v["speed"] * 1000.0  # an hour
     return (power + v["work_w"]) / metres, power / metres
@@ -55,7 +55,7 @@ def costs(v: dict[str, Any], weight: float) -> tuple[np.ndarray, np.ndarray]:
 
 def limit(v: dict[str, Any], weight: float) -> tuple[float, str]:
     """The steepest ground it may touch, and what sets it."""
-    holds = rover.slope_at(v, rover.SOILS[v["ground"]], weight)
+    holds = rover.slope_at(v, rover.soil_of(v), weight)
     ways = [(holds, "its wheels slip by a fifth"), (float(v["climb"]), "it is not to climb more")]
     if v.get("track") and v.get("base") and v.get("high"):
         ways.append((rover.overturns(v) * 0.6, "it is to keep far from falling over"))

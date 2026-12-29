@@ -4,7 +4,7 @@ import type { Engine, FlightShow, Placing, Status } from "@cortexa/engine";
 import { create } from "zustand";
 import type { HangarItem, NamedPlace, PlaceRef, PlanSpec, StructureRow, Test } from "./api";
 
-export type Mode = "explore" | "industry" | "build" | "programmes" | "fleet" | "faults" | "test" | "proving" | "operating" | "evidence" | "chronicle";
+export type Mode = "explore" | "industry" | "build" | "programmes" | "fleet" | "faults" | "unknown" | "test" | "proving" | "operating" | "evidence" | "chronicle";
 export type Selection =
   | { type: "world"; id: string }
   | { type: "ground"; body: string; lat: number; lon: number; height: number }
@@ -53,6 +53,7 @@ interface Game {
   workshop: string | null;
   works: { id?: string } | null; // the rocket works, with the design that is open in it
   proving: string | null; // the invention that is open
+  built: string | null; // a built invention that is to be shown
   completing: string | null; // the rocket with open parts that is being completed; "": the list of them
   operation: string | null; // the operation that is open
   book: string | null; // the page of the evidence book that is open
@@ -78,7 +79,7 @@ let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
   engine: null, status: null, mode: "explore", inquiry: null, shards: null, areas: null, watch: "auto", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
-  workshop: null, works: null, proving: null, completing: null, operation: null, book: null, settings: null, photo: false, filming: false, selfPaced: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
+  workshop: null, works: null, proving: null, built: null, completing: null, operation: null, book: null, settings: null, photo: false, filming: false, selfPaced: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {
     const id = next++;

@@ -46,7 +46,7 @@ CHRONICLE_KINDS = (
     "invention.created", "invention.version", "invention.tested", "invention.reviewed", "completion.tested",
     "step.accepted", "step.taken", "step.withdrawn", "programme.created", "programme.reviewed",
     "operation.created", "operation.run", "day.passed", "work.begun", "service.begun", "licence.asked",
-    "inquiry.named", "inquiry.settled", "inquiry.revealed", "inquiry.closed", "thing.shipped", "boil.stated", "orbit.broken", "orbit.harmed",
+    "ground.surveyed", "invention.built", "invention.used", "inquiry.named", "inquiry.settled", "inquiry.revealed", "inquiry.closed", "thing.shipped", "boil.stated", "orbit.broken", "orbit.harmed",
 )
 
 

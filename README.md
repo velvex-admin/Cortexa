@@ -6,11 +6,11 @@ This is Version 2. It runs entirely on your computer: on the Chromebook it was b
 
 ## Installing
 
-1. In the Files app, drag `cortexa-2.25.0.tar.gz` from **Downloads** into **Linux files**.
+1. In the Files app, drag `cortexa-3.0.0.tar.gz` from **Downloads** into **Linux files**.
 2. Open the **Terminal** app, choose **Linux**, and paste this line:
 
    ```bash
-   tar -xzf ~/cortexa-2.25.0.tar.gz -C /tmp && bash /tmp/cortexa-2.25.0/scripts/install.sh
+   tar -xzf ~/cortexa-3.0.0.tar.gz -C /tmp && bash /tmp/cortexa-3.0.0/scripts/install.sh
    ```
 
 A first installation takes about fifteen minutes on a good connection, downloads roughly 1.3 GB in all, and uses about 1.7 GB of the Linux disk. Maps you visit are kept up to a limit of 2 GB, or more on a larger disk; you can change it under Settings, Storage and copies.
@@ -67,13 +67,13 @@ On a computer with Linux, install Cortexa as above. On Windows 10 or 11 it runs 
 2. Open **Ubuntu** from the Start menu and choose a name and a password. Copy the file there; put your Windows name in the place of `NAME`:
 
    ```bash
-   cp /mnt/c/Users/NAME/Downloads/cortexa-2.25.0.tar.gz ~/
+   cp /mnt/c/Users/NAME/Downloads/cortexa-3.0.0.tar.gz ~/
    ```
 
 3. Install it:
 
    ```bash
-   tar -xzf ~/cortexa-2.25.0.tar.gz -C /tmp && bash /tmp/cortexa-2.25.0/scripts/install.sh
+   tar -xzf ~/cortexa-3.0.0.tar.gz -C /tmp && bash /tmp/cortexa-3.0.0/scripts/install.sh
    ```
 
 4. Start it. The window opens in the browser of Windows, which uses the graphics card:

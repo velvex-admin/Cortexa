@@ -6,12 +6,11 @@ The widths are assumptions of Cortexa: no maker has published the scatter of its
 
 from __future__ import annotations
 
-import hashlib
-import math
 import os
 import secrets
 from typing import Any
 
+from cortexa.core.fixed import scatter, share
 from cortexa.faults.catalogue import CAUSES, GUARDS, applies
 from cortexa.registry import projects
 from cortexa.registry.db import Tx
@@ -35,18 +34,6 @@ def key(tx: Tx) -> str:
         k = os.environ.get("CORTEXA_WORLD_KEY") or secrets.token_hex(8)
         projects.set_setting(tx, "world_key", k)
     return str(k)
-
-
-def share(*names: Any) -> float:
-    """A number between 0 and 1 that belongs to these names for ever."""
-    h = hashlib.sha256("|".join(str(n) for n in names).encode()).digest()
-    return (int.from_bytes(h[:8], "big") + 0.5) / 2**64
-
-
-def scatter(*names: Any) -> float:
-    """The same, spread like the errors of a workshop: mostly near 0, never beyond two steps."""
-    u, v = share(*names, "a"), share(*names, "b")
-    return max(-2.0, min(2.0, math.sqrt(-2 * math.log(u)) * math.cos(2 * math.pi * v)))
 
 
 def likely(flown: int, record: tuple[float, float] | None) -> float:

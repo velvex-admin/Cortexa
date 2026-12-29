@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import math
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -49,6 +50,7 @@ class Horizon:
         return float(np.mean(np.cos(np.radians(np.clip(self.angle, 0, 90))) ** 2))
 
 
+AGAIN = 300.0  # s before finer maps that could not be fetched are asked for again: without a connection the same question would be answered again and again
 LEVEL = Horizon(np.zeros(RAYS), np.full(RAYS, math.inf), math.inf, False, "Level horizon assumed")
 
 
@@ -64,6 +66,7 @@ class Horizons:
     def __init__(self, folder: Path, astro: Astronomy, heights: Heights) -> None:
         self.folder, self.astro, self.heights = folder, astro, heights
         self._kept: dict[tuple, Horizon] = {}
+        self._tried: dict[tuple, float] = {}  # when finer maps were last asked for in vain
         self._lock = threading.Lock()
 
     def known(self, body: str) -> bool:
@@ -77,7 +80,7 @@ class Horizons:
         key = (body, round(lat, 4), round(lon, 4))
         with self._lock:
             hit = self._kept.get(key)
-        if hit and (hit.complete or here):
+        if hit and (hit.complete or here or time.monotonic() - self._tried.get(key, -1e9) < AGAIN):
             return hit
         f = self.folder / f"{body}{lat:+09.4f}{lon:+010.4f}.json"
         if f.exists():
@@ -86,6 +89,8 @@ class Horizons:
                 hit = Horizon(np.array(d["angle"]), np.array(d["distance"]), d["detail"], True)
         if hit is None or not (hit.complete or here):
             hit = self._work(body, lat, lon, here)
+            if not here:
+                self._tried[key] = time.monotonic()
             if hit.complete:
                 write_whole(f, json.dumps({"method": METHOD, "detail": hit.detail, "angle": np.round(hit.angle, 3).tolist(),
                                            "distance": np.round(hit.distance).tolist()}))

@@ -41,6 +41,9 @@ function words(e: Event): string {
     case "inquiry.revealed": return `${p.name}: cause revealed, not found`;
     case "inquiry.closed": return `${p.name} may fly again: ${p.change}`;
     case "orbit.broken": return `${p.name} broke up in orbit into ${p.count} fragments longer than 10 cm`;
+    case "ground.surveyed": return `${p.place} is being surveyed`;
+    case "invention.built": return `${p.name}, version ${p.number}, was built`;
+    case "invention.used": return `${p.title}. ${p.summary}`;
     case "orbit.harmed": return `${p.name} was struck in orbit and no longer answers`;
     case "licence.asked": return `Licence asked for: ${p.name}`;
     case "note.written": return p.text as string;
@@ -69,6 +72,7 @@ export function Chronicle() {
     else if (e.subject_type === "programme") game().set({ mode: "programmes", programme: { id: e.subject_id!, own: true } });
     else if (e.kind.startsWith("step.")) { const [id, step] = String(e.payload.step ?? "").split("/"); if (id && step) game().set({ mode: "programmes", programme: { id, step } }); }
     else if (e.kind.startsWith("inquiry.")) game().set({ mode: "faults", open: true });
+    else if (["ground.surveyed", "invention.built", "invention.used"].includes(e.kind)) game().set({ mode: "unknown", open: true });
     else if (["day.passed", "work.begun", "service.begun", "licence.asked", "orbit.broken", "orbit.harmed"].includes(e.kind)) game().set({ mode: "fleet", open: true });
     else if (e.subject_type === "asset") game().set({ workshop: e.subject_id });
   };

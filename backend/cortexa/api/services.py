@@ -60,6 +60,7 @@ from cortexa.simulation.jobs import ACTIVE, Supervisor
 from cortexa.simulation.reach import Reach
 from cortexa.simulation.stress import StressTests
 from cortexa.simulation.trials import Trials
+from cortexa.using.service import Using
 
 TICK = float(os.environ.get("CORTEXA_TICK", 30))  # seconds between looks at what can be given back
 SHAPES_IDLE = 240.0
@@ -103,6 +104,7 @@ class Services:
         self.traverses = Traverses(self.db, self.store, self.environment, self.flights)
         self.searches = Searches(self.db, self.jobs, d, self.paths.horizons)
         self.evidence = Evidence(self.db, self.store, self.jobs, self.proving, self.operations, d, self.paths.horizons, self.searches.cases)
+        self.using = Using(self.db, self.yard, self.proving)
         self.jobs.recover()  # only now: what was cut off is filed as an attempt that was lost
         self.setup = Setup(self)
         self.drives = Drives(self)

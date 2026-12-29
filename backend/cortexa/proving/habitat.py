@@ -210,7 +210,7 @@ def day(v: dict[str, Any], course: Course, *, dusty: bool = False, harder: float
 
     # -- radiation -----------------------------------------------------------------------------------------------------------------
     wall = v["thick_mm"] * 0.27 if v["wall"] == "metal" else v["areal"] / 10
-    shield = wall + v["extra"] + v["cover_cm"] * SOIL_DENSITY / 1e4
+    shield = wall + v["extra"] + v["cover_cm"] * v.get("soil_density", SOIL_DENSITY) / 1e4
     dose = course.dose * behind(COSMIC[body], shield) * v["stay"] if course.dose else 0.0
     if course.dose:
         checks.append(Check("dose", "Radiation", dose <= 600, f"Behind {amount(shield)} g/cm² one person receives {amount(dose)} mSv in {v['stay']:g} days, without walks outside. 600 mSv are allowed in a whole career.", 600 / dose - 1, None, "radiation-career"))

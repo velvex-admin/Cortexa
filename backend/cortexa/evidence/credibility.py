@@ -40,6 +40,7 @@ VALIDATION: dict[tuple[str, str], tuple[int, str]] = {
     ("relay", "mars"): (2, "Compared with Mars Reconnaissance Orbiter and the data that it carried for Curiosity."),
     ("operation", "moon"): (1, "No base has run on the Moon, and no year of a machine there is compared."),
     ("operation", "mars"): (2, "Compared with years of machines on Mars: energy of the cells, dust, the storms of 2007 and 2018, pauses of commands and contact. No base has run on Mars."),
+    ("unknown", ""): (1, "Three real surprises come out with the cause that was found later, and are missed with what was known before: the probe of InSight, the touch of Bennu, the dust on Opportunity. What lies hidden in Cortexa itself is an invention within published bounds."),
     ("faults", ""): (1, "What a fault does to a flight is compared with Apollo 13, with the place where Falcon 9 CRS-7 was lost, with the Proton of 2010, and after the climb with Luna 25, Schiaparelli, Mars Polar Lander and Genesis. That causes are found in the readings has been tried only on faults of Cortexa itself."),
     ("walls", ""): (2, "Buckling is compared with a tank that NASA crushed in 2009, bursting with a test tank of Starship. The loads of a whole flight on a whole rocket are compared with nothing."),
     ("sound", ""): (2, "Compared with 31 measurements of seven rockets; 26 agree within 3 dB or the stated width, five do not: SLS at 5, 32 and 50 km, close beside the pad of Antares, and the pitch of the Saturn V. What a laptop plays is an illustration of it."),

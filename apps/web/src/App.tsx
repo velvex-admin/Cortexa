@@ -1,5 +1,5 @@
 import { Engine, type Pose, type Tap } from "@cortexa/engine";
-import { BookOpen, BookOpenCheck, CalendarClock, Container, Compass, Factory, FlaskConical, Hammer, Lightbulb, Route, SearchCheck } from "lucide-react";
+import { HelpCircle, BookOpen, BookOpenCheck, CalendarClock, Container, Compass, Factory, FlaskConical, Hammer, Lightbulb, Route, SearchCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FlightBar, PhotoBar, FilmBar, PlacingBar, TimeBar, Toasts, TopBar, WalkBar, Where } from "./Bars";
 import { Build } from "./Build";
@@ -18,6 +18,7 @@ import { Inventions, Proving } from "./Proving";
 import { SelectionCard } from "./Selection";
 import { DISPLAY, type DisplayKey, SettingsDialog, Setup } from "./SettingsPages";
 import { Tests } from "./Tests";
+import { Unknown } from "./Unknown";
 import { Works } from "./Works";
 import { Workshop } from "./Workshop";
 import { CompareSites } from "./CompareSites";
@@ -30,7 +31,7 @@ import { Button, Guard } from "./ui";
 import { useAppState, useFleet, useHoldings, useIndustry, useStanding, useStations, useStructures, useWorlds } from "./worlds";
 
 const MODES: { id: Mode; name: string; icon: typeof Compass }[] = [
-  { id: "explore", name: "Explore", icon: Compass }, { id: "industry", name: "Industry", icon: Factory }, { id: "build", name: "Build", icon: Hammer }, { id: "programmes", name: "Programmes", icon: Route }, { id: "fleet", name: "Fleet", icon: Container }, { id: "faults", name: "Faults", icon: SearchCheck }, { id: "test", name: "Test", icon: FlaskConical }, { id: "proving", name: "Proving", icon: Lightbulb }, { id: "operating", name: "Operate", icon: CalendarClock }, { id: "evidence", name: "Evidence", icon: BookOpenCheck }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
+  { id: "explore", name: "Explore", icon: Compass }, { id: "industry", name: "Industry", icon: Factory }, { id: "build", name: "Build", icon: Hammer }, { id: "programmes", name: "Programmes", icon: Route }, { id: "fleet", name: "Fleet", icon: Container }, { id: "faults", name: "Faults", icon: SearchCheck }, { id: "unknown", name: "Unknown", icon: HelpCircle }, { id: "test", name: "Test", icon: FlaskConical }, { id: "proving", name: "Proving", icon: Lightbulb }, { id: "operating", name: "Operate", icon: CalendarClock }, { id: "evidence", name: "Evidence", icon: BookOpenCheck }, { id: "chronicle", name: "Chronicle", icon: BookOpen },
 ];
 
 function tapped(t: Tap): void {
@@ -262,7 +263,7 @@ export function App() {
           <nav className="rail" aria-label="What to do">
             {MODES.map((m) => <button type="button" key={m.id} aria-current={mode === m.id && open} onClick={() => game().set(mode === m.id ? { open: !open } : { mode: m.id, open: true })}><m.icon size={20} /><span>{m.name}</span></button>)}
           </nav>
-          {open && !flight && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "programmes" ? <ProgrammeList /> : mode === "fleet" ? <Fleet /> : mode === "faults" ? <Faults /> : mode === "test" ? <Tests /> : mode === "proving" ? <Inventions /> : mode === "operating" ? <Operations /> : mode === "evidence" ? <EvidencePanel /> : <Chronicle />}</Guard></aside> : null}
+          {open && !flight && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "programmes" ? <ProgrammeList /> : mode === "fleet" ? <Fleet /> : mode === "faults" ? <Faults /> : mode === "unknown" ? <Unknown /> : mode === "test" ? <Tests /> : mode === "proving" ? <Inventions /> : mode === "operating" ? <Operations /> : mode === "evidence" ? <EvidencePanel /> : <Chronicle />}</Guard></aside> : null}
           <Guard name="This card"><SelectionCard /></Guard>
           {flight ? <FlightBar /> : <TimeBar />}
           <Where />

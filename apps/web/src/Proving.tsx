@@ -10,6 +10,7 @@ import { HowSure } from "./Evidence";
 import { SearchPage } from "./Search";
 import { hour, moment, num } from "./format";
 import { game, useGame } from "./store";
+import { build } from "./Unknown";
 import { Button, Dialog, Empty, IconButton, Rename } from "./ui";
 import { useIndustry } from "./worlds";
 
@@ -150,6 +151,7 @@ function Yard({ about, first }: { about: About; first: Full }) {
         <span className="gap" />
         {tab === "path" || tab === "beside" || tab === "sure" || tab === "search" ? (inv.versions.length ? <select aria-label="Version" value={version ?? ""} onChange={(e) => setVersion(e.target.value)}>{inv.versions.map((v) => <option key={v.id} value={v.id}>Version {v.number}{v.message ? `: ${v.message}` : ""}</option>)}</select> : null) : null}
         {tab === "design" ? <><input value={message} maxLength={200} placeholder="What is new in this version?" aria-label="Remark for the version" onChange={(e) => setMessage(e.target.value)} /><Button kind="main" busy={saving} disabled={!inv.unsaved} title={inv.unsaved ? "" : "Nothing has changed since the last version"} onClick={() => void save()}>Save version {(inv.versions[0]?.number ?? 0) + 1}</Button></> : null}
+        {tab === "path" && version ? <Button title="Build this version and see how it fares in the world as it is" onClick={() => void build(version)}>Build it</Button> : null}
         <IconButton label="Close the proving ground" onClick={close}><X size={19} /></IconButton>
       </header>
       {tab === "design" ? <Design kind={kind} inv={inv} onInv={setInv} unsent={unsent} onPurpose={(purpose) => void change({ purpose })} onState={(state) => void change({ state }).then(() => state === "archived" && close())} />

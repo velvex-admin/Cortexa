@@ -19,6 +19,7 @@ from cortexa.registry import projects
 from cortexa.registry.db import Database, Tx
 
 KINDS = {
+    "article": ("Built inventions", "Built invention"),
     "booster": ("Boosters", "Booster"), "ship": ("Ships of Starship", "Ship"), "capsule": ("Capsules", "Capsule"), "fairing": ("Halves of fairings", "Fairing half"),
     "recovery_ship": ("Recovery ships", "Recovery ship"), "landing_zone": ("Landing places", "Landing place"), "pad": ("Launch pads", "Launch pad"), "station": ("Stations", "Station"),
 }

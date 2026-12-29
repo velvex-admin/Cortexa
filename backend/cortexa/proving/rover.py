@@ -40,6 +40,19 @@ class Soil:
 # "Soil B" is the one that came closest to the Apollo rover; the resistance is that of its wheels on two simulated lunar soils
 _B: dict[str, float] = {"cohesion": 0.025 * PSI, "friction": 35.0, "kc": 0.20 * LBF / INCH**2, "kphi": 3.0 * LBF / INCH**3, "shear": 0.7 * INCH}
 SOILS = {"firm": Soil("firm ground", more=0.033, **_B), "loose": Soil("loose ground", more=0.088, loose=0.088, **_B)}
+
+
+def soil_of(v: dict[str, Any]) -> Soil:
+    """The ground that the design counts on, or the real ground of a place where it has been measured or met (D-124)."""
+    return v.get("soil") or SOILS[v["ground"]]
+
+
+def real_soil(friction: float, cohesion: float, stiffness: float, rolling: float) -> Soil:
+    """Ground with figures of its own. `cohesion` in Pa, `stiffness` against the soil of the Apollo tests, `rolling`: share of its load that a wheel needs on it."""
+    return Soil("the ground that is there", cohesion=cohesion, friction=friction, kc=_B["kc"] * stiffness, kphi=_B["kphi"] * stiffness, shear=_B["shear"],
+                more=max(rolling - 0.017, 0.0), loose=max(rolling - 0.050, 0.0) * 1.6)
+
+
 # loss in the suspension of each wheel, W for (km/h)², at the wheel load of the Apollo rover
 ROUGH = {"apollo": 17.5, "mare": 35.0, "highland": 45.0, "rough": 120.0}
 
@@ -77,7 +90,7 @@ class Foot:
         """Force along the ground at a slip, as a share of the load."""
         if self.cleat:
             x = (slip + self.cleat) * self.long / SHEAR
-            return HOLD * (1 - (1 - exp(-x)) / x)
+            return HOLD * tan(radians(soil.friction)) / tan(radians(_B["friction"])) * (1 - (1 - exp(-x)) / x)
         x = max(slip * self.long / soil.shear, 1e-9)
         return (soil.cohesion * self.area / load + tan(radians(soil.friction))) * (1 - (1 - exp(-x)) / x)
 
@@ -264,7 +277,7 @@ def day(v: dict[str, Any], course: Course, *, dusty: bool = False, harder: float
     t, span, cycle = timetable(v, course)
     c = supply.through_days(course, t)
     sunny = supply.through_days(light, t) if light else c
-    soil, weight = SOILS[v["ground"]], (v["mass"] + v["cargo"]) * course.gravity
+    soil, weight = soil_of(v), (v["mass"] + v["cargo"]) * course.gravity
     load = weight / v["wheels"]
     foot = stands(v, soil, load)
     way = v["distance"] * harder

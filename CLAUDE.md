@@ -3,7 +3,7 @@
 - Read `docs/PROJECT_STATE.md` and `docs/DECISIONS.md` before acting. Do not rely on conversation memory.
 - The owner is not a programmer. Whatever they must do is written as numbered steps in plain words with exact commands. Be formal and direct; do not soften bad news.
 - Purpose (D-77): a private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for the owner's inventions. It is not a game: nothing by chance (hidden differences of built things follow a fixed rule, rare harm is added up: D-108, D-109), no invented missions, no money. Correct technical terms, each explained on request; no lessons, no quizzes. Never call anything safe, certified or approved by an agency.
-- The plan is `docs/PLAN_CONSEQUENCES.md` (before it `docs/PLAN_CORTEXA_2.md`). A stage ends only when its "finished only when" is met, by comparison with outside data.
+- The plan is `docs/PLAN_FUTURE.md` with `docs/PROPOSAL_NEXT.md` (before it `docs/PLAN_CONSEQUENCES.md` and `docs/PLAN_CORTEXA_2.md`). A stage ends only when its "finished only when" is met, by comparison with outside data.
 - The date is always 31 December 2026 (D-79), with a count of days beside it that only the owner moves (D-107): planets held where Mars is reachable, Earth always in daylight with a night button, the Moon and Mars on their own clocks.
 - A figure enters `register/` only from a page that was opened and read (D-80). What nobody has published stays empty.
 - This project is private and unrelated to any business of the owner. Do not publish it, connect it to other services, or save anything about it to assistant memory.
@@ -32,6 +32,7 @@
 | `backend/cortexa/evidence` | Ranges, the list of all comparisons, credibility, files for others and their repetition |
 | `backend/cortexa/search` | The automatic search over designs: what parts weigh, the method, its published problems |
 | `backend/cortexa/gaps`, `backend/cortexa/completing` | Real rockets, landers, ships and suits with open parts: ranges, recommendations, the published facts as judges, and how often they are fooled |
+| `backend/cortexa/unknown`, `backend/cortexa/using` | Open questions of the Moon and Mars with their hidden truth, instruments; built inventions, what can be expected, their use and its surprises |
 | `backend/cortexa/rocketry` | Engines and rockets worked out from the owner's choices |
 | `backend/cortexa/{registry,geometry,missions,experiments}` | Projects, designs, versions, plans, records |
 | `packages/engine/src` | The 3D engine |

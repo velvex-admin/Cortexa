@@ -1279,6 +1279,49 @@ const parts = {
     assert.match(shot.suggestedFilename(), /^Cortexa .*\.png$/);
     say("took a picture");
   },
+  /** The unknown: measure a place, build an invention, say what is expected, use it, read the surprises (D-124). */
+  async unknown({ p, say }) {
+    const panel = p.locator(".panel");
+    await p.locator(".rail button").filter({ hasText: "Unknown" }).click();
+    await panel.locator(".questions li").first().waitFor({ timeout: 30000 });
+    assert.ok(await panel.locator(".questions li").count() >= 9);
+    if (shots) await p.screenshot({ path: `${shots}/unknown-measure.png` });
+    await panel.locator("label.tick").filter({ hasText: "Cone and vane" }).locator("input").check();
+    await panel.locator("label.tick").filter({ hasText: "Single wheel" }).locator("input").check();
+    await panel.getByRole("button", { name: /^Survey / }).click();
+    await panel.locator("details.branches summary").filter({ hasText: "readings on" }).first().waitFor({ timeout: 20000 });
+    await p.evaluate(async () => { const y = await fetch("/api/yard").then((r) => r.json()); await fetch("/api/yard/day", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ to: Math.ceil(y.day) + 2 }) }); });
+    await panel.locator(".questions li").filter({ hasText: "Inner friction" }).getByText(/after 1 measurement|after \d+ measurements/).waitFor({ timeout: 30000 });
+    say("a survey takes its days, and then the ground is known better");
+    const project = await p.evaluate(() => cortexa.game().project);
+    await p.evaluate(async (project_id) => {
+      const send = (u, b) => fetch("/api" + u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json());
+      const i = await send("/proving/inventions", { project_id, kind: "rover", name: "Ground finder", purpose: "to see what the ground does" });
+      await send(`/proving/inventions/${i.id}/versions`, { message: "first" });
+      cortexa.game().set({ proving: i.id });
+    }, project);
+    await p.locator(".proving nav.tabs button").filter({ hasText: "Tests and reviews" }).click({ timeout: 20000 });
+    await p.locator(".proving header").getByRole("button", { name: "Build it" }).click();
+    const box = p.locator("dialog[open]");
+    await box.getByRole("button", { name: /^Use it at/ }).waitFor({ timeout: 60000 });
+    if (shots) await p.screenshot({ path: `${shots}/unknown-built.png` });
+    assert.ok(await box.getByRole("button", { name: /^Use it at/ }).isDisabled(), "it can be used without saying what is expected");
+    await box.locator("details.branches summary").first().click();
+    assert.ok(await box.getByRole("button", { name: /Measure on the test stand/ }).first().isVisible());
+    await box.getByRole("button", { name: "It will hold" }).click();
+    await box.getByLabel("Why do you think so?").fill("the ground was measured");
+    await box.getByRole("button", { name: /^Use it at/ }).click();
+    await p.locator("dialog[open]").getByText(/You were (right|wrong)/).waitFor({ timeout: 60000 });
+    const text = await p.locator("dialog[open]").innerText();
+    assert.match(text, /You were (right|wrong)/); assert.match(text, /the ground was measured/);
+    if (shots) await p.screenshot({ path: `${shots}/unknown-used.png` });
+    await p.locator("dialog[open]").getByLabel("Close").click();
+    say("a built rover is used, and its record says what was expected and what came");
+    await panel.getByRole("button", { name: "Real surprises" }).click();
+    assert.equal(await panel.locator("section.surprise").count(), 3);
+    if (shots) await p.screenshot({ path: `${shots}/unknown-real.png` });
+    say("three real surprises stand beside it, before and after");
+  },
   /** What the owner has entered, chosen or is watching is never lost (D-123). */
   async kept({ p, say }) {
     const panel = p.locator(".panel");

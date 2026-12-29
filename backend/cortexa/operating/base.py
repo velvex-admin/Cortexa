@@ -138,7 +138,7 @@ class Model:
     def _trips(self, p: dict[str, Any]) -> dict[str, Any]:
         """The days on which a rover should drive, and the power that takes."""
         v, how = p["values"], p["how"]
-        soil, weight = rover.SOILS[v["ground"]], (v["mass"] + v["cargo"]) * self.c.gravity
+        soil, weight = rover.soil_of(v), (v["mass"] + v["cargo"]) * self.c.gravity
         up, down = (rover.drive(v, soil, weight, v["speed"], s).power for s in (v["rises"], -v["rises"]))
         watt, hours = (up + down) / 2, v["distance"] / v["speed"]
         works, drives = np.zeros(len(self.c.t), bool), np.zeros(len(self.c.t), bool)
@@ -394,7 +394,7 @@ def dose(m: Model) -> tuple[float, float]:
     """mSv that one person receives in a stay, and the part of it from walks."""
     stay = min(m.v["stay"], m.days) * m.w.day / 86400
     body = "mars" if m.v["body"] == "mars" else "moon"
-    shields = [(v["thick_mm"] * 0.27 if v["wall"] == "metal" else v["areal"] / 10) + v["extra"] + v["cover_cm"] * habitat.SOIL_DENSITY / 1e4 for v in (p["values"] for p in m.of["habitat"])]
+    shields = [(v["thick_mm"] * 0.27 if v["wall"] == "metal" else v["areal"] / 10) + v["extra"] + v["cover_cm"] * v.get("soil_density", habitat.SOIL_DENSITY) / 1e4 for v in (p["values"] for p in m.of["habitat"])]
     inside = m.c.dose * habitat.behind(habitat.COSMIC[body], min(shields)) if shields else m.c.dose
     out = float(m.walks["hours"].sum()) / max(m.people, 1) / (m.days * m.w.day / 3600)  # share of the time that each one is outside
     return stay * (inside * (1 - out) + m.c.dose * out), stay * m.c.dose * out
