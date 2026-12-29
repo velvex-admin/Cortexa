@@ -214,8 +214,9 @@ export class Speaker {
 
   /** At once and completely still: the window is hidden, or something else covers the world. */
   hush(): void {
-    if (this.tape || !this.ctx || !this.v || this.ctx.state !== "running") return;
+    if (this.tape) return;
     this.heard = null;
+    if (!this.ctx || !this.v || this.ctx.state !== "running") return;
     this.v.out.gain.cancelScheduledValues(this.ctx.currentTime);
     this.v.out.gain.value = 0;
     void this.ctx.suspend().catch(() => {});

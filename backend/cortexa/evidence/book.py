@@ -94,4 +94,4 @@ def methods(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def whole(verification: dict[str, Any], operations: list[dict[str, Any]], searching: list[dict[str, Any]], gaps: list[dict[str, Any]] | None = None, mars: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     cases = comparisons(verification, operations, searching, gaps, mars)
     return {"cases": cases, "agreeing": sum(1 for c in cases if c["agrees"]), "areas": [{"id": id, "name": n, "agreeing": agreeing(cases, id)[0], "count": agreeing(cases, id)[1]} for id, n in AREAS],
-            "gaps": [{"area": a, "text": t} for a, t in GAPS], "methods": methods(cases), "standard": credibility.SOURCE, "words": credibility.WORDS, "flights_checked": bool(verification.get("flight_cases") and verification.get("place_cases")), "at": verification.get("at")}
+            "gaps": [{"area": a, "text": t} for a, t in GAPS], "methods": methods(cases), "standard": credibility.SOURCE, "words": credibility.WORDS, "flights_checked": bool(verification.get("flight_cases") and verification.get("place_cases") and verification.get("mars_cases")), "at": verification.get("at")}

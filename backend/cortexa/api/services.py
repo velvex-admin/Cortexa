@@ -107,7 +107,7 @@ class Services:
         self.operations = Operations(self.db, self.store, self.jobs, self.environment, d, self.paths.horizons)
         self.traverses = Traverses(self.db, self.store, self.environment, self.flights)
         self.searches = Searches(self.db, self.jobs, d, self.paths.horizons)
-        self.evidence = Evidence(self.db, self.store, self.jobs, self.proving, self.operations, d, self.paths.horizons, self.searches.cases, lambda: self.expeditions.cases())
+        self.evidence = Evidence(self.db, self.store, self.jobs, self.proving, self.operations, d, self.paths.horizons, self.searches.cases)
         self.using, self.laboratory = Using(self.db, self.yard, self.proving), Laboratory(self.db)
         self.expeditions = Expeditions(self.db, self.jobs, self.environment, d, self.paths.horizons)
         self.mind = Mind(self.db, self.jobs, d, self.paths.horizons)
@@ -187,7 +187,7 @@ class Services:
     def _after_start(self) -> None:
         with self.db.begin() as tx:
             known = projects.get_setting(tx, "verification", {})
-        old = known.get("program") != __version__ or not known.get("flight_cases") or not known.get("place_cases")
+        old = known.get("program") != __version__ or not known.get("flight_cases") or not known.get("place_cases") or not known.get("mars_cases")
         if old and os.environ.get("CORTEXA_COMPARE", "1") == "1" and not kernels.missing_core(self.paths.datasets):
             self.flights.compare()
 

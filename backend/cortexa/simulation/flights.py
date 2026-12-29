@@ -698,5 +698,6 @@ class Flights:
             if v.get("program") != __version__:
                 v = {"program": __version__}
             v |= {"flight": bool(cases) and all(c["agrees"] for c in cases or []) and all(b["ok"] for b in books), "flight_results": books, "flight_cases": cases or [], "place_cases": (result or {}).get("places") or [],
+                  "mars_cases": (result or {}).get("mars") or [],
                   "flight_problem": "" if cases else (result or {}).get("message") or "The comparison did not finish.", "at": now_iso()}
             projects.set_setting(tx, "verification", v)

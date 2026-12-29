@@ -210,7 +210,7 @@ Sound (`backend/cortexa/flight/sound.py`, `hearing.py`, `waves.py`): 35 of 40 co
 
 - **Sound:** what the loudspeakers play is an illustration; the number beside it is the calculated level. Crackle, the dulling by distance and the strength of the shocks are set by ear after published descriptions. Reflections from the pad are not calculated; the wind and warmth of the air are, since 2.24. No launch outside the United States could be compared.
 
-- **Mars with people:** accidents, braking into orbit in the air, burns halfway between the planets and filling the ship in orbit are not calculated. How active the Sun will be in the 2030s is a forecast; the dose follows it. One kind of journey keeps NASA's limit of 600 mSv: 2035, short ways with a nuclear drive, a house under soil (D-129).
+- **Mars with people:** accidents, braking into orbit in the air, burns halfway between the planets and filling the ship in orbit are not calculated. How active the Sun will be in the 2030s is a forecast; the dose follows it. NASA's limit of 600 mSv is kept only by journeys near the next maximum of the Sun: in 2035 with a nuclear drive, short ways and a house under soil; or in 2034 with a stay of 20 days and twelve launches for the ship (D-129).
 
 - **The laboratory and the second mind:** strength, wear, control and cost are not calculated, so a proposal can be right in its energy and still not be buildable. What a machine weighs is good to about 40 percent for power stations and worthless for small apparatus with pumps and valves. The values "shown so far" are general knowledge without a page that was read for each. It invents only from the 24 blocks and twelve reactions of the textbooks.
 

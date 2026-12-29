@@ -8,6 +8,7 @@ from typing import Any
 from cortexa.astro.service import Astronomy
 from cortexa.core.errors import CortexaError, NoData
 from cortexa.environment import reference as worlds
+from cortexa.expedition import reference as mars
 from cortexa.flight import plan, reference
 from cortexa.safety import judge, near, windows
 from cortexa.workers.harness import Job, Refused, main
@@ -33,8 +34,10 @@ def work(job: Job) -> dict[str, Any]:
         if i["kind"] == "reference":
             with opened(job) as (astro, env):
                 places = worlds.cases(env, lambda f, text: job.progress(0.15 * f, text))
-                flights = reference.cases(astro, lambda f, text: job.progress(0.15 + 0.85 * f, text))
-            return {"cases": [c.as_dict() for c in flights], "places": [c.as_dict() for c in places]}
+                flights = reference.cases(astro, lambda f, text: job.progress(0.15 + 0.75 * f, text))
+                job.progress(0.9, "Landings on Mars and ways to it")
+                landings = mars.cases(astro)
+            return {"cases": [c.as_dict() for c in flights], "places": [c.as_dict() for c in places], "mars": [c.as_dict() for c in landings]}
         astro = Astronomy(Path(i["datasets"]))
         try:
             out = flown(astro, i["start_et"], i["plan"], job)

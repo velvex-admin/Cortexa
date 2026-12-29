@@ -137,7 +137,7 @@ function Desk({ about, first }: { about: About; first: Full }) {
         </>
       ) : tab === "possible" ? <Possible r={e.result} same={e.same} onTake={(w) => { setValues((o) => ({ ...o, wait: w.wait, go: w.go, stay: w.stay, back: w.back, past: w.past })); setGroup("way"); setTab("plan"); game().say("The days are taken into the plan. Calculate it now."); }} />
         : tab === "sent" ? <Journeys e={e} about={about} job={job} onAgain={again} busy={busy} setBusy={setBusy} settle={() => save(last.current)} />
-        : <div className="alone"><h2>Beside what has flown and what NASA has studied</h2><p className="muted">Nobody has landed people on Mars. So the landing is compared with six machines that landed there and with NASA's own studies for 20 tonnes.</p><Cases list={about.trust} />
+        : <div className="alone"><h2>Beside what has flown and what NASA has studied</h2><p className="muted">Nobody has landed people on Mars. So the landing is compared with six machines that landed there and with NASA's own studies for 20 tonnes.</p>{about.trust.length ? <Cases list={about.trust} /> : <p className="note">After an update these comparisons are calculated once, in the background. They stand here in a few minutes.</p>}
           <h3>What nobody knows beforehand</h3><ul className="plainlist">{about.unknown.map((u) => <li key={u.name}>{u.name}: ± {num(u.half * 100, 1)} %</li>)}</ul>
           <h3>What is assumed</h3><ul className="plainlist">{about.assumptions.map((t) => <li key={t}>{t}</li>)}</ul><h3>What is left out</h3><ul className="plainlist">{about.limits.map((t) => <li key={t}>{t}</li>)}</ul></div>}
     </div>

@@ -1105,12 +1105,12 @@ const parts = {
     await p.locator(".cases tbody tr").first().waitFor();
     const count = await p.locator(".cases tbody tr").count();
     assert.ok(count >= 90, `only ${count} comparisons`);
-    assert.equal(await p.locator(".band .out").count(), 9); // docs/PROJECT_STATE.md names them, and beside each stands why
-    assert.equal(await p.locator(".cases small").filter({ hasText: "Not met" }).count(), 9);
+    assert.equal(await p.locator(".band .out").count(), 6); // docs/PROJECT_STATE.md names them, and beside each stands why
+    assert.equal(await p.locator(".cases small").filter({ hasText: "Not met" }).count(), 6);
     await shot("cases");
     await p.locator(".groups .link").filter({ hasText: "The three worlds" }).click();
     assert.ok((await p.locator(".cases tbody tr").count()) >= 18);
-    say("every published case is shown with what is calculated, and the five that do not agree say why");
+    say("every published case is shown with what is calculated, and the six that do not agree say why");
     await p.getByRole("tab", { name: "How far to trust each calculation" }).click();
     await p.locator(".groups .link").filter({ hasText: "Suits, Mars" }).click();
     assert.equal(await p.locator(".factors li").count(), 5);
@@ -1323,7 +1323,7 @@ const parts = {
     await p.locator("#v-share").fill("98");
     await p.locator(".laboratory .outcome").filter({ hasText: "Does what it is for" }).waitFor({ timeout: 10000 });
     await p.locator(".tabs button").filter({ hasText: "How far to trust it" }).click();
-    assert.equal(await p.locator(".alone tbody tr").count(), 7);
+    assert.equal(await p.locator(".alone tbody tr").count(), 12);
     await p.getByRole("button", { name: "Close the machine" }).click();
     await begin(`Own ${mark}`, "empty");
     await p.getByLabel("Add a store").selectOption("bus");

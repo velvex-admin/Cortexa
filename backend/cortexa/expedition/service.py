@@ -12,12 +12,12 @@ from cortexa.core.fixed import scatter, share
 from cortexa.core.ids import new_id, now_iso
 from cortexa.core.jsonio import digest
 from cortexa.environment.provider import Environment
-from cortexa.expedition import people, plan, reference
+from cortexa.expedition import people, plan
 from cortexa.expedition.run import vars_of  # noqa: F401
 from cortexa.experiments import records
 from cortexa.faults import rule
 from cortexa.flight.aboard import STORM
-from cortexa.registry import events
+from cortexa.registry import events, projects
 from cortexa.registry.db import Database, Tx
 from cortexa.simulation.jobs import Kind, Supervisor, python_worker
 
@@ -37,14 +37,13 @@ LIMITS = ["Accidents, faults of machines and mistakes are not calculated here; f
 class Expeditions:
     def __init__(self, db: Database, jobs: Supervisor, environment: Environment, datasets: Path, horizons: Path) -> None:
         self.db, self.jobs, self.env, self.datasets, self.horizons = db, jobs, environment, datasets, horizons
-        self._cases: list[dict[str, Any]] | None = None
         jobs.register("expedition", Kind(python_worker("expedition"), timeout=600, needs_mb=500, finish=self._planned))
         jobs.register("expedition-sent", Kind(python_worker("expedition"), timeout=600, needs_mb=500, finish=self._sent))
 
     def cases(self) -> list[dict[str, Any]]:
-        if self._cases is None:
-            self._cases = [c.as_dict() for c in reference.cases(self.env.astro)]
-        return self._cases
+        """Compared once after each update, in the background with the flights: the steered landings take a while. Until then there are none."""
+        with self.db.begin() as tx:
+            return list(projects.get_setting(tx, "verification", {}).get("mars_cases") or [])
 
     def about(self) -> dict[str, Any]:
         return {"plan": plan.KIND.as_dict(), "begin": [{"id": k, "name": o["name"], "about": o["about"]} for k, o in plan.OUTLINES.items()], "trust": self.cases(), "assumptions": ASSUMPTIONS, "limits": LIMITS,

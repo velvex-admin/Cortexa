@@ -84,11 +84,12 @@ def test_a_design_on_the_edge_is_found_out(desk):
 # -- comparisons and trust -----------------------------------------------------------------------------------------------------------------
 def test_the_book_names_every_comparison_and_what_has_none(shared):
     from cortexa.environment import reference as places
+    from cortexa.expedition import reference as landings
     from cortexa.operating import reference as operating
     from cortexa.search import reference as searching
 
     v = {"place_cases": [c.as_dict() for c in places.cases(shared.environment)], "flight_cases": []}
-    b = book.whole(v, [c.as_dict() for c in operating.cases(shared.astro, shared.environment.mars)], [c.as_dict() for c in searching.cases()], None, shared.expeditions.cases())
+    b = book.whole(v, [c.as_dict() for c in operating.cases(shared.astro, shared.environment.mars)], [c.as_dict() for c in searching.cases()], None, [c.as_dict() for c in landings.cases(shared.astro)])
     # these six do not agree; the book says so with the reason beside each, and docs/PROJECT_STATE.md names them
     unmet = {c["key"]: c["note"] for c in b["cases"] if not c["agrees"]}
     assert set(unmet) == {"sound:sls-31900", "sound:sls-49500", "sound:saturn-pitch", "sound:antares-near", "sound:antares-pitch", "laboratory:weight-ogs"} and len(b["cases"]) >= 60
