@@ -52,14 +52,21 @@ LONGEST = 300.0  # seconds that the owner waits at most
 
 def lacks(m: dict[str, Any], more: float = 0.0) -> float:
     """By how much a machine fails; 0 if every goal is reached with its reserve."""
+    return both(m, more)[0]
+
+
+def both(m: dict[str, Any], more: float = 0.0) -> tuple[float, float]:
+    """By how much it fails, and the logarithm of what it weighs with everything that is brought along (D-130)."""
     if _UNTIL[0] is not None and time.monotonic() > _UNTIL[0]:
-        return 60.0  # out of time: no further idea is looked at
+        return 60.0, 0.0  # out of time: no further idea is looked at
     a = answer(m)
     if a["lacks"] or a["never"]:
-        return 99.0
+        return 99.0, 0.0
     if not a["stores"] or a["outcome"] in ("not_converged", "numerical_instability"):
-        return 50.0
-    return missed(a, m) + sum(min(max(more * 0.1 * (0.1 if g["unit"] == "K" else 1) - x, 0.0), 5.0) for g, x in zip(a["goals"], margins(a, m), strict=True)) + sum(0.6 for n in a["notes"] if n["bad"])
+        return 50.0, 0.0
+    kg = a["weight"]["brought"]
+    heavy = min(log(kg / m["most_kg"]), 3.0) if m.get("most_kg") and kg > m["most_kg"] else 0.0
+    return heavy + missed(a, m) + sum(min(max(more * 0.1 * (0.1 if g["unit"] == "K" else 1) - x, 0.0), 5.0) for g, x in zip(a["goals"], margins(a, m), strict=True)) + sum(0.6 for n in a["notes"] if n["bad"]), log(max(kg, 1e-3))
 
 
 def values_of(m: dict[str, Any]) -> list[tuple[dict[str, Any], Any]]:
@@ -189,19 +196,17 @@ def _look(task: tuple[dict[str, Any], list[Axis], float]) -> tuple[float, dict[s
     if not axes:
         return lacks(m, more), {}, 1
     points = qmc.Sobol(len(axes), scramble=True, rng=SERIES).random(LOOKS)
-    small = _small(axes)
     best = (np.inf, {}, 0.0)
     for u in points:
         x = {a.id: a.at(float(q)) for a, q in zip(axes, u, strict=True)}
-        y = lacks(sized(m, x), more)
-        if (y, small(x)) < (best[0], best[2]):
-            best = (y, x, small(x))
+        y, kg = both(sized(m, x), more)
+        if (y, kg) < (best[0], best[2]):
+            best = (y, x, kg)
     return best[0], best[1], LOOKS
 
 
 def fit(m: dict[str, Any], axes: list[Axis], start: dict[str, float], more: float, turns: int = TURNS, near: float = 0.35, crowd: int = 5) -> tuple[dict[str, float], float, int]:
-    small = _small(axes)
-    x, s, n = seek(axes, lambda _: -np.inf, lambda x, _: (lacks(sized(m, x), more), small(x)), [start], turns, near=near, patience=4, crowd=crowd)
+    x, s, n = seek(axes, lambda _: -np.inf, lambda x, _: both(sized(m, x), more), [start], turns, near=near, patience=4, crowd=crowd)
     return x, s[0], n
 
 
@@ -290,13 +295,13 @@ def propose(m: dict[str, Any], tell: Callable[[float, str], None] = lambda *_: N
         b = answer(whole)
         count += 1
         old = {q["id"] for q in (*m["stores"], *m["processes"])}
-        found.append({"plan": whole, "holds": b["outcome"] == "within_limits", "held": h, "tries": TRIES, "class": b["class"], "summary": b["summary"], "short": s,
+        found.append({"plan": whole, "holds": b["outcome"] == "within_limits", "kg": b["weight"]["brought"] if b.get("weight") else None, "held": h, "tries": TRIES, "class": b["class"], "summary": b["summary"], "short": s,
                       "principles": [{"id": p.id, "name": p.name, "says": p.says, "real": list(p.real)} if p else {"id": "sizes", "name": "Other sizes, nothing new", "says": "", "real": []} for p, _ in d["trail"]],
                       "added": [{"id": q["id"], "name": q["name"], "kind": q["kind"]} for q in (*whole["stores"], *whole["processes"]) if q["id"] not in old],
                       "sizes": [{"of": next(q["name"] for q in (*whole["stores"], *whole["processes"]) if q["id"] == k.split(".")[0]), "name": next(v.name for q, v in values_of(whole) if q["id"] == k.split(".")[0] and v.id == k.split(".")[1]),
                                  "unit": next(v.unit for q, v in values_of(whole) if q["id"] == k.split(".")[0] and v.id == k.split(".")[1]), "value": y} for k, y in x.items()],
                       "goals": [{k: g[k] for k in ("text", "found", "unit", "met", "margin")} for g in b["goals"]]})
-    found.sort(key=lambda f: (not f["holds"], -f["held"], f["class"] == "Forecast", len(f["added"])))
+    found.sort(key=lambda f: (not f["holds"], -f["held"], f["class"] == "Forecast", f["kg"] or 1e12))
     good = sum(f["holds"] for f in found)
     late, _UNTIL[0] = _UNTIL[0] is not None and time.monotonic() > _UNTIL[0], None
     tell(1.0, "Done")

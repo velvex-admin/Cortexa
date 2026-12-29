@@ -11,15 +11,17 @@ from cortexa.core.jsonio import digest
 from cortexa.experiments import records
 from cortexa.industry.register import register
 from cortexa.laboratory import machine
+from cortexa.laboratory.blocks import PROCESSES
 from cortexa.mind.principles import PRINCIPLES
 from cortexa.proving import ledger
 from cortexa.proving.judges import judge, trusted, usable
-from cortexa.registry.db import Database
+from cortexa.registry.db import Database, Tx
 from cortexa.simulation.jobs import Kind, Supervisor, python_worker
 
+INVENTS = "From the goal backwards: every block that can give what is wanted, then what the new block wants in its turn, up to five blocks deep; sized for the least weight, tried on eight built ones in thought"
 METHOD = "Differences of calculations; 28 principles joined to the machine, each sized by the search of D-91, tried on eight built ones in thought"
 ASSUMPTIONS = ["A machine is asked to reach each goal with a tenth to spare, 1 % for a temperature.", "What nobody knows about a machine is taken as wide as under Built: 5 %, and 25 % in a block that nobody has shown."]
-LIMITS = ["It joins blocks that are known here. An idea that lies outside them it cannot have.", "It judges by the calculation alone. Mass, cost, safety and whether something can be built at all are not weighed.",
+LIMITS = ["It joins blocks that are known here. An idea that lies outside them it cannot have.", "It judges by the calculation and by an estimated weight. Cost, safety and whether something can be built at all are not weighed.", "Reactions are those of the textbooks. Whether one runs in a given apparatus is for a test to say.",
           "Each figure is a calculation of Cortexa and carries all its limits.", "Not approved by anyone and not certified."]
 
 
@@ -29,15 +31,32 @@ class Mind:
         jobs.register("mind", Kind(python_worker("mind"), timeout=1800, needs_mb=500, finish=self._finish, environment={"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}))
 
     def think(self, id: str) -> str:
+        return self._ask(id, "think")
+
+    def invent(self, id: str) -> str:
+        return self._ask(id, "invent")
+
+    def _experience(self, tx: Tx, project: str) -> dict[str, list[int]]:
+        """What earlier thoughts of this world have shown of each block: how often it was in a proposal that held, and in one that did not (D-130)."""
+        out: dict[str, list[int]] = {}
+        for t in tx.rows("experiment", project_id=project, kind="mind"):
+            for f in t["metrics"].get("thought", {}).get("found", []):
+                for k in {a.get("equation") or a["kind"] for a in f["added"]}:
+                    row = out.setdefault(k, [0, 0])
+                    row[0 if f["holds"] and f["held"] >= f["tries"] - 1 else 1] += 1
+        return out
+
+    def _ask(self, id: str, how: str) -> str:
         with self.db.begin() as tx:
             r = tx.need("machine", id)
             tests = sum(1 for t in tx.rows("experiment", project_id=r["project_id"], kind="principle") if t["lock"]["machine_id"] == id)
+            knows = self._experience(tx, r["project_id"])
         if not r["draft"]["goals"]:
             raise CortexaError("Say first what the machine is for: without a goal there is nothing to think about.")
         a = machine.answer(r["draft"])
-        if a["lacks"] or a["never"]:
+        if a["lacks"] and (how == "think" or r["draft"]["processes"]) or a["never"]:
             raise CortexaError((a["lacks"] or a["never"])[0]["text"])
-        return self.jobs.submit("mind", f"{r['name']}: second mind", {"plan": r["draft"], "tests": tests, "record": {"lock": {"machine_id": id, "digest": digest(r["draft"])}}}, project_id=r["project_id"])
+        return self.jobs.submit("mind", f"{r['name']}: " + ("the second mind invents" if how == "invent" else "second mind"), {"plan": r["draft"], "tests": tests, "how": how, "knows": knows, "record": {"lock": {"machine_id": id, "digest": digest(r["draft"]), "how": how}}}, project_id=r["project_id"])
 
     def think_of(self, version_id: str) -> str:
         """The same for a saved version of an invention."""
@@ -81,7 +100,7 @@ class Mind:
         good = any(f["holds"] for f in found)
         with self.db.begin() as tx:
             job = tx.need("job", id)
-            row = records.create(tx, project_id=job["project_id"], kind="mind", title=i["title"], lock=i["inputs"]["record"]["lock"], setup={"plan": i["inputs"]["plan"]}, execution={"method": METHOD, "job": id, "state": state},
+            row = records.create(tx, project_id=job["project_id"], kind="mind", title=i["title"], lock=i["inputs"]["record"]["lock"], setup={"plan": i["inputs"]["plan"]}, execution={"method": INVENTS if i["inputs"].get("how") == "invent" else METHOD, "job": id, "state": state},
                                  metrics={"headline": {"calculations": done["thought"]["count"] + done["read"]["count"], "ideas": done["thought"]["looked"]}, "read": done["read"], "thought": done["thought"]} if done else {"headline": {}},
                                  outcome=("within_limits" if good or not found else "exceeds_limit") if done else (result or {}).get("outcome") or records.JOB_TO_OUTCOME.get(state, "unclassified_failure"),
                                  summary=done["thought"]["text"] if done else (result or {}).get("message", ""), fidelity="L0", evidence="E1" if done else "E0", assumptions=ASSUMPTIONS, limits=LIMITS)
@@ -105,8 +124,8 @@ class Mind:
     def shown(self, e: dict[str, Any], now: str) -> dict[str, Any]:
         """With the entries of the register that use the same principles."""
         known = register()
-        out = {"id": e["id"], "created_at": e["created_at"], "same": e["lock"]["digest"] == now, "summary": e["assessment"]["summary"], "assumptions": e["assessment"]["assumptions"], "limits": e["assessment"]["limits"], "read": e["metrics"]["read"], "thought": e["metrics"]["thought"]}
-        out["thought"]["found"] = [{k: v for k, v in f.items() if k != "plan"} | {"principles": [p | {"real": [{"id": i, "name": known.get(i)["name"]} for i in p["real"]]} for p in f["principles"]]} for f in out["thought"]["found"]]
+        out = {"id": e["id"], "created_at": e["created_at"], "same": e["lock"]["digest"] == now, "summary": e["assessment"]["summary"], "assumptions": e["assessment"]["assumptions"], "limits": e["assessment"]["limits"], "read": e["metrics"]["read"], "thought": e["metrics"]["thought"], "how": e["lock"].get("how", "think")}
+        out["thought"]["found"] = [{k: v for k, v in f.items() if k != "plan"} | {"principles": [p | {"real": [{"id": i, "name": known.get(i)["name"]} for i in p["real"]]} for p in f.get("principles", [])]} for f in out["thought"]["found"]]
         return out
 
     def take(self, experiment_id: str, number: int) -> dict[str, Any]:
@@ -116,7 +135,7 @@ class Mind:
         if not 0 <= number < len(found):
             raise CortexaError("There is no such proposal.")
         f = found[number]
-        return {"plan": f["plan"], "name": " and ".join(p["name"].lower() for p in f["principles"]), "from": e["lock"]["machine_id"]}
+        return {"plan": f["plan"], "name": " and ".join(p["name"].lower() for p in f.get("principles", [])) or ", ".join(dict.fromkeys(a["name"].lower() for a in f["added"] if a["kind"] in PROCESSES))[:48] or "other sizes", "from": e["lock"]["machine_id"]}
 
 
 def principles() -> list[dict[str, Any]]:

@@ -32,6 +32,8 @@ class Store(BaseModel):
     values: dict[str, float | str | None] = Field({}, max_length=20)
     substance: Name = ""
     carries: list[Name] = Field([], max_length=24)
+    found: bool = False
+    dark: bool = False
 
 
 class Process(BaseModel):
@@ -58,6 +60,7 @@ class Plan(BaseModel):
     stores: list[Store] = Field([], max_length=24)
     processes: list[Process] = Field([], max_length=40)
     goals: list[Goal] = Field([], max_length=12)
+    most_kg: float | None = None
 
 
 class Change(BaseModel):
@@ -123,6 +126,12 @@ def mind(r: Request) -> Mind:
 @router.post("/machines/{id}/mind")
 def think(r: Request, id: str) -> dict[str, str]:
     return {"job": mind(r).think(id)}
+
+
+@router.post("/machines/{id}/invent")
+def invent(r: Request, id: str) -> dict[str, str]:
+    """From the goal backwards, block by block."""
+    return {"job": mind(r).invent(id)}
 
 
 @router.get("/machines/{id}/mind")

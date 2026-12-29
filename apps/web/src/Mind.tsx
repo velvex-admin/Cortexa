@@ -1,13 +1,14 @@
 /** The second mind: what decides a result, what it rests on, which test tells most, and which principles would help. Each figure is a calculation (D-127). */
 
 import { useQuery } from "@tanstack/react-query";
-import { BrainCircuit, Check, TriangleAlert } from "lucide-react";
+import { BrainCircuit, Check, Lightbulb, MessagesSquare, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { attempt, runJob, showEntry } from "./actions";
 import { type Job, get, post, works } from "./api";
 import { moment, num } from "./format";
 import { sig } from "./Search";
 import { game } from "./store";
+import { beginTalk } from "./Talk";
 import { Button } from "./ui";
 
 interface Real { id: string; name: string }
@@ -17,8 +18,8 @@ interface GoalRead { text: string; met: boolean; margin: number | null; case?: s
 interface Test { of: string; name: string; unit: string; thought: number; half?: number; low?: number; high?: number; turns?: string[] }
 export interface Read { ready: boolean; text: string; goals: GoalRead[]; test: Test | null; held?: number; tries?: number; count: number; changes?: Change[]; fine?: boolean }
 interface Change { id: string; name: string; unit: string; from: number | string; to: number | string; all: boolean; real: Real | null; level?: number | null }
-interface Found { holds: boolean; held: number; tries: number; class: string; summary: string; principles: { id: string; name: string; says: string; real: Real[] }[]; added: { id: string; name: string; kind: string }[]; sizes: { of: string; name: string; unit: string; value: number }[]; goals: { text: string; found: number; unit: string; met: boolean }[] }
-interface Thought { id: string; created_at: string; same?: boolean; summary: string; limits: string[]; read: Read; thought?: { found: Found[]; count: number; looked: number; text: string } }
+interface Found { kg?: number | null; why?: string[]; assumed?: string[]; holds: boolean; held: number; tries: number; class: string; summary: string; principles: { id: string; name: string; says: string; real: Real[] }[]; added: { id: string; name: string; kind: string; equation?: string }[]; sizes: { of: string; name: string; unit: string; value: number }[]; goals: { text: string; found: number; unit: string; met: boolean }[] }
+interface Thought { id: string; created_at: string; how?: "think" | "invent"; same?: boolean; summary: string; limits: string[]; read: Read; thought?: { found: Found[]; count: number; looked: number; text: string } }
 
 const entry = (id: string): void => { game().set({ proving: null, machine: null, mode: "industry", open: true }); showEntry(id); };
 const Entries = ({ list }: { list: Real[] }) => (list.length ? <p className="muted">In the register: {list.map((r, i) => <span key={r.id}>{i ? ", " : ""}<button type="button" className="inline" onClick={() => entry(r.id)}>{r.name}</button></span>)}</p> : null);
@@ -55,27 +56,30 @@ const Said = ({ t }: { t: Thought }) => <details><summary>What the second mind c
 export function MachineMind({ id, ready, why, settle, onTaken }: { id: string; ready: boolean; why: string; settle: () => Promise<void>; onTaken: (m: unknown, here: boolean) => void }) {
   const [busy, setBusy] = useState(false);
   const { thought: t, refetch, job } = useThought(`/laboratory/machines/${id}/mind`, id, busy);
-  const go = async (): Promise<void> => { setBusy(true); await settle(); await runJob(`/laboratory/machines/${id}/mind`); await refetch(); setBusy(false); };
+  const go = async (how: "mind" | "invent"): Promise<void> => { setBusy(true); await settle(); await runJob(`/laboratory/machines/${id}/${how}`); await refetch(); setBusy(false); };
   const take = async (n: number, into: "same" | "new"): Promise<void> => { const r = await attempt(() => post<unknown>(`/laboratory/thoughts/${t!.id}/take`, { number: n, into })); if (r) onTaken(r, into === "same"); };
   return (
     <div className="alone builtmachine mind">
       <section>
         <h2>Second mind</h2>
         <p className="muted">It reads the machine, moves every value to see what decides the result, and joins 28 principles to it, alone and in pairs. It states nothing that it has not calculated, and it has no ideas outside its blocks.</p>
-        <div className="actions"><Button kind="main" busy={busy} disabled={!ready} title={ready ? "" : why} onClick={() => void go()}><BrainCircuit size={15} />{t ? "Think again" : "Think about this machine"}</Button></div>
+        <div className="actions"><Button kind="main" busy={busy} disabled={!ready} title={ready ? "" : why} onClick={() => void go("mind")}><BrainCircuit size={15} />Think about this machine</Button><Button busy={busy} disabled={!ready} title={ready ? "" : why} onClick={() => void go("invent")}><Lightbulb size={15} />Invent from the goal</Button><Button kind="quiet" onClick={() => void settle().then(() => beginTalk(id))}><MessagesSquare size={15} />Talk about it</Button></div>
+        <p className="muted">“Invent” begins with what is wanted and builds backwards, block by block, without a written recipe, until nothing is lacking. It seeks the lightest machine. That takes up to seven minutes; best on a sheet with only a goal, such as the open tasks of NASA.</p>
         {ready ? null : <p className="muted">{why}</p>}
         <Work job={job} />
         {t ? <><p className="muted">{moment(t.created_at)}{t.same ? "" : ". The machine has changed since."}</p><Reading read={t.read} /></> : null}
       </section>
       {t?.thought ? (
         <section>
-          <h2>What would help</h2>
+          <h2>{t.how === "invent" ? "What it has invented" : "What would help"}</h2>
           <p>{t.thought.text}</p>
           {t.thought.found.map((f, i) => (
             <article className="proposal" key={i}>
-              <h3>{f.holds ? <Check size={16} className="good" /> : <TriangleAlert size={16} className="bad" />}{f.principles.map((p) => p.name).join(" and ")}<span className={`stand ${f.class === "Forecast" ? "stand-development" : "stand-operating"}`}>{f.class}</span></h3>
+              <h3>{f.holds ? <Check size={16} className="good" /> : <TriangleAlert size={16} className="bad" />}{f.principles.length ? f.principles.map((p) => p.name).join(" and ") : [...new Set(f.added.filter((a) => a.equation || !["body", "bus", "tank", "mover"].includes(a.kind)).map((a) => a.equation ?? a.name))].join(", ") || "Larger stores, nothing new"}<span className={`stand ${f.class === "Forecast" ? "stand-development" : "stand-operating"}`}>{f.class}</span></h3>
               {f.principles.filter((p) => p.says).map((p) => <p key={p.id}>{p.says}</p>)}
               <p>{f.holds ? `Reaches every goal in the drawing, and in ${f.held} of ${f.tries} machines built in thought.` : f.summary}</p>
+              {f.kg ? <p>It would weigh about <b>{sig(f.kg)} kg</b> with everything that is brought along.{f.assumed?.length ? ` Partly assumed: ${f.assumed.join(", ")}.` : ""}</p> : null}
+              {f.why?.length ? <details><summary>How it came to this</summary><ol className="plainlist">{f.why.map((w) => <li key={w}>{w}</li>)}</ol></details> : null}
               <ul className="plainlist">{f.sizes.map((s) => <li key={s.of + s.name}>{s.of}: {s.name.toLowerCase()} {sig(s.value)} {s.unit}</li>)}</ul>
               <Entries list={f.principles.flatMap((p) => p.real)} />
               <div className="actions"><Button small onClick={() => void take(i, "new")}>As a new machine</Button><Button small kind="quiet" onClick={() => void take(i, "same")}>Put it into this one</Button></div>

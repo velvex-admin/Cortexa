@@ -45,6 +45,7 @@ function words(e: Event): string {
     case "invention.built": return `${p.name}, version ${p.number}, was built`;
     case "machine.begun": return `The machine ${p.name} was begun`;
     case "machine.built": return `${p.title} was built and tried. ${p.summary}`;
+    case "talk.begun": return `A talk with the second mind began`;
     case "expedition.begun": return `The expedition ${p.name} was planned`;
     case "expedition.sent": return `${p.title}. ${p.summary}`;
     case "invention.used": return `${p.title}. ${p.summary}`;

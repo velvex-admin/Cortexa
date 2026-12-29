@@ -13,7 +13,7 @@ from cortexa.registry import projects
 
 def test_machines_that_exist_come_out_as_measured():
     cases = reference.cases()
-    assert len(cases) == 7 and all(c.agrees for c in cases), [c.name for c in cases if not c.agrees]
+    assert len(cases) == 12 and [c.id for c in cases if not c.agrees] == ["weight-ogs"], [c.name for c in cases if not c.agrees]  # the one that is not met is said so (D-130)
     least, real = reference.helicopter()
     assert least < real  # nature's share alone; how much the blades and the motor add is not calculated
 

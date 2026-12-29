@@ -12,7 +12,7 @@ from scipy.integrate import solve_ivp
 
 from cortexa.core.errors import CortexaError
 from cortexa.core.fixed import scatter
-from cortexa.laboratory import matter
+from cortexa.laboratory import matter, weight
 from cortexa.laboratory.blocks import AROUND, NAMES, OUTSIDE, PLACES, PROCESSES, STORES, Value, View
 
 POINTS, LONGEST = 240, 15.0  # moments that are drawn; seconds that a calculation may take
@@ -56,6 +56,10 @@ def clean(m: dict[str, Any]) -> dict[str, Any]:
             raise CortexaError("There is no such store.")
         name = " ".join(str(s.get("name") or kind.name).split())[:40]
         row = {"id": _id(s.get("id"), seen, "s"), "kind": kind.id, "name": name, "values": _values(kind.values, s.get("values") or {}, name)}
+        if s.get("found") and kind.id in ("body", "tank"):
+            row["found"] = True  # lies there already: soil, air, ice. It is not brought
+        if s.get("dark") and kind.id in ("body", "bus"):
+            row["dark"] = True  # stands where the Sun never shines
         if kind.id == "tank":
             row["substance"] = s.get("substance") if s.get("substance") in matter.SUBSTANCES else "H2O"
             row["values"]["room"] = max(row["values"]["room"], row["values"]["kg"])
@@ -89,7 +93,11 @@ def clean(m: dict[str, Any]) -> dict[str, Any]:
         hours = min(max(float(m.get("hours") or 24.0), 1e-3), 876600.0)
     except (TypeError, ValueError):
         raise CortexaError("The length of the trial needs a number of hours.") from None
-    return {"place": place, "around": around, "hours": hours, "stores": stores, "processes": processes, "goals": goals}
+    try:
+        most = min(max(float(m.get("most_kg") or 0.0), 0.0), 1e9)
+    except (TypeError, ValueError):
+        raise CortexaError("The greatest weight needs a number.") from None
+    return {"place": place, "around": around, "hours": hours, "stores": stores, "processes": processes, "goals": goals, **({"most_kg": most} if most else {})}
 
 
 def lacks(m: dict[str, Any]) -> list[dict[str, str]]:
@@ -185,7 +193,7 @@ def takes(v: dict[str, float], kelvin: float) -> float:
     return v["kg"] * (v["cp"] + (v["latent"] * 1000 / (SOFT * sqrt(pi)) * exp(-min(((kelvin - v["melts"]) / SOFT) ** 2, 700.0)) if v["melts"] else 0.0))
 
 
-def run(m: dict[str, Any], patience: int = 0) -> Course:
+def run(m: dict[str, Any], patience: int = 0, points: int = POINTS) -> Course:
     """`patience`: after so many looks at the machine the calculation is given up. A count and not a time, so that every computer gives the same answer."""
     env, works = m["around"], _prepared(m)
     s = View(env, m)
@@ -255,8 +263,8 @@ def run(m: dict[str, Any], patience: int = 0) -> Course:
         for i in range(int(min(span / day, 400)) + 1):
             cuts += [i * day + env["lit"] / 100 * day, (i + 1) * day]
     cuts = [c for c in sorted(set(cuts)) if c < span] + [span]
-    grid = np.linspace(0, span, POINTS + 1)
-    size = np.r_[[1e-3 if id in heat else max(full.get(id, 0) * 1e-6, 1e-3) if id in full else max(y0[at[id]] * 1e-7, 1e-9) if s.kind[id] == "tank" else 1e-5 for id in ids], np.full(k, 1e-3), np.full(len(OUTSIDE), max([1.0, *(b["kg"] * b["cp"] * 1e-3 for b in heat.values()), *(f * 1e-6 for f in full.values())]))]
+    grid = np.linspace(0, span, points + 1)
+    size = np.r_[[1e-3 if id in heat else max(full.get(id, 0) * 1e-6, 1e-3) if id in full else max(y0[at[id]] * 1e-7, s.spec[id]["values"]["room"] * 1e-7, 1e-9) if s.kind[id] == "tank" else 1e-5 for id in ids], np.full(k, 1e-3), np.full(len(OUTSIDE), max([1.0, *(b["kg"] * b["cp"] * 1e-3 for b in heat.values()), *(f * 1e-6 for f in full.values())]))]
     ts, ys, y, why = [np.array([0.0])], [y0[:, None]], y0, ""
     try:
         for a, b in zip(cuts, cuts[1:], strict=False):
@@ -317,14 +325,14 @@ def goals(m: dict[str, Any], c: Course) -> list[dict[str, Any]]:
     return out
 
 
-def answer(m: dict[str, Any], patience: int = 0) -> dict[str, Any]:
+def answer(m: dict[str, Any], patience: int = 0, points: int = POINTS) -> dict[str, Any]:
     """Everything that is to be said about a machine."""
     missing = lacks(m)
     never, ahead = judged(m)
     out: dict[str, Any] = {"lacks": missing, "never": never, "ahead": ahead, "goals": [], "stores": [], "flows": [], "notes": [], "class": "Forecast" if ahead else "Calculated"}
     if missing or never:
         return out | {"outcome": "invalid_input" if missing else "exceeds_limit", "summary": missing[0]["text"] if missing else never[0]["text"]}
-    c = run(m, patience)
+    c = run(m, patience, points)
     names = {s["id"]: s["name"] for s in m["stores"]} | NAMES
     hours = c.t / 3600
     for s in m["stores"]:
@@ -352,7 +360,8 @@ def answer(m: dict[str, Any], patience: int = 0) -> dict[str, Any]:
         if kg > 0:
             out["flows"].append({"by": p, "name": of[p], "from": a, "to": b, "from_name": names.get(a, "Outside" if a == "out" else "The reaction"), "to_name": names.get(b, "Outside" if b == "out" else "The reaction"), "kg": kg})
     out["flows"].sort(key=lambda f: -(f.get("kwh") or 0))
-    out |= {"hours": [float(f"{h:.5g}") for h in hours], "goals": goals(m, c), "error": c.error}
+    out |= {"hours": [float(f"{h:.5g}") for h in hours], "goals": goals(m, c), "error": c.error, "weight": weight.weigh(m, out["flows"])}
+    heavy = m.get("most_kg") and out["weight"]["brought"] > m["most_kg"]
     bad = [g for g in out["goals"] if not g["met"]]
     hot = [x for x in out["notes"] if x["bad"]]
     if c.why:
@@ -361,6 +370,8 @@ def answer(m: dict[str, Any], patience: int = 0) -> dict[str, Any]:
         return out | {"outcome": "numerical_instability", "summary": f"The books do not close: {c.error * 100:.2g} % of the energy is unexplained. The result is not used."}
     if bad or hot:
         return out | {"outcome": "exceeds_limit", "summary": hot[0]["text"] if hot else f"Not reached: {bad[0]['text']}. Found: {bad[0]['found']:.4g} {bad[0]['unit']}."}
+    if heavy:
+        return out | {"outcome": "exceeds_limit", "summary": f"It does what it is for, but it would weigh about {out['weight']['brought']:.3g} kg; you allow {m['most_kg']:g}."}
     if not out["goals"]:
         return out | {"outcome": "within_limits", "summary": "It runs, and the books close. Say what it is for: without a goal nobody can tell whether it is any good."}
     thin = min((g for g in out["goals"] if g["margin"] is not None), key=lambda g: g["margin"], default=None)

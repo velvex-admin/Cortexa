@@ -13,6 +13,7 @@ import { Fleet } from "./Fleet";
 import { CompareEntries, Industry } from "./Industry";
 import { ProgrammeList, Programmes } from "./Programmes";
 import { EvidenceBook, EvidencePanel } from "./Evidence";
+import { Talk } from "./Talk";
 import { Expedition, Expeditions } from "./Expedition";
 import { Laboratory, Machines } from "./Laboratory";
 import { Operating, Operations } from "./Operating";
@@ -74,7 +75,7 @@ export function App() {
   const engine = useGame((s) => s.engine);
   const [life, setLife] = useState(0); // a new canvas for a new engine, after the computer took the drawing context away
   const resume = useRef<Pose | null>(null);
-  const { mode, open, photo, filming, flight, making, programme, workshop, works, proving, completing, operation, machine, expedition, book } = useGame();
+  const { mode, open, photo, filming, flight, making, programme, workshop, works, proving, completing, operation, machine, expedition, talk, book } = useGame();
   const [bare, setBare] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const playable = state?.setup.playable;
@@ -171,8 +172,8 @@ export function App() {
     if (engine && worlds) engine.setWorlds(worlds); // the list grows while the first download goes on
   }, [engine, worlds]);
   useEffect(() => {
-    if (engine) engine.covered = !!workshop || !!works || !!proving || completing !== null || !!operation || !!machine || !!expedition || !!book; // the workshop hides the world: do not draw it meanwhile
-  }, [engine, workshop, works, proving, completing, operation, machine, expedition, book]);
+    if (engine) engine.covered = !!workshop || !!works || !!proving || completing !== null || !!operation || !!machine || !!expedition || !!talk || !!book; // the workshop hides the world: do not draw it meanwhile
+  }, [engine, workshop, works, proving, completing, operation, machine, expedition, talk, book]);
 
   useEffect(() => {
     if (!engine || !held) return;
@@ -203,6 +204,7 @@ export function App() {
       } else if (e.kind === "changed") {
         if (e.what === "sites") void refresh("holdings");
         else if (e.what === "structures") void refresh("structures", "holdings");
+        else if (e.what === "talks") void refresh("talk", "talks", "talk-about");
         else if (e.what === "designs") void refresh("designs");
         else void cache.invalidateQueries();
       } else if (e.kind === "whole") {
@@ -231,7 +233,7 @@ export function App() {
     const k = (e: KeyboardEvent): void => {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
       const g = game();
-      if (g.filming || g.workshop || g.works || g.proving || g.completing !== null || g.operation || g.machine || g.expedition || g.book || g.settings) return;
+      if (g.filming || g.workshop || g.works || g.proving || g.completing !== null || g.operation || g.machine || g.expedition || g.talk || g.book || g.settings) return;
       if (e.key === "Escape") {
         if (g.photo) g.set({ photo: false });
         else if (g.making) cancelPlacing();
@@ -287,6 +289,7 @@ export function App() {
       {proving ? <Guard name="The proving ground"><Proving /></Guard> : null}
       {completing !== null ? <Guard name="The rockets with open parts"><Completing /></Guard> : null}
       {operation ? <Guard name="The operation"><Operating /></Guard> : null}
+      {talk ? <Guard name="The talk"><Talk /></Guard> : null}
       {expedition ? <Guard name="The expedition"><Expedition /></Guard> : null}
       {machine ? <Guard name="The laboratory"><Laboratory /></Guard> : null}
       {book ? <Guard name="The evidence"><EvidenceBook /></Guard> : null}

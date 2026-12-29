@@ -70,8 +70,10 @@ class View:
         self.kilo: dict[tuple[str, str], float] = {}
         self.force: dict[str, float] = {}
 
-    def lit(self) -> float:
-        """Share of full sunlight at this moment."""
+    def lit(self, at: str = "") -> float:
+        """Share of full sunlight at this moment, and on this store: some stand where the Sun never shines."""
+        if at and self.spec[at].get("dark"):
+            return 0.0
         day = self.env["day_h"] * 3600
         if day <= 0:
             return 1.0
@@ -140,7 +142,7 @@ def _conduct(s: View, a: dict[str, str], v: dict[str, Any]) -> None:
 
 def _radiate(s: View, a: dict[str, str], v: dict[str, Any]) -> None:
     s.carry(a["body"], "space", v["m2"] * v["emits"] * SIGMA * (s.warm(a["body"]) ** 4 - s.surround() ** 4))
-    s.carry("sun", a["body"], v["m2"] * v["takes"] * v["seen"] / 100 * s.env["sun"] * s.lit())
+    s.carry("sun", a["body"], v["m2"] * v["takes"] * v["seen"] / 100 * s.env["sun"] * s.lit(a["body"]))
 
 
 def _convect(s: View, a: dict[str, str], v: dict[str, Any]) -> None:
@@ -148,11 +150,11 @@ def _convect(s: View, a: dict[str, str], v: dict[str, Any]) -> None:
 
 
 def _cells(s: View, a: dict[str, str], v: dict[str, Any]) -> None:
-    s.carry("sun", a["bus"], v["m2"] * v["share"] / 100 * s.env["sun"] * s.lit())
+    s.carry("sun", a["bus"], v["m2"] * v["share"] / 100 * s.env["sun"] * s.lit(a["bus"]))
 
 
 def _mirror(s: View, a: dict[str, str], v: dict[str, Any]) -> None:
-    s.carry("sun", a["body"], v["m2"] * v["share"] / 100 * s.env["sun"] * s.lit())
+    s.carry("sun", a["body"], v["m2"] * v["share"] / 100 * s.env["sun"] * s.lit(a["body"]))
 
 
 def _nuclear(s: View, a: dict[str, str], v: dict[str, Any]) -> None:

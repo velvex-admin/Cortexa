@@ -63,6 +63,7 @@ from cortexa.simulation.jobs import ACTIVE, Supervisor
 from cortexa.simulation.reach import Reach
 from cortexa.simulation.stress import StressTests
 from cortexa.simulation.trials import Trials
+from cortexa.talk.service import Talks
 from cortexa.using.service import Using
 
 TICK = float(os.environ.get("CORTEXA_TICK", 30))  # seconds between looks at what can be given back
@@ -110,6 +111,7 @@ class Services:
         self.using, self.laboratory = Using(self.db, self.yard, self.proving), Laboratory(self.db)
         self.expeditions = Expeditions(self.db, self.jobs, self.environment, d, self.paths.horizons)
         self.mind = Mind(self.db, self.jobs, d, self.paths.horizons)
+        self.talks = Talks(self.db, d / "models", self.paths.root / "talk.log", lambda: self._comparisons(), self.astro, lambda: self.bus.publish("changed", what="talks"))
         self.jobs.recover()  # only now: what was cut off is filed as an attempt that was lost
         self.setup = Setup(self)
         self.drives = Drives(self)
@@ -120,6 +122,10 @@ class Services:
         self.started_at = now_iso()
         self.launch_key = os.environ.get("CORTEXA_KEY") or secrets.token_urlsafe(24)
         self._secret = self._device_secret()
+
+    def _comparisons(self) -> list[dict[str, Any]]:
+        with self.db.begin() as tx:
+            return self.evidence.cases(tx)
 
     # -- who may talk to this server (D-45) -----------------------------------------
     def _device_secret(self) -> bytes:
@@ -164,6 +170,7 @@ class Services:
         while not self.stopping:
             await asyncio.sleep(TICK)
             await asyncio.to_thread(self.kernel.rest, SHAPES_IDLE)
+            await asyncio.to_thread(self.talks.rest)
             with contextlib.suppress(OSError, AttributeError):
                 ctypes.CDLL("libc.so.6").malloc_trim(0)
             busy = self.bus.audience or self.setup.running or self.jobs.busy or self.surveys.now
@@ -201,6 +208,7 @@ class Services:
         self._watch.cancel()
         await self.jobs.close()
         self.kernel.close()
+        await asyncio.to_thread(self.talks.close)
         if not self.wants_restart:
             await asyncio.to_thread(self.closing_backup)
         self.astro.close()

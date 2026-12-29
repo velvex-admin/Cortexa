@@ -1,6 +1,6 @@
 # Cortexa: state of the project
 
-Updated 29 December 2026. Version 3.4.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.24.0 and reports no lag. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
+Updated 29 December 2026. Version 3.5.0. Versions 2.0.0 (Stages 0, 1, 2 in part, 3), 2.1.0 (Stage 4), 2.2.0 (Stage 5) and 2.3.0 (Stage 6) were built on 24 December, 2.4.0 (Stage 7), 2.5.0 (Stage 8), 2.6.0 (Stage 9, first part), 2.7.0 (rockets with open parts) 2.8.0 (open parts for landers, ships and suits; quality without the limits of the Chromebook) and 2.9.0 (faster flights, films, and the correction of the smeared resting picture) 2.10.0 (first stages that come back and land) and 2.11.0 (towers on the real launch pads) on 25 December, 2.12.0 (the wind during the climb) and 2.13.0 (docking to the last metre, the halo orbit at the Moon, Artemis V complete, the skip entry of Orion) and 2.14.0 (balance, engine swing and lift-off beside the tower, what the makers hold back, the return of Starship, turns during the climb, signal, dose and supplies, standing after a landing, drives over real ground) on 26 December, 2.15.0 (days, single things, does it fit) and 2.18.0 (the life of a booster, which would have been 2.16.0, and satellites with their ground part) on 27 December. The owner has installed 2.24.0 and reports no lag. On the owner's Chromebook 2.9 of 36 GB were free afterwards.
 
 ## In one paragraph
 
@@ -8,7 +8,7 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 
 **Since 27 December 2026 the plan is `docs/PLAN_CONSEQUENCES.md`:** what is done has consequences. Releases 2.15 to 2.22. Built: all stages, 0 to 8. There are no releases 2.16 to 2.21; their content came with 2.22. What 2.22 had left out came with 2.23 (D-118 to D-121). Release 2.24 took up the seven comparisons that did not agree (D-122). Release 2.25 repairs the errors of a search through the whole program (D-123).
 
-**Since 28 December 2026 the plan is `docs/PLAN_FUTURE.md`:** the unknown, the Moon Base as one system, a laboratory of principles, a second mind, Mars with people. Built: all five stages: 1 (3.0, D-124), 2 (3.1, D-125), 3 (3.2, D-126), 4 (3.3, D-127) and 5 (3.4, D-128); 3.3 and 3.4 come in one release.
+**Since 28 December 2026 the plan is `docs/PLAN_FUTURE.md`:** the unknown, the Moon Base as one system, a laboratory of principles, a second mind, Mars with people. Built: all five stages: 1 (3.0, D-124), 2 (3.1, D-125), 3 (3.2, D-126), 4 (3.3, D-127) and 5 (3.4, D-128); 3.3 and 3.4 come in one release. Release 3.5 took up the nine comparisons that were not met, and made the second mind invent and talk (D-129 to D-131).
 
 ## Stages
 
@@ -22,7 +22,7 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | 5 Programmes | Built (D-87). 16 real programmes with 204 steps, 100 of them done before the freeze. 41 steps are flown (60 flights, 59 with a prepared plan), 57 are work on the ground that the owner takes as done. A step before its turn is always refused, with the reason. Programmes of the owner's own go through the reviews NASA prescribes, and an invention that was used reaches readiness 9. The direction of a launch and the usual December weather are judged where rules are published |
 | 6 Proving ground, second part | Built (D-88). Beside the suit, five more kinds of invention: rover, habitat, power station, oxygen plant and relay satellite. Each is calculated, tested and reviewed on the same ladder, and compared with real ones where these are published |
 | 7 Operating day by day | Built (D-89), under Operate: a base or a machine through up to 1,500 days on Mars or the Moon, with seasons, dust, nights, stores, deliveries, walks, drives and contact with real ground stations; named faults; a search for the cause in the measured values. A base runs through a full Martian year and one on the Moon through 365 days with closed books |
-| 8 Evidence book | Built (D-90), under Evidence: all 320 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
+| 8 Evidence book | Built (D-90), under Evidence: all 345 comparisons with reality in one list, what has none, and the trust in each calculation by the factors of NASA-STD-7009B. Under Proving, "How sure": ranges instead of single numbers. A file for others can be calculated again on another computer, figure by figure |
 | Open parts (asked for by the owner, D-92, D-93) | Built, under Industry, "Open parts": 41 rockets, 19 landers, 8 ships and 7 suits whose figures are partly not published can be completed with recommendations, compared with the published facts, tested in full, saved and used in flights, programmes and the proving ground. The page says how often a false part goes unnoticed, measured on real ones whose parts are known |
 | Quality for a stronger computer (asked for by the owner, D-94) | Built. The picture level "Full" and an automatic choice; searches and flights side by side; the finest measured ground of 35 places on the Moon, 10 on Mars and both lunar poles, read piece by piece or fetched whole; the light of the day taken out of the photographs. Settings, "This computer", says what is held back. Never seen on a real graphics card |
 | Speed and films (D-95, D-96) | Built. The longest sums of a flight also in C, three to eight times faster; a flight can be drawn picture by picture as a film |
@@ -42,12 +42,15 @@ Version 1 drifted into a game. An examination found 106 errors in it (`docs/rese
 | Future 2: the Moon Base as one system (D-125) | Built, under Operate, "Building up and keeping up". Parts arrive, are unloaded, gather dust, wear out by the table of the space station and are repaired from stock; lines have losses; landings throw soil; people come for visits; thirteen measures of NASA stand beside it. Plans to begin from: NASA's phases, the station of China and Russia |
 | Future 3: the laboratory of principles (D-126) | Built, page Laboratory. Stores and 24 processes, books of energy and matter, impossible values refused, the class Forecast, eleven machines to begin from, built machines that differ from the drawing. Seven comparisons |
 | Future 4: the second mind (D-127) | Built, inside Cortexa and without a connection. Under Laboratory and Proving, "Second mind". Reads by differences of calculations, names the test that tells most, joins 28 principles alone and in pairs, shows who in the register uses them |
-| Future 5: Mars with people (D-128) | Built, page Operate, "Expeditions to Mars". Ways between the planets, ship, landing, propellant made there, climb, dose, bones, illness, delay; sent journeys that differ from the plan |
+| Future 5: Mars with people (D-128, D-129) | Built, page Operate, "Expeditions to Mars". Ways between the planets, also past Venus, ship, landing, propellant made there, climb, dose by the round of the Sun, bones, illness, delay; sent journeys that differ from the plan; "What is possible": every journey until 2042 that nothing beats in mass and radiation |
+| What a machine weighs (D-130) | Built, in the Laboratory: one published figure for each kind of block; a greatest weight as a goal; stores that lie there already or stand in the dark |
+| The second mind invents (D-130) | Built, under Laboratory, "Second mind", "Invent from the goal": block by block from what is wanted, without a recipe. Nine open tasks from NASA's list of gaps to begin from |
+| The second mind talks (D-131) | Built, under Laboratory, "Talk to the second mind": a language model on this computer alone, fetched only when the owner asks (3 or 7 GB). It cannot write a figure; each one comes from Cortexa with its source |
 | 9 Software that researches by itself | First part built (D-91), under Proving, "Search": from a saved version Cortexa changes sizes and parts, calculates every design through the tests, and proposes the best one that holds in 95 of 100 combinations of what is uncertain. It also shows where an improvement would pay. A proposal passes the same gates as the owner's own design. Not built: an assistant that proposes concepts; it would need a service outside the computer and a decision of the owner |
 
 ## What was compared with outside data
 
-All 320 cases stand in the program under Evidence; 311 agree within their tolerance, nine do not: five named below under Sound, four under Mars with people. The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
+All 345 cases stand in the program under Evidence; 339 agree within their tolerance, six do not: five named below under Sound, and what a small apparatus of the space station weighs (D-130). The worlds: `backend/cortexa/environment/reference.py`, data in `places.json` beside it.
 
 | What | Compared with | Remaining difference |
 |---|---|---|
@@ -190,27 +193,28 @@ Fragments in orbit (`backend/cortexa/orbit/reference.py`):
 
 The station ISS: 1.6 manoeuvres a year from 1999 to April 2025; calculated 2.3 (D-122). It has to dodge only what cannot steer.
 
-Sound (`backend/cortexa/flight/sound.py`, `hearing.py`): 26 of 31 comparisons agree, all of them by the rule that is heard in the program.
+Sound (`backend/cortexa/flight/sound.py`, `hearing.py`, `waves.py`): 35 of 40 comparisons agree, all of them by the rule that is heard in the program.
 
 | What | Measured | Calculated |
 |---|---|---|
-| Falcon 9: power; 285 m; 8.45 km; pitch at launch and landing | 195.4 dB; 147; 115 dB; 25; 75 Hz | 195.4; 146; 113 dB; 25 (set); 74 Hz |
-| SLS: 1.5 km | 136.1 dB | 137.4 dB |
-| SLS, in the air of that night: 12, 18, 22 and 30 km, in four directions | 116.6; 112.6; 106.7; 100.4 dB | 116.0; 110.7; 107.7; 102.6 dB |
-| Pitch of SLS; of the Delta IV Heavy | 10 to 20; 30 Hz | 13; 29 Hz |
-| Saturn V: 81, 183, 366 m | 163.5; 155.3; 152.0 dB | 162.9; 155.8; 149.7 dB |
-| Starship: 1, 2, 5 km | 145.4; 139.4; 131.4 dB | 145.1; 138.7; 129.7 dB |
-| Width of the nozzle of Merlin 1D, RS-25, F-1, from the difference of the thrusts | 0.92; 2.30; 3.76 m | 0.93; 2.30; 3.54 m |
+| Falcon 9: power; 285 m; 8.45 km; pitch at launch and landing | 195.4 dB; 147; 115 dB; 30; 75 Hz | 195.0; 145; 113 dB; 30 (set); 89 Hz |
+| SLS: power; 1.43, 1.45, 1.48, 1.77 km; 5.15 km | 200.4 dB; 137.5, 138.8, 136.2, 134.5; 128 dB | 201.5; 137.7, 137.6, 137.4, 135.5; 125.7 dB |
+| SLS, in the air of that night: 12, 18, 22 and 30 km, in four directions | 116.6; 112.6; 106.7; 100.4 dB | 116.9; 110.9; 108.0; 102.1 dB |
+| The same: pitch, also at 49.5 km | 18; 16; 10; 6; 3 Hz | 14; 12; 10; 9; 2.5 Hz |
+| Saturn V: 81, 183, 366 m | 163.5; 155.3; 152.0 dB | 162.2; 155.1; 149.3 dB |
+| Starship: 1, 2, 5 km | 145.4; 139.4; 131.4 dB | 145.1; 138.7; 129.6 dB |
 
-**Not met:** SLS at 5.2 km (129.0 against 125.0 dB) and at 50 km (80.5 against 84.8 dB); SLS at 32 km due west, where it could hardly be heard (below 65 against 99 dB) and nobody knows why; Antares at 100 m (145 against 152 dB); the loudest octave of the Saturn V (16 against 8 Hz).
+**Not met:** SLS at 49.5 km (80.5 against 84.2 dB); SLS at 32 km due west, where it could hardly be heard (below 65 against 98 dB) and nobody knows why; Antares at 100 m (145 against 151 dB) and its pitch (30 against 45 Hz); the loudest octave of the Saturn V (16 against 10 Hz).
 
 ## Known limits, stated plainly
 
 - **Sound:** what the loudspeakers play is an illustration; the number beside it is the calculated level. Crackle, the dulling by distance and the strength of the shocks are set by ear after published descriptions. Reflections from the pad are not calculated; the wind and warmth of the air are, since 2.24. No launch outside the United States could be compared.
 
-- **Mars with people:** Viking 1 (its load and its parachute), the parachute of Phoenix and the gliding body for 20 t do not come out within their tolerance (D-128). Accidents, a flight past Venus and braking into orbit in the air are not calculated. No plan keeps NASA's limit of 600 mSv.
+- **Mars with people:** accidents, braking into orbit in the air, burns halfway between the planets and filling the ship in orbit are not calculated. How active the Sun will be in the 2030s is a forecast; the dose follows it. One kind of journey keeps NASA's limit of 600 mSv: 2035, short ways with a nuclear drive, a house under soil (D-129).
 
-- **The laboratory and the second mind:** strength, wear, control and the mass that a process needs for itself are not calculated, so a proposal of the second mind can be right in its energy and still not be buildable. The values "shown so far" are general knowledge without a page that was read for each.
+- **The laboratory and the second mind:** strength, wear, control and cost are not calculated, so a proposal can be right in its energy and still not be buildable. What a machine weighs is good to about 40 percent for power stations and worthless for small apparatus with pumps and valves. The values "shown so far" are general knowledge without a page that was read for each. It invents only from the 24 blocks and twelve reactions of the textbooks.
+
+- **The talk:** the words come from a language model and can be wrong. It has never been tried on the owner's Chromebook.
 
 - **Fragments:** NASA's model gives one to four times too few for modern craft; it is not corrected. Above 1,000 km the air is drawn out from its table. How well the place of a fragment is known is one number for all operators. Fragments of millimetres are not calculated. The day of a hit is a rule of Cortexa. Space is wide: a single satellite of 10 m² is struck once in thousands of years, so in Cortexa too it hardly ever happens unless the owner lets it.
 
@@ -279,4 +283,4 @@ Sound (`backend/cortexa/flight/sound.py`, `hearing.py`): 26 of 31 comparisons ag
 1. All five stages of `docs/PLAN_FUTURE.md` are built. What the owner meets when using them comes first.
 2. What is open in the register (Stage 2): the owner of two Chinese spacecraft, events of 25 to 31 December 2026, and gaps of spacecraft that orbit or drive.
 3. For a strong computer, each a part of its own with its own published cases, only when the owner asks for it: flowing gas in and behind a nozzle, single grains of soil under a wheel or a foot, particle radiation through walls and suits, wrinkling fabric.
-4. Whether an assistant shall propose concepts (Stage 9, second part): a decision of the owner, because it would need a service outside the computer.
+4. A larger language model for a stronger computer; and blocks for the second mind that are still missing (cables, optics, chemistry of plants, magnets).

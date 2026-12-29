@@ -1,7 +1,7 @@
 /** The laboratory of principles: machines without a name, joined from what holds something and what carries it (D-126). */
 
 import { useQuery } from "@tanstack/react-query";
-import { Atom, Check, Plus, Trash2, TriangleAlert, X } from "lucide-react";
+import { Atom, Check, Plus, Trash2, TriangleAlert, X, MessagesSquare } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { attempt, refresh } from "./actions";
 import { get, post, put, query } from "./api";
@@ -10,6 +10,7 @@ import { moment, num } from "./format";
 import { MachineMind } from "./Mind";
 import { Cases, type Trusted } from "./Proving";
 import { game, useGame } from "./store";
+import { beginTalk } from "./Talk";
 import { Button, Dialog, Empty, IconButton, Rename } from "./ui";
 
 interface Value { id: string; name: string; unit: string; start: number; low: number; high: number; shown: number | null; most: number | null; why: string; about: string; lower: boolean }
@@ -21,15 +22,16 @@ interface About {
   begin: { id: string; name: string; group: string; about: string; source: string }[]; trust: Trusted[]; assumptions: string[]; limits: string[];
 }
 type Values = Record<string, number>;
-interface Store { id: string; kind: string; name: string; values: Values; substance?: string; carries?: string[] }
+interface Store { id: string; kind: string; name: string; values: Values; substance?: string; carries?: string[]; found?: boolean; dark?: boolean }
 interface Process { id: string; kind: string; name: string; ports: Record<string, string>; values: Values; texts: Record<string, string>; new: boolean }
 interface Goal { store: string; is: "at_least" | "at_most"; value: number; always: boolean }
-interface Plan { place: string; around: Values; hours: number; stores: Store[]; processes: Process[]; goals: Goal[] }
+interface Plan { place: string; around: Values; hours: number; stores: Store[]; processes: Process[]; goals: Goal[]; most_kg?: number }
 interface Said { at: string; text: string; bad?: boolean }
 interface Flow { by: string; name: string; from: string; to: string; from_name: string; to_name: string; watt?: number; kwh?: number; kg?: number }
 export interface Answer {
   outcome: string; summary: string; class: string; lacks: Said[]; never: Said[]; ahead: Said[]; notes: Said[]; hours?: number[]; error?: number; flows: Flow[];
   goals: { text: string; found: number; unit: string; met: boolean }[]; stores: { id: string; name: string; kind: string; unit: string; what: string; y: number[]; first: number; last: number }[];
+  weight?: { parts: { id: string; name: string; kg: number; source: string; assumed: boolean }[]; frame: number; growth: number; whole: number; contents: number; brought: number; from: string };
 }
 interface Open { at: string; of: string; name: string; unit: string; thought: number; half: number; forecast: boolean }
 interface TestBrief { id: string; created_at: string; verdict: string; summary: string; guess: string; surprises: number; digest: string }
@@ -58,10 +60,10 @@ export function Machines() {
     <>
       <h2>Laboratory</h2>
       <p className="muted">Machines that have no name yet. Join what holds something with what carries it: heat, matter, electricity, motion, light. Energy and matter are always booked, so nothing comes from nothing. Everything else may be tried.</p>
-      <div className="actions"><Button kind="main" onClick={() => setMaking(true)}><Plus size={15} />New machine</Button></div>
+      <div className="actions"><Button kind="main" onClick={() => setMaking(true)}><Plus size={15} />New machine</Button><Button onClick={() => void beginTalk()}><MessagesSquare size={15} />Talk to the second mind</Button></div>
       {!list ? <span className="spin" /> : rows.length ? (
         <div className="list">{rows.map((m) => <button type="button" className="mission" key={m.id} onClick={() => game().set({ machine: m.id })}><b>{m.name}</b><small>{m.stores} stores, {m.processes} processes</small><em>{m.built ? `Built ${m.built} time${m.built > 1 ? "s" : ""}` : "Not built yet"}</em></button>)}</div>
-      ) : <Empty title="No machine yet"><p>Begin with an empty bench, with a machine that has existed, or with a forecast that nobody has built.</p></Empty>}
+      ) : <Empty title="No machine yet"><p>Begin with an empty bench, with a machine that has existed, with a forecast that nobody has built, or with a task that NASA calls unsolved.</p></Empty>}
       {list?.some((m) => m.state === "archived") ? <label className="switch"><input type="checkbox" checked={old} onChange={(e) => setOld(e.target.checked)} /><span>Show those put away</span></label> : null}
       {making && about && project ? <Beginning about={about} project={project} onClose={() => setMaking(false)} /> : null}
     </>
@@ -107,7 +109,8 @@ type Tab = "machine" | "mind" | "built" | "trust";
 function Bench({ about, first }: { about: About; first: Full }) {
   const [m, setM] = useState(first);
   const [plan, setPlan] = useState<Plan>(first.plan);
-  const [tab, setTab] = useState<Tab>("machine");
+  const [tab, setTab] = useState<Tab>(game().bench ?? "machine");
+  useEffect(() => game().set({ bench: null }), []);
   const [at, setAt] = useState<string>(first.plan.stores.length ? "for" : "place");
   const [problem, setProblem] = useState("");
   const [waiting, setWaiting] = useState(false);
@@ -230,6 +233,8 @@ function Editor({ about, plan, at, onAt, onPlan }: { about: About; plan: Plan; a
         <label className="field">Name<input value={store.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} /></label>
         {store.kind === "tank" ? <label className="field">Substance<select value={store.substance} onChange={(e) => set({ substance: e.target.value })}>{about.substances.map((s) => <option key={s.id} value={s.id}>{s.name}, {s.id}</option>)}</select></label> : null}
         <div className="grid2">{k.values.map((v) => <Amount key={v.id} v={v} value={store.values[v.id] ?? v.start} onChange={(x) => set({ values: { ...store.values, [v.id]: x } })} />)}</div>
+        {store.kind === "body" || store.kind === "tank" ? <label className="tick"><input type="checkbox" checked={store.found ?? false} onChange={(e) => set({ found: e.target.checked })} /><span><b>It lies there already</b><small>Soil, ice, ore: it is not brought along and not weighed.</small></span></label> : null}
+        {store.kind === "body" || store.kind === "bus" ? <label className="tick"><input type="checkbox" checked={store.dark ?? false} onChange={(e) => set({ dark: e.target.checked })} /><span><b>The Sun never shines on it</b><small>It stands in a dark crater, in a cave or under soil. Cells and mirrors on it give nothing.</small></span></label> : null}
         {store.kind === "mover" && plan.stores.some((s) => s.kind === "tank") ? <fieldset className="field"><legend>Carries these tanks</legend>{plan.stores.filter((s) => s.kind === "tank").map((t) => <label className="tick" key={t.id}><input type="checkbox" checked={store.carries?.includes(t.id) ?? false} onChange={(e) => set({ carries: e.target.checked ? [...(store.carries ?? []), t.id] : (store.carries ?? []).filter((x) => x !== t.id) })} /><span>{t.name}</span></label>)}</fieldset> : null}
       </div>
     );
@@ -279,6 +284,7 @@ function Editor({ about, plan, at, onAt, onPlan }: { about: About; plan: Plan; a
           <IconButton label="Take this goal away" onClick={() => onPlan((o) => ({ ...o, goals: o.goals.filter((_, k) => k !== i) }))}><Trash2 size={15} /></IconButton>
         </div>
       ))}
+      <label className="field narrow">It may weigh at most, in kg<input inputMode="decimal" defaultValue={plan.most_kg ?? ""} placeholder="any weight" onChange={(e) => { const x = Number(e.target.value.replace(",", ".")); onPlan((o) => ({ ...o, most_kg: e.target.value.trim() && Number.isFinite(x) && x > 0 ? x : undefined })); }} /><small>Everything that is brought along, contents of tanks included.</small></label>
       <div className="actions"><Button disabled={!plan.stores.length} onClick={() => onPlan((o) => ({ ...o, goals: [...o.goals, { store: o.stores[0]!.id, is: "at_least", value: 0, always: false }] }))}><Plus size={15} />Add a goal</Button></div>
     </div>
   );
@@ -350,6 +356,7 @@ function Result({ answer, problem, open, onAt }: { answer: Answer; problem: stri
       {answer.notes.map((x) => <p key={x.text} className={`note ${x.bad ? "bad" : ""}`}>{x.text}</p>)}
       {answer.ahead.length ? <><h3>Beyond what was shown</h3><ul className="plainlist">{answer.ahead.map((x) => <li key={x.text}>{x.text}</li>)}</ul></> : null}
       {answer.hours?.length ? answer.stores.map((s) => <Chart key={s.id} title={s.name} unit={s.unit} x={answer.hours!.map((h) => h * clock[1])} courses={[{ name: s.what, y: s.y }]} zero={s.kind !== "body"} along={(t) => `after ${neat(t)} ${clock[0]}`} />) : null}
+      {answer.weight?.parts.length ? <details className="weight"><summary>What it weighs: about {neat(answer.weight.brought)} kg</summary><table className="plain"><tbody>{answer.weight.parts.map((p) => <tr key={p.id + p.name}><td>{p.name}<small>{p.source}</small></td><td className={p.assumed ? "warned" : ""}>{neat(p.kg)} kg</td></tr>)}<tr><td>Frame and cables<small>17.7 % of an empty craft</small></td><td>{neat(answer.weight.frame)} kg</td></tr><tr><td>What a sketch grows by<small>30 %</small></td><td>{neat(answer.weight.growth)} kg</td></tr>{answer.weight.contents ? <tr><td>What the tanks hold at the beginning</td><td>{neat(answer.weight.contents)} kg</td></tr> : null}</tbody></table><p className="muted">An estimate from hardware that was built or drawn, one figure for each kind of block. Good to about 40 % for power stations; small apparatus with pumps and valves is far heavier.</p></details> : null}
       {matter.length ? <details><summary>Matter that moved</summary><table className="plain"><tbody>{matter.map((f, i) => <tr key={i}><td>{f.name}<small>{f.from_name} to {f.to_name}</small></td><td>{neat(f.kg!)} kg</td></tr>)}</tbody></table></details> : null}
       {answer.flows.some((f) => f.kwh) ? <details><summary>Energy that moved</summary><table className="plain"><tbody>{answer.flows.filter((f) => f.kwh).map((f, i) => <tr key={i}><td>{f.name}<small>{f.from_name} to {f.to_name}</small></td><td>{power(f.watt!)}<small>{neat(f.kwh!)} kWh</small></td></tr>)}</tbody></table>{answer.error !== undefined ? <p className="muted">The books close to {(answer.error * 100).toExponential(0)} %.</p> : null}</details> : null}
       {open.length ? <details><summary>What nobody can know before it is built</summary><table className="plain"><tbody>{open.map((o) => <tr key={`${o.at}${o.name}`}><td>{o.of}<small>{o.name}</small></td><td>{neat(o.thought)} {o.unit}<small>± {num(o.half * 100)} %{o.forecast ? ", forecast" : ""}</small></td></tr>)}</tbody></table></details> : null}

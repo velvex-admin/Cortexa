@@ -9,19 +9,24 @@ from cortexa.core.ids import new_id, now_iso
 from cortexa.core.jsonio import digest
 from cortexa.experiments import records
 from cortexa.faults import rule
-from cortexa.laboratory import known, machine, matter, reference
+from cortexa.laboratory import known, machine, matter, reference, tasks
 from cortexa.laboratory.blocks import AROUND, NAMES, PLACES, PROCESSES, STORES, Value
 from cortexa.registry import events
 from cortexa.registry.db import Database, Tx
 
 ASSUMPTIONS = ["Each store has one temperature, one charge or one content throughout; it does not matter where in it something is.", "A process works by its law alone, without a time to start or stop.",
                "Every value that is not fixed by nature may be off by 5 %, one that nobody has shown by 25 % at first, and by less after each test. The widths are assumptions."]
-LIMITS = ["Strength, vibration, wear, leaks, control and safety are not calculated.", "Mass that a process needs for itself (engine, cells, mirror) counts only if you put it on a store.",
+LIMITS = ["Strength, vibration, wear, leaks, control and safety are not calculated.", "What a block weighs is an estimate from published hardware, one figure for each kind. Small apparatus with pumps, valves and controls comes out far too light.", "The weight of a block moves nothing: a vehicle becomes heavier only by what you put on it.",
           "Gases follow the simple law; at high pressure and near their freezing point they do not.", "Reactions run as fast as you say; whether a catalyst for that exists is not judged.", "What is given as “shown so far” is general technical knowledge without a page that was read for each, unless a source stands beside it.", "Not approved by anyone and not certified."]
 
 
 def _value(v: Value) -> dict[str, Any]:
     return {k: getattr(v, k) for k in ("id", "name", "unit", "start", "low", "high", "shown", "most", "why", "about", "lower")}
+
+
+def begins() -> dict[str, dict[str, Any]]:
+    """Machines that existed, forecasts, and the open tasks of NASA."""
+    return {**known.BEGIN, **{t.id: {"name": t.name, "group": "Open tasks of NASA", "about": f"{t.gap}. NASA asks: {t.asks} Assumed here: {t.ours} On the sheet stands only what must be served; how it is done is still to be invented.", "source": tasks.GAPS, "make": t.make} for t in tasks.TASKS.values()}}
 
 
 def _words(x: Any, most: int) -> str:
@@ -41,7 +46,7 @@ class Laboratory:
                                "texts": [{"id": i, "name": n, "start": s} for i, n, s in p.texts]} for p in PROCESSES.values()],
                 "around": [_value(v) for v in AROUND], "places": [{"id": k, "name": p["name"], "values": {a.id: p[a.id] for a in AROUND}} for k, p in PLACES.items()], "outside": NAMES,
                 "substances": [{"id": s.id, "name": s.name, "gas": bool(s.warms[0])} for s in matter.SUBSTANCES.values()],
-                "begin": [{"id": k, "name": b["name"], "group": b["group"], "about": b["about"], "source": b.get("source", "")} for k, b in known.BEGIN.items()],
+                "begin": [{"id": k, "name": b["name"], "group": b["group"], "about": b["about"], "source": b.get("source", "")} for k, b in begins().items()],
                 "trust": self.cases(), "assumptions": ASSUMPTIONS, "limits": LIMITS}
 
     # -- the plans -------------------------------------------------------------------------------------------------------------------------
@@ -56,12 +61,13 @@ class Laboratory:
         return tx.rows("experiment", order="created_at", desc=True, project_id=project, kind="principle")
 
     def create(self, project: str, name: str, begin: str) -> str:
-        if begin not in known.BEGIN:
+        shelf = begins()
+        if begin not in shelf:
             raise CortexaError("There is no such machine to begin from.")
         with self.db.begin() as tx:
             tx.need("project", project)
-            now, name = now_iso(), _words(name, 80) or (known.BEGIN[begin]["name"] if begin != "empty" else "Machine without a name")
-            row = tx.insert("machine", id=new_id(), project_id=project, name=name, aim="", draft=machine.clean(known.BEGIN[begin]["make"]()), state="active", created_at=now, updated_at=now)
+            now, name = now_iso(), _words(name, 80) or (shelf[begin]["name"] if begin != "empty" else "Machine without a name")
+            row = tx.insert("machine", id=new_id(), project_id=project, name=name, aim="", draft=machine.clean(shelf[begin]["make"]()), state="active", created_at=now, updated_at=now)
             events.record(tx, "machine.begun", project_id=project, subject_type="machine", subject_id=row["id"], name=name)
         return row["id"]
 

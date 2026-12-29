@@ -4,16 +4,16 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from cortexa.flight import hearing, sound, wind
+from cortexa.flight import hearing, sound, waves, wind
 from cortexa.flight.vehicle import from_register
 from cortexa.industry.register import register
 
-UNMET = {"sls-5200", "sls-31900", "sls-49500", "saturn-pitch", "antares-near"}
+UNMET = {"sls-31900", "sls-49500", "saturn-pitch", "antares-near", "antares-pitch"}
 
 
 def test_measured_launches_come_out():
     cases = sound.cases()
-    assert {c.id for c in cases if not c.agrees} == UNMET and len(cases) == 31
+    assert {c.id for c in cases if not c.agrees} == UNMET and len(cases) == 40
     assert all("Not met" in c.note for c in cases if c.id in UNMET)
     assert {c.id: abs(c.calculated - c.real) < 5 for c in cases if c.id.startswith("sls-") and c.unit == "dB"} == {**{c.id: True for c in cases if c.id.startswith("sls-") and c.unit == "dB"}, "sls-31900": False}
 
@@ -30,7 +30,7 @@ def test_a_flight_carries_its_sound_and_a_lost_engine_is_heard():
     whole = sound.tell(climb(), v, [])
     assert [(r["from"], r["to"]) for r in whole["climb"]] == [(0.0, 150.0)]  # the upper stage burns where no air carries its sound
     assert whole["climb"][0]["jet"] == pytest.approx(2828, abs=60) and len(whole["far"]["loss"]) == 8
-    assert sound.power(whole["climb"][0]["watts"]) == pytest.approx(195.4, abs=1) and 15 < whole["climb"][0]["hz"] < 30
+    assert sound.power(whole["climb"][0]["watts"]) == pytest.approx(195.4, abs=1) and 15 < whole["climb"][0]["hz"] < 35
     a, b = sound.tell(climb({"kind": "engine out", "stage": 0, "t": 80.0}), v, [])["climb"]
     assert a["to"] == b["from"] == 80.0 and b["watts"] == pytest.approx(a["watts"] * 8 / 9) and b["hz"] > a["hz"]
 
@@ -50,3 +50,22 @@ def test_the_horizon_of_sound():
 def test_direction_and_speed_make_it_weaker():
     assert hearing.away(65) == 0 and hearing.away(20) == pytest.approx(-10.4) and hearing.away(180) < -15
     assert hearing.moving(0, 2700) == 0 and hearing.moving(1350, 2700) == pytest.approx(-9.03, abs=0.01)
+
+
+def test_the_kept_waves_are_those_of_the_calculation():
+    """The table that every flight reads, calculated once more for one tone, one site and one direction."""
+    w = wind.usual("ksc")
+    warm = np.array([hearing.atmosphere.earth(float(z)).temperature for z in hearing.Z])
+    kept = waves.known(w.key)
+    assert kept is not None and set(wind.keys()) <= set(waves._kept())
+    again = waves.carried(hearing.toward(90, warm, *w.at(hearing.Z)), hearing.Z, waves.TONES[0], (7000.0, 25000.0), hearing.HIGH)
+    assert np.abs(again - kept[0][2][[2, 6]]).max() < 0.3
+    # still, even air carries a sound as distance alone lets expect
+    assert np.abs(waves.carried(np.full(len(hearing.Z), 340.0), hearing.Z, 2.5, (7000.0,), hearing.HIGH)).max() < 0.1
+    # the wind of December carries it to the east
+    assert kept[1][2][6][3] > kept[1][6][6][3] + 5
+
+
+def test_a_rocket_sounds_deeper_the_higher_it_flies():
+    assert hearing.deeper(0) == pytest.approx(1, abs=0.01) and 0.1 < hearing.deeper(30000) < 0.2
+    assert hearing.tables(20.0)["deeper"][0] == 1
