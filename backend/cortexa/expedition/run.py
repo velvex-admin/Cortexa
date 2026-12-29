@@ -7,15 +7,15 @@ from math import ceil, inf, isfinite, sqrt
 from typing import Any
 
 from cortexa.expedition import entry, people, travel
-from cortexa.flight.aboard import CARBON, CAREER, DOSE, FOOD, OXYGEN, STORM, WATER
+from cortexa.flight.aboard import CARBON, CAREER, FOOD, OXYGEN, STORM, WATER
 from cortexa.flight.ascent import Goal, Pad, climb
 from cortexa.flight.vehicle import Stage, Vehicle
 from cortexa.operating.upkeep import spares
 from cortexa.proving.verdict import Check, amount
 
 LIGHT, DAY = 299792458.0, 86400.0
-# NASA's three craft for 20 t: mass on entry, ballistic coefficient, lift, empty share, share of the drag that is left behind the plume, largest payload at that size
-SHAPES = {"inflatable": (49000.0, 155.0, 0.15, 0.437, 0.0), "wings": (61800.0, 380.0, 0.55, 0.484, 0.5), "capsule": (63000.0, 500.0, 0.30, 0.40, 0.0)}
+# NASA's three craft for 20 t: mass on entry, ballistic coefficient, lift, empty share, share of the drag that is left behind the plume, more drag across the stream
+SHAPES: dict[str, tuple[Any, ...]] = {"inflatable": (49000.0, 155.0, 0.15, 0.437, 0.0, 1.0), "wings": (61800.0, 380.0, 0.55, 0.484, entry.ACROSS, entry.BROAD), "capsule": (63000.0, 500.0, 0.30, 0.40, 0.0, 1.0)}
 OXYGEN_SHARE = 25.0 / 32.9  # of the propellant for the way up, as in NASA's vehicle
 DIRECT = 12.9e3  # m/s: the fastest that a capsule has come home (Stardust, 2006)
 QUIET = 3.0  # degrees from the Sun: closer than this nobody can talk
@@ -42,10 +42,17 @@ AS_DRAWN = Nature()
 def ship(v: dict[str, Any], sky: travel.Skies, n: Nature) -> dict[str, Any]:
     """The ship from the end backwards: what it weighs before each burn, and what burns."""
     d0, d1 = v["wait"], v["wait"] + v["go"] + v["stay"]
-    there, home = sky.leg("earth", "mars", d0, v["go"]), sky.leg("mars", "earth", d1, v["back"])
+    past = v.get("past", "no")
+    there = (sky.past if past == "out" else sky.leg)("earth", "mars", d0, v["go"])
+    home = (sky.past if past == "home" else sky.leg)("mars", "earth", d1, v["back"])
     out: dict[str, Any] = {"why": ""}
     if there is None or home is None:
         return out | {"why": "No orbit joins the two planets in this time."}
+    if past != "no" and v["drive"] == "hybrid":
+        return out | {"why": "The way past Venus is calculated only for engines that push hard. Choose another drive, or do not go past Venus."}
+    if past != "no":
+        x = home if past == "home" else there
+        out["venus"] = {"day": (d1 if past == "home" else d0) + x.past, "height": x.height, "burn": x.burn}
     orbit, around = travel.mars_orbit(v["orbit"]), travel.ORBITS[v["begins"]]
     high = travel.ORBITS["high"]
     each = (OXYGEN * (1 - v["oxygen_back"] / 100) + WATER * (1 - v["water_back"] / 100) + FOOD) * SUPPER * n.eats
@@ -102,10 +109,12 @@ def ship(v: dict[str, Any], sky: travel.Skies, n: Nature) -> dict[str, Any]:
         ok = burn("Leaves the Earth", travel.leave("earth", around, 0.0))
     else:
         ok = v["ends"] == "direct" or burn("Into the orbit round the Earth", travel.leave("earth", high, home.into))
+        ok = ok and (home.burn < 1 or burn("Beside Venus", home.burn))
         m += stores["back"]
         ok = ok and burn("Leaves Mars", travel.leave("mars", orbit, home.out))
         m += stores["stay"]
         ok = ok and burn("Into the orbit round Mars", travel.leave("mars", orbit, there.into))
+        ok = ok and (there.burn < 1 or burn("Beside Venus", there.burn))
         m += stores["go"]
         ok = ok and burn("Leaves the Earth", travel.leave("earth", around, there.out))
     if not ok or not isfinite(m):
@@ -116,7 +125,7 @@ def ship(v: dict[str, Any], sky: travel.Skies, n: Nature) -> dict[str, Any]:
 
 def landing(v: dict[str, Any], air: entry.Air, n: Nature, mass: float | None = None, angle: float | None = None) -> dict[str, Any]:
     """One lander. Its mass follows from its payload, its empty weight and what it burns."""
-    m0, ballistic, lift, empty, keeps = SHAPES[v["shape"]]
+    m0, ballistic, lift, empty, keeps, broad = SHAPES[v["shape"]]
     payload = v["payload"] * 1000
     low = travel.stretched("mars", 50e3, travel.CHAIN[v["orbit"]] * travel.SOL)
     g = 4.282837362e13
@@ -124,7 +133,7 @@ def landing(v: dict[str, Any], air: entry.Air, n: Nature, mass: float | None = N
     speed = sqrt(2 * g / r - 2 * g / (low[0] + low[1]))
 
     def craft(m: float) -> entry.Craft:
-        return entry.Craft(m, ballistic * (m / m0) / v["wide"] ** 2, lift, v["thrust"] * 1000, v["landing_isp"] * n.push, keeps)
+        return entry.Craft(m, ballistic * (m / m0) / v["wide"] ** 2, lift, v["thrust"] * 1000, v["landing_isp"] * n.push, keeps, broad=broad)
     if mass is None:
         m, f, at = payload / (1 - empty - 0.16), entry.Fall(False), -11.0
         for _ in range(5):
@@ -139,7 +148,7 @@ def landing(v: dict[str, Any], air: entry.Air, n: Nature, mass: float | None = N
         tank = f.propellant * (1 + v["land_more"] / 100)
     else:
         m, at, tank = mass, angle, 0.0
-        f = entry.land(craft(m), air, *entry.relative(speed, at, v["lat"]), most_g=99.0)
+        f = entry.steered(craft(m), air, *entry.relative(speed, at, v["lat"]), most_g=99.0)
     return {"ok": f.ok, "why": f.why, "mass": m, "angle": at, "speed": speed, "ballistic": craft(m).ballistic, "burnt": f.propellant, "tank": tank, "peak_g": f.peak_g, "start": f.start, "seconds": f.seconds, "way": f.rows}
 
 
@@ -239,8 +248,10 @@ def calculate(v: dict[str, Any], sky: travel.Skies, ground: float, ls: float, te
         checks.append(Check("climb", "Up again", False, up["why"], -1.0))
     checks.append(Check("power", "Electricity for the house", v["kw"] >= v["live_kw"], f"{v['kw']:g} kW stand there; the house needs {v['live_kw']:g}.", v["kw"] / max(v["live_kw"], 1e-6) - 1))
     tell(0.9, "The people")
-    low = [(v["go"] + v["back"]) * DOSE["deep"][i] + v["stay"] * DOSE["mars"][i] for i in (0, 1)]
-    checks.append(Check("dose", "Radiation", low[1] <= v["dose"], f"{amount(low[0])} to {amount(low[1])} mSv for each, more when the Sun is quiet. NASA allows {CAREER:g} in a whole career" + (", and no journey of this length keeps that" if low[1] > CAREER else "") + f". You allow {v['dose']:g}. A great outburst of the Sun would add {STORM[0]} to {STORM[1]}.", v["dose"] / low[1] - 1, None, "radiation-career"))
+    left = people.cover(v.get("cover", 0.0), v.get("outside", 3.0))
+    gets, low = people.dose(v["wait"], v["go"], v["stay"], v["back"], left), [people.dose(v["wait"], v["go"], v["stay"], v["back"], left, q) for q in (0.0, 1.0)]
+    checks.append(Check("dose", "Radiation", gets <= v["dose"], f"{amount(gets)} mSv for each, if the Sun keeps its usual round of eleven years; {amount(low[0])} if it were most active all the time, {amount(low[1])} if it were quiet. NASA allows {CAREER:g} in a whole career"
+                        + (". This plan keeps that" if gets <= CAREER else "") + f". You allow {v['dose']:g}. A great outburst of the Sun would add {STORM[0]} to {STORM[1]}.", v["dose"] / gets - 1, None, "radiation-career"))
     bones = [(v["go"]) / 30.44 * x for x in people.BONES], [(v["go"] + v["back"]) / 30.44 * x for x in people.BONES]
     checks.append(Check("bones", "Bones", None, f"They lose {bones[0][0]:.0f} to {bones[0][1]:.0f} % of the density of hip and spine before they land, {bones[1][0]:.0f} to {bones[1][1]:.0f} % on both ways. What the weight of Mars does to them in between, nobody knows."))
     ill = people.illness(v["crew"], whole)
@@ -252,7 +263,7 @@ def calculate(v: dict[str, Any], sky: travel.Skies, ground: float, ls: float, te
     bad = [c for c in judged if not c.passes]
     thin = min((c for c in judged if c.margin is not None), key=lambda c: c.margin)
     text = f"Does not hold: {bad[0].name}. {bad[0].text}" if bad else f"Holds. {whole:.0f} days away from the Earth. The smallest margin: {thin.name}, {thin.margin * 100:.0f} %."
-    return {"outcome": "exceeds_limit" if bad else "within_limits", "summary": text, "checks": [vars_of(c) for c in checks], "ship": s, "landing": l, "ascent": up, "goods": needs, "dose": low, "days": whole, "danger": ill,
+    return {"outcome": "exceeds_limit" if bad else "within_limits", "summary": text, "checks": [vars_of(c) for c in checks], "ship": s, "landing": l, "ascent": up, "goods": needs, "dose": low, "gets": gets, "days": whole, "danger": ill,
             "far": {"days": [round(v["wait"] + x * whole / 200, 1) for x in range(201)], "minutes": [round(f / LIGHT / 60, 2) for f, _ in far]}, "steps": steps(v, s)}
 
 
@@ -262,10 +273,12 @@ def vars_of(c: Check) -> dict[str, Any]:
 
 def steps(v: dict[str, Any], s: dict[str, Any]) -> list[dict[str, Any]]:
     d = v["wait"]
+    venus = s.get("venus")
     first = max(d - v["ahead"] - 250, 0.0)
     out = [(first, "The landers with the cargo set out."), (d - v["ahead"], "The plant begins to make oxygen.") if v["makes"] == "oxygen" else None, (d, "The crew leaves the Earth."), (d + v["go"], f"They reach Mars. {v['down']:g} land."),
-           (d + v["go"] + v["stay"], "They climb back to their ship and leave Mars."), (d + v["go"] + v["stay"] + v["back"], "They are home.")]
-    return [{"day": round(x[0]), "text": x[1]} for x in out if x]
+           (d + v["go"] + v["stay"], "They climb back to their ship and leave Mars."), (d + v["go"] + v["stay"] + v["back"], "They are home."),
+           (venus["day"], f"They pass Venus {amount(venus['height'] / 1000)} km above it, and it bends their way.") if venus else None]
+    return [{"day": round(x[0]), "text": x[1]} for x in sorted((x for x in out if x), key=lambda x: x[0])]
 
 
 def send(v: dict[str, Any], planned: dict[str, Any], sky: travel.Skies, ground: float, ls: float, n: Nature, tell: Any = lambda *_: None) -> dict[str, Any]:

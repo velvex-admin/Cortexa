@@ -17,6 +17,7 @@ import numpy as np
 from scipy.special import airy
 
 from cortexa.environment import atmosphere
+from cortexa.flight import waves
 
 SPEED = 340.0  # m/s
 # dB against the loudest direction, by the angle from the jet: SLS, mean of four stations 1.4 to 1.8 km away (Kellison and Gee, AIAA 2024-3033, figure 8).
@@ -26,6 +27,7 @@ THIN = 7200.0  # m in which the air falls to a third: a jet in thin air gives of
 FLIGHT = 3.0  # the sound falls with this power of the speed of the jet against the air: the law for jets much faster than sound (Ffowcs Williams 1963)
 DIRS, KM = tuple(range(0, 360, 45)), (0.0, 2.0, 4.0, 7.0, 10.0, 14.0, 19.0, 25.0, 33.0, 43.0, 55.0)
 HIGH = (0.0, 100.0, 300.0, 700.0, 1500.0, 3000.0, 5000.0, 8000.0, 12000.0, 17000.0, 24000.0, 35000.0, 50000.0)  # m
+NIGHT_HIGH = tuple(float(x) for x in np.r_[np.arange(0.0, 6000.0, 250.0), np.arange(6000.0, 42001.0, 1000.0)])  # m, for the stations of Artemis I
 FLOOR = -60.0  # dB: less is as good as nothing
 STEP = 50.0
 Z = np.arange(0.0, 60000.0 + STEP, STEP)
@@ -46,6 +48,11 @@ def moving(speed: float, jet: float) -> float:
 
 def thin(height: float) -> float:
     return -10 / math.log(10) * max(height, 0.0) / THIN
+
+
+def deeper(height: float) -> float:
+    """By how much the pitch falls while the rocket climbs: in thin air the jet spreads wider before it has the pressure around it (gas of an exponent of 1.2), and a wider jet sounds deeper."""
+    return float(max(atmosphere.earth(max(float(height), 0.0)).pressure / 101325.0, 1e-5) ** (1 / 2.4))
 
 
 def spectrum(hz: float) -> np.ndarray:
@@ -87,10 +94,11 @@ def behind(hz: np.ndarray, metres: float, height: float, far: float) -> np.ndarr
     return np.clip(20 * np.log10(np.nan_to_num(v, nan=0.0, posinf=1.0) + 1e-12), 2 * FLOOR, 0.0)
 
 
-def lost(hz: float, metres: float, height: float, far: float) -> float:
-    """dB that the whole noise loses on its way beside what distance alone takes."""
+def lost(hz: float, metres: float, height: float, far: float, kept: np.ndarray | None = None) -> float:
+    """dB that the whole noise loses on its way beside what distance alone takes. `kept`: what the calculation in waves gives for its tones; without it the formula is used."""
     s = spectrum(hz)
-    return float(10 * np.log10(np.sum(10 ** ((s + behind(BANDS, metres, height, far) - swallowed(BANDS) * math.hypot(metres, height) / 1000) / 10))))
+    way = waves.tone(kept, BANDS) if kept is not None else behind(BANDS, metres, height, far)
+    return float(10 * np.log10(np.sum(10 ** ((s + way - swallowed(BANDS) * math.hypot(metres, height) / 1000) / 10))))
 
 
 def toward(bearing: float, warm: np.ndarray, east: np.ndarray, north: np.ndarray) -> np.ndarray:
@@ -104,12 +112,13 @@ def tables(hz: float, wind: Any = None) -> dict[str, Any]:
     warm = np.array([atmosphere.earth(float(z)).temperature for z in Z])
     east, north = wind.at(Z) if wind is not None else (np.zeros(len(Z)), np.zeros(len(Z)))
     loss, far = [], []
-    for d in DIRS:
+    kept = waves.known(wind.key if wind is not None and wind.key else "still") if wind is None or wind.key else None
+    for i, d in enumerate(DIRS):
         x = horizon(toward(d, warm, east, north))
         reach = [float(np.interp(h, Z, x)) for h in HIGH]
         far.append([round(q) for q in reach])
-        loss.append([[round(max(lost(hz, 1000 * km, h, q), FLOOR), 1) if km else 0.0 for h, q in zip(HIGH, reach, strict=True)] for km in KM])
-    return {"dirs": list(DIRS), "km": list(KM), "high": list(HIGH), "loss": loss, "horizon": far, "angles": list(AWAY[0]), "away": list(AWAY[1]), "power": FLIGHT, "thin": THIN}
+        loss.append([[round(max(lost(hz * deeper(h), 1000 * km, h, q, kept[:, i, j - 1, k] if kept is not None else None), FLOOR), 1) if km else 0.0 for k, (h, q) in enumerate(zip(HIGH, reach, strict=True))] for j, km in enumerate(KM)])
+    return {"dirs": list(DIRS), "km": list(KM), "high": list(HIGH), "loss": loss, "horizon": far, "angles": list(AWAY[0]), "away": list(AWAY[1]), "power": FLIGHT, "thin": THIN, "deeper": [round(deeper(h), 3) for h in HIGH]}
 
 
 # -- the night of Artemis I ------------------------------------------------------------------------------------------------------------------
@@ -118,6 +127,15 @@ def tables(hz: float, wind: Any = None) -> dict[str, Any]:
 def night() -> dict[str, Any]:
     """Air and stations of 16 November 2022, made by `tools/derive/far_sound.py`."""
     return dict(json.loads(Path(__file__).with_name("artemis_night.json").read_text()))
+
+
+# four stations near the pad and one near the Saturn V hall: Kellison and Gee, AIAA 2024-3033; Gee and others, JASA Express Letters 3, 023601
+NEAR = ({"id": "P05", "m": 1430, "bearing": 115.4, "db": 137.5}, {"id": "P06", "m": 1450, "bearing": 292.7, "db": 138.8}, {"id": "P07", "m": 1480, "bearing": 180.3, "db": 136.2}, {"id": "P09", "m": 1770, "bearing": 350.4, "db": 134.5},
+        {"id": "S4", "m": 5150, "bearing": 241.0, "db": 128.0})
+
+
+def stations() -> list[dict[str, Any]]:
+    return [*NEAR, *night()["stations"]]
 
 
 @lru_cache(maxsize=64)
@@ -129,18 +147,38 @@ def far_side(bearing: float, wind: Any = None) -> np.ndarray:
     return horizon(toward(bearing, np.array([atmosphere.earth(float(z)).temperature for z in Z]), *wind.at(Z)))
 
 
-def loudest(watts: float, hz: float, jet: float, more: float, track: dict[str, np.ndarray], bearing: float, metres: float, wind: Any = None) -> tuple[float, float, float]:
-    """The greatest level at a station on the ground, dB, when it was heard, and the height of the rocket then. `track`: t, east, north, up (m), speed, and the way the nose points.
+def loudest(watts: float, hz: float, jet: float, more: float, track: dict[str, np.ndarray], bearing: float, metres: float, wind: Any = None) -> tuple[float, float, float, float]:
+    """The greatest level at a station on the ground, dB, when it was heard, the height of the rocket then, and the loudest pitch there. `track`: t, east, north, up (m), speed, the way the nose
+    points, and `share`: how much of `watts` its engines give at that time.
     `wind`: the air of another day; None: that of the night of Artemis I."""
     x = far_side(bearing, wind)
+    kept = _table(bearing, metres, wind)
     b = math.radians(bearing)
     ear = np.array([metres * math.sin(b), metres * math.cos(b), 0.0])
-    best = (-math.inf, 0.0, 0.0)
-    for t, p, nose, fast in zip(track["t"], track["at"], track["nose"], track["speed"], strict=True):
+    best = (-math.inf, 0.0, 0.0, 0.0)
+    for t, p, nose, fast, some in zip(track["t"], track["at"], track["nose"], track["speed"], track.get("share", np.ones(len(track["t"]))), strict=True):
         way = ear - p
         flat, r = float(np.hypot(way[0], way[1])), float(np.linalg.norm(way))
         angle = math.degrees(math.acos(max(-1.0, min(1.0, float(-nose @ way) / r))))
-        db = 10 * math.log10(watts / 1e-12) - 10 * math.log10(4 * math.pi * r * r) + more + float(away(angle)) + moving(float(fast), jet) + thin(float(p[2])) + lost(hz, flat, float(p[2]), float(np.interp(p[2], Z, x)))
+        pitch, far = hz * deeper(p[2]), float(np.interp(p[2], Z, x))
+        db = 10 * math.log10(watts * some / 1e-12) - 10 * math.log10(4 * math.pi * r * r) + more + float(away(angle)) + moving(float(fast), jet) + thin(float(p[2])) + lost(pitch, flat, float(p[2]), far, kept(float(p[2])) if kept else None)
         if db > best[0]:
-            best = (db, float(t) + r / SPEED, float(p[2]))
+            best = (db, float(t) + r / SPEED, float(p[2]), pitch)
     return best
+
+
+def _table(bearing: float, metres: float, wind: Any) -> Any:
+    """What the calculation in waves kept for this direction and distance: a function of the height; None if there is nothing."""
+    if wind is None:
+        table = waves.known("artemis")
+        i = next((i for i, s in enumerate(stations()) if s["m"] == metres and s["bearing"] == bearing), None)
+        if table is None or i is None:
+            return None
+        high = np.array(NIGHT_HIGH)
+        return lambda h: np.array([np.interp(h, high, t[i]) for t in table])
+    table = waves.known(wind.key) if wind.key else None
+    if table is None or bearing % 45:
+        return None
+    d, km = int(bearing % 360) // 45, metres / 1000
+    grid = np.array(KM[1:])
+    return lambda h: np.array([np.interp(h, HIGH, [np.interp(km, grid, t[d, :, k], left=t[d, 0, k]) for k in range(len(HIGH))]) for t in table])

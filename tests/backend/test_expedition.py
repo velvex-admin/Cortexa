@@ -17,10 +17,18 @@ from cortexa.expedition.service import Expeditions
 
 def test_landings_come_out_as_measured_and_as_nasa_studied():
     c = {x.id: x for x in reference.in_the_air()}
-    unmet = {i for i, x in c.items() if not x.agrees}
-    assert unmet == {"viking-load", "viking-chute", "phoenix-chute", "wings-mach"}
-    assert all(c[i].note.startswith("Not met") for i in unmet)
+    assert {i for i, x in c.items() if not x.agrees} == set()
     assert c["ascent-5"].calculated == pytest.approx(48.9, abs=3)
+
+
+def test_who_flies_with_mars_is_pressed_less_and_steering_saves_propellant():
+    east, west = (entry.Air(0.0, 0.0, -2000.0, 45.0, 12.0, east=e) for e in (1.0, -1.0))
+    c = entry.Craft(49000.0, 155.0, 0.15, 0.8 * 8e5)
+    load = [max(r[6] for r in entry.glide(c, a, 5000.0, -12.0, 0.5, lambda *_: False)[0]) for a in (east, west)]
+    assert load[0] < load[1]
+    held, steered = entry.land(c, east, 4600.0, -11.0), entry.steered(c, east, 4600.0, -11.0)
+    assert held.ok and steered.ok and steered.propellant < held.propellant
+    assert entry.steered(c, east, 4600.0, -11.0).propellant == steered.propellant
 
 
 def test_a_heavier_load_needs_a_wider_shield():
@@ -53,7 +61,9 @@ def sky(shared):
 @needs_data
 def test_the_ways_between_the_planets(shared, sky):
     c = {x.id: x for x in reference.cases(shared.astro)}
-    assert c["trip-850"].agrees and c["window-2035"].agrees
+    assert c["trip-850"].agrees and c["window-2035"].agrees and c["venus-2039"].agrees
+    late = travel.Skies(shared.astro, shared.astro.et("2039-04-26T00:00:00"))
+    assert late.leg("mars", "earth", 335.0, 354.0).into > 20000 > 5000 > late.past("mars", "earth", 335.0, 354.0).into  # without Venus nobody could come home on these days
     far, angle = sky.apart(0.0)
     assert 7 < far / run.LIGHT / 60 < 8.5 and angle > 100
     costs = travel.costs(sky, 500.0, "1 sol", "direct", "high")
@@ -69,7 +79,8 @@ def test_every_prepared_plan_holds(sky, shared, which):
     assert r["outcome"] == "within_limits", r["summary"]
     assert {c["id"] for c in r["checks"]} >= {"ship", "landing", "load", "climb", "goods", "oxygen", "dose", "bones", "illness", "talk"}
     assert json.loads(json.dumps(r))["summary"] == r["summary"]
-    assert r["dose"][1] > 600  # no way of this length keeps NASA's limit, and the page says so
+    assert r["dose"][0] <= r["gets"] <= r["dose"][1] and (r["gets"] <= 600) == (which == "career")
+    assert ("They pass Venus" in " ".join(s["text"] for s in r["steps"])) == (v["past"] != "no")
 
 
 @needs_data
@@ -107,3 +118,26 @@ def test_it_is_filed_and_rare_harm_is_added_up(shared):
     with pytest.raises(CortexaError, match="cannot land"):
         s.calculate(id)
     assert s.listing(project)[0]["crew"] == 3.0
+
+
+def test_the_sun_and_the_soil_decide_the_dose():
+    assert people.quiet((people.QUIET + 11) * 365.25) == pytest.approx(1, abs=1e-3) and people.quiet((people.QUIET + 11 + people.RISES) * 365.25) == pytest.approx(0, abs=1e-3)
+    assert people.cover(0, 3) == 1 and people.cover(75, 0) == pytest.approx(0.723) and people.cover(75, 24) == 1
+    least, most = (people.dose(0, 200, 500, 200, 1.0, q) for q in (0.0, 1.0))
+    assert least < people.dose(0, 200, 500, 200) < most
+
+
+@needs_data
+def test_what_is_possible(sky):
+    from cortexa.expedition import ways
+    v = plan.begin("long")
+    r = ways.possible(v, sky, far=3400.0)
+    front = r["rows"]
+    assert len(front) > 8 and all(a["mass"] <= b["mass"] and a["dose"] > b["dose"] for a, b in zip(front, front[1:], strict=False))
+    pick = {p["id"]: p for p in r["picks"]}
+    assert pick["lightest"]["mass"] == front[0]["mass"] and pick["career"]["dose"] <= 600
+    # the single calculation says the same of a journey that was picked
+    w = pick["lightest"]
+    s = run.ship(v | {k: w[k] for k in ("wait", "go", "stay", "back", "past")}, sky, run.AS_DRAWN)
+    assert s["mass"] == pytest.approx(w["mass"] / (1 + 0.6 * v["ship_more"] / 100), rel=0.03)
+    assert ways.possible(plan.begin("electric"), sky)["rows"] == []

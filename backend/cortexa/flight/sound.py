@@ -12,11 +12,13 @@ from cortexa.core.cases import Case
 from cortexa.flight import hearing, wind
 from cortexa.flight.vehicle import G0, Vehicle
 
-SHARE = 0.0033  # of the power of the jet that becomes sound: measured on Falcon 9, SLS and Saturn V
+SHARE = 0.003  # of the power of the jet that becomes sound. Measured: 0.2 % on SLS, 0.3 on Falcon 9 and Atlas V, 0.4 on Starship and Saturn V; nobody can say it beforehand
 QUIET = 1e-12  # watts
-LOUDEST = 5.0 + 20 * math.log10(1.9) - 20 * math.log10(math.sin(math.radians(65)))  # dB: more in the loudest direction than all round, and what the ground throws
-# back. The 5 dB are published for the distance from the pad; the way itself is longer, because the loudest sound comes down from the rocket at 65 degrees to its jet
-STROUHAL = 0.025  # of the loudest third of an octave: pitch times width of the jet by its speed. Set with the launch of Falcon 9
+LOUDEST = 5.0 + 20 * math.log10(2.0) - 20 * math.log10(math.sin(math.radians(65)))  # dB: more in the loudest direction than all round, and what hard ground throws
+# back: twice the pressure. The 5 dB are published for the distance from the pad; the way itself is longer, because the loudest sound comes down from the rocket at 65 degrees to its jet
+STROUHAL = 0.030  # of the loudest third of an octave: pitch times width of the jet by its speed. Set with the launch of Falcon 9
+# thrust of a booster of SLS in space against its greatest, by its share of the burn: motor DM-3 on the test stand (NASA, 2012, NTRS 20120014501, figure 4)
+BOOSTER = ((0.0, 0.18, 0.27, 0.36, 0.41, 0.56, 0.66, 0.75, 0.79, 0.87, 0.91, 0.94, 0.97, 1.0), (1.0, 0.99, 0.88, 0.80, 0.79, 0.875, 0.93, 0.885, 0.82, 0.76, 0.57, 0.33, 0.10, 0.01))
 APART = 1.25  # so much wider than one of them sounds a group of bodies that stand side by side, such as boosters: their jets join only in part (BYU on Delta IV Heavy, AIAA 2026-3594)
 AIR = 101325.0
 SPEED = 340.0  # m/s
@@ -125,34 +127,39 @@ def artemis() -> dict[str, Any]:
     axes = np.stack([east, np.cross(up, east), up], 1)
     at = (fixed(r[keep]) - r[0]) @ axes
     at[:, 2] = np.asarray(s["height"], float)[keep]
-    return {"t": t[keep], "at": at, "nose": fixed(nose[keep]) @ axes, "speed": np.asarray(s["air_speed"], float)[keep]}
+    share = 0.3 + 0.7 * np.interp(t[keep] / 127.0, *BOOSTER)  # the boosters make seven tenths of its noise; the four engines of the core burn on evenly
+    return {"t": t[keep], "at": at, "nose": fixed(nose[keep]) @ axes, "speed": np.asarray(s["air_speed"], float)[keep], "share": share}
 
 
 RISES = 4.5  # m/s²: how fast heavy rockets leave their pads on the average of the first half minute; near the pad it hardly matters
 
 
-def heard(g: dict[str, Any], metres: float, site: str | None) -> float:
-    """The greatest level on the ground so far from the pad, by the rule of the program itself: the mean of eight directions, in the usual wind of December
-    over that site. None: SLS in the night of Artemis I."""
-    if site is None:
-        track, blows = artemis(), None
-    else:
-        t = np.arange(1.0, 60.0, 1.0)
-        z = np.zeros(len(t))
-        track, blows = {"t": t, "at": np.stack([z, z, RISES * t**2 / 2], 1), "nose": np.stack([z, z, z + 1], 1), "speed": RISES * t}, wind.usual(site)
+def heard(g: dict[str, Any], metres: float, site: str) -> float:
+    """The greatest level on the ground so far from the pad, by the rule of the program itself: the mean of eight directions, in the usual wind of December over that site."""
+    t = np.arange(1.0, 60.0, 1.0)
+    z = np.zeros(len(t))
+    track, blows = {"t": t, "at": np.stack([z, z, RISES * t**2 / 2], 1), "nose": np.stack([z, z, z + 1], 1), "speed": RISES * t}, wind.usual(site)
     hz = g.get("hz") or together([g])["hz"]
     return float(np.mean([hearing.loudest(g["watts"], hz, g.get("jet") or g["speed"], LOUDEST, track, float(b), metres, blows)[0] for b in hearing.DIRS]))
 
 
+PITCH = {"C2": 18.0, "C3": 16.0, "P12": 10.0, "P11": 6.0, "R2": 3.0}  # Hz of the loudest third of an octave
+
+
 def far(sls: dict[str, Any]) -> list[Case]:
-    """Six stations 12 to 50 km away, in four directions, in the air of that night."""
-    note = {"C3": "West of the pad.", "R1": "Not met. Straight west the launch could hardly be heard, though 18 km further on it could. The authors of the measurement have no explanation either.",
-            "R2": "Not met, by about one decibel beyond the 3 dB. Up to release 2.23 it was 27 dB, because the air was left out."}
+    """Eleven stations around the pad of Artemis I, 1.4 to 50 km away, in the air of that night."""
+    note = {"C3": "West of the pad.", "R1": "Not met. Straight west the launch could hardly be heard, though 18 km further on it could. A full calculation of the waves in the air of that night says the same as the simple one: it should have been heard. The authors of the measurement have no explanation either; "
+                                            "what would decide it is a sounding of the air over the land between, and none was made.",
+            "R2": "Not met, by less than one decibel beyond the 3 dB. The microphone stood 1.5 m above the ground behind trees."}
+    papers = "Kellison and others, Proceedings of Meetings on Acoustics 51, 040004; air: NOAA, two weather balloons of that night"
     out = []
-    for s in hearing.night()["stations"]:
-        db, heard, high = hearing.loudest(sls["watts"], sls["hz"], sls["jet"], LOUDEST, artemis(), s["bearing"], s["m"])
-        out.append(Case(f"sls-{s['m']}", "SLS, Artemis I", f"{s['m'] / 1000:g} km from the pad" + (", less than" if s["id"] == "R1" else ""), s["db"], db, "dB", 3, "Kellison and others, Proceedings of Meetings on Acoustics 51, 040004; air: NOAA, two weather balloons of that night",
-                        f"{note.get(s['id'], '')} By this calculation it was loudest {heard:.0f} s after the launch, from {high / 1000:.0f} km up.".strip()))
+    for s in hearing.stations():
+        db, when, high, hz = hearing.loudest(sls["watts"], sls["hz"], sls["jet"], LOUDEST, artemis(), s["bearing"], s["m"])
+        id = s["id"]
+        out.append(Case(f"sls-{s['m']}", "SLS, Artemis I", f"{s['m'] / 1000:g} km from the pad" + (", less than" if id == "R1" else ""), s["db"], db, "dB", 3, papers if s["m"] > 6000 else "Kellison and Gee, AIAA 2024-3033, figures 3 and 4" if s["m"] < 5000 else "Gee and others, JASA Express Letters 3, 023601",
+                        f"{note.get(id, '')} By this calculation it was loudest {when:.0f} s after the launch, from {high / 1000:.1f} km up.".strip()))
+        if id in PITCH:
+            out.append(Case(f"sls-pitch-{s['m']}", "SLS, Artemis I", f"Loudest pitch {s['m'] / 1000:g} km from the pad", PITCH[id], hz, "Hz", 0.5 * PITCH[id], papers, "It falls because the jet spreads wider in thin air; nothing was set with these."))
     return out
 
 
@@ -170,16 +177,16 @@ def cases() -> list[Case]:
     byu = "Brigham Young University"
     out = [
         Case("f9-power", "Falcon 9", "Power of its sound", 195.4, power(falcon["watts"]), "dB", 3, f"{byu}, 12208"), Case("f9-near", "Falcon 9", "285 m from the pad", 147, heard(falcon, 285, "vandenberg"), "dB", 3, f"{byu}, 12208"),
-        Case("f9-far", "Falcon 9", "8.45 km from the pad, mean of twelve launches", 115, heard(falcon, 8450, "vandenberg"), "dB", 3, f"{byu}, 12188"), Case("f9-pitch", "Falcon 9", "Loudest pitch at the launch", 25, float(together([falcon])["hz"]), "Hz", 6.5, f"{byu}, 12208", "Set: the one number of the pitch was chosen with this."),
+        Case("f9-far", "Falcon 9", "8.45 km from the pad, mean of twelve launches", 115, heard(falcon, 8450, "vandenberg"), "dB", 3, f"{byu}, 12188"), Case("f9-pitch", "Falcon 9", "Loudest pitch at the launch", 30, float(together([falcon])["hz"]), "Hz", 7.5, f"{byu}, 12208", "Set: the one number of the pitch was chosen with this. Up to release 3.4 it stood on 25 Hz, the middle of another kind of spectrum."),
         Case("f9-landing", "Falcon 9, first stage landing on one engine", "Loudest pitch", 75, float(together([landing])["hz"]), "Hz", 19, f"{byu}, 12208"),
-        Case("sls-power", "SLS, Artemis I", "Power of its sound", 202.4, power(sls), "dB", 3, f"{byu}, measurements of Artemis I"),
-        *(Case(f"sls-{m}", "SLS, Artemis I", f"{m / 1000:g} km from the pad", real, heard(both, m, None), "dB", 3, f"{byu}, measurements of Artemis I", note) for m, real, note in ((1480, 136.1, ""), (5200, 129.0, "Not met. It was louder there than the station at 1.48 km and the distance would give, by 4 dB; which way it lay and why is not known here."))),
+        Case("sls-power", "SLS, Artemis I", "Power of its sound", 200.4, power(sls), "dB", 3, "Anderson, Gee and Hart, Proceedings of Meetings on Acoustics 52, 040017 (2026)", "The same group had first published 202.4 dB; it has corrected what the ground adds."),
         *far(both),
         Case("sls-pitch", "SLS, Artemis I", "Loudest pitch", 17, float(both["hz"]), "Hz", 4.5, "Kellison and Gee, AIAA 2024-3033", "Measured between 10 and 20 Hz, 17 on the average. The two boosters stand apart and join only in part."),
         Case("delta-pitch", "Delta IV Heavy", "Loudest pitch", 30, STROUHAL * 3500 / (APART * 2.44), "Hz", 7.5, "BYU, AIAA 2026-3594", "Set in part: how far its three jets join was found on this rocket."),
         *(Case(f"saturn-{m}", "Saturn V, Apollo 8", f"{m:g} m from the pad", real, heard(saturn, m, "ksc"), "dB", 3, "NASA, measurements of Apollo 8") for m, real in ((81.5, 163.5), (183, 155.3), (366, 152.0))),
-        Case("saturn-pitch", "Saturn V, Apollo 8", "Loudest octave, by its middle", 16, float(together([saturn])["hz"]), "Hz", 4.5, "Gee and others, Saturn-V sound levels, 2022, figure 3", "Not met, by one octave. Measured in whole octaves: that of 16 Hz is 0 to 3 dB louder than that of 8 Hz. The calculation takes the five nozzles as one large one, as a test of 1964 with eight engines side by side showed; why it does not fit here is not known."),
-        Case("antares-power", "Antares 230", "Power of its sound", 191.5, power(antares["watts"]), "dB", 3, f"{byu}, Antares"), Case("antares-near", "Antares 230", "100 m from the pad", 144.9, heard(antares, 100, "wallops"), "dB", 3, f"{byu}, Antares", "Not met. All five stations within 200 m were 4 to 8 dB quieter than the rule, though the whole power of the sound agrees. The authors blame the pad and the channel that leads the jet away; that is not calculated."),
+        Case("saturn-pitch", "Saturn V, Apollo 8", "Loudest octave, by its middle", 16, float(together([saturn])["hz"]), "Hz", 4.5, "Gee and others, Saturn-V sound levels, 2022, figure 3", "Not met. Measured in whole octaves: that of 16 Hz is 0 to 3 dB louder than that of 8 Hz. The calculation takes the five nozzles as one large one. Pitch times width by speed, one number for all rockets here, was found between 0.02 (Antares) and 0.05 (Saturn V): so far no rule tells it beforehand."),
+        Case("antares-power", "Antares 230", "Power of its sound", 191.5, power(antares["watts"]), "dB", 3, f"{byu}, Antares"), Case("antares-near", "Antares 230", "100 m from the pad", 144.9, heard(antares, 100, "wallops"), "dB", 3, f"{byu}, Antares", "Not met. All five stations within 200 m were 4 to 8 dB quieter than the rule. The authors name the jet that is led away along the ground: so near, it is no single point from which the sound comes. Water on the pad takes sound away too; how much flowed is not published."),
+        Case("antares-pitch", "Antares 230", "Loudest pitch", 30, float(together([antares])["hz"]), "Hz", 7.5, "Shepherd and others, NG-19 (2026)", "Not met. See the pitch of the Saturn V."),
         *(Case(f"starship-{m}", "Starship, flights 5 and 6", f"{m / 1000:g} km from the pad", real, heard(ship, m, "starbase"), "dB", 3, f"{byu}, 12231") for m, real in ((1000, 145.4), (2000, 139.4), (5000, 131.4))),
         Case("alpha-near", "Firefly Alpha, first flight", "300 m from the pad", 133, heard(alpha, 300, "vandenberg"), "dB", 3, f"{byu}, Firefly Alpha"),
         Case("alpha-less", "Firefly Alpha, one of four engines lost", "How much quieter it became", 0.75, power(alpha["watts"]) - power(three["watts"]), "dB", 3, f"{byu}, Firefly Alpha"),

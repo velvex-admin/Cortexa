@@ -37,6 +37,7 @@ class Wind:
     east: np.ndarray
     north: np.ndarray
     name: str = ""
+    key: str = ""  # of a wind of the table: station and day
 
     def at(self, h: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         x = np.minimum(np.maximum((h + LOW) / STEP, 0.0), len(self.east) - 1.001)
@@ -45,12 +46,12 @@ class Wind:
         return self.east[i] + s * (self.east[i + 1] - self.east[i]), self.north[i] + s * (self.north[i + 1] - self.north[i])
 
 
-def made(heights: Any, east: Any, north: Any, name: str = "") -> Wind:
+def made(heights: Any, east: Any, north: Any, name: str = "", key: str = "") -> Wind:
     """A wind from any levels. Above the last one it is kept, and fades above 30 km."""
     h = np.arange(-LOW, 90e3 + STEP, STEP)
     top = max(float(heights[-1]), KEPT)
     fade = np.clip((max(GONE, top + 10e3) - h) / (max(GONE, top + 10e3) - top), 0.0, 1.0)
-    return Wind(np.interp(h, heights, east) * fade, np.interp(h, heights, north) * fade, name)
+    return Wind(np.interp(h, heights, east) * fade, np.interp(h, heights, north) * fade, name, key)
 
 
 def beyond(load: float) -> int:
@@ -81,16 +82,24 @@ def _peak(w: Wind) -> dict[str, float]:
     return {"fastest": round(float(v[i]), 1), "at": float(SHOWN[i])}
 
 
-def usual(id: str) -> Wind:
+def keys() -> list[str]:
+    """Every wind of the table."""
+    return [f"{s}:{k}" for s, t in _all()["stations"].items() for k in ("usual", *t["days"])]
+
+
+def kept(key: str) -> Wind:
+    s, k = key.split(":")
     d = _all()
-    t = d["stations"][d["sites"][id]["station"]]
-    return made(np.arange(len(t["u"])) * float(d["step"]), t["u"], t["v"], "the average December wind")
+    t = d["stations"][s] if k == "usual" else d["stations"][s]["days"][k]
+    return made(np.arange(len(t["u"])) * float(d["step"]), t["u"], t["v"], "the average December wind" if k == "usual" else DAYS[k], key)
+
+
+def usual(id: str) -> Wind:
+    return kept(f"{_all()['sites'][id]['station']}:usual")
 
 
 def day(id: str, which: str) -> Wind:
-    d = _all()
-    t = d["stations"][d["sites"][id]["station"]]["days"][which]
-    return made(np.arange(len(t["u"])) * float(d["step"]), t["u"], t["v"], DAYS[which])
+    return kept(f"{_all()['sites'][id]['station']}:{which}")
 
 
 def along(heights: Any, ahead: Any, right: Any, azimuth: float, name: str = "") -> Wind:

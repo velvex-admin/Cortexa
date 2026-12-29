@@ -16,7 +16,9 @@ interface Burn { name: string; speed: number; propellant: number; before: number
 interface Result {
   outcome: string; summary: string; checks: Check_[]; ship: { burns?: Burn[]; mass?: number }; landing: { ok: boolean; way: [number, number, number][] }; goods: [string, number][]; days: number; steps: { day: number; text: string }[];
   far: { days: number[]; minutes: number[] }; costs: { days: number[]; speed: number[]; best: { wait: number; speed: number; go: number; back: number } };
+  possible?: { text: string; looked?: number; rows: Way[]; picks: (Way & { id: string; name: string; none?: boolean })[]; days?: { day: number; mass: number; dose: number }[] };
 }
+interface Way { wait: number; go: number; stay: number; back: number; past: string; mass: number; launches: number; dose: number; days: number }
 interface Sent { id: string; created_at: string; verdict: string; outcome: string; summary: string; purpose: string; guess: string; right: boolean; same: boolean; true: { id: string; name: string; share: number }[]; sent: { log: { day: number; text: string; level: string }[]; found: { id: string; name: string; has: number; needs: number; thought: number; unit: string; holds: boolean }[]; danger?: { sun: number; ill: number; death: number } } }
 interface Full { id: string; name: string; state: "active" | "archived"; values: Values; digest: string; lacking: string[]; result: Result | null; same: boolean; sent: Sent[] }
 interface Brief { id: string; name: string; state: string; crew: number; stay: number; place: string | null; verdict: string | null; sent: number }
@@ -70,7 +72,7 @@ export function Expedition() {
   return about && data?.id === id ? <Desk key={id} about={about} first={data} /> : <div className="workshop proving"><span className="spin" /></div>;
 }
 
-type Tab = "plan" | "sent" | "trust";
+type Tab = "plan" | "possible" | "sent" | "trust";
 
 function Desk({ about, first }: { about: About; first: Full }) {
   const [e, setE] = useState(first);
@@ -108,7 +110,7 @@ function Desk({ about, first }: { about: About; first: Full }) {
       <header>
         <Rocket size={20} />
         <Rename value={e.name} onSave={(name) => void attempt(() => put<Full>(`/expeditions/${e.id}`, { name })).then((r) => r && setE(r))} />
-        <nav className="tabs" role="tablist">{([["plan", "Plan"], ["sent", "Send them"], ["trust", "How far to trust it"]] as [Tab, string][]).map(([t, n]) => <button type="button" role="tab" key={t} aria-selected={tab === t} onClick={() => setTab(t)}>{n}</button>)}</nav>
+        <nav className="tabs" role="tablist">{([["plan", "Plan"], ["possible", "What is possible"], ["sent", "Send them"], ["trust", "How far to trust it"]] as [Tab, string][]).map(([t, n]) => <button type="button" role="tab" key={t} aria-selected={tab === t} onClick={() => setTab(t)}>{n}</button>)}</nav>
         <span className="gap" />
         <Button kind="main" busy={busy} disabled={e.lacking.length > 0} title={e.lacking.join(", ")} onClick={() => { setTab("plan"); void calculate(); }}>Calculate it</Button>
         <IconButton label="Close the expedition" onClick={close}><X size={19} /></IconButton>
@@ -123,20 +125,50 @@ function Desk({ about, first }: { about: About; first: Full }) {
             <h2>{now.name}</h2>
             <p className="muted">{now.about}</p>
             {group === "aim" ? <PlaceField values={values} onPick={(x) => (x.body === "mars" ? setValues((o) => ({ ...o, ...x })) : game().say("This expedition goes to Mars.", "bad"))} /> : null}
-            {group === "way" && e.result ? <Chart title="What each day of departure costs" unit="km/s" x={e.result.costs.days} courses={[{ name: "All speed changes", y: e.result.costs.speed.map((x) => Math.min(x, 15000) / 1000) }]} along={(d) => `day ${num(d)}`} now={Number(values.wait)} times={{ at: [0, 400, 800, 1200, 1600], text: (d) => num(d), name: "days" }} /> : null}
+            {group === "way" && e.result ? <Chart title="What each day of departure costs" unit="km/s" x={e.result.costs.days} courses={[{ name: "All speed changes", y: e.result.costs.speed.map((x) => Math.min(x, 15000) / 1000) }]} along={(d) => `day ${num(d)}`} now={Number(values.wait)} times={{ at: [0, 1, 2, 3, 4].map((i) => (e.result!.costs.days[0] ?? 0) + 400 * i), text: (d) => num(d), name: "days" }} /> : null}
             {group === "way" && e.result ? <p className="muted">Best: day {num(e.result.costs.best.wait)}, {num(e.result.costs.best.go)} days there, {num(e.result.costs.best.back)} days back, {num(e.result.costs.best.speed / 1000, 1)} km/s for a stay of {num(Number(values.stay))} days. <button type="button" className="inline" onClick={() => setValues((o) => ({ ...o, wait: e.result!.costs.best.wait, go: e.result!.costs.best.go, back: e.result!.costs.best.back }))}>Take these days</button></p> : null}
             {fields.filter((f) => f.group === group && !["place", "lat", "lon", "body"].includes(f.id)).map((f) => <FieldRow key={f.id} f={f} value={values[f.id]} origin={origin(f, values[f.id])} empty={values[f.id] === null || values[f.id] === undefined} onChange={(v) => set(f.id, v)} />)}
           </section>
           <aside className="part answer" aria-label="What it asks for">
             {problem ? <p className="note bad">{problem}</p> : null}
             {job ? <div className="job"><span className="spin" /><div>{job.message}<small>{num(job.progress * 100)} %</small></div></div> : null}
-            {e.result ? <Asked r={e.result} same={e.same} /> : <Empty title="Not calculated yet"><p>Change what you like, then press “Calculate it”. It takes about ten seconds.</p></Empty>}
+            {e.result ? <Asked r={e.result} same={e.same} /> : <Empty title="Not calculated yet"><p>Change what you like, then press “Calculate it”. It takes about twenty seconds.</p></Empty>}
           </aside>
         </>
-      ) : tab === "sent" ? <Journeys e={e} about={about} job={job} onAgain={again} busy={busy} setBusy={setBusy} settle={() => save(last.current)} />
+      ) : tab === "possible" ? <Possible r={e.result} same={e.same} onTake={(w) => { setValues((o) => ({ ...o, wait: w.wait, go: w.go, stay: w.stay, back: w.back, past: w.past })); setGroup("way"); setTab("plan"); game().say("The days are taken into the plan. Calculate it now."); }} />
+        : tab === "sent" ? <Journeys e={e} about={about} job={job} onAgain={again} busy={busy} setBusy={setBusy} settle={() => save(last.current)} />
         : <div className="alone"><h2>Beside what has flown and what NASA has studied</h2><p className="muted">Nobody has landed people on Mars. So the landing is compared with six machines that landed there and with NASA's own studies for 20 tonnes.</p><Cases list={about.trust} />
           <h3>What nobody knows beforehand</h3><ul className="plainlist">{about.unknown.map((u) => <li key={u.name}>{u.name}: ± {num(u.half * 100, 1)} %</li>)}</ul>
           <h3>What is assumed</h3><ul className="plainlist">{about.assumptions.map((t) => <li key={t}>{t}</li>)}</ul><h3>What is left out</h3><ul className="plainlist">{about.limits.map((t) => <li key={t}>{t}</li>)}</ul></div>}
+    </div>
+  );
+}
+
+const PAST: Record<string, string> = { no: "", home: "home past Venus", out: "out past Venus" };
+
+/** Every departure, every length of the ways and of the stay: what nothing beats in both mass and radiation. */
+function Possible({ r, same, onTake }: { r: Result | null; same: boolean; onTake: (w: Way) => void }) {
+  const p = r?.possible;
+  if (!p) return <div className="alone"><Empty title="Not calculated yet"><p>Press “Calculate it”. Cortexa then looks at every day of departure until 2042.</p></Empty></div>;
+  const line = (w: Way, name?: string) => (
+    <tr key={(name ?? "") + w.wait + w.go + w.stay + w.back}>
+      <td>{name ? <b>{name}</b> : null}<small>Day {num(w.wait)}: {num(w.go)} days there, {num(w.stay)} at Mars, {num(w.back)} back{PAST[w.past] ? `, ${PAST[w.past]}` : ""}</small></td>
+      <td>{num(w.launches)}</td><td>{num(w.mass / 1000)} t</td><td className={w.dose <= 600 ? "good" : ""}>{num(w.dose)} mSv</td><td>{num(w.days)}</td><td><Button small kind="quiet" onClick={() => onTake(w)}>Take these days</Button></td>
+    </tr>
+  );
+  const head = <thead><tr><th>Journey</th><th>Launches</th><th>Ship</th><th>Radiation</th><th>Days away</th><th /></tr></thead>;
+  return (
+    <div className="alone possible">
+      <h2>What is possible</h2>
+      {same ? null : <p className="note">The plan has changed since. This was calculated for the plan as it stood.</p>}
+      <p className="lead">{p.text}</p>
+      {p.rows.length ? <>
+        <p className="muted">Cortexa has looked at {num((p.looked ?? 0) / 1e6, 1)} million journeys with your ship and your house: every twentieth day of departure until 2042, with and without Venus. Launches count the ship alone, not the landers. The radiation follows the usual round of the Sun, which is a forecast.</p>
+        <table className="plain ways">{head}<tbody>{p.picks.map((w) => (w.none ? <tr key={w.id}><td><b>{w.name}</b><small>There is none.</small></td><td colSpan={5} /></tr> : line(w, w.name)))}</tbody></table>
+        <Chart title="Radiation against the mass of the ship: no journey lies below this line" unit="mSv" x={p.rows.map((w) => w.mass / 1000)} courses={[{ name: "Radiation", y: p.rows.map((w) => w.dose) }]} along={(m) => `${num(m)} t`} />
+        {p.days?.length ? <Chart title="The lightest ship for each day of departure" unit="t" x={p.days.map((d) => d.day)} courses={[{ name: "Mass", y: p.days.map((d) => Math.min(d.mass / 1000, 1500)) }]} along={(d) => `day ${num(d)}`} /> : null}
+        <details><summary>All {num(p.rows.length)} journeys that nothing beats</summary><table className="plain ways">{head}<tbody>{p.rows.map((w) => line(w))}</tbody></table></details>
+      </> : null}
     </div>
   );
 }

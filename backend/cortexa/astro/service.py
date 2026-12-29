@@ -157,7 +157,16 @@ class Astronomy:
     def state(self, id: str, et: float, origin: str = "sun") -> np.ndarray:
         """Position and velocity (m, m/s, J2000 axes) of one world relative to another."""
         self._require()
+        if id == "venus":  # no world of Cortexa (D-78): only its pull on a way to Mars is used (D-129)
+            return self.run(self._venus, et)
         return self.run(self._state, self.body(id), et, origin)
+
+    @staticmethod
+    def _venus(et: float) -> np.ndarray:
+        try:
+            return np.asarray(spice.spkezr("2", et, "J2000", "NONE", "10")[0]) * 1000.0
+        except SPICE_ERROR as e:
+            raise NoData("There are no positions for Venus on that date.") from e
 
     def _matrix(self, b: Body, et: float) -> np.ndarray:
         try:

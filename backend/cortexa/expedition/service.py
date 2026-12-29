@@ -27,9 +27,10 @@ OUTBURSTS = 4 / 71  # great outbursts of the Sun a year: 1956, 1960, 1972 and 19
 DUSTY = (180.0, 330.0)  # seasons in which dust has covered the whole planet, about every third year
 METHOD = "Orbits between the real places of the planets, the masses from the end backwards, the landing and the climb step by step"
 ASSUMPTIONS = ["Each journey is the orbit round the Sun that joins the two planets in the time asked for; the pull of each planet is counted by itself.", "Empty weights follow the propellant or the size by one share each.",
+               f"The dose follows the usual round of the Sun ({people.SUN_FROM}). The next rounds are a forecast: nobody can promise them.",
                "The landers and the plant are sent ahead. They are counted by what they must bring, not flown one by one.", f"What nobody knows beforehand lies within these widths, by a fixed rule: air ± 20 %, engines ± 1.5 %, empty weights ± 6 %, plant ± 25 %, stores ± 10 %. All are assumptions."]
 LIMITS = ["Accidents, faults of machines and mistakes are not calculated here; for the months on the ground run a base under Operate.", "Steering, winds at the landing, stones, and what the engines dig out of the ground are not calculated.",
-          "How people bear years in such ships, and what a third of the Earth's weight does to them, nobody knows.", "Flying past Venus, braking in the air of Mars before landing, and filling the ship in orbit are not calculated.", "The return of the capsule through the air of the Earth is judged by its speed alone.",
+          "How people bear years in such ships, and what a third of the Earth's weight does to them, nobody knows.", "Braking in the air of Mars into an orbit, burns halfway between the planets, and filling the ship in orbit are not calculated.", "The return of the capsule through the air of the Earth is judged by its speed alone.",
           "No agency has approved such a plan. It is not certified by anyone."]
 
 

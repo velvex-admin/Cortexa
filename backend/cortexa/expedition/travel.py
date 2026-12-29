@@ -46,6 +46,30 @@ class Leg:
     days: float
     out: float  # speed against the planet that is left, far away from it
     into: float  # against the one that is reached
+    past: float = 0.0  # days until it passes Venus; 0: it does not
+    burn: float = 0.0  # m/s that its engines add there
+    height: float = 0.0  # m above Venus
+
+
+VENUS, HOT, CLOSEST = 3.24858592e14, 6051.8e3, 300e3  # GM; radius; lowest height at which a crew passes it
+
+
+def swing(comes: np.ndarray, goes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Speed change at the lowest point of a flight past Venus, and its height, for speeds against the planet before and after (n, 3).
+
+    Venus bends the way for nothing, the more the nearer. What it cannot bend, or the speed that is wanted more, the engines must give."""
+    a, b = np.linalg.norm(comes, axis=1), np.linalg.norm(goes, axis=1)
+    wanted = np.arccos(np.clip(np.einsum("ij,ij->i", comes, goes) / np.maximum(a * b, 1e-9), -1, 1))
+    bend = lambda r: np.arcsin(1 / (1 + r * a * a / VENUS)) + np.arcsin(1 / (1 + r * b * b / VENUS))  # noqa: E731
+    low, high = np.full(len(a), HOT + CLOSEST), np.full(len(a), 1e10)
+    most = bend(low)
+    for _ in range(50):
+        mid = np.sqrt(low * high)
+        more = bend(mid) > wanted
+        low, high = np.where(more, mid, low), np.where(more, high, mid)
+    r = np.where(most <= wanted, HOT + CLOSEST, low)
+    up = np.abs(np.sqrt(a * a + 2 * VENUS / r) - np.sqrt(b * b + 2 * VENUS / r))
+    return up + np.where(most < wanted, 2 * np.minimum(a, b) * np.sin(np.clip(wanted - most, 0, np.pi) / 2), 0.0), r - HOT
 
 
 class Skies:
@@ -65,6 +89,31 @@ class Skies:
         v1, v2 = orbits.lambert(SUN, s[:3], e[:3], np.array([days * DAY]))
         out, into = float(np.linalg.norm(v1[0] - s[3:])), float(np.linalg.norm(v2[0] - e[3:]))
         return Leg(days, out, into) if np.isfinite(out) and np.isfinite(into) else None
+
+    def _all(self, planet: str, days: np.ndarray) -> np.ndarray:
+        return np.array([self.at(planet, float(d)) for d in days])
+
+    def past(self, a: str, b: str, day: float, days: float) -> Leg | None:
+        """The same, past Venus on the way: the day of the passage is the one that costs least in all."""
+        best: Leg | None = None
+        cost = inf
+        first, last, step = 0.12 * days, 0.88 * days, max(days / 60, 4.0)
+        for _ in range(3):
+            when = np.arange(first, last + 1e-6, step)
+            s, m, e = np.repeat(self.at(a, day)[None], len(when), 0), self._all("venus", day + when), np.repeat(self.at(b, day + days)[None], len(when), 0)
+            v1, v2 = orbits.lambert(SUN, s[:, :3], m[:, :3], when * DAY)
+            w1, w2 = orbits.lambert(SUN, m[:, :3], e[:, :3], (days - when) * DAY)
+            burn, high = swing(np.nan_to_num(v2 - m[:, 3:], nan=1e6), np.nan_to_num(w1 - m[:, 3:], nan=-1e6))
+            out, into = np.linalg.norm(v1 - s[:, 3:], axis=1), np.linalg.norm(w2 - e[:, 3:], axis=1)
+            low = lambda planet, v: np.sqrt(v**2 + 2 * WEIGHT[planet] / (SHAPE[planet][0] + 300e3)) - sqrt(2 * WEIGHT[planet] / (SHAPE[planet][0] + 300e3))  # noqa: E731
+            whole = np.nan_to_num(low(a, out) + burn + low(b, into), nan=9e9)
+            i = int(np.argmin(whole))
+            if whole[i] < cost and whole[i] < 9e8:
+                cost, best = float(whole[i]), Leg(days, float(out[i]), float(into[i]), float(when[i]), float(burn[i]), float(high[i]))
+            if best is None:
+                return None
+            first, last, step = max(best.past - 2 * step, 5.0), min(best.past + 2 * step, days - 5.0), step / 6
+        return best
 
     def apart(self, day: float) -> tuple[float, float]:
         """Metres between the Earth and Mars, and the angle between Mars and the Sun in the Earth's sky, degrees."""

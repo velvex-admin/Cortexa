@@ -5,7 +5,7 @@ import { V3, len, sub } from "./math";
 
 export interface Blast { from: number; to: number; watts: number; hz: number | null; jet?: number | null }
 /** What the air of the day does to the noise, worked out with the flight: dB lost by direction, distance and height of the rocket, how far the horizon of sound lies, and dB beside the loudest direction. */
-export interface Carry { dirs: number[]; km: number[]; high: number[]; loss: number[][][]; horizon: number[][]; angles: number[]; away: number[]; power: number; thin: number }
+export interface Carry { dirs: number[]; km: number[]; high: number[]; loss: number[][][]; horizon: number[][]; angles: number[]; away: number[]; power: number; thin: number; deeper?: number[] }
 export interface Loud { climb: Blast[]; homes: { part: number; which: number; t0: number; burns: Blast[]; boom: boolean }[]; missing: string[]; source: string; far?: Carry | null }
 /** A way through the air: seconds after lift-off, places along the axes of the world, heights, and speed against the ground. */
 export interface Way { t: number[]; path: V3[]; height: number[]; speed?: number[] }
@@ -13,7 +13,7 @@ export interface Heard { db: number; hz: number; metres: number; late: number; d
 export interface Bang { t: number; pascal: number; count: number; apart: number }
 
 const SPEED = 340;
-const LOUDEST = 5 + 20 * Math.log10(1.9) - 20 * Math.log10(Math.sin((65 * Math.PI) / 180)); // as in backend/cortexa/flight/sound.py
+const LOUDEST = 5 + 20 * Math.log10(2) - 20 * Math.log10(Math.sin((65 * Math.PI) / 180)); // as in backend/cortexa/flight/sound.py
 const THIN = 7200; // metres in which the air falls to a third
 const DEG = 57.29578;
 const db = (watts: number): number => 10 * Math.log10(Math.max(watts, 1e-12) / 1e-12);
@@ -79,7 +79,7 @@ export function hear(way: Way, blasts: Blast[], ear: V3, high: number, now: numb
     if (b.jet) side += 10 * air.power * Math.log10(Math.max(1 + ((home ? 1 : -1) * fast) / b.jet, 0.05));
   }
   const level = db(b.watts) - 10 * Math.log10(4 * Math.PI * metres * metres) + LOUDEST + thin + side;
-  return level < 20 ? null : { db: level, hz: b.hz ?? 0, metres, late: now - left, dull: 18000 / (1 + metres / 350) };
+  return level < 20 ? null : { db: level, hz: (b.hz ?? 0) * (air?.deeper ? along(air.high, air.deeper, s.h) : 1), metres, late: now - left, dull: 18000 / (1 + metres / 350) };
 }
 
 /** The three shocks of a stage that comes back faster than sound: when they arrive, and how hard. They were shed on the way, not at the landing place. */
