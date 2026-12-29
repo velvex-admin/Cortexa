@@ -45,6 +45,8 @@ function words(e: Event): string {
     case "invention.built": return `${p.name}, version ${p.number}, was built`;
     case "machine.begun": return `The machine ${p.name} was begun`;
     case "machine.built": return `${p.title} was built and tried. ${p.summary}`;
+    case "expedition.begun": return `The expedition ${p.name} was planned`;
+    case "expedition.sent": return `${p.title}. ${p.summary}`;
     case "invention.used": return `${p.title}. ${p.summary}`;
     case "orbit.harmed": return `${p.name} was struck in orbit and no longer answers`;
     case "licence.asked": return `Licence asked for: ${p.name}`;
@@ -68,6 +70,7 @@ export function Chronicle() {
     else if (e.payload.site_id && e.subject_type === "installation") goSite(e.payload.site_id);
     else if (e.subject_type === "invention") game().set({ proving: e.subject_id });
     else if (e.kind.startsWith("invention.")) game().set({ mode: "proving", open: true });
+    else if (e.subject_type === "expedition" || e.payload.expedition_id) game().set({ expedition: String(e.payload.expedition_id ?? e.subject_id) });
     else if (e.subject_type === "machine" || e.payload.machine_id) game().set({ machine: String(e.payload.machine_id ?? e.subject_id) });
     else if (e.subject_type === "operation" || e.payload.operation_id) game().set({ operation: String(e.payload.operation_id ?? e.subject_id) });
     else if (e.subject_type === "experiment") game().set({ mode: "test", testId: e.subject_id });

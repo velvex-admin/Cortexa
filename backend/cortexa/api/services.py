@@ -44,7 +44,9 @@ from cortexa.evidence.service import Evidence
 from cortexa.fleet.yard import Yard
 from cortexa.ground.service import Service
 from cortexa.industry.register import register
+from cortexa.expedition.service import Expeditions
 from cortexa.laboratory.service import Laboratory
+from cortexa.mind.service import Mind
 from cortexa.operating.drives import Traverses
 from cortexa.operating.service import Operations
 from cortexa.proving.trials import Trials as Proving
@@ -104,8 +106,10 @@ class Services:
         self.operations = Operations(self.db, self.store, self.jobs, self.environment, d, self.paths.horizons)
         self.traverses = Traverses(self.db, self.store, self.environment, self.flights)
         self.searches = Searches(self.db, self.jobs, d, self.paths.horizons)
-        self.evidence = Evidence(self.db, self.store, self.jobs, self.proving, self.operations, d, self.paths.horizons, self.searches.cases)
+        self.evidence = Evidence(self.db, self.store, self.jobs, self.proving, self.operations, d, self.paths.horizons, self.searches.cases, lambda: self.expeditions.cases())
         self.using, self.laboratory = Using(self.db, self.yard, self.proving), Laboratory(self.db)
+        self.expeditions = Expeditions(self.db, self.jobs, self.environment, d, self.paths.horizons)
+        self.mind = Mind(self.db, self.jobs, d, self.paths.horizons)
         self.jobs.recover()  # only now: what was cut off is filed as an attempt that was lost
         self.setup = Setup(self)
         self.drives = Drives(self)

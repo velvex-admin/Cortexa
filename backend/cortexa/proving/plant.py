@@ -31,6 +31,7 @@ LEAST = {"mox": 566.0e3 / 0.031998, "sabatier": 890.1e3 / 0.063996, "ice": 571.6
 
 AIR, SOIL, ICE = ("process", ("mox", "sabatier")), ("process", ("soil",)), ("process", ("sabatier", "ice"))
 CELLS = ("process", ("mox", "sabatier", "ice"))
+LEAST_VOLT = 0.98  # V: below it neither carbon dioxide nor steam splits at 800 °C (free energy 190 kJ/mol, two electrons); cold water needs 1.23
 
 KIND = Kind(
     "plant", "Oxygen or fuel plant", "A machine that makes oxygen, or oxygen and methane, from air, soil or ice.",
@@ -206,7 +207,9 @@ def day(v: dict[str, Any], course: Course, *, dusty: bool = False, harder: float
     parts = ", ".join(f"{k} {amount(x)} W" for k, x in sorted(shares.items(), key=lambda kv: -kv[1]))
     checks.append(Check("electricity", "Electricity", top <= v["given_w"], f"Takes up to {amount(top)} W and is given {amount(v['given_w'])} W. That is {amount(per)} kWh for each kilogram of oxygen: {parts}.", v["given_w"] / top - 1))
     least = LEAST[how] / 3.6e6
-    checks.append(Check("nature", "Least energy", per >= least, f"Nature demands at least {amount(least)} kWh for each kilogram of oxygen from this material; the plant uses {amount(per)}.", None if per >= least else per / least - 1))
+    weak = how in CELLS[1] and v["volt"] < LEAST_VOLT
+    checks.append(Check("nature", "Least energy", per >= least and not weak, f"Nature demands at least {amount(least)} kWh for each kilogram of oxygen from this material; the plant uses {amount(per)}." + (f" Below {LEAST_VOLT} V no cell splits anything, however hot." if weak else ""),
+                        v["volt"] / LEAST_VOLT - 1 if weak else None if per >= least else per / least - 1))
 
     cut = verdict.curve(t, float(t[-1]))
     charts: list[dict[str, Any]] = [

@@ -34,6 +34,8 @@ run walls       py tests/backend/test_walls.py
 run repairs     py tests/backend/test_repairs.py
 run unknown     py tests/backend/test_unknown.py
 run laboratory  py tests/backend/test_laboratory.py
+run mind        py tests/backend/test_mind.py
+run expedition  py tests/backend/test_expedition.py
 run ontheway    py tests/backend/test_on_the_way.py
 run drives      py tests/backend/test_drives.py
 run flights     py tests/backend/test_flights.py

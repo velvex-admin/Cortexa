@@ -20,8 +20,8 @@ class Case:
 
     @property
     def agrees(self) -> bool:
-        return abs(self.calculated - self.real) <= self.allowed
+        return bool(abs(self.calculated - self.real) <= self.allowed)
 
     def as_dict(self) -> dict[str, Any]:
         return {k: getattr(self, k) for k in ("id", "subject", "name", "unit", "source", "note", "agrees")} | {
-            "real": round(self.real, 3), "calculated": round(self.calculated, 3), "allowed": round(self.allowed, 3)}
+            "real": round(float(self.real), 3), "calculated": round(float(self.calculated), 3), "allowed": round(float(self.allowed), 3)}

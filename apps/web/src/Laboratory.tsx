@@ -7,6 +7,7 @@ import { attempt, refresh } from "./actions";
 import { get, post, put, query } from "./api";
 import { Chart } from "./charts";
 import { moment, num } from "./format";
+import { MachineMind } from "./Mind";
 import { Cases, type Trusted } from "./Proving";
 import { game, useGame } from "./store";
 import { Button, Dialog, Empty, IconButton, Rename } from "./ui";
@@ -101,7 +102,7 @@ export function Laboratory() {
   return about && data?.id === id ? <Bench key={id} about={about} first={data} /> : <div className="workshop proving"><span className="spin" /></div>;
 }
 
-type Tab = "machine" | "built" | "trust";
+type Tab = "machine" | "mind" | "built" | "trust";
 
 function Bench({ about, first }: { about: About; first: Full }) {
   const [m, setM] = useState(first);
@@ -138,7 +139,7 @@ function Bench({ about, first }: { about: About; first: Full }) {
       <header>
         <Atom size={20} />
         <Rename value={m.name} onSave={(name) => void change({ name })} />
-        <nav className="tabs" role="tablist">{([["machine", "Machine"], ["built", "Built"], ["trust", "How far to trust it"]] as [Tab, string][]).map(([t, n]) => <button type="button" role="tab" key={t} aria-selected={tab === t} onClick={() => setTab(t)}>{n}</button>)}</nav>
+        <nav className="tabs" role="tablist">{([["machine", "Machine"], ["mind", "Second mind"], ["built", "Built"], ["trust", "How far to trust it"]] as [Tab, string][]).map(([t, n]) => <button type="button" role="tab" key={t} aria-selected={tab === t} onClick={() => setTab(t)}>{n}</button>)}</nav>
         <span className="gap" />
         {waiting ? <span className="spin" /> : null}
         <IconButton label="Close the machine" onClick={close}><X size={19} /></IconButton>
@@ -152,7 +153,9 @@ function Bench({ about, first }: { about: About; first: Full }) {
           </section>
           <Result answer={m.answer} problem={problem} open={m.open} onAt={setAt} />
         </>
-      ) : tab === "built" ? <BuiltOnes m={m} settle={settle} onBuilt={async () => { const r = await attempt(() => get<Full>(`/laboratory/machines/${m.id}`)); if (r) setM(r); }} />
+      ) : tab === "mind" ? <MachineMind id={m.id} ready={!m.answer.lacks.length && !m.answer.never.length && plan.goals.length > 0} why={plan.goals.length ? m.answer.summary : "Say first what the machine is for."} settle={settle}
+          onTaken={(r, here) => { const n = r as Full; if (here) { sent.current = JSON.stringify(n.plan); setM(n); setPlan(n.plan); setTab("machine"); } else { void refresh("machines"); game().set({ machine: n.id }); } }} />
+        : tab === "built" ? <BuiltOnes m={m} settle={settle} onBuilt={async () => { const r = await attempt(() => get<Full>(`/laboratory/machines/${m.id}`)); if (r) setM(r); }} />
         : <div className="alone"><h2>Machines that exist, rebuilt from the same blocks</h2><p className="muted">Only what goes in is taken from the source. What comes out is calculated and stands beside what was measured.</p><Cases list={about.trust} />
           <h3>What is assumed</h3><ul className="plainlist">{about.assumptions.map((t) => <li key={t}>{t}</li>)}</ul><h3>What is left out</h3><ul className="plainlist">{about.limits.map((t) => <li key={t}>{t}</li>)}</ul></div>}
     </div>

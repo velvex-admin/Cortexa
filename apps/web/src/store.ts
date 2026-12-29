@@ -56,6 +56,7 @@ interface Game {
   built: string | null; // a built invention that is to be shown
   completing: string | null; // the rocket with open parts that is being completed; "": the list of them
   operation: string | null; // the operation that is open
+  expedition: string | null; // the expedition that is open
   machine: string | null; // the machine of the laboratory that is open
   book: string | null; // the page of the evidence book that is open
   settings: string | null; // which page of the settings is open
@@ -80,7 +81,7 @@ let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
   engine: null, status: null, mode: "explore", inquiry: null, shards: null, areas: null, watch: "auto", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
-  workshop: null, works: null, proving: null, built: null, completing: null, operation: null, machine: null, book: null, settings: null, photo: false, filming: false, selfPaced: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
+  workshop: null, works: null, proving: null, built: null, completing: null, operation: null, machine: null, expedition: null, book: null, settings: null, photo: false, filming: false, selfPaced: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {
     const id = next++;

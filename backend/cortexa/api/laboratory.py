@@ -8,6 +8,7 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field, StringConstraints
 
 from cortexa.laboratory.service import Laboratory
+from cortexa.mind.service import Mind
 
 router = APIRouter(prefix="/laboratory")
 Name = Annotated[str, StringConstraints(max_length=200)]
@@ -66,6 +67,11 @@ class Change(BaseModel):
     state: Literal["active", "archived"] | None = None
 
 
+class Take(BaseModel):
+    number: int = Field(ge=0, le=9)
+    into: Literal["same", "new"] = "new"
+
+
 class Build(BaseModel):
     guess: Literal["holds", "fails"]
     remark: Text = ""
@@ -107,3 +113,46 @@ def build(r: Request, id: str, b: Build) -> dict[str, Any]:
 @router.get("/tests/{id}")
 def test(r: Request, id: str) -> dict[str, Any]:
     return L(r).test(id)
+
+
+# -- the second mind ------------------------------------------------------------------------------------------------------------------------------
+def mind(r: Request) -> Mind:
+    return r.app.state.services.mind
+
+
+@router.post("/machines/{id}/mind")
+def think(r: Request, id: str) -> dict[str, str]:
+    return {"job": mind(r).think(id)}
+
+
+@router.get("/machines/{id}/mind")
+def thought(r: Request, id: str) -> dict[str, Any]:
+    return {"thought": mind(r).latest(id)}
+
+
+@router.post("/thoughts/{id}/take")
+def take(r: Request, id: str, b: Take) -> dict[str, Any]:
+    """Puts a proposal into the same machine, or begins a new one with it."""
+    t = mind(r).take(id, b.number)
+    lab = L(r)
+    at = t["from"]
+    if b.into == "new":
+        old = lab.full(at)
+        at = lab.create(old["project_id"], f"{old['name'][:50]}, with {t['name']}"[:80], "empty")
+    lab.change(at, plan=t["plan"])
+    return lab.full(at)
+
+
+@router.post("/versions/{id}/mind")
+def think_of(r: Request, id: str) -> dict[str, str]:
+    return {"job": mind(r).think_of(id)}
+
+
+@router.get("/versions/{id}/mind")
+def thought_of(r: Request, id: str) -> dict[str, Any]:
+    return {"thought": mind(r).of_version(id)}
+
+
+@router.post("/thoughts/{id}/change")
+def take_of(r: Request, id: str, b: Take) -> dict[str, Any]:
+    return mind(r).take_of(id, b.number)

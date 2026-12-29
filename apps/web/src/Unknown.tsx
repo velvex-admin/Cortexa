@@ -101,7 +101,7 @@ function Measure({ page }: { page: Page }) {
         <li key={q.id}>
           <div><b>{q.name}</b><output>{q.dry ? "none in the light" : q.measured ? `${show(q.mid, q.unit)}` : `${neat(q.low)} to ${show(q.high, q.unit)}`}</output></div>
           {q.dry ? null : <Range q={q} />}
-          <small>{q.dry ? "Ice lasts only where the Sun never shines. Choose such a place." : q.measured ? `Between ${neat(q.low)} and ${show(q.high, q.unit)}, after ${q.count} measurement${q.count > 1 ? "s" : ""}. ` : "Nobody has measured here. "}{q.dry ? "" : q.says} <a href={q.source.url || page.list} target="_blank" rel="noreferrer" title={q.source.title}>{q.gap}</a></small>
+          <small>{q.dry ? "Ice lasts only where the Sun never shines. Choose such a place." : q.measured ? `Nine times in ten between ${neat(q.low)} and ${show(q.high, q.unit)}, after ${q.count} measurement${q.count > 1 ? "s" : ""}. ` : "Nobody has measured here. "}{q.dry ? "" : q.says} <a href={q.source.url || page.list} target="_blank" rel="noreferrer" title={q.source.title}>{q.gap}</a></small>
         </li>
       ))}</ul> : <span className="spin" />}
       <h3>Send instruments</h3>

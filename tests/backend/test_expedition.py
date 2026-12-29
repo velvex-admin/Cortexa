@@ -1,0 +1,109 @@
+"""Mars with people: landings beside real ones, the ways between the planets, plans and journeys (D-128)."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import replace
+from math import isinf
+
+import pytest
+from conftest import needs_data
+
+from cortexa.astro.frozen import EARTH_DAY
+from cortexa.core.errors import CortexaError
+from cortexa.expedition import entry, people, plan, reference, run, travel
+from cortexa.expedition.service import Expeditions
+
+
+def test_landings_come_out_as_measured_and_as_nasa_studied():
+    c = {x.id: x for x in reference.in_the_air()}
+    unmet = {i for i, x in c.items() if not x.agrees}
+    assert unmet == {"viking-load", "viking-chute", "phoenix-chute", "wings-mach"}
+    assert all(c[i].note.startswith("Not met") for i in unmet)
+    assert c["ascent-5"].calculated == pytest.approx(48.9, abs=3)
+
+
+def test_a_heavier_load_needs_a_wider_shield():
+    air = entry.Air(4.98, 24.25, 0.0, 45.8, 12.0)
+    v = plan.begin("long")
+    small, large = run.landing(v | {"payload": 20.0, "wide": 1.0}, air, run.AS_DRAWN), run.landing(v | {"payload": 75.0, "wide": 1.0}, air, run.AS_DRAWN)
+    assert small["ok"] and small["start"]["mach"] < 2.6
+    assert not large["ok"] or large["burnt"] / 75 > 1.3 * small["burnt"] / 20
+    wide = run.landing(v | {"payload": 75.0, "wide": 1.9, "thrust": 2600.0}, air, run.AS_DRAWN)
+    assert wide["ok"] and wide["burnt"] / 75 < 1.4 * small["burnt"] / 20
+
+
+def test_tanks_that_weigh_too_much_cannot_do_it():
+    a, p = travel.before(1000.0, 4000.0, 360.0, 0.1)
+    assert a == pytest.approx(1000.0 + 1.1 * p) and p / a == pytest.approx(1 - 2.718281828 ** (-4000 / (360 * 9.80665)))
+    assert isinf(travel.before(1000.0, 9000.0, 360.0, 0.12)[0])
+
+
+def test_illness_passes_through_both_published_missions():
+    for days, events, home, death in ((426, 156.45, 0.0625, 0.0057), (923, 603.03, 0.294, 0.0158)):
+        e, a, b = people.illness(4, days)
+        assert e == pytest.approx(events, rel=1e-6) and people.chance(a) == pytest.approx(home, rel=0.02) and people.chance(b) == pytest.approx(death, rel=0.02)
+
+
+@pytest.fixture(scope="module")
+def sky(shared):
+    return travel.Skies(shared.astro, shared.astro.et(EARTH_DAY))
+
+
+@needs_data
+def test_the_ways_between_the_planets(shared, sky):
+    c = {x.id: x for x in reference.cases(shared.astro)}
+    assert c["trip-850"].agrees and c["window-2035"].agrees
+    far, angle = sky.apart(0.0)
+    assert 7 < far / run.LIGHT / 60 < 8.5 and angle > 100
+    costs = travel.costs(sky, 500.0, "1 sol", "direct", "high")
+    cheap = [d for d, s in zip(costs["days"], costs["speed"], strict=True) if s < 3500]
+    assert any(640 <= d <= 760 for d in cheap) and any(1400 <= d <= 1540 for d in cheap) and not any(100 < d < 550 for d in cheap)
+
+
+@needs_data
+@pytest.mark.parametrize("which", list(plan.OUTLINES))
+def test_every_prepared_plan_holds(sky, shared, which):
+    v = plan.begin(which)
+    r = run.calculate(v, sky, -2570.0, 40.0)
+    assert r["outcome"] == "within_limits", r["summary"]
+    assert {c["id"] for c in r["checks"]} >= {"ship", "landing", "load", "climb", "goods", "oxygen", "dose", "bones", "illness", "talk"}
+    assert json.loads(json.dumps(r))["summary"] == r["summary"]
+    assert r["dose"][1] > 600  # no way of this length keeps NASA's limit, and the page says so
+
+
+@needs_data
+def test_a_journey_follows_from_what_is_true(sky, shared):
+    v = plan.begin("long")
+    p = run.calculate(v, sky, -2570.0, 40.0)
+    good = run.send(v, p, sky, -2570.0, 40.0, run.AS_DRAWN)
+    assert json.dumps(good)
+    assert good["outcome"] == "within_limits" and good["log"][-1]["text"].startswith("They are home")
+    poor = run.send(v, p, sky, -2570.0, 40.0, replace(run.AS_DRAWN, plant=0.6))
+    assert poor["outcome"] == "exceeds_limit" and "stays at home" in poor["summary"]
+    weak = run.send(v | {"up_spare": 900.0}, p, sky, -2570.0, 40.0, replace(run.AS_DRAWN, push=0.80))
+    assert weak["outcome"] == "crew_lost"
+
+
+@needs_data
+def test_it_is_filed_and_rare_harm_is_added_up(shared):
+    s: Expeditions = shared.expeditions
+    a, b, c = (s.nature("k", "e", n, 220.0) for n in (0, 0, 1))
+    assert a == b != c and all(abs(a[k] - 1) <= 1.3 * w for k, w in {"air": 0.2, "plant": 0.25}.items())
+    assert not s.nature("k", "e", 0, 40.0)["storm"]
+    r = {"outcome": "within_limits", "summary": "home", "log": []}
+    v = plan.begin("long")
+    s._rare(r, v, {"sun": [0.95, 1.02], "ill": [0.2, 0.5], "death": [0.1, 0.12]})
+    assert [x["level"] for x in r["log"]] == ["bad"] and "outburst" in r["log"][0]["text"] and r["outcome"] == "within_limits"
+    s._rare(r, v, {"sun": [0.0, 0.1], "ill": [0.2, 0.5], "death": [0.99, 1.01]})
+    assert r["outcome"] == "crew_lost"
+    with shared.db.begin() as tx:
+        from cortexa.registry import projects
+        project = projects.create(tx, "Mars", "")["id"]
+    id = s.create(project, "", "long")
+    with pytest.raises(CortexaError, match="Calculate the plan"):
+        s.send(id, "holds", "")
+    s.change(id, values=s.full(id)["values"] | {"crew": 3.0})
+    with pytest.raises(CortexaError, match="cannot land"):
+        s.calculate(id)
+    assert s.listing(project)[0]["crew"] == 3.0

@@ -13,6 +13,7 @@ import { Fleet } from "./Fleet";
 import { CompareEntries, Industry } from "./Industry";
 import { ProgrammeList, Programmes } from "./Programmes";
 import { EvidenceBook, EvidencePanel } from "./Evidence";
+import { Expedition, Expeditions } from "./Expedition";
 import { Laboratory, Machines } from "./Laboratory";
 import { Operating, Operations } from "./Operating";
 import { Inventions, Proving } from "./Proving";
@@ -73,7 +74,7 @@ export function App() {
   const engine = useGame((s) => s.engine);
   const [life, setLife] = useState(0); // a new canvas for a new engine, after the computer took the drawing context away
   const resume = useRef<Pose | null>(null);
-  const { mode, open, photo, filming, flight, making, programme, workshop, works, proving, completing, operation, machine, book } = useGame();
+  const { mode, open, photo, filming, flight, making, programme, workshop, works, proving, completing, operation, machine, expedition, book } = useGame();
   const [bare, setBare] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const playable = state?.setup.playable;
@@ -170,8 +171,8 @@ export function App() {
     if (engine && worlds) engine.setWorlds(worlds); // the list grows while the first download goes on
   }, [engine, worlds]);
   useEffect(() => {
-    if (engine) engine.covered = !!workshop || !!works || !!proving || completing !== null || !!operation || !!machine || !!book; // the workshop hides the world: do not draw it meanwhile
-  }, [engine, workshop, works, proving, completing, operation, machine, book]);
+    if (engine) engine.covered = !!workshop || !!works || !!proving || completing !== null || !!operation || !!machine || !!expedition || !!book; // the workshop hides the world: do not draw it meanwhile
+  }, [engine, workshop, works, proving, completing, operation, machine, expedition, book]);
 
   useEffect(() => {
     if (!engine || !held) return;
@@ -230,7 +231,7 @@ export function App() {
     const k = (e: KeyboardEvent): void => {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
       const g = game();
-      if (g.filming || g.workshop || g.works || g.proving || g.completing !== null || g.operation || g.machine || g.book || g.settings) return;
+      if (g.filming || g.workshop || g.works || g.proving || g.completing !== null || g.operation || g.machine || g.expedition || g.book || g.settings) return;
       if (e.key === "Escape") {
         if (g.photo) g.set({ photo: false });
         else if (g.making) cancelPlacing();
@@ -264,7 +265,7 @@ export function App() {
           <nav className="rail" aria-label="What to do">
             {MODES.map((m) => <button type="button" key={m.id} aria-current={mode === m.id && open} onClick={() => game().set(mode === m.id ? { open: !open } : { mode: m.id, open: true })}><m.icon size={20} /><span>{m.name}</span></button>)}
           </nav>
-          {open && !flight && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "programmes" ? <ProgrammeList /> : mode === "fleet" ? <Fleet /> : mode === "faults" ? <Faults /> : mode === "unknown" ? <Unknown /> : mode === "test" ? <Tests /> : mode === "proving" ? <Inventions /> : mode === "laboratory" ? <Machines /> : mode === "operating" ? <Operations /> : mode === "evidence" ? <EvidencePanel /> : <Chronicle />}</Guard></aside> : null}
+          {open && !flight && !welcome ? <aside className="panel" aria-label={mode}><Guard key={mode} name="This panel">{mode === "explore" ? <Explore /> : mode === "industry" ? <Industry /> : mode === "build" ? <><Renewal /><Build /></> : mode === "programmes" ? <ProgrammeList /> : mode === "fleet" ? <Fleet /> : mode === "faults" ? <Faults /> : mode === "unknown" ? <Unknown /> : mode === "test" ? <Tests /> : mode === "proving" ? <Inventions /> : mode === "laboratory" ? <Machines /> : mode === "operating" ? <><Operations /><Expeditions /></> : mode === "evidence" ? <EvidencePanel /> : <Chronicle />}</Guard></aside> : null}
           <Guard name="This card"><SelectionCard /></Guard>
           {flight ? <FlightBar /> : <TimeBar />}
           <Where />
@@ -286,6 +287,7 @@ export function App() {
       {proving ? <Guard name="The proving ground"><Proving /></Guard> : null}
       {completing !== null ? <Guard name="The rockets with open parts"><Completing /></Guard> : null}
       {operation ? <Guard name="The operation"><Operating /></Guard> : null}
+      {expedition ? <Guard name="The expedition"><Expedition /></Guard> : null}
       {machine ? <Guard name="The laboratory"><Laboratory /></Guard> : null}
       {book ? <Guard name="The evidence"><EvidenceBook /></Guard> : null}
       <Guard name="The settings"><SettingsDialog /></Guard>

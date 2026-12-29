@@ -1105,8 +1105,8 @@ const parts = {
     await p.locator(".cases tbody tr").first().waitFor();
     const count = await p.locator(".cases tbody tr").count();
     assert.ok(count >= 90, `only ${count} comparisons`);
-    assert.equal(await p.locator(".band .out").count(), 5); // docs/PROJECT_STATE.md names them, and beside each stands why
-    assert.equal(await p.locator(".cases small").filter({ hasText: "Not met" }).count(), 5);
+    assert.equal(await p.locator(".band .out").count(), 9); // docs/PROJECT_STATE.md names them, and beside each stands why
+    assert.equal(await p.locator(".cases small").filter({ hasText: "Not met" }).count(), 9);
     await shot("cases");
     await p.locator(".groups .link").filter({ hasText: "The three worlds" }).click();
     assert.ok((await p.locator(".cases tbody tr").count()) >= 18);
@@ -1347,6 +1347,67 @@ const parts = {
     if (shots) await p.screenshot({ path: `${shots}/lab-built.png` });
     await p.getByRole("button", { name: "Close the machine" }).click();
     say("it was built, tried and filed");
+  },
+  /** The second mind before a machine and before an invention (D-127). */
+  async mind({ p, say }) {
+    await p.locator(".rail button").filter({ hasText: "Laboratory" }).click();
+    await p.getByRole("button", { name: "New machine" }).click();
+    await p.locator("dialog select").selectOption("rock");
+    await p.locator("dialog input").fill(`Night ${mark}`);
+    await p.getByRole("button", { name: "Begin", exact: true }).click();
+    await p.locator(".groups .link").filter({ hasText: /^Mirrors/ }).click();
+    await p.getByRole("button", { name: "Take away" }).click();
+    await p.locator(".laboratory .outcome").filter({ hasText: "Not reached" }).waitFor({ timeout: 10000 });
+    await p.locator(".tabs button").filter({ hasText: "Second mind" }).click();
+    await p.getByRole("button", { name: "Think about this machine" }).click();
+    await p.locator(".proposal").first().waitFor({ timeout: 280000 });
+    assert.ok(await p.locator(".proposal").count() >= 3);
+    assert.match(await p.locator(".proposal").first().innerText(), /Reaches every goal/);
+    assert.match(await p.locator(".mind").innerText(), /Test this first/);
+    if (shots) await p.screenshot({ path: `${shots}/mind-machine.png` });
+    say("a machine without its mirrors is read, and principles that mend it are proposed, each calculated");
+    await p.locator(".proposal").first().getByRole("button", { name: "As a new machine" }).click();
+    await p.locator(".laboratory .outcome").filter({ hasText: "Does what it is for" }).waitFor({ timeout: 20000 });
+    await p.getByRole("button", { name: "Close the machine" }).click();
+    say("a proposal became a machine of its own");
+    await p.locator(".rail button").filter({ hasText: "Proving" }).click();
+    await p.getByRole("button", { name: "New invention" }).click();
+    await p.locator("dialog select").first().selectOption("rover");
+    await p.locator("dialog input").first().fill(`Read ${mark}`);
+    await p.getByRole("button", { name: "Begin", exact: true }).click();
+    await p.getByRole("button", { name: /Save/ }).first().click();
+    await p.locator(".tabs button[aria-selected=true]").filter({ hasText: "Tests and reviews" }).waitFor({ timeout: 20000 });
+    await p.locator(".tabs button").filter({ hasText: "Second mind" }).click();
+    await p.getByRole("button", { name: "Think about this version" }).click();
+    await p.locator(".mind h3").filter({ hasText: "What decides it" }).waitFor({ timeout: 120000 });
+    if (shots) await p.screenshot({ path: `${shots}/mind-invention.png` });
+    say("a rover is read as well: what decides each check, and what to test first");
+  },
+  /** Four people go to Mars and come home, or do not (D-128). */
+  async expedition({ p, say }) {
+    await p.locator(".rail button").filter({ hasText: "Operate" }).click();
+    await p.getByRole("button", { name: "New expedition" }).click();
+    await p.locator("dialog input").fill(`Mars ${mark}`);
+    await p.getByRole("button", { name: "Begin", exact: true }).click();
+    await p.getByRole("button", { name: "Calculate it" }).click();
+    await p.locator(".expedition .outcome").waitFor({ timeout: 90000 });
+    assert.match(await p.locator(".expedition .outcome").innerText(), /Holds\. 1020 days/);
+    assert.ok(await p.locator(".expedition .checklist li").count() >= 12);
+    if (shots) await p.screenshot({ path: `${shots}/expedition-plan.png` });
+    await p.locator(".groups .link").filter({ hasText: "The way" }).click();
+    await p.getByRole("button", { name: "Take these days" }).waitFor();
+    if (shots) await p.screenshot({ path: `${shots}/expedition-way.png` });
+    say("the plan is calculated, and what each day of departure costs stands beside it");
+    await p.locator(".tabs button").filter({ hasText: "How far to trust it" }).click();
+    assert.equal(await p.locator(".alone tbody tr").count(), 18);
+    await p.locator(".tabs button").filter({ hasText: "Send them" }).click();
+    await p.getByRole("button", { name: "I expect them home" }).click();
+    await p.locator(".alone").getByRole("button", { name: "Send them" }).click();
+    await p.locator(".testone .outcome").waitFor({ timeout: 90000 });
+    assert.ok(await p.locator(".testone .daylog li").count() >= 2);
+    if (shots) await p.screenshot({ path: `${shots}/expedition-sent.png` });
+    await p.getByRole("button", { name: "Close the expedition" }).click();
+    say("they were sent, and the page says what was true and how it went");
   },
   /** The unknown: measure a place, build an invention, say what is expected, use it, read the surprises (D-124). */
   async unknown({ p, say }) {

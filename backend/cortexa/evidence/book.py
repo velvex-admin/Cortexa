@@ -18,7 +18,7 @@ from cortexa.laboratory import reference as laboratory_reference
 from cortexa.unknown import reference as unknown_reference
 
 AREAS: tuple[tuple[str, str], ...] = (("places", "The three worlds"), ("flight", "Flights"), ("suit", "Suits"), ("rover", "Rovers"), ("habitat", "Houses"), ("power", "Power"), ("plant", "Local material"),
-                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("laboratory", "Machines from basic blocks"), ("search", "Searching for designs"), ("gaps", "Things with open parts"), ("fit", "Does it fit?"), ("fleet", "Boosters, pads and ships"), ("ground", "Satellites and their ground part"), ("faults", "Faults and their causes"), ("campaign", "Starship, flight by flight"), ("safety", "Flights that may not be made"), ("orbit", "Fragments in orbit"), ("sound", "Sound"), ("walls", "Walls of tanks"), ("unknown", "Surprises on other worlds"))
+                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("laboratory", "Machines from basic blocks"), ("expedition", "Mars with people"), ("search", "Searching for designs"), ("gaps", "Things with open parts"), ("fit", "Does it fit?"), ("fleet", "Boosters, pads and ships"), ("ground", "Satellites and their ground part"), ("faults", "Faults and their causes"), ("campaign", "Starship, flight by flight"), ("safety", "Flights that may not be made"), ("orbit", "Fragments in orbit"), ("sound", "Sound"), ("walls", "Walls of tanks"), ("unknown", "Surprises on other worlds"))
 GAPS = (
     ("suit", "The stiffness of joints and gloves, comfort, wear and tear. No published measurement could be turned into a calculation."),
     ("suit", "A whole suit in the air of Mars. Nobody has worn one there."),
@@ -51,6 +51,9 @@ GAPS = (
     ("fleet", "The days of the single steps between a landing and the next lift-off, the hours and people they take, and the parts that are replaced. None of it is published."),
     ("fit", "The true outline of a satellite. Published is at best the smallest box around it; where its corners stick out, the answer stays open."),
     ("fit", "The present Starship, most rockets of China and other young ones: nothing is published about the space for their payload."),
+    ("expedition", "The landing of people on Mars. The heaviest thing that ever landed there weighed one tonne; NASA's figures for 20 t are studies as well."),
+    ("expedition", "Three years of people so far away: bones under a third of the Earth's weight, minds, illness without a way home. Nobody has lived it."),
+    ("expedition", "The masses of ships, drives and power stations for Mars. None exists; they are estimates or taken from studies."),
     ("laboratory", "The sail IKAROS was pushed with 1.12 mN. A black film would give 0.89, a perfect mirror 1.78. How much light its film threw back is not published, so this decides nothing."),
     ("laboratory", "The helicopter Ingenuity took 210 W to hover. Nature asks 89 W; what the blades and motors add is not calculated."),
     ("laboratory", "Lunokhod and Skylab could not be rebuilt from blocks: the heat of its source and the colours of its skin were not found published in a page that could be read."),
@@ -62,12 +65,12 @@ GAPS = (
 )
 
 
-def comparisons(verification: dict[str, Any], operations: list[dict[str, Any]], searching: list[dict[str, Any]], gaps: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+def comparisons(verification: dict[str, Any], operations: list[dict[str, Any]], searching: list[dict[str, Any]], gaps: list[dict[str, Any]] | None = None, mars: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """Every published case with what is calculated on this computer. `verification`: the comparison with flights and places, which runs in a process of its own."""
     out = [c | {"area": "places"} for c in verification.get("place_cases") or []] + [c | {"area": "flight"} for c in verification.get("flight_cases") or []]
     for id in JUDGES:
         out += [{k: v for k, v in c.items() if k != "kind"} | {"area": id} for c in trust(id)]
-    out += [c | {"area": "operation"} for c in operations] + [c | {"area": "search"} for c in searching] + [c | {"area": "gaps"} for c in gaps or []] + [c.as_dict() | {"area": "fit"} for c in fit_reference.cases()] + [c.as_dict() | {"area": "unknown"} for c in unknown_reference.cases()] + [c.as_dict() | {"area": "laboratory"} for c in laboratory_reference.cases()] + [c.as_dict() | {"area": "fleet"} for c in year.cases()] + [c.as_dict() | {"area": "ground"} for c in ground_reference.cases()] + [c.as_dict() | {"area": "faults"} for c in fault_reference.cases()] + [c.as_dict() | {"area": "campaign"} for c in campaign_reference.cases()] + [c.as_dict() | {"area": "safety"} for c in safety_reference.cases()] + [c.as_dict() | {"area": "orbit"} for c in orbit_reference.cases()] + [c.as_dict() | {"area": "sound"} for c in sound.cases()] + [c.as_dict() | {"area": "walls"} for c in walls.cases()]
+    out += [c | {"area": "operation"} for c in operations] + [c | {"area": "search"} for c in searching] + [c | {"area": "gaps"} for c in gaps or []] + [c | {"area": "expedition"} for c in mars or []] + [c.as_dict() | {"area": "fit"} for c in fit_reference.cases()] + [c.as_dict() | {"area": "unknown"} for c in unknown_reference.cases()] + [c.as_dict() | {"area": "laboratory"} for c in laboratory_reference.cases()] + [c.as_dict() | {"area": "fleet"} for c in year.cases()] + [c.as_dict() | {"area": "ground"} for c in ground_reference.cases()] + [c.as_dict() | {"area": "faults"} for c in fault_reference.cases()] + [c.as_dict() | {"area": "campaign"} for c in campaign_reference.cases()] + [c.as_dict() | {"area": "safety"} for c in safety_reference.cases()] + [c.as_dict() | {"area": "orbit"} for c in orbit_reference.cases()] + [c.as_dict() | {"area": "sound"} for c in sound.cases()] + [c.as_dict() | {"area": "walls"} for c in walls.cases()]
     plain = ("%", "°C", "K", "°")  # a difference in these units is said in the unit itself
     return [c | {"key": f"{c['area']}:{c['id']}", "off": None if not c["real"] or c["unit"] in plain else round((c["calculated"] - c["real"]) / abs(c["real"]) * 100, 1)} for c in out]
 
@@ -86,7 +89,7 @@ def methods(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def whole(verification: dict[str, Any], operations: list[dict[str, Any]], searching: list[dict[str, Any]], gaps: list[dict[str, Any]] | None = None) -> dict[str, Any]:
-    cases = comparisons(verification, operations, searching, gaps)
+def whole(verification: dict[str, Any], operations: list[dict[str, Any]], searching: list[dict[str, Any]], gaps: list[dict[str, Any]] | None = None, mars: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    cases = comparisons(verification, operations, searching, gaps, mars)
     return {"cases": cases, "agreeing": sum(1 for c in cases if c["agrees"]), "areas": [{"id": id, "name": n, "agreeing": agreeing(cases, id)[0], "count": agreeing(cases, id)[1]} for id, n in AREAS],
             "gaps": [{"area": a, "text": t} for a, t in GAPS], "methods": methods(cases), "standard": credibility.SOURCE, "words": credibility.WORDS, "flights_checked": bool(verification.get("flight_cases") and verification.get("place_cases")), "at": verification.get("at")}

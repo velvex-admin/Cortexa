@@ -43,6 +43,8 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-124](decisions/D-124.md) | The unknown: a hidden nature, measuring, built inventions, and surprises | yes |
 | [D-125](decisions/D-125.md) | A base that grows, gathers dust, wears out and is repaired | yes |
 | [D-126](decisions/D-126.md) | A laboratory of principles | yes |
+| [D-127](decisions/D-127.md) | A second mind inside Cortexa | yes |
+| [D-128](decisions/D-128.md) | Mars with people | yes |
 | [D-13](decisions/D-13.md) | Scale and precision: 64-bit universe graph, camera-relative rendering, split depth | yes |
 | [D-14](decisions/D-14.md) | Atmospheres physically based; clouds from dated imagery | yes |
 | [D-15](decisions/D-15.md) | Native engines and existing viewers rejected | yes |

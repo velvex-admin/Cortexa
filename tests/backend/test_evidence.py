@@ -88,10 +88,11 @@ def test_the_book_names_every_comparison_and_what_has_none(shared):
     from cortexa.search import reference as searching
 
     v = {"place_cases": [c.as_dict() for c in places.cases(shared.environment)], "flight_cases": []}
-    b = book.whole(v, [c.as_dict() for c in operating.cases(shared.astro, shared.environment.mars)], [c.as_dict() for c in searching.cases()])
-    # these five do not agree; the book says so with the reason beside each, and docs/PROJECT_STATE.md names them
+    b = book.whole(v, [c.as_dict() for c in operating.cases(shared.astro, shared.environment.mars)], [c.as_dict() for c in searching.cases()], None, shared.expeditions.cases())
+    # these nine do not agree; the book says so with the reason beside each, and docs/PROJECT_STATE.md names them
     unmet = {c["key"]: c["note"] for c in b["cases"] if not c["agrees"]}
-    assert set(unmet) == {"sound:sls-5200", "sound:sls-31900", "sound:sls-49500", "sound:saturn-pitch", "sound:antares-near"} and len(b["cases"]) >= 60
+    assert set(unmet) == {"sound:sls-5200", "sound:sls-31900", "sound:sls-49500", "sound:saturn-pitch", "sound:antares-near",
+                          "expedition:viking-load", "expedition:viking-chute", "expedition:phoenix-chute", "expedition:wings-mach"} and len(b["cases"]) >= 60
     assert all(b_["agreeing"] <= b_["count"] for b_ in b["areas"]) and all(note.startswith("Not met") for note in unmet.values()), unmet
     assert len({c["key"] for c in b["cases"]}) == len(b["cases"])
     areas = {a["id"] for a in b["areas"]}

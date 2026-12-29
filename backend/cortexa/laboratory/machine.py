@@ -185,7 +185,8 @@ def takes(v: dict[str, float], kelvin: float) -> float:
     return v["kg"] * (v["cp"] + (v["latent"] * 1000 / (SOFT * sqrt(pi)) * exp(-min(((kelvin - v["melts"]) / SOFT) ** 2, 700.0)) if v["melts"] else 0.0))
 
 
-def run(m: dict[str, Any]) -> Course:
+def run(m: dict[str, Any], patience: int = 0) -> Course:
+    """`patience`: after so many looks at the machine the calculation is given up. A count and not a time, so that every computer gives the same answer."""
     env, works = m["around"], _prepared(m)
     s = View(env, m)
     ids = [x["id"] for x in m["stores"]]
@@ -200,7 +201,7 @@ def run(m: dict[str, Any]) -> Course:
         v = x["values"]
         y0[at[x["id"]]] = v["t0"] if x["kind"] == "body" else full[x["id"]] * v["start"] / 100 if x["kind"] == "bus" else v["kg"] if x["kind"] == "tank" else v["v0"]
     slope = {x["id"]: sin(radians(x["values"]["rises"])) * env["gravity"] for x in m["stores"] if x["kind"] == "mover"}
-    end = time.monotonic() + LONGEST
+    end, looks = time.monotonic() + LONGEST, [0]
 
     def see(t: float, y: np.ndarray) -> None:
         s.t = t
@@ -210,7 +211,8 @@ def run(m: dict[str, Any]) -> Course:
             s.x[id] = float(y[n + i])
 
     def rate(t: float, y: np.ndarray) -> np.ndarray:
-        if time.monotonic() > end:
+        looks[0] += 1
+        if time.monotonic() > end or patience and looks[0] > patience:
             raise TimeoutError
         see(t, y)
         s.clear()
@@ -315,14 +317,14 @@ def goals(m: dict[str, Any], c: Course) -> list[dict[str, Any]]:
     return out
 
 
-def answer(m: dict[str, Any]) -> dict[str, Any]:
+def answer(m: dict[str, Any], patience: int = 0) -> dict[str, Any]:
     """Everything that is to be said about a machine."""
     missing = lacks(m)
     never, ahead = judged(m)
     out: dict[str, Any] = {"lacks": missing, "never": never, "ahead": ahead, "goals": [], "stores": [], "flows": [], "notes": [], "class": "Forecast" if ahead else "Calculated"}
     if missing or never:
         return out | {"outcome": "invalid_input" if missing else "exceeds_limit", "summary": missing[0]["text"] if missing else never[0]["text"]}
-    c = run(m)
+    c = run(m, patience)
     names = {s["id"]: s["name"] for s in m["stores"]} | NAMES
     hours = c.t / 3600
     for s in m["stores"]:

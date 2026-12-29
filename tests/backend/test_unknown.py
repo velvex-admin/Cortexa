@@ -98,7 +98,9 @@ def test_measuring_takes_days_and_tells_nothing_before(world):
     assert f"{truth:.3f}" not in json.dumps(page)
     ask(c, "/yard/day", {"to": w["last"]})
     after = {q["id"]: q for q in c.get("/api/unknown/place", params={"project_id": project, **where}).json()}
-    assert after["friction"]["measured"] and after["friction"]["low"] <= truth <= after["friction"]["high"] and after["friction"]["high"] - after["friction"]["low"] < 6
+    wide = after["friction"]["high"] - after["friction"]["low"]
+    # an instrument errs: nine times in ten the truth lies within its range, and never far from it
+    assert after["friction"]["measured"] and after["friction"]["low"] - wide <= truth <= after["friction"]["high"] + wide and wide < 6
     assert not after["water"]["measured"]
     assert c.post("/api/unknown/surveys", json={"project_id": project, "world": "moon", "lat": 0, "lon": 0, "tools": ["weather"]}).status_code == 400
     dry = {q["id"]: q for q in c.get("/api/unknown/place", params={"project_id": project, "world": "moon", "lat": 0, "lon": 23}).json()}

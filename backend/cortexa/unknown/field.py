@@ -20,7 +20,7 @@ RADIUS = {"mars": 3389.5e3, "moon": 1737.4e3}
 NEAR = ((120e3, 0.40), (2.5e3, 0.35), (25.0, 0.25))  # length in metres, share of the variation
 WIDE = ((400e3, 0.60), (40e3, 0.40))
 WAVES = 40
-STEP = 1.645  # nineteen in twenty lie within so many steps, on each side one in twenty beyond
+STEP = 1.645  # nine in ten lie within so many steps; on each side one in twenty beyond
 
 
 def _spot(world: str, lat: float, lon: float) -> np.ndarray:

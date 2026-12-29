@@ -7,6 +7,7 @@ import { attempt, refresh, showEntry, visit } from "./actions";
 import { get, post, put, query } from "./api";
 import { Chart, ticks } from "./charts";
 import { HowSure } from "./Evidence";
+import { InventionMind } from "./Mind";
 import { SearchPage } from "./Search";
 import { hour, moment, num } from "./format";
 import { game, useGame } from "./store";
@@ -109,7 +110,7 @@ export function Proving() {
   return about && data?.id === id ? <Yard key={id} about={about} first={data} /> : <div className="workshop proving"><span className="spin" /></div>;
 }
 
-type Tab = "design" | "path" | "sure" | "search" | "beside" | "trust";
+type Tab = "design" | "path" | "sure" | "mind" | "search" | "beside" | "trust";
 
 function Yard({ about, first }: { about: About; first: Full }) {
   const [inv, setInv] = useState(first);
@@ -146,10 +147,10 @@ function Yard({ about, first }: { about: About; first: Full }) {
         <Rename value={inv.name} onSave={(name) => void change({ name })} />
         <Steps level={shown?.level ?? 0} />
         <nav className="tabs" role="tablist">
-          {([["design", "Design"], ["path", "Tests and reviews"], ["sure", "How sure"], ["search", "Search"], ["beside", "Beside the real ones"], ["trust", "Published cases"]] as [Tab, string][]).filter(([t]) => t !== "beside" || kind.models.length).map(([t, n]) => <button type="button" role="tab" key={t} aria-selected={tab === t} onClick={() => setTab(t)}>{n}</button>)}
+          {([["design", "Design"], ["path", "Tests and reviews"], ["sure", "How sure"], ["mind", "Second mind"], ["search", "Search"], ["beside", "Beside the real ones"], ["trust", "Published cases"]] as [Tab, string][]).filter(([t]) => t !== "beside" || kind.models.length).map(([t, n]) => <button type="button" role="tab" key={t} aria-selected={tab === t} onClick={() => setTab(t)}>{n}</button>)}
         </nav>
         <span className="gap" />
-        {tab === "path" || tab === "beside" || tab === "sure" || tab === "search" ? (inv.versions.length ? <select aria-label="Version" value={version ?? ""} onChange={(e) => setVersion(e.target.value)}>{inv.versions.map((v) => <option key={v.id} value={v.id}>Version {v.number}{v.message ? `: ${v.message}` : ""}</option>)}</select> : null) : null}
+        {tab === "path" || tab === "beside" || tab === "sure" || tab === "search" || tab === "mind" ? (inv.versions.length ? <select aria-label="Version" value={version ?? ""} onChange={(e) => setVersion(e.target.value)}>{inv.versions.map((v) => <option key={v.id} value={v.id}>Version {v.number}{v.message ? `: ${v.message}` : ""}</option>)}</select> : null) : null}
         {tab === "design" ? <><input value={message} maxLength={200} placeholder="What is new in this version?" aria-label="Remark for the version" onChange={(e) => setMessage(e.target.value)} /><Button kind="main" busy={saving} disabled={!inv.unsaved} title={inv.unsaved ? "" : "Nothing has changed since the last version"} onClick={() => void save()}>Save version {(inv.versions[0]?.number ?? 0) + 1}</Button></> : null}
         {tab === "path" && version ? <Button title="Build this version and see how it fares in the world as it is" onClick={() => void build(version)}>Build it</Button> : null}
         <IconButton label="Close the proving ground" onClick={close}><X size={19} /></IconButton>
@@ -158,6 +159,7 @@ function Yard({ about, first }: { about: About; first: Full }) {
         : tab === "trust" ? <Trust kind={kind} />
         : !version ? <div className="alone"><Empty title="No version yet"><p>Tests and reviews belong to a saved version, so that nobody can change the design under its evidence. Save the first version under Design.</p><Button kind="main" onClick={() => setTab("design")}>Back to the design</Button></Empty></div>
         : tab === "sure" ? <Sure key={version} version={version} />
+        : tab === "mind" ? <InventionMind key={version} version={version} unsaved={inv.unsaved} onTaken={(i) => { setInv(i as Full); setMessage("Proposed by the second mind"); setTab("design"); }} />
         : tab === "search" ? <SearchPage key={version} kind={kind} version={version} unsaved={inv.unsaved} onTaken={(i) => { setInv(i as Full); setMessage("Found by the search"); setTab("design"); }} />
         : tab === "path" ? <Path key={version} version={version} onChange={() => void get<Full>(`/proving/inventions/${inv.id}`).then(setInv)} onDesign={() => setTab("design")} />
         : <BesideReal key={version} version={version} suit={kind.id === "suit"} />}

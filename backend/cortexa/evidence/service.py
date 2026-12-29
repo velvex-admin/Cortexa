@@ -25,7 +25,8 @@ LARGEST_FILE = 60 * 1024 * 1024
 
 
 class Evidence:
-    def __init__(self, db: Database, store: BlobStore, jobs: Supervisor, proving: trials.Trials, operations: Operations, datasets: Path, horizons: Path, searching: Callable[[], list[dict[str, Any]]]) -> None:
+    def __init__(self, db: Database, store: BlobStore, jobs: Supervisor, proving: trials.Trials, operations: Operations, datasets: Path, horizons: Path, searching: Callable[[], list[dict[str, Any]]], mars: Callable[[], list[dict[str, Any]]] = lambda: []) -> None:
+        self.mars = mars
         self.db, self.store, self.jobs, self.proving, self.operations, self.datasets, self.horizons, self.searching = db, store, jobs, proving, operations, datasets, horizons, searching
         jobs.register("ranges", Kind(python_worker("evidence"), timeout=1800, needs_mb=300, finish=self._ranged))
         jobs.register("export", Kind(python_worker("evidence"), timeout=3600, needs_mb=600))
@@ -36,12 +37,12 @@ class Evidence:
         return projects.get_setting(tx, "verification", {})
 
     def cases(self, tx: Tx) -> list[dict[str, Any]]:
-        return book.comparisons(self._verification(tx), self.operations.cases(), self.searching(), [*trial.cases(), *craft_trial.cases()])
+        return book.comparisons(self._verification(tx), self.operations.cases(), self.searching(), [*trial.cases(), *craft_trial.cases()], self.mars())
 
     def book(self) -> dict[str, Any]:
         with self.db.begin() as tx:
             v = self._verification(tx)
-        return book.whole(v, self.operations.cases(), self.searching(), [*trial.cases(), *craft_trial.cases()])
+        return book.whole(v, self.operations.cases(), self.searching(), [*trial.cases(), *craft_trial.cases()], self.mars())
 
     def trust(self, version_id: str) -> list[dict[str, Any]]:
         with self.db.begin() as tx:
