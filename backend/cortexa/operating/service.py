@@ -9,14 +9,23 @@ from typing import Any
 
 from cortexa.core.errors import CortexaError
 from cortexa.core.jsonio import digest
+from cortexa.core.fixed import share
 from cortexa.environment.provider import Environment
 from cortexa.experiments import records
+from cortexa.faults import rule
 from cortexa.operating import diagnosis, ledger, reference, verdicts
 from cortexa.registry.db import Database
 from cortexa.registry.store import BlobStore
+from cortexa.unknown import field
+from cortexa.unknown.questions import BY
 from cortexa.simulation.jobs import Kind, Supervisor, python_worker
 
 FILE = "operation.json.gz"
+
+
+def shown(plan: dict[str, Any]) -> dict[str, Any]:
+    """A plan without what is hidden in it."""
+    return {k: x for k, x in plan.items() if k != "nature"} | {"parts": [{**p, "values": {k: x for k, x in p["values"].items() if k not in ("soil", "soil_density")}} for p in plan["parts"]]}
 
 
 class Operations:
@@ -51,7 +60,38 @@ class Operations:
         if row["lacking"]:
             raise CortexaError("This plan cannot be calculated yet. " + " ".join(row["lacking"]))
         lock = {"operation_id": id, "digest": digest(row["plan"]), "kernels": self.env.astro.proven(), "parts": [p["source"] for p in row["plan"]["parts"]]}
-        return self._submit("operation", row["name"], row["plan"], row["project_id"], lock)
+        with self.db.begin() as tx:
+            key = rule.key(tx)
+        return self._submit("operation", row["name"], self._natural(row["plan"], id, key), row["project_id"], lock)
+
+    def _natural(self, p: dict[str, Any], id: str, key: str) -> dict[str, Any]:
+        """The plan with what the owner cannot know: when its machines fail, and the true ground, if it is to count (D-124, D-125). The browser never receives it."""
+        v = p["values"]
+        if v.get("grows") != "yes":
+            return p
+        out = {**p, "nature": {"seed": f"{share(key, 'base', id):.12f}"}}
+        if v.get("truth") != "yes":
+            return out
+
+        def true(question: str) -> float:
+            return field.truth(key, v["body"], question, v["lat"], v["lon"])
+        parts = []
+        dark = v["body"] == "moon" and self.env.shadow.at(v["lat"], v["lon"])
+        for part in p["parts"]:
+            x = dict(part["values"])
+            if part["kind"] == "rover":
+                x["soil"] = {"friction": true("friction"), "cohesion": true("cohesion") * 1000, "stiffness": true("stiffness") / BY[(v["body"], "stiffness")].mid, "rolling": true("rolling") / 100}
+            if part["kind"] == "habitat":
+                x["soil_density"] = true("density") * 1000
+            if v["body"] == "mars" and part["kind"] == "power" and x.get("source") == "solar":
+                x["dust"] = true("dust")
+            if part["kind"] == "plant":
+                if x["process"] in ("ice", "sabatier") and (v["body"] == "mars" or dark):
+                    x["ice"] = true("water")
+                if x["process"] == "soil" and v["body"] == "moon":
+                    x["yields"] = min(x["yields"] * true("yield"), 45.0)
+            parts.append({**part, "values": x})
+        return {**out, "parts": parts}
 
     def result(self, id: str) -> dict[str, Any]:
         with self.db.begin() as tx:
@@ -61,7 +101,7 @@ class Operations:
             found = [c for c in tx.rows("experiment", order="created_at", desc=True, project_id=e["project_id"], kind="cause", parent_id=id)]
         body = json.loads(gzip.decompress(self.store.read(e["files"][FILE]))) if FILE in e["files"] else None
         return {"id": e["id"], "operation_id": e["lock"]["operation_id"], "title": e["title"], "created_at": e["created_at"], "verdict": e["verdict"], "outcome": e["outcome"], "assessment": e["assessment"],
-                "plan": e["setup"]["plan"], "result": body, "cause": found[0]["metrics"]["found"] if found and found[0]["metrics"].get("found") else None}
+                "plan": shown(e["setup"]["plan"]), "result": body, "cause": found[0]["metrics"]["found"] if found and found[0]["metrics"].get("found") else None}
 
     def _finish(self, id: str, state: str, result: dict[str, Any] | None, folder: Path) -> None:
         spec = json.loads((folder / "job.json").read_text())

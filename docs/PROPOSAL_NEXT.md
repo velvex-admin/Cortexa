@@ -16,7 +16,7 @@ NASA published its complete plans for the Moon Base and for Mars on 17 December 
 
 **The four weaknesses that weigh most**
 
-1. **A base is not one system.** Habitat, power station, plant and rover are each calculated by themselves. In a real base a dusty radiator warms a battery, the battery fails at night, and the water freezes.
+1. **A base does not grow, gather dust or wear out.** (Corrected on 29 December: electricity, warmth and stores of a base did hang together already, under Operate.) In a real base a dusty radiator warms a battery, the battery fails at night, and the water freezes.
 2. **Nothing surprises you except a fault.** Outside faults, every result follows from what you entered.
 3. **You can improve inventions but not invent a principle.** There are six kinds of invention with fixed parts. A seventh kind cannot be entered.
 4. **After day 0 the rest of the industry stands still.** The plans for the 2030s are in the register, but no one can live through them.

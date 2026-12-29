@@ -44,7 +44,8 @@ SOILS = {"firm": Soil("firm ground", more=0.033, **_B), "loose": Soil("loose gro
 
 def soil_of(v: dict[str, Any]) -> Soil:
     """The ground that the design counts on, or the real ground of a place where it has been measured or met (D-124)."""
-    return v.get("soil") or SOILS[v["ground"]]
+    s = v.get("soil")
+    return real_soil(**s) if isinstance(s, dict) else s or SOILS[v["ground"]]
 
 
 def real_soil(friction: float, cohesion: float, stiffness: float, rolling: float) -> Soil:

@@ -103,11 +103,11 @@ def engine(v: dict[str, Any]) -> float:
     return v["reactor_heat"] * (1 - LOST) * v["carnot"] / 100 * ideal
 
 
-def rejects(v: dict[str, Any], c: Course) -> np.ndarray:
-    """W that the radiator of one source can give off."""
+def rejects(v: dict[str, Any], c: Course, takes: float | np.ndarray = 0.2) -> np.ndarray:
+    """W that the radiator of one source can give off. `takes`: share of sunlight that its surface takes in; dust raises it."""
     level = c.beam * np.sin(np.radians(np.clip(c.sun, 0, 90))) + c.spread
     warm = v["cold_c"] + 273.15
-    return v["radiator"] * v["fins"] / 100 * (0.88 * ph.SIGMA * warm**4 - 0.88 * (0.5 * c.sky + 0.5 * 0.95 * ph.SIGMA * c.ground**4) - 0.2 * 0.5 * level)
+    return v["radiator"] * v["fins"] / 100 * (0.88 * ph.SIGMA * warm**4 - 0.88 * (0.5 * c.sky + 0.5 * 0.95 * ph.SIGMA * c.ground**4) - takes * 0.5 * level)
 
 
 def gives(v: dict[str, Any], c: Course, years: float, dusty: bool) -> np.ndarray:

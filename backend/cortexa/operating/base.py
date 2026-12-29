@@ -12,7 +12,7 @@ from typing import Any
 
 import numpy as np
 
-from cortexa.operating import net
+from cortexa.operating import net, upkeep
 from cortexa.operating.faults import Effects
 from cortexa.operating.plan import STORES
 from cortexa.operating.weather import Weather
@@ -84,8 +84,23 @@ class Model:
         self.houses = sum(p["count"] * p["values"]["modules"] for p in self.of["habitat"])
         self.panel = {p["id"]: supply.on_panel(p["values"]["mount"], c) for k in ("power", "rover") for p in self.of[k] if p["values"].get("source") == "solar"}
         self.flows = {p["id"]: plant.flow(p["values"], c, True) for p in self.of["plant"]}
+        self.up = upkeep.course(plan, self.w.day, {p["id"]: self._mean(p) for p in self.of["power"]}) if self.v.get("grows") == "yes" else None
+        self.here = self.up.here.astype(float) if self.up else np.ones(self.days)
+        self.falling = {p["id"]: 0.85 * c.sky + np.repeat(self.up.dirt[p["id"]], w.per) * level for p in plan["parts"]} if self.up else {}
         self.walks, self.walking = self._walks()
         self.trips = {p["id"]: self._trips(p) for p in self.of["rover"]}
+
+    def _mean(self, p: dict[str, Any]) -> float:
+        """Mean W of a power station while it works, for the losses in its cable."""
+        v = p["values"]
+        if v["source"] == "solar":
+            y = v["area"] * v["cells"] / 100 * self.panel[p["id"]]
+            return float(y[y > 0].mean()) * v["units"] * p["count"] if (y > 0).any() else 0.0
+        return float(v["atomic_w"] if v["source"] == "atomic" else power.engine(v)) * v["units"] * p["count"]
+
+    def _on(self, id: str, day: int) -> bool:
+        """Does this part stand there on that day?"""
+        return self.up is None or bool(self.up.stands[id][day])
 
     # -- walks and drives ------------------------------------------------------------------------------------------------
     def _begin(self, day: int, hour: float) -> int:
@@ -108,7 +123,7 @@ class Model:
             why: dict[str, int] = {}
             kept: dict[Any, Any] = {}
             for d in range(self.days):
-                if int((d + 1) * how["walks"] / 7) == int(d * how["walks"] / 7):
+                if int((d + 1) * how["walks"] / 7) == int(d * how["walks"] / 7) or not self.here[d] or not self._on(p["id"], d):
                     continue
                 planned += 1
                 a = self._begin(d, v.get("begins", 8.0))
@@ -145,6 +160,8 @@ class Model:
         spells, dark = [], 0
         if isfinite(watt):
             for d in range(0, self.days, int(v["every"])):
+                if not self._on(p["id"], d):
+                    continue
                 a = self._begin(d, v.get("begins", 8.0))
                 b = min(a + max(round(v["hours"] * 3600 / self.dt), 1), len(self.c.t))
                 if b <= a:
@@ -194,8 +211,9 @@ class Model:
     def case(self, p: dict[str, Any], e: Effects, a: int, n: int, warms: np.ndarray | float, times: float) -> net.Warm:
         """The warm case of a machine."""
         b, id = supply.box(p["values"], True), p["id"]
-        return net.Warm(id, b.mass, e.steps(id, "leak", b.leak), b.low, b.high, e.steps(id, "heater", b.heater), np.broadcast_to(np.asarray(warms, float), n) + b.own,
-                        self.outside[a:a + n], np.full(n, b.plate), self.falls[a:a + n], times=times)
+        on = 1.0 if self.up is None else np.repeat(self.up.stands[id], self.per)[a:a + n]
+        return net.Warm(id, b.mass, e.steps(id, "leak", b.leak), b.low, b.high, e.steps(id, "heater", b.heater), (np.broadcast_to(np.asarray(warms, float), n) + b.own) * on,
+                        self.outside[a:a + n], np.full(n, b.plate), self.falling.get(id, self.falls)[a:a + n], times=times)
 
     # -- the calculation ----------------------------------------------------------------------------------------------------------
     def group(self, part: str) -> str:
@@ -208,7 +226,7 @@ class Model:
         last = self.days if last is None else min(last, self.days)
         a, days, per = first * self.per, last - first, self.per
         n = days * per
-        e = Effects(self.plan, faults, first, days, per)
+        e = Effects(self.plan, faults, first, days, per, self.up.laid if self.up else None)
         r = Result(first, days)
         before = self._before(first, faults) if start else {}
 
@@ -261,14 +279,15 @@ class Model:
             v, k = p["values"], p["count"]
             if not self.of["power"]:
                 gain = gain + np.where(self.dark[a:a + n], v["night_w"], v["day_w"]) * k
-            capacity = capacity + v["battery"] * k
-            machines = e.steps(p["id"], "use", v["equipment_w"])
+            capacity = capacity + v["battery"] * k * (1.0 if self.up is None else np.repeat(self.up.stands[p["id"]], self.per)[a:a + n])
+            here = np.repeat(self.here[a // self.per:(a + n) // self.per], self.per)
+            machines = e.steps(p["id"], "use", v["equipment_w"]) * (here + (1 - here) * self.v.get("asleep", 100.0) / 100)
             use = use + machines * k
             skin = (np.pi * v["across"] * v["long"] + np.pi / 2 * v["across"] ** 2) * v["modules"]
             heap = v["cover_cm"] / 100 / habitat.THROUGH_SOIL["co2" if self.c.gas == "co2" else ""]
             body = self.people * v["modules"] / self.houses * habitat.WARMTH
             warm.append(net.Warm(p["id"], v["warm_kg"], e.steps(p["id"], "leak", skin / (1 / v["through"] + heap)), v["low_c"] + 273.15, v["high_c"] + 273.15, e.steps(p["id"], "heater", v["heater"]),
-                                 machines + body, self.outside[a:a + n], e.steps(p["id"], "plate", v["plate"]), self.falls[a:a + n], times=k))
+                                 machines + body * here * (1.0 if self.up is None else np.repeat(self.up.stands[p["id"]], self.per)[a:a + n]), self.outside[a:a + n], e.steps(p["id"], "plate", v["plate"]), self.falling.get(p["id"], self.falls)[a:a + n], times=k))
         charging = self.walks["wh"][a // self.per:(a + n) // self.per].repeat(self.per) / (self.w.day / 3600)
         use = use + charging
         for p in self.of["plant"]:
@@ -339,7 +358,7 @@ class Model:
         spells = [(max(b - a, 0), f - a) for b, f in trip["spells"] if f > a and b < a + n]
         task = net.Task(id, trip["extra"][a:a + n], [(b, min(f, n)) for b, f in spells], p["how"]["ready"] / 100, 0.15)
         fades = (1 - 3.0 / 100) ** self.years[a:a + n]
-        grid = net.Net(id, gain, steady, e.steps(id, "capacity", v["battery"] * fades), [case], [task])
+        grid = net.Net(id, gain, steady, np.maximum(e.steps(id, "capacity", v["battery"] * fades), 1e-6), [case], [task])
         c = net.run(grid, self.dt, state(id))
         r.nets[id] = grid, c
         self._watch(r, id, id, grid, c)
@@ -349,7 +368,7 @@ class Model:
         r.channels[f"{id}.cold"] = Channel(f"{id}.cold", "Coldest inside", "°C", c.inside[id].reshape(-1, self.per).min(axis=1) - 273.15, 0.5, id, True)
 
     def _stores(self, r: Result, e: Effects, first: int, days: int, start: Result | None) -> None:
-        body, long = self.people, self.w.day / 86400
+        body, long = self.people * self.here[first:first + days], self.w.day / 86400
         weight = {p["id"]: p["count"] * p["values"]["modules"] / self.houses for p in self.of["habitat"]}  # share of the people who live there
         uses = {k: np.zeros(days) for k, _ in STORES}
         gets = {k: np.zeros(days) for k, _ in STORES}
@@ -361,7 +380,7 @@ class Model:
             uses["oxygen"] += body * share * habitat.OXYGEN * long * (1 - back["oxygen_back"])
             uses["water"] += body * share * v["water_day"] * long * (1 - back["water_back"])
             uses["food"] += body * share * v["food_day"] * long * (1 - v["food_grown"] / 100)
-            locks = walks["uses"] * share if self.of["suit"] else np.full(days, v["locks"] / 7 * p["count"])
+            locks = walks["uses"] * share if self.of["suit"] else self.here[first:first + days] * v["locks"] / 7 * p["count"]
             uses["air"] += e.daily(p["id"], "air", v["leaks"] * v["modules"] * p["count"] * long) + locks * v["lost"]
             takes += e.daily(p["id"], "co2", v["co2_kg"]) * p["count"]
         uses["oxygen"] += walks["oxygen"]

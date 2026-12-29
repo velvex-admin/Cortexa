@@ -25,6 +25,7 @@ interface SourceList { kind: string; name: string; about: string; usual: string;
 interface Channel { id: string; name: string; unit: string; part: string; free: boolean; exact: number; y: number[] }
 interface Single { part: string; name: string; fault: string; what: string; size: number; unit: string; day: number; holds: boolean; text: string }
 interface Body {
+  measures?: { phase: number; asks: string; has: string; met: boolean | null }[];
   outcome: string; summary: string; days: number; day: number; checks: Check_[]; channels: Channel[]; readings: Record<string, number[]>; log: { day: number; text: string; level: string }[]; singles: Single[];
   hardest: { day: number; of: string; hours: number[]; from: number; charts: Drawn[] } | null; names: Record<string, string>; season: number[]; dust: number[]; light: number[]; cold: number[]; warm: number[];
   energy: Record<string, Record<string, number>>; mass: Record<string, Record<string, number>>;
@@ -328,6 +329,11 @@ function Happened({ r, b }: { r: Run; b: Body }) {
           <h3>What a single fault would do</h3>
           <p className="muted">Each fault alone, in its usual size, from day {num(b.singles[0]!.day)} on, near the time when the battery is lowest, and not repaired for thirty days.</p>
           <div className="scroll"><table><thead><tr><th>Part</th><th>Fault</th><th>Size</th><th>What no longer holds</th></tr></thead><tbody>{b.singles.map((s) => <tr key={s.part + s.fault}><td>{s.name}</td><td>{s.what}</td><td>{num(s.size, 1)} {s.unit}</td><td className={s.holds ? "good" : "bad"}>{s.text}</td></tr>)}</tbody></table></div>
+        </> : null}
+        {b.measures?.length ? <>
+          <h3>Beside the measures of NASA</h3>
+          <p className="muted">What the agency asks of the three phases of its base, after the plan of <a href="https://www.nasa.gov/wp-content/uploads/2026/10/hsmd-400-12172026-volume-02-moon-base.pdf" target="_blank" rel="noreferrer">17 December 2026</a>. For phase 3 it has named few figures yet.</p>
+          <div className="scroll"><table className="plain measures"><thead><tr><th>Phase</th><th>Asked</th><th>Here</th></tr></thead><tbody>{b.measures.map((x) => <tr key={`${x.phase}${x.asks}`}><td>{x.phase}</td><td>{x.asks}</td><td className={x.met === true ? "good" : x.met === false ? "bad" : "muted"}>{x.has}</td></tr>)}</tbody></table></div>
         </> : null}
         <h3>What came in and where it went</h3>
         <div className="scroll"><table><thead><tr><th /><th>Came in</th><th>Used</th><th>Lost in the battery</th><th>Not needed</th><th>Change of the store</th></tr></thead><tbody>

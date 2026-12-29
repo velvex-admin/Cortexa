@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from conftest import DATA, needs_data
 from cortexa.core.errors import CortexaError
-from cortexa.operating import diagnosis, faults, links, net, plan, reference, verdicts, weather
+from cortexa.operating import diagnosis, faults, landings, links, net, plan, reference, upkeep, verdicts, weather
 from cortexa.operating.base import Model
 
 
@@ -172,7 +172,7 @@ def test_every_network_hears_mars(shared, network):
 @needs_data
 def test_published_cases_are_reproduced(shared):
     cases = reference.cases(shared.astro, shared.environment.mars)
-    assert len(cases) == 14 and all(c.agrees for c in cases), [(c.name, c.real, c.calculated) for c in cases if not c.agrees]
+    assert len(cases) == 17 and all(c.agrees for c in cases), [(c.name, c.real, c.calculated) for c in cases if not c.agrees]
     power = reference.energies(shared.astro, shared.environment.mars)
     assert max(abs(c / r - 1) for _, r, c in power) < 0.10  # through a year of Mars and a quarter, with one fitted number
 
@@ -257,7 +257,7 @@ def wait(c, job: str) -> dict:
 def test_an_operation_from_the_plan_to_the_cause(web):
     project = good(web.post("/api/projects", json={"name": "Operations"}))["id"]
     about = good(web.get("/api/operating"))
-    assert all(c["agrees"] for c in about["trust"]) and len(about["begin"]) == 4
+    assert all(c["agrees"] for c in about["trust"]) and len(about["begin"]) == 6
     o = good(web.post("/api/operating/operations", json={"project_id": project, "name": "Jezero", "begin": "mars-base"}))
     assert o["lacking"] == [] and o["runs"] == [] and len(o["fitting"][o["plan"]["parts"][0]["id"]]) > 5
     p = o["plan"] | {"values": o["plan"]["values"] | {"days": 60}, "drill": 3}
@@ -285,3 +285,71 @@ def test_a_plan_that_lacks_something_is_refused(web):
     r = web.post(f"/api/operating/operations/{o['id']}/runs")
     assert r.status_code == 400 and "cannot be calculated yet" in r.text
     assert web.put(f"/api/operating/operations/{o['id']}", json={"plan": {"values": {"days": "x"}}}).status_code in (400, 422)
+
+
+# -- building up and keeping up (D-125) -------------------------------------------------------------------------------------------------
+
+
+def test_dust_and_wear_agree_with_apollo_and_the_station():
+    """"Finished only when" of stage 2, as far as published figures reach."""
+    from cortexa.operating.reference import cools, upkeep_cases
+
+    for c in upkeep_cases():
+        assert c.agrees, (c.id, c.real, c.calculated)
+    assert cools(123, 16.5, 0.45, 42) - cools(111, 16.5, 0.07, 42) > 20  # what dust did to Apollo 16
+    rate = sum(8766 * u[5] / u[3] for u in upkeep.LIFE["units"])
+    assert len(upkeep.LIFE["units"]) == 50 and 9 < rate < 12  # failures in a year
+
+
+def test_a_landing_throws_soil_that_thins_out_with_the_distance():
+    assert landings.thrown(7000) == pytest.approx(15300) and landings.thrown(40000) / landings.thrown(7000) == pytest.approx((40 / 7) ** 1.8)
+    assert landings.pits(7000, 160, "none") == pytest.approx(1.6) and landings.pits(7000, 1600, "none") == pytest.approx(0.016)
+    assert landings.covers(11000, 1000, "paved") < landings.covers(11000, 1000, "berm") < landings.covers(11000, 1000, "none") < landings.covers(11000, 200, "none") <= 1
+
+
+def _course(**v):
+    p = plan.outline("moon-phases")
+    p["values"] |= v
+    q = plan.clean(p, None) | {"nature": {"seed": "3"}}
+    return q, upkeep.course(q, 86400.0, {"p1": 5000.0, "p3": 15000.0})
+
+
+def test_things_arrive_wear_out_and_are_repaired_by_a_fixed_rule():
+    q, u = _course()
+    again = _course()[1]
+    assert [(f["day"], f["name"]) for f in u.failures] == [(f["day"], f["name"]) for f in again.failures] and u.failures
+    house = next(p["id"] for p in q["parts"] if p["kind"] == "habitat")
+    assert not u.stands[house][:440].any() and u.stands[house][460:].all()
+    assert not u.here[:500].any() and u.here[500:528].all() and not u.here[528:680].any()
+    assert all(f["day"] >= 440 for f in u.failures if f["part"] == house)
+    assert u.spares[0] == 1500 and float(u.hours.sum()) > 0
+    none = _course(spares_kg=0.0, spares_each=0.0)[1]
+    assert all(f["back"] is None for f in none.failures) and any(f["why"] == "no spare part" for f in none.failures)
+    fewer = _course(wipe="brush", robot="no")[1]
+    assert fewer.dirt["p1"].max() > u.dirt["p1"].max()
+
+
+def test_what_nothing_can_move_stays_on_its_lander():
+    q, u = _course(moves_kg=2000.0)
+    assert {"House for visits", "Reactor"} <= set(u.heavy) and not any(u.stands[p["id"]].any() for p in q["parts"] if p["name"] in u.heavy)
+
+
+def test_a_cable_takes_its_share():
+    v = {"volts": 120.0}
+    one = upkeep.cable(v, {"away": 1000.0, "cross": 50.0}, 1000.0)
+    assert one == pytest.approx(1000 * 2.8e-8 * 2000 / 50e-6 / 120**2) and upkeep.cable({"volts": 240.0}, {"away": 1000.0, "cross": 50.0}, 1000.0) == pytest.approx(one / 4)
+
+
+@pytest.mark.parametrize("base", ["moon-phases", "ilrs"])
+@needs_data
+def test_the_two_plans_of_the_agencies_hold(shared, base):
+    q = plan.clean(plan.outline(base), None) | {"nature": {"seed": "7"}}
+    v = q["values"]
+    w = weather.of(shared.environment, "moon", v["lat"], v["lon"], q["days"], hour=v["hour"])
+    m = Model(q, w)
+    out = verdicts.summary(m, m.run([]), None)
+    assert out["outcome"] == "within_limits", out["summary"]
+    met = {(x["phase"], x["asks"]): x["met"] for x in out["measures"]}
+    assert len(met) == 13 and met[(1, "Landers bring more than 1 tonne")] and (met[(3, "420 kg of oxygen a year from the soil")] is (base == "moon-phases"))
+    text = " ".join(e["text"] for e in out["log"])
+    assert "in place and at work" in text and "People arrive." in text and "fails" in text

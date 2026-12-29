@@ -955,7 +955,7 @@ const parts = {
     if (shots) await p.screenshot({ path: `${shots}/operating-year.png` });
     say("it runs through a whole year of Mars, and each single fault is tried");
     await p.getByRole("tab", { name: "How far to trust it" }).click();
-    assert.ok((await p.locator(".alone tbody tr").count()) === 14 && (await p.locator(".alone tbody .bad").count()) === 0);
+    assert.ok((await p.locator(".alone tbody tr").count()) === 17 && (await p.locator(".alone tbody .bad").count()) === 0);
     await p.getByRole("tab", { name: "Plan" }).click();
     await group("Faults");
     await p.getByRole("button", { name: "Set a fault" }).click();
@@ -1278,6 +1278,29 @@ const parts = {
     const [shot] = await Promise.all([p.waitForEvent("download", { timeout: 40000 }), p.getByRole("button", { name: "Take the picture" }).click()]);
     assert.match(shot.suggestedFilename(), /^Cortexa .*\.png$/);
     say("took a picture");
+  },
+  /** A base that grows, gathers dust, wears out and is repaired, beside what NASA asks of its own (D-125). */
+  async growth({ p, say }) {
+    await p.locator(".rail button").filter({ hasText: "Operate" }).click();
+    await p.getByRole("button", { name: "New operation" }).click();
+    await p.locator("dialog input").fill(`Phases ${mark}`);
+    await p.locator("dialog select").selectOption("moon-phases");
+    await p.getByRole("button", { name: "Begin", exact: true }).click();
+    await p.locator(".answer h3").filter({ hasText: "Ready to run" }).waitFor({ timeout: 20000 });
+    await p.locator(".groups .link").filter({ hasText: "Building up" }).click();
+    assert.equal(await p.locator("#f-volts").inputValue(), "240");
+    assert.ok(await p.locator("#f-each").isVisible() && await p.locator("#f-moves_kg").isVisible());
+    if (shots) await p.screenshot({ path: `${shots}/growth-plan.png` });
+    say("the plan says when things arrive, how they are moved, cleaned and repaired");
+    await p.waitForTimeout(900);
+    await p.getByRole("button", { name: "Run it" }).click();
+    await p.locator(".form .outcome").waitFor({ timeout: 250000 });
+    assert.equal(await p.locator("table.measures tbody tr").count(), 13);
+    const log = await p.locator(".daylog").innerText();
+    assert.match(log, /in place and at work/); assert.match(log, /fails/); assert.match(log, /People arrive/); assert.match(log, /The people leave/);
+    assert.ok(!(await p.locator(".proving, .operating").first().innerText()).includes("seed"));
+    if (shots) await p.screenshot({ path: `${shots}/growth-run.png` });
+    say("four years run, things fail and are repaired, and NASA's thirteen measures stand beside it");
   },
   /** The unknown: measure a place, build an invention, say what is expected, use it, read the surprises (D-124). */
   async unknown({ p, say }) {

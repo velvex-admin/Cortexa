@@ -9,7 +9,7 @@ import numpy as np
 from cortexa.astro.service import Astronomy
 from cortexa.core.cases import Case
 from cortexa.environment.martian import SOL, MarsClimate
-from cortexa.operating import drive, links
+from cortexa.operating import drive, links, upkeep
 from cortexa.proving import habitat
 
 SKYLAB = "NASA, Skylab: A Chronology (SP-4011), appendix 2"
@@ -62,6 +62,33 @@ def storm(astro: Astronomy, climate: MarsClimate) -> list[tuple[str, float, floa
 HAASE = "Haase and others, Coordinates and maps of the Apollo 17 landing site, Earth and Space Science 6 (2019), tables 4 and 6"
 
 
+CREEL = "Creel, Coping with Dust for Extraterrestrial Exploration (2017), figures 9 and 10"
+OWENS = "Owens and others, NASA, Benefits of ISS operational experience for the spares of life support (2020), NTRS 20200002558"
+
+
+def cools(fahrenheit: float, hours: float, takes: float, sun: float, stores: float = 759763.0) -> float:
+    """°C of a battery of the Apollo rover after some hours under the open radiator. `takes`: share of sunlight that the radiator takes in; `sun`: degrees above
+    level; `stores`: J for each K and m² of radiator, set so that the curve planned for the first rest of Apollo 16 comes out (111 to 60 °F in 18 hours)."""
+    t = (fahrenheit - 32) / 1.8 + 273.15
+    for _ in range(int(hours * 60)):
+        t -= (0.8 * 5.670374e-8 * t**4 - takes * 1361 * np.sin(np.radians(sun))) / stores * 60
+    return float(t - 273.15)
+
+
+def upkeep_cases() -> list[Case]:
+    """Dust on radiators and the wear of life support (D-125)."""
+    kg, _ = upkeep.spares(1200, 0.995)
+    clean = cools(111, 16.5, 0.07, 42)
+    return [
+        Case("dust-a17", "Dust", "Battery of the rover of Apollo 17 after its first rest under a dusty radiator", 37.8, cools(127, 15.5, 0.35, 21), "°C", 7.0, CREEL,
+             "With a clean radiator 21 °C would come out; 25 °C had been planned. The share of sunlight that the dusty radiator took in, 0.35, is the paper's."),
+        Case("dust-a16", "Dust", "Battery of the rover of Apollo 16 after its second rest: it did not cool", 48.3, cools(123, 16.5, 0.45, 42), "°C", 7.0, CREEL,
+             f"With a clean radiator {clean:.0f} °C would come out. The share that the dusty radiator took in, 0.45, is that of Apollo 15 on the same kind of rest. The mean height of the Sun was taken from the hours of the walks."),
+        Case("spares", "Wear", "Spare parts for the life support of the space station through 1,200 days, enough in 995 of 1,000 cases", 9748.0, kg, "kg", 3000.0, OWENS,
+             "Calculated from the time between failures of 50 units, published in 2025. It comes out a quarter lower, because the paper also counts how uncertain these times are. The 50 units of the paper weigh 1,377 kg, those of the table 1,533."),
+    ]
+
+
 def cases(astro: Astronomy, climate: MarsClimate) -> list[Case]:
     v: dict[str, Any] = habitat.KIND.begin()
     crew = 3 * (28 + 59 + 84)
@@ -91,4 +118,5 @@ def cases(astro: Astronomy, climate: MarsClimate) -> list[Case]:
         Case("operating-storm-last", "Energy in a storm", "Opportunity on 10 June 2018, its last day, optical depth 10.8", dark[3][1], dark[3][2], "Wh", 0.3 * dark[3][1], LAST,
              "Set: how dark the dust is for solar cells was chosen with this very value, so it proves nothing by itself. On 30 July 2007, in the storm of that year, the rover had 133 Wh at an optical depth of 4.68; "
              "the calculation gives about 190 if no dust settled on the cells. In a storm the true energy can therefore lie a third below the calculated one."),
+        *upkeep_cases(),
     ]

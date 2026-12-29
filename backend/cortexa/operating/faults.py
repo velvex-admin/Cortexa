@@ -87,13 +87,16 @@ def usual(part: dict[str, Any], fault: Fault) -> float:
 class Effects:
     """The faults of a stretch of days, laid over the quantities they change. `first`: the day at which the stretch begins."""
 
-    def __init__(self, plan: dict[str, Any], set_: list[dict[str, Any]], first: int, days: int, per: int) -> None:
-        self.first, self.days, self.per = first, days, per
+    def __init__(self, plan: dict[str, Any], set_: list[dict[str, Any]], first: int, days: int, per: int, laid: dict[tuple[str, str], np.ndarray] | None = None) -> None:
+        """`laid`: factors for each day that no fault makes: what has not arrived, dust, wear, cables (D-125)."""
+        self.first, self.days, self.per, self.laid = first, days, per, laid or {}
         self.set = [(f, of(next(p for p in plan["parts"] if p["id"] == f["part"]), f["fault"])) for f in set_]
 
     def _over(self, part: str, acts: str, steps: bool) -> tuple[np.ndarray, np.ndarray]:
         n = self.per if steps else 1
         times, plus = np.ones(self.days * n), np.zeros(self.days * n)
+        if (y := self.laid.get((part, acts))) is not None:
+            times = np.repeat(y[self.first:self.first + self.days], n).astype(float)
         for f, what in self.set:
             if f["part"] == part and what.acts == acts:
                 a = max(f["day"] - self.first, 0) * n

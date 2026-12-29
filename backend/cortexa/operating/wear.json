@@ -1,0 +1,409 @@
+{
+"source": {
+"title": "Chen, Rivas and Rangel, Advancing ECLSS Reliability Modeling, ICES-2025-127 (2025), tables 1 to 10",
+"url": "https://ntrs.nasa.gov/api/citations/20250003955/downloads/ICES-2025-127_Final_Rev%20B.pdf"
+},
+"about": "Units of the life support of the space station: system, name, mass (kg), hours between failures, hours of repair, factor for causes from outside. Where the paper gives no mass, 10 kg are taken.",
+"units": [
+[
+"water",
+"Catalytic reactor",
+57.43,
+27077,
+6,
+1.05
+],
+[
+"water",
+"Gas separator",
+39.28,
+61182,
+1.18,
+1.09
+],
+[
+"water",
+"Ion exchange bed",
+12.02,
+442478,
+0.65,
+1.38
+],
+[
+"water",
+"Microbial check valve",
+3.72,
+178447,
+0.63,
+1.18
+],
+[
+"water",
+"Multifiltration bed",
+50,
+349650,
+0.62,
+1.2
+],
+[
+"water",
+"Particulate filter",
+26.76,
+560695,
+1.5,
+1.38
+],
+[
+"water",
+"Processor controller",
+36.83,
+70745,
+1.61,
+1.1
+],
+[
+"water",
+"Pump and separator",
+27.58,
+39429,
+1.15,
+3.26
+],
+[
+"water",
+"Reactor health sensor",
+8.62,
+134077,
+1.13,
+1.15
+],
+[
+"water",
+"Sensor",
+3.63,
+184618,
+1.12,
+1.18
+],
+[
+"water",
+"Separator filter",
+7.26,
+641342,
+0.31,
+1.38
+],
+[
+"water",
+"Start-up filter",
+9.44,
+226850,
+0.01,
+1.38
+],
+[
+"water",
+"Waste water tank",
+87.36,
+43669,
+1.14,
+2.17
+],
+[
+"water",
+"Water delivery",
+39.15,
+61797,
+1.13,
+1.09
+],
+[
+"water",
+"Water storage",
+49.17,
+40463,
+1.13,
+1.06
+],
+[
+"water",
+"Distillation assembly",
+75.57,
+41376,
+7,
+1.84
+],
+[
+"water",
+"Firmware controller",
+10,
+13453,
+1.54,
+1.02
+],
+[
+"water",
+"Fluids pump",
+45.59,
+22759,
+1.93,
+1.19
+],
+[
+"water",
+"Pressure pump",
+44.77,
+59221,
+1.19,
+1.28
+],
+[
+"water",
+"Filter tank",
+52.62,
+1321000,
+1,
+1.38
+],
+[
+"water",
+"Separator plumbing",
+172.72,
+88993,
+1.04,
+2.63
+],
+[
+"water",
+"Urine tank",
+47.76,
+82200,
+1.48,
+1.11
+],
+[
+"oxygen",
+"Air cooling",
+12.23,
+429700,
+8,
+3.2
+],
+[
+"oxygen",
+"Hydrogen sensor",
+4.63,
+57803,
+0.98,
+2.24
+],
+[
+"oxygen",
+"Power supply",
+46.49,
+49202,
+1.65,
+1.08
+],
+[
+"oxygen",
+"Pump",
+10.52,
+189433,
+1.01,
+1.21
+],
+[
+"oxygen",
+"Deionizing bed",
+1.36,
+442478,
+1.03,
+1.38
+],
+[
+"oxygen",
+"Oxygen outlet",
+32.61,
+99252,
+1.26,
+1.14
+],
+[
+"oxygen",
+"Process controller",
+36.83,
+75677,
+1.61,
+1.11
+],
+[
+"oxygen",
+"Hydrogen dome",
+136.69,
+29551,
+1.59,
+1.06
+],
+[
+"oxygen",
+"Water assembly",
+34.56,
+37885,
+4.19,
+1.07
+],
+[
+"oxygen",
+"Nitrogen purge",
+23.13,
+140195,
+1.02,
+1.18
+],
+[
+"breath",
+"Blower",
+5.58,
+129700,
+12,
+1.68
+],
+[
+"breath",
+"Adsorbent bed",
+42.91,
+77100,
+17.7,
+1.19
+],
+[
+"breath",
+"Second adsorbent bed",
+42.91,
+77100,
+17.7,
+1.19
+],
+[
+"breath",
+"Selector valves",
+2.94,
+19500,
+2.5,
+1.09
+],
+[
+"breath",
+"Two-stage pump",
+10,
+156200,
+3,
+2.29
+],
+[
+"breath",
+"Heater controller",
+2.52,
+242700,
+1,
+1.49
+],
+[
+"breath",
+"Trace gas oxidizer",
+12.62,
+89500,
+1.5,
+2.19
+],
+[
+"breath",
+"Trace gas blower",
+5.72,
+121500,
+0.38,
+1.1
+],
+[
+"breath",
+"Charcoal bed",
+38.44,
+215000,
+1.2,
+1.07
+],
+[
+"breath",
+"Sorbent bed",
+4.94,
+241000,
+4,
+1.63
+],
+[
+"breath",
+"Gas analyser",
+13.93,
+8180,
+5,
+1.1
+],
+[
+"breath",
+"Analyser control",
+9.24,
+43500,
+3.73,
+2.12
+],
+[
+"breath",
+"Analyser pump",
+3.13,
+11900,
+0.75,
+1.02
+],
+[
+"breath",
+"Verification gas",
+5.54,
+52100,
+2.5,
+2.16
+],
+[
+"climate",
+"Water separator",
+11.93,
+130800,
+3.3,
+1.57
+],
+[
+"climate",
+"Heat exchanger",
+54.22,
+832600,
+6,
+1.19
+],
+[
+"climate",
+"Air inlet",
+10,
+332900,
+2.6,
+1.06
+],
+[
+"climate",
+"Fan",
+10,
+429737,
+2.4,
+2.13
+]
+]
+}

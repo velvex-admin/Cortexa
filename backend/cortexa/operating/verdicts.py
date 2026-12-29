@@ -8,18 +8,19 @@ from typing import Any
 import numpy as np
 
 from cortexa.operating import faults as breaks
+from cortexa.operating import landings, upkeep
 from cortexa.operating.base import Model, Result, dose, fine
 from cortexa.operating.links import Links, spells
 from cortexa.operating.plan import STORES
-from cortexa.proving import habitat, power, relay, verdict
+from cortexa.proving import habitat, power, relay, rover, verdict
 from cortexa.proving.verdict import Check, amount, between
 
 ENOUGH = 0.9  # share of the planned drives and walks that must have been made
 CLOSED = 1e-6  # share by which what came in may differ from what went out
 LIMITS = [
     "In a dust storm the energy of solar cells is uncertain. Compared with the rover Opportunity the calculation agreed on one day and was too high by about 40 % on another (July 2007).",
-    "Machines do not wear out and nothing fails unless a fault is set. How often real machines fail is not calculated.",
-    "All parts hang on one net without losses in cables. Only plants and charging are switched off when electricity runs short; after a blackout people are taken to have lived through it.",
+    "Wear, repair, dust and arrivals count only when they are chosen. Then the life support fails as that of the space station did; how often sources, batteries and plants fail is an estimate, and so is how much dust a walk, a drive or a landing brings.",
+    "Only plants and charging are switched off when electricity runs short; after a blackout people are taken to have lived through it.",
     "The weather of Mars is the average of a season for the hour of the day, over about 300 km; single windy or cloudy days are not contained.",
     "Walks are judged by one calculated day in ten. Accidents, illness and tiredness are not modelled.",
     "Supplies arrive on the day that is entered. Whether a rocket could bring them then is a question for the flights.",
@@ -78,7 +79,11 @@ def _battery(m: Model, r: Result, id: str, check: str, name: str) -> Check:
 def _warmth(m: Model, r: Result, id: str, part: dict[str, Any], check: str, name: str) -> Check:
     y = r.nets[id][1].inside[part["id"]] - 273.15
     low, high = part["values"]["low_c"], part["values"]["high_c"]
-    bad = np.nonzero((y < low - 0.5) | (y > high + 0.5))[0]
+    on = np.ones(len(y), bool) if m.up is None else np.repeat(m.up.stands[part["id"]], m.per)[r.first * m.per:(r.first + r.days) * m.per]
+    if not on.any():
+        return Check(check, name, None, "It never stood in its place.")
+    bad = np.nonzero(((y < low - 0.5) | (y > high + 0.5)) & on)[0]
+    y = y[on]
     text = f"It is {between(float(y.min()), float(y.max()))}; {low:g} to {high:g} °C are allowed."
     return Check(check, name, not len(bad), text + (f" The first time outside of that is day {_day(m, r, int(bad[0]))}." if len(bad) else ""), None, float(bad[0]) * m.dt / 3600 if len(bad) else None)
 
@@ -103,7 +108,7 @@ def checks(m: Model, r: Result, link: dict[str, Any]) -> list[Check]:
         s = p["values"]
         if s["source"] != "solar":
             waste = s["atomic_heat"] - s["atomic_w"] if s["source"] == "atomic" else s["reactor_heat"] - power.engine(s)
-            can = power.rejects(s, m.c)
+            can = power.rejects(s, m.c, 0.2 if m.up is None else np.repeat(m.up.dirt[p["id"]], m.per))
             hot = int(np.argmin(can))
             out.append(_open(p, "heat", Check(f"{p['id']}.heat", f"{p['name']}: waste heat", float(can[hot]) >= waste, f"Each source must lose {amount(waste)} W. At the warmest moment, on day {hot // m.per}, its radiator gives off {amount(max(float(can[hot]), 0))} W.",
                                               float(can[hot]) / waste - 1 if waste > 0 else None), "The size of its radiator is not published."))
@@ -147,12 +152,15 @@ def checks(m: Model, r: Result, link: dict[str, Any]) -> list[Check]:
         on = float(r.nets["base"][1].works[p["id"]].mean())
         text = f"It makes {amount(float(made[-1]))} kg of oxygen in {r.days} days and runs {on * 100:.0f} % of the time."
         if p["how"]["to"] == "tank":
-            by = int(min(pv["within"], r.days)) - 1
-            asked = pv["needed"] * p["count"] * min(1.0, r.days / pv["within"])
+            comes = 0 if m.up is None else int(np.argmax(m.up.stands[p["id"]]))
+            by = int(min(comes + pv["within"], r.days)) - 1
+            asked = pv["needed"] * p["count"] * min(1.0, (r.days - comes) / pv["within"])
             out.append(Check(f"{p['id']}.output", f"{p['name']}: output", float(made[by]) >= asked, text + f" By day {by + 1} it has made {amount(float(made[by]))} kg; {amount(asked)} are asked.", float(made[by]) / asked - 1))
         else:
             need = m.people * habitat.OXYGEN * m.w.day / 86400 * r.days
             out.append(Check(f"{p['id']}.output", f"{p['name']}: output", float(made[-1]) > 0, text + f" That is {float(made[-1]) / need * 100:.0f} % of what the people breathe." if need else text, None))
+    if m.up:
+        out += growth(m, r)
     if link:
         waits, ways = link["wait"], "directly" + (" or through a relay satellite" if link["relays"] else "")
         text = f"The Earth can be reached {ways}; the longest time without contact is {amount(waits)} hours, and {v['silence']:g} are allowed."
@@ -162,6 +170,77 @@ def checks(m: Model, r: Result, link: dict[str, Any]) -> list[Check]:
     worst = max([c.balance(g, m.dt)["error"] for g, c in r.nets.values()] + [b["error"] for b in r.mass.values()], default=0.0)
     out.append(Check("balance", "Balance of energy and mass", worst < CLOSED, f"What came in equals what was used, lost and left, to {worst * 1e9:.1g} parts in a thousand million." if worst < CLOSED else f"What came in and what went out differ by {worst * 100:.2g} %. The calculation contradicts itself and may not be used.", None))
     return out
+
+
+SYSTEMS = {"co2": "cleaning of the air", "gain": "source of electricity", "capacity": "battery", "plate": "cooling", "oxygen_back": "winning oxygen back", "water_back": "winning water back", "output": "plant"}
+
+
+def growth(m: Model, r: Result) -> list[Check]:
+    """What building up and keeping up shows (D-125)."""
+    u, v, out = m.up, m.v, []
+    assert u is not None and u.spares is not None and u.hours is not None
+    if u.heavy:
+        out.append(Check("moved", "Unloading", False, f"Too heavy for what moves loads there ({v['moves_kg']:,.0f} kg): {', '.join(u.heavy)}. It never comes into its place."))
+    homes = [u.stands[p["id"]] for p in m.of["habitat"]]
+    if m.people:
+        early = np.nonzero(u.here & ~np.any(homes, axis=0))[0] if homes else np.array([0])
+        if len(early):
+            out.append(Check("home", "A house when people arrive", False, f"On day {int(early[0])} people are there and no house stands."))
+    n, open_ = len(u.failures), [f for f in u.failures if f["back"] is None]
+    if n:
+        slow = max(u.failures, key=lambda f: (f["back"] if f["back"] is not None else m.days) - f["day"])
+        wait = (slow["back"] if slow["back"] is not None else m.days) - slow["day"]
+        text = f"{n} units fail in {m.days} days. Repairs take {amount(float(u.hours.sum()))} hours and {amount(sum(f['kg'] for f in u.failures if f['spare']))} kg of spare parts; {amount(float(u.spares[-1]))} kg are left."
+        text += f" The longest wait: {slow['name'].lower()} ({SYSTEMS[slow['acts']]}), {wait} days" + (f", {slow['why']}." if slow["why"] else ".")
+        out.append(Check("repairs", "Repairs", not any(f["why"] == "no spare part" for f in open_), text + (f" {len(open_)} unit{'s' if len(open_) != 1 else ''} still stand{'' if len(open_) != 1 else 's'} at the end." if open_ else "")))
+    else:
+        out.append(Check("repairs", "Repairs", True, f"No unit fails in {m.days} days."))
+    for p in m.of["power"]:
+        s = u.lost[p["id"]]
+        if s > 0.001:
+            out.append(Check(f"{p['id']}.cable", f"{p['name']}: line to the centre", s < 0.1, f"{s * 100:.1f} % of its electricity stays in {p['how']['away']:g} m of cable at {v['volts']:g} V. A tenth is taken as the limit. Twice the voltage loses a quarter as much.", 0.1 / s - 1))
+    dirt = max((float(y.max()) for y in u.dirt.values()), default=upkeep.CLEAN)
+    cover = (dirt - upkeep.CLEAN) / (upkeep.FULL - upkeep.CLEAN)
+    text = f"At worst dust covers {cover * 100:.0f} % of radiators and cells; the radiators then take in {dirt * 100:.0f} % of the sunlight instead of {upkeep.CLEAN * 100:.0f} %."
+    if v["body"] == "moon" and u.landings:
+        one = landings.thrown(v["landed_kg"])
+        text += f" {len(u.landings)} landing{'s throw' if len(u.landings) != 1 else ' throws'} out about {amount(one / 1000)} t of soil{' each' if len(u.landings) != 1 else ''}. At {v['apart']:g} m that is {landings.pits(v['landed_kg'], v['apart'], v['pad']) * len(u.landings):.2g} pits on each cm² that faces them; Surveyor III had 0.5 to 5 after Apollo 12."
+    out.append(Check("dirt", "Dust", None if cover > 0.5 else True, text))
+    return out
+
+
+def measures(m: Model, r: Result) -> list[dict[str, Any]]:
+    """What NASA asks of the three phases of its base, beside what this base does. Only for the Moon."""
+    if m.v["body"] != "moon" or m.up is None:
+        return []
+    v, rows = m.v, []
+
+    def row(phase: int, asks: str, has: str, met: bool | None) -> None:
+        rows.append({"phase": phase, "asks": asks, "has": has, "met": met})
+
+    kw = {p["id"]: m._mean(p) / 1000 * (1 - m.up.lost[p["id"]]) for p in m.of["power"]}
+    dark = max(((b - a) * m.dt / 3600 for a, b in spells(m.dark)), default=0.0)
+    lives = "base" in r.nets and float(r.nets["base"][1].short.sum()) < 1e-9
+    trips = max((p["values"]["distance"] for p in m.of["rover"]), default=0.0)
+    climbs = max((rover.slope_at(p["values"], rover.soil_of(p["values"]), (p["values"]["mass"] + p["values"]["cargo"]) * m.c.gravity) for p in m.of["rover"]), default=0.0)
+    stay = 0
+    for a, b in spells(m.up.here):
+        stay = max(stay, int(b - a))
+    made = sum(float(y.sum()) for y in r.made.values()) * 365 / m.days
+    row(1, "Landers bring more than 1 tonne", f"{v['cargo_kg']:,.0f} kg each", v["cargo_kg"] >= 1000)
+    row(1, "At least two power systems of more than 1 kW", f"{sum(p['count'] for p in m.of['power'] if kw[p['id']] / p['count'] > 1)} of them", sum(p["count"] for p in m.of["power"] if kw[p["id"]] / p["count"] > 1) >= 2)
+    row(1, "Sleeping machines live through more than 120 hours of darkness", f"The longest darkness lasts {dark:.0f} hours; the net {'holds' if lives else 'breaks down'}", lives if dark >= 120 else None)
+    row(2, "Routine deliveries of more than 5 tonnes", f"{v['cargo_kg']:,.0f} kg each", v["cargo_kg"] >= 5000)
+    row(2, "3 to 5 kW at three places, 10 kW in the centre", f"{sum(kw.values()):.1f} kW in {len(kw)} place{'s' if len(kw) != 1 else ''}", len(kw) >= 4 and sum(kw.values()) >= 19)
+    row(2, "Loads of 2 tonnes are unloaded and moved", f"{v['moves_kg']:,.0f} kg", v["moves_kg"] >= 2000)
+    row(2, "A trip of more than 10 km", f"{trips:g} km" if trips else "no rover", trips >= 10)
+    row(2, "Slopes of up to 20° with a load", f"{climbs:.0f}°" if m.of["rover"] else "no rover", climbs >= 20)
+    row(2, "Two people live in a house for up to 28 days", f"{m.people:g} people, {stay} days at a stretch", m.people >= 2 and stay >= 28 and bool(m.of["habitat"]))
+    row(3, "Loads of 5 tonnes are unloaded and moved", f"{v['moves_kg']:,.0f} kg", v["moves_kg"] >= 5000)
+    row(3, "Four people, up to all the time", f"{m.people:g} people, {stay} days at a stretch", m.people >= 4 and stay >= 28)
+    row(3, "A reactor", "there" if any(p["values"]["source"] == "reactor" for p in m.of["power"]) else "none", any(p["values"]["source"] == "reactor" for p in m.of["power"]))
+    row(3, "420 kg of oxygen a year from the soil", f"{made:,.0f} kg a year", made >= 420)
+    return rows
 
 
 def log(m: Model, r: Result, link: dict[str, Any]) -> list[dict[str, Any]]:
@@ -198,8 +277,15 @@ def log(m: Model, r: Result, link: dict[str, Any]) -> list[dict[str, Any]]:
         nights = [(a, b) for a, b in _joined(~sunny, 0) if b - a > 1]
         for a, b in nights[:40]:
             say(a, f"The Sun sets for {b - a} days.")
+    if m.up:
+        for e in m.up.log:
+            say(e["day"], e["text"], e["level"])
+        for f in m.up.failures:
+            wait = None if f["back"] is None else f["back"] - f["day"]
+            after = "" if wait is None else ", repaired the same day" if wait == 0 else f", at work again after {wait} day{'s' if wait != 1 else ''}"
+            say(f["day"], f"{f['of']}: {f['name'].lower()} fails" + (after or (f"; {f['why']}." if f["why"] else "; not repaired by the end.")) + ("." if after else ""), "" if f["back"] is not None and f["back"] - f["day"] < 14 else "bad")
     stay = int(m.v.get("stay") or 0)
-    if m.people and stay:
+    if m.people and stay and (m.up is None or m.v["stays"] == "always"):
         for d in range(stay, m.days, stay):
             say(d, "A new crew takes over.")
     return sorted(out, key=lambda x: x["day"])
@@ -300,7 +386,7 @@ def summary(m: Model, r: Result, l: Links | None) -> dict[str, Any]:
            "channels": [{"id": c.id, "name": c.name, "unit": c.unit, "part": c.part, "free": c.free, "exact": c.exact, "y": _line(c.y, 3 if abs(c.y).max() < 100 else 1)} for c in r.channels.values()],
            "energy": energy, "mass": {k: {a: round(x, 2) if a != "error" else x for a, x in b.items()} for k, b in r.mass.items()},
            "log": log(m, r, link), "hardest": hardest(m, r),
-           "season": _line(m.w.season, 1), "dust": _line(m.w.dust, 2), "names": {p["id"]: p["name"] for p in m.plan["parts"]}}
+           "measures": measures(m, r), "season": _line(m.w.season, 1), "dust": _line(m.w.dust, 2), "names": {p["id"]: p["name"] for p in m.plan["parts"]}}
     if link:
         out["contact"] = {**link, "hours": _line(link["hours"], 2), "delay": _line(link["delay"], 1), "longest": round(link["longest"], 2), "wait": round(link["wait"], 2)}
     sun = m.c.beam * np.sin(np.radians(np.clip(m.c.sun, 0, 90))) + m.c.spread

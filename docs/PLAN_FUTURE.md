@@ -5,7 +5,7 @@ The owner accepted `docs/PROPOSAL_NEXT.md` on 28 December 2026: "Build all five 
 | Stage | Release | State |
 |---|---|---|
 | 1 The unknown | 3.0 | Built (D-124) |
-| 2 The Moon Base as one system | 3.1 | Open |
+| 2 The Moon Base as one system | 3.1 | Built (D-125) |
 | 3 The laboratory of principles | 3.2 | Open |
 | 4 The second mind, inside Cortexa, without internet | 3.3 | Open |
 | 5 Mars with people | 3.4 | Open |

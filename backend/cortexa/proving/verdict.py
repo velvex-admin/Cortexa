@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -100,7 +101,19 @@ def curve(t: np.ndarray, span: float, points: int = 160) -> np.ndarray:
     return np.unique(np.linspace(0, max(last - 1, 0), min(points, max(last, 1))).astype(int))
 
 
-DRAWS = [True]  # a search asks only for the verdict and does not draw the courses
+class _Draws(threading.local):
+    """Whether courses are drawn. A search or an expectation asks only for the verdict. It holds for its own thread, or a page opened meanwhile would get empty curves."""
+
+    on = True
+
+    def __getitem__(self, _: int) -> bool:
+        return self.on
+
+    def __setitem__(self, _: int, on: bool) -> None:
+        self.on = on
+
+
+DRAWS = _Draws()
 
 
 def line(y: np.ndarray, cut: np.ndarray, digits: int = 1) -> list[float]:

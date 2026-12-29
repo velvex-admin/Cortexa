@@ -14,6 +14,8 @@ from cortexa.proving import models
 from cortexa.proving.form import PLACE, Field, Kind, Option
 from cortexa.proving.judges import JUDGES, judge
 
+ARCHITECTURE = "NASA, Human Exploration Architecture, volume 2 (17 December 2026)"
+GROWS = ("grows", ("yes",))
 BVAD = "NASA, Life Support Baseline Values and Assumptions (2022)"
 STORES = (("oxygen", "Oxygen"), ("water", "Water"), ("food", "Food"), ("air", "Air against leaks"))
 
@@ -22,7 +24,8 @@ PLAN = Kind(
     (("aim", "Where and how long", "The place and the time. The operation has its own clock; the date of the world stays 31 December 2026."),
      ("crew", "People and contact", "How many live there, how long each one stays, and who listens on the Earth."),
      ("stores", "Stores on the first day", "Everything is used, won back, made and delivered day by day."),
-     ("rules", "Rules of operation", "What is switched off first when electricity runs short.")),
+     ("rules", "Rules of operation", "What is switched off first when electricity runs short."),
+     ("growth", "Building up and keeping up", "Things arrive one after another, gather dust, wear out and are repaired. A base without this is only a drawing.")),
     (
         *PLACE,
         Field("days", "aim", "Length", "days", 1, MOST, start=669.0, basis="published", source="One year of Mars has 668.6 Martian days", about="Martian days of 24 h 39 min on Mars, days of 24 h on the Moon."),
@@ -42,24 +45,55 @@ PLAN = Kind(
         Field("air_kg", "stores", "Air against leaks", "kg", 0, 1e8, start=400.0, basis="estimate", source="Your choice"),
 
         Field("reserve", "rules", "Plants and charging stop when the battery falls below", "%", 0, 100, start=50.0, basis="estimate", source="Your choice", about="What people need to live is never switched off."),
+
+        Field("grows", "growth", "Arriving, dust, wear and repair", options=(Option("no", "Left out", "Everything stands there from the first day, stays clean and never fails."), Option("yes", "Calculated")), start="no"),
+        Field("truth", "growth", "The ground and the air are", options=(Option("no", "As entered"), Option("yes", "As they truly are", "The hidden nature of this place, as under Unknown. What was not measured can surprise.")), start="no", only=GROWS),
+        Field("stays", "growth", "People are there", options=(Option("always", "From their arrival on, always"), Option("visits", "For visits", "Between two visits the base stands empty.")), start="always", only=GROWS),
+        Field("first_crew", "growth", "The first people arrive on day", "", 0, MOST, start=0.0, basis="estimate", source="Your choice", only=GROWS),
+        Field("each", "growth", "Length of a visit", "days", 1, MOST, start=28.0, basis="published", source=ARCHITECTURE + ": up to 28 days", only=("stays", ("visits",))),
+        Field("again", "growth", "A visit begins every", "days", 1, MOST, start=365.0, basis="estimate", source="Your choice", only=("stays", ("visits",))),
+        Field("asleep", "growth", "Electricity of an empty house", "%", 0, 100, start=25.0, basis="estimate", source="None", only=GROWS, about="Of what its machines take when people live in it."),
+        Field("cargo_kg", "growth", "Cargo of one lander", "kg", 10, 200000, start=5000.0, basis="published", source=ARCHITECTURE + ": more than 5 t in phase 2", only=GROWS, about="Argonaut about 1,500 kg, Blue Moon Mark 1 about 3,000 kg, NASA's phase 1 one tonne."),
+        Field("landed_kg", "growth", "Mass of the lander when it touches down", "kg", 50, 500000, start=11000.0, basis="estimate", source="About twice its cargo", only=GROWS),
+        Field("apart", "growth", "From the landing place to the base", "m", 10, 50000, start=1000.0, basis="estimate", source="Your choice", only=GROWS, about="Soil that the engines throw out flies for kilometres."),
+        Field("pad", "growth", "The landing place", options=(Option("none", "Bare ground"), Option("berm", "Behind a wall of soil"), Option("paved", "Paved, behind a wall")), start="none", only=GROWS),
+        Field("moves_kg", "growth", "What can be unloaded and moved at most", "kg", 1, 200000, start=5000.0, basis="published", source=ARCHITECTURE + ": 2 t in phase 1, 5 t in phase 2", only=GROWS),
+        Field("set_up", "growth", "Days to unload and set up one landing", "days", 0, 365, start=5.0, basis="estimate", source="None", only=GROWS),
+        Field("volts", "growth", "Voltage of the lines", "V", 12, 20000, start=120.0, basis="published", source="NASA's list of gaps TG-0903: the space station distributes at 120 to 160 V", only=GROWS),
+        Field("wiped", "growth", "Radiators and cells are cleaned every", "days", 0, MOST, start=30.0, basis="estimate", source="Your choice", only=GROWS, about="0: never."),
+        Field("wipe", "growth", "Cleaned with", options=(Option("brush", "A brush, by people", "Apollo's brush did little. It is taken to remove half."), Option("shield", "An electric dust shield", "Moved dust off glass on Blue Ghost in 2025. It is taken to remove 95 %.")), start="brush", only=GROWS),
+        Field("spares_kg", "growth", "Spare parts on the first day", "kg", 0, 1e6, start=1500.0, basis="estimate", source="As heavy as the life support itself", only=GROWS),
+        Field("spares_each", "growth", "Spare parts with every supply", "kg", 0, 1e6, start=300.0, basis="estimate", source="Your choice", only=GROWS),
+        Field("repair_h", "growth", "Hours of repair that all can give in a week", "h", 0, 1000, start=20.0, basis="estimate", source="Your choice", only=GROWS),
+        Field("robot", "growth", "Can machines repair while nobody is there?", options=(Option("no", "No"), Option("yes", "Yes, five times slower")), start="no", only=GROWS),
     ),
 )
+
+def _comes(weight: float) -> tuple[Field, ...]:
+    """When a part arrives, and how much there is to land. Counts only when the base is built up."""
+    heavy = (Field("weighs", "how", "Mass of one, as landed", "kg", 0, 500000, start=weight, basis="estimate", source="Order of size"),) if weight else ()
+    return (Field("arrives", "how", "Arrives on day", "", 0, MOST, start=0.0, basis="estimate", source="Your choice", about="0: it stands there from the beginning."), *heavy)
+
 
 # how each part is used from day to day, beyond what its own form says
 HOW: dict[str, tuple[Field, ...]] = {
     "suit": (
         Field("walks", "how", "Walks in a week", "", 0, 7, start=2.0, basis="estimate", source="Your choice"),
-        Field("pairs", "how", "People on each walk", "", 1, 50, start=2.0, basis="published", source="NASA sends nobody out alone"),
+        Field("pairs", "how", "People on each walk", "", 1, 50, start=2.0, basis="published", source="NASA sends nobody out alone"), *_comes(150.0),
     ),
     "rover": (
         Field("ready", "how", "A drive begins only with a battery of at least", "%", 0, 100, start=60.0, basis="estimate", source="Your choice"),
         Field("settles", "how", "Light lost to dust each day", "%", 0, 5, start=0.2, basis="published", source="Lorenz and others 2021: typical on Mars", only=("source", ("solar",))),
         Field("wiped", "how", "Days between two cleanings", "days", 0, 20000, start=100.0, basis="estimate", source="Your choice", only=("source", ("solar",)), about="0: never. No rover on Mars could clean its panels; now and then the wind did."),
+        *_comes(0.0),
     ),
     "plant": (
         Field("to", "how", "Its oxygen goes to", options=(Option("people", "The store of the people"), Option("tank", "A tank of its own", "For a rocket.")), start="people"),
+        *_comes(500.0),
     ),
-    "habitat": (), "power": (), "relay": (),
+    "habitat": _comes(10000.0), "relay": (),
+    "power": (*_comes(2000.0), Field("away", "how", "From the station to the centre", "m", 0, 100000, start=50.0, basis="estimate", source="Your choice", about="Counts when the base is built up: the line takes its share."),
+              Field("cross", "how", "Metal of each wire", "mm²", 0.5, 10000, start=50.0, basis="estimate", source="Your choice", about="Aluminium. 50 mm² weigh 135 kg for each kilometre of one wire.")),
 }
 WAYS = {k: Kind(k, JUDGES[k].KIND.name, "", (("how", "How it is used", ""),), f) for k, f in HOW.items()}
 MOST_PARTS = 12
@@ -82,6 +116,29 @@ OUTLINES: dict[str, dict[str, Any]] = {
         "supplies": ({"day": 180, "oxygen": 800.0, "water": 800.0, "food": 1900.0, "air": 50.0},),
         "parts": (("habitat", "usual", "Habitat", 1, {"heater": 8000.0, "through": 0.1, "cover_cm": 100.0}, {}), ("power", "usual", "Reactor", 2, {"source": "reactor", "battery": 30000.0, "warm_kg": 300.0, "heater": 600.0, "radiator": 56.0}, {}),
                   ("suit", "usual", "Suit", 4, SUIT, {}), ("rover", "usual", "Rover", 1, {"source": "none", "heater": 400.0}, {}), ("relay", "usual", "Relay satellite", 1, {}, {})),
+    },
+    "moon-phases": {
+        "name": "The Moon Base of NASA, phase by phase", "about": "Four years on a ridge beside Shackleton crater after NASA's plan of 17 December 2026: solar towers and a rover, then a house for visits of 28 days, a reactor, and a plant for oxygen. Everything arrives, gathers dust and wears out.",
+        "values": {"body": "moon", "place": "Ridge beside Shackleton", "lat": -89.45, "lon": -137.3, "days": 1460.0, "hour": 9.0, "stay": 28.0, "silence": 12.0, "people": 2.0, "oxygen_kg": 500.0, "water_kg": 400.0, "food_kg": 500.0, "air_kg": 100.0,
+                   "grows": "yes", "stays": "visits", "first_crew": 500.0, "each": 28.0, "again": 180.0, "cargo_kg": 5000.0, "landed_kg": 11000.0, "volts": 240.0, "reserve": 25.0, "wipe": "shield", "spares_kg": 1500.0, "robot": "yes"},
+        "supplies": tuple({"day": d, "oxygen": 200.0, "water": 200.0, "food": 200.0, "air": 20.0} for d in (660, 840, 1020, 1200, 1380)),
+        "parts": (("power", "usual", "Solar tower", 2, {"source": "solar", "mount": "upright", "area": 40.0, "battery": 250000.0, "warm_kg": 400.0, "heater": 1500.0}, {"weighs": 1800.0, "away": 200.0}),
+                  ("rover", "usual", "Rover", 1, {"source": "none", "heater": 400.0, "distance": 11.0, "hours": 10.0, "every": 7.0, "battery": 12000.0}, {"arrives": 120.0}),
+                  ("power", "usual", "Reactor", 1, {"source": "reactor", "battery": 30000.0, "warm_kg": 300.0, "heater": 1500.0}, {"arrives": 400.0, "weighs": 4500.0, "away": 400.0, "cross": 150.0}),
+                  ("habitat", "usual", "House for visits", 1, {"heater": 8000.0, "through": 0.1, "cover_cm": 50.0, "co2_kg": 8.0, "equipment_w": 4000.0}, {"arrives": 440.0, "weighs": 5000.0}),
+                  ("suit", "usual", "Suit", 2, SUIT, {"arrives": 500.0}), ("plant", "usual", "Plant for oxygen", 1, {"process": "soil", "needed": 420.0, "within": 365.0, "dig": 6.0, "yields": 10.0, "runs": 12.0}, {"arrives": 760.0, "weighs": 800.0, "to": "tank"}),
+                  ("relay", "usual", "Relay satellite", 1, {}, {})),
+    },
+    "ilrs": {
+        "name": "The research station of China and Russia", "about": "After the published plan: five missions from 2031 to 2035 bring it, and a power station follows by 2036. No sizes are published; all are chosen here. Machines alone for two years, then visits of two people.",
+        "values": {"body": "moon", "place": "Ridge beside Shackleton", "lat": -89.45, "lon": -137.3, "days": 1460.0, "hour": 9.0, "stay": 30.0, "silence": 12.0, "people": 2.0, "network": "china", "oxygen_kg": 400.0, "water_kg": 400.0, "food_kg": 400.0, "air_kg": 100.0,
+                   "grows": "yes", "stays": "visits", "first_crew": 900.0, "each": 20.0, "again": 180.0, "cargo_kg": 4000.0, "landed_kg": 9000.0, "volts": 270.0, "reserve": 20.0, "wipe": "shield", "spares_kg": 1000.0, "robot": "yes", "moves_kg": 4000.0},
+        "supplies": tuple({"day": d, "oxygen": 150.0, "water": 150.0, "food": 150.0, "air": 20.0} for d in (1060, 1240, 1420)),
+        "parts": (("power", "usual", "Solar station", 2, {"source": "solar", "mount": "upright", "area": 40.0, "battery": 300000.0, "warm_kg": 400.0, "heater": 1500.0}, {"weighs": 1500.0, "away": 150.0}),
+                  ("rover", "usual", "Rover", 1, {"source": "none", "heater": 400.0, "battery": 12000.0}, {"arrives": 150.0}),
+                  ("habitat", "usual", "House", 1, {"heater": 8000.0, "through": 0.1, "cover_cm": 50.0, "co2_kg": 8.0, "equipment_w": 3500.0, "across": 4.0, "long": 7.0}, {"arrives": 800.0, "weighs": 4000.0}),
+                  ("power", "usual", "Reactor", 1, {"source": "reactor", "battery": 30000.0, "warm_kg": 300.0, "heater": 1500.0}, {"arrives": 1200.0, "weighs": 3900.0, "away": 500.0, "cross": 150.0}),
+                  ("suit", "usual", "Suit", 2, SUIT, {"arrives": 900.0}), ("relay", "usual", "Relay satellite", 1, {}, {})),
     },
     "rover-alone": {
         "name": "A rover alone on Mars", "about": "Curiosity's figures at Jezero, through one year of Mars.",

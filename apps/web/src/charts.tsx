@@ -25,7 +25,12 @@ export function ticks(low: number, high: number, n: number): number[] {
 const digitsFor = (step: number): number => Math.max(0, Math.min(4, -Math.floor(Math.log10(step) + 1e-9)));
 
 /** One quantity against time, or several of the same unit. */
-export function Chart({ title, unit, x, courses, now, zero = true, room, along, times }: {
+/** A chart without values draws nothing, and does not break the page around it. */
+export function Chart(p: Parameters<typeof Drawn>[0]) {
+  return p.courses[0]?.y.length && p.x.length ? <Drawn {...p} /> : null;
+}
+
+function Drawn({ title, unit, x, courses, now, zero = true, room, along, times }: {
   title: string; unit: string; x: number[]; courses: Course[]; now?: number | null; zero?: boolean; room?: boolean;
   along: (v: number) => string; times?: { at: number[]; text: (v: number) => string; name: string };
 }) {
