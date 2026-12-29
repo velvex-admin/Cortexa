@@ -35,13 +35,13 @@ class Talk:
     facts: list[dict[str, Any]] = field(default_factory=list)
     offers: list[dict[str, Any]] = field(default_factory=list)
 
-    def fact(self, text: str, value: str, label: str, source: str = "", go: dict[str, str] | None = None) -> str:
-        """Notes a figure and gives the line that the model sees."""
+    def fact(self, text: str, value: str, label: str, source: str = "", go: dict[str, str] | None = None, say: str = "") -> str:
+        """Notes a figure and gives the line that the model sees. `say`: the words that a sentence must hold for the figure to need no name behind it."""
         old = next((f for f in self.facts if f["text"] == text and f["value"] == value), None)
         if old:
             return f"{old['id']}: {text} = {value} ({label})"
         id = f"F{len(self.facts) + 1}"
-        self.facts.append({"id": id, "text": text, "value": value, "label": label, "source": source, **({"go": go} if go else {})})
+        self.facts.append({"id": id, "text": text, "value": value, "label": label, "source": source, **({"go": go} if go else {}), **({"say": say} if say else {})})
         return f"{id}: {text} = {value} ({label})"
 
 
@@ -90,7 +90,8 @@ def trust(t: Talk, query: str) -> str:
         return "No comparison with reality fits these words. Then the calculation has none, or it stands under another name."
     out = [t.fact("Comparisons with reality that fit these words", str(len(fit)), "Calculated") + "; " + t.fact("of them within their tolerance", str(sum(c["agrees"] for c in fit)), "Calculated") + ". The ones that agree worst:"]
     for c in best:
-        a, b = t.fact(f"{c['subject']}, {c['name']}: real", f"{c['real']:.4g} {c['unit']}", "Measured or published", c["source"]), t.fact(f"{c['subject']}, {c['name']}: calculated", f"{c['calculated']:.4g} {c['unit']}", "Calculated")
+        of = re.sub(r",? \b(?:19|20)\d\d\b", "", f"{c['subject']}, {c['name']}")  # a year is a figure, and the model must not try to write one
+        a, b = t.fact(f"{of}: real", f"{c['real']:.4g} {c['unit']}", "Measured or published", c["source"], say=re.sub(r"[^A-Za-z ]", " ", c["name"])), t.fact(f"{of}: calculated", f"{c['calculated']:.4g} {c['unit']}", "Calculated", say=re.sub(r"[^A-Za-z ]", " ", c["name"]))
         out.append(f"{a}\n  {b}: {'agrees within its tolerance' if c['agrees'] else 'does NOT agree. ' + c.get('note', '')[:240]}")
     return "\n".join(out)
 
@@ -112,11 +113,11 @@ def read_machine(t: Talk) -> str:
         return "It cannot be calculated: " + (a["lacks"] or a["never"])[0]["text"]
     lines = [f"The machine “{t.machine['name']}” at {PLACES[m['place']]['name']}. Result: {a['summary']}"]
     for g in a["goals"]:
-        lines.append(f"{t.fact(g['text'], amount(g['found'], g['unit']), 'Calculated')}: {'reached' if g['met'] else 'NOT reached'}")
+        lines.append(f"{t.fact(g['text'], amount(g['found'], g['unit']), 'Calculated', say=g['name'])}: {'reached' if g['met'] else 'NOT reached'}")
     r = thinking.read(m)
     for g in r["goals"]:
         if g["limits"]:
-            lines.append(f"“{g['text']}” is LIMITED by: " + "; ".join(f"more {x['name'].lower()} of {x['of']} {'helps' if x['gain'] > 0 else 'harms'}" for x in g["limits"][:3]))
+            lines.append(f"“{g['text']}” is LIMITED by: " + "; ".join(f"{x['of']}, {x['name'].lower()} (more of it would make this {'better' if x['gain'] > 0 else 'worse'})" for x in g["limits"][:3]))
         if g["rests"]:
             lines.append(f"It rests on what nobody knows exactly: {g['rests'][0]['of']}, {g['rests'][0]['name'].lower()}")
     if r.get("test"):
@@ -124,7 +125,7 @@ def read_machine(t: Talk) -> str:
     if r.get("held") is not None:
         lines.append(t.fact("Of eight machines built in thought, those that hold", f"{r['held']} of {r['tries']}", "Calculated"))
     if a.get("weight"):
-        lines.append(t.fact("What it would weigh with everything it holds", amount(a["weight"]["brought"], "kg"), "Estimated"))
+        lines.append(t.fact("What it would weigh with everything it holds", amount(a["weight"]["brought"], "kg"), "Estimated", say="weighs"))
         for p in a["weight"]["parts"][:3]:
             lines.append("  " + t.fact(f"of it {p['name']}", amount(p["kg"], "kg"), "Estimated", p["source"]))
     lines.append("Its blocks: " + "; ".join(f"{x['name']} ({x['kind']})" for x in (*m["stores"], *m["processes"])))
@@ -155,7 +156,7 @@ def what_if(t: Talk, block: str, value: str, to: float) -> str:
         return "Impossible: " + after["never"][0]["text"]
     lines = [f"{x['name']}, {v.name.lower()}: {t.fact('It is now', amount(x['values'][v.id], v.unit), 'Entered')}, {t.fact('Tried', amount(to, v.unit), 'Tried')}"]
     for g, h in zip(before["goals"], after["goals"], strict=False):
-        lines.append(f"“{g['text']}”: {t.fact(f"{g['text']}, before", amount(g['found'], g['unit']), 'Calculated')}, {t.fact(f"{g['text']}, after", amount(h['found'], h['unit']), 'Calculated')}, {'reached' if h['met'] else 'NOT reached'}")
+        lines.append(f"“{g['text']}”: {t.fact(f"{g['text']}, before", amount(g['found'], g['unit']), 'Calculated', say=g['name'] + ' before')}, {t.fact(f"{g['text']}, after", amount(h['found'], h['unit']), 'Calculated', say=g['name'])}, {'reached' if h['met'] else 'NOT reached'}")
     lines.append("Afterwards: " + after["summary"])
     return "\n".join(lines)
 
@@ -233,11 +234,11 @@ def ways(t: Talk, drive: str, soil: float) -> str:
         if p.get("none"):
             lines.append(p["name"] + ": there is none")
             continue
-        n = p["name"]
-        lines.append(f"{n}: " + ", ".join(t.fact(f"{n}: {a}", b, "Calculated", go={"mode": "expedition"}) for a, b in (("sets out on day", f"{p['wait']:,.0f}"), ("days there", f"{p['go']:.0f}"), ("days at Mars", f"{p['stay']:.0f}"), ("days back", f"{p['back']:.0f}"), ("radiation for each", f"{p['dose']:,.0f} mSv"), ("mass of the ship", f"{p['mass'] / 1000:,.0f} t"))))
+        n = p["name"].replace("NASA's 600 mSv", "NASA's limit")
+        lines.append(f"{n}: " + ", ".join(t.fact(f"{n}: {a}", b, "Calculated", go={"mode": "expedition"}, say=c) for a, b, c in (("sets out", f"day {p['wait']:,.0f}", "sets"), ("the way there", f"{p['go']:.0f} days", "there"), ("the stay at Mars", f"{p['stay']:.0f} days", "mars"), ("the way back", f"{p['back']:.0f} days", "back"), ("radiation for each", f"{p['dose']:,.0f} mSv", "radiation"), ("mass of the ship", f"{p['mass'] / 1000:,.0f} t", "ship"))))
     kept = next((p for p in r["picks"] if p["id"] == "career"), None)
     lines.append("With this ship NASA's limit of radiation " + ("is kept by no journey." if not kept or kept.get("none") else f"can be kept, by a journey such as “{kept['name']}”."))
-    lines.append(t.fact("NASA's limit of radiation for a whole career", "600 mSv", "Published", "NASA-STD-3001"))
+    lines.append(t.fact("NASA's limit of radiation for a whole career", "600 mSv", "Published", "NASA-STD-3001", say="limit"))
     return "\n".join(lines)
 
 
@@ -289,7 +290,8 @@ def run(t: Talk, step: dict[str, Any]) -> tuple[str, str]:
     """What Cortexa says to the model, and what the owner is told meanwhile."""
     k = step["do"]
     if k == "look_up":
-        return look_up(t, step["query"]), f"looked up “{step['query']}” in the register"
+        near = sorted(((sum(w[:6] in f"{p.name} {p.says}".lower() for w in re.findall(r"[a-z]{4,}", step["query"].lower())), p) for p in PRINCIPLES), key=lambda r: -r[0])[0]
+        return look_up(t, step["query"]) + (f"\nA principle that may bear on it: {near[1].name}: {near[1].says}" if near[0] >= 2 else ""), f"looked up “{step['query']}” in the register"
     if k == "trust":
         return trust(t, step["query"]), f"compared “{step['query']}” with reality"
     if k == "principles":

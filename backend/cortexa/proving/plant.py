@@ -32,6 +32,7 @@ LEAST = {"mox": 566.0e3 / 0.031998, "sabatier": 890.1e3 / 0.063996, "ice": 571.6
 AIR, SOIL, ICE = ("process", ("mox", "sabatier")), ("process", ("soil",)), ("process", ("sabatier", "ice"))
 CELLS = ("process", ("mox", "sabatier", "ice"))
 LEAST_VOLT = 0.98  # V: below it neither carbon dioxide nor steam splits at 800 °C (free energy 190 kJ/mol, two electrons); cold water needs 1.23
+NEVER_BELOW = {"volt": LEAST_VOLT}  # a range of what is not known exactly ends where nature ends
 
 KIND = Kind(
     "plant", "Oxygen or fuel plant", "A machine that makes oxygen, or oxygen and methane, from air, soil or ice.",

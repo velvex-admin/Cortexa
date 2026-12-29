@@ -45,7 +45,10 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-126](decisions/D-126.md) | A laboratory of principles | yes |
 | [D-127](decisions/D-127.md) | A second mind inside Cortexa | yes |
 | [D-128](decisions/D-128.md) | Mars with people | yes |
+| [D-129](decisions/D-129.md) | The nine comparisons of 3.4, and what they led to | requested |
 | [D-13](decisions/D-13.md) | Scale and precision: 64-bit universe graph, camera-relative rendering, split depth | yes |
+| [D-130](decisions/D-130.md) | What a machine weighs, and a second mind that invents from an empty sheet | requested |
+| [D-131](decisions/D-131.md) | Talking with the second mind, on the owner's computer alone | requested |
 | [D-14](decisions/D-14.md) | Atmospheres physically based; clouds from dated imagery | yes |
 | [D-15](decisions/D-15.md) | Native engines and existing viewers rejected | yes |
 | [D-16](decisions/D-16.md) | Ephemerides: SPICE through SpiceyPy in the back end; the browser interpolates | yes |

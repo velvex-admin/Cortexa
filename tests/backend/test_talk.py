@@ -41,6 +41,9 @@ def test_the_grammar_has_no_digits():
     assert "1,420 t (Falcon Heavy: lift-off mass)" in words.plain(pieces) and "eighth" not in words.plain(pieces)
     assert [p["text"].strip() for p in pieces if p.get("loose")] == ["It lands on legs."]
     assert words.plain(words.filled("It has a lift-off mass of {F2}  tonnes, Falcon Heavy.", payload)[0]) == "It has a lift-off mass of 1,420 t, Falcon Heavy."
+    pieces, _, out = words.filled("It agrees. The load in ical mass was ical mass was ical mass was ical mass was ical mass was", payload)
+    assert out == 1 and words.plain(pieces) == "It agrees."
+    assert words.plain(words.filled("It agrees. Falcon 9 lifts {F1} and then it", payload)[0]) == "It agrees."
     assert not words.SPOKEN.search("Two stages lift it.") and words.SPOKEN.search("It takes twelve days.") and words.SPOKEN.search("tenfold")
 
 
@@ -90,6 +93,7 @@ def test_trust_and_nonsense():
     t = talk("How good is the sound?")
     assert "agrees within its tolerance" in tools.trust(t, "sound Falcon") and "No comparison" in tools.trust(t, "zebra")
     assert "nothing" in tools.look_up(t, "qqqq zzzz")
+    assert "A sail for sunlight" in tools.run(t, {"do": "look_up", "query": "solar sail sunlight"})[0]
     assert all(re.fullmatch(r"[0-9a-f]{64}", p.sha256) and p.url.startswith("https://huggingface.co/") and re.search(r"/resolve/[0-9a-f]{40}/", p.url) for p in PACKS.values())
 
 

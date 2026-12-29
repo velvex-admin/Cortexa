@@ -42,14 +42,17 @@ def grammar(facts: list[dict[str, Any]], allowed: list[str]) -> str:
 UNITS = re.compile(r"^\s*(?:kilograms?|kg|tonnes?|tons?|t|metres?|meters?|m|kilometres?|km|seconds?|s|minutes?|hours?|h|days?|watts?|W|kilowatts?|kW|watt-hours?|kilowatt-hours?|Wh|kWh|degrees(?: Celsius)?|Celsius|kelvins?|K|millisieverts?|mSv|decibels?|dB)\b(?=[\s.,;)]|$)")
 
 
+LOOP = re.compile(r"(\b[^{}]{4,60}?)\1{2,}")  # small models sometimes fall into saying the same again and again
+
+
 def _key(text: str) -> list[str]:
-    return [w for w in re.findall(r"[a-z]+", text.lower()) if len(w) > 3]
+    return [w for w in re.findall(r"[a-z]+", text.lower()) if len(w) > 2]
 
 
 def fits(fact: dict[str, Any], sentence: str) -> bool:
     """Whether the sentence says itself what the figure is. If not, its name is written behind it, so that a figure in the wrong place shows itself."""
     said = set(_key(sentence))
-    want = _key(fact["text"])
+    want = _key(fact.get("say") or fact["text"])
     return bool(want) and sum(any(w[:5] == s[:5] for s in said) for w in want) >= 0.75 * len(want)
 
 
@@ -59,10 +62,11 @@ def filled(text: str, facts: list[dict[str, Any]]) -> tuple[list[dict[str, Any]]
     pieces: list[dict[str, Any]] = []
     out = 0
     for sentence in re.findall(r".+?(?:[.?!](?=\s|$)|\n|$)\s*", re.sub(r" {2,}", " ", text), re.DOTALL):
-        if SPOKEN.search(sentence):
+        if SPOKEN.search(sentence) or LOOP.search(sentence):
             out += 1
             continue
         held = [by[x] for x in re.findall(r"\{(F\d+)\}", sentence) if x in by]
+        sentence = re.sub(r"\bday (?=\{(F\d+)\})", lambda m: "" if by.get(m[1], {}).get("value", "").startswith("day") else m[0], sentence)
         for bit in re.split(r"(\{F\d+\})", sentence):
             m = re.fullmatch(r"\{(F\d+)\}", bit)
             if m and m[1] in by:
@@ -72,6 +76,15 @@ def filled(text: str, facts: list[dict[str, Any]]) -> tuple[list[dict[str, Any]]
                     bit = re.sub(UNITS, "", bit, count=1)
                 if bit:
                     pieces.append({"text": bit, **({} if held else {"loose": True})})
+    # what was cut off in the middle of a sentence says nothing
+    while pieces and "text" in pieces[-1] and not re.search(r"[.?!:]\s*$", pieces[-1]["text"]):
+        cut = re.search(r"^.*[.?!](?=\s)", pieces[-1]["text"], re.DOTALL)
+        if cut:
+            pieces[-1]["text"] = cut[0]
+            break
+        pieces.pop()
+        while pieces and "fact" in pieces[-1]:
+            pieces.pop()
     return pieces, any("fact" in p for p in pieces), out
 
 

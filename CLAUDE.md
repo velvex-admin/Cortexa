@@ -32,9 +32,10 @@
 | `backend/cortexa/evidence` | Ranges, the list of all comparisons, credibility, files for others and their repetition |
 | `backend/cortexa/search` | The automatic search over designs: what parts weigh, the method, its published problems |
 | `backend/cortexa/gaps`, `backend/cortexa/completing` | Real rockets, landers, ships and suits with open parts: ranges, recommendations, the published facts as judges, and how often they are fooled |
-| `backend/cortexa/mind` | The second mind: reads machines and inventions, joins 28 principles, blind trials |
+| `backend/cortexa/mind` | The second mind: reads machines and inventions, joins 28 principles, blind trials; `invent.py` invents from the goal, block by block |
+| `backend/cortexa/talk` | Talking with it: a language model on this computer, fetched only when the owner asks; it cannot write a figure |
 | `backend/cortexa/expedition` | Mars with people: the ways, the ship, the landing, the climb, the people, journeys |
-| `backend/cortexa/laboratory` | Machines from basic blocks: substances, stores and processes, the solver and its books, machines to begin from |
+| `backend/cortexa/laboratory` | Machines from basic blocks: substances, stores and processes, the solver and its books, machines to begin from, what blocks weigh, open tasks of NASA |
 | `backend/cortexa/unknown`, `backend/cortexa/using` | Open questions of the Moon and Mars with their hidden truth, instruments; built inventions, what can be expected, their use and its surprises |
 | `backend/cortexa/rocketry` | Engines and rockets worked out from the owner's choices |
 | `backend/cortexa/{registry,geometry,missions,experiments}` | Projects, designs, versions, plans, records |

@@ -120,6 +120,12 @@ def test_every_proposal_holds_in_all_tests_with_its_reserve(desk):
         assert all(k["margin"] is None or k["margin"] >= 0.0999 for c in r["cases"] for k in c["checks"]), step
 
 
+def test_no_range_reaches_beyond_nature(desk):
+    q = question(desk, "plant")
+    volt = next(x for x in q.spans(q.values({}), {}, {}) if x.id == "volt")
+    assert volt.low == 0.98 and volt.high == pytest.approx(1.5)
+
+
 def test_the_answer_holds_in_95_of_100_combinations_when_it_says_so(desk):
     q = question(desk, "plant")
     x, _ = q.best(20, lambda *_: None)

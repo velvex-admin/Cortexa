@@ -72,6 +72,9 @@ def inputs(j: Any, values: dict[str, Any], origins: dict[str, Any], wide: dict[s
         if f.id in wide:
             half, why = (wide[f.id] if steps else wide[f.id] / 100 * abs(v)), "your own range"
         low, high = max(v - half, f.low if f.low is not None else -np.inf), min(v + half, f.high if f.high is not None else np.inf)
+        ends = getattr(j, "NEVER_BELOW", {}).get(f.id)
+        if ends is not None and v >= ends:
+            low = max(low, ends)
         if f.unit in ("%", "share"):
             high = min(high, 100.0 if f.unit == "%" else 1.0)
         if high > low:

@@ -74,7 +74,7 @@ You named Prometheus. The company of that name develops [design tools for engine
 |---|---|---|
 | **A. Inside Cortexa** (recommended first) | It reads each of your results and names what limits it, which assumption carries it, which test would tell most, and which real or historic machine solved the same problem. It crosses principles systematically and calculates each combination | No internet, no account, private. It combines; it does not converse and has no ideas outside its blocks |
 | **B. Connected to a language model** | You talk to it; it proposes principles, and Cortexa calculates each before you see a figure | Your designs leave the computer, it needs the internet and an account that costs by use. This breaks the rule that Cortexa is connected to nothing. Only you can decide that |
-| **C. A language model on your own computer** | As B, but private | Your Chromebook is too weak for a useful one. Sensible once you have the stronger computer |
+| **C. A language model on your own computer** | As B, but private | Your Chromebook is too weak for a useful one. Sensible once you have the stronger computer. **Built in 3.5 as something to fetch or leave (D-131)** |
 
 Way A prepares B and C: the same calculations are called. Nothing is lost by beginning with it.
 

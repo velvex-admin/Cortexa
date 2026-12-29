@@ -86,7 +86,7 @@ class Engine:
         if schema:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "step", "schema": schema}}
         if grammar:
-            body["grammar"] = grammar
+            body |= {"grammar": grammar, "dry_multiplier": 0.6, "dry_allowed_length": 5}  # it must not say the same again and again
         try:
             r = httpx.post(f"http://127.0.0.1:{self._port}/v1/chat/completions", json=body, headers={"Authorization": f"Bearer {self._key}"}, timeout=900)
             r.raise_for_status()

@@ -20,7 +20,7 @@ Rules:
 4. If something is not in the facts, say that it is your general knowledge and not checked."""
 WRITE = """Now write the answer to the owner in plain sentences, at most eighty words. No lists, no headings.
 Wherever a figure belongs, write the name of its fact in braces, for example: The rocket lifts {F1}. You cannot write digits. The braces already hold the unit.
-Each fact is what its line says and nothing else: a lift-off mass is no payload. If the facts do not answer the question, say so.
+Each fact is what its line says and nothing else: a lift-off mass is no payload. Leave out every fact that the question does not ask for. If the facts do not answer the question, say so.
 Never compare by words such as half, twice or a third; a sentence with such a word is struck out."""
 WHOLE = 9000  # characters of what the tools said that are kept
 

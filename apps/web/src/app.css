@@ -290,6 +290,7 @@ summary > small { margin-left: 9px; color: var(--soft); font-size: 13px; }
 .shardbar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shardbar .btn { flex: none; }
 table.plain { border-collapse: collapse; width: 100%; margin: 8px 0; } table.plain th, table.plain td { text-align: left; font-weight: 400; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); } table.plain thead th { color: var(--soft); font-size: 13px; }
+table.plain td small { display: block; color: var(--soft); font-size: 12px; margin-top: 2px; } .weight td:last-child, .turn td:last-child { white-space: nowrap; text-align: right; padding-right: 0; }
 .shardbar i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin: 0 5px 3px 2px; } .shardbar i.sea { background: #57c7ff; } .shardbar i.air { background: #ffb454; } .shardbar i.drop { background: #fff; }
 
 /* what is known and what is not */
