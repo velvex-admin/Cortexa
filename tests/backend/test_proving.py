@@ -29,7 +29,7 @@ def test_an_older_world_receives_the_new_tables(tmp_path):
     raw.commit()
     raw.close()
     db = Database(path)
-    assert db.migrated_from == "0001" and db.revision() == "0009"
+    assert db.migrated_from == "0001" and db.revision() == "0010"
     with db.begin() as tx:
         assert tx.need("project", "p")["name"] == "Kept" and tx.rows("invention") == [] and tx.rows("operation") == [] and tx.rows("thing") == [] and tx.rows("work") == []
     db.close()

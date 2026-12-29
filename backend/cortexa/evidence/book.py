@@ -14,10 +14,11 @@ from cortexa.orbit import reference as orbit_reference
 from cortexa.proving.judges import JUDGES, trust
 from cortexa.rocketry import walls
 from cortexa.safety import reference as safety_reference
+from cortexa.laboratory import reference as laboratory_reference
 from cortexa.unknown import reference as unknown_reference
 
 AREAS: tuple[tuple[str, str], ...] = (("places", "The three worlds"), ("flight", "Flights"), ("suit", "Suits"), ("rover", "Rovers"), ("habitat", "Houses"), ("power", "Power"), ("plant", "Local material"),
-                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("search", "Searching for designs"), ("gaps", "Things with open parts"), ("fit", "Does it fit?"), ("fleet", "Boosters, pads and ships"), ("ground", "Satellites and their ground part"), ("faults", "Faults and their causes"), ("campaign", "Starship, flight by flight"), ("safety", "Flights that may not be made"), ("orbit", "Fragments in orbit"), ("sound", "Sound"), ("walls", "Walls of tanks"), ("unknown", "Surprises on other worlds"))
+                                      ("relay", "Radio and relays"), ("operation", "Operating through months"), ("laboratory", "Machines from basic blocks"), ("search", "Searching for designs"), ("gaps", "Things with open parts"), ("fit", "Does it fit?"), ("fleet", "Boosters, pads and ships"), ("ground", "Satellites and their ground part"), ("faults", "Faults and their causes"), ("campaign", "Starship, flight by flight"), ("safety", "Flights that may not be made"), ("orbit", "Fragments in orbit"), ("sound", "Sound"), ("walls", "Walls of tanks"), ("unknown", "Surprises on other worlds"))
 GAPS = (
     ("suit", "The stiffness of joints and gloves, comfort, wear and tear. No published measurement could be turned into a calculation."),
     ("suit", "A whole suit in the air of Mars. Nobody has worn one there."),
@@ -27,6 +28,7 @@ GAPS = (
     ("plant", "Oxygen from soil or ice on another world. None has been made; the yield is a value that you enter."),
     ("relay", "A relay at the Moon."),
     ("operation", "A base through a year. Only machines have run for years on Mars."),
+    ("operation", "How much dust each walk, drive and landing leaves on a radiator, and how soon sources, batteries and plants wear out on the Moon. Both are estimates. That the lander SLIM lived through three nights cannot be calculated: its insulation and what its cells withstand are not published."),
     ("flight", "The landing of a large crewed craft on Mars. The heaviest that has landed weighed about one tonne."),
     ("flight", "The wind on a rocket that stands on its pad, gusts, how a rocket bends in the wind, and the shaking of a launch. What the wind aloft does to its angle and its way is compared with two flights of the Saturn V."),
     ("search", "A design that a search has found and that somebody has then built. None is known to Cortexa."),
@@ -49,6 +51,10 @@ GAPS = (
     ("fleet", "The days of the single steps between a landing and the next lift-off, the hours and people they take, and the parts that are replaced. None of it is published."),
     ("fit", "The true outline of a satellite. Published is at best the smallest box around it; where its corners stick out, the answer stays open."),
     ("fit", "The present Starship, most rockets of China and other young ones: nothing is published about the space for their payload."),
+    ("laboratory", "The sail IKAROS was pushed with 1.12 mN. A black film would give 0.89, a perfect mirror 1.78. How much light its film threw back is not published, so this decides nothing."),
+    ("laboratory", "The helicopter Ingenuity took 210 W to hover. Nature asks 89 W; what the blades and motors add is not calculated."),
+    ("laboratory", "Lunokhod and Skylab could not be rebuilt from blocks: the heat of its source and the colours of its skin were not found published in a page that could be read."),
+    ("laboratory", "Every machine marked Forecast. Nobody has built one like it."),
     ("unknown", "The first core of Perseverance, which fell to powder. The strength of that rock could not be found published."),
     ("unknown", "How soils differ from one place to the next. Over which distances Cortexa lets them change is an assumption; NASA counts it among the open questions."),
     ("unknown", "How much an invention differs from its drawing. The widths are those of the ranges, up to 1.8 times as wide for young technology; both are assumptions."),
@@ -61,7 +67,7 @@ def comparisons(verification: dict[str, Any], operations: list[dict[str, Any]], 
     out = [c | {"area": "places"} for c in verification.get("place_cases") or []] + [c | {"area": "flight"} for c in verification.get("flight_cases") or []]
     for id in JUDGES:
         out += [{k: v for k, v in c.items() if k != "kind"} | {"area": id} for c in trust(id)]
-    out += [c | {"area": "operation"} for c in operations] + [c | {"area": "search"} for c in searching] + [c | {"area": "gaps"} for c in gaps or []] + [c.as_dict() | {"area": "fit"} for c in fit_reference.cases()] + [c.as_dict() | {"area": "unknown"} for c in unknown_reference.cases()] + [c.as_dict() | {"area": "fleet"} for c in year.cases()] + [c.as_dict() | {"area": "ground"} for c in ground_reference.cases()] + [c.as_dict() | {"area": "faults"} for c in fault_reference.cases()] + [c.as_dict() | {"area": "campaign"} for c in campaign_reference.cases()] + [c.as_dict() | {"area": "safety"} for c in safety_reference.cases()] + [c.as_dict() | {"area": "orbit"} for c in orbit_reference.cases()] + [c.as_dict() | {"area": "sound"} for c in sound.cases()] + [c.as_dict() | {"area": "walls"} for c in walls.cases()]
+    out += [c | {"area": "operation"} for c in operations] + [c | {"area": "search"} for c in searching] + [c | {"area": "gaps"} for c in gaps or []] + [c.as_dict() | {"area": "fit"} for c in fit_reference.cases()] + [c.as_dict() | {"area": "unknown"} for c in unknown_reference.cases()] + [c.as_dict() | {"area": "laboratory"} for c in laboratory_reference.cases()] + [c.as_dict() | {"area": "fleet"} for c in year.cases()] + [c.as_dict() | {"area": "ground"} for c in ground_reference.cases()] + [c.as_dict() | {"area": "faults"} for c in fault_reference.cases()] + [c.as_dict() | {"area": "campaign"} for c in campaign_reference.cases()] + [c.as_dict() | {"area": "safety"} for c in safety_reference.cases()] + [c.as_dict() | {"area": "orbit"} for c in orbit_reference.cases()] + [c.as_dict() | {"area": "sound"} for c in sound.cases()] + [c.as_dict() | {"area": "walls"} for c in walls.cases()]
     plain = ("%", "°C", "K", "°")  # a difference in these units is said in the unit itself
     return [c | {"key": f"{c['area']}:{c['id']}", "off": None if not c["real"] or c["unit"] in plain else round((c["calculated"] - c["real"]) / abs(c["real"]) * 100, 1)} for c in out]
 

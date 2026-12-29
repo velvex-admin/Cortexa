@@ -1302,6 +1302,52 @@ const parts = {
     if (shots) await p.screenshot({ path: `${shots}/growth-run.png` });
     say("four years run, things fail and are repaired, and NASA's thirteen measures stand beside it");
   },
+  /** The laboratory: a machine that existed, the impossible refused, a machine from an empty bench, built and tried (D-126). */
+  async laboratory({ p, say }) {
+    const begin = async (name, from) => {
+      if (!await p.getByRole("button", { name: "New machine" }).count()) await p.locator(".rail button").filter({ hasText: "Laboratory" }).click();
+      await p.getByRole("button", { name: "New machine" }).click();
+      await p.locator("dialog select").selectOption(from);
+      await p.locator("dialog input").fill(name);
+      await p.getByRole("button", { name: "Begin", exact: true }).click();
+      await p.locator(".laboratory .outcome").waitFor({ timeout: 30000 });
+    };
+    await begin(`Nuclear ${mark}`, "nerva");
+    assert.match(await p.locator(".laboratory .outcome").innerText(), /Does what it is for/);
+    assert.ok(await p.locator(".flows .flow").count() >= 3);
+    if (shots) await p.screenshot({ path: `${shots}/lab-nerva.png` });
+    await p.locator(".groups .link").filter({ hasText: "Nozzle" }).click();
+    await p.locator("#v-share").fill("130");
+    await p.locator(".laboratory .said.bad").filter({ hasText: "impossible" }).waitFor({ timeout: 10000 });
+    say("the nuclear rocket is joined from blocks; a nozzle better than nature allows is refused with its reason");
+    await p.locator("#v-share").fill("98");
+    await p.locator(".laboratory .outcome").filter({ hasText: "Does what it is for" }).waitFor({ timeout: 10000 });
+    await p.locator(".tabs button").filter({ hasText: "How far to trust it" }).click();
+    assert.equal(await p.locator(".alone tbody tr").count(), 7);
+    await p.getByRole("button", { name: "Close the machine" }).click();
+    await begin(`Own ${mark}`, "empty");
+    await p.getByLabel("Add a store").selectOption("bus");
+    await p.getByLabel("Add a store").selectOption("body");
+    await p.locator(".chosen input").first().fill("Sleeping rover");
+    await p.getByLabel("Add a process").selectOption("cells");
+    await p.getByLabel("Add a process").selectOption("heater");
+    await p.locator("#v-watt").fill("40");
+    await p.getByLabel("Add a process").selectOption("radiate");
+    await p.locator(".groups .link").filter({ hasText: "What it is for" }).click();
+    await p.getByRole("button", { name: "Add a goal" }).click();
+    await p.locator(".goalrow select").first().selectOption({ index: 1 });
+    await p.getByLabel("Goal", { exact: true }).fill("150");
+    await p.locator(".laboratory .checklist li").filter({ hasText: "Sleeping rover: warmth at least 150 K" }).waitFor({ timeout: 10000 });
+    if (shots) await p.screenshot({ path: `${shots}/lab-own.png` });
+    say("a machine of its own from an empty bench: five blocks, a goal, and what it does");
+    await p.locator(".tabs button").filter({ hasText: "Built" }).click();
+    await p.getByRole("button", { name: "I expect it to work" }).click();
+    await p.getByRole("button", { name: "Build it and try it" }).click();
+    await p.locator(".testone .outcome").waitFor({ timeout: 30000 });
+    if (shots) await p.screenshot({ path: `${shots}/lab-built.png` });
+    await p.getByRole("button", { name: "Close the machine" }).click();
+    say("it was built, tried and filed");
+  },
   /** The unknown: measure a place, build an invention, say what is expected, use it, read the surprises (D-124). */
   async unknown({ p, say }) {
     const panel = p.locator(".panel");

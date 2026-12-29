@@ -240,6 +240,15 @@ main:has(.workshop) .toasts { top: auto; bottom: 18px; }
 .operating .form > .scroll, .operating .form > .grid2 { max-width: 980px; } .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 18px 22px; } .grid2 small { font-size: 12px; }
 .cinema { position: absolute; inset: 0; background: #000e; display: grid; grid-template-rows: 1fr auto; gap: 12px; padding: 22px; z-index: 30; justify-items: center; } .cinema video { max-width: 100%; max-height: 100%; min-height: 0; align-self: center; } .cinema .actions { align-items: center; }
 
+/* the laboratory of principles */
+.laboratory .groups h3 { margin: 12px 0 2px; font-size: 13px; color: var(--soft); } .laboratory .groups select { width: 100%; } .warned { color: var(--warn); margin-left: auto; }
+.chosen { display: grid; gap: 14px; max-width: 980px; } .chosen h3 { margin: 0; } .chosen .joined { align-items: center; } .chosen .joined em, .goalrow em { font-style: normal; color: var(--soft); font-size: 13px; white-space: nowrap; } .chosen .bad { color: var(--bad); } .chosen .warn { color: var(--warn); } .chosen fieldset { border: 0; padding: 0; margin: 0; }
+.goalrow { display: grid; grid-template-columns: minmax(150px, 1fr) 105px 150px 125px auto; gap: 8px; align-items: center; } .goalrow input { min-width: 0; width: 90px; }
+.flows { margin: 0; } .flows svg { width: 100%; max-width: 900px; height: auto; display: block; } .flows figcaption { color: var(--soft); font-size: 13px; } .flow { fill: none; stroke: #d98a3c; opacity: .55; cursor: pointer; } .flow:hover, .flow.on { opacity: 1; stroke: var(--mine); }
+.node rect { fill: var(--raise2); stroke: var(--line); stroke-width: 1.2; } .node:not(.out) { cursor: pointer; } .node.on rect { stroke: var(--mine); stroke-width: 2; } .node.out rect { fill: transparent; stroke-dasharray: 4 4; } .node text { fill: var(--ink); font-size: 13.5px; } .node .small { fill: var(--soft); font-size: 12px; } .node.bus rect { fill: #14324a; } .node.body rect { fill: #452a19; } .node.tank rect { fill: #123a3a; } .node.mover rect { fill: #33254a; }
+.said { text-align: left; border-left: 3px solid var(--warn); padding: 4px 0 4px 10px; font-size: 14px; } .said.bad { border-color: var(--bad); }
+.alone.builtmachine { display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); gap: 34px; align-items: start; } .builtmachine > section { display: grid; gap: 14px; } .surprise { border-left: 3px solid var(--mine); padding-left: 12px; } .surprise p { margin: 4px 0; } @media (max-width: 900px) { .alone.builtmachine { grid-template-columns: 1fr; } }
+
 /* days and single things */
 .daychip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 9px; background: var(--raise); font-size: 14px; white-space: nowrap; } .daychip:hover { background: var(--raise2); }
 .today b { display: flex; align-items: center; gap: 7px; } .today em { display: flex; align-items: center; gap: 3px; }

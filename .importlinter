@@ -13,6 +13,7 @@ layers =
     cortexa.seeds
     cortexa.search | cortexa.using
     cortexa.evidence
+    cortexa.laboratory
     cortexa.operating
     cortexa.completing
     cortexa.missions | cortexa.simulation | cortexa.geometry | cortexa.proving
