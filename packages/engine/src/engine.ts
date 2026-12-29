@@ -201,7 +201,12 @@ export class Engine {
   /** The computer took the drawing context away. This engine is done; another can take its place, with nothing else lost. */
   onLost: () => void = () => {};
   /** Set while another full-screen view covers this one. */
-  covered = false;
+  private hidden = false;
+  get covered(): boolean { return this.hidden; }
+  set covered(on: boolean) {
+    this.hidden = on;
+    if (on) this.speaker.hush(); // at once: while a careful picture is drawn no frame would do it
+  }
 
   constructor(private o: Options) {
     const canvas = o.canvas;

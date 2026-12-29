@@ -1327,9 +1327,9 @@ const parts = {
     await p.evaluate(() => cortexa.game().set({ photo: false }));
     assert.equal(await p.locator(".flight").getByRole("button", { name: "The pad" }).getAttribute("aria-pressed"), "true");
     assert.equal(await p.evaluate(() => cortexa.engine.view.follow), null, "the camera jumped away from the pad");
-    await p.evaluate(() => { cortexa.engine.covered = true; });
+    await p.evaluate(() => cortexa.game().set({ book: "comparisons" })); // the evidence book lies over the world
     await p.waitForFunction(() => cortexa.engine.speaker.heard === null, null, { timeout: 10000 });
-    await p.evaluate(() => { cortexa.engine.covered = false; });
+    await p.evaluate(() => cortexa.game().set({ book: null }));
     await p.getByLabel("Leave the flight").click();
     say("the view stays after a picture, and nothing roars behind another window");
     await p.locator(".search input").focus();
