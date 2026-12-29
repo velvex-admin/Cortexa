@@ -29,7 +29,7 @@ class Computer:
         self.enter()
 
     def enter(self) -> None:
-        for _ in range(120):
+        for _ in range(600):  # a loaded computer starts slowly; no speed is tested here
             try:
                 if httpx.get(f"http://127.0.0.1:{self.port}/api/health", timeout=1).status_code == 200:
                     break
@@ -52,7 +52,7 @@ class Computer:
 
     def reopen(self) -> None:
         """Wait for the server to restart itself with the other world."""
-        for _ in range(150):
+        for _ in range(600):
             if not (self.root / "open-next.json").exists():
                 break
             time.sleep(0.1)
