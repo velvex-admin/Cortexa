@@ -44,6 +44,8 @@ interface Game {
   open: boolean; // the panel beside the rail
   selection: Selection | null;
   project: string | null;
+  /** What was open last time has been taken up again; before that nothing is saved over it. */
+  resumed: boolean;
   siteId: string | null;
   making: Making | null;
   placing: Placing | null;
@@ -82,7 +84,7 @@ interface Game {
 let next = 1;
 
 export const useGame = create<Game>((set, get) => ({
-  engine: null, status: null, mode: "explore", inquiry: null, shards: null, areas: null, watch: "auto", open: true, selection: null, project: null, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
+  engine: null, status: null, mode: "explore", inquiry: null, shards: null, areas: null, watch: "auto", open: true, selection: null, project: null, resumed: false, siteId: null, making: null, placing: null, flight: null, testId: null, programme: null,
   workshop: null, works: null, proving: null, built: null, completing: null, operation: null, machine: null, expedition: null, talk: null, bench: null, book: null, settings: null, photo: false, filming: false, selfPaced: false, compareSites: [], industry: { text: "", kind: "", region: "", status: "", near: false }, compareEntries: [], comparing: false, launch: null, clock: { playing: true, rate: 1 }, night: false, clouds: null, toasts: [],
   set: (s) => set(s),
   say: (text, tone = "plain", action) => {

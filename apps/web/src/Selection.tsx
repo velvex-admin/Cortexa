@@ -11,7 +11,8 @@ import { Entry } from "./Industry";
 import { type Selection as Sel, game, useGame } from "./store";
 import { Term } from "./terms";
 import { Ask, Button, IconButton, Label, Rename, Row } from "./ui";
-import { SWATCH, type WorldInfo, useFleet, useHoldings, useStructures, useWorlds } from "./worlds";
+import { Yours } from "./Yours";
+import { SWATCH, type WorldInfo, near, useFleet, useHoldings, useStructures, useWorlds } from "./worlds";
 
 export function SelectionCard() {
   const selection = useGame((s) => s.selection);
@@ -231,6 +232,7 @@ function Ground({ body, lat, lon, title, tab, setTab }: { body: string; lat: num
       <p className="over">{place(lat, lon)}</p>
       <h2>{near ? near.name : title}</h2>
       {near ? <p className="sub">{near.kind} nearby</p> : null}
+      <Yours body={body} lat={lat} lon={lon} />
       <Tabs tab={tab} setTab={setTab} />
       <Quantities body={body} lat={lat} lon={lon} tab={tab} />
       <PlaceActions body={body} lat={lat} lon={lon} name={near?.name ?? ""} />
@@ -240,9 +242,13 @@ function Ground({ body, lat, lon, title, tab, setTab }: { body: string; lat: num
 
 function PlaceActions({ body, lat, lon, name }: { body: string; lat: number; lon: number; name: string }) {
   const [asking, setAsking] = useState(false);
+  const { data: held } = useHoldings();
+  const { data: worlds } = useWorlds();
+  const mine = near(held?.places, body, lat, lon, 1000, worlds?.find((w) => w.id === body)?.radii[0] ?? 6.4e6)[0];
   return (
     <div className="actions">
-      <Button kind="main" onClick={() => setAsking(true)}><MapPin size={16} />Claim this place</Button>
+      {mine ? <Button kind="main" onClick={() => goSite(mine.id)}><MapPin size={16} />Open your site</Button> : null}
+      <Button kind={mine ? "quiet" : "main"} onClick={() => setAsking(true)}><MapPin size={16} />{mine ? "Claim another place here" : "Claim this place"}</Button>
       <Button onClick={() => walk(body, lat, lon)}><Footprints size={16} />Walk here</Button>
       <Button kind="quiet" onClick={() => visit(body, lat, lon, 1800, 65)}><Eye size={16} />Look closer</Button>
       {asking ? <Ask title="Claim this place" note="Give it a name. You can change it later." start={name} action="Claim it" onDone={(n) => claim(body, lat, lon, n)} onClose={() => setAsking(false)} /> : null}
@@ -257,6 +263,7 @@ function Place({ place: p, tab, setTab }: { place: NamedPlace } & TabProps) {
       <p className="over">{p.kind}{p.region ? ` · ${p.region}` : ""}</p>
       <h2>{p.name}</h2>
       {origin ? <p className="sub">{origin}</p> : null}
+      <Yours body={p.body} lat={p.lat} lon={p.lon} />
       <Tabs tab={tab} setTab={setTab} />
       {tab === "sources" && p.source ? <div className="sources"><article><h4>The name<Label kind="Real" /></h4><p>{p.source.attribution}</p><a href={p.link || p.source.landing} target="_blank" rel="noreferrer">{p.source.licence}</a></article></div> : null}
       {p.size_km && tab === "details" ? <dl><Row name="Across">{num(p.size_km)} km</Row></dl> : null}

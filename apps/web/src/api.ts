@@ -69,10 +69,13 @@ export interface AppState {
   verification: { flight?: boolean; flight_results?: Check[]; flight_cases?: Compared[]; flight_problem?: string; at?: string; stress?: boolean; stress_results?: unknown };
   stress_pack: boolean;
   notice: string | null;
+  update_check: UpdateCheck | null;
 }
+/** What came of looking for everything made before the last update (D-132). */
+export interface UpdateCheck { ok: boolean; lost: Record<string, number>; checked: number; sites: number; before: string; now: string; at: string; copy: string; told: boolean; problem?: string }
 export interface Check { name: string; source: string; unit: string; digits: number; got: number; expected: number; error: number; tolerance: number; ok: boolean }
 export interface SiteRow { id: string; project_id: string; name: string; body: string; latitude: number; longitude: number; elevation: number | null; claimed_at: string }
-export interface Holdings { sites: number; structures: number; flights: number; worlds: Record<string, { sites: number; structures: number }>; places: SiteRow[] }
+export interface Holdings { sites: number; structures: number; flights: number; worlds: Record<string, { sites: number; structures: number }>; places: SiteRow[]; away: (Omit<SiteRow, "elevation"> & { project: string })[] }
 export interface Facts {
   mass_kg?: number; mass_from?: string; payload_kg?: number; people?: number; living_volume_m3?: number; footprint_m?: [number, number]; height_m?: number;
   own_works?: number; core_m?: number; nose_from_m?: number; panel_area_m2?: number; makes_kw?: number; max_slope_deg?: number; space_only?: number; capacity_kg?: number; diameter_m?: number;

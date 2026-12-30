@@ -19,6 +19,7 @@ export function Explore() {
   const { data: sights = [] } = useQuery({ queryKey: ["sights", here], queryFn: () => get<NamedPlace[]>(`/sights${here && here !== "sun" ? `?body=${here}` : ""}`), enabled: !!here });
   const main = ["earth", "moon", "mars"].map((id) => worlds.find((w) => w.id === id)).filter((w) => !!w);
   const mine = held?.places.filter((s) => s.project_id === project) ?? [];
+  const others = held?.places.filter((s) => s.project_id !== project) ?? [];
   const count = (id: string): number => held?.worlds[id]?.sites ?? 0;
   return (
     <>
@@ -48,6 +49,8 @@ export function Explore() {
       <h3>Sites in this project</h3>
       {mine.length ? <div className="list">{mine.map((s) => <button type="button" key={s.id} className="link" onClick={() => goSite(s.id)}><MapPin size={15} />{s.name}<small>{worlds.find((w) => w.id === s.body)?.name}</small></button>)}</div>
         : <Empty title="No sites yet"><p>Go to a world, come close and click the ground to claim it.</p></Empty>}
+      {others.length ? <><h3>Sites in your other projects</h3><div className="list">{others.map((s) => <button type="button" key={s.id} className="link" onClick={() => goSite(s.id)}><MapPin size={15} />{s.name}<small>{worlds.find((w) => w.id === s.body)?.name}</small></button>)}</div></> : null}
+      {held?.away.length ? <p className="muted">{held.away.length} more {held.away.length === 1 ? "site is" : "sites are"} put away with an older project. <button type="button" className="inline" onClick={() => game().set({ settings: "work" })}>See everything that is kept</button></p> : null}
       {sights.length ? (
         <>
           <h3>{here && here !== "sun" ? `Worth seeing on ${here === "moon" ? "the Moon" : worlds.find((w) => w.id === here)?.name}` : "Worth seeing"}</h3>

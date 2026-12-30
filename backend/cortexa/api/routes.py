@@ -31,7 +31,7 @@ from cortexa.fleet import days
 from cortexa.geometry import recipe as recipes
 from cortexa.industry import register as industry
 from cortexa.missions import plans
-from cortexa.registry import assets, backup, events, projects, sites
+from cortexa.registry import assets, backup, events, kept, projects, sites
 from cortexa.simulation.stress import MATERIALS
 
 router = APIRouter()
@@ -56,6 +56,7 @@ def state(r: Request) -> dict[str, Any]:
             "projects": projects.listing(tx), "active_project": projects.get_setting(tx, "active_project"),
             "preferences": projects.get_setting(tx, "preferences", {}), "last_backup": projects.get_setting(tx, "last_backup"),
             "verification": projects.get_setting(tx, "verification", {}), "stress_pack": s.stress.installed, "day": days.now(tx),
+            "update_check": projects.get_setting(tx, "update_check"),
         }
 
 
@@ -617,6 +618,23 @@ class Name(BaseModel):
 def holdings(r: Request) -> dict[str, Any]:
     with S(r).db.begin() as tx:
         return sites.holdings(tx)
+
+
+@router.get("/kept")
+def what_is_kept(r: Request) -> dict[str, Any]:
+    """Everything the owner has made, counted, with every site, also those that are put away."""
+    with S(r).db.begin() as tx:
+        c = tx.c.connection.driver_connection
+        return {"kinds": kept.counted(c), "places": kept.places(c), "update_check": projects.get_setting(tx, "update_check"),
+                "copies": sorted(p.name for p in S(r).paths.backups.glob("before-*.sqlite")), "folder": str(S(r).paths.root)}
+
+
+@router.post("/kept/told")
+def kept_told(r: Request) -> dict[str, bool]:
+    with S(r).db.begin() as tx:
+        if u := projects.get_setting(tx, "update_check"):
+            projects.set_setting(tx, "update_check", {**u, "told": True})
+    return {"ok": True}
 
 
 @router.post("/sites")

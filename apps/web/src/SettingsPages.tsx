@@ -1,14 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
+import { MapPin } from "lucide-react";
 import { useState } from "react";
-import { attempt, refresh } from "./actions";
-import { type Check, type Job, type Project, Refused, type SetupState, type Source, get, patch, post, put, remove, works } from "./api";
+import { attempt, goSite, kept, refresh } from "./actions";
+import { type Check, type Job, type Project, Refused, type SetupState, type Source, type UpdateCheck, get, patch, post, put, remove, works } from "./api";
 import { Computer, QUALITY } from "./Computer";
-import { bytes, moment, num } from "./format";
+import { bytes, day, moment, num } from "./format";
 import { game, useGame } from "./store";
 import { Button, Dialog, Empty, Slider } from "./ui";
 import { useAppState } from "./worlds";
 
-const PAGES = { display: "Display", computer: "This computer", storage: "Storage and copies", drive: "Portable drive", project: "Projects", sources: "Sources and licences", checks: "Checks", help: "Controls" } as const;
+const PAGES = { display: "Display", work: "Your work", computer: "This computer", storage: "Storage and copies", drive: "Portable drive", project: "Projects", sources: "Sources and licences", checks: "Checks", help: "Controls" } as const;
 
 export function SettingsDialog() {
   const page = useGame((s) => s.settings) as keyof typeof PAGES | null;
@@ -18,7 +19,7 @@ export function SettingsDialog() {
     <Dialog title="Settings" wide onClose={() => go(null)}>
       <div className="settings">
         <nav>{Object.entries(PAGES).map(([k, n]) => <button type="button" key={k} aria-current={page === k} onClick={() => go(k)}>{n}</button>)}</nav>
-        <div>{page === "display" ? <Display /> : page === "computer" ? <Computer /> : page === "storage" ? <Storage /> : page === "drive" ? <Drive /> : page === "project" ? <Projects /> : page === "sources" ? <Sources /> : page === "checks" ? <Checks /> : <Help />}</div>
+        <div>{page === "display" ? <Display /> : page === "work" ? <Work /> : page === "computer" ? <Computer /> : page === "storage" ? <Storage /> : page === "drive" ? <Drive /> : page === "project" ? <Projects /> : page === "sources" ? <Sources /> : page === "checks" ? <Checks /> : <Help />}</div>
       </div>
     </Dialog>
   );
@@ -116,6 +117,29 @@ function Storage() {
         <Button busy={busy === "drill"} onClick={() => { setBusy("drill"); void attempt(async () => setDrill(await post("/backup/drill"))).then(() => setBusy("")); }}>Prove that a copy works</Button>
       </div>
       {drill ? <p className={drill.ok ? "good" : "bad"}>{drill.ok ? "A copy was made, opened separately and compared with the original. They match." : drill.reason}</p> : null}
+    </>
+  );
+}
+
+interface Kept { kinds: { name: string; count: number }[]; places: { id: string; name: string; body: string; claimed_at: string; project: string; project_id: string; away: boolean; gone: boolean }[]; update_check: UpdateCheck | null; copies: string[]; folder: string }
+
+/** Everything the owner has made, and what the last update did with it (D-132). */
+function Work() {
+  const { data, error } = useQuery({ queryKey: ["kept"], queryFn: () => get<Kept>("/kept"), staleTime: 0 });
+  if (error) return <p className="note bad">{error.message}</p>;
+  if (!data) return <span className="spin" />;
+  const u = data.update_check;
+  const back = (id: string): void => void attempt(async () => { await patch(`/projects/${id}`, { status: "active" }); await refresh("kept", "state", "holdings", "structures", "fleet"); });
+  return (
+    <>
+      <p>Everything you make is stored in <b>{data.folder}</b> on this computer the moment you make it. An update replaces the program only, never this folder.</p>
+      {u ? <p className={u.ok ? "good" : "bad"}>{kept(u)}</p> : <p className="muted">After the next update, every single thing you made is looked for and the result stands here.</p>}
+      <h3>What is kept</h3>
+      <dl>{data.kinds.filter((k) => k.count).map((k) => <div className="row" key={k.name}><dt>{k.name}</dt><dd>{num(k.count)}</dd></div>)}</dl>
+      <h3>Your sites</h3>
+      {data.places.length ? <div className="list">{data.places.map((s) => s.away || s.gone
+        ? <p className="muted" key={s.id}>{s.name}, claimed on {day(s.claimed_at)}: {s.gone ? "on a world that is no longer part of Cortexa." : <>put away with the project “{s.project}”. <button type="button" className="inline" onClick={() => back(s.project_id)}>Bring that project back</button></>}</p>
+        : <button type="button" key={s.id} className="link" onClick={() => { game().set({ settings: null }); goSite(s.id); }}><MapPin size={15} />{s.name}<small>claimed on {day(s.claimed_at)}, {s.project}</small></button>)}</div> : <p className="muted">You hold no site yet.</p>}
     </>
   );
 }

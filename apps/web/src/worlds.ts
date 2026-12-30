@@ -16,6 +16,12 @@ export interface WorldInfo extends World {
 export const useAppState = () => useQuery({ queryKey: ["state"], queryFn: () => get<AppState>("/state") });
 export const useWorlds = () => useQuery({ queryKey: ["worlds"], queryFn: () => get<WorldInfo[]>("/worlds"), staleTime: Number.POSITIVE_INFINITY });
 export const useHoldings = () => useQuery({ queryKey: ["holdings"], queryFn: () => get<Holdings>("/holdings") });
+/** The owner's sites within `reach` metres of a place, the nearest first. */
+export function near<T extends { body: string; latitude: number; longitude: number }>(list: T[] | undefined, body: string, lat: number, lon: number, reach: number, radius: number): T[] {
+  const r = Math.PI / 180;
+  const far = (s: T): number => 2 * radius * Math.asin(Math.min(1, Math.sqrt(Math.sin(((s.latitude - lat) * r) / 2) ** 2 + Math.cos(lat * r) * Math.cos(s.latitude * r) * Math.sin(((s.longitude - lon) * r) / 2) ** 2)));
+  return (list ?? []).filter((s) => s.body === body && far(s) <= reach).sort((a, b) => far(a) - far(b));
+}
 export const useIndustry = () => useQuery({ queryKey: ["industry"], queryFn: () => get<IndustryList>("/industry"), staleTime: Number.POSITIVE_INFINITY });
 export const useStructures = () => useQuery({ queryKey: ["structures"], queryFn: () => get<StructureRow[]>("/structures") });
 export const useHangar = () => useQuery({ queryKey: ["hangar"], queryFn: () => get<HangarItem[]>("/hangar"), staleTime: Number.POSITIVE_INFINITY });

@@ -2,7 +2,8 @@
  *
  *   node tests/e2e/play.cjs <address with key> [part]
  *
- * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, docking, ship, drive, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence, wind, fleet, fit, booster, service, growth, laboratory, mind, invent, talk, expedition.
+ * Parts can run side by side against one server: explore, clocks, build, industry, proving, kinds, operating, fly, journey, film, return, docking, ship, drive, pads, programmes, plan, workshop, works, settings, limits, search, gaps, parts, evidence, wind, fleet, fit, booster, service, growth, laboratory, mind, invent, talk, expedition, kept, limits.
+ * One part by itself: memory (it opens the window anew and looks for what was open before).
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
@@ -44,6 +45,39 @@ async function fly(p) {
 }
 
 const parts = {
+  /** What the owner did is there again: the claim is named at its place, and the page that was open opens again (D-132). */
+  async memory({ p, say }) {
+    const claimed = await p.evaluate(async () => (await (await fetch("/api/holdings")).json()).places.find((s) => s.name === "Test pad"));
+    assert.ok(claimed, "there is a pad of one's own");
+    await p.evaluate(() => cortexa.game().set({ selection: { type: "ground", body: "earth", lat: 28.6086, lon: -80.6039, height: 0 } }));
+    await p.locator(".yours button").filter({ hasText: "Test pad" }).waitFor({ timeout: 15000 });
+    assert.equal(await p.getByRole("button", { name: "Claim this place", exact: true }).count(), 0, "it offers to claim what is claimed already");
+    if (shots) await p.screenshot({ path: `${shots}/memory-ground.png` });
+    await p.getByRole("button", { name: "Open your site" }).click();
+    await p.locator(".card .over").filter({ hasText: "Your site" }).waitFor({ timeout: 15000 });
+    await p.waitForFunction(() => !cortexa.engine.view.travelling, null, { timeout: 30000 });
+    await p.locator(".tag-site.on").filter({ hasText: "Test pad" }).waitFor({ timeout: 15000 });
+    if (shots) await p.screenshot({ path: `${shots}/memory-site.png` });
+    say("a claimed place says so, and its flag is seen from near by");
+    const entry = await p.evaluate(async () => (await (await fetch("/api/industry")).json()).entries.find((e) => e.pads?.some((x) => /39A/.test(x.name))).id);
+    await p.evaluate((id) => cortexa.game().set({ selection: { type: "industry", id } }), entry);
+    await p.locator(".card .yours button").filter({ hasText: "Test pad" }).waitFor({ timeout: 15000 });
+    if (shots) await p.screenshot({ path: `${shots}/memory-entry.png` });
+    say("the real launch site names the owner's own pad");
+    await p.locator(".rail button").filter({ hasText: /^Fleet/ }).click();
+    await p.waitForTimeout(500);
+    await p.reload();
+    await p.waitForFunction(() => window.cortexa?.game().resumed, null, { timeout: 30000 });
+    assert.deepEqual(await p.evaluate(() => { const g = cortexa.game(); return [g.mode, g.selection?.id]; }), ["fleet", entry]);
+    const near = await p.evaluate(() => { const v = cortexa.engine.view.pose; return [v.body, Math.abs(v.lat - 28.6) < 0.2]; });
+    assert.deepEqual(near, ["earth", true]);
+    say("the window opens where it was left: the same page, the same card, the same view");
+    await p.getByLabel("Settings").click();
+    await p.locator(".settings nav button").filter({ hasText: "Your work" }).click();
+    await p.locator(".settings button.link").filter({ hasText: "Test pad" }).first().waitFor({ timeout: 15000 });
+    if (shots) await p.screenshot({ path: `${shots}/memory-work.png` });
+    say("everything that is kept stands under Settings, Your work");
+  },
   async explore({ p, state, say }) {
     await p.locator(".world button").filter({ hasText: /^Mars/ }).first().click();
     await p.waitForFunction(() => cortexa.engine.probe.status.body === "mars" && !cortexa.engine.view.travelling, null, { timeout: 25000 });
@@ -1633,7 +1667,8 @@ const parts = {
         if (!held.places.some((s) => s.name === "Test pad")) await fetch("/api/sites", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ project_id: cortexa.game().project, name: "Test pad", body: "earth", latitude: 28.6083, longitude: -80.6041 }) });
       });
       await p.reload();
-      await p.waitForFunction(() => window.cortexa?.engine.probe.status, null, { timeout: 30000 });
+      await p.waitForFunction(() => window.cortexa?.engine.probe.status && cortexa.game().resumed, null, { timeout: 30000 });
+      await p.evaluate(() => cortexa.game().set({ mode: "explore", open: true, selection: null, testId: null })); // each part begins from the same page
       await p.evaluate(() => { cortexa.engine.settings.autoQuality = false; cortexa.engine.setQuality("low"); });
       if (await later.isVisible().catch(() => false)) await later.click();
       await play({ p, state: () => p.evaluate(() => cortexa.engine.probe.status), say: (t) => console.log(`  ${name}: ${t}`) });

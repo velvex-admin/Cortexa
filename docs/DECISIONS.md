@@ -49,6 +49,7 @@ Written by `tools/check_governance.py --write`. Newer records supersede older on
 | [D-13](decisions/D-13.md) | Scale and precision: 64-bit universe graph, camera-relative rendering, split depth | yes |
 | [D-130](decisions/D-130.md) | What a machine weighs, and a second mind that invents from an empty sheet | requested |
 | [D-131](decisions/D-131.md) | Talking with the second mind, on the owner's computer alone | requested |
+| [D-132](decisions/D-132.md) | The owner's work is shown where it was done, and every update proves that it kept it | requested |
 | [D-14](decisions/D-14.md) | Atmospheres physically based; clouds from dated imagery | yes |
 | [D-15](decisions/D-15.md) | Native engines and existing viewers rejected | yes |
 | [D-16](decisions/D-16.md) | Ephemerides: SPICE through SpiceyPy in the back end; the browser interpolates | yes |

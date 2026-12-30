@@ -26,8 +26,8 @@ import { Works } from "./Works";
 import { Workshop } from "./Workshop";
 import { CompareSites } from "./CompareSites";
 import { useQuery } from "@tanstack/react-query";
-import { showEntry, attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, home, HOME, jobNews, leaveFlight, refresh, reloadWhenReady, saveState, setAuto, setClock, structures, travel } from "./actions";
-import type { AppState, Job } from "./api";
+import { showEntry, attempt, cache, cancelPlacing, confirmPlacing, goPlace, goSite, home, HOME, jobNews, kept, leaveFlight, refresh, reloadWhenReady, saveState, setAuto, setClock, structures, takeUp, travel } from "./actions";
+import type { AppState, Holdings, Job } from "./api";
 import { get, post, put } from "./api";
 import { type Mode, game, useGame } from "./store";
 import { Button, Guard } from "./ui";
@@ -123,13 +123,14 @@ export function App() {
       e.view.put(resume.current);
       resume.current = null;
     } else if (id) {
-      void post<{ state: { pose?: never; siteId?: string } | null }>(`/projects/${id}/open`).then((r) => {
+      void Promise.all([post<{ state: { pose?: never; siteId?: string | null; mode?: string; selection?: unknown; testId?: string | null } | null }>(`/projects/${id}/open`), cache.ensureQueryData({ queryKey: ["holdings"], queryFn: () => get<Holdings>("/holdings") })]).then(([r]) => {
+        if (game().engine !== e) return;
         if (r.state?.pose) {
           e.view.put(r.state.pose);
-          game().set({ siteId: r.state.siteId ?? null });
+          if (game().mode === "explore" && !game().selection && !game().launch && !game().testId) takeUp(r.state, MODES.map((m) => m.id)); // unless the owner was quicker
         } else begin(e);
-      }).catch(() => begin(e));
-    } else begin(e);
+      }).catch(() => begin(e)).finally(() => game().set({ resumed: true }));
+    } else { begin(e); game().set({ resumed: true }); }
     if (!saved.welcomed) setWelcome(true);
   }, [playable, worlds, standing, life]);
 
@@ -218,6 +219,14 @@ export function App() {
   useEffect(() => {
     if (state?.notice) game().say(state.notice, "bad");
   }, [state?.notice]);
+
+  // after an update: what became of everything made before it, told once
+  const update = state?.update_check;
+  useEffect(() => {
+    if (!update || update.told || !playable) return;
+    game().say(kept(update), update.ok ? "good" : "bad", { label: "See it", run: () => game().set({ settings: "work" }) });
+    void post("/kept/told").catch(() => {});
+  }, [update?.at, playable]);
 
   // the first download starts by itself
   useEffect(() => {

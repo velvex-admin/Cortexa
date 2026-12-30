@@ -3,8 +3,8 @@
 import type { FlightFile, FlightShow, Outfit } from "@cortexa/engine";
 import { AIRS } from "@cortexa/engine";
 import { QueryClient } from "@tanstack/react-query";
-import { type AppState, type FleetRow, type HangarItem, type Holdings, type Job, type NamedPlace, type Properties, type SiteRow, type StructureRow, type Test, get, patch, post, query, remove, shape, works } from "./api";
-import { type Making, game } from "./store";
+import { type AppState, type FleetRow, type HangarItem, type Holdings, type Job, type NamedPlace, type Properties, type SiteRow, type StructureRow, type Test, type UpdateCheck, get, patch, post, query, remove, shape, works } from "./api";
+import { type Making, type Mode, type Selection, game } from "./store";
 import type { WorldInfo } from "./worlds";
 
 export const cache = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1, refetchOnWindowFocus: false } } });
@@ -392,10 +392,29 @@ export async function setHour(hour: number): Promise<void> {
 }
 
 export async function saveState(): Promise<void> {
-  const { engine, project, selection, mode, siteId } = game();
-  if (!engine || !project || engine.view.travelling || engine.view.walk || engine.view.follow) return;
+  const { engine, project, selection, mode, siteId, testId, resumed } = game();
+  if (!resumed || !engine || !project || engine.view.travelling || engine.view.walk || engine.view.follow) return;
   const kept = selection && selection.type !== "ground" ? selection : null;
-  await fetch(`/api/projects/${project}/state`, { method: "PUT", headers: { "content-type": "application/json" }, keepalive: true, body: JSON.stringify({ state: { pose: { ...engine.view.pose, ...engine.view.target() }, selection: kept, mode, siteId } }) }).catch(() => {});
+  await fetch(`/api/projects/${project}/state`, { method: "PUT", headers: { "content-type": "application/json" }, keepalive: true, body: JSON.stringify({ state: { pose: { ...engine.view.pose, ...engine.view.target() }, selection: kept, mode, siteId, testId } }) }).catch(() => {});
+}
+
+/** The page and the card that were open when the owner left. What no longer exists is left out. */
+export function takeUp(state: { siteId?: string | null; mode?: string; selection?: unknown; testId?: string | null } | null, modes: string[]): void {
+  if (!state) return;
+  const s = state.selection as { type?: string; id?: string } | null | undefined;
+  const known = (id?: string | null): boolean => !!id && sites().some((x) => x.id === id);
+  const lasting = !!s && (s.type === "site" ? known(s.id) : ["world", "place", "structure", "industry", "craft"].includes(s.type ?? ""));
+  game().set({
+    siteId: known(state.siteId) ? state.siteId! : null, testId: state.testId ?? null,
+    ...(state.mode && modes.includes(state.mode) ? { mode: state.mode as Mode } : {}), ...(lasting ? { selection: s as Selection } : {}),
+  });
+}
+
+/** What the look for losses after an update has found, in words. */
+export function kept(u: UpdateCheck): string {
+  if (u.problem) return `After the update from ${u.before} to ${u.now} your work could not be compared with the copy made before it. The copy is kept: ${u.copy}.`;
+  if (u.ok) return `Updated from ${u.before} to ${u.now}. All ${u.checked} things you made before are still here, among them ${u.sites} ${u.sites === 1 ? "site" : "sites"}.`;
+  return `After the update from ${u.before} to ${u.now} these were not found again: ${Object.entries(u.lost).map(([k, n]) => `${n} of “${k}”`).join(", ")}. The copy made before the update is kept: ${u.copy}. Please report this.`;
 }
 
 export async function openProject(id: string, move = true): Promise<void> {

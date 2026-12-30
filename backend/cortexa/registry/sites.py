@@ -7,7 +7,7 @@ from typing import Any
 from cortexa.core.errors import Conflict, CortexaError
 from cortexa.core.ids import new_id, now_iso
 from cortexa.core.worlds import WORLDS
-from cortexa.registry import assets, events
+from cortexa.registry import assets, events, kept
 from cortexa.registry.db import Tx
 
 
@@ -132,4 +132,5 @@ def holdings(tx: Tx) -> dict[str, Any]:
             per[on[r["site_id"]]]["structures"] += 1
     flights = tx.sql("""SELECT count(*) AS n FROM experiment e JOIN project p ON p.id=e.project_id
                         WHERE e.kind IN ('flight','launch') AND p.status!='archived'""")[0]["n"]
-    return {"sites": len(places), "structures": sum(p["structures"] for p in per.values()), "flights": flights, "worlds": per, "places": places}
+    return {"sites": len(places), "structures": sum(p["structures"] for p in per.values()), "flights": flights, "worlds": per, "places": places,
+            "away": [{k: s[k] for k in ("id", "name", "body", "latitude", "longitude", "claimed_at", "project_id", "project")} for s in kept.places(tx.c.connection.driver_connection) if s["away"] and not s["gone"]]}

@@ -61,6 +61,7 @@ run evidence    py tests/backend/test_evidence.py
 run search      py tests/backend/test_search.py
 run invent      py tests/backend/test_invent.py
 run talk        py tests/backend/test_talk.py
+run kept        py tests/backend/test_kept.py
 run gaps        py tests/backend/test_gaps.py
 run parts       py tests/backend/test_open_parts.py
 run ground      py tests/backend/test_fine_ground.py

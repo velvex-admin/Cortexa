@@ -140,6 +140,7 @@ table { border-collapse: collapse; width: 100%; font-size: 14px; } th { text-ali
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition: none !important; } }
 .tank canvas { width: 100%; height: 210px; display: block; border-radius: 12px; background: #0a0f17; } .tank figcaption { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: 13px; color: var(--soft); margin-top: 7px; } .tank i { height: 8px; border-radius: 4px; } .tank small { grid-column: 1 / -1; }
 
+.yours { background: var(--raise); border-radius: 10px; padding: 10px 13px; } .yours h3 { margin: 0 0 4px; } .yours p { margin: 4px 0; }
 .renewal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--raise); border-radius: 10px; padding: 11px 13px; font-size: 14px; } .renewal p { flex: 1 0 100%; margin: 0; }
 
 .works { grid-template: auto 1fr / 330px 1fr 330px; } .works .part { width: auto; } .chip[aria-pressed="true"] { background: rgba(240, 183, 101, .22); box-shadow: inset 0 0 0 1px rgba(240, 183, 101, .65); color: var(--mine); } .stage { display: flex; flex-direction: column; gap: 9px; border-top: 1px solid var(--line); padding-top: 12px; } .stage h3 { margin: 0; display: flex; align-items: center; justify-content: space-between; }

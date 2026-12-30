@@ -1602,7 +1602,7 @@ export class Engine {
       for (const x of this.sites) {
         if (x.body !== focus) continue;
         const p = put(x.lat, x.lon);
-        if (p && p.d > 1400) marks.push({ id: `site:${x.id}`, kind: "site", text: x.name, x: p.x, y: p.y, weight: 150 - p.d / 1e9 });
+        if (p && p.d > 150) marks.push({ id: `site:${x.id}`, kind: "site", text: x.name, x: p.x, y: p.y, weight: 150 - p.d / 1e9 });
       }
       if (this.settings.industry && !v.walk && !this.placing && !this.player)
         for (const x of this.real) {

@@ -140,6 +140,22 @@ def back_up() -> int:
     return 0
 
 
+def work(earlier: str | None = None) -> int:
+    """Says what of the owner's work is kept. With an earlier copy: whether this version keeps all of it."""
+    from cortexa.core.settings import Paths
+    from cortexa.registry import kept
+
+    if not earlier:
+        print(kept.text(Paths(default_data_root()).db))
+        return 0
+    found = kept.rehearse(Path(earlier).expanduser())
+    if found["ok"]:
+        print(f"  All {found['checked']} things you made are kept, among them {found['sites']} {'site' if found['sites'] == 1 else 'sites'}.")
+        return 0
+    print("  Not everything was found again: " + ", ".join(f"{n} of {k.lower()}" for k, n in found["lost"].items()), file=sys.stderr)
+    return 1
+
+
 def repeat(name: str) -> int:
     """Calculates an exported file again and says what differs. Needs neither the server nor the owner's data."""
     from cortexa.astro.service import Astronomy
@@ -177,8 +193,8 @@ def repeat(name: str) -> int:
 def main() -> int:
     p = argparse.ArgumentParser(prog="cortexa", description="Earth, the Moon and Mars on 31 December 2026.")
     p.add_argument("command", nargs="?", default="start",
-                   choices=("start", "serve", "url", "stop", "install-data", "backup", "repeat", "report", "selftest", "version"))
-    p.add_argument("file", nargs="?", help="for repeat: the file that Cortexa has exported")
+                   choices=("start", "serve", "url", "stop", "install-data", "backup", "repeat", "report", "selftest", "version", "work"))
+    p.add_argument("file", nargs="?", help="for repeat: the file that Cortexa has exported; for work: an earlier copy of the world to compare with")
     a = p.parse_args()
     match a.command:
         case "start":
@@ -205,6 +221,8 @@ def main() -> int:
 
             print(report.text(default_data_root()))
             return 0
+        case "work":
+            return work(a.file)
         case "selftest":
             from cortexa.selftest import run
 

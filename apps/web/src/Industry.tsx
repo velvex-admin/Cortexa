@@ -12,6 +12,7 @@ import { game, useGame } from "./store";
 import { Term } from "./terms";
 import { Button, Dialog, Empty, Label } from "./ui";
 import { useIndustry, useStations } from "./worlds";
+import { Yours } from "./Yours";
 
 const HARDWARE = ["rocket", "engine", "ship", "lander", "rover", "suit", "station", "power", "spacecraft", "technology"];
 
@@ -112,6 +113,7 @@ export function Entry({ id, tab, tabs }: { id: string; tab: "details" | "sources
         </div>
       ) : (
         <>
+          {e.body && e.lat !== undefined ? <Yours body={e.body} lat={e.lat} lon={e.lon!} reach={e.type === "launch_site" ? 12e3 : 3e3} /> : null}
           <p>{e.summary}</p>
           <p className="now"><b>On 31 December 2026</b>{e.now}</p>
           {e.trl_note ? <p className="muted">Readiness level {e.trl}: {e.trl_note}</p> : null}

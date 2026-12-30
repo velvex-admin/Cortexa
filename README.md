@@ -6,11 +6,11 @@ This is Version 2. It runs entirely on your computer: on the Chromebook it was b
 
 ## Installing
 
-1. In the Files app, drag `cortexa-3.5.0.tar.gz` from **Downloads** into **Linux files**.
+1. In the Files app, drag `cortexa-3.5.1.tar.gz` from **Downloads** into **Linux files**.
 2. Open the **Terminal** app, choose **Linux**, and paste this line:
 
    ```bash
-   tar -xzf ~/cortexa-3.5.0.tar.gz -C /tmp && bash /tmp/cortexa-3.5.0/scripts/install.sh
+   tar -xzf ~/cortexa-3.5.1.tar.gz -C /tmp && bash /tmp/cortexa-3.5.1/scripts/install.sh
    ```
 
 A first installation takes about fifteen minutes on a good connection, downloads roughly 1.3 GB in all, and uses about 1.7 GB of the Linux disk. Maps you visit are kept up to a limit of 2 GB, or more on a larger disk; you can change it under Settings, Storage and copies.
@@ -21,6 +21,7 @@ To update, close Cortexa and do the same with the newer file. From 1.1.0 almost 
 
 - Start: the **Cortexa** icon among the Linux apps in the launcher, or `cortexa` in the Terminal.
 - Stop: close the window. The part that runs behind it saves a safety copy and ends by itself after fifteen minutes; `cortexa stop` ends it at once.
+- See everything of yours that is kept: Settings, **Your work**, or `cortexa work` in the Terminal.
 - Check everything: `cortexa selftest`.
 - Remove the program but keep your world: `bash ~/Cortexa/scripts/uninstall.sh`.
 
@@ -78,13 +79,13 @@ On a computer with Linux, install Cortexa as above. On Windows 10 or 11 it runs 
 2. Open **Ubuntu** from the Start menu and choose a name and a password. Copy the file there; put your Windows name in the place of `NAME`:
 
    ```bash
-   cp /mnt/c/Users/NAME/Downloads/cortexa-3.5.0.tar.gz ~/
+   cp /mnt/c/Users/NAME/Downloads/cortexa-3.5.1.tar.gz ~/
    ```
 
 3. Install it:
 
    ```bash
-   tar -xzf ~/cortexa-3.5.0.tar.gz -C /tmp && bash /tmp/cortexa-3.5.0/scripts/install.sh
+   tar -xzf ~/cortexa-3.5.1.tar.gz -C /tmp && bash /tmp/cortexa-3.5.1/scripts/install.sh
    ```
 
 4. Start it. The window opens in the browser of Windows, which uses the graphics card:

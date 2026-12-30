@@ -120,7 +120,7 @@ mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" "$HOME/.local/shar
 # written beside and then moved, so that a half-written command can never be started
 cat > "$HOME/.local/bin/cortexa.new" <<EOF
 #!/usr/bin/env bash
-# Starts Cortexa. Other words: stop, backup, url, repeat FILE, selftest, install-data, version
+# Starts Cortexa. Other words: work, stop, backup, url, repeat FILE, selftest, install-data, version
 export CORTEXA_DATA="\${CORTEXA_DATA:-$DATA_DIR}" PYTHONPATH="$HOME_DIR/backend" PYTHONNOUSERSITE=1
 export PATH="$HOME_DIR/.pixi/envs/default/bin:\$PATH"
 exec "$HOME_DIR/.pixi/envs/default/bin/python" -m cortexa.cli "\$@"
@@ -139,6 +139,11 @@ Terminal=false
 Categories=Education;Science;
 EOF
 command -v update-desktop-database >/dev/null && update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+
+if [ -f "$DATA_DIR/db-before-update/cortexa.sqlite" ]; then
+  note "Looking for everything you made before this update."
+  "$HOME/.local/bin/cortexa" work "$DATA_DIR/db-before-update/cortexa.sqlite" || stop "This version would not keep all of your work, so it was not installed. Your world is as it was."
+fi
 
 say "5 of 5  Fetching the maps, mountains and positions (about 1 GB, less when updating)"
 if [ -z "${CORTEXA_SKIP_DATA:-}" ]; then

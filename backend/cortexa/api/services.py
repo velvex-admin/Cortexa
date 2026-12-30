@@ -52,7 +52,7 @@ from cortexa.operating.service import Operations
 from cortexa.proving.trials import Trials as Proving
 from cortexa.geometry.client import GeometryClient
 from cortexa.geometry.designs import Designs
-from cortexa.registry import backup, projects
+from cortexa.registry import backup, kept, projects
 from cortexa.registry.db import Database
 from cortexa.registry.store import BlobStore
 from cortexa.simulation.fleet import Fleet
@@ -77,9 +77,10 @@ class Services:
         self.paths.refuse_unsafe_location()
         self.paths.create()
         self.bus = Bus()
-        if self.paths.db.exists():
-            self._guard_before_migration()
+        before = self._guard_before_migration() if self.paths.db.exists() else None
         self.db = Database(self.paths.db)
+        if before:
+            self._look_for_losses(*before)
         config = self.paths.load_config()
         self.store = BlobStore(self.paths.blobs, lambda: [f for f in (self.paths.backups / "latest", self.backup_target()) if f.exists()])
         self.remote = Remote(self.paths.datasets / "whole")
@@ -143,7 +144,7 @@ class Services:
         return bool(cookie) and hmac.compare_digest(cookie, self.cookie)
 
     # -- life ----------------------------------------------------------------------------
-    def _guard_before_migration(self) -> None:
+    def _guard_before_migration(self) -> tuple[str, Path] | None:
         """A new program version never touches the database without a copy being taken first."""
         config = self.paths.load_config()
         if config.get("program") not in (None, __version__):
@@ -153,6 +154,17 @@ class Services:
             src.backup(dst)
             src.close()
             dst.close()
+            return str(config.get("program")), target
+        return None
+
+    def _look_for_losses(self, version: str, copy: Path) -> None:
+        """After an update every single thing made before is looked for, and the owner is told what came of it (D-132)."""
+        try:
+            found = kept.compare(copy, self.paths.db)
+        except (OSError, sqlite3.Error) as e:
+            found = {"ok": False, "lost": {}, "checked": 0, "sites": 0, "problem": str(e)}
+        with self.db.begin() as tx:
+            projects.set_setting(tx, "update_check", {**found, "before": version, "now": __version__, "at": now_iso(), "copy": copy.name, "told": False})
 
     def start(self, loop: asyncio.AbstractEventLoop) -> None:
         self.bus.attach(loop)
