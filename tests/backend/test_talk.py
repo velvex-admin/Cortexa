@@ -134,3 +134,40 @@ def test_the_runner_leaves_when_its_parent_is_another(tmp_path):
     from cortexa.talk import runner
     r = subprocess.run([sys.executable, runner.__file__, str(tmp_path), "none", "1", "1", "1", "1"], capture_output=True, timeout=20)
     assert r.returncode == 0 and not r.stdout and not r.stderr
+
+
+PRETEND = """
+import http.server, threading, time
+class CommonParams:
+    def __init__(self): self.model, self.cpuparams, self.cpuparams_batch = type("M", (), {})(), type("C", (), {})(), type("C", (), {})()
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self): self.send_response(200); self.end_headers()
+    def log_message(self, *a): pass
+class Server:
+    def __init__(self, p):
+        time.sleep(1.5)  # a model takes its time
+        self.listening_address = "here"
+        s = http.server.HTTPServer(("127.0.0.1", p.port), H); threading.Thread(target=s.serve_forever, daemon=True).start()
+"""
+
+
+def test_the_model_is_not_taken_away_while_it_starts_nor_after_an_answer(tmp_path, monkeypatch):
+    import threading
+    import time
+
+    from cortexa.talk import engine
+
+    (tmp_path / "program").mkdir()
+    (tmp_path / "program" / "xllamacpp.py").write_text(PRETEND)
+    monkeypatch.setattr(engine, "IDLE", 1.0)  # shorter than the start takes
+    e = engine.Engine(tmp_path / "program", tmp_path / "log")
+    one = threading.Thread(target=lambda: e.start(tmp_path / "model", 0))
+    one.start()
+    while one.is_alive():
+        e.rest()  # as the server does every 30 seconds
+        time.sleep(0.05)
+    time.sleep(0.4)  # the thread that began it has ended
+    assert e.running, (tmp_path / "log").read_text()
+    time.sleep(1)
+    e.rest()
+    assert not e.running  # and when nobody talks, its memory is given back

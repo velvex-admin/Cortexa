@@ -91,7 +91,7 @@ const parts = {
     await p.getByRole("tab", { name: "Sources" }).click();
     await p.locator(".sources article").first().waitFor();
     // claim from the card
-    await p.getByRole("button", { name: "Claim this place" }).click();
+    await p.getByRole("button", { name: /^Claim (this place|another place here)/ }).click(); // the second when it was claimed in an earlier run
     await p.locator("dialog input").fill(`Summit ${Date.now() % 1000}`);
     await p.getByRole("button", { name: "Claim it" }).click();
     await p.locator(".card .over").filter({ hasText: "Your site" }).waitFor({ timeout: 15000 });

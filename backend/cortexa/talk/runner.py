@@ -2,16 +2,13 @@
 
 from __future__ import annotations
 
-import ctypes
 import os
-import signal
 import sys
 import time
 
 
 def main() -> None:
     folder, model, port, words, threads, parent = sys.argv[1], sys.argv[2], *(int(x) for x in sys.argv[3:7])
-    ctypes.CDLL(None).prctl(1, signal.SIGKILL)  # it ends when Cortexa ends, however that happens
     if os.getppid() != parent:
         return
     sys.path.insert(0, folder)
@@ -24,6 +21,7 @@ def main() -> None:
     p.cpuparams.n_threads = p.cpuparams_batch.n_threads = threads
     server = xllamacpp.Server(p)
     print("ready at", server.listening_address, flush=True)
+    # it ends when Cortexa ends, however that happens. Not by the system's death signal: that one comes with the end of a single thread
     while os.getppid() == parent:
         time.sleep(2)
 

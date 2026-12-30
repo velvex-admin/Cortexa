@@ -64,7 +64,7 @@ class Engine:
             self._running = subprocess.Popen([sys.executable, str(Path(__file__).with_name("runner.py")), str(self.program), str(model), str(self._port), str(WORDS), str(hands - 1 if hands > 4 else hands), str(os.getpid())],
                                              stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env={"PATH": os.environ.get("PATH", ""), "HOME": str(self.log.parent), "CORTEXA_TALK_KEY": self._key}, start_new_session=True)
             out.close()
-            self._model = model
+            self._model, self._used = model, time.monotonic()
         end = time.monotonic() + STARTS
         while time.monotonic() < end:
             if not self.running:
@@ -75,6 +75,7 @@ class Engine:
                     return
             except httpx.HTTPError:
                 pass
+            self._used = time.monotonic()  # starting is use: `rest` must not take it away meanwhile
             time.sleep(0.4)
         self.stop()
         raise CortexaError("The language model did not start in time.")
