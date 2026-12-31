@@ -1,103 +1,120 @@
 # Cortexa
 
-A private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for your own inventions.
+**The space industry of 31 December 2026, calculated on your own computer: Earth, the Moon and Mars in 3D, real rockets from real pads, and a proving ground for your own inventions.**
 
-This is Version 2. It runs entirely on your computer: on the Chromebook it was begun on, and with everything it has on a stronger one. Nothing you make leaves it unless you save a copy to a drive yourself.
+![A Falcon Heavy climbing from Launch Complex 39A, with its height, speed, load and loudness](docs/pictures/falcon-heavy-climb.jpg)
 
-## Installing
+Cortexa is a local web application. A Python server does the physics; a browser draws the result. There is no account and no cloud, and what you make stays on your computer.
 
-1. In the Files app, drag `cortexa-3.5.1.tar.gz` from **Downloads** into **Linux files**.
-2. Open the **Terminal** app, choose **Linux**, and paste this line:
+Two rules shape everything in it:
 
-   ```bash
-   tar -xzf ~/cortexa-3.5.1.tar.gz -C /tmp && bash /tmp/cortexa-3.5.1/scripts/install.sh
-   ```
+- **Nothing happens by chance.** A flight fails because a calculated limit was broken, or because a built part differs from its drawing by a fixed, hidden rule. No dice are thrown.
+- **Every number says where it comes from.** Real, calculated or illustrative, with its source. What nobody has published stays empty.
 
-A first installation takes about fifteen minutes on a good connection, downloads roughly 1.3 GB in all, and uses about 1.7 GB of the Linux disk. Maps you visit are kept up to a limit of 2 GB, or more on a larger disk; you can change it under Settings, Storage and copies.
+It is one person's project, begun on 22 December 2026 and built with [Claude Code](https://claude.com/claude-code). [How it was built](#how-it-was-built) says who did what.
 
-To update, close Cortexa and do the same with the newer file. From 1.1.0 almost nothing is downloaded; from 1.0.0 about 520 MB of materials. Your world is kept, a safety copy is made first, and the previous version comes back by itself if the new one fails its checks.
+## What it does
 
-## Starting and stopping
-
-- Start: the **Cortexa** icon among the Linux apps in the launcher, or `cortexa` in the Terminal.
-- Stop: close the window. The part that runs behind it saves a safety copy and ends by itself after fifteen minutes; `cortexa stop` ends it at once.
-- See everything of yours that is kept: Settings, **Your work**, or `cortexa work` in the Terminal.
-- Check everything: `cortexa selftest`.
-- Remove the program but keep your world: `bash ~/Cortexa/scripts/uninstall.sh`.
-
-## A film of a flight
-
-A graphics chip that is too weak for a smooth picture can still make a perfect film, because every picture may take as long as it needs.
-
-1. Under **Test**, calculate a flight, or open one, and press **Watch it**.
-2. Press **Film** at the top right of the bar, choose what is to be filmed, and press **Make the film**.
-3. Leave the window open and the computer plugged in. The bar says how long one second of film takes. **Stop and keep it** ends it early.
-4. The film plays by itself when it is done. **Save to Downloads** keeps it as a file.
-
-## Talking with the second mind
-
-It needs a language model, a file that runs on this computer alone. Nothing you say leaves the computer. Everything else in Cortexa works without it.
-
-1. Under **Laboratory**, press **Talk to the second mind**.
-2. Choose the small one (3.0 GB on the disk, 8 GB of memory) or the large one (7.0 GB, 16 GB), and press **Fetch it**. Cortexa says beforehand if there is not enough room. If the connection breaks, press it again; it goes on where it stopped.
-3. Write what you want to know or invent. On a weak computer an answer takes minutes.
-4. **Give its room back** deletes it again.
-
-A small language model says wrong things. The figures come from Cortexa; the words around them do not.
-
-## Where things are
-
-| Folder | Holds |
+| Area | What is there |
 |---|---|
-| `~/Cortexa` | The program. Replaced by updates. |
-| `~/CortexaData` | Everything you make, and the maps. Never replaced. |
+| **Three worlds** | Earth, the Moon and Mars from real maps and heights, with fine public surveys of 45 places on the Moon and Mars |
+| **Register** | 617 rockets, craft, pads, companies and programmes, each figure marked as published, measured, estimated or not published |
+| **Flights** | From lift-off to landing as one calculation: wind, staging, returning boosters, docking, landings on the Moon and Mars, entry |
+| **Consequences** | Boosters with serial numbers and a history, satellites that need ground stations and a licence, debris, closed airspace, grounded types |
+| **Faults** | Hidden causes, instrument readings, and an investigation that has to find the cause before the type flies again |
+| **Proving ground** | Your own suit, rover, habitat, power station, oxygen plant or relay, tested step by step like NASA's readiness levels |
+| **Operations** | A base or machine through up to 1,500 days of weather, dust, wear and deliveries; expeditions to Mars with people |
+| **Laboratory** | Machines from basic blocks with closed books of energy and matter, and a "second mind" that searches for designs from a goal |
 
-If your home folder is itself under Git, both folders are ignored by it automatically.
+<table>
+<tr>
+<td width="50%"><img src="docs/pictures/booster-landed.jpg" alt="A Falcon 9 first stage standing on Landing Zone 2 in its dust"><br>A first stage after its calculated return to Landing Zone 2</td>
+<td width="50%"><img src="docs/pictures/moon-landing.jpg" alt="The Blue Ghost lander standing on the Moon"><br>A Blue Ghost lander after four and a half calculated days</td>
+</tr>
+<tr>
+<td><img src="docs/pictures/evidence.jpg" alt="The list of comparisons with published values"><br>Every comparison with reality, inside the program</td>
+<td><img src="docs/pictures/second-mind.jpg" alt="Designs proposed for power through the lunar night"><br>The second mind, asked to keep electronics warm through a lunar night</td>
+</tr>
+</table>
 
-## Using a portable drive
+## How well it agrees with reality
 
-ChromeOS does not let programs run directly from a USB drive, so the program is installed once on each computer and your **world** travels on the drive.
+Cortexa compares itself with 342 published values. **336 lie within the allowed difference; six do not.** The allowed differences were set by the project, and nobody outside it has examined them.
 
-1. Plug in the drive. In the Files app, right-click it and choose **Share with Linux**.
-2. In Cortexa: Settings, **Portable drive**, **Save my world here**.
-3. On the other computer, install Cortexa, plug in the drive, share it in the same way, and choose **Open this world**.
+| Real event | What | Published | Calculated |
+|---|---|---|---|
+| Artemis II | Closest height over the Moon | 6,545 km | 6,544 km |
+| Apollo 11 | Speed change of the landing | 2,065 m/s | 2,067 m/s |
+| Falcon 9, CRS-30 | First stage on the ground | T+470 s | T+465 s |
+| Artemis I | Rise between the two dives of the entry | 87.6 km | 90.7 km |
+| Perseverance | Height at which the parachute opened | 10.0 km | 8.9 km |
+| Saturn V, Apollo 8 | Greatest angle of attack in the measured wind | 2.5° | 2.4° |
 
-Cortexa never overwrites a world that is further along without asking, and always sets the old one aside.
+The six that fail: the loudness of SLS at two distances, the loudness and pitch of Antares, the pitch of a Saturn V, and the weight of one small apparatus. They are listed with the rest in [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md), together with everything known to be missing or wrong.
 
-## Moving to a stronger computer
+**Do not use Cortexa to decide anything about real hardware or real people.** It is not certified, not reviewed from outside, and not connected with any company or agency it names.
 
-The same program draws, calculates side by side and keeps as much as the computer carries. Settings, **This computer**, says what is held back, and offers the large surveys of the Moon and Mars to be fetched whole.
+## Running it
 
-On a computer with Linux, install Cortexa as above. On Windows 10 or 11 it runs in the Linux part of Windows. This way has been written with care but has not been tested on a real Windows computer:
+You need Linux on an Intel or AMD processor (a Chromebook's Linux works), `gcc`, `curl`, Node.js 22 with `pnpm`, [pixi](https://pixi.sh), and about 4 GB of free disk space. The first start downloads maps and positions.
 
-1. Open **PowerShell** as administrator, paste this line, and restart the computer when it asks for it:
+```bash
+git clone https://github.com/velvex-admin/Cortexa.git && cd Cortexa
+```
 
-   ```bash
-   wsl --install -d Ubuntu
-   ```
+```bash
+pixi install -e dev && pnpm install && tools/build_swift.sh && pnpm build
+```
 
-2. Open **Ubuntu** from the Start menu and choose a name and a password. Copy the file there; put your Windows name in the place of `NAME`:
+```bash
+CORTEXA_DATA=~/CortexaData pixi run -e dev python -m cortexa.api.app
+```
 
-   ```bash
-   cp /mnt/c/Users/NAME/Downloads/cortexa-3.5.1.tar.gz ~/
-   ```
+Open the address that it writes to `~/CortexaData/launch.url`.
 
-3. Install it:
+To make the single file that installs Cortexa with an icon, run `scripts/release.sh`; it writes `dist/cortexa-<version>.tar.gz`. Installing, updating and moving to another computer are described in the [user guide](docs/USER_GUIDE.md).
 
-   ```bash
-   tar -xzf ~/cortexa-3.5.1.tar.gz -C /tmp && bash /tmp/cortexa-3.5.1/scripts/install.sh
-   ```
+## How it is made
 
-4. Start it. The window opens in the browser of Windows, which uses the graphics card:
+```
+browser   apps/web (React)  ->  packages/engine (Three.js, no React)     draws and interpolates only
+             |
+server    backend/cortexa (FastAPI, SQLite)                              all physics
+             |
+workers   one process per long calculation, without access to the database
+```
 
-   ```bash
-   ~/.local/bin/cortexa
-   ```
+- **Calculations:** NumPy, SciPy and SPICE; the longest sums of a flight also in C, with the same results as the Python; CalculiX for stress.
+- **Data:** `register/` holds the industry as JSON with about 1,000 source addresses; `catalogue/` names every map and data source with its terms.
+- **Layers** between the parts of the server are checked by machine, as are the rules for dependencies and data.
+- **Tests:** 58 groups of checks run side by side, and a browser test plays through the real interface part by part.
 
-Your world comes along on a portable drive, as described above.
+```bash
+CORTEXA_TEST_DATA=<folder that holds datasets/> tools/check.sh
+```
 
-## Documents
+```bash
+node tests/e2e/play.cjs <address with key>
+```
 
-- `docs/PROJECT_STATE.md`: what is finished, what is not, and what is known to be wrong.
-- `docs/DECISIONS.md`: every technical decision and its reason.
-- `docs/PLAN_CORTEXA_2.md`: the plan of Version 2. Where it differs, the decisions are newer.
+The folder `datasets/` is made by Cortexa itself at its first start, inside its data folder. Without it the checks that need real maps are reported as skipped.
+
+## How it was built
+
+The owner is not a programmer. The owner decides what Cortexa is for, what is built and what is good enough, and tries each version on a Chromebook. **Claude Code wrote the code, did the research and ran the tests**, as the commit history shows.
+
+What kept that honest is written down in the repository:
+
+- [`CLAUDE.md`](CLAUDE.md): the rules Claude works under
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): 133 decisions with reasons, alternatives and what would reopen them
+- [`docs/research/`](docs/research): what was read before building, with sources
+- [`docs/PLAN_FUTURE.md`](docs/PLAN_FUTURE.md): stages that end only when a comparison with outside data is met
+- [`docs/research/errors-1.2.0.md`](docs/research/errors-1.2.0.md): the 106 errors that an examination found in version 1, before most of it was rebuilt
+
+## State
+
+Version 3.5.1. All planned stages are built. The program is in use by its owner; further building waits for a stronger computer. Corrections with a source are welcome as [issues](https://github.com/velvex-admin/Cortexa/issues), above all wrong figures in the register and comparisons that Cortexa ought to pass.
+
+## Licence
+
+[Apache License 2.0](LICENSE). Some data keep their own terms, and one map source may not be used commercially: see [`NOTICE.md`](NOTICE.md).

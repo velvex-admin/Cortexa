@@ -2,11 +2,11 @@
 
 - Read `docs/PROJECT_STATE.md` and `docs/DECISIONS.md` before acting. Do not rely on conversation memory.
 - The owner is not a programmer. Whatever they must do is written as numbered steps in plain words with exact commands. Be formal and direct; do not soften bad news.
-- Purpose (D-77): a private, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for the owner's inventions. It is not a game: nothing by chance (hidden differences of built things follow a fixed rule, rare harm is added up: D-108, D-109), no invented missions, no money. Correct technical terms, each explained on request; no lessons, no quizzes. Never call anything safe, certified or approved by an agency.
+- Purpose (D-77): a personal, faithful copy of the space industry of 31 December 2026 on Earth, the Moon and Mars, and a proving ground for the owner's inventions. It is not a game: nothing by chance (hidden differences of built things follow a fixed rule, rare harm is added up: D-108, D-109), no invented missions, no money. Correct technical terms, each explained on request; no lessons, no quizzes. Never call anything safe, certified or approved by an agency.
 - The plan is `docs/PLAN_FUTURE.md` with `docs/PROPOSAL_NEXT.md` (before it `docs/PLAN_CONSEQUENCES.md` and `docs/PLAN_CORTEXA_2.md`). A stage ends only when its "finished only when" is met, by comparison with outside data.
 - The date is always 31 December 2026 (D-79), with a count of days beside it that only the owner moves (D-107): planets held where Mars is reachable, Earth always in daylight with a night button, the Moon and Mars on their own clocks.
 - A figure enters `register/` only from a page that was opened and read (D-80). What nobody has published stays empty.
-- This project is private and unrelated to any business of the owner. Do not publish it, connect it to other services, or save anything about it to assistant memory.
+- The repository is public since 31 December 2026 under the Apache License 2.0 (D-133): whatever is committed can be read by anyone. The project is personal and unrelated to any business of the owner. Do not commit anything private, connect it to other services, publish it elsewhere, or save anything about it to assistant memory. New third-party data goes into `NOTICE.md` with its terms.
 - Do not add, replace or remove a dependency without a decision record and an entry in `docs/dependencies.json`.
 - `packages/engine` must not import React. Workers must not open the database. `tools/check.sh` checks both the layers and the rules.
 - All physics is computed in `backend/`. The browser only draws and interpolates.
@@ -43,6 +43,7 @@
 | `apps/web/src` | The interface |
 | `catalogue/`, `hangar/` | Data sources with checksums; ready-made structures |
 | `scripts/` | Install, uninstall, release |
+| `README.md`, `docs/USER_GUIDE.md` | For outside readers; for the owner (names the present release file) |
 
 ## Running it for development
 
