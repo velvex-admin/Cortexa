@@ -1,7 +1,7 @@
 # Notice
 
 Cortexa
-Copyright 2026 the author of Cortexa (https://github.com/velvex-admin)
+Copyright 2026 Adam Mustafa (https://github.com/velvex-admin)
 
 The source code, the documents and the register of this repository are licensed under the Apache License, Version 2.0 (see `LICENSE`). The following parts come from others and keep their own terms.
 

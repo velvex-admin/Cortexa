@@ -117,4 +117,4 @@ Version 3.5.1. All planned stages are built. The program is in use by its owner;
 
 ## Licence
 
-[Apache License 2.0](LICENSE). Some data keep their own terms, and one map source may not be used commercially: see [`NOTICE.md`](NOTICE.md).
+Copyright 2026 Adam Mustafa. [Apache License 2.0](LICENSE). Some data keep their own terms, and one map source may not be used commercially: see [`NOTICE.md`](NOTICE.md).
